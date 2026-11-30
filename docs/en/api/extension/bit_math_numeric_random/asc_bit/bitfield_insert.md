@@ -55,6 +55,7 @@ constexpr T bitfield_insert(T destination, T source, int start, int width) noexc
 | `source` | Input | Source integer value supplying the replacement bits for the bit field; passed by value, with no storage lifetime involved. |
 | `start` | Input | Bit index of the start of the bit field to be replaced within `destination` (the lowest bit is bit 0); invalid parameters follow the rules below. |
 | `width` | Input | Number of bits in the bit field to be replaced; invalid parameters follow the rules below. |
+
 ## Return Value
 
 | Return type | Description |
