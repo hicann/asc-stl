@@ -103,7 +103,7 @@ for standard in 17 20; do
     B026_WORK_QUEUE_BUILD_DIR="$BUILD_ROOT/cxx$standard/b026-work-queue"
     NUMERIC_TYPES_BUILD_DIR="$BUILD_ROOT/cxx$standard/numeric-types"
     ITERATOR_BUILD_DIR="$BUILD_ROOT/cxx$standard/iterator"
-    RANDOM_BUILD_DIR="$BUILD_ROOT/cxx$standard-random"
+    RANDOM_BUILD_DIR="$BUILD_ROOT/cxx$standard/random"
     B026_CMATH_BUILD_DIR="$BUILD_ROOT/cxx$standard/b026-cmath"
     B026_TENSOR_COPY_BUILD_DIR="$BUILD_ROOT/cxx$standard/b026-tensor-copy"
     B024_ITERATOR_BUILD_DIR="$BUILD_ROOT/cxx$standard/b024-iterator"
