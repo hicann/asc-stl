@@ -59,6 +59,7 @@ template<class T> bool atomic_compare_exchange_strong_explicit(atomic<T>* object
 | `desired` | Input | The target value written into the atomic object when the comparison is equal. |
 | `success` | Input | The memory order used by the success branch of the compare-exchange, constraining the visibility order of the exchange write. |
 | `failure` | Input | The memory order used by the failure branch (read-only) of the compare-exchange; it must not be release or acq_rel, and must not be stronger than success. |
+
 ## Return Value
 
 | Return type | Description |
