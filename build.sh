@@ -107,6 +107,16 @@ function apply_cann_path() {
     export ASC_STL_CANN_PACKAGE_PATH="${CANN_PATH}"
 }
 
+require_option_value() {
+    local opt="$1"
+    local val="$2"
+    if [[ -z "${val}" || "${val}" == -* ]]; then
+        log "Option ${opt} requires a valid non-empty value (got: '${val}')"
+        usage
+        exit 1
+    fi
+}
+
 if ! ARGS=$(getopt -o hj:tp: -l help,test,device-compile,cannsim,hardware,make_clean,prefix:,cann_path: -- "$@"); then
     usage
     exit 1
@@ -149,11 +159,13 @@ while true; do
             shift
             ;;
         --prefix)
+            require_option_value "--prefix" "$2"
             INSTALL_DIR="$2"
             RUN_INSTALL="true"
             shift 2
             ;;
         -p|--cann_path)
+            require_option_value "$1" "$2"
             CANN_PATH="$2"
             CANN_PATH_SET="true"
             shift 2
