@@ -28,6 +28,16 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 20 + result;
     using shape = asc::std::dextents<int, 2>;
     int storage[32]{};
+    using mixed = asc::std::extents<int, 2, asc::std::dynamic_extent>;
+    using dense = asc::std::mdspan<int, mixed>;
+    static_assert(mixed::rank() == 2 && mixed::rank_dynamic() == 1);
+    static_assert(mixed::static_extent(0) == 2 && dense::static_extent(1) == asc::std::dynamic_extent);
+    static_assert(dense::is_always_unique() && dense::is_always_strided() && dense::is_always_exhaustive());
+    using strided = asc::std::mdspan<int, mixed, asc::std::layout_stride>;
+    static_assert(strided::is_always_unique() && strided::is_always_strided() && !strided::is_always_exhaustive());
+    const mixed shape_with_padding(seed - 4);
+    if (shape_with_padding.extent(0) != 2 || shape_with_padding.extent(1) != 3)
+        return 10;
     for (int rows = 0; rows <= 3; ++rows) {
         for (int cols = 0; cols <= 4; ++cols) {
             shape ext(rows, cols);

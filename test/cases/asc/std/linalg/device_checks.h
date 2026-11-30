@@ -34,6 +34,12 @@ CANN_ASC_STL_API int check(int seed = 7)
     const auto transposed = l::conjugate_transposed(matrix);
     const auto restored = l::conjugate_transposed(transposed);
     const auto scaled = l::scaled(-2.0F, transposed);
+    const l::conjugated_accessor<s::default_accessor<z>> conjugate{};
+    const l::conjugated_accessor<s::default_accessor<const z>> as_const(conjugate);
+    const l::scaled_accessor<float, s::default_accessor<const z>> scale(-2.0F, as_const.nested_accessor());
+    if (conjugate.access(cells, 1) != z(seed + 1, 1) || as_const.access(cells, 1) != z(seed + 1, 1) ||
+        scale.access(cells, 1) != z(-2 * (seed + 1), 2))
+        return 6;
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 3; ++j) {
             const int index = i * 3 + j;

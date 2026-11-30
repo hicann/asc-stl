@@ -222,6 +222,46 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int classify_and_compare(float on
     return 0;
 }
 
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int float_entry_points(float one, unsigned first)
+{
+    namespace s = ::asc::std;
+    const float two = one + one;
+    // Keep independent groups on separate lanes rather than lengthening the existing scalar suite.
+    if (first == 0) {
+        if (s::expf(0.0F) != one || s::exp2f(one) != two || s::expm1f(0.0F) != 0.0F || s::logf(one) != 0.0F ||
+            s::log2f(two) != one || s::log10f(one) != 0.0F || s::log1pf(0.0F) != 0.0F || s::powf(two, 3.0F) != 8.0F)
+            return 30;
+    } else if (first == 1) {
+        const float nan = s::nanf("");
+        const char payload[] = {'0', 'x', '2', 'a', '\0'};
+        const char invalid[] = {'x', '\0'};
+        if (!s::isnan(nan) || s::fminf(nan, one) != one || s::fmaxf(two, nan) != two || s::fdimf(one, two) != 0.0F ||
+            s::fdimf(two, one) != one || s::fmodf(-7.0F, 3.0F) != -one || !s::signbit(s::copysignf(0.0F, -one)))
+            return 31;
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        if (s::bit_cast<unsigned>(s::nanf(payload)) != 0x7fc0002aU ||
+            s::bit_cast<unsigned>(s::nanf(invalid)) != 0x7fc00000U)
+            return 34;
+#else
+        if (!s::isnan(s::nanf(payload)) || !s::isnan(s::nanf(invalid)))
+            return 34;
+#endif
+    } else if (first == 2) {
+        int exponent = 0;
+        if (s::frexpf(-6.0F, &exponent) != -0.75F || exponent != 3 || s::ldexpf(-0.75F, 3) != -6.0F ||
+            s::scalbnf(one, -3) != 0.125F || s::scalblnf(two, 3L) != 16.0F || s::logbf(8.0F) != 3.0F ||
+            s::ilogbf(0.125F) != -3)
+            return 32;
+    } else if (first == 3) {
+        const float error = s::erff(one);
+        const float complement = s::erfcf(one);
+        if (s::fabs(error - 0.8427008F) > 0.00002F || s::fabs(complement - 0.1572992F) > 0.00002F ||
+            s::fabs(s::erff(-one) + error) > 0.00002F || s::hypotf(3.0F, -4.0F) != 5.0F)
+            return 33;
+    }
+    return 0;
+}
+
 CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, [[maybe_unused]] unsigned stride)
 {
     // Lane k visits k, k + stride, ... for each format. Only lane zero writes the shared math outputs.
@@ -237,9 +277,12 @@ CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, 
     if (!fp8_classification<float8_e8m0_t, 8, 0>(seed, first, stride))
         return 12;
 #endif
+    const float one = static_cast<float>(seed) - 6.0F;
+    for (unsigned group = first; group < 4; group += stride)
+        if (int status = float_entry_points(one, group))
+            return status;
     if (first != 0)
         return 0;
-    const float one = static_cast<float>(seed) - 6.0F;
     auto& results = *static_cast<math_outputs*>(workspace);
     if (const int status = check_atan2_axis(one))
         return status;

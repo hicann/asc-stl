@@ -20,6 +20,9 @@
 #include <asc/std/bit>
 
 namespace asc_stl_test_bit {
+static_assert(::asc::std::endian::little != ::asc::std::endian::big);
+static_assert(::asc::std::endian::native == ::asc::std::endian::little);
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
 #if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()

@@ -52,6 +52,11 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         s::atomic_fetch_xor(c, 2) != 3 || s::atomic_fetch_xor_explicit(c, 7, s::memory_order_relaxed) != 1 ||
         s::atomic_load(c) != 6)
         return 6;
+    if ((*c = seed + 2) != seed + 2 || c->load(s::memory_order_relaxed) != seed + 2)
+        return 13;
+    c->store(seed - 1, s::memory_order_relaxed);
+    if (static_cast<int>(*c) != seed - 1)
+        return 14;
     c->~cell();
     using flag = s::atomic_flag;
     auto* f = static_cast<flag*>(workspace);

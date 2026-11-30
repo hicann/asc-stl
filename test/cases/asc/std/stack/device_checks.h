@@ -37,7 +37,17 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (spare.top() != seed - 2)
         return 2;
 
-    return 0;
+    const int lvalue = seed + 3;
+    spare.push(lvalue);
+    spare.emplace(seed - 4);
+    spare.push(seed + 5);
+    const int order[] = {seed + 5, seed - 4, seed + 3, seed - 2};
+    for (int expected : order) {
+        if (spare.empty() || spare.top() != expected)
+            return 3;
+        spare.pop();
+    }
+    return spare.empty() && spare.size() == 0 ? 0 : 4;
 }
 }  // namespace asc_stl_test_stack
 

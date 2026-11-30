@@ -34,10 +34,72 @@ struct square {
         return n * n;
     }
 };
+
+CANN_ASC_STL_API int endpoints(int seed)
+{
+    namespace s = ::asc::std;
+    namespace r = ::asc::std::ranges;
+    int data[] = {seed - 2, seed - 1, seed, seed + 1};
+    const auto below = [seed](int x) { return x < seed; };
+    auto base = r::views::all(data);
+    auto prefix = r::views::take_while(base, below);
+    auto first = prefix.begin();
+    if (first == prefix.end() || *first != seed - 2 || *++first != seed - 1 || ++first != prefix.end())
+        return 1;
+    auto suffix = r::views::drop_while(base, below);
+    if (suffix.begin() != data + 2 || suffix.end() != data + 4)
+        return 2;
+    const auto dropped = r::views::drop(base, 2);
+    const auto taken = r::views::take(base, 2);
+    const auto empty = r::views::take(base, 0);
+    if (dropped.begin() != data + 2 || dropped.end() != data + 4 || taken.begin() != data || taken.end() != data + 2 ||
+        taken.size() != 2 || !empty.empty() || empty.begin() != empty.end())
+        return 3;
+    auto filtered = r::views::filter(base, below);
+    auto step = filtered.begin();
+    if (step == filtered.end() || *step != seed - 2 || *++step != seed - 1 || ++step != filtered.end())
+        return 4;
+    using split_range = r::subrange<s::counted_iterator<int*>, s::default_sentinel_t>;
+    split_range counted(s::counted_iterator<int*>{data, 4}, s::default_sentinel);
+    r::common_view<split_range> common(counted);
+    int visited = 0;
+    for (auto current = common.begin(), finish = common.end(); current != finish; ++current) {
+        if (visited == 4 || *current != data[visited++])
+            return 5;
+    }
+    if (visited != 4 || common.size() != 4 || common.base().begin().base() != data ||
+        common.base().begin().count() != 4)
+        return 6;
+    const auto no_values = r::subrange(data, data);
+    auto slice = r::subrange(data, data + 4);
+    const r::view_interface<decltype(slice)>& interface = slice;
+    if (no_values.begin() != no_values.end() || interface.empty() || interface.data() != data ||
+        interface.size() != 4 || interface.front() != seed - 2 || interface.back() != seed + 1 ||
+        interface[1] != seed - 1)
+        return 7;
+    auto one = r::single_view<int>(seed);
+    auto two = r::single_view<int>(seed + 1);
+    r::zip_view<decltype(one), decltype(two)> zip(one, two);
+    auto pair = zip.begin();
+    if (zip.size() != 1 || pair == zip.end() || s::get<0>(*pair) != seed || s::get<1>(*pair) != seed + 1 ||
+        ++pair != zip.end() || one.size() != 1 || one.data() != one.begin() || one.end() != one.begin() + 1)
+        return 8;
+    using array = s::array<int, 2>;
+    r::owning_view<array> owned(array{{0, 0}});
+    owned = r::owning_view<array>(array{{seed, -seed}});
+    if (owned.size() != 2 || owned.front() != seed || owned.back() != -seed)
+        return 9;
+    static_assert(s::is_same_v<r::borrowed_iterator_t<r::owning_view<array>>, r::dangling>);
+    static_assert(s::is_nothrow_constructible_v<r::dangling, decltype(owned.begin())>);
+    return 0;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     if (int result = check_views(seed))
         return 20 + result;
+    if (int result = endpoints(seed))
+        return 40 + result;
     int raw[] = {-3, -2, -1, seed - 7, 1, 2, 3};
     for (int size = 0; size <= 7; ++size) {
         auto source = asc::std::ranges::views::counted(raw + 0, size);

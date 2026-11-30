@@ -51,6 +51,12 @@ template <class _AlgPolicy, class _Compare, class _Iter, class _Sent, class _Tp,
 CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __equal_range(
     _Iter __first, _Sent __last, const _Tp& __value, _Compare&& __comp, _Proj&& __proj)
 {
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    // The Device bounds use 32-bit indices for short pointer ranges.
+    auto __lower = ::asc::std::__lower_bound<_AlgPolicy>(__first, __last, __value, __comp, __proj);
+    auto __upper = ::asc::std::__upper_bound<_AlgPolicy>(__lower, __last, __value, __comp, __proj);
+    return {__lower, __upper};
+#else
     auto __len = ::asc::std::distance(__first, __last);
     _Iter __end = _AlgPolicy::next(__first, __last);
     while (__len != 0) {
@@ -69,6 +75,7 @@ CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __equal_range(
         }
     }
     return pair<_Iter, _Iter>(__first, __first);
+#endif
 }
 
 template <class _ForwardIterator, class _Tp, class _Compare>

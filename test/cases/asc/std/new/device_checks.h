@@ -36,7 +36,14 @@ CANN_ASC_STL_API int check(int seed = 7)
     auto* p = asc::std::launder(first);
     const bool correct = p == second && p->value == 17;
     second->~record();
-    return correct ? 0 : 1;
+    if (!correct)
+        return 1;
+    alignas(int) unsigned char array_storage[2 * sizeof(int)];
+    auto* base = static_cast<void*>(array_storage);
+    if (::operator new[](sizeof(array_storage), base) != base)
+        return 2;
+    auto* array = ::new (base) int[2]{seed, -seed};
+    return static_cast<void*>(array) == base && array[0] == seed && array[1] == -seed ? 0 : 3;
 }
 }  // namespace asc_stl_test_new
 

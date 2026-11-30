@@ -84,7 +84,14 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 3;
     inner.destroy(p);
     inner.deallocate(p, 1);
-    return balance == 0 ? 0 : 4;
+    nested assigned(b, a);
+    assigned = inner;
+    if (assigned.outer_allocator().id != 1 || assigned.inner_allocator().outer_allocator().id != 2)
+        return 4;
+    assigned = nested(b, b);
+    if (assigned.outer_allocator().id != 2 || assigned.inner_allocator().outer_allocator().id != 2)
+        return 5;
+    return balance == 0 ? 0 : 6;
 }
 }  // namespace asc_stl_test_scoped_allocator
 

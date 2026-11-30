@@ -55,7 +55,7 @@ void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
 
 ## 约束说明
 
-- 提供placement对象生命周期和无动态分配的接口。
+- 该重载支持 Host、AI Core SIMD 和 AI Core SIMT。`ptr` 须指向具有足够大小和对齐的存储。
 
 ## 调用示例
 

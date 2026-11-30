@@ -63,7 +63,7 @@ No return value.
 
 ## Constraints
 
-- U must be implicitly bindable or convertible to T&; the constructor template excludes reference_wrapper of the same type, and an ordinary copy uses its implicit special members. The exception specification is determined by whether that reference conversion throws, not by copying the referenced object.
+- The forwarding constructor template participates only when the source can implicitly bind or convert to a valid `T&`. A source that cannot bind to a valid lvalue reference is excluded during overload resolution. The exception specification follows the reference conversion.
 
 - The source value must be bindable as a valid `T&`; a temporary object must not be used to establish a reference that would dangle afterwards.
 - The constructed wrapper does not own the object; the referenced object must remain valid while the wrapper is accessed.

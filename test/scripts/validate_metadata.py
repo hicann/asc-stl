@@ -159,25 +159,27 @@ def validate_dependencies(row: dict, registered: set[str]) -> list:
 
 def validate_case_mappings(row: dict, registered: set[str]) -> None:
     target = row["target"]
-    for field in ("semantic_case", "runtime_case"):
+    for field in ("semantic_case", "device_case", "runtime_case"):
         mapped = row.get(field, target)
         if not isinstance(mapped, str) or mapped not in registered:
             raise ValueError(f"{target}: {field} must name a registered product Header")
 
 
-def semantic_case_assets(row: dict, semantic_root: Path, applicability: dict) -> set[Path]:
+def semantic_case_assets(row: dict, test_root: Path, applicability: dict) -> set[Path]:
     target = row["target"]
+    semantic = row.get("semantic_case", target)
     expected: set[Path] = set()
     if applicability["host_semantic"]:
-        expected.add(semantic_root / "host.pass.cpp")
+        expected.add(case_path(test_root, semantic) / "host.pass.cpp")
     if applicability["device_compile"]:
+        device_root = case_path(test_root, row.get("device_case", semantic))
         device_cases = row.get("device_compile_cases", ["device.compile.asc"])
         if not isinstance(device_cases, list) or not device_cases:
             raise ValueError(f"{target}: device_compile_cases must be a non-empty list")
         for name in device_cases:
             if not isinstance(name, str) or Path(name).name != name or not name.endswith(".compile.asc"):
                 raise ValueError(f"{target}: invalid device_compile_cases entry: {name!r}")
-            expected.add(semantic_root / name)
+            expected.add(device_root / name)
     return expected
 
 
@@ -198,10 +200,9 @@ def validate_row(row: dict, registered: set[str], test_root: Path, runtime_manif
     dependencies = validate_dependencies(row, registered)
     validate_case_mappings(row, registered)
     root = case_path(test_root, target)
-    semantic_root = case_path(test_root, row.get("semantic_case", target))
     runtime_root = case_path(test_root, row.get("runtime_case", target))
     runtime_manifest = runtime_manifests.get(row.get("runtime_case", target))
-    expected = semantic_case_assets(row, semantic_root, applicability)
+    expected = semantic_case_assets(row, test_root, applicability)
     expected.update(applicable_runtime_assets(applicability, runtime_root, runtime_manifest))
     expected.update(local_case_assets(row, root))
     validate_negative_languages(row, target)

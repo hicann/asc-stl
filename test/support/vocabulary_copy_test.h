@@ -80,7 +80,7 @@ struct payload {
 };
 
 template <template <class> class Wrapper>
-constexpr bool check_traits()
+CANN_ASC_STL_API constexpr bool check_traits()
 {
     using M = Wrapper<move_only>;
     static_assert(!asc::std::is_copy_constructible_v<M> && !asc::std::is_copy_assignable_v<M>);

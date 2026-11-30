@@ -53,9 +53,8 @@ CANN_ASC_STL_API int expected_element(expected_sequence sequence, int index)
     return index ? 4 * index - 2 : 0;
 }
 
-CANN_ASC_STL_API int check(int seed, void* workspace)
+CANN_ASC_STL_API int check_values(int seed, int* a)
 {
-    auto* a = static_cast<int*>(workspace);
     a[0] = 91;
     a[5] = 96;
     ::asc::std::iota(a + 1, a + 5, seed - 9);
@@ -119,6 +118,10 @@ CANN_ASC_STL_API int check(int seed, void* workspace)
         ::asc::std::saturating_cast<unsigned char>(-1) != 0 || ::asc::std::saturating_cast<signed char>(500) != 127)
         return 7;
     return 0;
+}
+CANN_ASC_STL_API int check(int seed, void* workspace)
+{
+    return check_values(seed, static_cast<int*>(workspace));
 }
 }  // namespace asc_stl_test_numeric
 

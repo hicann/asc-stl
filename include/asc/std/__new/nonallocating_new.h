@@ -43,6 +43,14 @@ void* operator new(__SIZE_TYPE__, void* address) noexcept;
 #endif
 #endif
 
+#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+// The SIMT runtime wrapper already provides this placement overload.
+CANN_ASC_STL_DEVICE_API void* operator new[](__SIZE_TYPE__, void* address) noexcept
+{
+    return address;
+}
+#endif
+
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 enum class align_val_t : __SIZE_TYPE__ {};

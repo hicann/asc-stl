@@ -13376,6 +13376,7 @@
     },
     {
       "target": "asc/std/complex",
+      "device_case": "asc/std/complex",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -13570,6 +13571,7 @@
     },
     {
       "target": "asc/std/cstring",
+      "device_case": "asc/std/cstring",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -15021,6 +15023,7 @@
     },
     {
       "target": "asc/std/functional",
+      "device_case": "asc/std/functional",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -15279,6 +15282,7 @@
     },
     {
       "target": "asc/std/queue",
+      "device_case": "asc/std/queue",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -15393,6 +15397,7 @@
     },
     {
       "target": "asc/std/unordered_map",
+      "device_case": "asc/std/unordered_map",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -15422,6 +15427,7 @@
     },
     {
       "target": "asc/std/stack",
+      "device_case": "asc/std/stack",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -15447,6 +15453,7 @@
     },
     {
       "target": "asc/std/scoped_allocator",
+      "device_case": "asc/std/scoped_allocator",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -15472,6 +15479,7 @@
     },
     {
       "target": "asc/std/vector",
+      "device_case": "asc/std/vector",
       "visibility": "public",
       "additional_cases": [
         "aliasing.pass.cpp",
@@ -16324,6 +16332,7 @@
     },
     {
       "target": "asc/std/mdspan",
+      "device_case": "asc/std/mdspan",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -16825,6 +16834,7 @@
     },
     {
       "target": "asc/std/utility",
+      "device_case": "asc/std/utility",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -16897,6 +16907,7 @@
     },
     {
       "target": "asc/std/new",
+      "device_case": "asc/std/new",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -17314,6 +17325,7 @@
     },
     {
       "target": "asc/std/charconv",
+      "device_case": "asc/std/charconv",
       "visibility": "public",
       "dependencies": [
         "asc/__config",
@@ -18841,6 +18853,7 @@
         "asc/std/version"
       ],
       "semantic_case": "asc/std/linalg",
+      "device_case": "asc/std/type_traits",
       "applicability": {
         "host_header": true,
         "device_header": true,
@@ -18982,6 +18995,7 @@
     },
     {
       "target": "asc/std/random",
+      "device_case": "asc/std/random",
       "visibility": "public",
       "dependencies": [
         "asc/__config",

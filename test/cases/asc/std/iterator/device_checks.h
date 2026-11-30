@@ -62,6 +62,12 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (asc::std::ranges::advance(p, -8, values + 0) != -5 || p != values ||
         asc::std::ranges::next(p, 7, values + 4) != values + 4)
         return 9;
+    moved += 3;
+    if (moved.operator->() != values + 3 || *moved-- != 4 || *moved != seed)
+        return 10;
+    moved -= 1;
+    if (moved.base() != values + 1 || *(++moved) != seed || *(--moved) != -3 || asc::std::cend(values) != values + 4)
+        return 11;
     return 0;
 }
 }  // namespace asc_stl_test_iterator

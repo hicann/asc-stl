@@ -42,10 +42,17 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
 class reference_wrapper : public __weak_result_type<T> {
+    static CANN_ASC_STL_API constexpr T& __accept(T& value) noexcept
+    {
+        return value;
+    }
+    static CANN_ASC_STL_API void __accept(T&&) = delete;
+
 public:
     using type = T;
 
-    template <class U, class = enable_if_t<!is_same_v<remove_cvref_t<U>, reference_wrapper>>>
+    template <class U, class = enable_if_t<!is_same_v<remove_cvref_t<U>, reference_wrapper>>,
+        class = decltype(__accept(::asc::std::declval<U>()))>
     CANN_ASC_STL_API constexpr reference_wrapper(U&& value) noexcept(
         noexcept(reference_wrapper::__accept(::asc::std::forward<U>(value))))
         : pointer_(::asc::std::addressof(__accept(::asc::std::forward<U>(value))))
@@ -70,12 +77,6 @@ public:
     }
 
 private:
-    static CANN_ASC_STL_API constexpr T& __accept(T& value) noexcept
-    {
-        return value;
-    }
-    static void __accept(T&&) = delete;
-
     T* pointer_;
 };
 

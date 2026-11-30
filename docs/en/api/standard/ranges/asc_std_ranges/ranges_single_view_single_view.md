@@ -121,7 +121,7 @@ No return value.
 ## Constraints
 
 - Each form must satisfy the participation constraints listed in its prototype; the actually stored range or value must also satisfy the type requirements of the owning view.
-- Constructing the view does not copy the elements it borrows; the underlying storage and borrowed objects must cover the corresponding iterator and element access periods.
+- The view stores its element by value. Copying a view of the same specialization uses that specialization's copy constructor.
 - Forms marked noexcept must satisfy the requirement that the actual member operations do not throw; for the exact exception specifications, see the prototypes.
 
 ## Example

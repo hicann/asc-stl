@@ -55,7 +55,7 @@ void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
 
 ## Constraints
 
-- Provides placement object lifetime interfaces and interfaces without dynamic allocation.
+- This overload is available on Host and in AI Core SIMD and SIMT. `ptr` must point to sufficiently sized and aligned storage.
 
 ## Example
 

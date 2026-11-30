@@ -110,7 +110,7 @@ evaluate the filter predicate.
 
 ## Constraints
 
-- Provides overloads that execute sequentially and perform no dynamic memory allocation.
+- The overloads execute sequentially without dynamic allocation. The SIMD and SIMT paths search for the lower and upper bounds separately.
 
 ## Example
 

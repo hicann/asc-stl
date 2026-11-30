@@ -58,7 +58,37 @@ using float_t = float;
 using double_t = double;
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API float nanf(const char* tag) noexcept
 {
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    // A runtime tag would otherwise lower to the Host libc nanf symbol.
+    unsigned base = 10;
+    if (*tag == '0') {
+        ++tag;
+        base = 8;
+        if (*tag == 'x' || *tag == 'X') {
+            ++tag;
+            base = 16;
+        }
+    }
+    unsigned payload = 0;
+    for (; *tag != '\0'; ++tag) {
+        const char c = *tag;
+        unsigned digit = base;
+        if (c >= '0' && c <= '9')
+            digit = static_cast<unsigned>(c - '0');
+        else if (c >= 'a' && c <= 'f')
+            digit = static_cast<unsigned>(c - 'a' + 10);
+        else if (c >= 'A' && c <= 'F')
+            digit = static_cast<unsigned>(c - 'A' + 10);
+        if (digit >= base) {
+            payload = 0;
+            break;
+        }
+        payload = payload * base + digit;
+    }
+    return __builtin_bit_cast(float, 0x7fc00000U | (payload & 0x003fffffU));
+#else
     return __builtin_nanf(tag);
+#endif
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API float lerp(float a, float b, float t) noexcept
 {

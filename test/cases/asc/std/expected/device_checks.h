@@ -18,10 +18,15 @@
 #define ASC_STL_TEST_EXPECTED_DEVICE_CHECKS_H
 
 #include <asc/std/expected>
+#include <asc/std/type_traits>
+#include "../../../../support/vocabulary_copy_test.h"
 
 namespace asc_stl_test_expected {
 
 using result = asc::std::expected<int, short>;
+
+template <class T>
+using same_value_and_error = asc::std::expected<T, T>;
 
 struct plus_one {
     CANN_ASC_STL_API int operator()(int x) const
@@ -59,7 +64,10 @@ CANN_ASC_STL_API bool monads(Item&& item, bool good)
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using asc::std::swap;
-    result value(asc::std::in_place, seed), error(asc::std::unexpect, -3);
+    static_assert(asc::std::is_same_v<result::value_type, int> && asc::std::is_same_v<result::error_type, short>);
+    static_assert(asc_stl_copy_test::check_traits<same_value_and_error>());
+    constexpr asc::std::unexpect_t unexpect_tag{};
+    result value(asc::std::in_place, seed), error(unexpect_tag, -3);
     const result fixed_value = value, fixed_error = error;
     if (!monads(value, true) || !monads(error, false) || !monads(fixed_value, true) || !monads(fixed_error, false) ||
         !monads(asc::std::move(value), true) || !monads(asc::std::move(error), false) ||

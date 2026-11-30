@@ -56,6 +56,14 @@ CANN_ASC_STL_API int check(int seed = 7)
     pair1.swap(pair2);
     if (asc::std::get<0>(pair1) != 4 || asc::std::get<unsigned>(pair2) != 8 || pair1 == pair2)
         return 4;
+    using pair_type = decltype(pair1);
+    const pair_type earlier(seed, 1), later(seed, 2);
+    pair1 = earlier;
+    if (!(pair1 < later) || later < pair1 || !(pair1 == earlier))
+        return 5;
+    pair2 = pair_type(seed - 1, 9);
+    if (!(pair2 < pair1) || pair2.first != seed - 1 || pair2.second != 9)
+        return 6;
     return 0;
 }
 

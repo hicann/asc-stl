@@ -17,7 +17,9 @@
 #ifndef ASC_STL_TEST_VARIANT_DEVICE_CHECKS_H
 #define ASC_STL_TEST_VARIANT_DEVICE_CHECKS_H
 
+#include <asc/std/type_traits>
 #include <asc/std/variant>
+#include "../../../../support/vocabulary_copy_test.h"
 
 namespace asc_stl_test_variant {
 
@@ -29,12 +31,18 @@ struct sum {
     }
 };
 
+template <class T>
+using single_variant = asc::std::variant<T>;
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using asc::std::swap;
     using choice = asc::std::variant<int, short>;
-    static_assert(asc::std::variant_size_v<choice> == 2 &&
-        asc::std::is_same_v<asc::std::variant_alternative_t<1, choice>, short>);
+    static_assert(asc::std::variant_size<choice>::value == 2 && asc::std::variant_size_v<choice> == 2);
+    static_assert(asc::std::is_same_v<typename asc::std::variant_alternative<1, choice>::type, short>);
+    static_assert(asc::std::is_same_v<asc::std::variant_alternative_t<1, choice>, short>);
+    static_assert(asc::std::variant_npos == static_cast<asc::std::size_t>(-1));
+    static_assert(asc_stl_copy_test::check_traits<single_variant>());
     choice first(seed - 3), second(asc::std::in_place_index<1>, static_cast<short>(-2));
     choice* no_value = nullptr;
     if (asc::std::get_if<int>(no_value) || asc::std::get_if<1>(&first) || !asc::std::holds_alternative<short>(second) ||
@@ -56,7 +64,17 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (&asc::std::get<0>(first) != &stored || asc::std::visit(sum{}, first) != 12)
         return 5;
     first.emplace<1>(static_cast<short>(3));
-    return asc::std::get<1>(asc::std::move(first)) == 3 ? 0 : 6;  // NOLINT(build/include_what_you_use)
+    if (asc::std::get<1>(asc::std::move(first)) != 3)  // NOLINT(build/include_what_you_use)
+        return 6;
+    using nullable = asc::std::variant<asc::std::monostate, int>;
+    nullable empty, other_empty, set(seed);
+    if (empty.index() != 0 || !(empty == other_empty) || empty == set)
+        return 7;
+    empty.swap(set);
+    if (!(set == other_empty) || empty.index() != 1 || asc::std::get<int>(empty) != seed)
+        return 8;
+    empty.swap(other_empty);
+    return empty == set && asc::std::get<1>(other_empty) == seed ? 0 : 9;
 }
 
 }  // namespace asc_stl_test_variant

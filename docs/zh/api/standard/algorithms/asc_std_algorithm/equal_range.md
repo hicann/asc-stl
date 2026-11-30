@@ -108,7 +108,7 @@ template <class ForwardIterator, class T>
 
 ## 约束说明
 
-- 提供顺序执行且不进行动态内存分配的重载。
+- 顺序执行，无动态内存分配。SIMD 和 SIMT 路径分别查找下界和上界。
 
 ## 调用示例
 

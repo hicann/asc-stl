@@ -20,24 +20,58 @@
 #include <asc/std/cstring>
 
 namespace asc_stl_test_cstring {
+CANN_ASC_STL_API int bounded_copy(int seed)
+{
+    namespace s = ::asc::std;
+    const char input[] = {static_cast<char>('a' + seed), 'i', 'j', '\0'};
+    char output[] = {'L', 'k', '\0', '?', '?', 'R'};
+    if (s::strncat(output + 1, input, 2) != output + 1 || output[1] != 'k' || output[2] != input[0] ||
+        output[3] != 'i' || output[4] != '\0' || output[0] != 'L' || output[5] != 'R')
+        return 1;
+    const char fixed_width_input[] = {input[0], input[1]};
+    if (s::strncpy(output + 1, fixed_width_input, sizeof(fixed_width_input)) != output + 1 || output[1] != input[0] ||
+        output[2] != 'i' || output[3] != 'i' || output[5] != 'R')
+        return 2;
+    if (s::memcpy(output + 1, input, 4) != output + 1 || s::memcmp(output + 1, input, 4) != 0 ||
+        s::memmove(output + 2, output + 1, 3) != output + 2 || output[2] != input[0] || output[3] != 'i' ||
+        output[4] != 'j' || output[0] != 'L' || output[5] != 'R')
+        return 3;
+    return s::memset(output + 1, '0', 2) == output + 1 && output[1] == '0' && output[2] == '0' && output[3] == 'i' ? 0 :
+                                                                                                                     4;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    // Use local arrays, since device string literals can reside in GM.
+    const char initial[] = {'a', 'b', 'c', 'a', 0};
+    const char near[] = {'a', 'b', 'c', 'z', 0};
+    const char prefix[] = {'a', 'b', 'c', 0};
+    const char xy[] = {'x', 'y', 'z', 0};
+    const char xc[] = {'x', 'c', 0};
+    const char ab[] = {'a', 'b', 0};
+    const char bc[] = {'b', 'c', 0};
+    const char w[] = {'w', 0};
+    const char q[] = {'q', 0};
+    const char empty[] = {0};
+    const char appended[] = {'a', 'b', 'c', 'a', 'x', 'y', 0};
     char buf[16] = {};
     const char* const text = buf;
-    char* copied = asc::std::strcpy(buf, "abca");  // NOLINT(runtime/printf)
+    char* copied = asc::std::strcpy(buf, initial);  // NOLINT(runtime/printf)
     if (copied != buf || asc::std::strlen(buf) != 4 || asc::std::strchr(buf, 'a') != buf ||
         asc::std::strchr(text, 0) != text + 4 || asc::std::strrchr(buf, 'a') != buf + 3 ||
-        asc::std::strrchr(text, 'x') != nullptr || asc::std::strncmp(buf, "abcz", 3) != 0 ||
-        asc::std::strcmp(buf, "abc") <= 0)
+        asc::std::strrchr(text, 'x') != nullptr || asc::std::strncmp(buf, near, 3) != 0 ||
+        asc::std::strcmp(buf, prefix) <= 0)
         return 1;
-    if (asc::std::strpbrk(buf, "xc") != buf + 2 || asc::std::strpbrk(text, "") != nullptr ||
-        asc::std::strstr(buf, "bc") != buf + 1 || asc::std::strstr(text, "") != text ||
-        asc::std::strspn(buf, "ab") != 2 || asc::std::strcspn(text, "bc") != 1)
+    if (asc::std::strpbrk(buf, xc) != buf + 2 || asc::std::strpbrk(text, empty) != nullptr ||
+        asc::std::strstr(buf, bc) != buf + 1 || asc::std::strstr(text, empty) != text ||
+        asc::std::strspn(buf, ab) != 2 || asc::std::strcspn(text, bc) != 1)
         return 2;
-    if (asc::std::strcat(buf, "") != buf || asc::std::strncat(buf, "xyz", 2) != buf ||  // NOLINT(runtime/printf)
-        asc::std::strcmp(buf, "abcaxy") != 0)
+    if (asc::std::strcat(buf, w) != buf || buf[4] != 'w' || buf[5] != 0)  // NOLINT(runtime/printf)
+        return 8;
+    buf[4] = 0;
+    if (asc::std::strncat(buf, xy, 2) != buf || asc::std::strcmp(buf, appended) != 0)
         return 3;
-    if (asc::std::strncpy(buf, "q", 4) != buf || buf[0] != 'q' || buf[1] || buf[2] || buf[3] || buf[4] != 'x')
+    if (asc::std::strncpy(buf, q, 4) != buf || buf[0] != 'q' || buf[1] || buf[2] || buf[3] || buf[4] != 'x')
         return 4;
     unsigned char bytes[] = {0, 4, static_cast<unsigned char>(seed + 121), 255, 128};
     const unsigned char* src = bytes;
@@ -45,11 +79,17 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (asc::std::memcpy(copy, src, 5) != copy || asc::std::memcmp(copy, src, 5) != 0 || copy[5] != 99 ||
         asc::std::memchr(copy, 128, 5) != copy + 2 || asc::std::memchr(src, 255, 3) != nullptr)
         return 5;
+    copy[3] = 0;
+    if (asc::std::memcmp(copy, src, 5) >= 0)
+        return 9;
+    copy[3] = 255;
     if (asc::std::memmove(copy + 1, copy, 4) != copy + 1 || copy[3] != 128 || copy[4] != 255 ||
         asc::std::memmove(copy, copy + 1, 4) != copy || asc::std::memcmp(copy, bytes, 4) != 0)
         return 6;
     if (asc::std::memset(copy, -1, 2) != copy || copy[0] != 255 || copy[1] != 255 || copy[2] != 128)
         return 7;
+    if (const int failure = bounded_copy(seed))
+        return 10 + failure;
     return 0;
 }
 }  // namespace asc_stl_test_cstring

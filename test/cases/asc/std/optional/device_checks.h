@@ -18,6 +18,8 @@
 #define ASC_STL_TEST_OPTIONAL_DEVICE_CHECKS_H
 
 #include <asc/std/optional>
+#include <asc/std/type_traits>
+#include "../../../../support/vocabulary_copy_test.h"
 
 namespace asc_stl_test_optional {
 
@@ -31,6 +33,8 @@ CANN_ASC_STL_API bool ordered(const Left& left, const Right& right, int cmp)
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using asc::std::swap;
+    static_assert(asc::std::is_same_v<asc::std::optional<int>::value_type, int>);
+    static_assert(asc_stl_copy_test::check_traits<asc::std::optional>());
     asc::std::optional<int> empty(asc::std::nullopt);
     auto some = asc::std::make_optional(3 - seed);
     const asc::std::optional<int> same(-4);
@@ -55,10 +59,21 @@ CANN_ASC_STL_API int check(int seed = 7)
     int x = 11;
     asc::std::optional<int&> ref(x);
     *ref = -1;
-    if (x != -1 || &*ref != &x)
+    if (x != -1 || !static_cast<bool>(ref) || &*ref != &x || ref.operator->() != &x)
         return 4;
     ref = asc::std::nullopt;
-    return ref.has_value() ? 5 : 0;
+    if (static_cast<bool>(ref) || ref.has_value())
+        return 5;
+    asc_stl_copy_test::counts calls;
+    asc::std::optional<asc_stl_copy_test::payload> tracked(asc::std::in_place, calls, seed);
+    if (!tracked || tracked->value != seed || calls.live != 1)
+        return 6;
+    tracked.reset();
+    tracked.reset();
+    if (tracked || calls.live != 0)
+        return 7;
+    tracked.emplace(calls, seed + 1);
+    return tracked->value == seed + 1 && calls.live == 1 ? 0 : 8;
 }
 
 }  // namespace asc_stl_test_optional

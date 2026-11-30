@@ -37,16 +37,22 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (spare.front() != 2)
         return 2;
 
-    asc::std::priority_queue<int, sequence> heap;
+    asc::std::priority_queue<int, sequence> heap, reversed;
+    if (!heap.empty() || heap.size() != 0)
+        return 3;
     for (int i = -2; i <= 2; ++i)
         heap.emplace(i + seed);
+    reversed.emplace(seed - 9);
+    heap.swap(reversed);
+    if (heap.size() != 1 || heap.top() != seed - 9 || reversed.empty() || reversed.size() != 5)
+        return 4;
     for (int i = 2; i >= -2; --i) {
-        if (heap.top() != seed + i)
-            return 3;
-        heap.pop();
+        if (reversed.top() != seed + i || reversed.size() != static_cast<unsigned>(i + 3))
+            return 5;
+        reversed.pop();
     }
 
-    return 0;
+    return reversed.empty() ? 0 : 6;
 }
 }  // namespace asc_stl_test_queue
 

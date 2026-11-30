@@ -20,9 +20,10 @@
 
 namespace asc_stl_test_cctype {
 
-CANN_ASC_STL_API int check()
+CANN_ASC_STL_API int check(int seed = 7)
 {
-    for (int i = 0; i != 256; ++i) {
+    for (unsigned offset = 0; offset < 256; ++offset) {
+        const int i = static_cast<int>((offset + static_cast<unsigned>(seed)) & 255u);
         const bool upper = i >= 'A' && i <= 'Z';
         const bool lower = i >= 'a' && i <= 'z';
         const bool digit = i >= '0' && i <= '9';

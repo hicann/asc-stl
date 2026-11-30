@@ -62,7 +62,7 @@ The return type is determined per prototype (`float`). Returns a quiet NaN of ty
 
 ## Constraints
 
-- Provides float function overloads, evaluation type aliases, comparison functions, nanf, and classification macros.
+- In SIMT, `tag` must point to a null-terminated string and may be supplied at runtime. The payload uses the low 22 bits of a decimal value, an octal value prefixed by `0`, or a hexadecimal value prefixed by `0x` or `0X`. An empty or invalid tag produces a zero payload.
 
 ## Example
 

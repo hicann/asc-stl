@@ -17,9 +17,12 @@
 #ifndef ASC_STL_TEST_ALGORITHM_DEVICE_CHECKS_H
 #define ASC_STL_TEST_ALGORITHM_DEVICE_CHECKS_H
 
+#include <asc/__detail/attributes.h>
 #include <asc/std/algorithm>
 #include <asc/std/random>
+#include "support/classic_device_checks.h"
 #include "support/private_sort.h"
+#include "support/v1_algorithm_semantics.h"
 
 namespace asc_stl_test_algorithm {
 struct less {
@@ -41,16 +44,106 @@ struct add {
     }
 };
 
-CANN_ASC_STL_API int check(int seed = 7)
+CANN_ASC_STL_API int range_writes(int seed)
+{
+    namespace r = ::asc::std::ranges;
+    const int input[] = {seed, seed + 1, seed, seed + 3};
+    int out[] = {0, 0, 0, 0, -51};
+    r::copy_result<const int*, int*> copy = r::copy(input, out);
+    if (copy.in != input + 4 || copy.out != out + 4 || out[0] != seed || out[1] != seed + 1 || out[2] != seed ||
+        out[3] != seed + 3 || out[4] != -51)
+        return 1;
+    if (r::fill(out, out + 4, -52) != out + 4 || out[0] != -52 || out[1] != -52 || out[2] != -52 || out[3] != -52 ||
+        out[4] != -51)
+        return 2;
+    const auto is_seed = [seed](int x) { return x == seed; };
+    r::copy_if_result<const int*, int*> kept = r::copy_if(input, out, is_seed);
+    if (kept.in != input + 4 || kept.out != out + 2 || out[0] != seed || out[1] != seed || out[2] != -52)
+        return 3;
+    r::remove_copy_if_result<const int*, int*> skipped = r::remove_copy_if(input, out, is_seed);
+    if (skipped.in != input + 4 || skipped.out != out + 2 || out[0] != seed + 1 || out[1] != seed + 3 || out[2] != -52)
+        return 4;
+    int yes[] = {0, 0, -53};
+    out[0] = -52;
+    r::partition_copy_result<const int*, int*, int*> split = r::partition_copy(input, yes, out, is_seed);
+    if (split.in != input + 4 || split.out1 != yes + 2 || split.out2 != out + 2 || yes[0] != seed || yes[1] != seed ||
+        yes[2] != -53 || out[0] != seed + 1 || out[1] != seed + 3 || out[2] != -52)
+        return 5;
+    int mixed[] = {seed, seed + 1, seed, seed + 3};
+    const auto tail = r::remove_if(mixed, is_seed);
+    if (tail.begin() != mixed + 2 || tail.end() != mixed + 4 || mixed[0] != seed + 1 || mixed[1] != seed + 3)
+        return 6;
+    r::unary_transform_result<const int*, int*> transformed = r::transform(input, out, [](int x) { return x + 4; });
+    if (transformed.in != input + 4 || transformed.out != out + 4 || out[0] != seed + 4 || out[1] != seed + 5 ||
+        out[2] != seed + 4 || out[3] != seed + 7 || out[4] != -51)
+        return 7;
+    return 0;
+}
+
+struct token {
+    int value;
+    CANN_ASC_STL_API operator int() const&
+    {
+        return value;
+    }
+    CANN_ASC_STL_API operator int() &&
+    {
+        return -value;
+    }
+};
+
+CANN_ASC_STL_API int range_results(int seed)
+{
+    namespace r = ::asc::std::ranges;
+    const r::in_fun_result<token, token> in_fun{{seed}, {seed + 1}};
+    r::for_each_result<int, int> copied_fun = in_fun;
+    r::for_each_n_result<int, int> moved_fun = r::in_fun_result<token, token>{{seed}, {seed + 1}};
+    if (copied_fun.in != seed || copied_fun.fun != seed + 1 || moved_fun.in != -seed || moved_fun.fun != -seed - 1)
+        return 1;
+    const r::in_out_result<token, token> out{{seed}, {seed + 1}};
+    r::in_out_result<int, int> copied_out = out;
+    r::in_out_result<int, int> moved_out = r::in_out_result<token, token>{{seed}, {seed + 1}};
+    if (copied_out.in != seed || copied_out.out != seed + 1 || moved_out.in != -seed || moved_out.out != -seed - 1)
+        return 2;
+    const r::in_in_out_result<token, token, token> in_in_out{{seed}, {seed + 1}, {seed + 2}};
+    r::in_in_out_result<int, int, int> copied_in_in_out = in_in_out;
+    r::in_in_out_result<int, int, int> moved_in_in_out =
+        r::in_in_out_result<token, token, token>{{seed}, {seed + 1}, {seed + 2}};
+    if (copied_in_in_out.in1 != seed || copied_in_in_out.in2 != seed + 1 || copied_in_in_out.out != seed + 2 ||
+        moved_in_in_out.in1 != -seed || moved_in_in_out.in2 != -seed - 1 || moved_in_in_out.out != -seed - 2)
+        return 3;
+    const r::in_out_out_result<token, token, token> in_out_out{{seed}, {seed + 1}, {seed + 2}};
+    r::in_out_out_result<int, int, int> copied_in_out_out = in_out_out;
+    r::in_out_out_result<int, int, int> moved_in_out_out =
+        r::in_out_out_result<token, token, token>{{seed}, {seed + 1}, {seed + 2}};
+    if (copied_in_out_out.in != seed || copied_in_out_out.out1 != seed + 1 || copied_in_out_out.out2 != seed + 2 ||
+        moved_in_out_out.in != -seed || moved_in_out_out.out1 != -seed - 1 || moved_in_out_out.out2 != -seed - 2)
+        return 4;
+    return 0;
+}
+
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_ordering_and_ranges(int seed)
 {
     namespace s = ::asc::std;
-    if (asc_stl_private_sort_test::check(seed) != 0)
-        return 25;
-    int values[] = {seed, 4, 6, 2, 9, 1};
-    // Keep this oracle independent of the input. CANN 9.3 can miscopy a
-    // constant aggregate from global memory into a lane-private array.
-    const volatile int one = 1;
-    const int sorted[] = {one, 2 * one, 4 * one, 6 * one, 7 * one, 9 * one};
+    // Materialize the lane-private input and independent oracle with scalar
+    // stores. CANN 9.3 can miscompile aggregate copies from global memory.
+    int values[6];
+    volatile int* const input = values;
+    input[0] = seed;
+    input[1] = 4;
+    input[2] = 6;
+    input[3] = 2;
+    input[4] = 9;
+    input[5] = 1;
+    int sorted_storage[6];
+    volatile int* const expected = sorted_storage;
+    expected[0] = 1;
+    expected[1] = 2;
+    expected[2] = 4;
+    expected[3] = 6;
+    expected[4] = 7;
+    expected[5] = 9;
+    const int* const sorted = sorted_storage;
     s::make_heap(values, values + 5, less{});
     s::push_heap(values, values + 6, less{});
     if (values[0] != 9 || !s::is_heap(values, values + 6))
@@ -95,11 +188,34 @@ CANN_ASC_STL_API int check(int seed = 7)
         s::ranges::min_element(range) != range || s::ranges::min(range) != 1 ||
         s::ranges::fold_left(range, 1, add{}) != 9)
         return 10;
+    const auto descending = [](int a, int b) { return a > b; };
+    if (s::equal(range, range + 3, range, range + 4) || s::is_heap(range, range + 4) ||
+        s::is_sorted(sorted, sorted + 6, descending) || s::is_permutation(range, range + 4, sorted, sorted + 6) ||
+        s::includes(range, range + 4, sorted, sorted + 6))
+        return 12;
     int second[] = {2, 3};
-    const auto combined = s::ranges::transform(range, second, sample, add{});
+    const s::ranges::binary_transform_result<int*, int*, int*> combined =
+        s::ranges::transform(range, second, sample, add{});
     if (combined.in1 != range + 2 || combined.in2 != second + 2 || combined.out != sample + 2 || sample[0] != 3 ||
         sample[1] != 4)
         return 11;
+    return 0;
+}
+
+CANN_ASC_STL_API int check(int seed = 7)
+{
+    if (const int failure = asc_stl_test_classic_algorithm::check(seed))
+        return failure;
+    if (const auto failure = asc_stl_private_sort_test::check(seed))
+        return 25 + failure;
+    if (asc_stl_v1_algorithm_test::evaluate() != 0)
+        return 31;
+    if (const int failure = check_ordering_and_ranges(seed))
+        return failure;
+    if (const auto failure = range_writes(seed))
+        return 1100 + failure;
+    if (const auto failure = range_results(seed))
+        return 1200 + failure;
     return 0;
 }
 }  // namespace asc_stl_test_algorithm

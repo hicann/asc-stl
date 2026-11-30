@@ -18,8 +18,62 @@
 #define ASC_STL_TEST_MEMORY_DEVICE_CHECKS_H
 
 #include <asc/std/memory>
+#include "../../../../support/vocabulary_copy_test.h"
 
 namespace asc_stl_test_memory {
+
+struct fixed_allocator {
+    using value_type = asc_stl_copy_test::payload;
+    using size_type = asc::std::size_t;
+    value_type* storage;
+    unsigned allocations;
+    unsigned deallocations;
+    bool selected = false;
+
+    CANN_ASC_STL_API value_type* allocate(size_type count)
+    {
+        if (count != 1)
+            return nullptr;
+        ++allocations;
+        return storage;
+    }
+    CANN_ASC_STL_API void deallocate(value_type* pointer, size_type count) noexcept
+    {
+        if (pointer == storage && count == 1)
+            ++deallocations;
+    }
+    CANN_ASC_STL_API size_type max_size() const noexcept
+    {
+        return 1;
+    }
+    CANN_ASC_STL_API fixed_allocator select_on_container_copy_construction() const noexcept
+    {
+        return {storage, 0, 0, true};
+    }
+};
+
+CANN_ASC_STL_API int allocator_contract(int seed)
+{
+    namespace s = asc::std;
+    using payload = asc_stl_copy_test::payload;
+    using traits = s::allocator_traits<fixed_allocator>;
+    alignas(16) unsigned char raw[sizeof(payload)];
+    auto* storage = reinterpret_cast<payload*>(raw);
+    fixed_allocator allocator{storage, 0, 0, false};
+    if (traits::max_size(allocator) != 1 || !traits::select_on_container_copy_construction(allocator).selected ||
+        allocator.selected || s::assume_aligned<16>(raw) != raw || s::to_address(storage) != storage)
+        return 13;
+    auto* value = traits::allocate(allocator, 1);
+    if (value != storage || allocator.allocations != 1)
+        return 14;
+    asc_stl_copy_test::counts count;
+    traits::construct(allocator, value, count, seed);
+    const bool alive = count.live == 1 && value->value == seed;
+    traits::destroy(allocator, value);
+    traits::deallocate(allocator, value, 1);
+    return alive && count.live == 0 && allocator.deallocations == 1 ? 0 : 15;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     alignas(16) unsigned char storage[32]{};
@@ -73,7 +127,7 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (asc::std::construct_at(dst, 11) != dst || *asc::std::addressof(*dst) != 11)
         return 12;
     asc::std::destroy_at(dst);
-    return 0;
+    return allocator_contract(seed);
 }
 }  // namespace asc_stl_test_memory
 

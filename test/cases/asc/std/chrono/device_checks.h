@@ -61,6 +61,17 @@ CANN_ASC_STL_API int check(int seed = 7)
     if ((c::December + c::months(1)) != c::January || (c::Sunday - c::days(1)) != c::Saturday ||
         (c::January - c::December) != c::months(1) || (c::Sunday - c::Saturday) != c::days(1))
         return 8;
+    if (!c::February.ok() || c::month(0).ok() || c::month(13).ok() || !y.ok() || c::year(-32768).ok())
+        return 9;
+    c::year nonleap = y;
+    nonleap -= c::years(100);
+    const c::year_month_day_last leap_end(y, c::February / c::last);
+    const c::year_month_day_last nonleap_end(nonleap, c::February / c::last);
+    if (nonleap != c::year(1900) || !leap_end.ok() || leap_end.year() != y || leap_end.month() != c::February ||
+        leap_end.day() != c::day(29) || nonleap_end.day() != c::day(28))
+        return 10;
+    if (c::year_month_day_last(y, c::month(13) / c::last).ok())
+        return 11;
     return 0;
 }
 }  // namespace asc_stl_test_chrono

@@ -82,8 +82,10 @@ public:
     {}
 #endif
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp2 = _Tp)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!is_same_v<remove_cvref_t<_Tp2>, single_view> && copy_constructible<_Tp2>)))
+    // Below, exclude this overload before checking copy construction of the argument.
+    // Testing that property for single_view itself would look at this constructor again.
+    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp2 = _Tp, enable_if_t<!is_same_v<remove_cvref_t<_Tp2>, single_view>, int> = 0)
+    CANN_ASC_STL_DETAIL_REQUIRES((copy_constructible<_Tp2>))
     CANN_ASC_STL_API constexpr explicit single_view(const _Tp2& __t) noexcept(is_nothrow_copy_constructible_v<_Tp2>)
         : view_interface<single_view<_Tp>>(), __value_(in_place_t{}, __t)
     {}

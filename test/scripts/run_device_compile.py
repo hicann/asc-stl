@@ -383,7 +383,7 @@ def semantic_tasks(
     for row in rows:
         if not row["applicability"]["device_compile"]:
             continue
-        target = row.get("semantic_case", row["target"])
+        target = row.get("device_case", row.get("semantic_case", row["target"]))
         for name in row.get("device_compile_cases", ["device.compile.asc"]):
             identity = (target, name)
             if identity not in seen:

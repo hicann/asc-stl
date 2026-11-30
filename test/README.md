@@ -49,7 +49,7 @@ fixtures used by several headers and the CANN launch and result-checking code.
 | --- | --- |
 | `*.pass.cpp` | Host runtime assertions and compile-time contracts. CMake discovers positive cases and labels them by header. |
 | `*.fail.cpp`, `*.fail.asc` | Unsupported or ill-formed uses. Register the expected negative case in the header metadata. |
-| `device.compile.asc` | Device overload and type instantiation. Shared semantic cases can also be selected by header metadata. |
+| `device.compile.asc` | Device overload and type instantiation. Use `device_case` in header metadata to select a Device case separately from the shared `semantic_case`. |
 | `device_checks.h`, `simd_checks.h` | Executable device contracts. The common runner reports a result for each header and fails if any selected contract fails. |
 | `examples.json` | Language modes and expected outcomes for that header's executable API pages. Headers that only forward or declare no API can have no registry. |
 
@@ -95,9 +95,11 @@ python3 scripts/run_hardware_case.py --timeout 120 --log build/std-950-cxx17/har
   "$PWD/build/std-950-cxx17/asc_stl_std_runtime"
 ```
 
-Select `-DASC_STL_STD_MODE=simd` to run the D-SIMD contracts for `bit`, `cmath`,
-`compare` and `ctime`. Omitting the mode selects D-SIMT. For either mode,
-omitting `ASC_STL_STD_HEADERS` runs every registered check for that mode. The
+Select `-DASC_STL_STD_MODE=simd` to run D-SIMD contracts, such as those for
+`algorithm`, `array` and `numeric`. Omitting the mode selects D-SIMT.
+With either mode, omitting `ASC_STL_STD_HEADERS` runs every registered check for
+that mode. Use `device.compile.asc` for compile-time contracts and
+`device_checks.h` or `simd_checks.h` for assertions evaluated inside the kernel. The
 hardware and Cannsim gates compile D-SIMT in batches of up to eight headers.
 Each batch has its own executable and log, with a separate result for each header.
 The D-SIMT `bitset` check distributes shift counts across 32 lanes and

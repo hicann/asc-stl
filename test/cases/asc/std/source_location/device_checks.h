@@ -24,6 +24,8 @@ namespace asc_stl_test_source_location {
 CANN_ASC_STL_API int check()
 {
     using location = asc::std::source_location;
+    constexpr location default_site{};
+    static_assert(default_site.line() == 0 && default_site.column() == 0);
     constexpr auto explicit_site = location::current(nullptr, nullptr, 65535U, 23U);
     static_assert(explicit_site.line() == 65535U && explicit_site.column() == 23U);
     constexpr unsigned line = __LINE__ + 1;
