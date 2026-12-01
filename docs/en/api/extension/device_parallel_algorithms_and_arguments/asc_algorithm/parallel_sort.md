@@ -28,7 +28,7 @@
 
 Header: `<asc/algorithm>`.
 
-`asc::parallel::sort` asynchronously sorts the input range in place under the given comparison relation.
+`asc::parallel::sort` asynchronously sorts the input range in place under the given comparison relation. Empty and single-element ranges require no comparisons or element assignments. Radix key transformations for floating-point values and narrow signed integers use the width of the input element.
 
 ## Function Prototype
 

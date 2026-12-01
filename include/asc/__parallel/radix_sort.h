@@ -48,6 +48,9 @@ constexpr __SIZE_TYPE__ sort_insertion_threshold = 32;
 template <class Random, class Compare>
 CANN_ASC_STL_DEVICE_API void insertion_sort_range(Random first, Random last, Compare compare)
 {
+    if (first == last) {
+        return;
+    }
     for (Random current = first + 1; current != last; ++current) {
         auto value = static_cast<decltype(*current)&&>(*current);
         Random position = current;
@@ -67,20 +70,21 @@ template <class Element>
 CANN_ASC_STL_DEVICE_API unsigned long long radix_key_pattern(const Element& value)
 {
     static_assert(sizeof(Element) <= sizeof(unsigned long long), "radix key pattern must fit one pattern word");
+    const unsigned long long sign = 1ULL << (8 * sizeof(Element) - 1);
+    const unsigned long long mask = sign | (sign - 1);
     if constexpr (asc::std::is_floating_point<Element>::value) {
         unsigned long long bits = 0;
         const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&value);
         for (__SIZE_TYPE__ index = 0; index < sizeof(Element); ++index) {
             bits |= static_cast<unsigned long long>(bytes[index]) << (8 * index);
         }
-        const unsigned long long sign = 1ULL << (8 * sizeof(Element) - 1);
-        return (bits & sign) != 0 ? ~bits : bits | sign;
+        return (bits & sign) != 0 ? bits ^ mask : bits | sign;
     } else {
         // Conversion to the unsigned pattern wraps modulo 2^64, so the low
         // bytes are the two's-complement representation of the value.
         unsigned long long bits = static_cast<unsigned long long>(value);
         if (!asc::std::is_unsigned<Element>::value) {
-            bits ^= 1ULL << (8 * sizeof(Element) - 1);
+            bits = (bits & mask) ^ sign;
         }
         return bits;
     }

@@ -16,8 +16,56 @@
 
 #include <asc/__algorithm/frontend.h>
 
+namespace {
+bool check_insertion_sort()
+{
+    int values[] = {3, 1, 2};
+    int comparisons = 0;
+    auto less = [&comparisons](int left, int right) {
+        ++comparisons;
+        return left < right;
+    };
+    asc::detail::insertion_sort_range(values + 3, values + 3, less);
+    asc::detail::insertion_sort_range(values, values + 1, less);
+    if (comparisons != 0 || values[0] != 3 || values[1] != 1 || values[2] != 2)
+        return false;
+    asc::detail::insertion_sort_range(values, values + 3, less);
+    return values[0] == 1 && values[1] == 2 && values[2] == 3;
+}
+
+bool check_radix_keys()
+{
+    using asc::detail::radix_key_pattern;
+    return radix_key_pattern(-1.0F) == 0x407fffffULL && radix_key_pattern(1.0F) == 0xbf800000ULL &&
+        radix_key_pattern(-1.0) == 0x400fffffffffffffULL && radix_key_pattern(1.0) == 0xbff0000000000000ULL &&
+        radix_key_pattern(static_cast<signed char>(-1)) == 0x7f &&
+        radix_key_pattern(static_cast<signed char>(0)) == 0x80;
+}
+
+bool check_radix_sort()
+{
+    constexpr unsigned count = asc::detail::sort_insertion_threshold;
+    float input[count]{};
+    float scratch[count]{};
+    __SIZE_TYPE__ histogram[256]{};
+    for (unsigned index = 0; index < count; ++index)
+        input[index] = static_cast<float>(count / 2) - static_cast<float>(index);
+    auto less = [](float left, float right) { return left < right; };
+    asc::detail::radix_sort_operation<float*, decltype(less)>{input, input + count, less, histogram, scratch}();
+    for (unsigned index = 0; index < count; ++index) {
+        if (input[index] != static_cast<float>(index + 1) - static_cast<float>(count / 2))
+            return false;
+    }
+    return true;
+}
+}  // namespace
+
 int main()
 {
     static_assert(__is_trivially_copyable(asc::device_policy));
-    return 0;
+    if (!check_insertion_sort())
+        return 1;
+    if (!check_radix_keys())
+        return 2;
+    return check_radix_sort() ? 0 : 3;
 }
