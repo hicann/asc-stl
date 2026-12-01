@@ -35,11 +35,8 @@ namespace asc::detail {
 
 // Caller-owned scratch contract: submission never allocates and never
 // synchronizes, so every byte of working memory an algorithm needs must
-// already be reachable through the policy's temporary_storage_ref. The two
-// entry points below are the uniform gate for that contract:
-// validate_parallel_policy/require_temporary_storage front-load the
-// null-stream and capacity checks before anything is submitted, and the
-// *_pointer helpers carve typed, aligned views out of the registered block.
+// already be reachable through the policy's temporary_storage_ref. Submission
+// validates the stream, and typed views check the registered space and capacity.
 // Parallelized algorithms (sort buffers, scan scratch, two-phase reduction
 // partials) must route through this gate instead of introducing runtime
 // allocation on the submit path.
@@ -62,32 +59,31 @@ CANN_ASC_STL_HOST_API execution_status require_temporary_storage(device_policy p
     return execution_status{};
 }
 
-// Carves a T-typed view out of the policy storage at the given byte offset.
-// Defenses, mirroring the aligned-slot arithmetic of make_synchronous_slot:
-// the offset is rounded up to alignof(T), because an unaligned global-memory
-// access is a hardware fault on the device, and a request that would cross
-// the end of the storage block yields nullptr instead of a silently invalid
-// pointer. Callers that passed require_temporary_storage always receive a
-// usable pointer; nullptr therefore means the caller skipped the gate or
-// asked for a type larger than the whole block.
+// Returns space for count elements starting at or after the byte offset.
+// On success, next_offset can be used as the start of the following region.
 template <class T>
-CANN_ASC_STL_HOST_API T* temporary_storage_pointer(device_policy policy, __SIZE_TYPE__ offset = 0) noexcept
+CANN_ASC_STL_HOST_API T* temporary_storage_pointer(device_policy policy, __SIZE_TYPE__ offset = 0,
+    __SIZE_TYPE__ count = 1, __SIZE_TYPE__* next_offset = nullptr) noexcept
 {
     temporary_storage_ref storage = policy.temporary_storage();
-    unsigned char* data = static_cast<unsigned char*>(storage.data());
-    if (data == nullptr || storage.space() != memory_space::global) {
-        return nullptr;
-    }
+    const auto begin = reinterpret_cast<__UINTPTR_TYPE__>(storage.data());
     const __SIZE_TYPE__ capacity = storage.size_bytes();
-    if (offset > capacity) {
+    if (storage.data() == nullptr || storage.space() != memory_space::global || offset > capacity ||
+        capacity > __UINTPTR_MAX__ - begin || count == 0) {
         return nullptr;
     }
+
     const __SIZE_TYPE__ alignment = alignof(T);
-    const __SIZE_TYPE__ adjustment = (alignment - offset % alignment) % alignment;
-    if (adjustment > capacity - offset || sizeof(T) > capacity - offset - adjustment) {
+    const __SIZE_TYPE__ padding = (alignment - (begin + offset) % alignment) % alignment;
+    const __SIZE_TYPE__ available = capacity - offset;
+    if (padding > available || count > (available - padding) / sizeof(T)) {
         return nullptr;
     }
-    return reinterpret_cast<T*>(data + offset + adjustment);
+    const __SIZE_TYPE__ start = offset + padding;
+    if (next_offset != nullptr) {
+        *next_offset = start + count * sizeof(T);
+    }
+    return reinterpret_cast<T*>(begin + start);
 }
 
 }  // namespace asc::detail

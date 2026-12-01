@@ -70,7 +70,7 @@ asc::execution_status sort(asc::device_policy policy, Random first, Random last,
 - All GM ranges of the inputs and outputs, scalar results, and the temporary storage actually consumed must remain valid from before submission until the stream task completes. Function objects are copied by value, but the device pointers they capture are also subject to the same lifetime constraint.
 - Before synchronization or a correctly established dependency, the Host or other streams must not read, write, or release this storage; a successful execution_status return only means the work was submitted, not that the results are readable.
 
-- If the sort uses N elements of type T, the general comparison path may use a GM temporary region of at least N*sizeof(T) bytes aligned to alignof(T); the radix path for natural-order arithmetic keys of no more than 8 bytes requires 256*sizeof(size_t)+N*sizeof(T) bytes and must satisfy both size_t and T alignment. When the workspace is insufficient or the input is very small, an insertion path that uses no temporary region is taken, and the complexity of the workspace-optimized path is not guaranteed. All byte-count computations must be representable.
+- For N elements of type T, merge sort needs room for N aligned T elements in GM. Radix sort for natural-order arithmetic keys of at most 8 bytes first reserves 256 aligned size_t counters, then N aligned T elements. Capacity includes any padding before either region. If only the element buffer fits, sort can use merge sort. Small inputs or insufficient space for the element buffer use insertion sort.
 
 - Uses C++17 and submits from the Host side of a BiSheng ASC translation unit.
 - Input ranges must be contiguous, support random access, and be accessible by the device.

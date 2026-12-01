@@ -53,7 +53,7 @@ asc::execution_status stable_partition(asc::device_policy policy, Random first, 
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `policy` | Input | Device execution policy used to specify the stream, temporary storage, and execution requirements. |
+| `policy` | Input | Device execution policy used to specify the stream, temporary storage, and execution requirements. Leading alignment padding counts against the available temporary storage. |
 | `first` | Input | Iterator or pointer to the start of the input range. |
 | `last` | Input | End position of the input range, not included. |
 | `output_count` | Output | Number of elements in the leading segment that satisfy the predicate, that is, the distance of the partition boundary relative to first. |

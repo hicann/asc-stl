@@ -53,7 +53,7 @@ asc::execution_status stable_partition(asc::device_policy policy, Random first, 
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `policy` | 输入 | Device执行策略，用于指定Stream、临时存储和执行要求。 |
+| `policy` | 输入 | Device执行策略，用于指定Stream、临时存储和执行要求。计算可用临时区容量时，须扣除起始地址的对齐填充。 |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
 | `output_count` | 输出 | 满足谓词的前段元素数，即分区边界相对于first的距离。 |

@@ -170,8 +170,6 @@ template <class Value>
 CANN_ASC_STL_HOST_API synchronous_slot<Value> make_synchronous_slot(device_policy policy) noexcept
 {
     synchronous_slot<Value> slot{};
-    // Shares the null-stream/size validation with the sort frontends through
-    // require_temporary_storage instead of duplicating it here.
     execution_status status = require_temporary_storage(policy, sizeof(Value));
     if (!status.success()) {
         slot.status = status;
@@ -679,21 +677,15 @@ CANN_ASC_STL_HOST_API execution_status sort(
     constexpr bool radix_path = detail::natural_order_compare<Compare>::value &&
         (asc::std::is_integral<element>::value || asc::std::is_floating_point<element>::value) && sizeof(element) <= 8;
     if (radix_path) {
-        constexpr __SIZE_TYPE__ histogram_bytes = 256 * sizeof(__SIZE_TYPE__);
-        if (detail::require_temporary_storage(policy, histogram_bytes + count * sizeof(element)).success()) {
-            __SIZE_TYPE__* histogram = detail::temporary_storage_pointer<__SIZE_TYPE__>(policy);
-            // The histogram block is a whole number of size_t slots, so the
-            // element scratch behind it stays suitably aligned for the
-            // at-most-eight-byte keys accepted above.
-            element* scratch = detail::temporary_storage_pointer<element>(policy, histogram_bytes);
+        __SIZE_TYPE__ histogram_end = 0;
+        __SIZE_TYPE__* histogram = detail::temporary_storage_pointer<__SIZE_TYPE__>(policy, 0, 256, &histogram_end);
+        element* scratch = detail::temporary_storage_pointer<element>(policy, histogram_end, count);
+        if (histogram != nullptr && scratch != nullptr) {
             return detail::submit(
                 policy, detail::radix_sort_operation<Random, Compare>{first, last, compare, histogram, scratch});
         }
     }
-    element* buffer = nullptr;
-    if (detail::require_temporary_storage(policy, count * sizeof(element)).success()) {
-        buffer = detail::temporary_storage_pointer<element>(policy);
-    }
+    element* buffer = detail::temporary_storage_pointer<element>(policy, 0, count);
     return detail::submit(policy, detail::merge_sort_operation<Random, Compare>{first, last, compare, buffer});
 }
 
@@ -706,10 +698,7 @@ CANN_ASC_STL_HOST_API execution_status stable_partition(device_policy policy, Ra
     // One scratch element per input permits a single classification pass and O(n) moves.
     using element = typename asc::std::remove_cvref<decltype(*first)>::type;
     const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
-    element* buffer = nullptr;
-    if (detail::require_temporary_storage(policy, count * sizeof(element)).success()) {
-        buffer = detail::temporary_storage_pointer<element>(policy);
-    }
+    element* buffer = detail::temporary_storage_pointer<element>(policy, 0, count);
     return detail::submit(policy,
         detail::stable_partition_operation<Random, UnaryPredicate>{first, last, output_count, predicate, buffer});
 }
