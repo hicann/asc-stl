@@ -697,15 +697,13 @@ CANN_ASC_STL_HOST_API execution_status sort(
     return detail::submit(policy, detail::merge_sort_operation<Random, Compare>{first, last, compare, buffer});
 }
 
-template <class Bidirectional, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status stable_partition(device_policy policy, Bidirectional first, Bidirectional last,
+template <class Random, class UnaryPredicate>
+CANN_ASC_STL_HOST_API execution_status stable_partition(device_policy policy, Random first, Random last,
     ::asc::std::size_t* output_count, UnaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
         return execution_status{execution_errc::invalid_argument};
-    // One buffer element per input element turns the O(n^2) rotation fallback
-    // into the O(n) two-pass form; without policy storage the operation keeps
-    // the storage-less rotation path.
+    // One scratch element per input permits a single classification pass and O(n) moves.
     using element = typename asc::std::remove_cvref<decltype(*first)>::type;
     const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
     element* buffer = nullptr;
@@ -713,8 +711,7 @@ CANN_ASC_STL_HOST_API execution_status stable_partition(device_policy policy, Bi
         buffer = detail::temporary_storage_pointer<element>(policy);
     }
     return detail::submit(policy,
-        detail::stable_partition_operation<Bidirectional, UnaryPredicate>{
-            first, last, output_count, predicate, buffer});
+        detail::stable_partition_operation<Random, UnaryPredicate>{first, last, output_count, predicate, buffer});
 }
 
 template <class Forward1, class Forward2>

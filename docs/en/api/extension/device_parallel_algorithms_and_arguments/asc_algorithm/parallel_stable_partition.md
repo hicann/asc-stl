@@ -28,14 +28,14 @@
 
 Header: `<asc/algorithm>`.
 
-`asc::parallel::stable_partition` asynchronously partitions the input range in place while preserving the original relative order within each of the two groups of elements, and outputs the partition boundary index.
+`asc::parallel::stable_partition` asynchronously partitions the input range in place while preserving the original relative order within each of the two groups of elements, and outputs the partition boundary index. The predicate is evaluated once per input element before that element is moved.
 
 ## Function Prototype
 
 ```cpp
 namespace asc::parallel {
-template <class Bidirectional, class UnaryPredicate>
-asc::execution_status stable_partition(asc::device_policy policy, Bidirectional first, Bidirectional last,
+template <class Random, class UnaryPredicate>
+asc::execution_status stable_partition(asc::device_policy policy, Random first, Random last,
     asc::std::size_t* output_count, UnaryPredicate predicate) noexcept;
 }  // namespace asc::parallel
 ```
@@ -46,7 +46,7 @@ asc::execution_status stable_partition(asc::device_policy policy, Bidirectional 
 
 | Parameter | Description |
 | --- | --- |
-| `Bidirectional` | Bidirectional iterator type of the input range. |
+| `Random` | Random-access iterator over a contiguous, device-accessible input range. |
 | `UnaryPredicate` | Callable object type that determines whether the elements satisfy the condition. |
 
 **Function Parameters**
@@ -72,7 +72,7 @@ asc::execution_status stable_partition(asc::device_policy policy, Bidirectional 
 - All GM ranges of the inputs and outputs, scalar results, and the temporary storage actually consumed must remain valid from before submission until the stream task completes. Function objects are copied by value, but the device pointers they capture are also subject to the same lifetime constraint.
 - Before synchronization or a correctly established dependency, the Host or other streams must not read, write, or release this storage; a successful execution_status return only means the work was submitted, not that the results are readable.
 
-- The linear two-pass path for N elements of type T requires a GM temporary region of at least N*sizeof(T) bytes aligned to alignof(T); when it is insufficient, a rotation fallback path that allocates no storage is used, which may have quadratic complexity. The product of the element count and the byte size must be representable.
+- For N elements of type T, the linear-time path needs room for N consecutive T elements aligned to alignof(T) within the GM temporary region. If the array does not fit, stable partition uses a rotation fallback with quadratic worst-case work.
 
 - Uses C++17 and submits from the Host side of a BiSheng ASC translation unit.
 - Input ranges must be contiguous, support random access, and be accessible by the device.

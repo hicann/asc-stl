@@ -28,14 +28,14 @@
 
 头文件路径为：`<asc/algorithm>`。
 
-`asc::parallel::stable_partition`异步原地分区输入范围，同时保持两组元素各自原有的相对顺序，并输出分区边界索引。
+`asc::parallel::stable_partition`异步原地分区输入范围，同时保持两组元素各自原有的相对顺序，并输出分区边界索引。每个输入元素在移动前判断一次谓词。
 
 ## 函数原型
 
 ```cpp
 namespace asc::parallel {
-template <class Bidirectional, class UnaryPredicate>
-asc::execution_status stable_partition(asc::device_policy policy, Bidirectional first, Bidirectional last,
+template <class Random, class UnaryPredicate>
+asc::execution_status stable_partition(asc::device_policy policy, Random first, Random last,
     asc::std::size_t* output_count, UnaryPredicate predicate) noexcept;
 }  // namespace asc::parallel
 ```
@@ -46,7 +46,7 @@ asc::execution_status stable_partition(asc::device_policy policy, Bidirectional 
 
 | 参数名 | 描述 |
 | --- | --- |
-| `Bidirectional` | 输入范围的双向迭代器类型。 |
+| `Random` | 指向 Device 可访问的连续输入范围的随机访问迭代器类型。 |
 | `UnaryPredicate` | 判断元素是否满足条件的可调用对象类型。 |
 
 **函数参数**
@@ -72,7 +72,7 @@ asc::execution_status stable_partition(asc::device_policy policy, Bidirectional 
 - 输入和输出的全部GM范围、标量结果以及实际消费的临时区须从提交前持续有效到该Stream任务完成。函数对象按值复制，但其捕获的Device指针也受相同存活期约束。
 - 在同步或正确建立依赖之前，Host或其他Stream不得读写或释放这些存储；返回execution_status成功只代表已提交，不代表结果可读。
 
-- N个T元素的线性双遍路径需要至少N*sizeof(T)字节且按alignof(T)对齐的GM临时区；不足时使用不分配存储的旋转回退路径，可能为二次复杂度。元素数与字节乘积须可表示。
+- 对于 N 个 T 类型的元素，线性路径需要在 GM 临时区内放下 N 个连续元素，起始地址按 alignof(T) 对齐。空间不足时使用原地旋转，最坏时间复杂度为二次。
 
 - 使用C++17，并从毕昇ASC翻译单元的Host侧提交。
 - 输入范围必须连续、支持随机访问且可由Device访问。

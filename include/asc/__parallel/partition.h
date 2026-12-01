@@ -28,6 +28,8 @@
 #endif
 
 #include <asc/__parallel/radix_sort.h>
+#include <asc/std/__utility/move.h>
+
 namespace asc::detail {
 // Hoare-style two-end exchange: satisfies the std::partition contract of a
 // two-block range without preserving relative order (unlike
@@ -88,57 +90,46 @@ struct partition_copy_operation {
         *output = selected;
     }
 };
-template <class Bidirectional, class Predicate>
+template <class Random, class Predicate>
 struct stable_partition_operation {
-    using element = range_element<Bidirectional>;
+    using element = range_element<Random>;
 
-    Bidirectional first;
-    Bidirectional last;
+    Random first;
+    Random last;
     __SIZE_TYPE__* output;
     Predicate predicate;
     element* buffer;
     CANN_ASC_STL_DEVICE_API void operator()()
     {
+        Random write = first;
         if (buffer != nullptr) {
-            // Buffered two-pass form, O(n) moves: first sweep gathers the
-            // satisfying elements into the front of the policy temporary
-            // storage, second sweep appends the rest, final sweep copies the
-            // compacted sequence back. Relative order inside both blocks is
-            // preserved, matching the rotation fallback below.
-            __SIZE_TYPE__ selected = 0;
-            for (Bidirectional current = first; current != last; ++current) {
+            // Compact the selected elements in place. Only rejected elements need scratch.
+            element* rejected_end = buffer;
+            for (Random current = first; current != last; ++current) {
                 if (predicate(*current)) {
-                    buffer[selected] = static_cast<decltype(*current)&&>(*current);
-                    ++selected;
+                    if (write != current)
+                        *write = ::asc::std::move(*current);  // NOLINT(build/include_what_you_use)
+                    ++write;
+                } else {
+                    *rejected_end = ::asc::std::move(*current);  // NOLINT(build/include_what_you_use)
+                    ++rejected_end;
                 }
             }
-            __SIZE_TYPE__ unselected = selected;
-            for (Bidirectional current = first; current != last; ++current) {
-                if (!predicate(*current)) {
-                    buffer[unselected] = static_cast<decltype(*current)&&>(*current);
-                    ++unselected;
-                }
-            }
-            for (__SIZE_TYPE__ index = 0; index < unselected; ++index) {
-                first[index] = static_cast<decltype(buffer[index])&&>(buffer[index]);
-            }
-            *output = selected;
+            *output = static_cast<__SIZE_TYPE__>(write - first);
+            for (element* rejected = buffer; rejected != rejected_end; ++rejected, ++write)
+                *write = ::asc::std::move(*rejected);  // NOLINT(build/include_what_you_use)
             return;
         }
-        // Storage-less fallback: stable forward rotation, worst-case O(n^2)
-        // moves but no auxiliary memory; the frontend hands the buffer in
-        // whenever the policy temporary storage covers one element per input.
-        Bidirectional write = first;
-        for (Bidirectional current = first; current != last; ++current) {
+        // Without scratch, rotate each selected element into its stable position.
+        for (Random current = first; current != last; ++current) {
             if (!predicate(*current))
                 continue;
-            auto value = static_cast<decltype(*current)&&>(*current);
-            Bidirectional position = current;
-            while (position != write) {
-                *position = static_cast<decltype(*(position - 1))&&>(*(position - 1));
-                --position;
+            if (write != current) {
+                auto value = ::asc::std::move(*current);  // NOLINT(build/include_what_you_use)
+                for (Random position = current; position != write; --position)
+                    *position = ::asc::std::move(*(position - 1));  // NOLINT(build/include_what_you_use)
+                *write = ::asc::std::move(value);                   // NOLINT(build/include_what_you_use)
             }
-            *write = static_cast<decltype(value)&&>(value);
             ++write;
         }
         *output = static_cast<__SIZE_TYPE__>(write - first);

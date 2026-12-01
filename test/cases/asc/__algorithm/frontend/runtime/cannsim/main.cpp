@@ -15,6 +15,7 @@
  */
 
 #include <acl/acl.h>
+#include <cstring>
 #include <iostream>
 
 #include "../semantics.h"
@@ -47,6 +48,10 @@ int main()
         passed = passed && host_output[0] == 1 && host_output[5] == 2 && host_output[17] == 10 &&
             host_output[22] == 2 && host_output[23] == 4 && selected_count == 2 && found_index == 2 &&
             host_output[37] == 19 && host_output[38] == 6 && host_output[39] == 6 && callback_count == 0;
+        __SIZE_TYPE__ partition_count{};
+        std::memcpy(&partition_count, host_output + 42, sizeof(partition_count));
+        passed = passed && host_output[40] == 4 && partition_count == 2 && host_output[44] == 2 &&
+            host_output[45] == 4 && host_output[46] == 1 && host_output[47] == 3;
     }
     if (workspace)
         passed = aclrtFree(workspace) == ACL_SUCCESS && passed;

@@ -580,7 +580,8 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
-        "asc/__parallel/radix_sort.h"
+        "asc/__parallel/radix_sort.h",
+        "asc/std/__utility/move.h"
       ],
       "semantic_case": "asc/__parallel/partition.h",
       "applicability": {

@@ -17,6 +17,17 @@
 #include "../../../../../../support/b019_runtime_submit.h"
 #include "../semantics.h"
 
+namespace {
+struct counted_even {
+    int* calls;
+    CANN_ASC_STL_DEVICE_API bool operator()(int value) const
+    {
+        ++*calls;
+        return value % 2 == 0;
+    }
+};
+}  // namespace
+
 __global__ void asc_stl_b019_user_kernel(int* input, int* output)
 {
     if (blockIdx.x != 0 || blockIdx.y != 0 || blockIdx.z != 0 || threadIdx.x != 0 || threadIdx.y != 0 ||
@@ -50,6 +61,13 @@ __global__ void asc_stl_b019_user_kernel(int* input, int* output)
     asc::detail::find_index_operation<int*, asc::detail::equal_value<int>>{
         input, input + 4, reinterpret_cast<asc::std::size_t*>(output + 34), {3}}();
 #endif
+    // Partition the original four values after their other consumers have finished.
+    int* calls = output + 40;
+    *calls = 0;
+    asc::detail::stable_partition_operation<int*, counted_even>{
+        input, input + 4, reinterpret_cast<asc::std::size_t*>(output + 42), {calls}, output + 48}();
+    for (int index = 0; index < 4; ++index)
+        output[44 + index] = input[index];
     output[37] = 19;
 }
 
