@@ -27,6 +27,8 @@
 #pragma system_header
 #endif
 
+#include <asc/std/__utility/move.h>
+
 // BiSheng's optimized pure-SIMT lowering can stall on these value-based
 // operations. Keep the workaround local to them; predicate overloads retain
 // their normal optimization path. CANN_ASC_STL_DISABLE_BISHENG_WORKAROUND
@@ -150,11 +152,13 @@ struct shift_left_operation {
     __SIZE_TYPE__ count;
     CANN_ASC_STL_DEVICE_API void operator()()
     {
+        if (count == 0)
+            return;
         Forward source = first;
         for (__SIZE_TYPE__ index = 0; index < count && source != last; ++index)
             ++source;
         for (; source != last; ++source, ++first)
-            *first = static_cast<decltype(*source)&&>(*source);
+            *first = asc::std::move(*source);  // NOLINT(build/include_what_you_use)
     }
 };
 template <class Random>
@@ -167,14 +171,16 @@ struct shift_right_operation {
         // Random access by contract (the length and target cursors below are
         // computed with iterator arithmetic), so the parameter is named for
         // the actual requirement.
+        if (count == 0)
+            return;
         auto length = last - first;
-        if (count >= static_cast<__SIZE_TYPE__>(length))
+        if (length <= 0 || count >= static_cast<__SIZE_TYPE__>(length))
             return;
         Random source = last - static_cast<decltype(length)>(count);
         while (source != first) {
             --source;
             --last;
-            *last = static_cast<decltype(*source)&&>(*source);
+            *last = asc::std::move(*source);  // NOLINT(build/include_what_you_use)
         }
     }
 };

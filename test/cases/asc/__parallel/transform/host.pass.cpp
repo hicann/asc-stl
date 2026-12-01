@@ -17,6 +17,8 @@
 #include <asc/__algorithm/frontend.h>
 #include <asc/std/iterator>
 
+#include <cstdlib>
+
 namespace {
 struct forward {
     using value_type = int;
@@ -136,6 +138,51 @@ bool check_rotate_copy(int count, int middle)
     }
     return true;
 }
+
+struct move_only {
+    int value;
+    int writes = 0;
+
+    move_only& operator=(const move_only&) = delete;
+    move_only& operator=(move_only&& other)
+    {
+        value = other.value;
+        other.value = -1;
+        ++writes;
+        return *this;
+    }
+};
+
+struct reject_assignment {
+    reject_assignment& operator=(const reject_assignment&)
+    {
+        std::abort();
+    }
+};
+
+bool check_shift()
+{
+    // Both endpoints belong to this array. Any attempted assignment should fail the test immediately.
+    reject_assignment reversed[3];
+    asc::detail::shift_right_operation<reject_assignment*>{reversed + 3, reversed + 2, 1}();
+    move_only input[] = {{1}, {2}, {3}};
+    const unsigned counts[] = {0, 3, 4};
+    for (unsigned count : counts) {
+        asc::detail::shift_left_operation<move_only*>{input, input + 3, count}();
+        asc::detail::shift_right_operation<move_only*>{input, input + 3, count}();
+    }
+    asc::detail::shift_left_operation<move_only*>{input, input, 1}();
+    asc::detail::shift_right_operation<move_only*>{input, input, 1}();
+    for (int index = 0; index < 3; ++index) {
+        if (input[index].value != index + 1 || input[index].writes != 0)
+            return false;
+    }
+    asc::detail::shift_left_operation<move_only*>{input, input + 3, 1}();
+    if (input[0].value != 2 || input[1].value != 3 || input[0].writes != 1 || input[1].writes != 1)
+        return false;
+    asc::detail::shift_right_operation<move_only*>{input, input + 3, 1}();
+    return input[1].value == 2 && input[2].value == 3 && input[1].writes == 2 && input[2].writes == 1;
+}
 }  // namespace
 
 int main()
@@ -154,5 +201,5 @@ int main()
                 return 8 + count;
         }
     }
-    return 0;
+    return check_shift() ? 0 : 15;
 }

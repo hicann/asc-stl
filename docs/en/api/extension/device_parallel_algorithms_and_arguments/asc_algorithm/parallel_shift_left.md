@@ -55,7 +55,7 @@ asc::execution_status shift_left(
 | `policy` | Input | Device execution policy used to specify the stream, temporary storage, and execution requirements. |
 | `first` | Input | Iterator or pointer to the start of the input range. |
 | `last` | Input | End position of the input range, not included. |
-| `count` | Input | Shift distance, counted in elements; when it is not less than the range length, no elements are retained. |
+| `count` | Input | Shift distance in elements. A zero count leaves the range untouched. A count at least as large as the range length retains no elements. |
 
 ## Return Value
 

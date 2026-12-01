@@ -689,7 +689,8 @@
       "target": "asc/__parallel/transform.h",
       "visibility": "private",
       "dependencies": [
-        "asc/__config"
+        "asc/__config",
+        "asc/std/__utility/move.h"
       ],
       "semantic_case": "asc/__parallel/transform.h",
       "device_compile_cases": [
