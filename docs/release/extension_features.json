@@ -16,7 +16,7 @@
       "issue": "https://gitcode.com/cann/asc-stl/issues/85",
       "baseline": {
         "path": "numeric_types_baseline.md",
-        "sha256": "cf3e84a61d9f710b1422f89cd90e28fea5a6711ec0d3d958bce1b956ac5fcfd2"
+        "sha256": "dac2cfd99a2780c974850daa25a510316668c0814a03ed27505e37bc7f2a90c1"
       },
       "implementation_commit": "d8860372d706eb747ad9a86e3d47f02e89381365",
       "acceptance": {

@@ -10,9 +10,9 @@
 | --- | --- | --- | --- |
 | `asc::float16` | IEEE binary16 | 2/2 | 1 |
 | `asc::bfloat16` | BF16 | 2/2 | 1 |
-| `asc::float8_e4m3fn` | E4M3FN，最大有限值448，支持NaN | 1/1 | 1 |
-| `asc::float8_e5m2` | E5M2，最大有限值57344，支持Inf/NaN | 1/1 | 1 |
-| `asc::float8_e8m0` | 0..254表示2^(code-127)，255为NaN | 1/1 | 1 |
+| `asc::float8_e4m3fn` | E4M3FN，最大有限值 448，支持 NaN | 1/1 | 1 |
+| `asc::float8_e5m2` | E5M2，最大有限值 57344，支持 Inf/NaN | 1/1 | 1 |
+| `asc::float8_e8m0` | 0..254 表示 2^(code-127)，255 为 NaN | 1/1 | 1 |
 | `asc::hifloat8` | Ascend HiFloat8编码 | 1/1 | 1 |
 | `asc::float4_e2m1x2` | 两个E2M1编码 | 1/1 | 2 |
 | `asc::float4_e1m2x2` | 两个E1M2编码 | 1/1 | 2 |
