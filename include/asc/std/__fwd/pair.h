@@ -39,7 +39,9 @@
 
 // std:: forward declarations
 
-#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
+#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && defined(_LIBCPP_VERSION)
+#include <utility>
+#elif CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
 namespace std {
 template <class, class>
 struct pair;

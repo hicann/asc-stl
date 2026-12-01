@@ -14,10 +14,11 @@
  * limitations under the License.
  */
 
-#include <asc/std/array>
-
 #include <array>
 #include <type_traits>
+
+// Keep the host declaration first to exercise libc++ interoperation.
+#include <asc/std/array>  // NOLINT(build/include_order)
 
 namespace {
 
@@ -25,6 +26,7 @@ namespace ast = asc::std;
 
 static_assert(std::is_same_v<ast::tuple_element<0, ast::array<int, 2>>::type, int>);
 static_assert(std::is_same_v<ast::tuple_element<1, const ast::array<int, 2>>::type, const int>);
+static_assert(ast::__is_std_array_v<std::array<int, 2>>);
 
 template <class A, class B>
 constexpr bool check_order(const A& left, const A& right, const B& expected_left, const B& expected_right)

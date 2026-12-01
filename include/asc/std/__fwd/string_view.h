@@ -42,10 +42,14 @@
 // std:: forward declarations
 
 #if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && defined(__cpp_lib_string_view) && __cpp_lib_string_view >= 201606L
+#if defined(_LIBCPP_VERSION)
+#include <string_view>
+#else
 namespace std {
 template <class, class>
 class basic_string_view;
 }  // namespace std
+#endif
 #endif  // CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && __cpp_lib_string_view >= 201606L
 
 // asc::std:: forward declarations

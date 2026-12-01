@@ -51,7 +51,9 @@ struct tuple_element;
 }  // namespace std
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
+#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && defined(_LIBCPP_VERSION)
+#include <tuple>
+#elif CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
 namespace std {
 template <class...>
 class tuple;
