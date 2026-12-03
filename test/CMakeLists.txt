@@ -23,12 +23,15 @@ set(ASC_STL_NPU_ARCH "dav-3510" CACHE STRING "BiSheng --npu-arch value")
 set(ASC_STL_DEVICE_COMPILE_JOBS "4" CACHE STRING "Maximum concurrent BiSheng compile tasks")
 set(ASC_STL_DEVICE_TASK_TIMEOUT_SECONDS "600" CACHE STRING "Per-BiSheng task timeout")
 set(ASC_STL_DEVICE_CHANGED_TARGETS_FILE "" CACHE FILEPATH "Changed target list for the affected Device gate")
+set(ASC_STL_DEVICE_PR_MERGE_SHA "" CACHE STRING "Checked-out PR merge for the affected Device gate")
 set(ASC_STL_DEVICE_REPORT "${CMAKE_CURRENT_BINARY_DIR}/device-compile-report.json" CACHE FILEPATH "Device gate JSON report")
 set(ASC_STL_CANNSIM_EXECUTABLE "" CACHE FILEPATH "cannsim executable")
 set(ASC_STL_CANNSIM_SOC "Ascend950" CACHE STRING "cannsim target SoC")
 set(ASC_STL_CANNSIM_CASE_TIMEOUT_SECONDS "600" CACHE STRING "Per-cannsim runtime case timeout")
 set(ASC_STL_TEST_CXX_STANDARD "17" CACHE STRING "C++ standard used by Device runtime test builds")
 set(ASC_STL_DOC_EXAMPLE_JOBS "4" CACHE STRING "Maximum concurrent API example compilers")
+set(ASC_STL_HOST_HEADER_JOBS "1" CACHE STRING "Maximum concurrent Host header compilers")
+set(ASC_STL_HOST_DOC_EXAMPLE_PAGES_FILE "" CACHE FILEPATH "Selected Host API example pages")
 
 set(ASC_STL_TEST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 set(ASC_STL_MANIFEST "${ASC_STL_TEST_ROOT}/metadata/headers.json")
@@ -110,6 +113,11 @@ add_test(NAME gate.api-docs-regressions
 set_tests_properties(gate.api-docs gate.api-docs-regressions
     PROPERTIES LABELS "static-rules;affected-regression;nightly" TIMEOUT 120)
 
+add_test(NAME gate.ci-pr-selection-regressions
+    COMMAND ${Python3_EXECUTABLE} -B ${ASC_STL_TEST_ROOT}/scripts/test_ci_pr_selection.py)
+set_tests_properties(gate.ci-pr-selection-regressions
+    PROPERTIES LABELS "static-rules;affected-regression;nightly" TIMEOUT 30)
+
 add_test(NAME gate.header-layout-regressions
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_header_layout.py)
 set_tests_properties(gate.header-layout-regressions
@@ -175,6 +183,10 @@ set_tests_properties(
     PROPERTIES LABELS "static-rules;affected-regression;nightly" TIMEOUT 30)
 
 if(ASC_STL_ENABLE_HOST_TESTS)
+    set(asc_stl_host_doc_pages_args)
+    if(ASC_STL_HOST_DOC_EXAMPLE_PAGES_FILE)
+        list(APPEND asc_stl_host_doc_pages_args --pages-file "${ASC_STL_HOST_DOC_EXAMPLE_PAGES_FILE}")
+    endif()
     foreach(standard IN ITEMS 17 20)
         foreach(dependencies IN ITEMS core optional)
             set(doc_test "docs.host.cxx${standard}.${dependencies}")
@@ -182,6 +194,7 @@ if(ASC_STL_ENABLE_HOST_TESTS)
                 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/check_api_docs.py
                     --examples --standard ${standard} --mode host --compiler ${CMAKE_CXX_COMPILER}
                     --dependencies ${dependencies} --require-all --jobs ${ASC_STL_DOC_EXAMPLE_JOBS}
+                    ${asc_stl_host_doc_pages_args}
                     --report ${CMAKE_CURRENT_BINARY_DIR}/docs-host-cxx${standard}-${dependencies}.json)
             set_tests_properties("${doc_test}" PROPERTIES
                 LABELS "docs-examples;docs-host;affected-regression;nightly"
@@ -221,7 +234,8 @@ if(ASC_STL_ENABLE_HOST_TESTS)
             ${Python3_EXECUTABLE} ${ASC_STL_TEST_ROOT}/scripts/run_header_self_contained.py
             --metadata ${ASC_STL_MANIFEST}
             --include ${ASC_STL_INCLUDE_ROOT}
-            --compiler ${CMAKE_CXX_COMPILER})
+            --compiler ${CMAKE_CXX_COMPILER}
+            --jobs ${ASC_STL_HOST_HEADER_JOBS})
     set_tests_properties(header.host.all PROPERTIES LABELS "header-host;affected-regression;nightly")
 
     add_test(
@@ -848,11 +862,14 @@ if(ASC_STL_ENABLE_DEVICE_COMPILE_TESTS)
     endforeach()
     if(ASC_STL_DEVICE_CHANGED_TARGETS_FILE)
         list(APPEND asc_stl_device_compile_command --changed-targets-file ${ASC_STL_DEVICE_CHANGED_TARGETS_FILE})
+    elseif(ASC_STL_DEVICE_PR_MERGE_SHA)
+        list(APPEND asc_stl_device_compile_command --pr-merge-sha ${ASC_STL_DEVICE_PR_MERGE_SHA})
     endif()
     add_test(NAME gate.device.compile COMMAND ${asc_stl_device_compile_command})
     set_tests_properties(
         gate.device.compile
-        PROPERTIES LABELS "header-device;device-compile;affected-regression;nightly" RUN_SERIAL TRUE TIMEOUT 14400)
+        PROPERTIES LABELS "header-device;device-compile;affected-regression;nightly"
+                   RUN_SERIAL TRUE TIMEOUT 14400 SKIP_RETURN_CODE 77)
 endif()
 
 if(ASC_STL_ENABLE_CANNSIM_TESTS)
@@ -996,12 +1013,6 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
             -DCMAKE_BUILD_TYPE=Release
         COMMAND ${CMAKE_COMMAND} --build ${bounds_cannsim_build_root} --target asc_stl_bounds_cannsim -j2
         COMMAND
-            ${CMAKE_COMMAND} -S ${ranges_cannsim_case_root} -B ${ranges_cannsim_build_root}
-            -DASC_STL_INCLUDE_DIR=${ASC_STL_INCLUDE_ROOT}
-            -DASC_STL_CXX_STANDARD=${ASC_STL_TEST_CXX_STANDARD}
-            -DCMAKE_BUILD_TYPE=Release
-        COMMAND ${CMAKE_COMMAND} --build ${ranges_cannsim_build_root} --target asc_stl_ranges_cannsim -j2
-        COMMAND
             ${CMAKE_COMMAND} -S ${b024_cannsim_case_root} -B ${b024_cannsim_build_root}
             -DASC_STL_INCLUDE_DIR=${ASC_STL_INCLUDE_ROOT}
             -DASC_STL_TARGET_SOC=${ASC_STL_TARGET_SOC}
@@ -1092,7 +1103,6 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
     set(b023_cannsim_application ${b023_cannsim_build_root}/asc_stl_b023_cannsim)
     set(b023_cannsim_library_dir ${b023_cannsim_build_root})
     set(bounds_cannsim_application ${bounds_cannsim_build_root}/asc_stl_bounds_cannsim)
-    set(ranges_cannsim_application ${ranges_cannsim_build_root}/asc_stl_ranges_cannsim)
     set(b024_cannsim_application ${b024_cannsim_build_root}/asc_stl_b024_cannsim)
     set(b024_cannsim_library_dir ${b024_cannsim_build_root})
     set(b026_cannsim_application ${b026_cannsim_build_root}/asc_stl_b026_work_queue_cannsim)
@@ -1133,7 +1143,7 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
     file(GLOB std_contracts CONFIGURE_DEPENDS "${ASC_STL_CASES_ROOT}/asc/std/*/device_checks.h")
     set(group_script "${CMAKE_CURRENT_SOURCE_DIR}/scripts/std_runtime_groups.py")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${group_script}")
-    execute_process(COMMAND ${Python3_EXECUTABLE} "${group_script}" OUTPUT_VARIABLE std_groups
+    execute_process(COMMAND ${Python3_EXECUTABLE} "${group_script}" --cannsim OUTPUT_VARIABLE std_groups
         OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE groups_status)
     if(NOT groups_status EQUAL 0)
         message(FATAL_ERROR "Could not discover standard-library runtime groups")
@@ -1288,14 +1298,29 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
     set_tests_properties(semantic.cannsim.asc.std.pointer-bounds PROPERTIES
         LABELS "cannsim-runtime;affected-regression;nightly"
         FIXTURES_REQUIRED asc_stl_cannsim_ready RUN_SERIAL TRUE)
-    add_test(
-        NAME semantic.cannsim.asc.std.range-algorithms
-        COMMAND ${cannsim_runner} ${ASC_STL_CANNSIM_EXECUTABLE} ${ranges_cannsim_application}
-                ${ASC_STL_CANNSIM_SOC} ${CMAKE_CURRENT_BINARY_DIR}/cannsim-results/range-algorithms
-                ${ranges_cannsim_build_root} ASC_STL_CANNSIM_RANGES_PASS)
-    set_tests_properties(semantic.cannsim.asc.std.range-algorithms PROPERTIES
-        LABELS "cannsim-runtime;affected-regression;nightly"
-        FIXTURES_REQUIRED asc_stl_cannsim_ready RUN_SERIAL TRUE)
+    # Bound the number of AIV blocks in one simulator run. Each run still
+    # checks both GM and UB for every input length assigned to it.
+    foreach(shard IN ITEMS 0 1)
+        set(ranges_build "${ranges_cannsim_build_root}/shard-${shard}")
+        set(ranges_target "asc_stl_ranges_cannsim_shard_${shard}_build")
+        add_custom_target(${ranges_target}
+            COMMAND ${CMAKE_COMMAND} -S ${ranges_cannsim_case_root} -B ${ranges_build}
+                -DASC_STL_INCLUDE_DIR=${ASC_STL_INCLUDE_ROOT}
+                -DASC_STL_CXX_STANDARD=${ASC_STL_TEST_CXX_STANDARD}
+                -DASC_STL_RANGES_CANNSIM_SHARD=${shard}
+                -DCMAKE_BUILD_TYPE=Release
+            COMMAND ${CMAKE_COMMAND} --build ${ranges_build} --target asc_stl_ranges_cannsim -j2
+            VERBATIM)
+        add_dependencies(asc_stl_cannsim_shared_cases ${ranges_target})
+        set(ranges_test "semantic.cannsim.asc.std.range-algorithms.${shard}")
+        add_test(NAME ${ranges_test}
+            COMMAND ${cannsim_runner} ${ASC_STL_CANNSIM_EXECUTABLE} ${ranges_build}/asc_stl_ranges_cannsim
+                ${ASC_STL_CANNSIM_SOC} ${CMAKE_CURRENT_BINARY_DIR}/cannsim-results/range-algorithms-${shard}
+                ${ranges_build} ASC_STL_CANNSIM_RANGES_PASS)
+        set_tests_properties(${ranges_test} PROPERTIES
+            LABELS "cannsim-runtime;affected-regression;nightly"
+            FIXTURES_REQUIRED asc_stl_cannsim_ready RUN_SERIAL TRUE)
+    endforeach()
     add_test(
         NAME semantic.cannsim.asc.algorithm.b023
         COMMAND ${cannsim_runner} ${ASC_STL_CANNSIM_EXECUTABLE} ${b023_cannsim_application}

@@ -42,6 +42,15 @@ cmake -E remove_directory "$BUILD_ROOT"
 
 bash "$ROOT/test/scripts/test_cannsim_runner_failures.sh"
 
+PR_MERGE_SHA="${ASC_STL_PR_MERGE_SHA:-${ASC_STL_CANNSIM_PR_MERGE_SHA:-}}"
+if [ -z "$PR_MERGE_SHA" ] &&
+    python3 -B "$ROOT/test/scripts/ci_pr_changes.py" "$ROOT" "$BUILD_ROOT/pr-merge-sha.txt"; then
+    PR_MERGE_SHA="$(<"$BUILD_ROOT/pr-merge-sha.txt")"
+fi
+if [ -n "$PR_MERGE_SHA" ]; then
+    python3 -B "$ROOT/test/scripts/test_affected_cannsim.py"
+fi
+
 for standard in 17 20; do
     BUILD_DIR="$BUILD_ROOT/cxx$standard"
     cmake -S "$ROOT" -B "$BUILD_DIR" \
@@ -55,5 +64,9 @@ for standard in 17 20; do
         -DASC_STL_CANNSIM_CASE_TIMEOUT_SECONDS="$CASE_TIMEOUT_SECONDS"
 
     cmake --build "$BUILD_DIR" --target asc_stl_cannsim_tests
-    ctest --test-dir "$BUILD_DIR" -L "cannsim-smoke|cannsim-runtime" --output-on-failure
+    if [ -n "$PR_MERGE_SHA" ]; then
+        python3 "$ROOT/test/scripts/run_affected_cannsim.py" "$ROOT" "$BUILD_DIR" "$PR_MERGE_SHA"
+    else
+        ctest --test-dir "$BUILD_DIR" -L "cannsim-smoke|cannsim-runtime" --no-tests=error --output-on-failure
+    fi
 done

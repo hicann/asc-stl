@@ -18,7 +18,15 @@ find_package(ASC REQUIRED)
 project(asc_stl_ranges_cannsim LANGUAGES ASC CXX)
 set(ASC_STL_INCLUDE_DIR "" CACHE PATH "ASC-STL include directory")
 set(ASC_STL_CXX_STANDARD "17" CACHE STRING "C++ language mode")
+set(ASC_STL_RANGES_CANNSIM_SHARD "" CACHE STRING "Range fixture half to run (0 or 1)")
 add_executable(asc_stl_ranges_cannsim ../kernel.asc ../main.cpp)
+if(NOT ASC_STL_RANGES_CANNSIM_SHARD STREQUAL "")
+    if(NOT ASC_STL_RANGES_CANNSIM_SHARD MATCHES "^[01]$")
+        message(FATAL_ERROR "ASC_STL_RANGES_CANNSIM_SHARD must be 0 or 1")
+    endif()
+    target_compile_definitions(asc_stl_ranges_cannsim PRIVATE
+        ASC_STL_RANGES_CANNSIM_SHARD=${ASC_STL_RANGES_CANNSIM_SHARD})
+endif()
 set_target_properties(asc_stl_ranges_cannsim PROPERTIES LINKER_LANGUAGE ASC CXX_STANDARD ${ASC_STL_CXX_STANDARD})
 # The AIV wrapper uses kernel_operator.h and invokes SIMT VFs through asc_vf_call.
 # Do not enable pure-SIMT mode (--enable-simt), which rejects kernel_operator.h.

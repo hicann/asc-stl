@@ -19,6 +19,7 @@ import json
 import logging
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -78,23 +79,41 @@ class HostCompiler:
         subprocess.run(command, check=True)
 
 
-def run_header_checks(
-    compiler: HostCompiler, headers: list[dict], standards: list[str], root: Path
+def check_header(
+    compiler: HostCompiler, header: str, standards: list[str], root: Path, index: int,
 ) -> None:
-    for index, row in enumerate(headers):
-        header = row["target"]
-        validate_system_header_contract(compiler.include_root, header)
-        source = root / f"header_{index}.cpp"
-        source.write_text(
-            f"#include <{header}>\n#include <{header}>\nint main() {{ return 0; }}\n",
-            encoding="utf-8",
-        )
-        for standard in standards:
-            suffix = standard.replace("+", "x")
-            compiler.compile(standard, source, root / f"header_{index}_{suffix}.o", [])
-            if header not in SHARED_ROOTS:
-                definitions = ["CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC=1"]
-                compiler.compile(standard, source, root / f"system_{index}_{suffix}.o", definitions)
+    validate_system_header_contract(compiler.include_root, header)
+    source = root / f"header_{index}.cpp"
+    source.write_text(
+        f"#include <{header}>\n#include <{header}>\nint main() {{ return 0; }}\n",
+        encoding="utf-8",
+    )
+    for standard in standards:
+        suffix = standard.replace("+", "x")
+        compiler.compile(standard, source, root / f"header_{index}_{suffix}.o", [])
+        if header not in SHARED_ROOTS:
+            definitions = ["CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC=1"]
+            compiler.compile(standard, source, root / f"system_{index}_{suffix}.o", definitions)
+
+
+def run_header_checks(
+    compiler: HostCompiler, headers: list[dict], standards: list[str], root: Path, jobs: int = 1,
+) -> None:
+    if jobs == 1:
+        for index, row in enumerate(headers):
+            check_header(compiler, row["target"], standards, root, index)
+        return
+    with ThreadPoolExecutor(max_workers=jobs, thread_name_prefix="asc-stl-host-header") as executor:
+        checks = [
+            executor.submit(check_header, compiler, row["target"], standards, root, index)
+            for index, row in enumerate(headers)
+        ]
+        try:
+            for check in as_completed(checks):
+                check.result()
+        except BaseException:
+            executor.shutdown(wait=True, cancel_futures=True)
+            raise
 
 
 def main() -> int:
@@ -104,17 +123,21 @@ def main() -> int:
     parser.add_argument("--include", type=Path, required=True)
     parser.add_argument("--compiler", required=True)
     parser.add_argument("--standards", nargs="+", default=["c++17", "c++20"])
+    parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     headers = json.loads(args.metadata.read_text(encoding="utf-8"))["headers"]
     compiler = HostCompiler(args.compiler, args.include)
 
     with tempfile.TemporaryDirectory(prefix="asc_stl_self_contained_") as value:
-        run_header_checks(compiler, headers, args.standards, Path(value))
+        run_header_checks(compiler, headers, args.standards, Path(value), args.jobs)
     modes = ", ".join(args.standards)
     LOGGER.info(
-        "PASS: %d repeated-include and system-header Host checks in %s",
+        "PASS: %d repeated-include and system-header Host checks in %s (jobs=%d)",
         len(headers),
         modes,
+        args.jobs,
     )
     return 0
 

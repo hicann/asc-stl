@@ -31,6 +31,23 @@ scripts/ci-device-compile-check.sh
 scripts/ci-cannsim-check.sh
 ```
 
+The PR scripts detect the merge checkout from the existing GitCode or CodeArts
+job context and the downloaded PR file lists. Git supplies the actual diff
+against the target parent recorded by that merge. The scripts fetch the
+exact parent if the PR checkout is shallow and lacks it.
+For localized changes, the cannsim script builds the suite and runs smoke
+and the cases whose compiler inputs include a changed file. It also runs
+cases with incomplete dependency data. Shared configuration, unclassified
+changes and missing merge information select the full suite. Run
+`bash scripts/ci-cannsim-check.sh` locally for the full C++17 and C++20 suite.
+
+The Device entry point uses the same PR baseline to select affected headers
+and Device compile cases. Independently registered Device checks still run.
+The Quick entry point uses four concurrent Host header compilers by default.
+Set `ASC_STL_HOST_HEADER_JOBS` to choose a different limit. Quick selects Host API
+examples by their changed pages and compile inputs. The document structure
+and registry checks cover the full inventory.
+
 `scripts/quick_check_code.sh` is the explicit local CodeCheck preflight, while
 its pre-commit hooks also reject direct Python `print()` calls to mirror the
 formal `G.LOG.02` logging rule. Style discovery is limited to ASC-STL-owned

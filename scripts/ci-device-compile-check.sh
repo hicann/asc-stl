@@ -35,6 +35,12 @@ if [ -z "$CANN_PACKAGE_PATH" ] || [ ! -d "$CANN_PACKAGE_PATH" ]; then
     exit 2
 fi
 
+PR_MERGE_SHA="${ASC_STL_PR_MERGE_SHA:-}"
+if [ -z "$PR_MERGE_SHA" ] &&
+    python3 -B "$ROOT/test/scripts/ci_pr_changes.py" "$ROOT" "$BUILD_DIR/pr-merge-sha.txt"; then
+    PR_MERGE_SHA="$(<"$BUILD_DIR/pr-merge-sha.txt")"
+fi
+
 cmake -S "$ROOT" -B "$BUILD_DIR" \
     -DCMAKE_BUILD_TYPE=Release \
     -DASC_STL_ENABLE_DEVICE_COMPILE_TESTS=ON \
@@ -44,6 +50,7 @@ cmake -S "$ROOT" -B "$BUILD_DIR" \
     -DASC_STL_DEVICE_COMPILE_JOBS="$DEVICE_JOBS" \
     -DASC_STL_DEVICE_TASK_TIMEOUT_SECONDS="$TASK_TIMEOUT_SECONDS" \
     -DASC_STL_DEVICE_CHANGED_TARGETS_FILE= \
+    -DASC_STL_DEVICE_PR_MERGE_SHA="$PR_MERGE_SHA" \
     -DASC_STL_DEVICE_REPORT="$BUILD_DIR/device-compile-report.json"
 
 ctest --test-dir "$BUILD_DIR" -L "header-device|device-compile" --output-on-failure

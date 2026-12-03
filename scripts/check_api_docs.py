@@ -260,12 +260,25 @@ def check_runtime_examples(tasks: list[tuple]) -> list[dict]:
     return records
 
 
+def selected_example_pages(registry: dict, pages_file: Path | None) -> set[str]:
+    if pages_file is None:
+        return set(registry)
+    pages = set(pages_file.read_text(encoding="utf-8").splitlines())
+    unknown = pages - registry.keys()
+    if unknown:
+        raise ValueError(f"Selected pages lack an API example registration: {sorted(unknown)}")
+    return pages
+
+
 def check_examples(args: argparse.Namespace) -> list[dict]:
     registry = example_registry(args.root)
+    pages = selected_example_pages(registry, getattr(args, "pages_file", None))
     records = []
     with tempfile.TemporaryDirectory(prefix="asc-stl-doc-examples-") as temporary:
         tasks = []
         for index, (path, spec) in enumerate(sorted(registry.items())):
+            if path not in pages:
+                continue
             if getattr(args, "std_only", False) and not path.startswith("docs/zh/api/standard/"):
                 continue
             if getattr(args, "std_header", None) and Path(path).parent.name != f"asc_std_{args.std_header}":
@@ -340,6 +353,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--examples", action="store_true")
     parser.add_argument("--std-only", action="store_true", help="Run examples from the standard API")
     parser.add_argument("--std-header", metavar="NAME", help="Run examples from one public asc/std header")
+    parser.add_argument("--pages-file", type=Path, help="Run registered examples from these repository-relative pages")
     parser.add_argument("--standard", type=int, choices=(17, 20, 23), default=17)
     parser.add_argument("--compiler", default=os.environ.get("CXX", "c++"))
     parser.add_argument("--mode", choices=("host", "runtime", "simd", "simt"), default="host")
@@ -353,6 +367,8 @@ def parse_arguments() -> argparse.Namespace:
     args.root = args.root.resolve()
     if (args.std_only or args.std_header) and not args.examples:
         parser.error("--std-only and --std-header require --examples")
+    if args.pages_file and not args.examples:
+        parser.error("--pages-file requires --examples")
     if args.std_header and (not re.fullmatch(r"[a-z][a-z_0-9]*", args.std_header)
                             or not (args.root / "include/asc/std" / args.std_header).is_file()):
         parser.error(f"unknown public standard header {args.std_header!r}")

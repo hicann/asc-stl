@@ -165,7 +165,7 @@ int main()
         aclrtCreateStream(&stream) == ACL_SUCCESS &&
         aclrtMalloc(reinterpret_cast<void**>(&input), sizeof(values), ACL_MEM_MALLOC_HUGE_FIRST) == ACL_SUCCESS &&
         aclrtMalloc(reinterpret_cast<void**>(&output), sizeof(results), ACL_MEM_MALLOC_HUGE_FIRST) == ACL_SUCCESS;
-    // Keep every length and both address spaces, but submit only one simulator task.
+    // Submit one task covering every length assigned to this run in both address spaces.
     for (int index = 0; index < asc_stl_ranges_runtime::case_count; ++index)
         for (int i = 0; i < asc_stl_ranges_runtime::storage_length; ++i)
             values[index * asc_stl_ranges_runtime::storage_length + i] =
@@ -185,7 +185,7 @@ int main()
         passed = false;
     }
     for (int index = 0; passed && index < asc_stl_ranges_runtime::case_count; ++index) {
-        const int length = asc_stl_ranges_runtime::lengths[index];
+        const int length = asc_stl_ranges_runtime::lengths[asc_stl_ranges_runtime::case_begin + index];
         expected_path(values + index * asc_stl_ranges_runtime::storage_length, length, expected);
         for (int mode = 0; passed && mode < 2; ++mode)
             for (int i = 0; i < asc_stl_ranges_runtime::path_length; ++i) {

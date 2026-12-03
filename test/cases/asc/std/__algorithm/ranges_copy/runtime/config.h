@@ -22,7 +22,16 @@ inline constexpr int path_length = 384;
 inline constexpr int result_count = path_length * 2;
 inline constexpr int poison = 1111;
 inline constexpr int lengths[] = {0, 1, 2, 3, 4, 7, 16, 32};
-inline constexpr int case_count = sizeof(lengths) / sizeof(lengths[0]);
+inline constexpr int all_case_count = sizeof(lengths) / sizeof(lengths[0]);
+#ifdef ASC_STL_RANGES_CANNSIM_SHARD
+static_assert(ASC_STL_RANGES_CANNSIM_SHARD == 0 || ASC_STL_RANGES_CANNSIM_SHARD == 1);
+inline constexpr int case_begin = ASC_STL_RANGES_CANNSIM_SHARD == 0 ? 0 : all_case_count / 2;
+inline constexpr int case_end = ASC_STL_RANGES_CANNSIM_SHARD == 0 ? all_case_count / 2 : all_case_count;
+#else
+inline constexpr int case_begin = 0;
+inline constexpr int case_end = all_case_count;
+#endif
+inline constexpr int case_count = case_end - case_begin;
 inline constexpr int input_count = case_count * storage_length;
 inline constexpr int output_count = case_count * result_count;
 // Projection and swap fixtures are independent of the variable input length.

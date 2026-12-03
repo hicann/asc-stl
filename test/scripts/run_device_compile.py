@@ -25,10 +25,12 @@ import shutil
 import subprocess
 import tempfile
 import time
-from collections import Counter, deque
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
+
+from ci_pr_changes import CompileInputs, UNAVAILABLE_PLAN, affected_headers, localized_pr_inputs
 
 
 LOGGER = logging.getLogger(__name__)
@@ -374,6 +376,12 @@ def append_semantic_case(
             )
 
 
+def semantic_case_registration(row: dict) -> tuple[str, list[str]]:
+    target = row.get("device_case", row.get("semantic_case", row["target"]))
+    names = row.get("device_compile_cases", ["device.compile.asc"]) if row["applicability"]["device_compile"] else []
+    return target, names
+
+
 def semantic_tasks(
     rows: list[dict], standards: list[str], build_root: Path, test_root: Path
 ) -> list[CompileTask]:
@@ -381,10 +389,8 @@ def semantic_tasks(
     context = (tasks, standards, build_root, test_root)
     seen: set[tuple[str, str]] = set()
     for row in rows:
-        if not row["applicability"]["device_compile"]:
-            continue
-        target = row.get("device_case", row.get("semantic_case", row["target"]))
-        for name in row.get("device_compile_cases", ["device.compile.asc"]):
+        target, names = semantic_case_registration(row)
+        for name in names:
             identity = (target, name)
             if identity not in seen:
                 seen.add(identity)
@@ -450,22 +456,51 @@ def select_rows(rows: list[dict], changed_path: Path | None) -> tuple[list[dict]
     if changed_path is None:
         return rows, []
     changed = load_changed_targets(changed_path)
-    known = {row["target"] for row in rows}
-    unknown = sorted(set(changed) - known)
-    if unknown:
-        raise ValueError(f"changed targets are absent from the candidate manifest: {unknown}")
-    reverse: dict[str, set[str]] = {target: set() for target in known}
-    for row in rows:
-        for dependency in row.get("dependencies", []):
-            if dependency in reverse:
-                reverse[dependency].add(row["target"])
-    affected = set(changed)
-    pending = deque(changed)
-    while pending:
-        for target in sorted(reverse[pending.popleft()] - affected):
-            affected.add(target)
-            pending.append(target)
+    affected = affected_headers(rows, set(changed))
     return [row for row in rows if row["target"] in affected], changed
+
+
+def registered_device_sources(row: dict, test_root: Path) -> list[Path]:
+    target, names = semantic_case_registration(row)
+    sources = [case_root(test_root, target) / name for name in names]
+    sources.extend(case_root(test_root, row["target"]) / name for name in row.get("negative_cases", []))
+    return sources
+
+
+def pr_rows(rows: list[dict], args: argparse.Namespace, merge: str) -> tuple[list[dict], list[str], dict]:
+    include_root = args.include_root.resolve()
+    test_root = args.test_root.resolve()
+    root = test_root.parent
+    if (include_root != root / "include" or test_root != root / "test"
+            or args.manifest.resolve() != test_root / "metadata/headers.json"):
+        raise ValueError("PR selection requires the checked-out product's headers and test metadata")
+    inputs = localized_pr_inputs(root, merge, rows)
+    compiler_inputs = CompileInputs(root, inputs)
+    search = (include_root, test_root)
+    selected = []
+    for row in rows:
+        if row["target"] in inputs.headers:
+            selected.append(row)
+            continue
+        for path in registered_device_sources(row, test_root):
+            if compiler_inputs.source_affected(path, search, set()):
+                selected.append(row)
+                break
+    LOGGER.info("Device PR %s vs %s selects %d/%d headers", merge, inputs.base, len(selected), len(rows))
+    plan = {"mode": "affected", "pr_merge_sha": merge, "pr_base_sha": inputs.base}
+    return selected, sorted(inputs.header_changes), plan
+
+
+def device_rows(rows: list[dict], args: argparse.Namespace) -> tuple[list[dict], list[str], dict]:
+    merge = getattr(args, "pr_merge_sha", None)
+    if merge:
+        try:
+            return pr_rows(rows, args, merge)
+        except UNAVAILABLE_PLAN as error:
+            LOGGER.warning("Device will run the full matrix (%s)", error)
+            return rows, [], {"mode": "full", "pr_merge_sha": merge, "selection_fallback": str(error)}
+    selected, changed = select_rows(rows, args.changed_targets_file)
+    return selected, changed, {"mode": "affected" if changed else "full"}
 
 
 def expected_negative_diagnostic(task: CompileTask, output: str) -> bool:
@@ -554,14 +589,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--standards", nargs="+", default=["c++17", "c++20"])
     parser.add_argument("--jobs", type=positive_integer, default=4)
     parser.add_argument("--task-timeout-seconds", type=positive_integer, default=600)
-    parser.add_argument("--changed-targets-file", type=Path)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--changed-targets-file", type=Path)
+    selection.add_argument("--pr-merge-sha")
     parser.add_argument("--report", type=Path)
     return parser.parse_args()
 
 
 def execute(args: argparse.Namespace, compiler: str) -> tuple[dict[str, object], list[str]]:
     all_rows = json.loads(args.manifest.read_text(encoding="utf-8"))["headers"]
-    rows, changed = select_rows(all_rows, args.changed_targets_file)
+    rows, changed, selection = device_rows(all_rows, args)
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="asc-stl-device-") as value:
         tasks = build_tasks(rows, args.standards, Path(value), args.test_root)
@@ -575,8 +612,8 @@ def execute(args: argparse.Namespace, compiler: str) -> tuple[dict[str, object],
             "duration_seconds": round(time.monotonic() - started, 3),
             "jobs": args.jobs,
             "manifest_header_count": len(all_rows),
-            "mode": "affected" if changed else "full",
-            "passed": not failures,
+            **selection,
+            "passed": bool(tasks) and not failures,
             "results": [result_record(result) for result in results],
             "schema_version": 1,
             "selected_header_count": len(rows),
@@ -604,6 +641,12 @@ def main() -> int:
         for failure in failures:
             LOGGER.error("%s", failure)
         return 1
+    if not report["task_counts"]:
+        if report["mode"] == "affected":
+            LOGGER.info("NOT_APPLICABLE: no PR changes affect the Device compile cases")
+            return 77
+        LOGGER.error("The full Device compile matrix contains no tasks")
+        return 2
     counts = report["task_counts"]
     LOGGER.info(
         "PASS: %d/%d Headers, %d tasks (%s), jobs=%d, duration=%.3fs",
