@@ -6,56 +6,49 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "imaxdiv.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "imaxdiv_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "intmax_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "pridmax.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "priumax.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "uintmax_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     }
   }
 }

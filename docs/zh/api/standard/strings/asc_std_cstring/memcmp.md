@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::memcmp`按字节比较两个内存区；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::memcmp`按字节比较两个内存区。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -60,20 +60,25 @@ namespace asc::std {
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- 将两个范围中的字节都当作 unsigned char 比较；可以比较相同或重叠的可读范围。首个差异决定结果的正负，count 为零则相等。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 4 个 `int` 的全局内存。两个 const void* 指向按无符号字节解释的输入。开头相同，第二个字节 0x80 大于 0x7f。非相等结果只取其符号；只看首字节或比较零个字节均返回 0。预期写入 `[1, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memcmp(__gm__ int* out)
 {
-    const char left[] = "abc";
-    const char right[] = "abd";
-    return asc::std::memcmp(left, right, 3) < 0 && asc::std::memcmp(left, left, 3) == 0;
+    const unsigned char a[] = {0, 0x80};
+    const unsigned char b[] = {0, 0x7f};
+    out[0] = s::memcmp(a, b, 2) > 0;
+    out[1] = s::memcmp(b, a, 2) < 0;
+    out[2] = s::memcmp(a, b, 1);
+    out[3] = s::memcmp(a, b, 0);
 }
 ```
 

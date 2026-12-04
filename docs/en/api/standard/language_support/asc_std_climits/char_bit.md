@@ -28,30 +28,30 @@
 
 Header: `<asc/std/climits>`.
 
-`CHAR_BIT` gives the limit value of the integer type or size corresponding to `CHAR_BIT`.
+`CHAR_BIT` is the number of bits in one C++ byte. sizeof(char) is always one, and this target has eight bits per byte.
 
 Standard semantics reference: [cppreference `climits`](https://en.cppreference.com/w/cpp/header/climits).
 
 ## Declaration
 
-This macro is provided by the platform header; the public header keeps its spelling and value and does not invent a substitute macro name.
-
-```cpp
-#include <asc/std/climits>
-```
+Use `CHAR_BIT` without parentheses. On 950PR the expression has type `int`.
 
 ## Constraints
 
-- Only macros actually supported by the compiler ABI are provided.
+`sizeof` counts bytes. Multiply `sizeof(T)` by `CHAR_BIT` to get the number of bits.
 
 ## Example
 
-The following Host example uses concrete inputs and checks an observable result of the interface.
+`out` points to global memory with room for 2 `int` values. CHAR_BIT counts bits per byte. On this target an unsigned char occupies one byte containing eight bits. Expected output in order: `[8, 1]`.
 
 ```cpp
 #include <asc/std/climits>
 
-static_assert(CHAR_BIT >= 8);
+extern "C" __global__ __vector__ void example_char_bit(__gm__ int* out)
+{
+    out[0] = CHAR_BIT;
+    out[1] = sizeof(unsigned char);
+}
 ```
 
 ## Related APIs

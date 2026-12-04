@@ -8,6 +8,8 @@
 #include <asc/std/latch>
 ```
 
+一次倒计数只使用一次。参见 [latch](latch.md) 的单线程 SIMT Kernel。初值为 2 时，第一次到达后 try_wait() 返回 false，最后一次到达后返回 true。多线程共享时，先在全局内存中构造一个对象，再让参与线程访问它。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

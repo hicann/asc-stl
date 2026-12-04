@@ -53,7 +53,7 @@ template<class To, class From> [[nodiscard]] constexpr To bit_cast(const From& f
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `fx` | Input | Provides the object reference used to "copy the object representation and obtain a value of the target type when the size and trivially copyable constraints are satisfied"; the referenced object must be valid for the duration of the call. |
+| `fx` | Input | A `const From&` referring to the object whose bits are read as a value of type `To`. |
 
 ## Return Value
 
@@ -69,19 +69,17 @@ template<class To, class From> [[nodiscard]] constexpr To bit_cast(const From& f
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 2 `int`. On this target, float and unsigned are both 32 bits. The first call reads the bits of 1.0f as an integer. The second reads the integer bits as 2.0f. Both comparisons succeed. Expected output in order: `[1, 1]`.
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::bit_cast<unsigned int>(1.0f);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_bit_cast(__gm__ int* out)
 {
-    return example() == 0x3f800000u;
+    out[0] = s::bit_cast<unsigned>(1.0f) == 0x3f800000u;
+    out[1] = s::bit_cast<float>(0x40000000u) == 2.0f;
 }
 ```
 

@@ -3,7 +3,7 @@
 ## 产品支持情况
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+- Ascend 950PR&950DT系列产品：仅 Host 支持
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
 - Atlas A3系列产品：不支持
@@ -46,8 +46,8 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `nbytes` | 输入 | 申请的字节数，须为`alignment`的整数倍。 |
-| `alignment` | 输入 | 以字节为单位的对齐值，须为2的非负整数次幂，并受宿主C库支持范围限制。 |
+| `nbytes` | 输入 | `size_t` 类型的字节数，必须是 `alignment` 的整数倍。 |
+| `alignment` | 输入 | `size_t` 类型的对齐字节数，取宿主 C 库支持的非零 2 的幂。 |
 
 ## 返回值说明
 
@@ -58,12 +58,12 @@ namespace asc::std {
 ## 约束说明
 
 - 仅用于Host，参数顺序是字节数在前、对齐在后。
-- `alignment`须为2的非负整数次幂，`nbytes`须为`alignment`的整数倍；不满足时返回`nullptr`。
+- `alignment`须为非零的 2 的幂，`nbytes`须为`alignment`的整数倍；不满足时返回`nullptr`。
 - 还须满足宿主C库支持的对齐要求；成功的分配需调用 ::std::free释放。
 
-## 调用示例
+## Host 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+申请 64 字节并要求地址按 32 字节对齐。分配成功后检查地址，再用 `std::free` 释放。
 
 ```cpp
 #include <asc/std/cstdlib>
@@ -77,6 +77,37 @@ bool example()
     const bool aligned = reinterpret_cast<asc::std::uintptr_t>(pointer) % 32 == 0;
     ::std::free(pointer);
     return aligned;
+}
+```
+
+## 调用示例
+
+`out` 指向全局内存，可写入 2 个 `int`。aligned_alloc 仅在 Host 存在。Kernel 若只需要固定大小的临时区，可用 alignas(32) 为局部类型指定 32 字节对齐。此例的局部对象在作用域内有效，无须释放，输出对齐字节数和写入的值。预期写入 `[32, 7]`。
+
+```cpp
+#include <asc/std/cstdlib>
+
+extern "C" __global__ __vector__ void example_cstdlib_aligned_alloc(__gm__ int* out)
+{
+    struct alignas(32) Block { unsigned char bytes[32]; };
+    Block local{};
+    local.bytes[0] = 7;
+    out[0] = alignof(Block);
+    out[1] = local.bytes[0];
+}
+```
+
+尽管大小 64 是对齐值 32 的整数倍，设备编译时 asc::std 中没有 aligned_alloc 的声明，此 Kernel 无法编译。
+
+```cpp
+#include <asc/std/cstdlib>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_cstdlib_aligned_alloc(__gm__ int* out)
+{
+    void* storage = s::aligned_alloc(64, 32);
+    out[0] = storage != nullptr;
 }
 ```
 

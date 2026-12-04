@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`。
 
-`asc::std::operator~`对std::byte值执行对应的按位或移位操作。
+翻转每一位，返回新的 asc::std::byte。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -50,29 +50,27 @@ constexpr byte operator~(byte value) noexcept;
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `byte` | 返回对`byte`操作数执行对应按位或移位运算后的值。 |
+| `byte` | 翻转每一位。 |
 
 ## 约束说明
 
-- 提供标准声明。
+操作数使用 asc::std::byte；要按整数读取结果，可使用 to_integer。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。取反将八位 00001111 变为 11110000，转换为 int 得到 240。预期依次写入 `[240]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::byte value)
-{
-    return asc::std::operator~(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_operator_bit_not(__gm__ int* out)
 {
-    return asc::std::to_integer<unsigned int>(example(asc::std::byte{3})) == 252u;
+    const s::byte value{0x0f};
+    out[0] = s::to_integer<int>(~value);
 }
 ```
 

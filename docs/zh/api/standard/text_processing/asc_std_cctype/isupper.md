@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cctype>`。
 
-`asc::std::isupper`判断输入是否为大写字母；符合时返回非零，不符合时返回0。
+`asc::std::isupper`判断输入是否为大写字母；属于该类时返回非零值，否则返回 0。
 
 标准语义参考：[cppreference `cctype`](https://en.cppreference.com/w/cpp/header/cctype)。
 
@@ -46,34 +46,39 @@ int isupper(int value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待分类的字符值；须可表示为unsigned char或等于EOF，否则行为未定义。 |
+| `value` | 输入 | 传入一个 `int`，其值为字节的无符号编码或输入结束标记 `EOF`。 |
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `int` | 字符满足接口名称所指分类时返回非零值，否则返回零。 |
+| `int` | 在设备上匹配 A–Z 时返回非零值，其他值（包括 EOF）返回 0。 |
 
 ## 约束说明
 
-- 输入必须为`EOF`或可由`unsigned char`表示的值；其他负值不满足先决条件。
-- Host委托系统当前C locale。
-- Device执行环境固定C locale。
-- EOF与全部256个unsigned-char值的合法输入域。
-- Host、AI Core SIMD编程 和AI Core SIMT编程。
+传入 int 值。跨环境可用的输入是 EOF 或可用 unsigned char 表示的值。若输入来自可能带符号的 char，先转成 unsigned char，再提升为 int；由读入函数返回的 EOF 应原样传递。设备使用固定 C 规则；Host 委托给标准库并遵循它的字符分类规则。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 5 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。大写字母从 A 到 Z。左方括号的编码比 Z 大一。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 1, 0, 0, 0]`。
 
 ```cpp
 #include <asc/std/cctype>
+#include <stdio.h>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cctype_isupper(__gm__ int* out)
 {
-    return asc::std::isupper('A') != 0;
+    out[0] = s::isupper('A') != 0;
+    out[1] = s::isupper('Z') != 0;
+    out[2] = s::isupper('[') != 0;
+    const int high_byte = static_cast<unsigned char>(0xff);
+    out[3] = s::isupper(high_byte) != 0;
+    out[4] = s::isupper(EOF) != 0;
 }
 ```
+
 
 ## 关联API
 

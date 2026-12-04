@@ -70,19 +70,20 @@ template<class T> constexpr T saturating_div(T left, T right) noexcept;
 
 ## 调用示例
 
-以下示例计算8除以2，返回4。
+单核调用时，`out` 至少容纳 5 个 `int`。−128 除以 −1 超过 8 位有符号上限，得到 127。−7 除以 2 向零取整得到 −3。除数必须非零。最小值除以 1 保留下界。无符号 255/2 取整数部分 127；零作被除数是有效输入。预期依次写入 `[127, -3, -128, 127, 0]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_div(8, 2);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_div(__gm__ int* out)
 {
-    return example() == 4;
+    out[0] = s::saturating_div<signed char>(-128, -1);
+    out[1] = s::saturating_div<signed char>(-7, 2);
+    out[2] = s::saturating_div<signed char>(-128, 1);
+    out[3] = s::saturating_div<unsigned char>(255, 2);
+    out[4] = s::saturating_div<signed char>(0, -1);
 }
 ```
 

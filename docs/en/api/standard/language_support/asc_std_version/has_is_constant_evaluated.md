@@ -26,28 +26,37 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED` queries whether ASC-STL provides the compiler capability to reliably distinguish constant evaluation from runtime evaluation.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED` to find out whether you can detect whether evaluation takes place in a constant expression in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
-- A value of 1 indicates that the compiler can reliably distinguish constant evaluation; when the value is 0, a conservative fallback must not be treated as reliable evaluation-context detection.
+The value is 1 when the compiler provides reliable constant-evaluation detection. At 0, the fallback cannot reliably distinguish compile-time and runtime evaluation.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+For a single-core launch, `out` must hold at least 2 `int` values. BiSheng provides constant-evaluation detection, so the flag is 1 here. The constexpr bool is initialized during compilation. The ordinary call used to assign a global-memory element is in a runtime context. The two queries yield true and false. Expected output: `[1, 0]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/type_traits>
 
-static_assert(CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED == 0 || CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_is_constant_evaluated(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+    constexpr bool at_compile_time = s::is_constant_evaluated();
+    out[0] = at_compile_time;
+    out[1] = s::is_constant_evaluated();
+    #else
+    out[0] = -1;
+    out[1] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstdint>`。
 
-`asc::std::uintptr_t`提供对应位宽、符号性或指针宽度的整数类型别名。
+`asc::std::uintptr_t`是可保存 `void*` 转换结果的无符号整数类型。转换回 `void*` 后，结果与原来的指针相等。
 
 标准语义参考：[cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint)。
 
@@ -36,30 +36,32 @@
 
 ```cpp
 namespace asc::std {
-using uintptr_t = unsigned long;
+using ::uintptr_t;
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 仅提供Ascend 950与Host ABI中实际存在的类型和宏。
+可将有效的对象指针转为 `void*` 再做往返转换。整数值本身无法说明地址上是否有可访问的对象。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向能容纳 2 个 `int` 的全局内存。将指向 Kernel 局部 int 的 void 指针存为 uintptr_t，再转回 void 指针。往返后地址相等。该整数类型无符号，转换 −1 得到最大值。预期写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_uintptr_t(__gm__ int* out)
 {
-    using Integer = asc::std::uintptr_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == false);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    using T = s::uintptr_t;
+    int sample = 7;
+    void* address = &sample;
+    T saved = reinterpret_cast<T>(address);
+    void* restored = reinterpret_cast<void*>(saved);
+    out[0] = restored == address;
+    out[1] = static_cast<T>(-1) > 0;
 }
 ```
 

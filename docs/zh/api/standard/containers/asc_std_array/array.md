@@ -38,6 +38,9 @@
 namespace asc::std {
 template<class T, size_t Size> struct array;
 template<class T> struct array<T, 0>;
+
+template<class T, class... Args, enable_if_t<(is_same_v<T, Args> && ...), int> = 0>
+array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 } // namespace asc::std
 ```
 
@@ -50,20 +53,64 @@ template<class T> struct array<T, 0>;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+`out` 指向可容纳 13 个 `int` 的全局内存。模板实参明确指定元素类型 int 和长度 3。正向和反向半开区间的长度都是 3。通过可写引用改动首、中、尾元素后，常量引用读到同一组 3、5、8。成员 swap 和自由函数 swap 各交换一次。零长数组可填充或交换，不能解引用。预期写入 `[3, 10, 3, 3, 3, 16, 16, 3, 3, 3, -1, 8, 1]`。
 
 ```cpp
 #include <asc/std/array>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_array_array(__gm__ int* out)
 {
-    asc::std::array<int, 3> values{{1, 2, 3}};
-    values[1] = 7;
-    return values.size() == 3 && values.front() == 1 && values[1] == 7 && values.back() == 3;
+    s::array<int, 3> values{{2, 4, 6}};
+    const auto& read = values;
+    out[0] = values.max_size();
+    out[1] = read[0] + *read.cbegin() + *read.crbegin();
+    out[2] = read.end() - read.begin();
+    out[3] = read.cend() - read.cbegin();
+    out[4] = read.crend() - read.crbegin();
+    values.front() = 3;
+    values.back() = 8;
+    values[1] = 5;
+    out[5] = *values.begin() + *values.rbegin() + values.data()[1];
+    out[6] = read.front() + read.back() + read.data()[1];
+    out[7] = values.end() - values.begin();
+    out[8] = values.rend() - values.rbegin();
+    out[9] = read.rend() - read.rbegin();
+    s::array<int, 3> other{};
+    other.fill(-1);
+    values.swap(other);
+    out[10] = read.front();
+    s::swap(values, other);
+    out[11] = read.back();
+    s::array<int, 0> empty{}, also_empty{};
+    empty.fill(9);
+    empty.swap(also_empty);
+    out[12] = empty.empty() && empty.size() == 0 && empty.begin() == empty.end();
+}
+```
+
+预期编译失败。在当前版本中，array 的类模板实参推导指引只可在 Host 使用。AI Core Kernel 应像上例一样写出元素类型和长度。
+
+```cpp
+#include <asc/std/array>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_array_array(__gm__ int* out)
+{
+    s::array values{2, 4, 6};
+    out[0] = values[0];
 }
 ```
 
 ## 关联API
+
+- [`value_type`, `size_type`, `difference_type`, `reference`, `const_reference`, `pointer`, `const_pointer`, `iterator`, `const_iterator`, `reverse_iterator`, `const_reverse_iterator`](array_member_types.md)
+- [`operator[]`, `front`, `back`, `data`, `elements`](array_element_access.md)
+- [`begin`, `end`, `cbegin`, `cend`, `rbegin`, `rend`, `crbegin`, `crend`](array_iterators.md)
+- [`empty`, `size`, `max_size`](array_capacity.md)
+- [`fill`, `swap`](array_modifiers.md)
 
 - [本头文件的接口列表](asc_std_array.md)
 

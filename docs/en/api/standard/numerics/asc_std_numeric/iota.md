@@ -68,16 +68,27 @@ No return value.
 
 ## Example
 
-The following example fills the four output elements with 1, 2, 3, 4 in order.
+For a single-core launch, `out` must hold at least 6 `int` values. Two int pointers delimit three writable positions. The first gets −1 and the value increases by one for each subsequent position. The function returns void and writes the sequence into the array. An empty range leaves 7 untouched. A short initial value can also supply consecutive values to int output elements. Expected output in order: `[-1, 0, 1, 7, -3, -2]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_iota(__gm__ int* out)
 {
-    int output[4] = {};
-    asc::std::iota(output, output + 4, 1);
-    return output[0] == 1 && output[1] == 2 && output[2] == 3 && output[3] == 4;
+    int values[3] = {};
+    s::iota(values, values + 3, -1);
+    for (int i = 0; i < 3; ++i) {
+        out[i] = values[i];
+    }
+    int untouched = 7;
+    s::iota(&untouched, &untouched, 100);
+    out[3] = untouched;
+    int values2[2]{};
+    s::iota(values2, values2 + 2, static_cast<short>(-3));
+    out[4] = values2[0];
+    out[5] = values2[1];
 }
 ```
 

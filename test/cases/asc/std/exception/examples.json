@@ -6,9 +6,7 @@
         17,
         20
       ],
-      "mode": "host",
-      "expected_exit": 42,
-      "expected_output": "ASC_STL_TERMINATE_HANDLER_PASS"
+      "mode": "simd"
     }
   }
 }

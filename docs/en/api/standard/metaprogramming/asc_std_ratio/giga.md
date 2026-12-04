@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ratio>`.
 
-`asc::std::giga` provides a compile-time rational number alias for the corresponding SI decimal prefix.
+`asc::std::giga` is the SI prefix ratio with scale `10^9` relative to the base unit.
 
 Standard semantics reference: [cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio).
 
@@ -42,20 +42,27 @@ using giga = ratio<1000000000LL, 1LL>;
 
 ## Constraints
 
-- The denominator must not be zero; the normalized numerator and denominator must be representable by `intmax_t`.
+Use this predefined type directly as a template argument. Its `num` and `den` members give the numerator and denominator of the unit conversion factor.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+For a single-core launch, `out` must hold at least 5 `int` values. giga is a ratio type. One prefixed unit equals 1000000000 base units. Compare its intmax_t numerator and denominator directly. Dividing one by the ratio gives the reverse conversion factor 1/1000000000. Comparing two named prefixes, one giga unit equals 1000 mega units. The last two entries are the numerator and denominator of that conversion. Expected output: `[1, 1, 1, 1000, 1]`.
 
 ```cpp
 #include <asc/std/ratio>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_giga(__gm__ int* out)
 {
-    static_assert(asc::std::giga::num == 1000000000LL);
-    static_assert(asc::std::giga::den == 1LL);
-    return true;
+    using scale = s::giga;
+    using reciprocal = s::ratio_divide<s::ratio<1>, scale>;
+    out[0] = scale::num == 1000000000LL;
+    out[1] = scale::den == 1LL;
+    out[2] = reciprocal::num == 1LL && reciprocal::den == 1000000000LL;
+    using between = s::ratio_divide<s::giga, s::mega>;
+    out[3] = between::num;
+    out[4] = between::den;
 }
 ```
 

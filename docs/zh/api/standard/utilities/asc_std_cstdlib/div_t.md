@@ -36,25 +36,34 @@
 
 ```cpp
 namespace asc::std {
-struct div_t;
+struct div_t {
+    int quot;
+    int rem;
+};
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 提供整数重载及相应结果类型。
+以上展示库自行定义结果结构时的两个成员。在有系统 C 库的配置中，此类型可能直接引用系统类型。通过名称访问成员，避免依赖字段排列。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向全局内存，可写入 4 个 `int`。函数接收两个 int，返回 div_t 对象，成员 quot 与 rem 都是 int。int 的 −7 除以 3 得到商 −2、余数 −1。被除数为 0 时两项都为 0。预期写入 `[-2, -1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdlib_div_t(__gm__ int* out)
 {
-    asc::std::div_t result = asc::std::div(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::div_t r0 = s::div(-7, 3);
+    const s::div_t r1 = s::div(0, 3);
+    out[0] = static_cast<int>(r0.quot);
+    out[1] = static_cast<int>(r0.rem);
+    out[2] = static_cast<int>(r1.quot);
+    out[3] = static_cast<int>(r1.rem);
 }
 ```
 

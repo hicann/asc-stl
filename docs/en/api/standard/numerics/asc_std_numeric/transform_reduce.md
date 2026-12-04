@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::transform_reduce` transforms element by element first and then reduces the results.
+Transform individual elements from one range or pairs of elements from two ranges, then combine the results with the initial value. The default two-range form adds each pair’s product to the initial value.
 
 This page describes the sequentially executed overloads. The Device parallel submission entry point is [`asc::parallel::transform_reduce`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_transform_reduce.md); for its parameters, status return, and completion conditions, see the corresponding page.
 
@@ -74,7 +74,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 | `BinaryO` | The callable type of the binary reduction operation that merges each elementwise transformation result into the accumulated value. |
 | `UnaryO` | The callable type of the unary transformation applied to a single input element. |
@@ -85,7 +85,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `initial` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `initial` | Input | The starting value. An empty input range returns this value. |
 | `reduce_operation` | Input | The binary reduction operation object, which merges each elementwise transformation or combination result into the current accumulated value. |
 | `transform_operation` | Input | The unary transformation operation object, applied to each element of the first range before taking part in the reduction. |
 
@@ -95,8 +95,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator1` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `InputIterator2` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator1` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `InputIterator2` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 | `BinaryOp1` | The callable type of the binary reduction operation that merges each pairwise combination result into the accumulated value. |
 | `BinaryOp2` | The callable type of the binary transformation that combines elements at corresponding positions of the two input ranges. |
@@ -108,7 +108,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | `first1` | Input | The starting iterator or pointer of the first input range. |
 | `last1` | Input | The end position of the first input range, exclusive. |
 | `first2` | Input | The starting iterator of the second input range; the length of this range must not be smaller than the first range. |
-| `initial` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `initial` | Input | The starting value. An empty input range returns this value. |
 | `reduce_operation` | Input | The binary reduction operation object, which merges each elementwise transformation or combination result into the current accumulated value. |
 | `transform_op` | Input | The binary combination operation object, applied to elements at corresponding positions of the two ranges. |
 
@@ -118,8 +118,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator1` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `InputIterator2` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator1` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `InputIterator2` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 
 **Function Parameters**
@@ -129,15 +129,15 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | `first1` | Input | The starting iterator or pointer of the first input range. |
 | `last1` | Input | The end position of the first input range, exclusive. |
 | `first2` | Input | The starting iterator of the second input range; the length of this range must not be smaller than the first range. |
-| `initial` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `initial` | Input | The starting value. An empty input range returns this value. |
 
 ## Return Value
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `T` | The numeric result of the input values after the operation specified by the interface. |
-| Prototype 2 | `T` | The numeric result of the input values after the operation specified by the interface. |
-| Prototype 3 | `T` | The numeric result of the input values after the operation specified by the interface. |
+| Prototype 1 | `T` | The initial value combined with each transformed element using `reduce_operation`. |
+| Prototype 2 | `T` | The initial value combined with each pairwise `transform_op` result using `reduce_operation`. |
+| Prototype 3 | `T` | The initial value plus the sum of the pairwise products. |
 
 ## Constraints
 
@@ -147,20 +147,26 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-The following example first multiplies each of 1, 2, 3, 4 by 2, then reduces starting from 0 and returns 20.
+For a single-core launch, `out` must hold at least 6 `int` values. The first two calls read pairs of int values. The default dot product with initial value 1 gives 24. Adding each pair and multiplying the sums gives (2+4)×(3+5) = 48. The single-range overload negates each element and adds it to 10, giving 5. Both two-range forms and the single-range form also receive empty input. With no elements to transform, each returns its initial value. Expected output in order: `[24, 48, 5, -7, -5, 6]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-decltype(auto) example()
-{
-    int input[4] = {1, 2, 3, 4};
-    return asc::std::transform_reduce(input, input + 4, 0, [](int a, int b) { return a + b; }, [](int a) { return a * 2; });
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_transform_reduce(__gm__ int* out)
 {
-    return example() == 20;
+    int a[] = {2, 3};
+    int b[] = {4, 5};
+    out[0] = s::transform_reduce(a, a + 2, b, 1);
+    out[1] = s::transform_reduce(a, a + 2, b, 1,
+        s::multiplies<int>{}, s::plus<int>{});
+    out[2] = s::transform_reduce(a, a + 2, 10,
+        s::plus<int>{}, s::negate<int>{});
+    out[3] = s::transform_reduce(a, a, b, -7);
+    out[4] = s::transform_reduce(a, a, b, -5, s::plus<int>{}, s::multiplies<int>{});
+    out[5] = s::transform_reduce(a, a, 6, s::plus<int>{}, s::negate<int>{});
 }
 ```
 

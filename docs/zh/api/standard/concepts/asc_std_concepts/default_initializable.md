@@ -28,39 +28,52 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::default_initializable`判定以下条件：T满足constructible_from<T>，T{}有效且对T执行无实参默认初始化有效；只满足零初始化或值初始化不充分。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断对象能否在没有实参时初始化，既可使用空花括号，也可省略初始化器。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_default_initializable只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_default_initializable = asc::std::default_initializable<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool default_initializable =
+    constructible_from<T> && __brace_default_initializable<T> && __default_initializable<T>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class T>
+concept default_initializable = constructible_from<T> && requires { T{}; } && __default_initializable<T>;
+}
+```
+
+T 是待检查的类型。可以传入对象类型、引用类型或带 const、volatile 限定的类型。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - T满足constructible_from<T>，T{}有效且对T执行无实参默认初始化有效；只满足零初始化或值初始化不充分。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 3 个 `int`。int 可默认初始化。引用必须绑定到对象。const int 也需要初始值，仅能写 const int{} 不足以满足此约束。预期写入 `[1, 0, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-struct no_default { no_default() = delete; };
+namespace s = asc::std;
 
-static_assert(asc::std::default_initializable<int>);
-static_assert(!asc::std::default_initializable<no_default>);
+extern "C" __global__ __vector__ void example_concepts_default_initializable(__gm__ int* out)
+{
+    out[0] = s::default_initializable<int>;
+    out[1] = s::default_initializable<int&>;
+    out[2] = s::default_initializable<const int>;
+}
 ```
 
 ## 关联API

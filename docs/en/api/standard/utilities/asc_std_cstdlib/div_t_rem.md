@@ -37,25 +37,30 @@ Standard semantics reference: [cppreference `cstdlib`](https://en.cppreference.c
 Member of: [`asc::std::div_t`](div_t.md).
 
 ```cpp
-// Excerpt of the declaration inside class asc::std::div_t; template parameters and other members are provided by the owning class.
 int rem;
 ```
 
 ## Constraints
 
-- Provides integer overloads and the corresponding result types.
+Access the field by name. A nonzero remainder has the numerator’s sign.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+`out` points to global memory with room for 3 `int` values. The function takes two int values and returns a div_t object. Both quot and rem have type int. A nonzero remainder has the numerator’s sign. The remainders of 7/−3 and −7/3 are 1 and −1, respectively, and exact division has remainder zero. Expected output: `[1, -1, 0]`.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdlib_div_t_rem(__gm__ int* out)
 {
-    asc::std::div_t result = asc::std::div(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::div_t r0 = s::div(7, -3);
+    const s::div_t r1 = s::div(-7, 3);
+    const s::div_t r2 = s::div(6, 3);
+    out[0] = static_cast<int>(r0.rem);
+    out[1] = static_cast<int>(r1.rem);
+    out[2] = static_cast<int>(r2.rem);
 }
 ```
 

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numeric>`。
 
-`asc::std::transform_reduce`先逐项变换再归约结果。
+变换一个范围的每个元素，或组合两个范围中对应的元素，然后把这些结果依次并入初值。默认的双范围形式计算各对元素的乘积之和，再加上初值。
 
 本页说明顺序执行的重载。Device并行提交入口为[`asc::parallel::transform_reduce`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_transform_reduce.md)，其参数、状态返回和完成条件见对应页面。
 
@@ -74,7 +74,7 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 | `T` | 归约初值、中间累加值与返回结果的类型。 |
 | `BinaryO` | 把逐项变换结果并入累加值的二元归约运算可调用对象类型。 |
 | `UnaryO` | 作用于单个输入元素的一元变换可调用对象类型。 |
@@ -85,7 +85,7 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `initial` | 输入 | 归约初值，作为逐元素合并的起始累加值；范围为空时原样返回该值。 |
+| `initial` | 输入 | 累加的起始值。输入为空时，函数直接返回此值。 |
 | `reduce_operation` | 输入 | 二元归约运算对象，把逐项变换或组合的结果并入当前累加值。 |
 | `transform_operation` | 输入 | 一元变换运算对象，先作用于第一个范围的每个元素，再参与归约。 |
 
@@ -95,8 +95,8 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator1` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `InputIterator2` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator1` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `InputIterator2` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 | `T` | 归约初值、中间累加值与返回结果的类型。 |
 | `BinaryOp1` | 把逐项组合结果并入累加值的二元归约运算可调用对象类型。 |
 | `BinaryOp2` | 组合两个输入范围对应位置元素的二元变换可调用对象类型。 |
@@ -108,7 +108,7 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 | `first1` | 输入 | 第一个输入范围的起始迭代器或指针。 |
 | `last1` | 输入 | 第一个输入范围的结束位置，不包含该位置。 |
 | `first2` | 输入 | 第二个输入范围的起始迭代器；该范围长度不得小于第一个范围。 |
-| `initial` | 输入 | 归约初值，作为逐元素合并的起始累加值；范围为空时原样返回该值。 |
+| `initial` | 输入 | 累加的起始值。输入为空时，函数直接返回此值。 |
 | `reduce_operation` | 输入 | 二元归约运算对象，把逐项变换或组合的结果并入当前累加值。 |
 | `transform_op` | 输入 | 二元组合运算对象，作用于两个范围中对应位置的元素。 |
 
@@ -118,8 +118,8 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator1` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `InputIterator2` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator1` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `InputIterator2` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 | `T` | 归约初值、中间累加值与返回结果的类型。 |
 
 **函数参数**
@@ -129,15 +129,15 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 | `first1` | 输入 | 第一个输入范围的起始迭代器或指针。 |
 | `last1` | 输入 | 第一个输入范围的结束位置，不包含该位置。 |
 | `first2` | 输入 | 第二个输入范围的起始迭代器；该范围长度不得小于第一个范围。 |
-| `initial` | 输入 | 归约初值，作为逐元素合并的起始累加值；范围为空时原样返回该值。 |
+| `initial` | 输入 | 累加的起始值。输入为空时，函数直接返回此值。 |
 
 ## 返回值说明
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `T` | 返回输入值按接口规定运算后的数值结果。 |
-| 原型2 | `T` | 返回输入值按接口规定运算后的数值结果。 |
-| 原型3 | `T` | 返回输入值按接口规定运算后的数值结果。 |
+| 原型1 | `T` | 初值与每个元素的变换结果经 `reduce_operation` 合并后的值。 |
+| 原型2 | `T` | 初值与每一对元素的 `transform_op` 结果经 `reduce_operation` 合并后的值。 |
+| 原型3 | `T` | 初值与各对元素乘积之和。 |
 
 ## 约束说明
 
@@ -147,20 +147,26 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 ## 调用示例
 
-以下示例先将1、2、3、4各乘以2，再从0开始归约，返回20。
+单核调用时，`out` 至少容纳 6 个 `int`。前两次读取两段 int 输入。默认用乘法配对、加法合并，结果为 24。显式交换这两个运算的作用，得到 (2+4)×(3+5) = 48。单区间重载先对每个元素取负再加到 10 上，得到 5。双区间两个重载和单区间重载分别传入空输入。它们都直接返回初值，此时无元素可供转换。预期依次写入 `[24, 48, 5, -7, -5, 6]`。
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-decltype(auto) example()
-{
-    int input[4] = {1, 2, 3, 4};
-    return asc::std::transform_reduce(input, input + 4, 0, [](int a, int b) { return a + b; }, [](int a) { return a * 2; });
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_transform_reduce(__gm__ int* out)
 {
-    return example() == 20;
+    int a[] = {2, 3};
+    int b[] = {4, 5};
+    out[0] = s::transform_reduce(a, a + 2, b, 1);
+    out[1] = s::transform_reduce(a, a + 2, b, 1,
+        s::multiplies<int>{}, s::plus<int>{});
+    out[2] = s::transform_reduce(a, a + 2, 10,
+        s::plus<int>{}, s::negate<int>{});
+    out[3] = s::transform_reduce(a, a, b, -7);
+    out[4] = s::transform_reduce(a, a, b, -5, s::plus<int>{}, s::multiplies<int>{});
+    out[5] = s::transform_reduce(a, a, 6, s::plus<int>{}, s::negate<int>{});
 }
 ```
 

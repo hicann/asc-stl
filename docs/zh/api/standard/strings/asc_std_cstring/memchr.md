@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::memchr`在指定字节范围中查找目标字节；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::memchr`在指定字节范围中查找目标字节。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -54,7 +54,7 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被查找的字节缓冲区首地址；可读范围至少包含count个字节。 |
+| `value` | 输入 | `const void*`。缓冲区首地址，至少有 `count` 个字节可读。 |
 | `character` | 输入 | 待查找的目标字节值；按unsigned char解释后逐字节比较。 |
 | `count` | 输入 | 被查找的字节数，即缓冲区长度，单位为字节。 |
 
@@ -64,7 +64,7 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被查找的字节缓冲区首地址；可读范围至少包含count个字节。 |
+| `value` | 输入 | `void*`。缓冲区首地址，至少有 `count` 个字节可读。 |
 | `character` | 输入 | 待查找的目标字节值；按unsigned char解释后逐字节比较。 |
 | `count` | 输入 | 被查找的字节数，即缓冲区长度，单位为字节。 |
 
@@ -79,20 +79,27 @@ namespace asc::std {
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- value 指向至少 count 个可读字节。只读输入返回 const void*；可写输入返回 void*。成功时得到原缓冲区内的地址，缓冲区需保持有效。count 为零时不匹配任何字节。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 4 个 `int` 的全局内存。搜索的长度按字节计，零字节也能匹配。只读输入返回 const void*，可写输入返回 void*。最后一个字节是 0xff，缩短搜索范围或将长度设为零时找不到它或任何字节。预期写入 `[1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memchr(__gm__ int* out)
 {
-    const char text[] = "abca";
-    const void* found = asc::std::memchr(text, 'b', 4);
-    return found == text + 1;
+    unsigned char bytes[] = {0, 0x80, 0, 0xff};
+    const void* input = bytes;
+    const void* first = s::memchr(input, 0, 4);
+    void* high = s::memchr(bytes, 0xff, 4);
+    out[0] = first == bytes;
+    out[1] = high == bytes + 3;
+    out[2] = s::memchr(input, 0xff, 3) == nullptr;
+    out[3] = s::memchr(input, 0, 0) == nullptr;
 }
 ```
 

@@ -6,233 +6,231 @@
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "common_reference_with.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "common_with.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "constructible_from.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "convertible_to.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "copy_constructible.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "copyable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "default_initializable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "derived_from.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "destructible.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "different_from.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "equality_comparable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "equality_comparable_with.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "equivalence_relation.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "floating_point.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "integral.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "invocable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "movable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "move_constructible.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "predicate.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "ranges_swap.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "regular.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "regular_invocable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "relation.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "same_as.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "semiregular.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "signed_integral.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "strict_weak_order.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "swappable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "swappable_with.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "totally_ordered.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "totally_ordered_with.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "unsigned_integral.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     }
   }
 }

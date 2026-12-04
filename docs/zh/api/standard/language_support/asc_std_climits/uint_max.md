@@ -28,30 +28,32 @@
 
 头文件路径为：`<asc/std/climits>`。
 
-`UINT_MAX`给出`UINT`对应整数类型或大小的界限值。
+`UINT_MAX` 给出 `unsigned int` 可表示的最大整数值。
 
 标准语义参考：[cppreference `climits`](https://en.cppreference.com/w/cpp/header/climits)。
 
 ## 声明
 
-本宏由平台头文件提供，公开头文件保留其拼写和值，不另造替代宏名。
-
-```cpp
-#include <asc/std/climits>
-```
+直接使用 `UINT_MAX`，不带括号。在 950PR 上，表达式的类型为 `unsigned int`。
 
 ## 约束说明
 
-- 仅提供编译器ABI实际支持的宏。
+转换到无符号类型时，结果按该类型的取值个数取模。把最大值加一再转回该类型会得到零。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+`out` 指向全局内存，可写入 2 个 `int`。UINT_MAX 是 unsigned int 的最大值。把 −1 转为该无符号类型得到同一值。把最大值加 1 再存回该类型，结果为 0，因此两个比较均写入 1。预期依次写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/climits>
 
-static_assert(UINT_MAX >= 65535U);
+extern "C" __global__ __vector__ void example_uint_max(__gm__ int* out)
+{
+    using T = unsigned int;
+    const T largest = UINT_MAX;
+    out[0] = largest == static_cast<T>(-1);
+    out[1] = static_cast<T>(largest + 1u) == 0;
+}
 ```
 
 ## 关联API

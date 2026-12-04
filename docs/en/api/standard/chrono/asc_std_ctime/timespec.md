@@ -34,29 +34,38 @@ Standard semantics reference: [cppreference `ctime`](https://en.cppreference.com
 
 ## Declaration
 
+The following is the device declaration. The Host uses the system timespec type.
+
 ```cpp
 namespace asc::std {
-struct timespec;
+struct timespec {
+    time_t tv_sec;
+    long tv_nsec;
+};
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- Host uses the standard clock.
-- In AI Core SIMD programming, get_sys_cnt is used; in AI Core SIMT programming, clock64 is used.
-- The device-side counter frequency is the 1 GHz declared on this page, and difftime only performs the value computation.
+Store whole seconds in tv_sec and the remaining nanoseconds in tv_nsec. For a normalized time the nanosecond field ranges from 0 through 999999999.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 3 integers to `out` in global memory. On device tv_sec is time_t and tv_nsec is long. One nanosecond after 2 seconds and 999999999 nanoseconds is represented as 3 seconds and 0 nanoseconds. The example updates the fields explicitly. Expected output: `[2, 999999999, 3]`.
 
 ```cpp
 #include <asc/std/ctime>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_timespec(__gm__ int* out)
 {
-    asc::std::timespec time{2, 500000000};
-    return time.tv_sec == 2 && time.tv_nsec == 500000000;
+    s::timespec stamp{2, 999999999L};
+    out[0] = static_cast<int>(stamp.tv_sec);
+    out[1] = static_cast<int>(stamp.tv_nsec);
+    stamp.tv_sec += 1;
+    stamp.tv_nsec = 0;
+    out[2] = static_cast<int>(stamp.tv_sec);
 }
 ```
 

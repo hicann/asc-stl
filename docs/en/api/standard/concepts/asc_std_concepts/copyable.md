@@ -28,43 +28,60 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::copyable` determines the following condition: T must satisfy copy_constructible and movable, and T&, const T&, and const T must be assignable to T&.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether objects support copy construction and assignment as well as moving and swapping.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_copyable is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_copyable = asc::std::copyable<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool copyable = __copyable_impl<T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept copyable = copy_constructible<T> && movable<T> && assignable_from<T&, T&> && assignable_from<T&, const T&> &&
+    assignable_from<T&, const T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - T must satisfy copy_constructible and movable, and T&, const T&, and const T must be assignable to T&.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. An int supports both copy construction and copy assignment. A const int can be copy-constructed but cannot be assigned afterward. Handle deletes copying. Expected output: `[1, 0, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct no_copy {
-    no_copy() = default;
-    no_copy(const no_copy&) = delete;
-    no_copy(no_copy&&) = default;
+namespace s = asc::std;
+
+struct Handle {
+    Handle() = default;
+    Handle(Handle&&) = default;
+    Handle& operator=(Handle&&) = default;
+    Handle(const Handle&) = delete;
+    Handle& operator=(const Handle&) = delete;
 };
 
-static_assert(asc::std::copyable<int>);
-static_assert(!asc::std::copyable<no_copy>);
+extern "C" __global__ __vector__ void example_concepts_copyable(__gm__ int* out)
+{
+    out[0] = s::copyable<int>;
+    out[1] = s::copyable<const int>;
+    out[2] = s::copyable<Handle>;
+}
 ```
 
 ## Related APIs

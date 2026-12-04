@@ -6,21 +6,20 @@
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "compare_strong_order_fallback.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "compare_three_way.md": {
       "standards": [
         20
       ],
-      "mode": "host",
-      "expression": "example()",
+      "mode": "simd",
       "header_standards": [
         17
       ]
@@ -30,85 +29,70 @@
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "is_eq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "is_gt.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "is_gteq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "is_lt.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "is_lteq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "is_neq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "partial_ordering.md": {
       "standards": [
+        17,
         20
       ],
-      "mode": "host",
-      "expression": "example()",
-      "header_standards": [
-        17
-      ]
+      "mode": "simd"
     },
     "strong_ordering.md": {
       "standards": [
+        17,
         20
       ],
-      "mode": "host",
-      "expression": "example()",
-      "header_standards": [
-        17
-      ]
+      "mode": "simd"
     },
     "weak_ordering.md": {
       "standards": [
+        17,
         20
       ],
-      "mode": "host",
-      "expression": "example()",
-      "header_standards": [
-        17
-      ]
+      "mode": "simd"
     }
   }
 }

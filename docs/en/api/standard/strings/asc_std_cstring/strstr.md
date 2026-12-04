@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strstr` finds the first occurrence of a substring; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strstr` finds the first occurrence of a substring.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -54,7 +54,7 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | Address of the first byte of the narrow string to search, null-terminated. |
+| `value` | Input | `const char*`. Start of the null-terminated string. |
 | `needle` | Input | Substring to find, given as a null-terminated narrow string; returns value directly when it is an empty string. |
 
 ### Parameters of Prototype 2
@@ -63,33 +63,44 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | Address of the first byte of the narrow string to search, null-terminated. |
+| `value` | Input | `char*`. Start of the null-terminated string. |
 | `needle` | Input | Substring to find, given as a null-terminated narrow string; returns value directly when it is an empty string. |
 
 ## Return Value
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `char *` | Returns a pointer to the matching position; returns a null pointer when there is no match. |
-| Prototype 2 | `const char *` | Returns a pointer to the matching position; returns a null pointer when there is no match. |
+| Prototype 1 | `const char *` | Returns a pointer to the matching position; returns a null pointer when there is no match. |
+| Prototype 2 | `char *` | Returns a pointer to the matching position; returns a null pointer when there is no match. |
 
 ## Constraints
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- This interface accesses inputs read-only and does not restrict read-only inputs from being identical to or overlapping each other; the returned borrowed pointer must be used while the original character storage is still valid.
+- The search leaves the string unchanged. A successful result points into that string and remains usable only while its storage is valid.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 4 integers to `out` in global memory. Both input overloads find ba at index one, returning char* for the writable input and const char* for the read-only input. An empty needle matches at the start, and a missing nonempty needle gives a null pointer. Expected output: `[1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strstr(__gm__ int* out)
 {
-    char text[] = "abcdef";
-    return asc::std::strstr(text, "cd") == text + 2 && asc::std::strstr(text, "xy") == nullptr;
+    char text[] = {'a', 'b', 'a', 'b', '\0'};
+    const char* read = text;
+    const char needle[] = {'b', 'a', '\0'};
+    const char empty[] = {'\0'};
+    const char missing[] = {'x', '\0'};
+    char* p = s::strstr(text, needle);
+    const char* q = s::strstr(read, needle);
+    out[0] = p == text + 1;
+    out[1] = q == read + 1;
+    out[2] = s::strstr(read, empty) == read;
+    out[3] = s::strstr(read, missing) == nullptr;
 }
 ```
 

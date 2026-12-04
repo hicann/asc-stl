@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::ptrdiff_t` identifies the size, pointer difference, null pointer, or maximum alignment type corresponding to the current C++ ABI.
+`asc::std::ptrdiff_t` The signed integer result type of subtracting two pointers into the same array.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -36,30 +36,28 @@ Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-using ptrdiff_t = long;
+using ::ptrdiff_t;
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- The standard declaration is provided.
+Pointers may refer to elements or the one-past-the-end position of the same array. The difference counts elements and must be representable in ptrdiff_t.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One AI Core writes to `out`, a global buffer with room for at least 1 `int`. Subtract two int pointers into the same array. ptrdiff_t stores a signed distance in elements, so index 1 minus index 3 is −2. Expected output in order: `[-2]`.
 
 ```cpp
 #include <asc/std/cstddef>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ptrdiff_t(__gm__ int* out)
 {
-    using Integer = asc::std::ptrdiff_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == true);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    int data[4] = {};
+    s::ptrdiff_t distance = (data + 1) - (data + 3);
+    out[0] = static_cast<int>(distance);
 }
 ```
 

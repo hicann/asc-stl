@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::partial_sum` writes out the prefix reduction results in order.
+Write the first element, then write the running sum after each subsequent element. Pass `binary_op` to use another operation in place of addition.
 
 Standard semantics reference: [cppreference `numeric`](https://en.cppreference.com/w/cpp/header/numeric).
 
@@ -58,8 +58,8 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 | `BinaryOperation` | The callable type of the binary operation for the prefix reduction: accepts the current partial sum and the current element and returns the new partial sum. |
 
 **Function Parameters**
@@ -68,7 +68,7 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 | `binary_op` | Input | The binary reduction operation object, which produces the prefix results as binary_op(current partial sum, current element); the overload omitting this parameter uses `operator+`. |
 
 ### Parameters of Prototype 2
@@ -77,8 +77,8 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 
 **Function Parameters**
 
@@ -86,7 +86,7 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 
 ## Return Value
 
@@ -103,21 +103,34 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 ## Example
 
-The following example writes the prefix sums 1, 3, 6, 10 of 1, 2, 3, 4 to the four output elements.
+For a single-core launch, `out` must hold at least 12 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. The default writes each running sum. Multiplication makes the third value 2×3×4. The in-place prefix sums for −2, 3 and −5 are −2, 1 and −4. On an empty range the output pointer stays at the start. Expected output in order: `[3, 2, 5, 9, 3, 2, 6, 24, -2, 1, -4, 1]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_partial_sum(__gm__ int* out)
 {
-    int input[4] = {1, 2, 3, 4};
-    int output[4] = {};
-    const auto end = asc::std::partial_sum(input, input + 4, output);
-    return end == output + 4 &&
-        output[0] == 1 &&
-        output[1] == 3 &&
-        output[2] == 6 &&
-        output[3] == 10;
+    int data[] = {2, 3, 4};
+    int result[3] = {};
+    int* end = s::partial_sum(data, data + 3, result);
+    out[0] = end - result;
+    out[1] = result[0];
+    out[2] = result[1];
+    out[3] = result[2];
+    end = s::partial_sum(data, data + 3, result, s::multiplies<int>{});
+    out[4] = end - result;
+    out[5] = result[0];
+    out[6] = result[1];
+    out[7] = result[2];
+    int same[] = {-2, 3, -5};
+    s::partial_sum(same, same + 3, same);
+    out[8] = same[0];
+    out[9] = same[1];
+    out[10] = same[2];
+    out[11] = s::partial_sum(same, same, same) == same;
 }
 ```
 

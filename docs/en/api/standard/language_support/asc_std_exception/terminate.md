@@ -28,7 +28,7 @@
 
 Header: `<asc/std/exception>`.
 
-`asc::std::terminate` terminates the current execution and does not return. On Host it calls the currently installed standard termination handler; on the device side it ends the current device execution.
+`asc::std::terminate` terminates the current execution and does not return. On the host it calls the installed termination handler. In a kernel it triggers a device fault.
 
 Standard semantics reference: [cppreference `exception`](https://en.cppreference.com/w/cpp/header/exception).
 
@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `exception`](https://en.cppreference
 
 ```cpp
 namespace asc::std {
-void terminate() noexcept;
+[[noreturn]] void terminate() noexcept;
 } // namespace asc::std
 ```
 
@@ -46,40 +46,30 @@ No parameters.
 
 ## Return Value
 
-No return value.
+The return type is `void`. Once the function is entered, control never reaches the next statement in the caller.
 
 ## Constraints
 
-- Does not return after the call.
-- On Host, calls the currently installed standard termination handler.
+- `[[noreturn]]` marks a call that never returns control to its caller. `noexcept` specifies that no C++ exception can propagate back to that caller.
 - In AI Core SIMD and AI Core SIMT programming, terminates the current device execution. The specific status code of a device fault is not part of the interface guarantee.
 
 ## Example
 
-The following code is for BiSheng ASC translation units and shows the call on the Host submission side and in an AI Core device function, respectively.
+Run on one AI Core with space for 1 int value at out in global memory. Initialize out[0] with an integer readiness flag. Any nonzero value means the data is ready, so the kernel writes 1. A zero calls the parameterless terminate() and ends device execution before the assignment. The zero-input path does not return normally. For a nonzero input, the expected output is `[1]`.
 
 ```cpp
 #include <asc/std/exception>
-#include <cstdio>
-#include <cstdlib>
-#include <exception>
 
-#if defined(__CCE__) || defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-__aicore__ void device_example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_exception_terminate(__gm__ int* out)
 {
-    asc::std::terminate();
+    static_assert(noexcept(s::terminate()));
+    if (out[0] == 0) {
+        s::terminate();
+    }
+    out[0] = 1;
 }
-#else
-int main()
-{
-    ::std::set_terminate([] {
-        ::std::puts("ASC_STL_TERMINATE_HANDLER_PASS");
-        ::std::fflush(stdout);
-        ::std::_Exit(42);
-    });
-    asc::std::terminate();
-}
-#endif
 ```
 
 ## Related APIs

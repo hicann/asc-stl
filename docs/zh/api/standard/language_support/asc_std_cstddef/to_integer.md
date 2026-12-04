@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`。
 
-`asc::std::to_integer`把std::byte转换为指定整数类型。
+`asc::std::to_integer`把asc::std::byte转换为指定整数类型。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -62,23 +62,22 @@ template<class Integer> constexpr Integer to_integer(byte value) noexcept;
 
 ## 约束说明
 
-- 提供标准声明。
+显式模板参数 Integer 须为整数类型；返回其中可表示的转换结果。转换为 bool 时，零为 false，非零为 true。
 
 ## 调用示例
 
-以下片段用具体对象展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。模板参数选择返回的整数类型。相同的 8 位 byte 转成 unsigned char 和 int 都得到 255。预期依次写入 `[255, 255]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example()
-{
-    return asc::std::to_integer<unsigned int>(asc::std::byte{7});
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_to_integer(__gm__ int* out)
 {
-    return example() == 7u;
+    s::byte value{0xff};
+    out[0] = s::to_integer<unsigned char>(value);
+    out[1] = s::to_integer<int>(value);
 }
 ```
 

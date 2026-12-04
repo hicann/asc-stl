@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`。
 
-`asc::std::ptrdiff_t`标识当前C++ ABI对应的大小、指针差值、空指针或最大对齐类型。
+`asc::std::ptrdiff_t` 同一数组中的两个指针相减时使用的带符号整数结果类型。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -36,30 +36,28 @@
 
 ```cpp
 namespace asc::std {
-using ptrdiff_t = long;
+using ::ptrdiff_t;
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 提供标准声明。
+指针可指向数组元素或尾后位置。相减结果按元素计数，并且必须能以 ptrdiff_t 表示。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。对同一数组的两个 int 指针做减法。ptrdiff_t 保存带符号的元素距离，从下标 3 到下标 1 是 −2。预期依次写入 `[-2]`。
 
 ```cpp
 #include <asc/std/cstddef>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ptrdiff_t(__gm__ int* out)
 {
-    using Integer = asc::std::ptrdiff_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == true);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    int data[4] = {};
+    s::ptrdiff_t distance = (data + 1) - (data + 3);
+    out[0] = static_cast<int>(distance);
 }
 ```
 

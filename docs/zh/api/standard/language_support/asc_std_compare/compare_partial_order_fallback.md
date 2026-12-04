@@ -34,7 +34,7 @@
 
 ## 声明
 
-当前版本以类类型公开此接口；先构造函数对象，再传入两个值。
+以默认构造的函数对象比较两个值，例如 `compare_partial_order_fallback{}(left, right)`。
 
 ```cpp
 namespace asc::std {
@@ -47,32 +47,57 @@ struct compare_partial_order_fallback {
 
 ## 参数说明
 
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `left` | 输入 | 参与比较的第一个值。 |
-| `right` | 输入 | 参与比较的第二个值。 |
+两个参数都是转发引用。`T` 和 `U` 分别由第一个操作数 `left` 和第二个操作数 `right` 推导，可以不同。比较方向是 `left` 相对于 `right`。
 
 ## 返回值说明
 
-返回`asc::std::partial_ordering`比较类别值；偏序比较可返回无序。
-
-| 调用形式 | 返回类型 |
-| --- | --- |
-| 两个值 | `asc::std::partial_ordering` |
+返回 `partial_ordering`。结果可与该类型的 `less`、`equivalent`、`greater`、`unordered` 比较。
 
 ## 约束说明
 
-- 实参必须支持适用的三路比较，或同时支持相等与小于比较。
+在 C++17 中，比较器使用元素的普通比较运算符。在 C++20 中先检查两种实参类型是否可做三路比较，如果可以，就把三路比较结果映射为此接口指定的类别。普通比较路径先判断 left < right，再判断 right < left，最后判断 left == right，依次对应 less、greater、equivalent。若三项都为假，得到 unordered。
 
 ## 调用示例
 
-以下片段构造函数对象，再比较两个整数。
+单核调用时，`out` 至少容纳 5 个 `int`。构造比较对象后传两个值。ticket 只提供 == 和 <，两者按 key 判断，label 不参与，因此 key 同为 2 时得到 equivalent。C++20 中 ranked 提供返回 partial_ordering 的 <=>；C++17 使用普通关系运算。NaN 与 1 的比较得到 unordered。预期写入 `[1, 1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/compare>
 
-inline constexpr auto example = asc::std::compare_partial_order_fallback{}(1, 2);
-static_assert(example < 0);
+namespace s = asc::std;
+
+struct ticket {
+    int key;
+    int label;
+    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
+    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
+};
+#if __cplusplus >= 202002L
+struct ranked {
+    int key;
+    friend CANN_ASC_STL_API s::partial_ordering operator<=>(ranked a, ranked b)
+    {
+        using O = s::partial_ordering;
+        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equivalent;
+    }
+};
+#endif
+
+extern "C" __global__ __vector__ void example_compare_compare_partial_order_fallback(__gm__ int* out)
+{
+    const s::compare_partial_order_fallback cmp{};
+    ticket left{2, 7}, same{2, 8};
+    out[0] = cmp(left, ticket{4, 1}) == s::partial_ordering::less;
+    out[1] = cmp(left, same) == s::partial_ordering::equivalent;
+    out[2] = cmp(ticket{5, 0}, left) == s::partial_ordering::greater;
+#if __cplusplus >= 202002L
+    out[3] = cmp(ranked{5}, ranked{2}) == s::partial_ordering::greater;
+#else
+    out[3] = cmp(ticket{5, 0}, left) == s::partial_ordering::greater;
+#endif
+    const float nan = __builtin_nanf("");
+    out[4] = cmp(nan, 1.0F) == s::partial_ordering::unordered;
+}
 ```
 
 ## 关联API

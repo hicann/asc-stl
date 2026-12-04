@@ -34,25 +34,24 @@
 
 ## 声明
 
-本宏由平台头文件提供，公开头文件保留其拼写和值，不另造替代宏名。
-
-```cpp
-#include <asc/std/cfloat>
-```
+直接使用 `FLT_EVAL_METHOD`，不带括号。在 950PR 上，表达式的类型为 `int`。
 
 ## 约束说明
 
-- 仅提供编译器ABI实际支持的宏。
+此值描述编译器对中间结果的求值方式，变量声明的类型保持不变。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+`out` 指向全局内存，可写入 1 个 `int`。该整数描述浮点表达式的中间计算精度。0 表示按表达式类型求值，1 表示 float 和 double 至少用 double，2 表示使用 long double，−1 表示无法确定。输出是设备编译器选择的模式。950PR 本次编译配置预期写入 `[0]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/type_traits>
 
-static_assert(asc::std::is_same_v<decltype(FLT_EVAL_METHOD), int>);
+extern "C" __global__ __vector__ void example_flt_eval_method(__gm__ int* out)
+{
+    const int mode = FLT_EVAL_METHOD;
+    out[0] = mode;
+}
 ```
 
 ## 关联API

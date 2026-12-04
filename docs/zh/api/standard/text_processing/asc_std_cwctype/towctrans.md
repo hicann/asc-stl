@@ -28,9 +28,7 @@
 
 头文件路径为：`<asc/std/cwctype>`。
 
-`asc::std::towctrans`按当前支持的C区域设置规则取得或应用宽字符分类与转换描述符。
-
-该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
+`asc::std::towctrans` 对给定宽字符应用描述符指定的大小写转换。
 
 标准语义参考：[cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype)。
 
@@ -59,25 +57,31 @@ wint_t towctrans(wint_t value, wctrans_t descriptor) noexcept;
 
 ## 约束说明
 
-- descriptor须来自同一区域设置下wctrans成功返回的非零描述符；区域设置变更后重新取得描述符。不得把未知名称返回的0当作有效描述符。
-
-- Host行为由系统`<cwctype>`实现，受当前C语言区域设置影响。
-- Device的宽字符分类及大小写转换固定使用C locale。
-- Host提供完整接口，设备端仅提供C语言区域设置相关接口。
+用 `wctrans` 取得转换标识。跨环境使用时，应先检查标识非零，且在取得标识的同一环境及区域设置下调用。设备端遇到未知标识时原样返回 `value`。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 4 个 `int`。第一个参数为 wint_t，第二个给出转换规则。toupper 将 a 转成 A，tolower 将 Z 转成 z。WEOF 在两种大小写的范围之外，原样返回。设备遇到未知名称的零描述符时保留原字符。可移植代码应先检查描述符。预期写入 `[1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_towctrans(__gm__ int* out)
 {
-    const auto descriptor = asc::std::wctrans("toupper");
-    return descriptor != 0 && asc::std::towctrans(L'a', descriptor) == L'A';
+    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
+    const char lower[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
+    const s::wctrans_t up = s::wctrans(upper);
+    const s::wctrans_t down = s::wctrans(lower);
+    out[0] = s::towctrans(L'a', up) == L'A';
+    out[1] = s::towctrans(L'Z', down) == L'z';
+    out[2] = s::towctrans(WEOF, up) == WEOF;
+    const char missing[] = {'?', '\0'};
+    out[3] = s::towctrans(L'A', s::wctrans(missing)) == L'A';
 }
 ```
+
 
 ## 关联API
 

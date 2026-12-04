@@ -30,8 +30,6 @@ Header: `<asc/std/cwctype>`.
 
 `asc::std::towlower` converts an uppercase letter to the corresponding lowercase letter; returns the original value when there is no corresponding conversion.
 
-This interface is available on Host (full interface) and Device (C locale related interfaces).
-
 Standard semantics reference: [cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype).
 
 ## Function Prototype
@@ -48,32 +46,38 @@ wint_t towlower(wint_t value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The wide character (wint_t) whose case is to be converted; the value must be representable as a wide character or equal to WEOF, and when it equals WEOF, it is returned unchanged. |
+| `value` | Input | A wide character expressed as `wint_t`, or the end-of-input marker `WEOF`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `wint_t` | Returns the wide character obtained by applying the specified character conversion rule. |
+| `wint_t` | Maps A–Z to a–z on device. Other inputs, including WEOF, are unchanged. |
 
 ## Constraints
 
-- The Host behavior is implemented by the system `<cwctype>` and is affected by the current C locale.
-- The wide character classification and case conversion on Device use the C locale as fixed.
-- Host provides the full interface, and the device side provides only the C locale related interfaces.
+Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordinary input must be representable as wchar_t. Device code uses fixed C-locale rules. Host code delegates to its standard library.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 6 `int` values. Both the input and result are wint_t. A and Z convert to a and z. An existing lowercase a is unchanged. The digit 7 keeps its code 55. WEOF is returned unchanged, so the last comparison is true. The extra input is the valid non-ASCII wide character U+00C9. The device leaves that wide character unchanged. Expected output: `[97, 122, 97, 55, 1, 1]`.
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_towlower(__gm__ int* out)
 {
-    return asc::std::towlower(L'A') == L'a';
+    out[0] = static_cast<int>(s::towlower(L'A'));
+    out[1] = static_cast<int>(s::towlower(L'Z'));
+    out[2] = static_cast<int>(s::towlower(L'a'));
+    out[3] = static_cast<int>(s::towlower(L'7'));
+    out[4] = s::towlower(WEOF) == WEOF;
+    out[5] = s::towlower(0xc9u) == 0xc9u;
 }
 ```
+
 
 ## Related APIs
 

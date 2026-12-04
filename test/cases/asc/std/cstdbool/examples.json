@@ -3,13 +3,10 @@
   "examples": {
     "bool_true_false_are_defined.md": {
       "standards": [
-        17
-      ],
-      "mode": "host",
-      "expression": null,
-      "header_standards": [
+        17,
         20
-      ]
+      ],
+      "mode": "simd"
     }
   }
 }

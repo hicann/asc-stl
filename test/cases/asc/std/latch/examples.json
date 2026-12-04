@@ -6,56 +6,49 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "latch_arrive_and_wait.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "latch_count_down.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "latch_latch.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "latch_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "latch_try_wait.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "latch_wait.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     }
   }
 }

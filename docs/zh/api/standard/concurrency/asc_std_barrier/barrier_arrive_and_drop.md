@@ -39,7 +39,6 @@
 所属类型：[`asc::std::barrier`](barrier.md)。
 
 ```cpp
-// asc::std::barrier 类内的声明节选；模板形参和其他成员由所属类提供。
 void arrive_and_drop();
 ```
 
@@ -53,27 +52,45 @@ void arrive_and_drop();
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+本次调用在当前阶段登记一次到达，同时使下一阶段及以后每个阶段的预期到达数减一。若本次到达使当前阶段完成，调用者会先运行回调。
+
+若最后一名参与者退出且下一阶段的期望数降到零，结束使用并销毁屏障。此时不要再发起到达或等待。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 5 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。第一次 drop 为本阶段登记一次，同时把下一阶段的预期数从 3 降至 2。第二阶段先登记一次，再 drop 补足本阶段，因此第三阶段仅需一次到达。此例用单线程顺序模拟多个到达名额。预期写入 `[0, 1, 1, 2, 3]`。
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier_arrive_and_drop(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    barrier.arrive_and_drop();
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(3, count_phase{completed});
+    b->arrive_and_drop();
+    out[0] = *completed;
+    auto first = b->arrive(2);
+    b->wait(s::move(first));
+    out[1] = *completed;
+    auto second = b->arrive();
+    out[2] = *completed;
+    b->arrive_and_drop();
+    b->wait(s::move(second));
+    out[3] = *completed;
+    b->arrive_and_wait();
+    out[4] = *completed;
+    b->~gate();
 }
 ```
 

@@ -1,12 +1,14 @@
 # Header asc/std/exception
 
-Provides the exception base types, termination handling, and current-exception query facilities
+This header exposes the parameterless function `asc::std::terminate()`. It never returns. Call it when an error prevents execution from continuing.
 
 ## Usage
 
 ```cpp
 #include <asc/std/exception>
 ```
+
+The [terminate kernel example](terminate.md) describes what happens for both zero and nonzero readiness flags.
 
 ## API List
 

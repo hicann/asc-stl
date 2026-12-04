@@ -123,16 +123,24 @@ template<class T> constexpr enable_if_t<is_integral_v<T>&& !is_same_v<bool, T>&&
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+单核调用时，`out` 至少容纳 8 个 `int`。两个 int 的中点为 3.5，整数结果向第一个参数取整，因此交换顺序得到 3 和 4。两个 float 返回 3.5f，比较结果写入 1。同一数组的两个 int 指针返回中间元素的地址，距起点 2 个元素。同数组指针反向传入，奇数距离向第一个指针靠拢，距离为 5 时得到下标 3。也可使用末尾后一位指针。对于本设备的 32 位 int 两端点，交换输入使结果在 −1 和 0 之间变化。预期依次写入 `[3, 4, 1, 2, 3, 3, -1, 0]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_midpoint(__gm__ int* out)
 {
-    int values[5] = {};
-    return asc::std::midpoint(-3, 3) == 0 &&
-        asc::std::midpoint(values, values + 4) == values + 2;
+    int data[6] = {};
+    out[0] = s::midpoint(2, 5);
+    out[1] = s::midpoint(5, 2);
+    out[2] = s::midpoint(2.0f, 5.0f) == 3.5f;
+    out[3] = s::midpoint(data, data + 5) - data;
+    out[4] = s::midpoint(data + 5, data) - data;
+    out[5] = s::midpoint(data + 6, data) - data;
+    out[6] = s::midpoint(-2147483647 - 1, 2147483647);
+    out[7] = s::midpoint(2147483647, -2147483647 - 1);
 }
 ```
 

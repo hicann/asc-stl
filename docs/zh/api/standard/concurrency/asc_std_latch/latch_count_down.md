@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/latch>`。
+头文件为 `<asc/std/latch>`。
 
 `asc::std::latch::count_down`减少latch计数但不等待归零。
-
-该接口的可用位置为Host、AI Core SIMT编程。
 
 标准语义参考：[cppreference `latch`](https://en.cppreference.com/w/cpp/header/latch)。
 
@@ -39,7 +37,6 @@
 所属类型：[`asc::std::latch`](latch.md)。
 
 ```cpp
-// asc::std::latch 类内的声明节选；模板形参和其他成员由所属类提供。
 void count_down(ptrdiff_t update = 1) noexcept;
 ```
 
@@ -57,23 +54,27 @@ void count_down(ptrdiff_t update = 1) noexcept;
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+在 950PR 上，一个线程先在对齐的全局内存中构造对象，其他 SIMT 线程才能使用它。待所有线程使用完毕，再析构对象。Host 可使用普通内存，AI Core SIMD 无法构造此对象。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+用一个 SIMT 线程执行。`out` 指向可写入 2 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。显式 ptrdiff_t 参数 2 使计数由 3 变 1。省略参数时减 1，因此第二次观察为真。传入的更新量应为正且不超过剩余计数。预期写入 `[0, 1]`。
 
 ```cpp
 #include <asc/std/latch>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_latch_latch_count_down(int* out, void* storage)
 {
-    asc::std::latch gate(1);
-    if (gate.try_wait()) return false;
-    gate.count_down();
-    gate.wait();
-    return gate.try_wait();
+    using Counter = s::latch;
+    auto* gate = ::new (storage) Counter(3);
+    gate->count_down(2);
+    out[0] = gate->try_wait();
+    gate->count_down();
+    out[1] = gate->try_wait();
+    gate->~Counter();
 }
 ```
 

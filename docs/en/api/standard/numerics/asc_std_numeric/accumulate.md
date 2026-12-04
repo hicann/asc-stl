@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::accumulate` sequentially reduces the input range starting from the initial value.
+Start with `init` and add each input element in order. Pass `binary_op` to combine the running value with each element using a different operation.
 
 Standard semantics reference: [cppreference `numeric`](https://en.cppreference.com/w/cpp/header/numeric).
 
@@ -58,7 +58,7 @@ template<class InputIterator, class T> [[nodiscard]] constexpr T accumulate(Inpu
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 | `BinaryOperation` | The type of the binary operation callable that merges the accumulated value step by step: accepts the accumulated value T and the value obtained by dereferencing the input iterator, and returns a result convertible to T. |
 
@@ -68,7 +68,7 @@ template<class InputIterator, class T> [[nodiscard]] constexpr T accumulate(Inpu
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `init` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `init` | Input | The starting value. An empty input range returns this value. |
 | `binary_op` | Input | The binary reduction operation object, which merges the initial value and each element step by step as binary_op(current accumulated value, current element); the overload omitting this parameter uses `operator+`. |
 
 ### Parameters of Prototype 2
@@ -77,7 +77,7 @@ template<class InputIterator, class T> [[nodiscard]] constexpr T accumulate(Inpu
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 
 **Function Parameters**
@@ -86,14 +86,14 @@ template<class InputIterator, class T> [[nodiscard]] constexpr T accumulate(Inpu
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `init` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `init` | Input | The starting value. An empty input range returns this value. |
 
 ## Return Value
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `T` | The numeric result of the input values after the operation specified by the interface. |
-| Prototype 2 | `T` | The numeric result of the input values after the operation specified by the interface. |
+| Prototype 1 | `T` | The final value after applying `binary_op` to the running value and each element, starting with `init`. |
+| Prototype 2 | `T` | The initial value plus all input elements. |
 
 ## Constraints
 
@@ -103,20 +103,22 @@ template<class InputIterator, class T> [[nodiscard]] constexpr T accumulate(Inpu
 
 ## Example
 
-The following example accumulates 1, 2, 3, 4 starting from 0 and returns 10.
+For a single-core launch, `out` must hold at least 4 `int` values. Fold three int values in order. Addition starting at 10 gives 19. Multiplication starting at 1 gives 24. Equal pointers describe an empty range, so the result is the initial value 10. A short input range and a long initial value of 20 produce a long result of 22. Expected output in order: `[19, 24, 10, 22]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-decltype(auto) example()
-{
-    int input[4] = {1, 2, 3, 4};
-    return asc::std::accumulate(input, input + 4, 0);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_accumulate(__gm__ int* out)
 {
-    return example() == 10;
+    int data[] = {2, 3, 4};
+    out[0] = s::accumulate(data, data + 3, 10);
+    out[1] = s::accumulate(data, data + 3, 1, s::multiplies<int>{});
+    out[2] = s::accumulate(data, data, 10);
+    const short samples[] = {-4, 6};
+    out[3] = s::accumulate(samples, samples + 2, 20L);
 }
 ```
 

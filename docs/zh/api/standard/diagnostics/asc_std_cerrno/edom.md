@@ -26,15 +26,11 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cerrno>`。
-
-`EDOM`表示数学函数定义域错误。
-
-该接口的可用位置为Host（完整接口）、Device（常量接口）。
-
-标准语义参考：[cppreference `cerrno`](https://en.cppreference.com/w/cpp/header/cerrno)。
+包含 `<asc/std/cerrno>` 后，Kernel 可以用错误码 `EDOM` 报告以下情况：参数超出了函数的定义域，例如对负数取实数平方根。
 
 ## 声明
+
+设备编译时，头文件提供如下固定值。Host 从平台 C 库取得同名宏。
 
 ```cpp
 #define EDOM 33
@@ -42,21 +38,22 @@
 
 ## 约束说明
 
-- Host完整交付标准errno可修改状态与EDOM/EILSEQ/ERANGE。
-- Device交付EDOM/EILSEQ/ERANGE三个正int常量表达式，固定产品ABI值33/84/34。
-- Host提供完整接口，设备端仅提供所列常量。
+设备将 `EDOM` 定义为正的 int 常量 33。如果编译前已将该宏定义为其他值，此头会报编译错误。Kernel 可把该常量写入调用方的状态槽；读取宏本身不会产生错误或改变状态。Host 上按平台的 `<cerrno>` 解释错误码。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 3 个 `int`。检查三个 int 是否能作为实数平方根的输入。4 和定义域边界 0 都合法，状态为 0；−1 超出定义域，Kernel 主动写入 EDOM。预期写入 `[0, 0, 33]`。
 
 ```cpp
 #include <asc/std/cerrno>
 
-#ifndef EDOM
-#error "EDOM is required by this public Header"
-#endif
-static_assert(EDOM > 0 && EDOM != ERANGE);
+extern "C" __global__ __vector__ void example_cerrno_edom(__gm__ int* out)
+{
+    int radicand[] = {4, 0, -1};
+    for (int i = 0; i < 3; ++i) {
+        out[i] = radicand[i] < 0 ? EDOM : 0;
+    }
+}
 ```
 
 ## 关联API

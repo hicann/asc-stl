@@ -28,9 +28,7 @@
 
 头文件路径为：`<asc/std/cwctype>`。
 
-`asc::std::iswxdigit`判断输入是否为十六进制数字0至9、a至f、A至F；符合时返回非零，不符合时返回0。
-
-该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
+`asc::std::iswxdigit`判断输入是否为十六进制数字0至9、a至f、A至F；属于该类时返回非零值，否则返回 0。
 
 标准语义参考：[cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype)。
 
@@ -48,32 +46,38 @@ int iswxdigit(wint_t value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待分类的宽字符（wint_t）；取值须可表示为宽字符或等于WEOF，等于WEOF时结果为0。 |
+| `value` | 输入 | 宽字符的 `wint_t` 编码，也可以传入结束标记 `WEOF`。 |
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `int` | 字符满足接口名称所指分类时返回非零值，否则返回零。 |
+| `int` | 在设备上匹配 0–9、A–F 或 a–f 时返回非零值，其他值（包括 WEOF）返回 0。 |
 
 ## 约束说明
 
-- Host行为由系统`<cwctype>`实现，受当前C语言区域设置影响。
-- Device的宽字符分类及大小写转换固定使用C locale。
-- Host提供完整接口，设备端仅提供C语言区域设置相关接口。
+传入 wint_t 类型的宽字符值，或结束标记 WEOF。Host 要求普通输入可以用 wchar_t 表示。设备使用固定 C 规则；Host 委托给标准库并遵循它的字符分类规则。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 6 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。十六进制数字包括 0–9、A–F 和 a–f。G 超过了字母部分的上限。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+FF11。设备的固定 C 分类返回 0。预期写入 `[1, 1, 1, 0, 0, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_iswxdigit(__gm__ int* out)
 {
-    return asc::std::iswxdigit(L'F') != 0;
+    out[0] = s::iswxdigit(L'9') != 0;
+    out[1] = s::iswxdigit(L'F') != 0;
+    out[2] = s::iswxdigit(L'f') != 0;
+    out[3] = s::iswxdigit(L'G') != 0;
+    out[4] = s::iswxdigit(WEOF) != 0;
+    out[5] = s::iswxdigit(0xff11u) != 0;
 }
 ```
+
 
 ## 关联API
 

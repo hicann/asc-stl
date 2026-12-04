@@ -69,19 +69,20 @@ template<class T> constexpr T saturating_mul(T left, T right) noexcept;
 
 ## Example
 
-The following example computes 8 times 2 and returns 16.
+For a single-core launch, `out` must hold at least 5 `int` values. The signed 8-bit product −200 falls below the minimum and becomes −128. Two negatives give a positive 200 that clamps to signed char maximum 127. Unsigned char 128×2 clamps to 255, and multiplication by zero gives zero. Expected output in order: `[-128, -60, 127, 255, 0]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_mul(8, 2);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_mul(__gm__ int* out)
 {
-    return example() == 16;
+    out[0] = s::saturating_mul<signed char>(-100, 2);
+    out[1] = s::saturating_mul<signed char>(-20, 3);
+    out[2] = s::saturating_mul<signed char>(-100, -2);
+    out[3] = s::saturating_mul<unsigned char>(128, 2);
+    out[4] = s::saturating_mul<signed char>(-128, 0);
 }
 ```
 

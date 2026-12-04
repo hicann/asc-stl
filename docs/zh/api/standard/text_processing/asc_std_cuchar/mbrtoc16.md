@@ -32,7 +32,7 @@ Host语义参考：[cppreference字符转换接口](https://en.cppreference.com/
 
 ## 函数原型
 
-Host通过`using`引入系统`std::mbrtoc16`，异常说明和参数名称以系统声明为准。以下为Device声明；省略了执行位置宏。Device实现使用的`__SIZE_TYPE__`等价于公开的`asc::std::size_t`。
+以下是设备侧声明。Host 端使用系统的 `std::mbrtoc16`。
 
 ```cpp
 namespace asc::std {
@@ -60,21 +60,31 @@ size_t mbrtoc16(char16_t* output, const char* input, size_t count, mbstate_t* st
 ## 约束说明
 
 - Device仅支持ASCII和空字符，不保存不完整的多字节输入。input为空时，会把非空output写为空字符，并重置非空state；不要假定这一行为与所有Host系统相同。
-- 输入和输出存储在调用期间保持有效；输入范围与输出容量符合参数说明。
+- 设备端通过返回值报告编码错误，出错时不设置 `errno`。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向能容纳 9 个 `int` 的全局内存。输入指针指向 char 数组，count 是可读字节数，输出指针指向 char16_t。在设备固定 C 区域设置下，读取 A 消耗 1 个字节，码元值为 65。count 为 0 表示输入不足，返回 size_t(-2)；读到 0x80 表示无效输入，返回 size_t(-1)。这两次都保留原来的 65。读取结尾的零字节则返回 0，并把码元写成 0。最后两项检查空输出指针仅计算消耗量，以及空输入指针即使 count 为 4 仍走复位路径。两种设备调用均允许状态指针为空。预期写入 `[1, 65, 1, 1, 65, 0, 0, 1, 1]`。
 
 ```cpp
 #include <asc/std/cuchar>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cuchar_mbrtoc16(__gm__ int* out)
 {
-    char16_t output{};
-    asc::std::mbstate_t state{};
-    auto count = asc::std::mbrtoc16(&output, "A", 1, &state);
-    return count == 1 && output == u'A';
+    s::mbstate_t state{};
+    const char input[] = {'A', static_cast<char>(0x80), '\0'};
+    char16_t unit = u'?';
+    out[0] = static_cast<int>(s::mbrtoc16(&unit, input, 1, &state));
+    out[1] = static_cast<int>(unit);
+    out[2] = s::mbrtoc16(&unit, input, 0, &state) == static_cast<s::size_t>(-2);
+    out[3] = s::mbrtoc16(&unit, input + 1, 1, &state) == static_cast<s::size_t>(-1);
+    out[4] = static_cast<int>(unit);
+    out[5] = static_cast<int>(s::mbrtoc16(&unit, input + 2, 1, &state));
+    out[6] = static_cast<int>(unit);
+    out[7] = s::mbrtoc16(nullptr, input, 1, nullptr) == 1;
+    out[8] = s::mbrtoc16(&unit, nullptr, 4, nullptr) == 0 && unit == 0;
 }
 ```
 

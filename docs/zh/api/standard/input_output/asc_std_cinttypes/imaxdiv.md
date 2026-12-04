@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cinttypes>`。
+头文件为 `<asc/std/cinttypes>`。
 
-`asc::std::imaxdiv`同时计算最大宽度整数的商和余数。
-
-标准语义参考：[cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes)。
+`asc::std::imaxdiv` 将两个 `intmax_t` 整数相除，在一次调用中返回商和余数。
 
 ## 函数原型
 
@@ -46,39 +44,43 @@ constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `numerator` | 输入 | 被除数（intmax_t有符号整数）；返回值的quot、rem分别为其除以denominator的商与余数。 |
-| `denominator` | 输入 | 除数（intmax_t有符号整数）；为0时按除零守卫替换为1计算，此时quot等于numerator、rem为0。 |
+| `numerator` | 输入 | `intmax_t` 类型的被除数。 |
+| `denominator` | 输入 | `intmax_t` 类型的除数。传入 0 时，本实现按 1 计算。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `imaxdiv_t` | 返回包含最大宽度整数商与余数的结构体。 |
+| `imaxdiv_t` | `quot` 为向零截断的商。`rem` 为余数，当其非零时与被除数同号。 |
 
 ## 约束说明
 
-- 当分子为`intmax_t`最小值时，分母不得为`-1`；否则商无法表示。该接口不对这一组合返回溢出状态。
-
-- 提供纯整数类型运算和格式宏。
+必须排除最小 intmax_t 除以 −1，该商无法表示。对零除数，本实现使用 1 代替并返回 {numerator, 0}；按标准 C 语义编写的可移植代码应先排除零除数。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 6 个 `int`。两个参数都是 intmax_t。−17÷5 与 17÷(−5) 的商都向零截成 −3，余数分别为 −2 和 2。本实现将零除数替换成 1，所以 (7, 0) 返回商 7、余数 0。这是 ASC-STL 对零除数的处理。预期写入 `[-3, -2, -3, 2, 7, 0]`。
 
 ```cpp
 #include <asc/std/cinttypes>
 
-decltype(auto) example(asc::std::intmax_t numerator, asc::std::intmax_t denominator)
-{
-    return asc::std::imaxdiv(numerator, denominator);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cinttypes_imaxdiv(__gm__ int* out)
 {
-    const auto result = example(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    using T = s::intmax_t;
+    const auto negative = s::imaxdiv(T{-17}, T{5});
+    const auto reversed = s::imaxdiv(T{17}, T{-5});
+    const auto guarded = s::imaxdiv(T{7}, T{0});
+    out[0] = static_cast<int>(negative.quot);
+    out[1] = static_cast<int>(negative.rem);
+    out[2] = static_cast<int>(reversed.quot);
+    out[3] = static_cast<int>(reversed.rem);
+    out[4] = static_cast<int>(guarded.quot);
+    out[5] = static_cast<int>(guarded.rem);
 }
 ```
+
 
 ## 关联API
 

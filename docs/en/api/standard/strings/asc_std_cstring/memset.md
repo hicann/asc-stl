@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::memset` writes the specified number of bytes with the same byte value; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::memset` writes the specified number of bytes with the same byte value.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -46,7 +46,7 @@ void* memset(void* destination, int value, size_t count) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `destination` | Output | Destination storage that receives the result. This call executes synchronously and the write is complete when it returns; the destination storage only needs to remain valid for the duration of the call, and sufficient space must be reserved for the content to be written. |
+| `destination` | Output | Writable void* destination with room for at least count bytes. |
 | `value` | Input | Byte value written to each byte; converted to unsigned char before being written. |
 | `count` | Input | Number of bytes to operate on; not automatically converted according to the type size of the source or destination object. |
 
@@ -64,16 +64,22 @@ void* memset(void* destination, int value, size_t count) noexcept;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 5 integers to `out` in global memory. The fill value is an int. Conversion to an 8-bit unsigned byte turns 0x105 into 5. Only the two middle bytes are written. The second call has length zero and writes nothing. Expected output: `[1, 7, 5, 5, 10]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memset(__gm__ int* out)
 {
-    unsigned char bytes[4]{};
-    void* result = asc::std::memset(bytes, 0x41, 4);
-    return result == bytes && bytes[0] == 0x41 && bytes[3] == 0x41;
+    unsigned char bytes[] = {7, 8, 9, 10};
+    void* start = s::memset(bytes + 1, 0x105, 2);
+    s::memset(bytes, 0, 0);
+    out[0] = start == bytes + 1;
+    for (int i = 0; i < 4; ++i) {
+        out[i + 1] = bytes[i];
+    }
 }
 ```
 

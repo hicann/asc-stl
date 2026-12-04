@@ -58,27 +58,26 @@ template<class T> [[nodiscard]] constexpr bool has_single_bit(T value) noexcept;
 
 | Return type | Description |
 | --- | --- |
-| `bool` | Returns `true` when the condition holds, and `false` otherwise. |
+| `bool` | True exactly when one bit is set. Zero gives false. |
 
 ## Constraints
 
-- Follows the standard unsigned integer type constraints.
+Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsigned long long`. Targets with the 128-bit integer extension enabled also accept `__uint128_t`.
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. The predicate is true only for exactly one set bit. Zero has none, 8 has one, and 9 has two. Expected output in order: `[0, 1, 0]`.
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::has_single_bit(4u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_has_single_bit(__gm__ int* out)
 {
-    return example() == true;
+    out[0] = s::has_single_bit(static_cast<unsigned char>(0));
+    out[1] = s::has_single_bit(static_cast<unsigned char>(8));
+    out[2] = s::has_single_bit(static_cast<unsigned char>(9));
 }
 ```
 

@@ -36,25 +36,66 @@
 
 ```cpp
 namespace asc::std {
-class strong_ordering;
+class strong_ordering {
+public:
+    static const strong_ordering less, equal, equivalent, greater;
+    constexpr explicit strong_ordering(signed char value) noexcept;
+    constexpr signed char value() const noexcept;
+    constexpr operator weak_ordering() const noexcept;
+    constexpr operator partial_ordering() const noexcept;
+};
+
+constexpr bool operator==(strong_ordering left, strong_ordering right) noexcept;
+constexpr bool operator==(strong_ordering result, void*) noexcept;
+constexpr bool operator==(void*, strong_ordering result) noexcept;
+constexpr bool operator!=(strong_ordering left, strong_ordering right) noexcept;
+constexpr bool operator!=(strong_ordering result, void*) noexcept;
+constexpr bool operator!=(void*, strong_ordering result) noexcept;
+constexpr bool operator<(strong_ordering result, void*) noexcept;
+constexpr bool operator<(void*, strong_ordering result) noexcept;
+constexpr bool operator<=(strong_ordering result, void*) noexcept;
+constexpr bool operator<=(void*, strong_ordering result) noexcept;
+constexpr bool operator>(strong_ordering result, void*) noexcept;
+constexpr bool operator>(void*, strong_ordering result) noexcept;
+constexpr bool operator>=(strong_ordering result, void*) noexcept;
+constexpr bool operator>=(void*, strong_ordering result) noexcept;
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 支持ASC比较类别常量、与零比较以及标准类别转换。
+强序把相等的值放在同一位置，equal 和 equivalent 使用同一编码 0。命名对象的编码分别是 less 为 −1、equivalent 为 0、greater 为 1。显式构造函数接受 signed char，value() 原样返回这个字节。表示比较结果时可直接使用上述命名常量。
+
+两个同类别结果之间的相等比较检查存储的编码是否相同。与零比较时使用整数字面量 0 或 nullptr，声明中零一侧的形参类型为 void*。例如，结果小于零表示原比较中左侧输入排在右侧输入之前。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+末项用 signed char 的 0 构造等价结果并读回其值。单核调用时，`out` 至少容纳 11 个 `int`。与字面量 0 比较表示检查比较结果的方向；左右交换后，相应地反转关系符。示例还调用本实现公开的 signed char 构造函数与 value()，以 −1 表示 less。equal 和 equivalent 表示相同的结果。强序可以直接转成弱序和偏序。预期写入 `[1, 1, 1, 1, 1, 1, 1, 0, -1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/compare>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_compare_strong_ordering(__gm__ int* out)
 {
-    auto result = asc::std::strong_ordering::less;
-    return result < 0;
+    using O = s::strong_ordering;
+    const O less = O::less, middle = O::equal, greater = O::greater;
+    out[0] = less < 0 && 0 > less;
+    out[1] = less <= 0 && 0 >= less;
+    out[2] = greater > 0 && 0 < greater;
+    out[3] = greater >= 0 && 0 <= greater;
+    out[4] = middle == 0 && 0 == middle;
+    out[5] = less != 0 && 0 != greater;
+    out[6] = O::equivalent == middle && less != greater;
+    out[7] = greater < 0;
+    const O explicit_less{static_cast<signed char>(-1)};
+    out[8] = explicit_less.value();
+    s::weak_ordering weak = less;
+    s::partial_ordering partial = greater;
+    out[9] = s::is_lt(weak);
+    out[10] = s::is_gt(partial);
+    out[11] = O{static_cast<signed char>(0)}.value() == 0;
 }
 ```
 

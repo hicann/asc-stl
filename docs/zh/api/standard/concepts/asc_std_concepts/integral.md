@@ -28,37 +28,62 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::integral`判定以下条件：is_integral_v<T>为true，包括bool及相应cv限定类型。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断类型是否为整数类型，字符类型和 bool 也在其中。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_integral只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_integral = asc::std::integral<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool integral = is_integral_v<T>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class T>
+concept integral = is_integral_v<T>;
+}
+```
+
+T 是待检查的类型。可以传入对象类型、引用类型或带 const、volatile 限定的类型。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - is_integral_v<T>为true，包括bool及相应cv限定类型。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 4 个 `int`。const 不影响 int 的整数分类。float 属浮点类型；bool 只有两个值，但也属于整数类型。 示例还用同一条件声明辅助函数 twice。支持原生概念时写作受约束模板参数，C++17 使用 enable_if_t。传入 int 值 4，写回 8。预期写入 `[1, 0, 1, 8]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::integral<int>);
-static_assert(!asc::std::integral<double>);
+namespace s = asc::std;
+
+#if defined(__cpp_concepts) && __cpp_concepts >= 201907L
+template <s::integral T>
+#else
+template <class T, s::enable_if_t<s::integral<T>, int> = 0>
+#endif
+CANN_ASC_STL_API constexpr T twice(T value)
+{
+    return value + value;
+}
+
+extern "C" __global__ __vector__ void example_concepts_integral(__gm__ int* out)
+{
+    out[0] = s::integral<const int>;
+    out[1] = s::integral<float>;
+    out[2] = s::integral<bool>;
+    out[3] = twice(4);
+}
 ```
 
 ## 关联API

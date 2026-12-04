@@ -34,7 +34,7 @@
 
 ## 声明
 
-当前版本以类类型公开此接口；先构造函数对象，再传入两个值。
+以默认构造的函数对象比较两个值，例如 `compare_strong_order_fallback{}(left, right)`。
 
 ```cpp
 namespace asc::std {
@@ -47,32 +47,55 @@ struct compare_strong_order_fallback {
 
 ## 参数说明
 
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `left` | 输入 | 参与比较的第一个值。 |
-| `right` | 输入 | 参与比较的第二个值。 |
+两个参数都是转发引用。`T` 和 `U` 分别由第一个操作数 `left` 和第二个操作数 `right` 推导，可以不同。比较方向是 `left` 相对于 `right`。
 
 ## 返回值说明
 
-返回`asc::std::strong_ordering`比较类别值。
-
-| 调用形式 | 返回类型 |
-| --- | --- |
-| 两个值 | `asc::std::strong_ordering` |
+返回 `strong_ordering`。结果可与该类型的 `less`、`equal`、`greater` 比较。
 
 ## 约束说明
 
-- 实参必须支持适用的三路比较，或同时支持相等与小于比较。
+在 C++17 中，比较器使用元素的普通比较运算符。在 C++20 中先检查两种实参类型是否可做三路比较，如果可以，就把三路比较结果映射为此接口指定的类别。普通比较路径先判断两者相等，再判断 left < right。两项均为假时返回 greater。因此输入须满足这一排序约定；输入可能无序时可使用 compare_partial_order_fallback。
 
 ## 调用示例
 
-以下片段构造函数对象，再比较两个整数。
+单核调用时，`out` 至少容纳 4 个 `int`。构造比较对象后传两个值。ticket 只提供 == 和 <，两者按 key 判断，label 不参与，因此 key 同为 2 时得到 equal。C++20 中 ranked 提供返回 strong_ordering 的 <=>；C++17 使用普通关系运算。预期写入 `[1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/compare>
 
-inline constexpr auto example = asc::std::compare_strong_order_fallback{}(1, 2);
-static_assert(example < 0);
+namespace s = asc::std;
+
+struct ticket {
+    int key;
+    int label;
+    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
+    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
+};
+#if __cplusplus >= 202002L
+struct ranked {
+    int key;
+    friend CANN_ASC_STL_API s::strong_ordering operator<=>(ranked a, ranked b)
+    {
+        using O = s::strong_ordering;
+        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equal;
+    }
+};
+#endif
+
+extern "C" __global__ __vector__ void example_compare_compare_strong_order_fallback(__gm__ int* out)
+{
+    const s::compare_strong_order_fallback cmp{};
+    ticket left{2, 7}, same{2, 8};
+    out[0] = cmp(left, ticket{4, 1}) == s::strong_ordering::less;
+    out[1] = cmp(left, same) == s::strong_ordering::equal;
+    out[2] = cmp(ticket{5, 0}, left) == s::strong_ordering::greater;
+#if __cplusplus >= 202002L
+    out[3] = cmp(ranked{5}, ranked{2}) == s::strong_ordering::greater;
+#else
+    out[3] = cmp(ticket{5, 0}, left) == s::strong_ordering::greater;
+#endif
+}
 ```
 
 ## 关联API

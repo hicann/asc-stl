@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::transform_inclusive_scan` first transforms the inputs, then writes out the prefix reduction including the current item.
+Apply `unary_op` to each element and combine the transformed values with `binary_op`. Each output includes the current transformed element. If an initial value is supplied, combine it with the first transformed element to obtain the first output.
 
 This page describes the sequentially executed overloads. The Device parallel submission entry point is [`asc::parallel::transform_inclusive_scan`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_transform_inclusive_scan.md); for its parameters, status return, and completion conditions, see the corresponding page.
 
@@ -64,8 +64,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 | `BinaryO` | The callable type of the binary operation for the prefix reduction: accepts the current accumulated value and the transformed element. |
 | `UnaryO` | The callable type of the unary transformation: each input element is transformed before being reduced. |
 
@@ -75,7 +75,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 | `binary_op` | Input | The binary reduction operation object, which merges the current element transformed by unary_op into the accumulated value. |
 | `unary_op` | Input | The unary transformation operation object, applied to each input element first before taking part in the reduction. |
 
@@ -85,8 +85,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 | `T` | The type of the reduction initial value and the prefix results. |
 | `BinaryO` | The callable type of the binary operation for the prefix reduction: accepts the current accumulated value and the transformed element. |
 | `UnaryO` | The callable type of the unary transformation: each input element is transformed before being reduced. |
@@ -97,7 +97,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 | `binary_op` | Input | The binary reduction operation object, which merges the current element transformed by unary_op into the accumulated value. |
 | `unary_op` | Input | The unary transformation operation object, applied to each input element first before taking part in the reduction. |
 | `init` | Input | The reduction initial value, used as the starting accumulated value before the first output; it is counted into every output element. |
@@ -118,18 +118,32 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-The example converts byte values to `int` and writes their prefix sums 200, 300 and 360.
+For a single-core launch, `out` must hold at least 10 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. Negate each input and include it in the running sum before writing. The first value is −2 without an initial value, or 8 when starting at 10. With one element in place, negating −4 yields 4. Including the initial 7 gives 11. The overload without an initial value returns the output start when the range is empty. Expected output in order: `[3, -2, -5, -9, 3, 8, 5, 1, 11, 1]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_transform_inclusive_scan(__gm__ int* out)
 {
-    const unsigned char input[] = {200, 100, 60};
-    int output[3] = {};
-    const auto end = asc::std::transform_inclusive_scan(input, input + 3, output,
-        [](int a, int b) { return a + b; }, [](unsigned char value) { return static_cast<int>(value); }, int{0});
-    return end == output + 3 && output[0] == 200 && output[1] == 300 && output[2] == 360;
+    int data[] = {2, 3, 4};
+    int result[3] = {};
+    int* end = s::transform_inclusive_scan(data, data + 3, result, s::plus<int>{}, s::negate<int>{});
+    out[0] = end - result;
+    out[1] = result[0];
+    out[2] = result[1];
+    out[3] = result[2];
+    end = s::transform_inclusive_scan(data, data + 3, result, s::plus<int>{}, s::negate<int>{}, 10);
+    out[4] = end - result;
+    out[5] = result[0];
+    out[6] = result[1];
+    out[7] = result[2];
+    int single[] = {-4};
+    s::transform_inclusive_scan(single, single + 1, single, s::plus<int>{}, s::negate<int>{}, 7);
+    out[8] = single[0];
+    out[9] = s::transform_inclusive_scan(single, single, single, s::plus<int>{}, s::negate<int>{}) == single;
 }
 ```
 

@@ -26,11 +26,9 @@
 
 ## Description
 
-Header: `<asc/std/cinttypes>`.
+Include `<asc/std/cinttypes>`.
 
-`asc::std::imaxabs` returns the absolute value of a signed integer of the corresponding width.
-
-Standard semantics reference: [cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes).
+`asc::std::imaxabs` takes a signed `intmax_t` value and returns its absolute value as `intmax_t`.
 
 ## Function Prototype
 
@@ -46,7 +44,7 @@ constexpr intmax_t imaxabs(intmax_t value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The intmax_t signed integer whose absolute value is to be taken; when it is the minimum negative value INTMAX_MIN, its absolute value cannot be represented as intmax_t. |
+| `value` | Input | The signed `intmax_t` value whose absolute value is required. |
 
 ## Return Value
 
@@ -56,25 +54,29 @@ constexpr intmax_t imaxabs(intmax_t value) noexcept;
 
 ## Constraints
 
-- Provides pure integer type operations and format macros.
+The mathematical magnitude must fit intmax_t. On 950PR, exclude or separately handle the most negative value before calling. There is no overflow status return.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 4 `int` values. The magnitudes of −17, zero, and 17 are 17, 0, and 17. Negating the largest positive value still leaves an input whose magnitude is representable. The next smaller input on this device is the most negative value. Its magnitude does not fit, so the example excludes it. Expected output: `[17, 0, 17, 1]`.
 
 ```cpp
 #include <asc/std/cinttypes>
+#include <asc/std/limits>
 
-decltype(auto) example(asc::std::intmax_t value)
-{
-    return asc::std::imaxabs(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cinttypes_imaxabs(__gm__ int* out)
 {
-    return example(-7) == 7;
+    using T = s::intmax_t;
+    constexpr T highest = s::numeric_limits<T>::max();
+    out[0] = static_cast<int>(s::imaxabs(T{-17}));
+    out[1] = static_cast<int>(s::imaxabs(T{0}));
+    out[2] = static_cast<int>(s::imaxabs(T{17}));
+    out[3] = s::imaxabs(-highest) == highest;
 }
 ```
+
 
 ## Related APIs
 

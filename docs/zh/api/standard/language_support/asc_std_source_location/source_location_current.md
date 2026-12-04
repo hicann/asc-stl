@@ -36,7 +36,7 @@
 
 所属类型：[`source_location`](source_location.md)。以下展示提供文件、函数和行号内建函数的配置；可零实参按类调用。没有这些内建函数时，文件/行号退回声明处的__FILE__/__LINE__，函数名退回空字符串。
 
-Host C++20 且支持立即函数时使用以下 consteval 声明；C++17/Device 或无 consteval 时相同参数的入口为 constexpr。显式实参在立即函数路径上也必须是常量表达式。
+在支持立即函数以及文件、行号和函数名内建信息的 C++20 Host 编译器上，`current` 使用 `consteval`，显式实参也须能在编译期求值。设备侧、C++17 以及不满足这些条件的 Host 使用相同参数的 `constexpr` 声明。
 
 ```cpp
 #if __has_builtin(__builtin_COLUMN)
@@ -60,8 +60,8 @@ Host C++20 且支持立即函数时使用以下 consteval 声明；C++17/Device 
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `file_name` | 输入 | 源文件名，以空字符结尾的字符串首地址；缺省实参由编译器内建信息填充。 |
-| `function_name` | 输入 | 函数名，以空字符结尾的字符串首地址；缺省实参由编译器内建信息填充。 |
+| `file_name` | 输入 | `const char*`，指向以空字符结尾的文件名。显式传入 `nullptr` 时保存空指针。 |
+| `function_name` | 输入 | `const char*`，指向以空字符结尾的函数名。显式传入 `nullptr` 时保存空指针。 |
 | `line` | 输入 | 行号，按值保存；缺省由编译器提供，0可用于表示未知位置。 |
 | `column` | 输入 | 列号，按值保存；有列号内建函数时缺省由其提供，否则为0。 |
 
@@ -69,7 +69,7 @@ Host C++20 且支持立即函数时使用以下 consteval 声明；C++17/Device 
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `source_location` | 返回记录当前调用点文件、函数、行和列的源码位置对象。 |
+| `source_location` | 保存文件名、函数名、行号和列号。显式实参覆盖相应的默认值。 |
 
 ## 约束说明
 
@@ -79,16 +79,37 @@ Host C++20 且支持立即函数时使用以下 consteval 声明；C++17/Device 
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+`out` 指向可容纳 7 个 `int` 的全局内存。分别调用零到四个实参的形式。显式的空指针、行 71 和列 9 会原样保存。最后调用一个辅助函数，它以 current() 作为位置参数的默认值。BiSheng 捕获调用辅助函数的那一行。显式传入位置则直接转发原坐标。预期写入 `[1, 1, 1, 71, 9, 1, 71]`。
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+CANN_ASC_STL_API constexpr s::source_location captured_by_helper(
+    s::source_location loc = s::source_location::current()) noexcept
 {
-    const auto implicit = asc::std::source_location::current();
-    const auto selected = asc::std::source_location::current("example.cpp", "example", 7, 0);
-    return implicit.line() > 0 && selected.line() == 7 && selected.file_name()[0] == 'e';
+    return loc;
+}
+
+extern "C" __global__ __vector__ void example_source_location_source_location_current(__gm__ int* out)
+{
+    using Location = s::source_location;
+    constexpr unsigned expected = __LINE__ + 1;
+    constexpr auto captured = Location::current();
+    constexpr auto one = Location::current(nullptr);
+    constexpr auto two = Location::current(nullptr, nullptr);
+    constexpr auto three = Location::current(nullptr, nullptr, 71);
+    constexpr auto four = Location::current(nullptr, nullptr, 71, 9);
+    constexpr unsigned wrapper_line = __LINE__ + 1;
+    constexpr auto through_default = captured_by_helper();
+    out[0] = captured.line() == expected;
+    out[1] = one.file_name() == nullptr && one.function_name() != nullptr;
+    out[2] = two.file_name() == nullptr && two.function_name() == nullptr;
+    out[3] = three.line();
+    out[4] = four.column();
+    out[5] = through_default.line() == wrapper_line;
+    out[6] = captured_by_helper(four).line();
 }
 ```
 

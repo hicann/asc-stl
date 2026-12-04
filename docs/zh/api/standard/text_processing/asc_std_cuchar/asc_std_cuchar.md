@@ -1,12 +1,14 @@
 # 头文件asc/std/cuchar
 
-提供多字节字符与UTF-16、UTF-32字符之间的转换
+本头提供多字节字符与 char16_t、char32_t 之间的转换，支持 char8_t 的 C++20 配置还提供 char8_t 转换。设备实现使用固定的单字节 ASCII 范围。
 
 ## 使用方式
 
 ```cpp
 #include <asc/std/cuchar>
 ```
+
+Kernel 调用与输出见 [c8rtomb](c8rtomb.md)。char8_t 保存一个 UTF-8 码元，char* 指向一个可写字节，mbstate_t 保存转换状态。Device 使用固定 C 区域设置。0x7f 是可转换的最后一个值，写入一个字节；0x80 返回 size_t(-1)，先前的 127 保留。只查询 ASCII 字母 A 的长度时，输出指针可以为空，返回 1。
 
 ## API列表
 

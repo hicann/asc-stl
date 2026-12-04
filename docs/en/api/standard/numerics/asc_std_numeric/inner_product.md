@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::inner_product` combines two ranges element by element and reduces the results starting from the initial value.
+Pair elements from the two ranges. By default, add each pair’s product to the initial value. The caller can supply separate operations for combining a pair and updating the running value.
 
 Standard semantics reference: [cppreference `numeric`](https://en.cppreference.com/w/cpp/header/numeric).
 
@@ -58,8 +58,8 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator1` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `InputIterator2` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator1` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `InputIterator2` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 | `BinaryOperation1` | The callable type of the binary reduction operation that merges each pairwise combination result into the accumulated value. |
 | `BinaryOperation2` | The callable type of the binary transformation that combines elements at corresponding positions of the two input ranges. |
@@ -71,7 +71,7 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 | `first1` | Input | The starting iterator or pointer of the first input range. |
 | `last1` | Input | The end position of the first input range, exclusive. |
 | `first2` | Input | The starting iterator of the second input range; the length of this range must not be smaller than the first range. |
-| `init` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `init` | Input | The starting value. An empty input range returns this value. |
 | `binary_op1` | Input | The binary reduction operation object, which merges the result of binary_op2 combining the corresponding elements of the two ranges into the current accumulated value. |
 | `binary_op2` | Input | The binary combination operation object, applied to elements at corresponding positions of the two ranges; the overload omitting this parameter uses elementwise multiplication. |
 
@@ -81,8 +81,8 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator1` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `InputIterator2` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator1` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `InputIterator2` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 
 **Function Parameters**
@@ -92,14 +92,14 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 | `first1` | Input | The starting iterator or pointer of the first input range. |
 | `last1` | Input | The end position of the first input range, exclusive. |
 | `first2` | Input | The starting iterator of the second input range; the length of this range must not be smaller than the first range. |
-| `init` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `init` | Input | The starting value. An empty input range returns this value. |
 
 ## Return Value
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `T` | The numeric result of the input values after the operation specified by the interface. |
-| Prototype 2 | `T` | The numeric result of the input values after the operation specified by the interface. |
+| Prototype 1 | `T` | The value obtained by combining `init` with each result of `binary_op2` using `binary_op1`. |
+| Prototype 2 | `T` | The initial value plus the sum of the pairwise products. |
 
 ## Constraints
 
@@ -109,20 +109,24 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 ## Example
 
-The following example multiplies the array by itself elementwise and accumulates the products, returning 30.
+For a single-core launch, `out` must hold at least 4 `int` values. Each int array contains two elements. The default combines pairwise products as 1 + 2×4 + 3×5 = 24. The custom overload adds each pair and multiplies the sums into the initial value, giving 1×6×8 = 48. An empty first range leaves the initial value −8 intact. The final call reads one pair, adds 2 and 4, and multiplies by the initial 2 to produce 12. Expected output in order: `[24, 48, -8, 12]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-decltype(auto) example()
-{
-    int input[4] = {1, 2, 3, 4};
-    return asc::std::inner_product(input, input + 4, input, 0);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_inner_product(__gm__ int* out)
 {
-    return example() == 30;
+    int left[] = {2, 3};
+    int right[] = {4, 5};
+    out[0] = s::inner_product(left, left + 2, right, 1);
+    out[1] = s::inner_product(left, left + 2, right, 1,
+        s::multiplies<int>{}, s::plus<int>{});
+    out[2] = s::inner_product(left, left, right, -8);
+    out[3] = s::inner_product(left, left + 1, right, 2,
+        s::multiplies<int>{}, s::plus<int>{});
 }
 ```
 

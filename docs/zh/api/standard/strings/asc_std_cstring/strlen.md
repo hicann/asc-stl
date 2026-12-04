@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strlen`计算窄字符串终止零字符之前的长度；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strlen`计算窄字符串终止零字符之前的长度。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -58,18 +58,23 @@ namespace asc::std {
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- value 指向可读的零终止字符序列。扫描在第一个空字符处停止，返回的 size_t 长度不含该空字符。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 3 个 `int` 的全局内存。const char* 必须指向以零结尾的字符序列。长度不包括遇到的第一个零；从零字符本身出发长度为 0，从 c 出发长度为 1。预期写入 `[2, 0, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strlen(__gm__ int* out)
 {
-    return asc::std::strlen("abc") == 3;
+    const char text[] = {'a', 'b', '\0', 'c', '\0'};
+    out[0] = static_cast<int>(s::strlen(text));
+    out[1] = static_cast<int>(s::strlen(text + 2));
+    out[2] = static_cast<int>(s::strlen(text + 3));
 }
 ```
 

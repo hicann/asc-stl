@@ -69,19 +69,20 @@ template<class T, class U> constexpr common_type_t<T, U> gcd(T left, U right);
 
 ## 调用示例
 
-以下示例计算12与18的最大公约数，返回6。
+单核调用时，`out` 至少容纳 5 个 `int`。两个 int 按绝对值求最大公约数。−12 与 18 得 6，一项为零时得另一项的绝对值，两项都为零时得 0。混合 int 与 unsigned int 的调用以 unsigned int 为公共结果类型，比较 −18 和 24 的绝对值得到 6；17 与 1 互质。预期依次写入 `[6, 9, 0, 6, 1]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::gcd(12, 18);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_gcd(__gm__ int* out)
 {
-    return example() == 6;
+    out[0] = s::gcd(-12, 18);
+    out[1] = s::gcd(0, 9);
+    out[2] = s::gcd(0, 0);
+    out[3] = static_cast<int>(s::gcd(-18, 24U));
+    out[4] = s::gcd(17, 1);
 }
 ```
 

@@ -28,39 +28,61 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::regular_invocable` determines the following condition: the syntactic determination is the same as invocable; it additionally requires that invocations preserve equality and do not modify the function object or the arguments. These semantic requirements are not automatically verified by the concept value alone.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests the call for the supplied argument types. Equal inputs must yield equivalent results and the call must leave the callable and its arguments unchanged.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_regular_invocable is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class Fn, class... Args>
-inline constexpr bool satisfies_regular_invocable = asc::std::regular_invocable<Fn, Args...>;
+namespace asc::std {
+template <class Fn, class... Args>
+inline constexpr bool regular_invocable = invocable<Fn, Args...>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class Fn, class... Args>
+concept regular_invocable = invocable<Fn, Args...>;
+}
+```
+
+Fn is the callable type and Args... gives the argument types in order. Equal inputs must give equal results, and the call must preserve the callable and its arguments.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - The syntactic determination is the same as invocable; it additionally requires that invocations preserve equality and do not modify the function object or the arguments. These semantic requirements are not automatically verified by the concept value alone.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 5 `int` values. IsPositive reads its input and returns the same result for equal inputs. Int and short are accepted, but int* is not. The compiler checks the call expression. The callable must also preserve its arguments and its own state. Advance passes the compile-time call check. It changes the argument from 1 to 2, violating the semantic requirement to preserve it. Expected output: `[1, 0, 1, 1, 2]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct increment { int operator()(int value) const { return value + 1; } };
+namespace s = asc::std;
 
-static_assert(asc::std::regular_invocable<increment, int>);
-static_assert(!asc::std::regular_invocable<increment, int*>);
+struct IsPositive {
+    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+};
+
+struct Advance { CANN_ASC_STL_API int operator()(int& v) const { return ++v; } };
+
+extern "C" __global__ __vector__ void example_concepts_regular_invocable(__gm__ int* out)
+{
+    out[0] = s::regular_invocable<IsPositive, int>;
+    out[1] = s::regular_invocable<IsPositive, int*>;
+    out[2] = s::regular_invocable<IsPositive, short>;
+    int value = 1;
+    out[3] = s::regular_invocable<Advance, int&>;
+    Advance{}(value);
+    out[4] = value;
+}
 ```
 
 ## Related APIs

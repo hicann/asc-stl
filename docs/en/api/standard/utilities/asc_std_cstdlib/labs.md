@@ -26,17 +26,13 @@
 
 ## Description
 
-Header: `<asc/std/cstdlib>`.
-
-`asc::std::labs` returns the absolute value of a signed integer of the corresponding width.
-
-Standard semantics reference: [cppreference `cstdlib`](https://en.cppreference.com/w/cpp/header/cstdlib).
+Include  `<asc/std/cstdlib>`. `asc::std::labs` takes a `long` integer and returns its absolute value as `long`.
 
 ## Function Prototype
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr long labs(long value) noexcept;
+constexpr long labs(long value) noexcept;
 } // namespace asc::std
 ```
 
@@ -56,23 +52,25 @@ namespace asc::std {
 
 ## Constraints
 
-- Provides integer overloads and the corresponding result types.
+Exclude the most negative `long` value. Its absolute value exceeds the maximum of `long`.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+`out` points to global memory with room for 6 `int` values. labs takes and returns long. A negative value changes sign, while zero and positive values are preserved. The magnitude must fit in long. The final three checks select the int, long and long long abs overloads from the same header. Expected output: `[7, 0, 7, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-decltype(auto) example(long value)
-{
-    return asc::std::labs(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cstdlib_labs(__gm__ int* out)
 {
-    return example(-7) == 7;
+    out[0] = static_cast<int>(s::labs(-7L));
+    out[1] = static_cast<int>(s::labs(0L));
+    out[2] = static_cast<int>(s::labs(7L));
+    out[3] = s::abs(-7) == 7;
+    out[4] = s::abs(-7L) == 7L;
+    out[5] = s::abs(-7LL) == 7LL;
 }
 ```
 

@@ -1,12 +1,14 @@
 # 头文件asc/std/concepts
 
-提供类型与表达式的编译期判定。C++17使用布尔变量模板，C++20及以上使用concept。
+32 个编译期条件接收类型作为模板实参。C++17 通过同名布尔变量模板查询；若 C++20 编译器提供 `__cpp_concepts >= 201907L`，则使用原生概念。还提供可调用对象 `asc::std::ranges::swap`，用于实际交换两个对象的值。
 
 ## 使用方式
 
 ```cpp
 #include <asc/std/concepts>
 ```
+
+Kernel 调用与输出见 [assignable_from](assignable_from.md)。short 可赋给 int 左值，赋值表达式返回 int&。const int& 不能接收新值，普通 int 类型也不满足左值引用要求。
 
 ## API列表
 

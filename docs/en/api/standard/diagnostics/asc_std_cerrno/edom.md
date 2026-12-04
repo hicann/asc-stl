@@ -26,15 +26,11 @@
 
 ## Description
 
-Header: `<asc/std/cerrno>`.
-
-`EDOM` indicates a domain error of a mathematical function.
-
-This interface is available on Host (full interface) and Device (constant interfaces).
-
-Standard semantics reference: [cppreference `cerrno`](https://en.cppreference.com/w/cpp/header/cerrno).
+Include `<asc/std/cerrno>` to use the `EDOM` error code in a kernel. An argument is outside the domain of the function, such as a negative input to a real square root.
 
 ## Declaration
+
+The device header supplies the fixed value below. On the Host, the platform C library supplies the macro.
 
 ```cpp
 #define EDOM 33
@@ -42,21 +38,22 @@ Standard semantics reference: [cppreference `cerrno`](https://en.cppreference.co
 
 ## Constraints
 
-- Host fully delivers the standard modifiable errno state and EDOM/EILSEQ/ERANGE.
-- Device delivers EDOM/EILSEQ/ERANGE as three positive int constant expressions, with the fixed product ABI values 33/84/34.
-- Host provides the full interface, and the device side provides only the listed constants.
+On the device, `EDOM` is the positive int constant 33. A conflicting predefined value is a compile-time error. A kernel can store the constant in a caller-owned status slot. Reading it alone has no side effect. On the Host, interpret the code using the platform’s `<cerrno>`.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+`out` points to global memory with room for 3 `int` values. Check three ints as arguments for a real square root. Both 4 and the domain boundary 0 receive status zero. The kernel explicitly records EDOM for −1, which is outside the domain. Expected output: `[0, 0, 33]`.
 
 ```cpp
 #include <asc/std/cerrno>
 
-#ifndef EDOM
-#error "EDOM is required by this public Header"
-#endif
-static_assert(EDOM > 0 && EDOM != ERANGE);
+extern "C" __global__ __vector__ void example_cerrno_edom(__gm__ int* out)
+{
+    int radicand[] = {4, 0, -1};
+    for (int i = 0; i < 3; ++i) {
+        out[i] = radicand[i] < 0 ? EDOM : 0;
+    }
+}
 ```
 
 ## Related APIs

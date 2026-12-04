@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numbers>`。
 
-`asc::std::inv_pi_v`提供圆周率的倒数的编译期值。
+`asc::std::inv_pi_v` 表示圆周率的倒数 1/π。以 `float` 实例化后的值约为 0.318309873。
 
 标准语义参考：[cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers)。
 
@@ -42,17 +42,31 @@ template<class Tp> inline constexpr Tp inv_pi_v = __numbers<Tp>::__inv_pi();
 
 ## 约束说明
 
-- 提供float变量模板。
+- C++17 和 C++20 均支持。`Tp` 是类型模板参数，当前实现仅提供 `float`；实例化 `int`、`double` 或 `long double` 会触发编译期断言。
+- 同名模板有两种限定写法，`asc::std::inv_pi_v<float>` 和 `asc::std::numbers::inv_pi_v<float>` 使用相同的单精度值。读取独立的双精度命名对象请使用 `asc::std::numbers::inv_pi`。
 
 ## 调用示例
 
-以下片段用具体模板实参读取接口值。
+`out` 指向能容纳 4 个 `int` 的全局内存。圆周率的倒数约为 0.3183099。周长为 6 的圆，其直径约为 1.910。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 把这个 `float` 的 32 个二进制位按整数读出，结果是 `0x3ea2f983`。`out[3]` 比较两种写法，值相等时写入 1。预期写入 `[318, 1909, 1050868099, 1]`。
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-inline constexpr auto example = asc::std::inv_pi_v<float>;
-static_assert(example > 0.3183098 && example < 0.3183100);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_inv_pi_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::inv_pi_v<float>), const float>);
+    constexpr float value = s::inv_pi_v<float>;
+    constexpr float result = 6 * value;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::inv_pi_v<float> == s::numbers::inv_pi_v<float>;
+}
 ```
 
 ## 关联API

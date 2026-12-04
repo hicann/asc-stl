@@ -58,23 +58,26 @@ template<class T> [[nodiscard]] constexpr T bit_floor(T value) noexcept;
 
 | Return type | Description |
 | --- | --- |
-| `T` | Returns the largest power of two not greater than the input. |
+| `T` | The largest power of two no greater than the input, or zero for an input of zero. |
 
 ## Constraints
 
-- Follows the standard unsigned integer type constraints.
+Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsigned long long`. Targets with the 128-bit integer extension enabled also accept `__uint128_t`.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Zero gives zero. Both 8 and 15 yield 8, the largest power of two no greater than the input. Expected output in order: `[0, 8, 8]`.
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_bit_floor(__gm__ int* out)
 {
-    const auto result = asc::std::bit_floor(5u);
-    return result == 4u;
+    out[0] = s::bit_floor(static_cast<unsigned char>(0));
+    out[1] = s::bit_floor(static_cast<unsigned char>(8));
+    out[2] = s::bit_floor(static_cast<unsigned char>(15));
 }
 ```
 

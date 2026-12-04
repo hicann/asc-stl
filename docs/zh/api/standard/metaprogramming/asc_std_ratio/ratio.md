@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ratio>`。
 
-`asc::std::ratio`以编译期有理数表示比例或判断两个比例的大小关系。
+`asc::std::ratio`的两个模板实参分别是分子、分母，类型均为 `intmax_t`。省略分母时取 1。`num`、`den` 给出约分结果，`type` 给出以约分结果为实参的比例类型。
 
 标准语义参考：[cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio)。
 
@@ -42,27 +42,34 @@ template<intmax_t Numerator, intmax_t Denominator = 1> class ratio;
 
 ## 约束说明
 
-- 分母不得为零；规范化后的分子和分母必须可由`intmax_t`表示。
-- 原始模板实参的分子和分母均不得为`INTMAX_MIN`；分母必须非零，约分和符号规范化的中间结果及最终结果须能由`intmax_t`表示。
+分母必须非零。此实现先取分子和分母的绝对值，再约分，因此两项模板实参都不能是 `INTMAX_MIN`。结果的分母总是正数。
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+单核调用时，`out` 至少容纳 8 个 `int`。模板参数是编译期整数。只传 5 时分母默认为 1。6/−8 约分为 −3/4，零分子总是约分为 0/1。分母必须非零。num 和 den 均为 const intmax_t。归约后的 type 是 ratio<-3,4>；参与模板实例化的原始 6、−8 保留在原类型中，所以两种原始类型可以不同。预期写入 `[5, 1, -3, 4, 0, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/ratio>
+#include <asc/std/type_traits>
 
-void use_trait()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio(__gm__ int* out)
 {
-    // 4/2 约分为 2/1，分母总为正
-    static_assert(asc::std::ratio<4, 2>::num == 2);
-    static_assert(asc::std::ratio<4, 2>::den == 1);
-    // 负号归一到分子，den 保持为正
-    static_assert(asc::std::ratio<-4, 2>::num == -2);
-    static_assert(asc::std::ratio<-4, 2>::den == 1);
-    // type 成员即约分后的等价 ratio 类型
-    static_assert(asc::std::ratio<4, 2>::type::num == 2);
-    static_assert(asc::std::ratio<4, 2>::type::den == 1);
+    using whole = s::ratio<5>;
+    using fraction = s::ratio<6, -8>;
+    using zero = s::ratio<0, -8>;
+    out[0] = whole::num;
+    out[1] = whole::den;
+    out[2] = fraction::num;
+    out[3] = fraction::den;
+    out[4] = zero::num;
+    out[5] = zero::den;
+    using same_fraction = s::ratio<-3, 4>;
+    static_assert(s::is_same_v<decltype(fraction::num), const s::intmax_t>);
+    static_assert(s::is_same_v<decltype(fraction::den), const s::intmax_t>);
+    out[6] = s::is_same_v<fraction::type, same_fraction>;
+    out[7] = s::is_same_v<fraction, same_fraction>;
 }
 ```
 

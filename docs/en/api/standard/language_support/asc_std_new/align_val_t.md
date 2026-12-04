@@ -28,7 +28,7 @@
 
 Header: `<asc/std/new>`.
 
-`asc::std::align_val_t` passes extended alignment values to placement object lifetime interfaces.
+This scoped enum expresses an alignment in bytes. Global placement new accepts a caller-provided address. The caller is responsible for aligning that address for the object.
 
 Standard semantics reference: [cppreference `new`](https://en.cppreference.com/w/cpp/header/new).
 
@@ -44,21 +44,34 @@ enum class align_val_t : __SIZE_TYPE__ {};
 
 ## Constraints
 
-- Provides placement object lifetime interfaces and interfaces without dynamic allocation.
+- The caller must provide storage with sufficient alignment and capacity for the target type. Constructing the enum supplies no storage.
 
 ## Example
 
-This enum carries the alignment in bytes; the value must be a power of two. It is a different type from the system std::align_val_t and must not be passed directly to the system's aligned new overloads.
+The kernel writes 4 integers to `out` in global memory. align_val_t is a scoped enum carrying an alignment in bytes. The example helper checks the address alignment and capacity required for its 32-byte workspace. Constructing the enum with 32 does not change the storage layout. Expected output: `[32, 0, 1, 0]`.
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+CANN_ASC_STL_API bool reserve(unsigned char* storage, s::size_t bytes, s::align_val_t alignment)
 {
-    constexpr asc::std::align_val_t alignment{64};
-    static_assert(static_cast<asc::std::size_t>(alignment) == 64);
-    return true;
+    using address_type = __UINTPTR_TYPE__;
+    const auto n = static_cast<s::size_t>(alignment);
+    return n == 32 && bytes >= 32 && reinterpret_cast<address_type>(storage) % n == 0;
+}
+
+extern "C" __global__ __vector__ void example_new_align_val_t(__gm__ int* out)
+{
+    alignas(32) unsigned char storage[32]{};
+    const s::align_val_t requested{32};
+    const s::align_val_t smaller{16};
+    out[0] = static_cast<int>(requested);
+    out[1] = requested == smaller;
+    out[2] = static_cast<int>(reserve(storage, sizeof(storage), requested));
+    out[3] = static_cast<int>(reserve(storage, 8, requested));
 }
 ```
 

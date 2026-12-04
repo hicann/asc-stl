@@ -42,20 +42,26 @@ class source_location;
 
 ## 约束说明
 
-- 提供标准source_location接口。
-- 当编译器不能直接提供列号时，column()使用标准允许的回退值。
+默认构造时，两个名称都指向空字符串，行和列均为 0。调用 `current()` 可记录调用处的位置；编译器无法提供列号时，`column()` 返回 0。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 3 个 `int` 的全局内存。默认构造的对象把行号置为 0。current 接收两个名称指针和两个无符号整数；这里显式将两个名称都设为 `nullptr`，并记录第 27 行第 3 列。按值复制后，这两个数字保留下来。预期写入 `[0, 27, 3]`。
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    using Location = s::source_location;
+    constexpr Location empty{};
+    constexpr auto site = Location::current(nullptr, nullptr, 27, 3);
+    constexpr Location copy = site;
+    out[0] = empty.line();
+    out[1] = copy.line();
+    out[2] = copy.column();
 }
 ```
 

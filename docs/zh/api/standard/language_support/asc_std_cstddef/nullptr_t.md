@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`。
 
-`asc::std::nullptr_t`标识当前C++ ABI对应的大小、指针差值、空指针或最大对齐类型。
+`asc::std::nullptr_t` 空指针字面量 nullptr 的类型，可以转换为空对象指针或空成员指针。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -42,20 +42,22 @@ using nullptr_t = decltype(nullptr);
 
 ## 约束说明
 
-- 提供标准声明。
+该类型本身不是指针类型；转换后得到目标指针类型的空值。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。nullptr_t 可保存 nullptr，并转换成空 int 指针。比较得到 true，写入 1。预期依次写入 `[1]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_nullptr_t(__gm__ int* out)
 {
-    asc::std::nullptr_t empty = nullptr;
-    int* pointer = empty;
-    return pointer == nullptr;
+    s::nullptr_t empty = nullptr;
+    int* ptr = empty;
+    out[0] = ptr == nullptr;
 }
 ```
 

@@ -28,9 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::phi` provides the compile-time value of the golden ratio.
-
-This interface is available on Host and in AI Core SIMT programming.
+`asc::std::numbers::phi` represents the golden ratio (1 + √5)/2. This named object is declared `inline constexpr double`. Its binary64 value is approximately 1.6180339887498949.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -44,19 +42,36 @@ inline constexpr double phi = 0x1.9e3779b97f4a7c15f39cc0605ceep+0;
 
 ## Constraints
 
-- 13 standard named double constants.
-- Usable on Host and in AI Core SIMT programming; objects participating in the operation and their storage must be valid at the corresponding execution location.
-- On a regular AI Core, only uses that involve no runtime double after constant folding.
+- The object is available in C++17 and C++20. It takes no template or function arguments. The binary64 value is rounded independently. Widening `phi_v<float>` to double preserves only its binary32 approximation.
+- A kernel may read the constant at compile time and write an integer result. On the 950 target, BiSheng rejects multiplication of a runtime double loaded from GM in an AI Core function, including a SIMT build.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the golden ratio (1+√5)/2, approximately 1.6180339887498949. In this example, subtracting one gives the short-to-long side ratio, about 0.618. Both values are multiplied by 1000 and converted to int, discarding the fractional part. The double constant equals the 64-bit floating-point literal `0x1.9e3779b97f4a8p+0` and differs from the widened float value. Both comparisons are evaluated at compile time. Expected output: `[1618, 618, 1, 0]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
 
-inline constexpr auto value = asc::std::numbers::phi;
-static_assert(value > 1.6180338 && value < 1.6180341);
+namespace s = asc::std;
+
+namespace {
+static_assert(s::is_same_v<decltype(s::numbers::phi), const double>);
+constexpr double value = s::numbers::phi;
+constexpr double result = value - 1;
+constexpr bool exact_binary64 = value == 0x1.9e3779b97f4a8p+0;
+constexpr bool equals_widened_float = value == static_cast<double>(s::phi_v<float>);
+constexpr int scaled_value = static_cast<int>(1000 * value);
+constexpr int scaled_result = static_cast<int>(1000 * result);
+}
+
+extern "C" __global__ __vector__ void example_numbers_numbers_phi(__gm__ int* out)
+{
+    out[0] = scaled_value;
+    out[1] = scaled_result;
+    out[2] = exact_binary64;
+    out[3] = equals_widened_float;
+}
 ```
 
 ## Related APIs

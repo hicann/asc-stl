@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/latch>`。
+头文件为 `<asc/std/latch>`。
 
 `asc::std::latch::latch`按本页所列构造形态初始化`latch`对象。
-
-该接口的可用位置为Host、AI Core SIMT编程。
 
 标准语义参考：[cppreference `latch`](https://en.cppreference.com/w/cpp/header/latch)。
 
@@ -46,7 +44,7 @@ constexpr explicit latch(ptrdiff_t expected) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `expected` | 输入 | 初始计数值，须非负；到达总数达到该值后所有等待者被放行。 |
+| `expected` | 输入 | 有符号 ptrdiff_t 初始计数，范围为 [0, max()]。零表示可以立即通过。 |
 
 ## 返回值说明
 
@@ -54,21 +52,29 @@ constexpr explicit latch(ptrdiff_t expected) noexcept;
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+在 950PR 上，一个线程先在对齐的全局内存中构造对象，其他 SIMT 线程才能使用它。待所有线程使用完毕，再析构对象。Host 可使用普通内存，AI Core SIMD 无法构造此对象。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+以一个线程块中的一个 SIMT 线程执行。out 指向可写 3 个 int 的全局内存。storage 是另一块全局内存，至少有 sizeof(Counter) 字节并满足 alignof(Counter)。初值为 0 时等待条件立即成立。析构后在原处用最大允许值重新构造，条件为假。一次扣除全部到达数后恰好归零，条件变为真。预期写入 `[1, 0, 1]`。
 
 ```cpp
 #include <asc/std/latch>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_latch_latch_latch(int* out, void* storage)
 {
-    asc::std::latch gate(0);
-    gate.wait();
-    return gate.try_wait();
+    using Counter = s::latch;
+    auto* gate = ::new (storage) Counter(0);
+    out[0] = gate->try_wait();
+    gate->~Counter();
+    gate = ::new (storage) Counter(Counter::max());
+    out[1] = gate->try_wait();
+    gate->count_down(Counter::max());
+    out[2] = gate->try_wait();
+    gate->~Counter();
 }
 ```
 

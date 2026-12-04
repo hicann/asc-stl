@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numeric>`。
 
-`asc::std::transform_exclusive_scan`先变换输入，再写出排除当前项的前缀归约。
+先写出初值。之后的每一项都由之前各元素经 `u` 变换后的值与初值通过 `b` 依次合并得到。当前元素的变换结果从下一项输出起才计入。
 
 本页说明顺序执行的重载。Device并行提交入口为[`asc::parallel::transform_exclusive_scan`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_transform_exclusive_scan.md)，其参数、状态返回和完成条件见对应页面。
 
@@ -54,8 +54,8 @@ template<class InputIterator, class OutputIterator, class T, class BinaryO, clas
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `OutputIterator` | 写入结果范围的迭代器类型；目标存储须有足够容量。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `OutputIterator` | 可写入结果并递增的迭代器类型，例如指向输出数组的 `int*`。 |
 | `T` | 归约初值与前缀结果的类型。 |
 | `BinaryO` | 前缀归约的二元运算可调用对象类型：接受当前累加值与变换后的元素。 |
 | `UnaryO` | 一元变换可调用对象类型：对每个输入元素先变换再归约。 |
@@ -66,7 +66,7 @@ template<class InputIterator, class OutputIterator, class T, class BinaryO, clas
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `result` | 输出 | 写入结果的输出迭代器；目标范围须有足够容量。 |
+| `result` | 输出 | 输出范围的起点。每个输入元素写出一个结果，调用方需预留相应数量的位置。 |
 | `init` | 输入 | 前缀归约的初始累加值；作为输出范围首个元素，不并入当前项的变换结果。 |
 | `b` | 输入 | 二元归约运算对象，把`u`变换后的当前元素并入累加值。 |
 | `u` | 输入 | 一元变换运算对象，先作用于每个输入元素，再参与归约。 |
@@ -85,21 +85,27 @@ template<class InputIterator, class OutputIterator, class T, class BinaryO, clas
 
 ## 调用示例
 
-以下示例先将各输入乘以2，再将排除当前项的前缀和0、2、6、12写入输出。
+单核调用时，`out` 至少容纳 6 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。每个输入先取负。当前位置收到加入该输入前的和，所以输出以 10 开头，最后一项为 10−2−3。仅有一项且原地扫描时只写初值 7，因为该项不包含在自己的输出中。空区间则不写任何元素。预期依次写入 `[3, 10, 8, 5, 7, 1]`。
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_transform_exclusive_scan(__gm__ int* out)
 {
-    int input[4] = {1, 2, 3, 4};
-    int output[4] = {};
-    const auto end = asc::std::transform_exclusive_scan(input, input + 4, output, 0, [](int a, int b) { return a + b; }, [](int a) { return a * 2; });
-    return end == output + 4 &&
-        output[0] == 0 &&
-        output[1] == 2 &&
-        output[2] == 6 &&
-        output[3] == 12;
+    int data[] = {2, 3, 4};
+    int result[3] = {};
+    int* end = s::transform_exclusive_scan(data, data + 3, result, 10, s::plus<int>{}, s::negate<int>{});
+    out[0] = end - result;
+    out[1] = result[0];
+    out[2] = result[1];
+    out[3] = result[2];
+    int single[] = {-4};
+    s::transform_exclusive_scan(single, single + 1, single, 7, s::plus<int>{}, s::negate<int>{});
+    out[4] = single[0];
+    out[5] = s::transform_exclusive_scan(single, single, single, 7, s::plus<int>{}, s::negate<int>{}) == single;
 }
 ```
 

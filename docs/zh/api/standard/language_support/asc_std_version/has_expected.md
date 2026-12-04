@@ -26,27 +26,38 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_EXPECTED`查询ASC-STL是否提供expected已列出的非抛出接口。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_EXPECTED` 可以判断当前配置能否用 `expected<T, E>` 保存一个值或一个错误。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
+本版本在 C++17 和 C++20 下均将该宏定义为 1。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 3 个 `int`。此宏取 1，提供 expected 的非抛异常操作。第一个 int 是成功值，第二个 int 是错误类型。错误对象保存 4，读取 value_or(-1) 得到后备值，读取 error() 得到 4。预期写入 `[7, -1, 4]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/expected>
 
-static_assert(CANN_ASC_STL_HAS_EXPECTED == 0 || CANN_ASC_STL_HAS_EXPECTED == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_expected(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_EXPECTED
+    s::expected<int, int> good{7};
+    s::expected<int, int> bad{s::unexpect, 4};
+    out[0] = good.value_or(-1);
+    out[1] = bad.value_or(-1);
+    out[2] = bad.error();
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## 关联API

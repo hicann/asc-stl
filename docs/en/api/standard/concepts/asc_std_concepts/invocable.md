@@ -28,39 +28,62 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::invocable` determines the following condition: calling the forwarded Fn with Args... according to the INVOKE rules is valid, supporting ordinary callable objects as well as pointer-to-member calls that follow the rules.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether a function, callable object or member pointer can be invoked with the given argument types.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_invocable is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class Fn, class... Args>
-inline constexpr bool satisfies_invocable = asc::std::invocable<Fn, Args...>;
+namespace asc::std {
+template <class Fn, class... Args>
+inline constexpr bool invocable = is_invocable_v<Fn, Args...>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class Fn, class... Args>
+concept invocable = requires(Fn&& function, Args&&... arguments) {
+    ::asc::std::invoke(::asc::std::forward<Fn>(function), ::asc::std::forward<Args>(arguments)...);
+};
+}
+```
+
+Fn may be a function, a function object or a member pointer. Args... lists zero or more argument types in call order.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - Calling the forwarded Fn with Args... according to the INVOKE rules is valid, supporting ordinary callable objects as well as pointer-to-member calls that follow the rules.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 5 `int` values. IsPositive accepts an int but not an int pointer. A data-member pointer and a Record lvalue also form a valid invoke expression, which explains the third true result. Binary is a function pointer taking int and const int*. Its two-argument call is valid. A call with no arguments is invalid. Expected output: `[1, 0, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct increment { int operator()(int value) const { return value + 1; } };
+namespace s = asc::std;
 
-static_assert(asc::std::invocable<increment, int>);
-static_assert(!asc::std::invocable<increment, int*>);
+struct IsPositive {
+    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+};
+struct Record { int id; };
+
+using Binary = int (*)(int, const int*);
+
+extern "C" __global__ __vector__ void example_concepts_invocable(__gm__ int* out)
+{
+    out[0] = s::invocable<IsPositive, int>;
+    out[1] = s::invocable<IsPositive, int*>;
+    out[2] = s::invocable<int Record::*, Record&>;
+    out[3] = s::invocable<Binary, int, const int*>;
+    out[4] = s::invocable<Binary>;
+}
 ```
 
 ## Related APIs

@@ -46,34 +46,40 @@ int tolower(int value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The character value whose case is to be converted; it must be representable as an unsigned char or equal to EOF; it is returned unchanged when there is no convertible item. |
+| `value` | Input | An `int` holding an unsigned byte value or the end-of-input marker `EOF`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `int` | Returns the converted character value according to the current character classification rules; returns the original value when no conversion is needed. |
+| `int` | Maps A–Z to a–z on device. Other inputs, including EOF, are unchanged. |
 
 ## Constraints
 
-- The input must be `EOF` or a value representable by `unsigned char`; other negative values do not satisfy the precondition.
-- Host delegates to the current system C locale.
-- The device-side execution environment uses a fixed C locale.
-- The valid input domain is EOF and all 256 unsigned char values.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+Pass an int holding EOF or a value representable as unsigned char. Convert a possibly signed char to unsigned char before promotion to int. Preserve EOF when it comes from an input function. Device code uses fixed C-locale rules. Host code delegates to its standard library.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 6 `int` values. Both the input and result are int. A and Z convert to a and z. An existing lowercase a is unchanged. The digit 7 keeps its code 55. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. The first stays 255 and EOF is returned unchanged. Expected output: `[97, 122, 97, 55, 255, 1]`.
 
 ```cpp
 #include <asc/std/cctype>
+#include <stdio.h>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cctype_tolower(__gm__ int* out)
 {
-    return asc::std::tolower('A') == 'a';
+    out[0] = static_cast<int>(s::tolower('A'));
+    out[1] = static_cast<int>(s::tolower('Z'));
+    out[2] = static_cast<int>(s::tolower('a'));
+    out[3] = static_cast<int>(s::tolower('7'));
+    const int high_byte = static_cast<unsigned char>(0xff);
+    out[4] = s::tolower(high_byte);
+    out[5] = s::tolower(EOF) == EOF;
 }
 ```
+
 
 ## Related APIs
 

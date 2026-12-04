@@ -35,7 +35,11 @@
 ## 函数原型
 
 ```cpp
+#if __cplusplus >= 202002L
 constexpr ~source_location() noexcept;
+#else
+~source_location() noexcept;
+#endif
 ```
 
 ## 参数说明
@@ -48,33 +52,25 @@ constexpr ~source_location() noexcept;
 
 ## 约束说明
 
-- 提供标准source_location接口。
-- 当编译器不能直接提供列号时，column()使用标准允许的回退值。
+析构函数由编译器隐式生成，对象离开作用域时调用。它不会释放文件名或函数名指针指向的存储。
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+`out` 指向可容纳 1 个 `int` 的全局内存。离开内层作用域时，局部位置对象自动析构，无需额外参数。事先读出的行号保存在独立的无符号整数中，作用域结束后仍为 43。预期写入 `[43]`。
 
 ```cpp
-#include <asc/std/new>
 #include <asc/std/source_location>
 
-using example_object = asc::std::source_location;
-void example(example_object* object)
-{
-    // object 指向已构造对象；析构后不得再访问该对象。
-    object->~example_object();
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_source_location_source_location_destructor_source_location(__gm__ int* out)
 {
-    alignas(example_object) unsigned char storage[sizeof(example_object)];
-    auto* first = ::new (static_cast<void*>(storage)) example_object();
-    example(first);
-    auto* second = ::new (static_cast<void*>(storage)) example_object();
-    const bool reused = static_cast<void*>(second) == static_cast<void*>(storage);
-    example(second);
-    return reused;
+    s::uint_least32_t saved = 0;
+    {
+        const auto here = s::source_location::current(nullptr, nullptr, 43, 2);
+        saved = here.line();
+    }
+    out[0] = static_cast<int>(saved);
 }
 ```
 

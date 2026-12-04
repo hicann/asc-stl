@@ -69,19 +69,22 @@ template<class U, class T> constexpr U saturating_cast(T value) noexcept;
 
 ## Example
 
-The following example converts 300 to `unsigned char`; the maximum value of that type on the current target is 255, and the result saturates to 255.
+For a single-core launch, `out` must hold at least 7 `int` values. The source is int and the destination is 8-bit unsigned char. Values below range become 0, representable values are preserved, and values above range become 255. When the destination is signed char, 255U clamps to 127. −128 fits exactly, while −129 clamps to −128. A negative input converted to a wider unsigned type still clamps to zero. Expected output in order: `[0, 42, 255, 127, -128, -128, 1]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_cast<unsigned char>(300);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_cast(__gm__ int* out)
 {
-    return example() == 255;
+    out[0] = s::saturating_cast<unsigned char>(-1);
+    out[1] = s::saturating_cast<unsigned char>(42);
+    out[2] = s::saturating_cast<unsigned char>(300);
+    out[3] = s::saturating_cast<signed char>(255U);
+    out[4] = s::saturating_cast<signed char>(-128);
+    out[5] = s::saturating_cast<signed char>(-129);
+    out[6] = s::saturating_cast<unsigned long long>(-1) == 0ULL;
 }
 ```
 

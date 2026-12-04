@@ -35,7 +35,11 @@ Standard semantics reference: [cppreference `source_location`](https://en.cppref
 ## Function Prototype
 
 ```cpp
+#if __cplusplus >= 202002L
 constexpr ~source_location() noexcept;
+#else
+~source_location() noexcept;
+#endif
 ```
 
 ## Parameters
@@ -48,33 +52,25 @@ No return value.
 
 ## Constraints
 
-- Provides the standard source_location interface.
-- When the compiler cannot directly provide the column, column() uses the fallback value allowed by the standard.
+The destructor is implicitly generated and runs when an object leaves scope. It does not release the storage pointed to by either name.
 
 ## Example
 
-The following snippet assumes that object points to a constructed object; after explicit destruction the object must not be accessed again, and releasing the storage is the caller's responsibility.
+The kernel writes one integer to `out` in global memory. Leaving the inner scope automatically destroys the local location object without arguments. Its line was copied into a separate unsigned integer, which still holds 43 after the scope ends. Expected output: `[43]`.
 
 ```cpp
-#include <asc/std/new>
 #include <asc/std/source_location>
 
-using example_object = asc::std::source_location;
-void example(example_object* object)
-{
-    // object 指向已构造对象；析构后不得再访问该对象。
-    object->~example_object();
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_source_location_source_location_destructor_source_location(__gm__ int* out)
 {
-    alignas(example_object) unsigned char storage[sizeof(example_object)];
-    auto* first = ::new (static_cast<void*>(storage)) example_object();
-    example(first);
-    auto* second = ::new (static_cast<void*>(storage)) example_object();
-    const bool reused = static_cast<void*>(second) == static_cast<void*>(storage);
-    example(second);
-    return reused;
+    s::uint_least32_t saved = 0;
+    {
+        const auto here = s::source_location::current(nullptr, nullptr, 43, 2);
+        saved = here.line();
+    }
+    out[0] = static_cast<int>(saved);
 }
 ```
 

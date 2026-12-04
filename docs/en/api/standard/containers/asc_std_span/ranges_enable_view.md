@@ -28,7 +28,7 @@
 
 Header: `<asc/std/span>`.
 
-`asc::std::ranges::enable_view<span<T,Extent>>` is provided by `<asc/std/span>`, standard C++20: span is a view
+Both fixed- and dynamic-extent spans are registered as views. Copying the view copies its pointer and extent information without copying any elements.
 
 Standard semantics reference: [cppreference `span`](https://en.cppreference.com/w/cpp/header/span).
 
@@ -41,20 +41,33 @@ inline constexpr bool enable_view<asc::std::span<T, Extent>> = true;
 } // namespace asc::std::ranges
 ```
 
-This is a variable template specialization with the value `true`, indicating that the type satisfies the corresponding view/borrowed-range registration.
-
 ## Constraints
 
-- Standard C++20: span is a view.
+The template parameter `T` is the element type, and `Extent` is the element count or `dynamic_extent`. This library provides the Boolean query in both C++17 and C++20.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 5 `int` values. Both fixed and dynamic spans opt in as views. The owning array does not. Copying a span copies the view descriptor, so writing 9 through the copy also changes the value read through the original span and array. Expected output: `[1, 1, 0, 9, 9]`.
 
 ```cpp
 #include <asc/std/span>
+#include <asc/std/array>
 
-static_assert(asc::std::ranges::enable_view<asc::std::span<int>>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_span_ranges_enable_view(__gm__ int* out)
+{
+    using s::ranges::enable_view;
+    out[0] = enable_view<s::span<int, 0>>;
+    out[1] = enable_view<s::span<const int>>;
+    out[2] = enable_view<s::array<int, 2>>;
+    int data[] = {1, 2};
+    s::span<int> view(data);
+    auto copy = view;
+    copy.back() = 9;
+    out[3] = view.back();
+    out[4] = data[1];
+}
 ```
 
 ## Related APIs

@@ -69,19 +69,20 @@ template<class T> constexpr T saturating_sub(T left, T right) noexcept;
 
 ## 调用示例
 
-以下示例计算2减8，返回-6。
+单核调用时，`out` 至少容纳 5 个 `int`。8 位无符号减法低于 0 时取 0。有符号操作数可以向两个方向超出范围。120−(−20) 钳位到 127，−120−8 恰在下界，−120−9 同样保留在 −128。预期依次写入 `[0, 5, 127, -128, -128]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_sub(2, 8);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_sub(__gm__ int* out)
 {
-    return example() == -6;
+    out[0] = s::saturating_sub<unsigned char>(3, 8);
+    out[1] = s::saturating_sub<unsigned char>(9, 4);
+    out[2] = s::saturating_sub<signed char>(120, -20);
+    out[3] = s::saturating_sub<signed char>(-120, 8);
+    out[4] = s::saturating_sub<signed char>(-120, 9);
 }
 ```
 

@@ -53,22 +53,25 @@ using time_t = long long;
 
 ## 约束说明
 
-- Host使用标准时钟。
-- AI Core SIMD编程中使用get_sys_cnt，AI Core SIMT编程中使用clock64。
-- Device计数器频率为页面声明的1 GHz，difftime仅进行值计算。
+设备可保存调用方提供的秒数并用于 difftime。需要当前日历时间时，应在 Host 取得后传给 Kernel。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 3 个 `int` 的全局内存。设备用有符号 long long 保存给定的秒数。示例保留 −1，并计算从 −1 秒到 2 秒相差 3 秒。这里的 −1 是给定数据。预期写入 `[1, 1, 3]`。
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_time_t(__gm__ int* out)
 {
-    asc::std::time_t start = 0;
-    asc::std::time_t finish = 60;
-    return asc::std::difftime(finish, start) == 60.0;
+    const s::time_t before = -1;
+    const s::time_t after = 2;
+    out[0] = s::is_same_v<s::time_t, long long>;
+    out[1] = before < 0;
+    out[2] = static_cast<int>(after - before);
 }
 ```
 

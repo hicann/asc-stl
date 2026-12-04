@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::operator>>=` shifts the integer value of the std::byte contained in `lhs` right by `shift` bits, stores the shift result back into `lhs`, and returns a reference to it. The integer value of a byte is a non-negative 8-bit unsigned value (0~255); the right shift is performed numerically and involves no sign extension; `shift` must be a non-negative integer, and the shift count must be less than the width in bits of `unsigned int`; the operation first promotes the byte value to `unsigned int`, and converts it back to `byte` after the shift.
+Shifts the bits of `lhs` right by `shift` positions, filling the vacated positions with zeros. Stores the result in `lhs`.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -52,31 +52,37 @@ template<class Integer> constexpr byte& operator>>=(byte& lhs, Integer shift) no
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `lhs` | Input/Output | The byte object updated by the right shift; shifted right by shift bits according to its underlying unsigned char, and a reference to it is returned. |
+| `lhs` | Input/Output | The writable `byte` that receives the result. |
 | `shift` | Input | The number of bits to shift right. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `byte &` | Returns a reference to `lhs` after the right shift result is stored back, which can continue to be used in assignment or compound operations. |
+| `byte&` | A reference to the updated `lhs`. |
 
 ## Constraints
 
-- The standard declaration is provided.
+The count must be integral, at least zero, and smaller than the width of unsigned int. The operation shifts an unsigned int and converts the result back to byte.
 
 ## Example
 
-The following Host example uses concrete inputs and checks an observable result of the interface.
+One AI Core writes to `out`, a global buffer with room for at least 4 `int`. The left operand is a byte and the shift count is an int. The result 0x3c contains the value shifted right twice. Compound assignment modifies value and returns a reference to that object. Unsigned shift counts 0 and 8 show the boundaries of one byte. Zero leaves 129 unchanged. Eight is within the width of unsigned int, and converting the result back to an eight-bit byte gives zero. Expected output in order: `[60, 1, 129, 0]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_operator_shift_right_assign(__gm__ int* out)
 {
-    asc::std::byte value{6};
-    auto& result = (value >>= 1);
-    return &result == &value && asc::std::to_integer<unsigned>(value) == 3;
+    s::byte value{0xf0};
+    s::byte& result = (value >>= 2);
+    out[0] = s::to_integer<int>(result);
+    out[1] = &result == &value;
+    s::byte edge{0x81};
+    out[2] = s::to_integer<int>(edge >>= 0u);
+    out[3] = s::to_integer<int>(edge >>= 8u);
 }
 ```
 

@@ -26,39 +26,42 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cinttypes>`。
+头文件为 `<asc/std/cinttypes>`。
 
-`PRIdMAX`提供最大宽度有符号整数（intmax_t）的printf格式转换说明符；本产品采用LP64数据模型，intmax_t为long。
-
-标准语义参考：[cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes)。
+`PRIdMAX` 是 `printf` 输出 `intmax_t` 十进制数时使用的格式片段。在 950PR 上，将它与 `"%"` 拼接即可得到 `%ld`。
 
 ## 声明
 
+未预定义该宏时，头文件在目标 LP64 配置中给出以下回退值。
+
 ```cpp
+#ifndef PRIdMAX
 #define PRIdMAX "ld"
+#endif
 ```
+
 
 ## 约束说明
 
-- 提供纯整数类型运算和格式宏。
+在 950PR 的 Host、SIMD 和 SIMT 配置下，`asc::std::intmax_t` 的实际类型都是 `long`（8 字节）。因此，头文件提供的格式片段是 `"ld"`，调用方在它前面加 `"%"` 即可得到 `%ld`。若先包含的系统头文件已经定义了 `PRIdMAX`，本头文件保留原定义。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 2 个 `int`。宏没有参数，展开成与 intmax_t 配套的格式片段。950PR 上与百分号拼接得到 %ld，共三个可见字符。Kernel 检查字符串本身。预期写入 `[3, 1]`。
 
 ```cpp
-#include <cstdio>
 #include <asc/std/cinttypes>
 
-#ifndef PRIdMAX
-#error "PRIdMAX is required by this public Header"
-#endif
+namespace {
+constexpr char format_text[] = "%" PRIdMAX;
+constexpr int length = sizeof(format_text) - 1;
+constexpr bool matches = format_text[0] == '%' && format_text[1] == 'l' && format_text[2] == 'd';
+}
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cinttypes_pridmax(__gm__ int* out)
 {
-    char text[32] = {};
-    const int count = ::std::snprintf(text, sizeof(text), "%" PRIdMAX, static_cast<asc::std::intmax_t>(123));
-    return count == 3 && text[0] == '1' && text[1] == '2' && text[2] == '3' && text[3] == 0;
+    out[0] = length;
+    out[1] = matches;
 }
 ```
 

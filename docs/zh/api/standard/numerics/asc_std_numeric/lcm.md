@@ -69,19 +69,20 @@ template<class T, class U> constexpr common_type_t<T, U> lcm(T left, U right);
 
 ## 调用示例
 
-以下示例计算12与18的最小公倍数，返回36。
+单核调用时，`out` 至少容纳 5 个 `int`。两个 int 的最小正公倍数为 12。任一参数为零时返回 0。选择输入时，应保证绝对值和结果能由公共整数类型表示。int 与 unsigned int 的公共结果类型为 unsigned int；9 与 6 的最小公倍数是 18。另验证相同正数返回自身、双零返回零。预期依次写入 `[12, 0, 18, 13, 0]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::lcm(12, 18);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_lcm(__gm__ int* out)
 {
-    return example() == 36;
+    out[0] = s::lcm(-6, 4);
+    out[1] = s::lcm(0, 4);
+    out[2] = static_cast<int>(s::lcm(-9, 6U));
+    out[3] = s::lcm(13, 13);
+    out[4] = s::lcm(0, 0);
 }
 ```
 

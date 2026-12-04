@@ -69,17 +69,20 @@ template<class T> constexpr T saturating_add(T left, T right) noexcept;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 5 `int` values. An 8-bit unsigned sum above 255 is clamped to 255. The signed char calls distinguish underflow, an exact upper limit and overflow. Mathematical results −140, 127 and 128 are stored as −128, 127 and 127. Expected output in order: `[255, 32, -128, 127, 127]`.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/limits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_saturating_add(__gm__ int* out)
 {
-    const int maximum = asc::std::numeric_limits<int>::max();
-    const auto result = asc::std::saturating_add(maximum - 2, 5);
-    return result == maximum && asc::std::saturating_add(200, 100) == 300;
+    out[0] = s::saturating_add<unsigned char>(250, 12);
+    out[1] = s::saturating_add<unsigned char>(20, 12);
+    out[2] = s::saturating_add<signed char>(-120, -20);
+    out[3] = s::saturating_add<signed char>(120, 7);
+    out[4] = s::saturating_add<signed char>(120, 8);
 }
 ```
 

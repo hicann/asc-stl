@@ -61,17 +61,28 @@ struct mbstate_t {
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向能容纳 7 个 `int` 的全局内存。用花括号初始化一个 mbstate_t，并把其地址交给同一串转换。字符 7 占一个字节，码元值为 55。传入空的输入指针会复位设备转换状态、写入零码元并返回 0。复用该状态仍能正常读取原字符。 设备专用状态结构有一个 unsigned int 成员。将它暂设为 7，可以观察到非空输入、零长度不会改写状态，而空输入复位后状态为 0。预期写入 `[1, 55, 0, 0, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cuchar>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cuchar_mbstate_t(__gm__ int* out)
 {
-    asc::std::mbstate_t state{};
-    char16_t result{};
-    auto count = asc::std::mbrtoc16(&result, "A", 1, &state);
-    return count == 1 && result == u'A';
+    s::mbstate_t state{};
+    const char text[] = {'7'};
+    char32_t unit = U'?';
+    out[0] = static_cast<int>(s::mbrtoc32(&unit, text, 1, &state));
+    out[1] = static_cast<int>(unit);
+    out[2] = static_cast<int>(s::mbrtoc32(&unit, nullptr, 0, &state));
+    out[3] = static_cast<int>(unit);
+    out[4] = static_cast<int>(s::mbrtoc32(&unit, text, 1, &state));
+    state.state = 7;
+    const auto rejected = s::mbrtoc32(&unit, text, 0, &state);
+    out[5] = rejected == static_cast<s::size_t>(-2) && state.state == 7;
+    s::mbrtoc32(nullptr, nullptr, 0, &state);
+    out[6] = state.state == 0;
 }
 ```
 

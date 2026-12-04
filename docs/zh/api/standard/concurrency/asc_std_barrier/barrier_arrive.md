@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/barrier>`。
 
-`asc::std::barrier::arrive`登记当前参与者到达同步阶段并返回阶段令牌。
+`asc::std::barrier::arrive`登记当前参与者到达同步阶段并标识本次到达所属的阶段，可移动给同一屏障的 `wait`。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -39,7 +39,6 @@
 所属类型：[`asc::std::barrier`](barrier.md)。
 
 ```cpp
-// asc::std::barrier 类内的声明节选；模板形参和其他成员由所属类提供。
 arrival_token arrive(long long update = 1);
 ```
 
@@ -49,38 +48,52 @@ arrival_token arrive(long long update = 1);
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `update` | 输入 | 本次登记的到达数量，须为正数（缺省为1）；单个阶段内的到达总数不得超过初始参与数。 |
+| `update` | 输入 | 本次登记的到达数量，类型为 long long，默认 1。必须大于 0 且不超过本阶段尚待登记的数量。先前一次 `arrive_and_drop()` 在本阶段已登记一次到达，并把后续阶段的预期数减一。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `arrival_token` | 返回阶段令牌。 |
+| `arrival_token` | 标识本次到达所属的阶段，可移动给同一屏障的 `wait`。 |
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+此调用登记到达后即返回令牌。如果本次登记使剩余计数降为零，先执行阶段回调，再返回令牌。
+
+计数范围与阶段约束见[C++ 标准草案的 barrier 约束](https://eel.is/c++draft/thread.barrier.class)。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 3 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。未给参数时 update 为 1。首阶段先扣 1、再扣 2，第二阶段一次扣 3。update 是 long long，须大于 0 且不得超过当前剩余计数；最后一次到达调用回调，剩余名额重置后才公布新阶段。预期写入 `[0, 1, 2]`。
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier_arrive(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    auto token = barrier.arrive();
-    barrier.wait(static_cast<decltype(token)&&>(token));
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(3, count_phase{completed});
+    auto first = b->arrive();
+    out[0] = *completed;
+    auto rest = b->arrive(2);
+    out[1] = *completed;
+    b->wait(s::move(first));
+    b->wait(s::move(rest));
+    auto all = b->arrive(3);
+    b->wait(s::move(all));
+    out[2] = *completed;
+    b->~gate();
 }
 ```
 

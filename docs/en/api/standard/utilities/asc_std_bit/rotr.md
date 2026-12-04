@@ -28,7 +28,7 @@
 
 Header: `<asc/std/bit>`.
 
-`asc::std::rotr` rotates an unsigned value right by its bit width.
+`asc::std::rotr` rotates an unsigned value right by the int argument count. Negative counts rotate in the opposite direction.
 
 Standard semantics reference: [cppreference `bit`](https://en.cppreference.com/w/cpp/header/bit).
 
@@ -59,27 +59,27 @@ template<class T> [[nodiscard]] constexpr T rotr(const T value, const int count)
 
 | Return type | Description |
 | --- | --- |
-| `T` | Returns the unsigned integer value after the rotation by the bit width. |
+| `T` | The rotated unsigned value. The effective count is taken modulo the bit width of T and shifted-out bits re-enter at the other end. |
 
 ## Constraints
 
-- Follows the standard unsigned integer type constraints.
+Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsigned long long`. Targets with the 128-bit integer extension enabled also accept `__uint128_t`.
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is the 8-bit pattern 10000001 and the count is an int. Positive counts rotate right with wraparound. A negative count reverses direction, and a full eight positions restores 129. Expected output in order: `[192, 3, 129]`.
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::rotr(4u, 1);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_rotr(__gm__ int* out)
 {
-    return example() == 2u;
+    const unsigned char bits = 0x81;
+    out[0] = s::rotr(bits, 1);
+    out[1] = s::rotr(bits, -1);
+    out[2] = s::rotr(bits, 8);
 }
 ```
 

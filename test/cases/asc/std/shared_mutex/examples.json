@@ -6,96 +6,84 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_destructor_shared_lock.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_lock.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_mutex.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_mutex_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_operator_assign.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_owns_lock.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_release.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_shared_lock.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_swap.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_try_lock.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "shared_lock_unlock.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     }
   }
 }

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strcmp`按字符顺序比较两个窄字符串；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strcmp`按字符顺序比较两个窄字符串。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -59,18 +59,24 @@ namespace asc::std {
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- 两个输入都须在可读范围内以空字符结束。可以比较同一字符串或其后缀。首个不同字符按 unsigned char 排序，只检查结果的符号。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 3 个 `int` 的全局内存。两个 const char* 指向 ab 与 ac。第二个字符决定顺序，只比较返回值的正负。字符串与自身比较返回 0。预期写入 `[1, 1, 0]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strcmp(__gm__ int* out)
 {
-    return asc::std::strcmp("abc", "abd") < 0 && asc::std::strcmp("abc", "abc") == 0;
+    const char a[] = {'a', 'b', '\0'};
+    const char b[] = {'a', 'c', '\0'};
+    out[0] = s::strcmp(a, b) < 0;
+    out[1] = s::strcmp(b, a) > 0;
+    out[2] = s::strcmp(a, a);
 }
 ```
 

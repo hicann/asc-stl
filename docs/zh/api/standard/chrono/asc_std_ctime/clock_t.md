@@ -53,22 +53,24 @@ using clock_t = long long;
 
 ## 约束说明
 
-- Host使用标准时钟。
-- AI Core SIMD编程中使用get_sys_cnt，AI Core SIMT编程中使用clock64。
-- Device计数器频率为页面声明的1 GHz，difftime仅进行值计算。
+设备上该类型只保存 tick。比较前需确认读数来自同一计数器，换算时间前需确认其时基。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 2 个 `int` 的全局内存。设备上的 clock_t 是 long long。两个给定计数 80 和 95 相差 15 个 tick。只有确定所用计数器的时基后才能将差值换算为时间。预期写入 `[1, 15]`。
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_clock_t(__gm__ int* out)
 {
-    asc::std::clock_t begin = 2;
-    asc::std::clock_t end = 5;
-    return end - begin == 3;
+    const s::clock_t start = 80;
+    const s::clock_t finish = 95;
+    out[0] = s::is_same_v<s::clock_t, long long>;
+    out[1] = static_cast<int>(finish - start);
 }
 ```
 

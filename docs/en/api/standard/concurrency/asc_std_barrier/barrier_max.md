@@ -28,7 +28,7 @@
 
 Header: `<asc/std/barrier>`.
 
-`asc::std::barrier::max` returns the maximum value allowed by this type.
+`asc::std::barrier::max` returns the largest initial arrival count accepted by the constructor, 9223372036854775807.
 
 This interface is available on the Host and in AI Core SIMT programming.
 
@@ -39,7 +39,6 @@ Standard semantics reference: [cppreference `barrier`](https://en.cppreference.c
 Member of: [`asc::std::barrier`](barrier.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::barrier class; template parameters and other members are provided by the owning class.
 static constexpr long long max() noexcept;
 ```
 
@@ -51,24 +50,36 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `long long` | Returns the maximum value allowed by this type. |
+| `long long` | Returns 9223372036854775807, the maximum initial arrival count. |
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+This static member can be queried as `barrier<>::max()` without constructing a barrier object.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one block of one SIMT thread. Reserve space for 3 int values at out in global memory. Use separate GM storage aligned and sized for barrier<>. The long long result of max() is 9223372036854775807 in this implementation. Construct at that bound and register the same number of arrivals in one call. Storing 1 after wait shows that the phase at the upper bound completed. The bound is a count limit. Expected output: `[1, 1, 1]`.
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/limits>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_barrier_barrier_max(int* out, void* storage)
 {
-    static_assert(asc::std::barrier<>::max() >= 1);
-    return true;
+    using gate = s::barrier<>;
+    constexpr long long limit = gate::max();
+    static_assert(s::is_same_v<decltype(gate::max()), long long>);
+    out[0] = limit == s::numeric_limits<long long>::max();
+    out[1] = limit >= 2;
+    auto* b = ::new (storage) gate(limit);
+    auto token = b->arrive(limit);
+    b->wait(static_cast<gate::arrival_token&&>(token));
+    out[2] = 1;
+    b->~gate();
 }
 ```
 

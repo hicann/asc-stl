@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::~shared_lock` destroys the `shared_lock` object and ends its lifetime.
+`asc::std::shared_lock::~shared_lock` calls `unlock_shared()` on the associated mutex if the guard still owns the lock. An empty or non-owning guard does nothing.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -48,62 +48,50 @@ No return value.
 
 ## Constraints
 
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+An owning guard needs its underlying object to remain alive during destruction, which calls unlock_shared once. Empty or associated-only guards perform no unlock.
 
 ## Example
 
-The following snippet requires object to point to a constructed lock wrapper; destruction releases the lock according to the ownership state, and the storage is managed by the caller.
+The kernel writes 4 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. Neither the empty nor the deferred guard owns a lock, so their destructors leave the unlock count at zero. The direct constructor acquires the lock and that guard unlocks once at destruction. The underlying object outlives both scopes. Expected output: `[0, 1, 0, 1]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_destructor_shared_lock(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    alignas(lock_type) unsigned char storage[sizeof(lock_type)];
-    auto* guard = ::new (static_cast<void*>(storage)) lock_type(mutex);
-    const bool held = guard->owns_lock() && mutex.locked;
-    guard->~lock_type();
-    return held && !mutex.locked && mutex.unlocks == 1;
+    ReaderState state;
+    {
+        Guard empty;
+        Guard deferred(state, s::defer_lock);
+    }
+    out[0] = state.unlocks;
+    {
+        Guard owner(state);
+        out[1] = state.readers;
+    }
+    out[2] = state.readers;
+    out[3] = state.unlocks;
 }
 ```
 

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::transform_exclusive_scan` first transforms the inputs, then writes out the prefix reduction excluding the current item.
+Write the initial value first. Each subsequent output combines the initial value with the transformed elements that precede that position, using `u` to transform and `b` to combine.
 
 This page describes the sequentially executed overload. The Device parallel submission entry point is [`asc::parallel::transform_exclusive_scan`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_transform_exclusive_scan.md); for its parameters, status return, and completion conditions, see the corresponding page.
 
@@ -54,8 +54,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 | `T` | The type of the reduction initial value and the prefix results. |
 | `BinaryO` | The callable type of the binary operation for the prefix reduction: accepts the current accumulated value and the transformed element. |
 | `UnaryO` | The callable type of the unary transformation: each input element is transformed before being reduced. |
@@ -66,7 +66,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 | `init` | Input | The initial accumulated value of the prefix reduction; used as the first element of the output range, without merging the transformation result of the current item. |
 | `b` | Input | The binary reduction operation object, which merges the current element transformed by `u` into the accumulated value. |
 | `u` | Input | The unary transformation operation object, applied to each input element first before taking part in the reduction. |
@@ -85,21 +85,27 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-The following example first multiplies each input by 2, then writes the prefix sums 0, 2, 6, 12 excluding the current item to the output.
+For a single-core launch, `out` must hold at least 6 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. Each input is negated. The output uses the sum before that input is added, so it starts at 10 and ends at 10−2−3. A one-element in-place scan writes only the initial value 7 because the element is excluded from its own output. An empty scan writes no elements. Expected output in order: `[3, 10, 8, 5, 7, 1]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_transform_exclusive_scan(__gm__ int* out)
 {
-    int input[4] = {1, 2, 3, 4};
-    int output[4] = {};
-    const auto end = asc::std::transform_exclusive_scan(input, input + 4, output, 0, [](int a, int b) { return a + b; }, [](int a) { return a * 2; });
-    return end == output + 4 &&
-        output[0] == 0 &&
-        output[1] == 2 &&
-        output[2] == 6 &&
-        output[3] == 12;
+    int data[] = {2, 3, 4};
+    int result[3] = {};
+    int* end = s::transform_exclusive_scan(data, data + 3, result, 10, s::plus<int>{}, s::negate<int>{});
+    out[0] = end - result;
+    out[1] = result[0];
+    out[2] = result[1];
+    out[3] = result[2];
+    int single[] = {-4};
+    s::transform_exclusive_scan(single, single + 1, single, 7, s::plus<int>{}, s::negate<int>{});
+    out[4] = single[0];
+    out[5] = s::transform_exclusive_scan(single, single, single, 7, s::plus<int>{}, s::negate<int>{}) == single;
 }
 ```
 

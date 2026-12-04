@@ -6,120 +6,119 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "div.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "div_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "div_t_quot.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "div_t_rem.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "labs.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "ldiv.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "ldiv_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "ldiv_t_quot.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "ldiv_t_rem.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "llabs.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "lldiv.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "lldiv_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "lldiv_t_quot.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "lldiv_t_rem.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
+    },
+    "abs.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "fabs.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     }
   }
 }

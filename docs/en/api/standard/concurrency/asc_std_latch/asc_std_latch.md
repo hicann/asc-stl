@@ -8,6 +8,8 @@ Provides one-shot countdown synchronization; after the count is decremented to z
 #include <asc/std/latch>
 ```
 
+A latch counts down once. The single-thread SIMT kernel in [latch](latch.md) starts at 2. Its first arrival leaves try_wait() false and its last arrival makes try_wait() true. To share the latch, construct it in global memory before other threads use it.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

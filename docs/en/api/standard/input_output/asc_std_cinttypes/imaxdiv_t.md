@@ -26,37 +26,46 @@
 
 ## Description
 
-Header: `<asc/std/cinttypes>`.
+Include `<asc/std/cinttypes>`.
 
-`asc::std::imaxdiv_t` holds the quotient and remainder of maximum-width integer division.
-
-Standard semantics reference: [cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes).
+`asc::std::imaxdiv_t` is the result of `imaxdiv`. Both fields have type `intmax_t`: `quot` holds the quotient and `rem` the remainder.
 
 ## Declaration
 
 ```cpp
 namespace asc::std {
-struct imaxdiv_t;
+struct imaxdiv_t {
+    intmax_t quot;
+    intmax_t rem;
+};
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- Provides pure integer type operations and format macros.
+quot holds the quotient truncated toward zero and rem holds the signed remainder. For a representable quotient and nonzero divisor, quot × denominator + rem reconstructs the numerator.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+For a single-core launch, `out` must hold at least 5 `int` values. Both quot and rem are intmax_t fields. For −17 divided by 5 they contain −3 and −2, which reconstruct −17 as (−3)×5−2. The exact division 12/4 gives quotient three and zero remainder. Expected output: `[-3, -2, 1, 3, 0]`.
 
 ```cpp
 #include <asc/std/cinttypes>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cinttypes_imaxdiv_t(__gm__ int* out)
 {
-    asc::std::imaxdiv_t result = asc::std::imaxdiv(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::imaxdiv_t parts = s::imaxdiv(s::intmax_t{-17}, s::intmax_t{5});
+    const s::imaxdiv_t exact = s::imaxdiv(s::intmax_t{12}, s::intmax_t{4});
+    out[0] = static_cast<int>(parts.quot);
+    out[1] = static_cast<int>(parts.rem);
+    out[2] = parts.quot * 5 + parts.rem == -17;
+    out[3] = static_cast<int>(exact.quot);
+    out[4] = static_cast<int>(exact.rem);
 }
 ```
+
 
 ## Related APIs
 

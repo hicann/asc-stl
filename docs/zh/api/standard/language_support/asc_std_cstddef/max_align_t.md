@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`。
 
-`asc::std::max_align_t`标识当前C++ ABI对应的大小、指针差值、空指针或最大对齐类型。
+`asc::std::max_align_t` 是一种类型，其对齐要求至少和任何标量类型一样严格。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -36,27 +36,27 @@
 
 ```cpp
 namespace asc::std {
-using max_align_t = struct max_align_t;
+using ::max_align_t;
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 提供标准声明。
+显式使用 alignas 指定更强对齐的类型可能需要单独处理。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。用 alignof 查询类型需要的地址对齐。`max_align_t` 的对齐至少满足 int 和 double，两项比较都成立。预期依次写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_max_align_t(__gm__ int* out)
 {
-    alignas(asc::std::max_align_t) unsigned char storage[sizeof(asc::std::max_align_t)]{};
-    static_assert(alignof(asc::std::max_align_t) >= alignof(double));
-    // 对齐的字节存储可用于后续显式对象构造。
-    return storage[0] == 0;
+    out[0] = alignof(s::max_align_t) >= alignof(int);
+    out[1] = alignof(s::max_align_t) >= alignof(double);
 }
 ```
 

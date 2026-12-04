@@ -42,19 +42,22 @@ enum class byte : unsigned char {};
 
 ## 约束说明
 
-- 提供标准声明。
+byte 是以 unsigned char 为底层类型的枚举。可按位操作；需要整数值时显式使用 to_integer。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。用花括号把 0x21 放入一个 byte。读成 int 是 33，此对象占一个字节。预期依次写入 `[33, 1]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_byte(__gm__ int* out)
 {
-    const asc::std::byte value{0x0f};
-    return asc::std::to_integer<unsigned int>(value) == 15;
+    s::byte flags{0x21};
+    out[0] = s::to_integer<int>(flags);
+    out[1] = sizeof(flags);
 }
 ```
 

@@ -28,33 +28,32 @@
 
 Header: `<asc/std/climits>`.
 
-`UCHAR_MAX` gives the limit value of the integer type or size corresponding to `UCHAR`.
+`UCHAR_MAX` is the inclusive upper bound of the integer type `unsigned char` on this target.
 
 Standard semantics reference: [cppreference `climits`](https://en.cppreference.com/w/cpp/header/climits).
 
 ## Declaration
 
-```cpp
-#define UCHAR_MAX 255
-```
-
-`unsigned char` is 8 bits on the current target; if the system header already defines this macro, the product keeps the system definition.
+Use `UCHAR_MAX` without parentheses. On 950PR the expression has type `int`.
 
 ## Constraints
 
-- Only macros actually supported by the compiler ABI are provided.
+Converting an integer to an unsigned type reduces it modulo the number of values that type can represent. Converting one past its maximum back to that type gives zero.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+`out` points to global memory with room for 2 `int` values. UCHAR_MAX is the maximum of unsigned char. Converting −1 to that unsigned type gives the same value. Adding one and converting back gives zero, so both checks write 1. Expected output in order: `[1, 1]`.
 
 ```cpp
 #include <asc/std/climits>
 
-#ifndef UCHAR_MAX
-#error "UCHAR_MAX is required by this public Header"
-#endif
-static_assert(UCHAR_MAX >= 255);
+extern "C" __global__ __vector__ void example_uchar_max(__gm__ int* out)
+{
+    using T = unsigned char;
+    const T largest = UCHAR_MAX;
+    out[0] = largest == static_cast<T>(-1);
+    out[1] = static_cast<T>(largest + 1u) == 0;
+}
 ```
 
 ## Related APIs

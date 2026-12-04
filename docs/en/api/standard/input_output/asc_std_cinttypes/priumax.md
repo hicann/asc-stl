@@ -26,39 +26,42 @@
 
 ## Description
 
-Header: `<asc/std/cinttypes>`.
+Include `<asc/std/cinttypes>`.
 
-`PRIuMAX` provides the printf format conversion specifier for the maximum-width unsigned integer (uintmax_t); this product uses the LP64 data model, where uintmax_t is unsigned long.
-
-Standard semantics reference: [cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes).
+`PRIuMAX` supplies the decimal output format for an `uintmax_t` argument to `printf`. Concatenating it with `"%"` gives `%lu` on 950PR.
 
 ## Declaration
 
+The header supplies this fallback on the target LP64 configuration if no prior definition exists.
+
 ```cpp
+#ifndef PRIuMAX
 #define PRIuMAX "lu"
+#endif
 ```
+
 
 ## Constraints
 
-- Provides pure integer type operations and format macros.
+On the 950PR Host and in both device modes, `asc::std::uintmax_t` is an eight-byte `unsigned long`. The header therefore supplies the string literal `"lu"`. Put `"%"` immediately before the macro to form `%lu`. If a previously included system header defines `PRIuMAX`, its definition is retained.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 2 `int` values. This argument-free macro supplies the format fragment for uintmax_t. On 950PR, prefixing the percent sign builds %lu, three visible characters. The kernel inspects the format string. Expected output: `[3, 1]`.
 
 ```cpp
-#include <cstdio>
 #include <asc/std/cinttypes>
 
-#ifndef PRIuMAX
-#error "PRIuMAX is required by this public Header"
-#endif
+namespace {
+constexpr char format_text[] = "%" PRIuMAX;
+constexpr int length = sizeof(format_text) - 1;
+constexpr bool matches = format_text[0] == '%' && format_text[1] == 'l' && format_text[2] == 'u';
+}
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cinttypes_priumax(__gm__ int* out)
 {
-    char text[32] = {};
-    const int count = ::std::snprintf(text, sizeof(text), "%" PRIuMAX, static_cast<asc::std::uintmax_t>(123));
-    return count == 3 && text[0] == '1' && text[1] == '2' && text[2] == '3' && text[3] == 0;
+    out[0] = length;
+    out[1] = matches;
 }
 ```
 

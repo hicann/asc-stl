@@ -28,39 +28,21 @@
 
 头文件路径为：`<asc/std/source_location>`。
 
-`asc::std::source_location::source_location`按本页所列构造形态初始化`source_location`对象。
+`asc::std::source_location::source_location`可以创建空的位置记录，也可以从已有记录复制或移动构造。
 
 标准语义参考：[cppreference `source_location`](https://en.cppreference.com/w/cpp/header/source_location)。
 
 ## 函数原型
 
-所属类型：[`source_location`](source_location.md)。
-
 ```cpp
 constexpr source_location() noexcept = default;
+constexpr source_location(const source_location&) noexcept;
+constexpr source_location(source_location&&) noexcept;
 ```
 
 ## 参数说明
 
-### 原型1的参数
-
-无参数。
-
-### 原型2的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `file_name` | 输入 | 提供“按本页所列构造形态初始化`source_location`对象”使用的对象引用；被引用对象须在调用期间有效。 |
-
-### 原型3的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `file_name` | 输入/输出 | 提供“按本页所列构造形态初始化`source_location`对象”使用的对象引用；被引用对象须在调用期间有效。 |
+默认构造没有参数。隐式复制构造接收已有位置的 const 左值引用，隐式移动构造接收右值引用。两个形式均按值保存名称指针和无符号坐标。
 
 ## 返回值说明
 
@@ -68,20 +50,30 @@ constexpr source_location() noexcept = default;
 
 ## 约束说明
 
-- 提供标准source_location接口。
-- 当编译器不能直接提供列号时，column()使用标准允许的回退值。
+默认对象持有两个空字符串，行、列均为 0。通过 current() 指定名称和坐标。构造位置对象不会为字符串分配存储。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 6 个 `int` 的全局内存。默认位置的行、列为零，两个名称都是空字符串。接着，从记录行 27、列 3 的具名 const 对象复制，再从具名右值移动，最终对象保留原来的坐标和空指针。预期写入 `[0, 0, 1, 27, 3, 1]`。
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location_source_location(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    using Location = s::source_location;
+    constexpr Location empty{};
+    constexpr Location source = Location::current(nullptr, nullptr, 27, 3);
+    Location copy(source);
+    Location moved(static_cast<Location&&>(copy));
+    out[0] = empty.line();
+    out[1] = empty.column();
+    out[2] = empty.file_name()[0] == '\0' && empty.function_name()[0] == '\0';
+    out[3] = moved.line();
+    out[4] = moved.column();
+    out[5] = moved.file_name() == nullptr && moved.function_name() == nullptr;
 }
 ```
 

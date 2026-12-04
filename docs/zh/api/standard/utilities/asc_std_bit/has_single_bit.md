@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/bit>`。
 
-`asc::std::has_single_bit`判断无符号值是否恰有一个置位位。
+`asc::std::has_single_bit`判断无符号值是否恰有一个二进制位为 1。
 
 标准语义参考：[cppreference `bit`](https://en.cppreference.com/w/cpp/header/bit)。
 
@@ -56,29 +56,28 @@ template<class T> [[nodiscard]] constexpr bool has_single_bit(T value) noexcept;
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `bool` | 条件成立时返回`true`，否则返回`false`。 |
+| `bool` | 输入恰有一位为 1 时返回 true；输入 0 时返回 false。 |
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。仅当恰有一个二进制位为 1 时返回 true。0 没有置位，8 有一个，9 有两个。预期依次写入 `[0, 1, 0]`。
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::has_single_bit(4u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_has_single_bit(__gm__ int* out)
 {
-    return example() == true;
+    out[0] = s::has_single_bit(static_cast<unsigned char>(0));
+    out[1] = s::has_single_bit(static_cast<unsigned char>(8));
+    out[2] = s::has_single_bit(static_cast<unsigned char>(9));
 }
 ```
 

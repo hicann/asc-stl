@@ -69,19 +69,20 @@ template<class T, class U> constexpr common_type_t<T, U> lcm(T left, U right);
 
 ## Example
 
-The following example computes the least common multiple of 12 and 18 and returns 36.
+For a single-core launch, `out` must hold at least 5 `int` values. The least positive common multiple of these ints is 12. A zero operand gives 0. Choose inputs whose magnitudes and result fit the common integer type. The int/unsigned int call returns unsigned int. The least common multiple of magnitudes 9 and 6 is 18. Equal positive operands yield that operand, and two zeros yield zero. Expected output in order: `[12, 0, 18, 13, 0]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::lcm(12, 18);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_lcm(__gm__ int* out)
 {
-    return example() == 36;
+    out[0] = s::lcm(-6, 4);
+    out[1] = s::lcm(0, 4);
+    out[2] = static_cast<int>(s::lcm(-9, 6U));
+    out[3] = s::lcm(13, 13);
+    out[4] = s::lcm(0, 0);
 }
 ```
 

@@ -28,41 +28,56 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::predicate`判定可作谓词使用的可调用体：`Fn`须可以`Args...`正则调用（`regular_invocable`，不修改操作数），且调用结果满足boolean-testable（结果及其逻辑非结果均可隐式转换为`bool`；仅提供显式`operator bool`的结果类型不满足此要求）。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断给定参数能否调用一个条件函数，且返回值能用于真假判断。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_predicate只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class Fn, class... Args>
-inline constexpr bool satisfies_predicate = asc::std::predicate<Fn, Args...>;
+namespace asc::std {
+template <class Fn, class... Args>
+inline constexpr bool predicate = __predicate_impl<Fn, void, Args...>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class Fn, class... Args>
+concept predicate = regular_invocable<Fn, Args...> && __boolean_testable<invoke_result_t<Fn, Args...>>;
+}
+```
+
+Fn 是待检查的可调用对象类型，Args... 是传给它的参数类型。结果须能作为布尔条件使用。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - Fn须满足regular_invocable<Fn,Args...>；调用结果可隐式转bool，且逻辑非结果也可作一致的布尔测试。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 3 个 `int`。IsPositive 对 int 返回 bool。Sink 接受 int 却返回 void，无法当成真假值。传入 int* 时连 IsPositive 的调用表达式也不成立。预期写入 `[1, 0, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-struct less { bool operator()(int left, int right) const { return left < right; } };
+namespace s = asc::std;
 
-struct no_result { void operator()(int) const {} };
+struct IsPositive {
+    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+};
+struct Sink { CANN_ASC_STL_API void operator()(int) const; };
 
-static_assert(asc::std::predicate<less, int, int>);
-static_assert(!asc::std::predicate<no_result, int>);
+extern "C" __global__ __vector__ void example_concepts_predicate(__gm__ int* out)
+{
+    out[0] = s::predicate<IsPositive, int>;
+    out[1] = s::predicate<Sink, int>;
+    out[2] = s::predicate<IsPositive, int*>;
+}
 ```
 
 ## 关联API

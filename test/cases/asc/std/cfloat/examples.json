@@ -1,19 +1,285 @@
 {
   "directory": "docs/zh/api/standard/language_support/asc_std_cfloat",
   "examples": {
+    "dbl_decimal_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_epsilon.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_has_subnorm.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_mant_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_max.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_max_10_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_max_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_min.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_min_10_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_min_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "dbl_true_min.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
     "decimal_dig.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
+    },
+    "flt_decimal_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_epsilon.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     },
     "flt_eval_method.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
+    },
+    "flt_has_subnorm.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_mant_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_max.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_max_10_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_max_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_min.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_min_10_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_min_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_radix.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_rounds.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "flt_true_min.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_decimal_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_epsilon.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_has_subnorm.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_mant_dig.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_max.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_max_10_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_max_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_min.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_min_10_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_min_exp.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "ldbl_true_min.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     }
   }
 }

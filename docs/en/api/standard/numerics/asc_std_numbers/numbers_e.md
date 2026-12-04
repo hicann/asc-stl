@@ -28,9 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::e` provides the compile-time value of the base of natural logarithms.
-
-This interface is available on Host and in AI Core SIMT programming.
+`asc::std::numbers::e` represents the base of the natural logarithm. This named object is declared `inline constexpr double`. Its binary64 value is approximately 2.7182818284590451.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -44,19 +42,36 @@ inline constexpr double e = 0x1.5bf0a8b1457695355fb8ac404e7ap+1;
 
 ## Constraints
 
-- 13 standard named double constants.
-- Usable on Host and in AI Core SIMT programming; objects participating in the operation and their storage must be valid at the corresponding execution location.
-- On a regular AI Core, only uses that involve no runtime double after constant folding.
+- The object is available in C++17 and C++20. It takes no template or function arguments. The binary64 value is rounded independently. Widening `e_v<float>` to double preserves only its binary32 approximation.
+- A kernel may read the constant at compile time and write an integer result. On the 950 target, BiSheng rejects multiplication of a runtime double loaded from GM in an AI Core function, including a SIMT build.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the value of the natural exponential at 1, approximately 2.7182818284590451. In this example, subtracting one leaves about 0.718. Both values are multiplied by 1000 and converted to int, discarding the fractional part. The double constant equals the 64-bit floating-point literal `0x1.5bf0a8b145769p+1` and differs from the widened float value. Both comparisons are evaluated at compile time. Expected output: `[2718, 1718, 1, 0]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
 
-inline constexpr auto value = asc::std::numbers::e;
-static_assert(value > 2.7182817 && value < 2.7182819);
+namespace s = asc::std;
+
+namespace {
+static_assert(s::is_same_v<decltype(s::numbers::e), const double>);
+constexpr double value = s::numbers::e;
+constexpr double result = value - 1;
+constexpr bool exact_binary64 = value == 0x1.5bf0a8b145769p+1;
+constexpr bool equals_widened_float = value == static_cast<double>(s::e_v<float>);
+constexpr int scaled_value = static_cast<int>(1000 * value);
+constexpr int scaled_result = static_cast<int>(1000 * result);
+}
+
+extern "C" __global__ __vector__ void example_numbers_numbers_e(__gm__ int* out)
+{
+    out[0] = scaled_value;
+    out[1] = scaled_result;
+    out[2] = exact_binary64;
+    out[3] = equals_widened_float;
+}
 ```
 
 ## Related APIs

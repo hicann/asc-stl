@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::ln10_v` provides the compile-time value of the natural logarithm of 10.
+`asc::std::ln10_v` represents the natural logarithm of 10. Its float instantiation is approximately 2.30258512.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -42,17 +42,31 @@ template<class Tp> inline constexpr Tp ln10_v = __numbers<Tp>::__ln10();
 
 ## Constraints
 
-- Provides a float variable template.
+- Both C++17 and C++20 are supported. The type template parameter `Tp` has only a float implementation. Instantiating int, double or long double triggers a compile-time assertion.
+- The two qualified forms, `asc::std::ln10_v<float>` and `asc::std::numbers::ln10_v<float>`, yield the same binary32 value. The separate named double object is `asc::std::numbers::ln10`.
 
 ## Example
 
-The following snippet reads the interface value with concrete template arguments.
+The kernel writes four integers to `out` in global memory. The constant is the natural logarithm of ten, approximately 2.3025851. In this example, the natural logarithm of 100 is twice ln(10), about 4.605. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x40135d8e`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[2302, 4605, 1075010958, 1]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-inline constexpr auto example = asc::std::ln10_v<float>;
-static_assert(example > 2.3025849 && example < 2.3025852);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_ln10_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::ln10_v<float>), const float>);
+    constexpr float value = s::ln10_v<float>;
+    constexpr float result = 2 * value;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::ln10_v<float> == s::numbers::ln10_v<float>;
+}
 ```
 
 ## Related APIs

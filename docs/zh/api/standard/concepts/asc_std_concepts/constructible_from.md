@@ -28,37 +28,57 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::constructible_from`判定以下条件：T满足destructible，且is_constructible_v<T,Args...>为true。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断能否用给定类型的参数构造对象，并保证对象销毁时不抛出异常。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_constructible_from只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class T, class... Args>
-inline constexpr bool satisfies_constructible_from = asc::std::constructible_from<T, Args...>;
+namespace asc::std {
+template <class T, class... Args>
+inline constexpr bool constructible_from = destructible<T> && is_constructible_v<T, Args...>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class T, class... Args>
+concept constructible_from = destructible<T> && is_constructible_v<T, Args...>;
+}
+```
+
+T 是要构造的类型，Args... 是按构造顺序列出的零个或多个参数类型。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - T满足destructible，且is_constructible_v<T,Args...>为true。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 5 个 `int`。Count 能用 int 直接构造，即使构造函数标为 explicit。省略该实参时没有默认构造函数。引用也可由可绑定的左值初始化。 Pair 有两个参数，顺序是 int、const int*。按原顺序查询成功，交换顺序失败。预期写入 `[1, 0, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::constructible_from<int, int>);
-static_assert(!asc::std::constructible_from<void>);
+namespace s = asc::std;
+
+struct Count { CANN_ASC_STL_API explicit Count(int); };
+
+struct Pair { CANN_ASC_STL_API Pair(int, const int*); };
+
+extern "C" __global__ __vector__ void example_concepts_constructible_from(__gm__ int* out)
+{
+    out[0] = s::constructible_from<Count, int>;
+    out[1] = s::constructible_from<Count>;
+    out[2] = s::constructible_from<int&, int&>;
+    out[3] = s::constructible_from<Pair, int, const int*>;
+    out[4] = s::constructible_from<Pair, const int*, int>;
+}
 ```
 
 ## 关联API

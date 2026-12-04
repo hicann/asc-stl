@@ -26,9 +26,7 @@
 
 ## Description
 
-Header: `<asc/std/cerrno>`.
-
-`errno` is a modifiable int lvalue macro on Host, used to read the error code specified by C-compatible interfaces; when to read it should be determined by the conventions of the specific interface, and a successful call does not guarantee it is cleared to zero. The device side does not provide errno state.
+On the host, `<asc/std/cerrno>` exposes `errno` as a modifiable `int` lvalue. Check for failure as documented by the function you called before reading the code. A successful call can leave an old value in place.
 
 ## Declaration
 
@@ -44,9 +42,9 @@ Host obtains the errno macro of the platform `<cerrno>` through the public heade
 - The device side provides only the three error code constants EDOM, EILSEQ, and ERANGE, and does not provide the errno object.
 - Interpret the error code only when the failure condition agreed by the specific C interface holds; when older errors need to be distinguished, the caller clears it to zero first.
 
-## Example
+## Host Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Save the error number for this thread, clear it, check it and restore the saved value.
 
 ```cpp
 #include <asc/std/cerrno>
@@ -58,6 +56,32 @@ bool example()
     const bool cleared = errno == 0;
     errno = saved;
     return cleared;
+}
+```
+
+## Example
+
+`out` points to global memory with room for one `int`. There is no writable errno object on the device. Before division, this kernel checks the divisor and returns EDOM in the caller’s status slot. Expected output: `[33]`.
+
+```cpp
+#include <asc/std/cerrno>
+
+extern "C" __global__ __vector__ void example_cerrno_errno(__gm__ int* out)
+{
+    const int divisor = 0;
+    out[0] = divisor == 0 ? EDOM : 0;
+}
+```
+
+Assigning to errno on the device must fail compilation.
+
+```cpp
+#include <asc/std/cerrno>
+
+extern "C" __global__ __vector__ void rejected_example_cerrno_errno(__gm__ int* out)
+{
+    errno = EDOM;
+    out[0] = errno;
 }
 ```
 

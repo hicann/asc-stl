@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::to_integer` converts a std::byte to the specified integer type.
+`asc::std::to_integer` converts a asc::std::byte to the specified integer type.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -62,23 +62,22 @@ template<class Integer> constexpr Integer to_integer(byte value) noexcept;
 
 ## Constraints
 
-- The standard declaration is provided.
+Specify an integral destination type. Conversion to bool yields false for zero and true for a nonzero byte.
 
 ## Example
 
-The following snippet shows the call on this page with concrete objects.
+One AI Core writes to `out`, a global buffer with room for at least 2 `int`. The template argument selects the integer result type. Converting the same 8-bit byte to unsigned char and int yields 255 in both cases. Expected output in order: `[255, 255]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example()
-{
-    return asc::std::to_integer<unsigned int>(asc::std::byte{7});
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_to_integer(__gm__ int* out)
 {
-    return example() == 7u;
+    s::byte value{0xff};
+    out[0] = s::to_integer<unsigned char>(value);
+    out[1] = s::to_integer<int>(value);
 }
 ```
 

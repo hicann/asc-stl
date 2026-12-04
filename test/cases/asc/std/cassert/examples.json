@@ -6,8 +6,7 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     }
   }
 }

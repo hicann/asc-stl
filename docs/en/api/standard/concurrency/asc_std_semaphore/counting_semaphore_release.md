@@ -30,8 +30,6 @@ Header: `<asc/std/semaphore>`.
 
 `asc::std::counting_semaphore::release` increases the semaphore permits by the specified amount and lets waiters that can make progress continue execution.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore).
 
 ## Function Prototype
@@ -39,7 +37,6 @@ Standard semantics reference: [cppreference `semaphore`](https://en.cppreference
 Member of: [`asc::std::counting_semaphore`](counting_semaphore.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::counting_semaphore class; template parameters and other members are provided by the owning class.
 void release(long long update = 1) noexcept;
 ```
 
@@ -49,7 +46,7 @@ void release(long long update = 1) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `update` | Input | The number of permits added this time; must be a positive number. After the increase, the internal count must not exceed max(). |
+| `update` | Input | Nonnegative number of permits to add, of type long long. Zero adds no permit. The resulting count must be at most max(). |
 
 ## Return Value
 
@@ -57,22 +54,31 @@ No return value.
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A Host object uses ordinary memory. On Ascend 950, construct the object in aligned global memory before sharing it with AI Core SIMT threads. Destroy it and reuse its storage only after all accesses and waits have ended. The synchronization type is unavailable in AI Core SIMD code.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one SIMT thread. Reserve five ints at out and separate global memory at storage aligned for Counter with room for sizeof(Counter) bytes. The initial count is zero; release(0) leaves it empty. The default argument adds one permit and the explicit 2 adds two more. The next three acquisitions succeed and the following attempt finds the count back at zero. Expected output: `[0, 1, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_counting_semaphore_release(int* out, void* storage)
 {
-    asc::std::counting_semaphore<2> permits(0);
-    if (permits.try_acquire()) return false;
-    permits.release();
-    return permits.try_acquire() && !permits.try_acquire();
+    using Counter = s::counting_semaphore<3>;
+    auto* gate = ::new (storage) Counter(0);
+    gate->release(0);
+    out[0] = gate->try_acquire();
+    gate->release();
+    gate->release(2);
+    out[1] = gate->try_acquire();
+    out[2] = gate->try_acquire();
+    out[3] = gate->try_acquire();
+    out[4] = gate->try_acquire();
+    gate->~Counter();
 }
 ```
 

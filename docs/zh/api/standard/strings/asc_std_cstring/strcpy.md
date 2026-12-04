@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strcpy`复制以零字符结尾的窄字符串；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strcpy`复制以零字符结尾的窄字符串。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -47,7 +47,7 @@ constexpr char* strcpy(char* destination, const char* source);
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `destination` | 输出 | destination须可写且至少容纳strlen(source)+1字节，包括终止空字符。 |
-| `source` | 输入 | 源数据或源对象。本调用为同步执行，返回时读取已完成；源存储在调用期间保持有效即可。 |
+| `source` | 输入 | 指向可读的零终止源字符串的 const char*。 |
 
 ## 返回值说明
 
@@ -59,20 +59,26 @@ constexpr char* strcpy(char* destination, const char* source);
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 源与目标范围不得重叠；调用方按参数说明提供可读输入、可写容量及必要终止空字符。
+- 两个范围不得重叠。目标容量至少为 `strlen(source) + 1` 个字符，其中一个位置用于终止空字符。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 4 个 `int` 的全局内存。源与目标不重叠。目标至少需要两个 char，装下 x 和结束符。返回目标起点，额外的第三个元素仍为问号。预期写入 `[1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strcpy(__gm__ int* out)
 {
-    char target[4]{};
-    char* result = asc::std::strcpy(target, "abc");
-    return result == target && target[0] == 'a' && target[2] == 'c' && target[3] == '\0';
+    const char src[] = {'x', '\0'};
+    char dst[] = {'?', '?', '?'};
+    char* result = s::strcpy(dst, src);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'x';
+    out[2] = dst[1] == '\0';
+    out[3] = dst[2] == '?';
 }
 ```
 

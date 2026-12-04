@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/barrier>`。
 
-`asc::std::barrier::wait`等待对应同步阶段、计数或许可满足完成条件。
+`asc::std::barrier::wait`等待令牌所属阶段完成。若该阶段刚刚结束，wait 可以立即返回。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -39,7 +39,6 @@
 所属类型：[`asc::std::barrier`](barrier.md)。
 
 ```cpp
-// asc::std::barrier 类内的声明节选；模板形参和其他成员由所属类提供。
 void wait(arrival_token&& token) const;
 ```
 
@@ -59,28 +58,60 @@ void wait(arrival_token&& token) const;
 
 - 令牌必须由同一个barrier的arrive操作取得，并关联当前或紧前一个有效阶段；不得使用其他屏障的令牌或跨越有效阶段的旧令牌。barrier对象在等待返回前须保持有效。
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+若本阶段仍有到达数尚未登记，负责登记这些到达的线程必须有机会运行，否则调用会一直等待。若阶段已经完成，直接返回。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 4 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。wait 是 const 成员，其参数类型为 arrival_token&&。当前阶段尚缺一次时立刻等待，会让这个唯一线程无法完成后续到达。因此先完成第二次 arrive，再等待刚结束阶段的令牌；等待不会额外增加到达数。预期写入 `[0, 1, 1, 2]`。
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier_wait(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    auto token = barrier.arrive();
-    barrier.wait(static_cast<decltype(token)&&>(token));
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(2, count_phase{completed});
+    const gate& observer = *b;
+    auto pending = b->arrive();
+    out[0] = *completed;
+    auto last = b->arrive();
+    observer.wait(s::move(pending));
+    out[1] = *completed;
+    observer.wait(s::move(last));
+    out[2] = *completed;
+    auto next = b->arrive(2);
+    observer.wait(s::move(next));
+    out[3] = *completed;
+    b->~gate();
+}
+```
+
+独立反例预期编译失败。命名变量 token 作为表达式是左值，无法直接绑定 wait 的右值引用参数。
+
+```cpp
+#include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
+
+namespace s = asc::std;
+
+extern "C" __global__ void rejected_example_barrier_barrier_wait(int* out, void* storage)
+{
+    using gate = s::barrier<>;
+    auto* b = ::new (storage) gate(1);
+    auto token = b->arrive();
+    b->wait(token);
 }
 ```
 

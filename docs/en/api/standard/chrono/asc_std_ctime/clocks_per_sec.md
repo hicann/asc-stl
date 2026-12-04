@@ -44,18 +44,21 @@ When the macro is not predefined on the device side, ASC-STL provides the follow
 
 ## Constraints
 
-- Host uses the standard clock.
-- In AI Core SIMD programming, get_sys_cnt is used; in AI Core SIMT programming, clock64 is used.
-- The device-side counter frequency is the 1 GHz declared on this page, and difftime only performs the value computation.
+The device header supplies the default only when the macro is undefined. The value can vary across environments. To interpret readings from a device counter, establish the time base of that counter.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes 2 integers to `out` in global memory. This numeric macro takes no arguments. Check that the declared ticks per second is positive, then convert twice that count back to two seconds in the declared units. The device header supplies 1000000000L when no prior definition exists. This calculation does not measure a hardware frequency. Expected output: `[1, 2]`.
 
 ```cpp
 #include <asc/std/ctime>
 
-static_assert(CLOCKS_PER_SEC > 0);
+extern "C" __global__ __vector__ void example_ctime_clocks_per_sec(__gm__ int* out)
+{
+    constexpr long ticks_per_second = CLOCKS_PER_SEC;
+    out[0] = ticks_per_second > 0;
+    out[1] = static_cast<int>((2 * ticks_per_second) / ticks_per_second);
+}
 ```
 
 ## Related APIs

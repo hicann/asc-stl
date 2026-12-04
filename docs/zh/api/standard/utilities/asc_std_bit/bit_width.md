@@ -62,23 +62,22 @@ template<class T> [[nodiscard]] constexpr int bit_width(T value) noexcept;
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。返回表示输入所需的二进制位数。8 写作 1000，需要 4 位。预期依次写入 `[0, 1, 4]`。
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::bit_width(5u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_bit_width(__gm__ int* out)
 {
-    return example() == 3;
+    out[0] = s::bit_width(static_cast<unsigned char>(0));
+    out[1] = s::bit_width(static_cast<unsigned char>(1));
+    out[2] = s::bit_width(static_cast<unsigned char>(8));
 }
 ```
 

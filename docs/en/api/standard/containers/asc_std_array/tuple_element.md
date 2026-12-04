@@ -140,17 +140,37 @@ struct tuple_element<1, const ranges::subrange<Iter, Sent, Kind>>;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+The kernel writes 12 integers to `out` in global memory. Indices start at zero. Array element types acquire the array’s const/volatile qualifiers. An int& inside a const tuple remains int&. The const integer sequence still yields int and the const subrange’s sentinel type is still int*. The final comparison is false because the pair’s second type is short. Expected output: `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/array>
+#include <asc/std/tuple>
+#include <asc/std/utility>
+#include <asc/std/complex>
+#include <asc/std/ranges>
 #include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_array_tuple_element(__gm__ int* out)
 {
-    using Array = asc::std::array<int, 3>;
-    static_assert(asc::std::is_same_v<asc::std::tuple_element<1, Array>::type, int>);
-    return true;
+    using A = s::array<int, 2>;
+    using T = s::tuple<char, int&>;
+    using P = s::pair<int, short>;
+    using Seq = s::integer_sequence<int, 8, 13>;
+    using R = s::ranges::subrange<int*>;
+    out[0] = s::is_same_v<s::tuple_element_t<1, A>, int>;
+    out[1] = s::is_same_v<s::tuple_element_t<0, const A>, const int>;
+    out[2] = s::is_same_v<s::tuple_element_t<0, volatile A>, volatile int>;
+    out[3] = s::is_same_v<s::tuple_element_t<0, const volatile A>, const volatile int>;
+    out[4] = s::is_same_v<s::tuple_element_t<1, const T>, int&>;
+    out[5] = s::is_same_v<s::tuple_element_t<1, P>, short>;
+    out[6] = s::is_same_v<s::tuple_element_t<1, const Seq>, int>;
+    out[7] = s::is_same_v<s::tuple_element_t<0, Seq>, int>;
+    out[8] = s::is_same_v<s::tuple_element_t<1, s::complex<float>>, float>;
+    out[9] = s::is_same_v<s::tuple_element_t<0, R>, int*>;
+    out[10] = s::is_same_v<s::tuple_element_t<1, const R>, int*>;
+    out[11] = s::is_same_v<s::tuple_element_t<1, P>, int>;
 }
 ```
 

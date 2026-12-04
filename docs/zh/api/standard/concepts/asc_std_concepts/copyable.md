@@ -28,43 +28,60 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::copyable`判定以下条件：T须满足copy_constructible和movable，并可把T&、const T&和const T赋给T&。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断对象是否支持复制构造、复制赋值以及移动和交换。复制后可以分别使用原对象和副本。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_copyable只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_copyable = asc::std::copyable<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool copyable = __copyable_impl<T>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class T>
+concept copyable = copy_constructible<T> && movable<T> && assignable_from<T&, T&> && assignable_from<T&, const T&> &&
+    assignable_from<T&, const T>;
+}
+```
+
+T 是待检查的类型。可以传入对象类型、引用类型或带 const、volatile 限定的类型。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - T须满足copy_constructible和movable，并可把T&、const T&和const T赋给T&。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 3 个 `int`。int 可复制构造，也可复制赋值。const int 虽能复制构造，之后不能赋值；Handle 删除了复制操作。预期写入 `[1, 0, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-struct no_copy {
-    no_copy() = default;
-    no_copy(const no_copy&) = delete;
-    no_copy(no_copy&&) = default;
+namespace s = asc::std;
+
+struct Handle {
+    Handle() = default;
+    Handle(Handle&&) = default;
+    Handle& operator=(Handle&&) = default;
+    Handle(const Handle&) = delete;
+    Handle& operator=(const Handle&) = delete;
 };
 
-static_assert(asc::std::copyable<int>);
-static_assert(!asc::std::copyable<no_copy>);
+extern "C" __global__ __vector__ void example_concepts_copyable(__gm__ int* out)
+{
+    out[0] = s::copyable<int>;
+    out[1] = s::copyable<const int>;
+    out[2] = s::copyable<Handle>;
+}
 ```
 
 ## 关联API

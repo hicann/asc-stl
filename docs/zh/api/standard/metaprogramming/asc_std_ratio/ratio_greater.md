@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ratio>`。
 
-`asc::std::ratio_greater`以编译期有理数表示比例或判断两个比例的大小关系。
+`asc::std::ratio_greater`比较比例类型 `R1` 和 `R2` 的数值。满足 `R1 > R2` 时为真。布尔结果保存在 `value` 成员中。
 
 标准语义参考：[cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio)。
 
@@ -42,22 +42,33 @@ template<class R1, class R2> struct ratio_greater;
 
 ## 约束说明
 
-- 分母不得为零；规范化后的分子和分母必须可由`intmax_t`表示。
+传入两个 `ratio` 类型。比较使用约分后的分子和分母，因此 `ratio<2, 4>` 和 `ratio<1, 2>` 表示同一个数。
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+单核调用时，`out` 至少容纳 5 个 `int`。传入两个比例类型，用类模板的 value 成员判断左侧数值 > 右侧数值。先比较两个相等的表示 1/2 与 −2/−4，再依次比较 −1/2 与 1/2、1/2 与 −1/2。最后通过类对象的 operator() 和 bool 转换比较两个接近 1 的大分数：L=1−1/M 比 R=1−1/(M−1) 更大，直接相乘求交叉积会超出 64 位。预期写入 `[0, 0, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/ratio>
+#include <asc/std/type_traits>
 
-void use_trait()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio_greater(__gm__ int* out)
 {
-    // 1/2 大于 1/3
-    static_assert(asc::std::ratio_greater<asc::std::ratio<1, 2>, asc::std::ratio<1, 3>>::value);
-    static_assert(asc::std::ratio_greater_v<asc::std::ratio<2>, asc::std::ratio<3, 2>>);
-    // 反例：1/3 不大于 1/2
-    static_assert(!asc::std::ratio_greater_v<asc::std::ratio<1, 3>, asc::std::ratio<1, 2>>);
+    using half = s::ratio<1, 2>;
+    using same = s::ratio<-2, -4>;
+    using negative = s::ratio<1, -2>;
+    out[0] = s::ratio_greater<half, same>::value;
+    out[1] = s::ratio_greater<negative, half>::value;
+    out[2] = s::ratio_greater<half, negative>::value;
+    constexpr s::intmax_t M = 9223372036854775807LL;
+    using L = s::ratio<M - 1, M>;
+    using R = s::ratio<M - 2, M - 1>;
+    using relation = s::ratio_greater<L, R>;
+    static_assert(s::is_same_v<typename relation::value_type, bool>);
+    out[3] = relation{}();
+    out[4] = static_cast<bool>(relation{});
 }
 ```
 

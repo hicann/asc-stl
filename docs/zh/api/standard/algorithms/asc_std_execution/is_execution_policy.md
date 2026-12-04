@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/execution>`。
+头文件为 `<asc/std/execution>`。
 
-`asc::std::is_execution_policy`标记标准执行策略形式；具体执行路径以本页约束为准。
+给定类型 `T`，在编译时判断它是否为四个执行策略类型之一。
 
 标准语义参考：[cppreference `execution`](https://en.cppreference.com/w/cpp/header/execution)。
 
@@ -42,21 +42,27 @@ template<class T> struct is_execution_policy;
 
 ## 约束说明
 
-- 提供四种执行策略类型、对象和特征。
-- 已提供的算法重载采用符合标准的顺序执行语义。
+若传入策略常量或引用的声明类型，请先确定是否需要移除顶层 `const` 和引用。此特征直接检查给定的类型。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+`out` 指向全局内存，可写入 7 个 `int`。模板参数是待判断的类型。四个不带修饰的策略类型都返回真；普通整数、策略常量的 `const` 类型以及引用均返回假。通过类模板的静态成员 value 读取 bool 结果。最后两项展示该类从 integral_constant 继承的两种取值方式。将策略特征对象转换为 bool 得到真，调用整数类型的特征对象得到假。预期写入 `[1, 1, 0, 0, 0, 1, 0]`。
 
 ```cpp
 #include <asc/std/execution>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_execution_is_execution_policy(__gm__ int* out)
 {
-    static_assert(asc::std::is_execution_policy<asc::std::execution::sequenced_policy>::value);
-    static_assert(!asc::std::is_execution_policy<int>::value);
-    return true;
+    out[0] = s::is_execution_policy<s::execution::sequenced_policy>::value && s::is_execution_policy<s::execution::parallel_policy>::value;
+    out[1] = s::is_execution_policy<s::execution::unsequenced_policy>::value && s::is_execution_policy<s::execution::parallel_unsequenced_policy>::value;
+    out[2] = s::is_execution_policy<int>::value;
+    out[3] = s::is_execution_policy<decltype(s::execution::seq)>::value;
+    out[4] = s::is_execution_policy<s::execution::sequenced_policy&>::value;
+    using policy_trait = s::is_execution_policy<s::execution::parallel_policy>;
+    out[5] = static_cast<bool>(policy_trait{});
+    out[6] = s::is_execution_policy<int>{}();
 }
 ```
 

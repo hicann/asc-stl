@@ -26,11 +26,13 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cstdbool>`。
+头文件为 `<asc/std/cstdbool>`。
 
-`__bool_true_false_are_defined`在C++17模式提供值为1的C兼容功能宏，用于检查布尔类型的C++兼容定义。
+`__bool_true_false_are_defined` 是 C++17 的兼容宏。`bool` 是布尔类型。它的两个值是 `true` 和 `false`，转换为 `int` 后分别为 1 和 0。这些语言特性在 C++17 和 C++20 下均可直接使用。
 
 ## 声明
+
+C++17 下，首次定义为整数常量 1。直接写宏名，无需括号。
 
 ```cpp
 #define __bool_true_false_are_defined 1
@@ -38,17 +40,26 @@
 
 ## 约束说明
 
-- 本库仅在C++17模式补充该宏，C++20及以上模式仍可包含头文件，但不由本库新增该宏。
-- 如果此前的系统头已经定义该宏，本库保留其定义，不主动重定义或删除。
+C++20 下仍可包含该头文件，但头文件不会新增此宏。如果包含前已经定义了该宏，两种模式都会保留原值。
 
 ## 调用示例
 
-以下片段适用于C++17。
+`out` 指向可写 3 个 `int` 的全局内存。第一个输出读取兼容宏，缺少该宏时写入 0。后两个输出将 bool 值 true 和它的逻辑非转换为 int，分别得到 1 和 0。若包含头文件前没有定义此宏，C++20 预期写入 `[0, 1, 0]`；C++17 预期写入 `[1, 1, 0]`。
 
 ```cpp
 #include <asc/std/cstdbool>
 
-static_assert(__bool_true_false_are_defined == 1);
+extern "C" __global__ __vector__ void example_cstdbool_bool_true_false_are_defined(__gm__ int* out)
+{
+#if defined(__bool_true_false_are_defined)
+    out[0] = __bool_true_false_are_defined;
+#else
+    out[0] = 0;
+#endif
+    const bool enabled = true;
+    out[1] = static_cast<int>(enabled);
+    out[2] = static_cast<int>(!enabled);
+}
 ```
 
 ## 关联API

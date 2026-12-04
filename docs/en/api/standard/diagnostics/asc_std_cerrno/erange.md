@@ -26,15 +26,11 @@
 
 ## Description
 
-Header: `<asc/std/cerrno>`.
-
-`ERANGE` indicates that the result of a computation or conversion is outside the representable range.
-
-This interface is available on Host (full interface) and Device (constant interfaces).
-
-Standard semantics reference: [cppreference `cerrno`](https://en.cppreference.com/w/cpp/header/cerrno).
+Include `<asc/std/cerrno>` to use the `ERANGE` error code in a kernel. A numeric result is outside the representable range.
 
 ## Declaration
+
+The device header supplies the fixed value below. On the Host, the platform C library supplies the macro.
 
 ```cpp
 #define ERANGE 34
@@ -42,21 +38,22 @@ Standard semantics reference: [cppreference `cerrno`](https://en.cppreference.co
 
 ## Constraints
 
-- Host fully delivers the standard modifiable errno state and EDOM/EILSEQ/ERANGE.
-- Device delivers EDOM/EILSEQ/ERANGE as three positive int constant expressions, with the fixed product ABI values 33/84/34.
-- Host provides the full interface, and the device side provides only the listed constants.
+On the device, `ERANGE` is the positive int constant 34. A conflicting predefined value is a compile-time error. A kernel can store the constant in a caller-owned status slot. Reading it alone has no side effect. On the Host, interpret the code using the platform’s `<cerrno>`.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Run on one AI Core with room for four ints in global memory at out. Check both bounds before converting to an 8-bit unsigned value. −1 and 256 are out of range; 0 and 255 are valid endpoints. The example explicitly reports ERANGE through its status slots. Expected output: `[34, 0, 0, 34]`.
 
 ```cpp
 #include <asc/std/cerrno>
 
-#ifndef ERANGE
-#error "ERANGE is required by this public Header"
-#endif
-static_assert(ERANGE > 0 && ERANGE != EDOM);
+extern "C" __global__ __vector__ void example_cerrno_erange(__gm__ int* out)
+{
+    int samples[] = {-1, 0, 255, 256};
+    for (int i = 0; i < 4; ++i) {
+        out[i] = (samples[i] < 0 || samples[i] > 255) ? ERANGE : 0;
+    }
+}
 ```
 
 ## Related APIs

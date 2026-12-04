@@ -61,28 +61,38 @@ constexpr auto as_bytes(span<T, Extent> value) noexcept
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `auto` | 返回观察同一存储的非拥有字节视图；原span不转移所有权。 |
+| `span<const byte, N>` | 字节视图与输入共享存储，长度为 `value.size_bytes()`。 |
 
 ## 约束说明
 
-- 支持固定或动态extent，以及指针、数组和兼容的连续范围。
-- AI Core SIMD编程 中仅当元素指针或范围可表示为标准普通指针时才可使用，不提供非标准GM/UB指针重载。
-- 返回的字节视图不拥有存储；values所代表的原范围必须覆盖视图的全部使用期。
+参数 `value` 可以是固定或动态长度的视图。固定长度时，返回类型中的 `N` 为 `Extent * sizeof(T)`；动态长度时为 `dynamic_extent`。底层数组须在使用字节视图期间保持有效。 支持只读或可写的源元素；元素不能是 `volatile`。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 5 个 `int`。输入可以是只读或可写的 span，返回的字节始终只读。三个 unsigned char 各占一字节，不受字节序影响；修改原数组后字节视图同步显示 126。两个 int 的结果长度为 2×sizeof(int)，零长视图得到零字节。预期写入 `[0, 255, 126, 1, 1]`。
 
 ```cpp
 #include <asc/std/span>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_span_as_bytes(__gm__ int* out)
 {
-    int values[4] = {1, 2, 3, 4};
-    const asc::std::span<int> view(values);
-    const auto bytes = asc::std::as_bytes(view);
-    return bytes.size() == sizeof(values) && bytes.data() ==
-        reinterpret_cast<const asc::std::byte*>(values);
+    unsigned char input[] = {0x00, 0x5a, 0xff};
+    s::span<const unsigned char, 3> fixed(input);
+    s::span<unsigned char> dynamic(input);
+    auto bytes = s::as_bytes(fixed);
+    auto runtime_bytes = s::as_bytes(dynamic);
+    static_assert(s::is_same_v<decltype(bytes), s::span<const s::byte, 3>>);
+    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<const s::byte>>);
+    out[0] = s::to_integer<int>(bytes.front());
+    out[1] = s::to_integer<int>(bytes.back());
+    input[1] = 0x7e;
+    out[2] = s::to_integer<int>(runtime_bytes[1]);
+    int words[2]{};
+    out[3] = s::as_bytes(s::span<int, 2>(words)).size() == 2 * sizeof(int);
+    out[4] = s::as_bytes(dynamic.first(0)).empty();
 }
 ```
 

@@ -37,7 +37,6 @@
 所属类型：[`asc::std::source_location`](source_location.md)。
 
 ```cpp
-// asc::std::source_location 类内的声明节选；模板形参和其他成员由所属类提供。
 [[nodiscard]] constexpr uint_least32_t column() const noexcept;
 ```
 
@@ -53,21 +52,23 @@
 
 ## 约束说明
 
-- 提供标准source_location接口。
-- 当编译器不能直接提供列号时，column()使用标准允许的回退值。
+默认构造的位置返回 0。显式给定的值按原样保留。缺少列号内建函数时自动捕获的列为 0。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 2 个 `int` 的全局内存。相同的行号 17 配上两个不同的无符号列号。column() 无参数，分别读回首列 1 和表示未知列的 0。显式设置列号时结果与代码缩进无关。预期写入 `[1, 0]`。
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location_column(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    // current调用写在100列内；0表示编译器未提供列号。
-    return location.column() <= 100 && location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    constexpr auto at_start = s::source_location::current(nullptr, nullptr, 17, 1);
+    constexpr auto unknown = s::source_location::current(nullptr, nullptr, 17, 0);
+    out[0] = at_start.column();
+    out[1] = unknown.column();
 }
 ```
 

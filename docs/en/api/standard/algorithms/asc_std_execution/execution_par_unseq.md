@@ -28,7 +28,7 @@
 
 Header: `<asc/std/execution>`.
 
-`asc::std::execution::par_unseq` denotes the parallel and unsequenced policy form; in the current version, the corresponding overloads use a sequential execution path.
+`par_unseq` has declared type `const parallel_unsequenced_policy`. Pass it by value to a function that accepts this policy type.
 
 Standard semantics reference: [cppreference `execution`](https://en.cppreference.com/w/cpp/header/execution).
 
@@ -36,26 +36,36 @@ Standard semantics reference: [cppreference `execution`](https://en.cppreference
 
 ```cpp
 namespace asc::std::execution {
-inline constexpr const parallel_unsequenced_policy par_unseq;
+inline constexpr parallel_unsequenced_policy par_unseq{};
 }  // namespace asc::std::execution
 ```
 
 ## Constraints
 
-- Provides the four execution policy types, objects, and traits.
-- The provided algorithm overloads adopt standard-compliant sequential execution semantics.
+Policy types and constants can be used inside a kernel. To call an algorithm, check that its policy overload supports the current device mode. The policy object itself does not launch threads or set their number.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+`out` points to global memory with room for 3 `int` values. The policy constant `par_unseq` has type `const parallel_unsequenced_policy`. Copying it by value with `auto` gives a `parallel_unsequenced_policy`. The two local `policy_id` overloads illustrate selecting a function by argument type. Their integer results are labels chosen for this example. Expected output: `[1, 4, 3]`.
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/execution>
+#include <asc/std/type_traits>
 
-auto value = asc::std::execution::par_unseq;
+namespace s = asc::std;
 
-static_assert(asc::std::is_same_v<decltype(value), asc::std::execution::parallel_unsequenced_policy>);
+__aicore__ inline int policy_id(s::execution::parallel_unsequenced_policy) { return 4; }
+__aicore__ inline int policy_id(s::execution::unsequenced_policy) { return 3; }
+
+extern "C" __global__ __vector__ void example_execution_execution_par_unseq(__gm__ int* out)
+{
+    using policy = s::execution::parallel_unsequenced_policy;
+    static_assert(s::is_same_v<decltype(s::execution::par_unseq), const policy>);
+    auto copy = s::execution::par_unseq;
+    out[0] = s::is_execution_policy_v<decltype(copy)>;
+    out[1] = policy_id(copy);
+    out[2] = policy_id(s::execution::unseq);
+}
 ```
 
 ## Related APIs

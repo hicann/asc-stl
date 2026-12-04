@@ -28,31 +28,34 @@
 
 头文件路径为：`<asc/std/cstdint>`。
 
-`PTRDIFF_MAX`给出`PTRDIFF`对应整数类型或大小的界限值。
+`PTRDIFF_MAX`给出 `ptrdiff_t` 的可表示上限，以整数常量表达式提供。
 
 标准语义参考：[cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint)。
 
 ## 声明
 
-```cpp
-#define PTRDIFF_MAX __PTRDIFF_MAX__
-```
+`<asc/std/cstdint>` 通过系统头 `<stdint.h>` 提供 `PTRDIFF_MAX`。
 
 ## 约束说明
 
-- 仅提供Ascend 950与Host ABI中实际存在的类型和宏。
+指针差以数组元素为单位。即使两个指针属于同一数组，差值也必须在 `PTRDIFF_MIN` 到 `PTRDIFF_MAX` 之间。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向能容纳 2 个 `int` 的全局内存。宏 PTRDIFF_MAX 给出 ptrdiff_t 的上限。最大值为正数。它与最小值相加等于 −1，该运算在可表示范围内。预期写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/cstdint>
+#include <asc/std/cstddef>
 
-#ifndef PTRDIFF_MAX
-#error "PTRDIFF_MAX is required by this public Header"
-#endif
-static_assert(PTRDIFF_MAX > 0);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_ptrdiff_max(__gm__ int* out)
+{
+    constexpr s::ptrdiff_t high = PTRDIFF_MAX;
+    out[0] = high > 0;
+    out[1] = high + PTRDIFF_MIN == -1;
+}
 ```
 
 ## 关联API

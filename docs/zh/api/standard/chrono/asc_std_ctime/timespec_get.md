@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ctime>`。
 
-`asc::std::timespec_get`由`<asc/std/ctime>`提供，host-only基准时间获取，转发 ::timespec_get，base为TIME_UTC
+Host 上的 timespec_get 将 timespec 指针和时间基准 base 传给系统函数。TIME_UTC 请求当前日历时间。
 
 标准语义参考：[cppreference `ctime`](https://en.cppreference.com/w/cpp/header/ctime)。
 
@@ -59,11 +59,11 @@ namespace asc::std {
 
 ## 约束说明
 
-- 返回纪元以来的日历时间数值，宿主侧可用。
+- Host 调用成功后，时间保存在可写的 timespec 对象中，返回值表示采用的时间基准。
 
-## 调用示例
+## Host 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+读取当前 UTC 时间。成功时返回 `TIME_UTC`，纳秒字段位于 0 至 999999999 之间。
 
 ```cpp
 #include <asc/std/ctime>
@@ -73,6 +73,37 @@ bool example()
     asc::std::timespec value{};
     const int status = asc::std::timespec_get(&value, TIME_UTC);
     return status == TIME_UTC && value.tv_nsec >= 0 && value.tv_nsec < 1000000000L;
+}
+```
+
+## 调用示例
+
+单核调用时，`out` 至少容纳 2 个 `int`。Kernel 可以处理由调用方提供的 timespec。示例把 3 秒、250000000 纳秒拆成整秒和剩余毫秒，得到 3、250。通过 TIME_UTC 向系统查询日历时间需要在 Host 调用 timespec_get。预期写入 `[3, 250]`。
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_timespec_get(__gm__ int* out)
+{
+    const s::timespec supplied{3, 250000000L};
+    out[0] = static_cast<int>(supplied.tv_sec);
+    out[1] = static_cast<int>(supplied.tv_nsec / 1000000L);
+}
+```
+
+此编译反例使用可写 timespec 指针和 TIME_UTC 参数。设备头文件没有 timespec_get 声明，不能发起该查询。
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_ctime_timespec_get(__gm__ int* out)
+{
+    s::timespec stamp{};
+    out[0] = s::timespec_get(&stamp, TIME_UTC);
 }
 ```
 

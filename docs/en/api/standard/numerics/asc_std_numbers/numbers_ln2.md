@@ -28,9 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::ln2` provides the compile-time value of the natural logarithm of 2.
-
-This interface is available on Host and in AI Core SIMT programming.
+`asc::std::numbers::ln2` represents the natural logarithm of 2. This named object is declared `inline constexpr double`. Its binary64 value is approximately 0.69314718055994529.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -44,19 +42,36 @@ inline constexpr double ln2 = 0x1.62e42fefa39ef35793c7673007e6p-1;
 
 ## Constraints
 
-- 13 standard named double constants.
-- Usable on Host and in AI Core SIMT programming; objects participating in the operation and their storage must be valid at the corresponding execution location.
-- On a regular AI Core, only uses that involve no runtime double after constant folding.
+- The object is available in C++17 and C++20. It takes no template or function arguments. The binary64 value is rounded independently. Widening `ln2_v<float>` to double preserves only its binary32 approximation.
+- A kernel may read the constant at compile time and write an integer result. On the 950 target, BiSheng rejects multiplication of a runtime double loaded from GM in an AI Core function, including a SIMT build.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the natural logarithm of two, approximately 0.69314718055994529. In this example, the natural logarithm of eight is three times ln(2), about 2.079. Both values are multiplied by 1000 and converted to int, discarding the fractional part. The double constant equals the 64-bit floating-point literal `0x1.62e42fefa39efp-1` and differs from the widened float value. Both comparisons are evaluated at compile time. Expected output: `[693, 2079, 1, 0]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
 
-inline constexpr auto value = asc::std::numbers::ln2;
-static_assert(value > 0.6931471 && value < 0.6931473);
+namespace s = asc::std;
+
+namespace {
+static_assert(s::is_same_v<decltype(s::numbers::ln2), const double>);
+constexpr double value = s::numbers::ln2;
+constexpr double result = 3 * value;
+constexpr bool exact_binary64 = value == 0x1.62e42fefa39efp-1;
+constexpr bool equals_widened_float = value == static_cast<double>(s::ln2_v<float>);
+constexpr int scaled_value = static_cast<int>(1000 * value);
+constexpr int scaled_result = static_cast<int>(1000 * result);
+}
+
+extern "C" __global__ __vector__ void example_numbers_numbers_ln2(__gm__ int* out)
+{
+    out[0] = scaled_value;
+    out[1] = scaled_result;
+    out[2] = exact_binary64;
+    out[3] = equals_widened_float;
+}
 ```
 
 ## Related APIs

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::e_v` is provided by `<asc/std/numbers>` and provides the `e_v` constant or variable. The interface follows the semantics of the corresponding C++ standard facility; ASC-STL's language modes and call locations are governed by the declaration on this page.
+`asc::std::numbers::e_v` represents the base of the natural logarithm. Its float instantiation is approximately 2.71828175.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -42,18 +42,31 @@ template<class Tp> inline constexpr Tp e_v = __numbers<Tp>::__e();
 
 ## Constraints
 
-- Provides a float variable template.
-- The template parameter Tp currently supports only float; instantiations with other types are rejected by a static assertion.
+- Both C++17 and C++20 are supported. The type template parameter `Tp` has only a float implementation. Instantiating int, double or long double triggers a compile-time assertion.
+- The two qualified forms, `asc::std::e_v<float>` and `asc::std::numbers::e_v<float>`, yield the same binary32 value. The separate named double object is `asc::std::numbers::e`.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the value of the natural exponential at 1, approximately 2.7182818. In this example, subtracting one leaves about 0.718. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x402df854`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[2718, 1718, 1076754516, 1]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-constexpr float value = asc::std::numbers::e_v<float>;
-static_assert(value > 2.7f && value < 2.8f);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_numbers_e_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::numbers::e_v<float>), const float>);
+    constexpr float value = s::numbers::e_v<float>;
+    constexpr float result = value - 1;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::e_v<float> == s::numbers::e_v<float>;
+}
 ```
 
 ## Related APIs

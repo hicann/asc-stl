@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `cstdlib`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept;
+constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -46,37 +46,39 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `numerator` | Input | The dividend (numerator), of type long long. |
-| `denominator` | Input | The divisor (denominator), of type long long; must not be 0. |
+| `numerator` | Input | The dividend, of type `long long`. |
+| `denominator` | Input | The divisor, of type `long long`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `lldiv_t` | Returns the corresponding result structure. |
+| `lldiv_t` | `quot` holds the quotient and `rem` the remainder. Both have type `long long`. |
 
 ## Constraints
 
-- The divisor must be non-zero, and the quotient must be representable by the returned integer type; the signed minimum value divided by -1 does not satisfy this premise and cannot be used as a normal input.
-
-- Provides integer overloads and the corresponding result types.
+ASC-STL substitutes 1 for a zero denominator. The quotient then equals the numerator and the remainder is zero. The quotient must fit the signed result type. Dividing its minimum by −1 would overflow.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+`out` points to global memory with room for 6 `int` values. The function takes two long long values and returns a lldiv_t object. Both quot and rem have type long long. For long long values, −7 divided by 3 has quotient −2 and remainder −1. A zero numerator yields zero in both fields. The last pair checks ASC-STL’s zero-denominator handling. Dividing −9 by the substituted value 1 gives −9 and 0. Expected output: `[-2, -1, 0, 0, -9, 0]`.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-decltype(auto) example(long long numerator, long long denominator)
-{
-    return asc::std::lldiv(numerator, denominator);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cstdlib_lldiv(__gm__ int* out)
 {
-    const auto result = example(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::lldiv_t r0 = s::lldiv(-7LL, 3LL);
+    const s::lldiv_t r1 = s::lldiv(0LL, 3LL);
+    out[0] = static_cast<int>(r0.quot);
+    out[1] = static_cast<int>(r0.rem);
+    out[2] = static_cast<int>(r1.quot);
+    out[3] = static_cast<int>(r1.rem);
+    const auto zero = s::lldiv(-9LL, 0LL);
+    out[4] = static_cast<int>(zero.quot);
+    out[5] = static_cast<int>(zero.rem);
 }
 ```
 

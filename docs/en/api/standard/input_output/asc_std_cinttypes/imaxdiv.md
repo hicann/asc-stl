@@ -26,11 +26,9 @@
 
 ## Description
 
-Header: `<asc/std/cinttypes>`.
+Include `<asc/std/cinttypes>`.
 
-`asc::std::imaxdiv` computes both the quotient and the remainder of maximum-width integers.
-
-Standard semantics reference: [cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes).
+`asc::std::imaxdiv` divides two `intmax_t` integers and returns the quotient and remainder together.
 
 ## Function Prototype
 
@@ -46,39 +44,43 @@ constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `numerator` | Input | The dividend (intmax_t signed integer); the quot and rem of the return value are respectively the quotient and the remainder of dividing it by denominator. |
-| `denominator` | Input | The divisor (intmax_t signed integer); when it is 0, the divide-by-zero guard replaces it with 1 for the computation, in which case quot equals numerator and rem is 0. |
+| `numerator` | Input | The dividend, of type `intmax_t`. |
+| `denominator` | Input | The divisor, of type `intmax_t`. This implementation uses 1 when the argument is zero. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `imaxdiv_t` | Returns the structure containing the quotient and remainder of the maximum-width integers. |
+| `imaxdiv_t` | `quot` is the quotient rounded toward zero. A nonzero remainder (`rem`) has the sign of the dividend. |
 
 ## Constraints
 
-- When the numerator is the `intmax_t` minimum value, the denominator must not be `-1`; otherwise the quotient cannot be represented. This interface does not return an overflow status for this combination.
-
-- Provides pure integer type operations and format macros.
+Exclude the minimum intmax_t divided by −1, whose quotient cannot be represented. This implementation substitutes one for a zero denominator and returns {numerator, 0}. Code that must also work with standard C division should exclude a zero divisor.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 6 `int` values. Both arguments are intmax_t. The quotients for −17/5 and 17/(−5) truncate toward zero to −3. The remainders are −2 and 2. ASC-STL replaces a zero divisor with one, so (7, 0) returns quotient seven and remainder zero. Expected output: `[-3, -2, -3, 2, 7, 0]`.
 
 ```cpp
 #include <asc/std/cinttypes>
 
-decltype(auto) example(asc::std::intmax_t numerator, asc::std::intmax_t denominator)
-{
-    return asc::std::imaxdiv(numerator, denominator);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cinttypes_imaxdiv(__gm__ int* out)
 {
-    const auto result = example(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    using T = s::intmax_t;
+    const auto negative = s::imaxdiv(T{-17}, T{5});
+    const auto reversed = s::imaxdiv(T{17}, T{-5});
+    const auto guarded = s::imaxdiv(T{7}, T{0});
+    out[0] = static_cast<int>(negative.quot);
+    out[1] = static_cast<int>(negative.rem);
+    out[2] = static_cast<int>(reversed.quot);
+    out[3] = static_cast<int>(reversed.rem);
+    out[4] = static_cast<int>(guarded.quot);
+    out[5] = static_cast<int>(guarded.rem);
 }
 ```
+
 
 ## Related APIs
 

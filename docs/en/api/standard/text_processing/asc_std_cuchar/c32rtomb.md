@@ -32,7 +32,7 @@ Host semantics reference: [cppreference character conversion interface](https://
 
 ## Function Prototype
 
-Host imports the system `std::c32rtomb` via `using`; the exception specification and parameter names follow the system declaration. The following is the device-side declaration; the execution-location macro is omitted. The `__SIZE_TYPE__` used by the device-side implementation is equivalent to the public `asc::std::size_t`.
+The declaration below applies to device code. On the host, this name refers to the system function `std::c32rtomb`.
 
 ```cpp
 namespace asc::std {
@@ -59,21 +59,29 @@ size_t c32rtomb(char* output, char32_t value, mbstate_t* state) noexcept;
 ## Constraints
 
 - The device side does not perform UTF multi-unit continuation and does not update state. Host keeps the same state object across consecutive conversions and reinitializes the state when converting a different sequence.
-- The input and output storage must remain valid during the call; the input range and output capacity conform to the parameter descriptions.
+- Device code reports conversion failures through the return value and leaves `errno` unchanged.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 7 integers to `out` in global memory. The char32_t argument is one UTF-32 code unit. The char* points to a writable byte, and mbstate_t holds the conversion state. With the device’s fixed C locale, 0x7f is the last accepted value and writes one byte. The next value, 0x80, returns size_t(-1) and leaves the previous byte at 127. A null destination for ASCII A returns the length 1. Encoding the null character writes a single zero byte. On the device the range check still rejects 0x80 when both the output and state pointers are null. Expected output: `[1, 127, 1, 127, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cuchar>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cuchar_c32rtomb(__gm__ int* out)
 {
-    char output[8] = {};
-    asc::std::mbstate_t state{};
-    auto count = asc::std::c32rtomb(output, U'A', &state);
-    return count == 1 && output[0] == 'A';
+    s::mbstate_t state{};
+    char byte = '?';
+    out[0] = static_cast<int>(s::c32rtomb(&byte, static_cast<char32_t>(0x7f), &state));
+    out[1] = static_cast<unsigned char>(byte);
+    const auto rejected = s::c32rtomb(&byte, static_cast<char32_t>(0x80), &state);
+    out[2] = rejected == static_cast<s::size_t>(-1);
+    out[3] = static_cast<unsigned char>(byte);
+    out[4] = static_cast<int>(s::c32rtomb(nullptr, U'A', &state));
+    out[5] = s::c32rtomb(&byte, static_cast<char32_t>(0), nullptr) == 1 && byte == 0;
+    out[6] = s::c32rtomb(nullptr, static_cast<char32_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
 }
 ```
 

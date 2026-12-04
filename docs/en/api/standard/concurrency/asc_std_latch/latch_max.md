@@ -30,8 +30,6 @@ Header: `<asc/std/latch>`.
 
 `asc::std::latch::max` returns the maximum value allowed by this type.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `latch`](https://en.cppreference.com/w/cpp/header/latch).
 
 ## Function Prototype
@@ -39,7 +37,6 @@ Standard semantics reference: [cppreference `latch`](https://en.cppreference.com
 Member of: [`asc::std::latch`](latch.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::latch class; template parameters and other members are provided by the owning class.
 static constexpr ptrdiff_t max() noexcept;
 ```
 
@@ -55,20 +52,23 @@ No parameters.
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+Call the static member `max()` directly in host or AI Core SIMT code. No synchronization object is required.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Run one SIMT thread. Reserve space for 2 int values at out in global memory. The static max() takes no arguments and returns the greatest usable initial count as a ptrdiff_t. This implementation returns the maximum of that type. The comparisons can be evaluated at compile time without constructing a latch. Expected output: `[1, 1]`.
 
 ```cpp
 #include <asc/std/latch>
+#include <asc/std/limits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_latch_latch_max(int* out)
 {
-    static_assert(asc::std::latch::max() >= 1);
-    return true;
+    constexpr auto limit = s::latch::max();
+    out[0] = limit >= 1;
+    out[1] = limit == s::numeric_limits<s::ptrdiff_t>::max();
 }
 ```
 

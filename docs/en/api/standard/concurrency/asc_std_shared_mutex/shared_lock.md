@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock` manages a caller-provided lock over the object's lifetime.
+`asc::std::shared_lock` manages a shared lock on a caller-supplied mutex. If the guard owns a lock when it goes out of scope, it unlocks the mutex.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -42,36 +42,49 @@ template<class Mutex> class shared_lock;
 
 ## Constraints
 
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+The guard manages one share of ownership on a caller-supplied object. Its default state is empty. Association alone does not imply ownership. Only a guard that owns a lock unlocks at destruction. The wrapper supports Host, AI Core SIMD, and SIMT. Mutex operations called by a kernel must support that device mode and must not throw on device.
+
+The guard stores a pointer to Mutex and an ownership flag. The constructor taking Mutex& and lock() call lock_shared(). The try_to_lock constructor and try_lock() call try_lock_shared() and use its boolean result. unlock() and destruction of an owning guard call unlock_shared(). The wrapper performs no locking across threads on its own. Its lock operations directly call the associated object, so establish association before acquisition and ownership before unlocking.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+The kernel writes 4 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. defer_lock associates the guard with state. Calling lock adds one reader. On leaving scope the owning guard calls unlock_shared once and the reader count returns to zero. Expected output: `[0, 1, 0, 1]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
 
-struct Mutex {
-    bool locked = false;
-    void lock() { locked = true; }
-    bool try_lock() { if (locked) return false; locked = true; return true; }
-    void unlock() { locked = false; }
-    void lock_shared() { lock(); }
-    bool try_lock_shared() { return try_lock(); }
-    void unlock_shared() { unlock(); }
-};
+namespace s = asc::std;
 
-bool example()
-{
-    Mutex mutex;
+struct ReaderState {
+    int readers = 0;
+    int unlocks = 0;
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        asc::std::shared_lock<Mutex> lock(mutex);
-        if (!mutex.locked) return false;
+        if (!available) return false;
+        ++readers;
+        return true;
     }
-    return !mutex.locked;
+    CANN_ASC_STL_API void unlock_shared() noexcept
+    {
+        --readers;
+        ++unlocks;
+    }
+};
+using Guard = s::shared_lock<ReaderState>;
+
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock(__gm__ int* out)
+{
+    ReaderState state;
+    {
+        Guard guard(state, s::defer_lock);
+        out[0] = guard.owns_lock();
+        guard.lock();
+        out[1] = state.readers;
+    }
+    out[2] = state.readers;
+    out[3] = state.unlocks;
 }
 ```
 

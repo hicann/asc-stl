@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/latch>`。
+头文件为 `<asc/std/latch>`。
 
 `asc::std::latch`用递减计数协调线程等待一次性完成条件。
-
-该接口的可用位置为Host、AI Core SIMT编程。
 
 标准语义参考：[cppreference `latch`](https://en.cppreference.com/w/cpp/header/latch)。
 
@@ -38,29 +36,49 @@
 
 ```cpp
 namespace asc::std {
-class latch;
+class latch {
+public:
+    static constexpr ptrdiff_t max() noexcept;
+    explicit constexpr latch(ptrdiff_t expected) noexcept;
+    latch(const latch&) = delete;
+    latch& operator=(const latch&) = delete;
+    void count_down(ptrdiff_t update = 1) noexcept;
+    bool try_wait() const noexcept;
+    void wait() const noexcept;
+    void arrive_and_wait(ptrdiff_t update = 1) noexcept;
+};
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+在 950PR 上，一个线程先在对齐的全局内存中构造对象，其他 SIMT 线程才能使用它。待所有线程使用完毕，再析构对象。Host 可使用普通内存，AI Core SIMD 无法构造此对象。
+
+对象禁止复制构造和复制赋值，示例在编译时检查这两项限制。各线程通过指针或引用访问同一个对象。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+用一个 SIMT 线程执行。`out` 指向可写入 3 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。初始计数 2 表示还需要两次到达。单个 SIMT 线程先减 1，此时未完成；在最后一次到达时调用 arrive_and_wait() 使计数归零，等待随即返回。所有观察均发生在对象析构前。预期写入 `[0, 0, 1]`。
 
 ```cpp
 #include <asc/std/latch>
+#include <asc/std/new>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_latch_latch(int* out, void* storage)
 {
-    asc::std::latch gate(1);
-    if (gate.try_wait()) return false;
-    gate.count_down();
-    gate.wait();
-    return gate.try_wait();
+    using Counter = s::latch;
+    static_assert(!s::is_copy_constructible_v<Counter>);
+    static_assert(!s::is_copy_assignable_v<Counter>);
+    auto* gate = ::new (storage) Counter(2);
+    out[0] = gate->try_wait();
+    gate->count_down();
+    out[1] = gate->try_wait();
+    gate->arrive_and_wait();
+    out[2] = gate->try_wait();
+    gate->~Counter();
 }
 ```
 

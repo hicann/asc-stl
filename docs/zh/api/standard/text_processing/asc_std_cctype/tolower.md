@@ -46,34 +46,40 @@ int tolower(int value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待转换大小写的字符值；须可表示为unsigned char或等于EOF；无可转换项时原样返回。 |
+| `value` | 输入 | 传入一个 `int`，其值为字节的无符号编码或输入结束标记 `EOF`。 |
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `int` | 返回按当前字符分类规则转换后的字符值；不需转换时返回原值。 |
+| `int` | 将 A–Z 映射到 a–z；设备对其他输入保留原值，包括 EOF。 |
 
 ## 约束说明
 
-- 输入必须为`EOF`或可由`unsigned char`表示的值；其他负值不满足先决条件。
-- Host委托系统当前C locale。
-- Device执行环境固定C locale。
-- EOF与全部256个unsigned-char值的合法输入域。
-- Host、AI Core SIMD编程 和AI Core SIMT编程。
+传入 int 值。跨环境可用的输入是 EOF 或可用 unsigned char 表示的值。若输入来自可能带符号的 char，先转成 unsigned char，再提升为 int；由读入函数返回的 EOF 应原样传递。设备使用固定 C 规则；Host 委托给标准库并遵循它的字符分类规则。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 6 个 `int`。参数与返回值的类型均为 int。将 A、Z 转为 a、z，已经是小写的 a 保持原值。数字字符 7 保持编码 55。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。255 保持原值；EOF 仍返回 EOF。预期写入 `[97, 122, 97, 55, 255, 1]`。
 
 ```cpp
 #include <asc/std/cctype>
+#include <stdio.h>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cctype_tolower(__gm__ int* out)
 {
-    return asc::std::tolower('A') == 'a';
+    out[0] = static_cast<int>(s::tolower('A'));
+    out[1] = static_cast<int>(s::tolower('Z'));
+    out[2] = static_cast<int>(s::tolower('a'));
+    out[3] = static_cast<int>(s::tolower('7'));
+    const int high_byte = static_cast<unsigned char>(0xff);
+    out[4] = s::tolower(high_byte);
+    out[5] = s::tolower(EOF) == EOF;
 }
 ```
+
 
 ## 关联API
 

@@ -3,7 +3,7 @@
 ## Product Support
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT series products: Supported
+- Ascend 950PR&950DT series products: Host only
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
 - Atlas A3 series products: Not supported
@@ -46,8 +46,8 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `nbytes` | Input | The number of bytes to allocate; must be an integer multiple of `alignment`. |
-| `alignment` | Input | The alignment value in bytes; must be a non-negative integer power of 2, and is limited by the range supported by the Host C library. |
+| `nbytes` | Input | The size in bytes, of type `size_t`. It must be a multiple of `alignment`. |
+| `alignment` | Input | The alignment in bytes, of type `size_t`. Use a nonzero power of two supported by the host C library. |
 
 ## Return Value
 
@@ -58,12 +58,12 @@ namespace asc::std {
 ## Constraints
 
 - For Host use only; the parameter order is byte count first, alignment second.
-- `alignment` must be a non-negative integer power of 2, and `nbytes` must be an integer multiple of `alignment`; `nullptr` is returned when these are not satisfied.
+- `alignment` must be a nonzero power of two, and `nbytes` must be an integer multiple of `alignment`; `nullptr` is returned when these are not satisfied.
 - The alignment requirements supported by the Host C library must also be satisfied; a successful allocation must be released by calling ::std::free.
 
-## Example
+## Host Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Allocate 64 bytes with 32-byte alignment. On success, check the address and release the allocation with `std::free`.
 
 ```cpp
 #include <asc/std/cstdlib>
@@ -77,6 +77,37 @@ bool example()
     const bool aligned = reinterpret_cast<asc::std::uintptr_t>(pointer) % 32 == 0;
     ::std::free(pointer);
     return aligned;
+}
+```
+
+## Example
+
+`out` points to global memory with room for 2 `int` values. aligned_alloc is available only on the host. For a fixed-size temporary buffer in a kernel, alignas(32) gives the local type 32-byte alignment. The object's lifetime ends at scope exit. The output records its alignment and the stored byte. Expected output: `[32, 7]`.
+
+```cpp
+#include <asc/std/cstdlib>
+
+extern "C" __global__ __vector__ void example_cstdlib_aligned_alloc(__gm__ int* out)
+{
+    struct alignas(32) Block { unsigned char bytes[32]; };
+    Block local{};
+    local.bytes[0] = 7;
+    out[0] = alignof(Block);
+    out[1] = local.bytes[0];
+}
+```
+
+Although 64 bytes is a multiple of the alignment 32, asc::std has no aligned_alloc declaration during device compilation, so this kernel fails to compile.
+
+```cpp
+#include <asc/std/cstdlib>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_cstdlib_aligned_alloc(__gm__ int* out)
+{
+    void* storage = s::aligned_alloc(64, 32);
+    out[0] = storage != nullptr;
 }
 ```
 

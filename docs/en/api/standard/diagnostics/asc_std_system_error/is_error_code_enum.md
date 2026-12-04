@@ -28,7 +28,7 @@
 
 Header: `<asc/std/system_error>`.
 
-`asc::std::is_error_code_enum` marks an enumeration type as usable for constructing error codes.
+Tests whether `T` is registered as an error-code enumeration. The primary template gives `false`, including for `errc`.
 
 Standard semantics reference: [cppreference `system_error`](https://en.cppreference.com/w/cpp/header/system_error).
 
@@ -36,26 +36,34 @@ Standard semantics reference: [cppreference `system_error`](https://en.cpprefere
 
 ```cpp
 namespace asc::std {
-template<class T> struct is_error_code_enum;
+template<class T> struct is_error_code_enum : false_type {};
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- Provides the invalid_argument, result_out_of_range, and value_too_large error values, the corresponding traits, and enumeration comparison operations.
+Pass the type itself as `T`. No enumeration value is needed. For an instantiated trait `Trait`, `Trait::value_type` is `bool` and `Trait::type` is the inherited `true_type` or `false_type`. Reading `Trait::value`, calling `Trait{}()`, and converting `Trait{}` to `bool` give the same result.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+For a single-core launch, `out` must hold at least 3 `int` values. The template argument is the type to inspect. Neither the local enum nor errc is registered as an error-code enum, so the first two values are zero. The two named errc values can still be distinguished. Expected output: `[0, 0, 1]`.
 
 ```cpp
 #include <asc/std/system_error>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_system_error_is_error_code_enum(__gm__ int* out)
 {
-    static_assert(!asc::std::is_error_code_enum<int>::value);
-    static_assert(!asc::std::is_error_code_enum<asc::std::errc>::value);
-    return true;
+    enum class LocalCode { missing };
+    using Trait = s::is_error_code_enum<s::errc>;
+    static_assert(s::is_same_v<Trait::value_type, bool>);
+    static_assert(s::is_same_v<Trait::type, s::false_type>);
+    static_assert(Trait{}() == Trait::value);
+    out[0] = s::is_error_code_enum<LocalCode>::value;
+    out[1] = static_cast<bool>(Trait{});
+    out[2] = s::errc::invalid_argument != s::errc::result_out_of_range;
 }
 ```
 

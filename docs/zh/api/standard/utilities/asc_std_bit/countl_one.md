@@ -36,7 +36,7 @@
 
 ```cpp
 namespace asc::std {
-template<class T> [[nodiscard]] constexpr int countl_one(T value) noexcept;
+template<class T> constexpr int countl_one(T value) noexcept;
 } // namespace asc::std
 ```
 
@@ -56,29 +56,28 @@ template<class T> [[nodiscard]] constexpr int countl_one(T value) noexcept;
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `int` | 返回对应前导位、尾随位或全部置位位的数量。 |
+| `int` | 从最高位起连续的 1 的个数；各位都是 1 时等于 T 的位宽。 |
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。从最高位起连续数 1。11110000 的前四位为 1，00000001 的最高位为 0。预期依次写入 `[8, 4, 0]`。
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::countl_one(3u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_countl_one(__gm__ int* out)
 {
-    return example() == 0;
+    out[0] = s::countl_one(static_cast<unsigned char>(255));
+    out[1] = s::countl_one(static_cast<unsigned char>(240));
+    out[2] = s::countl_one(static_cast<unsigned char>(1));
 }
 ```
 

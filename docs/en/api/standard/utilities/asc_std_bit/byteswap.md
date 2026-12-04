@@ -62,20 +62,24 @@ template<class Integer> [[nodiscard]] constexpr Integer byteswap(Integer value) 
 
 ## Constraints
 
-- Follows the standard unsigned/integer constraints.
-- byteswap does not support bool, and supports standard integer widths.
+Integer may be a signed or unsigned integral type other than bool. Byte reversal is independent of native endianness. A one-byte value is unchanged.
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 5 `int`. On this target unsigned short has two bytes, so 0x1234 becomes 0x3412. An unsigned char occupies one byte and retains its value. The next two calls reverse all bytes of 32- and 64-bit unsigned inputs. The last call checks the same 16-bit pattern using a signed short. Expected output in order: `[1, 1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_byteswap(__gm__ int* out)
 {
-    const asc::std::uint32_t input = 0x12345678u;
-    return asc::std::byteswap(input) == 0x78563412u;
+    out[0] = s::byteswap(static_cast<unsigned short>(0x1234)) == 0x3412;
+    out[1] = s::byteswap(static_cast<unsigned char>(0xa5)) == 0xa5;
+    out[2] = s::byteswap(0x01020304u) == 0x04030201u;
+    out[3] = s::byteswap(0x0102030405060708ULL) == 0x0807060504030201ULL;
+    out[4] = s::byteswap(static_cast<short>(0x1234)) == 0x3412;
 }
 ```
 

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numeric>`。
 
-`asc::std::reduce`从初值开始按当前实现的输入顺序归约范围。
+将一个范围的元素合并为一个值。默认相加，可指定初值和二元运算。当前实现按输入顺序读取元素。
 
 本页说明顺序执行的重载。Device并行提交入口为[`asc::parallel::reduce`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_reduce.md)，其参数、状态返回和完成条件见对应页面。
 
@@ -74,9 +74,9 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 | `T` | 归约初值、中间累加值与返回结果的类型。 |
-| `BinaryO` | 逐步合并累加值的二元运算可调用对象类型：接受两个T值并返回可转换为T的结果。 |
+| `BinaryO` | 接受当前累加值和一个输入元素的函数或函数对象类型。其结果须能赋回 `T`。 |
 
 **函数参数**
 
@@ -84,7 +84,7 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `init` | 输入 | 归约初值，作为逐元素合并的起始累加值；范围为空时原样返回该值。 |
+| `init` | 输入 | 累加的起始值。输入为空时，函数直接返回此值。 |
 | `binary_op` | 输入 | 二元归约运算对象，按binary_op(当前累加值, 当前元素)逐步合并；省略该参数的重载使用`operator+`。 |
 
 ### 原型2的参数
@@ -93,7 +93,7 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 | `T` | 归约初值、中间累加值与返回结果的类型。 |
 
 **函数参数**
@@ -102,7 +102,7 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `init` | 输入 | 归约初值，作为逐元素合并的起始累加值；范围为空时原样返回该值。 |
+| `init` | 输入 | 累加的起始值。输入为空时，函数直接返回此值。 |
 
 ### 原型3的参数
 
@@ -110,7 +110,7 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 
 **函数参数**
 
@@ -123,9 +123,9 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `T` | 返回输入范围按所选二元运算归约后的值。 |
-| 原型2 | `T` | 返回输入范围按所选二元运算归约后的值。 |
-| 原型3 | `typename iterator_traits<InputIterator>::value_type` | 返回输入范围按所选二元运算归约后的值。 |
+| 原型1 | `T` | 从 `init` 开始，使用 `binary_op` 合并所有元素所得的值。 |
+| 原型2 | `T` | 初值与所有输入元素的和。 |
+| 原型3 | `typename iterator_traits<InputIterator>::value_type` | 输入元素的和。从元素类型的值初始化对象开始累加。 |
 
 ## 约束说明
 
@@ -135,20 +135,23 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 
 ## 调用示例
 
-以下示例从0开始归约1、2、3、4，返回10。
+单核调用时，`out` 至少容纳 6 个 `int`。两个 int 指针界定三个元素。省略初值时从 0 开始相加得到 9。传入初值 10 得到 19。再传入乘法并把初值改为 1，结果为 24。另外三次均传入空区间。未给初值时返回值初始化的 int（0），指定初值时分别保留 −7 和 5。预期依次写入 `[9, 19, 24, 0, -7, 5]`。
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-decltype(auto) example()
-{
-    int input[4] = {1, 2, 3, 4};
-    return asc::std::reduce(input, input + 4, 0);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_reduce(__gm__ int* out)
 {
-    return example() == 10;
+    int data[] = {2, 3, 4};
+    out[0] = s::reduce(data, data + 3);
+    out[1] = s::reduce(data, data + 3, 10);
+    out[2] = s::reduce(data, data + 3, 1, s::multiplies<int>{});
+    out[3] = s::reduce(data, data);
+    out[4] = s::reduce(data, data, -7);
+    out[5] = s::reduce(data, data, 5, s::multiplies<int>{});
 }
 ```
 

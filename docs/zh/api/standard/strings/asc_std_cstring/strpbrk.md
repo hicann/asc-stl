@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strpbrk`查找首次属于给定字符集合的字符位置；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strpbrk`查找首次属于给定字符集合的字符位置。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -54,7 +54,7 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被查找的窄字符串首地址，以空字符结尾。 |
+| `value` | 输入 | `const char*`。以空字符结尾的字符串首地址。 |
 | `accepted` | 输入 | 接受字符集合，以空字符结尾的窄字符串；命中其中任一字符即为查找成功。 |
 
 ### 原型2的参数
@@ -63,33 +63,42 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被查找的窄字符串首地址，以空字符结尾。 |
+| `value` | 输入 | `char*`。以空字符结尾的字符串首地址。 |
 | `accepted` | 输入 | 接受字符集合，以空字符结尾的窄字符串；命中其中任一字符即为查找成功。 |
 
 ## 返回值说明
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
-| 原型2 | `const char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
+| 原型1 | `const char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
+| 原型2 | `char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
 
 ## 约束说明
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- 查找不会改写原字符串。匹配时返回的指针指向原字符串，须在该字符串仍有效时使用。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 3 个 `int` 的全局内存。在源字符串里找第一个属于给定集合的字符。集合中 c 写在 b 前面，但输入中 b 先出现。两个重载保留输入的可写性；空集合没有匹配项。预期写入 `[1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strpbrk(__gm__ int* out)
 {
-    char text[] = "abc123";
-    return asc::std::strpbrk(text, "0123456789") == text + 3;
+    char text[] = {'a', 'b', 'c', '\0'};
+    const char* read = text;
+    const char any[] = {'c', 'b', '\0'};
+    const char empty[] = {'\0'};
+    char* p = s::strpbrk(text, any);
+    const char* q = s::strpbrk(read, any);
+    out[0] = p == text + 1;
+    out[1] = q == read + 1;
+    out[2] = s::strpbrk(read, empty) == nullptr;
 }
 ```
 

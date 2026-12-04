@@ -39,7 +39,6 @@ Standard semantics reference: [cppreference `barrier`](https://en.cppreference.c
 Member of: [`asc::std::barrier`](barrier.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::barrier class; template parameters and other members are provided by the owning class.
 void arrive_and_wait();
 ```
 
@@ -53,27 +52,42 @@ No return value.
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+The call registers one arrival and waits for the phase to finish. If more arrivals remain, the threads responsible for them must be able to run. In a single-thread example, leave only one arrival outstanding before this call.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one block of one SIMT thread. Reserve space for 5 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. Arrive_and_wait registers one arrival and then waits for that phase. A prior arrive supplies the first slot of phase one. A prior drop supplies the first slot of phase two. Each wait can therefore finish on this single thread. The third phase needs only one arrival. Expected output: `[0, 1, 1, 2, 3]`.
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier_arrive_and_wait(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    barrier.arrive_and_wait();
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(2, count_phase{completed});
+    auto first = b->arrive();
+    out[0] = *completed;
+    b->arrive_and_wait();
+    out[1] = *completed;
+    b->wait(s::move(first));
+    b->arrive_and_drop();
+    out[2] = *completed;
+    b->arrive_and_wait();
+    out[3] = *completed;
+    b->arrive_and_wait();
+    out[4] = *completed;
+    b->~gate();
 }
 ```
 

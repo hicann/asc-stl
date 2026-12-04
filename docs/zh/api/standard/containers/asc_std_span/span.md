@@ -56,34 +56,84 @@ Host C++20 支持从系统标准库的连续范围构造视图，例如左值 `s
 
 C++17和C++20均提供类模板实参推导。内建数组和`asc::std::array`推导固定extent，泛型连续range推导动态extent。迭代器加整数常量类计数时，计数对象的常量值可用于推导固定extent；普通运行时数量保持动态extent。这些库接口的可用性不要求启用C++26语言模式。
 
+两种特化均可复制和赋值。下表列出本页 Kernel 所用构造参数。It 指向连续元素；End 是能与 It 求距离的结束标记。
+
+| 构造形式 | 参数和条件 |
+| --- | --- |
+| `span()` | 动态长度和固定长度 0 可以默认构造。 |
+| `span(It first, size_type count)` | 从 first 开始观察 count 个元素；固定视图要求 count 等于 Extent。 |
+| `span(U* first, V* last)` | 固定长度的双指针构造。两指针须属于同一数组（允许尾后），距离必须等于 `Extent`。 |
+| `span(It first, End last)` | 用 [first,last) 的距离确定长度；固定视图的两指针形式有独立重载，非双指针的结束标记形式是 explicit。 |
+| `span(U (&a)[N])` | 内置数组；保留元素的 const 限定。 |
+| `span(array<U,N>& a), span(const array<U,N>& a)` | 分别处理可写和只读数组，固定视图须匹配 N。 |
+| `span(const span<U,N>& other)` | 元素指针类型须兼容。动态来源转换为固定视图时，调用者保证长度相等。 |
+| `span(Range&& range)` | 连续且有大小的范围。固定视图的范围构造为 explicit。临时非借用范围只允许只读元素，仍须确保底层对象存活。 |
+
 ## 调用示例
 
-以下Host示例展示泛型range构造与静态extent推导，并检查视图对原数组的访问。
+单核调用时，`out` 至少容纳 18 个 `int`。四个 int 的原生数组可通过数组引用、首指针与个数、首尾指针、首指针与自定义终点或连续范围构造视图。array 的可写和常量形式保留元素访问权限。固定长度和动态长度的 span 可查看同一存储，写入 6 后，readonly[1] 也读到 6。first、last、subspan 可用模板参数或运行时长度；偏移为 4 时只可取空尾段。视图与原始数组须在访问时均有效。 第 13 个输出也验证了从内建数组构造动态视图，以及由固定视图得到同样长度的只读视图。预期写入 `[6, 1, 1, 12, 30, 30, 1, 12, 14, 13, 4, 1, 1, 12, 1, 1, 1, 13]`。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include <asc/std/array>
+#include <asc/std/ranges>
 
-struct contiguous_values {
-    int* first;
-    asc::std::size_t count;
-    int* begin() const { return first; }
-    int* end() const { return first + count; }
-    int* data() const { return first; }
-    asc::std::size_t size() const { return count; }
+namespace s = asc::std;
+
+struct stop {
+    int* p;
+    friend CANN_ASC_STL_API bool operator==(int* it, stop s) { return it == s.p; }
+    friend CANN_ASC_STL_API bool operator==(stop s, int* it) { return it == s.p; }
+    friend CANN_ASC_STL_API bool operator!=(int* it, stop s) { return !(it == s); }
+    friend CANN_ASC_STL_API bool operator!=(stop s, int* it) { return !(s == it); }
+    friend CANN_ASC_STL_API s::ptrdiff_t operator-(stop s, int* it) { return s.p - it; }
+    friend CANN_ASC_STL_API s::ptrdiff_t operator-(int* it, stop s) { return it - s.p; }
 };
 
-bool example()
+extern "C" __global__ __vector__ void example_span_span(__gm__ int* out)
 {
-    int values[4] = {1, 2, 3, 4};
-    contiguous_values range{values, 4};
-    asc::std::span view(range);
-    asc::std::span fixed(values, asc::std::integral_constant<asc::std::size_t, 4>{});
-    static_assert(decltype(fixed)::extent == 4);
-    view[1] = 8;
-    auto tail = view.last<2>();
-    static_assert(decltype(tail)::extent == 2);
-    return fixed[1] == 8 && tail.size() == 2 && tail[0] == 3;
+    int raw[] = {3, 5, 7, 9};
+    s::array<int, 4> box{{11, 13, 17, 19}};
+    const auto& read = box;
+    s::span fixed(raw);
+    s::span<int> dynamic_array(raw);
+    s::span<const int, 4> const_fixed(fixed);
+    s::span<int> dynamic = fixed;
+    s::span<const int, 4> readonly(dynamic);
+    s::span counted(raw + 0, s::integral_constant<s::size_t, 4>{});
+    s::span<int> from_count(raw + 0, 4);
+    s::span<int, 4> fixed_pair(raw + 0, raw + 4);
+    s::span pair(raw + 0, raw + 4);
+    s::span from_box(box);
+    s::span from_const_box(read);
+    s::span<int> dyn_box(box);
+    s::span<const int> dyn_const_box(read);
+    s::ranges::subrange<int*> range(raw + 0, raw + 4);
+    s::span range_view(range);
+    s::span<int, 4> fixed_range(range);
+    s::span<int, 4> fixed_stop(raw + 0, stop{raw + 4});
+    s::span<int> dynamic_stop(raw + 0, stop{raw + 4});
+    s::span<int, 0> zero;
+    s::span<int> empty;
+    fixed[1] = 6;
+    out[0] = readonly[1];
+    out[1] = decltype(fixed)::extent == 4 && decltype(counted)::extent == 4;
+    out[2] = decltype(pair)::extent == s::dynamic_extent && range_view.size() == 4;
+    out[3] = fixed_pair.front() + from_count.back();
+    out[4] = from_box.front() + from_const_box.back();
+    out[5] = dyn_box.front() + dyn_const_box.back();
+    out[6] = fixed_range.data() == raw && fixed_stop.end() == raw + 4 && dynamic_stop.size() == 4;
+    out[7] = fixed.first<2>().back() + dynamic.first(2).back();
+    out[8] = dynamic.last<2>().front() + fixed.last(2).front();
+    out[9] = fixed.subspan<1, 2>().back() + dynamic.subspan(1, 2).front();
+    out[10] = dynamic.subspan<2>().size() + fixed.subspan(2).size();
+    out[11] = fixed.subspan<4>().empty() && dynamic.subspan(4, 0).empty();
+    out[12] = zero.empty() && empty.empty() && dynamic_array.size() == 4 && const_fixed.data() == raw;
+    out[13] = *fixed.rbegin() + *dynamic.begin();
+    out[14] = fixed.rend().base() == raw && dynamic.size_bytes() == sizeof(raw);
+    out[15] = dynamic.first<0>().empty() && fixed.first(0).empty();
+    out[16] = fixed.last<0>().empty() && dynamic.last(0).empty();
+    out[17] = dynamic.subspan<1, 2>()[0] + fixed.subspan(1, 2)[1];
 }
 ```
 

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strspn` counts the length of the leading characters that belong to the given character set; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strspn` counts the length of the leading characters that belong to the given character set.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -53,24 +53,31 @@ namespace asc::std {
 
 | Return type | Description |
 | --- | --- |
-| `size_t` | Returns the number of leading characters that satisfy this interface's matching rule. |
+| `size_t` | The number of leading characters in `value` that occur in `accepted`. |
 
 ## Constraints
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- This interface accesses inputs read-only and does not restrict read-only inputs from being identical to or overlapping each other; the returned borrowed pointer must be used while the original character storage is still valid.
+- Both value and accepted are null-terminated strings. The length counts consecutive characters from the start of value that belong to accepted. Duplicate entries do not enlarge the character set.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 3 integers to `out` in global memory. Both parameters are null-terminated const char* sequences. The allowed set contains the initial a and b but excludes 3. An empty allowed set cannot match the first character. An empty input has prefix length zero. Expected output: `[2, 0, 0]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strspn(__gm__ int* out)
 {
-    return asc::std::strspn("abc123", "abc") == 3;
+    const char text[] = {'a', 'b', '3', 'a', '\0'};
+    const char set[] = {'b', 'a', '\0'};
+    const char empty[] = {'\0'};
+    out[0] = static_cast<int>(s::strspn(text, set));
+    out[1] = static_cast<int>(s::strspn(text, empty));
+    out[2] = static_cast<int>(s::strspn(empty, set));
 }
 ```
 

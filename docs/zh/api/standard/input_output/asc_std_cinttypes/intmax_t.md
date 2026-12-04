@@ -26,15 +26,13 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cinttypes>`、`<asc/std/cstdint>`。
+可包含 `<asc/std/cinttypes>` 或 `<asc/std/cstdint>`。
 
-`asc::std::intmax_t`标识当前ABI支持的最大宽度整数类型。
-
-标准语义参考：[cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes)。
+`asc::std::intmax_t` 可以表示目标上任何标准有符号整数类型的值。950PR 使用 `long`。
 
 ## 声明
 
-引入系统`<stdint.h>`提供的同名整数类型；位宽由该类型的定义保证。
+当前目标编译器给出该类型的底层整数类型。
 
 ```cpp
 namespace asc::std {
@@ -44,25 +42,23 @@ using intmax_t = __INTMAX_TYPE__;
 
 ## 约束说明
 
-- 仅提供Ascend 950与Host ABI中实际存在的类型和宏。
-- 提供纯整数类型运算和格式宏。
+intmax_t 为有符号整数，避免执行无法用该类型表示的加、减、乘或商。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向全局内存，可写入 2 个 `int`。有符号 intmax_t 可以保存 −1。−1 小于零，加 1 后恰好回到零。预期写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/cinttypes>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cinttypes_intmax_t(__gm__ int* out)
 {
-    using Integer = asc::std::intmax_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == true);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    using T = s::intmax_t;
+    const T v = static_cast<T>(0) - static_cast<T>(1);
+    out[0] = (v < 0);
+    out[1] = (v + 1 == 0);
 }
 ```
 

@@ -26,27 +26,40 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_SOURCE_LOCATION`查询ASC-STL是否提供source_location位置词汇。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_SOURCE_LOCATION` 可以判断当前配置能否用 `source_location::current()` 读取调用位置。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
+C++17 和 C++20 中均为 1。950PR 可读取调用行号。若需完整的标准修订（含文件名和函数名），在 Host 上另外判断 `CANN_ASC_STL_LIB_source_location` 是否定义。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 2 个 `int`。设备上的子集能力宏为 1，current() 可记录调用行。第二项检查完整标准修订宏；该宏在设备端未定义，不能据此承诺文件名和函数名字符串可用。预期写入 `[1, 0]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/source_location>
 
-static_assert(CANN_ASC_STL_HAS_SOURCE_LOCATION == 0 || CANN_ASC_STL_HAS_SOURCE_LOCATION == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_source_location(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_SOURCE_LOCATION
+    constexpr auto pos = s::source_location::current();
+    out[0] = pos.line() != 0;
+    #if defined(CANN_ASC_STL_LIB_source_location)
+    out[1] = 1;
+    #else
+    out[1] = 0;
+    #endif
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## 关联API

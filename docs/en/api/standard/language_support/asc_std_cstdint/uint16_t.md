@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstdint>`.
 
-`asc::std::uint16_t` provides an integer type alias with the corresponding bit width, signedness, or pointer width.
+`asc::std::uint16_t` is an exactly 16-bit unsigned integer ranging from `0` to `65535`.
 
 Standard semantics reference: [cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint).
 
@@ -44,24 +44,26 @@ using ::uint16_t;
 
 ## Constraints
 
-- Only the types and macros that actually exist in the Ascend 950 and Host ABIs are provided.
+The platform must provide an integer type exactly 16 bits wide. The minimum-width alternative, `uint_least16_t`, may be wider.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 3 integers to `out` in global memory. uint16_t is an exactly 16-bit unsigned integer type. Multiply the size in bytes by CHAR_BIT to recover the width in bits. Its minimum is zero. Adding one to the maximum and converting back to this width yields zero. Expected output: `[16, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/type_traits>
+#include <asc/std/climits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_uint16_t(__gm__ int* out)
 {
-    using Integer = asc::std::uint16_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == false);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    using T = s::uint16_t;
+    constexpr T low = 0;
+    constexpr T high = UINT16_MAX;
+    out[0] = sizeof(T) * CHAR_BIT;
+    out[1] = low == 0;
+    out[2] = static_cast<T>(high + 1u) == 0;
 }
 ```
 

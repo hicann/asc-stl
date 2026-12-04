@@ -28,41 +28,56 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::predicate` determines a callable that can be used as a predicate: `Fn` must be regularly invocable with `Args...` (`regular_invocable`, without modifying the operands), and the invocation result must satisfy boolean-testable (both the result and its logical negation are implicitly convertible to `bool`; a result type that only provides an explicit `operator bool` does not satisfy this requirement).
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether the callable accepts the argument types and returns a result usable as a Boolean condition.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_predicate is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class Fn, class... Args>
-inline constexpr bool satisfies_predicate = asc::std::predicate<Fn, Args...>;
+namespace asc::std {
+template <class Fn, class... Args>
+inline constexpr bool predicate = __predicate_impl<Fn, void, Args...>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class Fn, class... Args>
+concept predicate = regular_invocable<Fn, Args...> && __boolean_testable<invoke_result_t<Fn, Args...>>;
+}
+```
+
+Fn is the candidate callable type. Args... gives its argument types. Its result must be usable as a Boolean condition.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - Fn must satisfy regular_invocable<Fn,Args...>; the invocation result is implicitly convertible to bool, and the logical negation result is also consistently boolean-testable.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. IsPositive returns bool for an int. Sink accepts an int but returns void, which cannot be tested as true or false. Passing int* also makes the IsPositive call invalid. Expected output: `[1, 0, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct less { bool operator()(int left, int right) const { return left < right; } };
+namespace s = asc::std;
 
-struct no_result { void operator()(int) const {} };
+struct IsPositive {
+    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+};
+struct Sink { CANN_ASC_STL_API void operator()(int) const; };
 
-static_assert(asc::std::predicate<less, int, int>);
-static_assert(!asc::std::predicate<no_result, int>);
+extern "C" __global__ __vector__ void example_concepts_predicate(__gm__ int* out)
+{
+    out[0] = s::predicate<IsPositive, int>;
+    out[1] = s::predicate<Sink, int>;
+    out[2] = s::predicate<IsPositive, int*>;
+}
 ```
 
 ## Related APIs

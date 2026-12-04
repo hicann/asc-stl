@@ -26,15 +26,13 @@
 
 ## Description
 
-Headers: `<asc/std/cinttypes>`, `<asc/std/cstdint>`.
+Include `<asc/std/cinttypes>` or `<asc/std/cstdint>`.
 
-`asc::std::intmax_t` designates the maximum-width integer type supported by the current ABI.
-
-Standard semantics reference: [cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes).
+`asc::std::intmax_t` can represent every value of every standard signed integer type on the target. On 950PR its underlying type is `long`.
 
 ## Declaration
 
-It brings in the same-named integer type provided by the system `<stdint.h>`; the width is guaranteed by the definition of that type.
+The target compiler provides the underlying integer type.
 
 ```cpp
 namespace asc::std {
@@ -44,25 +42,23 @@ using intmax_t = __INTMAX_TYPE__;
 
 ## Constraints
 
-- Only types and macros that actually exist in the Ascend 950 and Host ABIs are provided.
-- Provides pure integer type operations and format macros.
+intmax_t is signed. Avoid arithmetic whose result cannot be represented in that type.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+For a single-core launch, `out` must hold at least 2 `int` values. Signed intmax_t represents −1. It compares less than zero and becomes zero when incremented. Expected output: `[1, 1]`.
 
 ```cpp
 #include <asc/std/cinttypes>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cinttypes_intmax_t(__gm__ int* out)
 {
-    using Integer = asc::std::intmax_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == true);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    using T = s::intmax_t;
+    const T v = static_cast<T>(0) - static_cast<T>(1);
+    out[0] = (v < 0);
+    out[1] = (v + 1 == 0);
 }
 ```
 

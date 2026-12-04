@@ -6,55 +6,56 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "destroying_delete.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "destroying_delete_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "nothrow.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "nothrow_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "operator_new.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "operator_new_array.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
+    },
+    "launder.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     }
   }
 }

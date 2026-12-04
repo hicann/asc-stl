@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `source_location`](https://en.cppref
 
 Member of: [`source_location`](source_location.md). The following shows the configuration with built-in functions for the file, function, and line; it can be called on the class with zero arguments. Without these built-in functions, the file/line fall back to __FILE__/__LINE__ at the declaration site, and the function name falls back to an empty string.
 
-The signature below is consteval in Host C++20 with immediate-function support. C++17/Device or missing-consteval configurations retain constexpr with the same parameters. Explicit arguments must also be constant expressions on the immediate path.
+On a C++20 host with immediate functions and compiler support for file, line, and function information, `current` is `consteval` and explicit arguments must be constant expressions. Device builds, C++17, and other host configurations use `constexpr` with the same parameters.
 
 ```cpp
 #if __has_builtin(__builtin_COLUMN)
@@ -60,8 +60,8 @@ The signature below is consteval in Host C++20 with immediate-function support. 
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `file_name` | Input | The source file name, the address of the first character of a null-terminated string; the default argument is filled in from the compiler's built-in information. |
-| `function_name` | Input | The function name, the address of the first character of a null-terminated string; the default argument is filled in from the compiler's built-in information. |
+| `file_name` | Input | A `const char*` pointing to the null-terminated file name. Pass `nullptr` to store a null pointer. |
+| `function_name` | Input | A `const char*` pointing to the null-terminated function name. Pass `nullptr` to store a null pointer. |
 | `line` | Input | The line, stored by value; the default is provided by the compiler, and 0 can be used to indicate an unknown location. |
 | `column` | Input | The column, stored by value; when a column built-in function is available the default is provided by it, otherwise it is 0. |
 
@@ -69,7 +69,7 @@ The signature below is consteval in Host C++20 with immediate-function support. 
 
 | Return type | Description |
 | --- | --- |
-| `source_location` | Returns a source location object recording the file, function, line, and column of the current call site. |
+| `source_location` | Stores the file name, function name, line, and column. An explicit argument replaces the corresponding default. |
 
 ## Constraints
 
@@ -79,16 +79,37 @@ The signature below is consteval in Host C++20 with immediate-function support. 
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+The kernel writes 7 integer values to `out` in global memory. Call the function with zero through four arguments. Explicit null pointers, line 71, and column 9 are preserved. The helper uses current() as its default location argument, so BiSheng captures the line that calls the helper. Passing an explicit location forwards the stored coordinates. Expected output: `[1, 1, 1, 71, 9, 1, 71]`.
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+CANN_ASC_STL_API constexpr s::source_location captured_by_helper(
+    s::source_location loc = s::source_location::current()) noexcept
 {
-    const auto implicit = asc::std::source_location::current();
-    const auto selected = asc::std::source_location::current("example.cpp", "example", 7, 0);
-    return implicit.line() > 0 && selected.line() == 7 && selected.file_name()[0] == 'e';
+    return loc;
+}
+
+extern "C" __global__ __vector__ void example_source_location_source_location_current(__gm__ int* out)
+{
+    using Location = s::source_location;
+    constexpr unsigned expected = __LINE__ + 1;
+    constexpr auto captured = Location::current();
+    constexpr auto one = Location::current(nullptr);
+    constexpr auto two = Location::current(nullptr, nullptr);
+    constexpr auto three = Location::current(nullptr, nullptr, 71);
+    constexpr auto four = Location::current(nullptr, nullptr, 71, 9);
+    constexpr unsigned wrapper_line = __LINE__ + 1;
+    constexpr auto through_default = captured_by_helper();
+    out[0] = captured.line() == expected;
+    out[1] = one.file_name() == nullptr && one.function_name() != nullptr;
+    out[2] = two.file_name() == nullptr && two.function_name() == nullptr;
+    out[3] = three.line();
+    out[4] = four.column();
+    out[5] = through_default.line() == wrapper_line;
+    out[6] = captured_by_helper(four).line();
 }
 ```
 

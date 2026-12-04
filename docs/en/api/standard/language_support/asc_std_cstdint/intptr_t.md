@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstdint>`.
 
-`asc::std::intptr_t` provides an integer type alias with the corresponding bit width, signedness, or pointer width.
+`asc::std::intptr_t` is a signed integer type capable of storing a converted `void*`. Converting it back yields a pointer equal to the original.
 
 Standard semantics reference: [cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint).
 
@@ -36,30 +36,32 @@ Standard semantics reference: [cppreference `cstdint`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-using intptr_t = long;
+using ::intptr_t;
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- Only the types and macros that actually exist in the Ascend 950 and Host ABIs are provided.
+For an object pointer, convert to `void*` before the round trip. An integer address alone gives no information about whether an object can be accessed there.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 2 integers to `out` in global memory. Convert a void pointer to a kernel-local int into intptr_t, then back to a void pointer. The reconstructed address compares equal to the original. The signed integer type can represent −1. Expected output: `[1, 1]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_intptr_t(__gm__ int* out)
 {
-    using Integer = asc::std::intptr_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == true);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    using T = s::intptr_t;
+    int sample = 7;
+    void* address = &sample;
+    T saved = reinterpret_cast<T>(address);
+    void* restored = reinterpret_cast<void*>(saved);
+    out[0] = restored == address;
+    out[1] = static_cast<T>(-1) < 0;
 }
 ```
 

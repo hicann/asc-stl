@@ -34,33 +34,15 @@ Standard semantics reference: [cppreference `source_location`](https://en.cppref
 
 ## Function Prototype
 
-Member of: [`source_location`](source_location.md).
-
 ```cpp
 constexpr source_location() noexcept = default;
+constexpr source_location(const source_location&) noexcept;
+constexpr source_location(source_location&&) noexcept;
 ```
 
 ## Parameters
 
-### Parameters of Prototype 1
-
-No parameters.
-
-### Parameters of Prototype 2
-
-**Function Parameters**
-
-| Parameter | Input/Output | Description |
-| --- | --- | --- |
-| `file_name` | Input | Provides the object reference used by "initializes a `source_location` object with the construction forms listed on this page"; the referenced object must be valid for the duration of the call. |
-
-### Parameters of Prototype 3
-
-**Function Parameters**
-
-| Parameter | Input/Output | Description |
-| --- | --- | --- |
-| `file_name` | Input/Output | Provides the object reference used by "initializes a `source_location` object with the construction forms listed on this page"; the referenced object must be valid for the duration of the call. |
+Default construction takes no arguments. The implicit copy constructor takes a const lvalue reference to a location. The implicit move constructor takes an rvalue reference. Both copy the name pointers and unsigned coordinates into the new object.
 
 ## Return Value
 
@@ -68,20 +50,30 @@ No return value.
 
 ## Constraints
 
-- Provides the standard source_location interface.
-- When the compiler cannot directly provide the column, column() uses the fallback value allowed by the standard.
+The default object holds two empty strings and zero for both coordinates. Use current() to supply names and coordinates. Constructing the location allocates no storage for the strings.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 6 integer values to `out` in global memory. The default location has zero coordinates and two empty strings. Copy a named const location recording line 27 and column 3, then move from a named object. The resulting location retains the coordinates and the null pointers. Expected output: `[0, 0, 1, 27, 3, 1]`.
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location_source_location(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    using Location = s::source_location;
+    constexpr Location empty{};
+    constexpr Location source = Location::current(nullptr, nullptr, 27, 3);
+    Location copy(source);
+    Location moved(static_cast<Location&&>(copy));
+    out[0] = empty.line();
+    out[1] = empty.column();
+    out[2] = empty.file_name()[0] == '\0' && empty.function_name()[0] == '\0';
+    out[3] = moved.line();
+    out[4] = moved.column();
+    out[5] = moved.file_name() == nullptr && moved.function_name() == nullptr;
 }
 ```
 

@@ -53,22 +53,25 @@ using time_t = long long;
 
 ## Constraints
 
-- Host uses the standard clock.
-- In AI Core SIMD programming, get_sys_cnt is used; in AI Core SIMT programming, clock64 is used.
-- The device-side counter frequency is the 1 GHz declared on this page, and difftime only performs the value computation.
+Device code can store a caller-supplied value in seconds and pass it to difftime. Obtain the current calendar time on the Host before passing it to a kernel.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 3 integers to `out` in global memory. The device uses signed long long for the supplied seconds. The value −1 remains negative and the difference from −1 to 2 is three seconds. Here −1 is input data. Expected output: `[1, 1, 3]`.
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_time_t(__gm__ int* out)
 {
-    asc::std::time_t start = 0;
-    asc::std::time_t finish = 60;
-    return asc::std::difftime(finish, start) == 60.0;
+    const s::time_t before = -1;
+    const s::time_t after = 2;
+    out[0] = s::is_same_v<s::time_t, long long>;
+    out[1] = before < 0;
+    out[2] = static_cast<int>(after - before);
 }
 ```
 

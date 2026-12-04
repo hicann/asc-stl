@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strncmp` compares at most the specified number of narrow characters; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strncmp` compares at most the specified number of narrow characters.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -60,18 +60,25 @@ namespace asc::std {
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- This interface accesses inputs read-only and does not restrict read-only inputs from being identical to or overlapping each other; the returned borrowed pointer must be used while the original character storage is still valid.
+- At most count characters are compared, stopping early at a null character. An unterminated input needs at least count readable characters. A zero count returns 0.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 4 integers to `out` in global memory. The two const char* inputs point to ab and ac. Their second characters determine the order, so check only the sign of the result. A limit of one or zero characters hides the differing position. Expected output: `[1, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strncmp(__gm__ int* out)
 {
-    return asc::std::strncmp("abc", "abd", 2) == 0 && asc::std::strncmp("abc", "abd", 3) < 0;
+    const char a[] = {'a', 'b', '\0'};
+    const char b[] = {'a', 'c', '\0'};
+    out[0] = s::strncmp(a, b, 2) < 0;
+    out[1] = s::strncmp(b, a, 2) > 0;
+    out[2] = s::strncmp(a, b, 1);
+    out[3] = s::strncmp(a, b, 0);
 }
 ```
 

@@ -28,9 +28,7 @@
 
 头文件路径为：`<asc/std/numbers>`。
 
-`asc::std::numbers::sqrt2`提供2的平方根的编译期值。
-
-该接口的可用位置为Host、AI Core SIMT编程。
+`asc::std::numbers::sqrt2` 表示2 的正平方根。这是声明为 `inline constexpr double` 的命名对象，其 binary64 值约为 1.4142135623730951。
 
 标准语义参考：[cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers)。
 
@@ -44,19 +42,36 @@ inline constexpr double sqrt2 = 0x1.6a09e667f3bcc908b2fb1366ea95p+0;
 
 ## 约束说明
 
-- 13个标准double命名常量。
-- 可用于Host与AI Core SIMT编程；参与操作的对象及其存储须在对应执行位置有效。
-- 普通AICore仅constant-fold后无runtime double的用法。
+- C++17 和 C++20 均提供该对象，无模板实参或函数参数。该常量直接按双精度舍入；把同名的 `sqrt2_v<float>` 转成 double 只能保留单精度近似值。
+- Kernel 可在编译期读取命名常量并写出整数结果。950 的 BiSheng 编译器会拒绝在 AI Core 函数中用 GM 读入的 double 值执行乘法；该限制同样适用于 SIMT 编译。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向能容纳 4 个 `int` 的全局内存。2 的平方根约为 1.4142135623730951。边长为 3 的正方形，对角线长约为 4.243。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 为 1，因为常量的值等于双精度字面量 `0x1.6a09e667f3bcdp+0`。将单精度值转换为 `double` 时，先前舍入的精度无法恢复，因此 `out[3]` 为 0。预期写入 `[1414, 4242, 1, 0]`。
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
 
-inline constexpr auto value = asc::std::numbers::sqrt2;
-static_assert(value > 1.4142134 && value < 1.4142137);
+namespace s = asc::std;
+
+namespace {
+static_assert(s::is_same_v<decltype(s::numbers::sqrt2), const double>);
+constexpr double value = s::numbers::sqrt2;
+constexpr double result = 3 * value;
+constexpr bool exact_binary64 = value == 0x1.6a09e667f3bcdp+0;
+constexpr bool equals_widened_float = value == static_cast<double>(s::sqrt2_v<float>);
+constexpr int scaled_value = static_cast<int>(1000 * value);
+constexpr int scaled_result = static_cast<int>(1000 * result);
+}
+
+extern "C" __global__ __vector__ void example_numbers_numbers_sqrt2(__gm__ int* out)
+{
+    out[0] = scaled_value;
+    out[1] = scaled_result;
+    out[2] = exact_binary64;
+    out[3] = equals_widened_float;
+}
 ```
 
 ## 关联API

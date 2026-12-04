@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`, `<asc/std/cuchar>`, `<asc/std/cwchar>`.
 
-`asc::std::size_t` identifies the size, pointer difference, null pointer, or maximum alignment type corresponding to the current C++ ABI.
+`asc::std::size_t` The unsigned integer result type of sizeof, used to represent object sizes in bytes.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-using size_t = unsigned long;
+using ::size_t;
 } // namespace asc::std
 ```
 
@@ -44,25 +44,22 @@ This prototype corresponds to the headers: `<asc/std/cstddef>`, `<asc/std/cuchar
 
 ## Constraints
 
-- `asc::std::size_t` is an unsigned integer type used to represent object byte counts, element counts, and indices.
-- The maximum representable value depends on the address width of the target platform; the range should be checked before converting from a wider or signed integer.
+Check representability before converting wider or signed values. The underlying integer type depends on the target.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One AI Core writes to `out`, a global buffer with room for at least 1 `int`. sizeof returns an unsigned size in bytes. Dividing the array size by the size of an int produces a size_t count of three elements. Expected output in order: `[3]`.
 
 ```cpp
 #include <asc/std/cstddef>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_size_t(__gm__ int* out)
 {
-    using Integer = asc::std::size_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == false);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    int data[3] = {};
+    s::size_t count = sizeof(data) / sizeof(data[0]);
+    out[0] = static_cast<int>(count);
 }
 ```
 

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/bit>`。
 
-`asc::std::rotr`按位宽循环右移无符号值。
+`asc::std::rotr` 按 int 参数 count 指定的位数循环向右移动无符号值。负数改为向相反方向旋转。
 
 标准语义参考：[cppreference `bit`](https://en.cppreference.com/w/cpp/header/bit)。
 
@@ -57,29 +57,29 @@ template<class T> [[nodiscard]] constexpr T rotr(const T value, const int count)
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `T` | 返回按位宽循环移位后的无符号整数值。 |
+| `T` | 旋转后的无符号值。实际旋转量按 T 的位宽取余，移出的一端回到另一端。 |
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入为 8 位的 10000001，位移量为 int。正数表示右转，移出的位回到另一端。负数反转方向，转满 8 位后恢复原值 129。预期依次写入 `[192, 3, 129]`。
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::rotr(4u, 1);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_rotr(__gm__ int* out)
 {
-    return example() == 2u;
+    const unsigned char bits = 0x81;
+    out[0] = s::rotr(bits, 1);
+    out[1] = s::rotr(bits, -1);
+    out[2] = s::rotr(bits, 8);
 }
 ```
 

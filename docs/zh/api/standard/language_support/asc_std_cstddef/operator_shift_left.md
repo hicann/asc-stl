@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`。
 
-`asc::std::operator<<`将`lhs`所含std::byte的整数值向左移动`shift`位，移位结果以`byte`返回。`shift`须为非负整数，移位量须小于`unsigned int`的位宽；运算先将字节值提升为`unsigned int`，移位后再转换为`byte`。
+将 `lhs` 的各位向左移动 `shift` 位，空出的位置补 0。结果以新的 `byte` 返回。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -52,7 +52,7 @@ template<class Integer> constexpr byte operator<<(byte lhs, Integer shift) noexc
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `lhs` | 输入 | 参与左移的byte操作数；按其底层unsigned char位左移。 |
+| `lhs` | 输入 | 左操作数，类型为 `byte`。 |
 | `shift` | 输入 | 左移的位数。 |
 
 ## 返回值说明
@@ -63,24 +63,26 @@ template<class Integer> constexpr byte operator<<(byte lhs, Integer shift) noexc
 
 ## 约束说明
 
-- 提供标准声明。
+位移量必须是整数，且在 [0, unsigned int 的位宽) 范围内。运算先将 byte 转为 unsigned int，再把结果转换回 byte。
 
 ## 调用示例
 
-以下片段用具体对象展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 4 个 `int`。左操作数为 byte，移位数为 int。结果 0xc0 表示左移两位后保留的低八位。运算返回新的 byte，原值仍为 240。另以 unsigned int 传入位移量 0、8。0 保留 129；8 在 unsigned int 的有效位宽内，转换回一个 8 位字节后结果为 0。预期依次写入 `[192, 240, 129, 0]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example()
-{
-    asc::std::byte value{1};
-    return asc::std::operator<<(value, 2);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_operator_shift_left(__gm__ int* out)
 {
-    return asc::std::to_integer<unsigned int>(example()) == 4u;
+    s::byte value{0xf0};
+    const s::byte result = (value << 2);
+    out[0] = s::to_integer<int>(result);
+    out[1] = s::to_integer<int>(value);
+    s::byte edge{0x81};
+    out[2] = s::to_integer<int>(edge << 0u);
+    out[3] = s::to_integer<int>(edge << 8u);
 }
 ```
 

@@ -28,9 +28,7 @@
 
 Header: `<asc/std/cwctype>`.
 
-`asc::std::iswspace` tests whether the input is a whitespace character (space, tab, newline, carriage return, form feed, and vertical tab under the C locale); returns non-zero when it matches, and 0 when it does not.
-
-This interface is available on Host (full interface) and Device (C locale related interfaces).
+`asc::std::iswspace` tests whether the input is a whitespace character (space, tab, newline, carriage return, form feed, and vertical tab under the C locale); returns nonzero for a match and zero otherwise.
 
 Standard semantics reference: [cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype).
 
@@ -48,32 +46,38 @@ int iswspace(wint_t value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The wide character (wint_t) to classify; the value must be representable as a wide character or equal to WEOF, and when it equals WEOF, the result is 0. |
+| `value` | Input | A wide character expressed as `wint_t`, or the end-of-input marker `WEOF`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `int` | Returns a non-zero value when the character satisfies the classification indicated by the interface name, and returns zero otherwise. |
+| `int` | On device, returns nonzero for space and 0x09–0x0D (tab, newline, vertical tab, form feed, carriage return) and zero otherwise, including for WEOF. |
 
 ## Constraints
 
-- The Host behavior is implemented by the system `<cwctype>` and is affected by the current C locale.
-- The wide character classification and case conversion on Device use the C locale as fixed.
-- Host provides the full interface, and the device side provides only the C locale related interfaces.
+Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordinary input must be representable as wchar_t. Device code uses fixed C-locale rules. Host code delegates to its standard library.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 6 `int` values. The device uses the C locale and takes a wint_t value. The control codes from tab through carriage return and the space character count as whitespace. The exclamation mark is graphical. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+00A0. The fixed device C locale returns zero for it. Expected output: `[1, 1, 1, 0, 0, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_iswspace(__gm__ int* out)
 {
-    return asc::std::iswspace(L'\t') != 0;
+    out[0] = s::iswspace(L'\t') != 0;
+    out[1] = s::iswspace(L'\r') != 0;
+    out[2] = s::iswspace(L' ') != 0;
+    out[3] = s::iswspace(L'!') != 0;
+    out[4] = s::iswspace(WEOF) != 0;
+    out[5] = s::iswspace(0xa0u) != 0;
 }
 ```
+
 
 ## Related APIs
 

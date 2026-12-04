@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::memchr` finds a target byte within the specified byte range; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::memchr` finds a target byte within the specified byte range.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -54,7 +54,7 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | Address of the first byte of the byte buffer to search; the readable range contains at least count bytes. |
+| `value` | Input | `const void*`. Start of a buffer with at least `count` readable bytes. |
 | `character` | Input | Target byte value to find; compared byte by byte after interpretation as unsigned char. |
 | `count` | Input | Number of bytes to search, that is, the buffer length, in bytes. |
 
@@ -64,7 +64,7 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | Address of the first byte of the byte buffer to search; the readable range contains at least count bytes. |
+| `value` | Input | `void*`. Start of a buffer with at least `count` readable bytes. |
 | `character` | Input | Target byte value to find; compared byte by byte after interpretation as unsigned char. |
 | `count` | Input | Number of bytes to search, that is, the buffer length, in bytes. |
 
@@ -79,20 +79,27 @@ namespace asc::std {
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- This interface accesses inputs read-only and does not restrict read-only inputs from being identical to or overlapping each other; the returned borrowed pointer must be used while the original character storage is still valid.
+- value addresses at least count readable bytes. A read-only input returns const void* and a writable input returns void*. A successful result points into that buffer and remains valid only while its storage is valid. A zero count yields no match.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 4 integers to `out` in global memory. The length is measured in bytes and a zero byte can match. A read-only input returns const void*, and a writable input returns void*. The last byte is 0xff. Limiting the search to three bytes excludes it, and a zero-length search examines nothing. Expected output: `[1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memchr(__gm__ int* out)
 {
-    const char text[] = "abca";
-    const void* found = asc::std::memchr(text, 'b', 4);
-    return found == text + 1;
+    unsigned char bytes[] = {0, 0x80, 0, 0xff};
+    const void* input = bytes;
+    const void* first = s::memchr(input, 0, 4);
+    void* high = s::memchr(bytes, 0xff, 4);
+    out[0] = first == bytes;
+    out[1] = high == bytes + 3;
+    out[2] = s::memchr(input, 0xff, 3) == nullptr;
+    out[3] = s::memchr(input, 0, 0) == nullptr;
 }
 ```
 

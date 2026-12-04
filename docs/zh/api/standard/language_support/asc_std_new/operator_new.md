@@ -35,7 +35,7 @@
 ## 函数原型
 
 ```cpp
-void* ::operator new(asc::std::size_t, void* ptr) noexcept;
+void* operator new(__SIZE_TYPE__, void* ptr) noexcept;
 ```
 
 ## 参数说明
@@ -44,8 +44,8 @@ void* ::operator new(asc::std::size_t, void* ptr) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `asc::std::size_t`（未命名） | 输入 | placement形式的第一个参数，为未命名的std::size_t大小参数，表示请求构造对象所占用的字节数；本接口不分配内存，不使用该值。 |
-| `ptr` | 输入 | 调用方提供的原始存储地址，须满足待构造对象的大小及对齐要求；该placement函数直接返回此地址，不分配存储。 |
+| 未命名的 `size_t` | 输入 | 请求构造的对象占用的字节数。函数直接返回第二个参数，无需按此大小申请空间。 |
+| `ptr` | 输入 | 类型为 `void*`，指向调用方准备的存储。该区域须容纳整个对象，并满足对象类型的对齐要求。 |
 
 ## 返回值说明
 
@@ -55,25 +55,32 @@ void* ::operator new(asc::std::size_t, void* ptr) noexcept;
 
 ## 约束说明
 
-- 提供placement对象生命周期和无动态分配的接口。
+直接调用 ::operator new(size, ptr) 只返回 ptr。定位 new 表达式随后在原存储中构造对象。对于需要析构的对象，先显式析构，再复用或归还存储；局部字节缓冲区由作用域管理。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向可容纳 4 个 `int` 的全局内存。第一个参数是字节数，第二个是满足 record 对齐和容量要求的 void*。直接调用只返回地址。placement new 表达式在该处开始对象生命周期。结束第一个对象后可复用相同存储构造第二个对象，launder 后读到 −4。预期写入 `[1, 7, 1, -4]`。
 
 ```cpp
 #include <asc/std/new>
 
-decltype(auto) example(void* storage)
-{
-    void* address = ::operator new(sizeof(int), storage);
-    return address;
-}
+namespace s = asc::std;
 
-bool verify_example()
+struct record { const int value; };
+
+extern "C" __global__ __vector__ void example_new_operator_new(__gm__ int* out)
 {
-    alignas(int) unsigned char storage[sizeof(int)];
-    return example(static_cast<void*>(storage)) == static_cast<void*>(storage);
+    alignas(record) unsigned char storage[sizeof(record)];
+    void* address = static_cast<void*>(storage);
+    void* returned = ::operator new(sizeof(record), address);
+    out[0] = returned == address;
+    auto* first = ::new (returned) record{7};
+    out[1] = first->value;
+    first->~record();
+    auto* second = ::new (address) record{-4};
+    out[2] = static_cast<void*>(second) == address;
+    out[3] = s::launder(first)->value;
+    second->~record();
 }
 ```
 

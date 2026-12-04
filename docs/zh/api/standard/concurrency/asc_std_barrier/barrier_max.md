@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/barrier>`。
 
-`asc::std::barrier::max`返回该类型允许的最大值。
+`asc::std::barrier::max`返回构造时可传入的最大预期到达数 9223372036854775807。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -39,7 +39,6 @@
 所属类型：[`asc::std::barrier`](barrier.md)。
 
 ```cpp
-// asc::std::barrier 类内的声明节选；模板形参和其他成员由所属类提供。
 static constexpr long long max() noexcept;
 ```
 
@@ -51,24 +50,36 @@ static constexpr long long max() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `long long` | 返回该类型允许的最大值。 |
+| `long long` | 返回构造时可传入的最大预期到达数 9223372036854775807。 |
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+这是静态成员，可直接通过 `barrier<>::max()` 查询，无需构造屏障对象。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 3 个 int 的全局内存。storage 是独立、对齐且能容纳 barrier<> 的 GM。max() 的返回类型是 long long，本实现返回 9223372036854775807。例中按上界构造对象，再一次登记相同数目的到达；wait 返回后置 1，说明上界计数的阶段已完成。这一数值表示计数范围。预期写入 `[1, 1, 1]`。
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/limits>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_barrier_barrier_max(int* out, void* storage)
 {
-    static_assert(asc::std::barrier<>::max() >= 1);
-    return true;
+    using gate = s::barrier<>;
+    constexpr long long limit = gate::max();
+    static_assert(s::is_same_v<decltype(gate::max()), long long>);
+    out[0] = limit == s::numeric_limits<long long>::max();
+    out[1] = limit >= 2;
+    auto* b = ::new (storage) gate(limit);
+    auto token = b->arrive(limit);
+    b->wait(static_cast<gate::arrival_token&&>(token));
+    out[2] = 1;
+    b->~gate();
 }
 ```
 

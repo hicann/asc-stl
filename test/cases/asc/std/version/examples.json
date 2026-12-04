@@ -6,151 +6,154 @@
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "has_allocate_at_least.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_concept_predicates.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_endian.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_expected.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_format.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_format_to_n_result.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_inplace_vector.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_is_constant_evaluated.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_mdspan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_native_concepts.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_optional_reference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_philox.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_source_location.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_span.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_submdspan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_to_array.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_type_identity.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
     },
     "has_unreachable.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simd"
+    },
+    "type_revision_macros.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "algorithm_revision_macros.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "conditional_revision_macros.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     }
   }
 }

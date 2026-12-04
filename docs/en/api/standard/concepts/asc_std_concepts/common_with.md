@@ -28,37 +28,57 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::common_with` determines the following condition: the common_type in both directions must be the same, and both T and U must be explicitly convertible to that common type; the const lvalue references of the two must have a compatible common reference, and that reference must also be compatible with the lvalue reference of the common value type.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether both types convert to the same common value type and have compatible common references.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_common_with is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T, class U>
-inline constexpr bool satisfies_common_with = asc::std::common_with<T, U>;
+namespace asc::std {
+template <class T, class U>
+inline constexpr bool common_with = __common_with_impl<T, U>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T, class U>
+concept common_with = same_as<common_type_t<T, U>, common_type_t<U, T>> &&
+    requires {
+        static_cast<common_type_t<T, U>>(::asc::std::declval<T>());
+        static_cast<common_type_t<T, U>>(::asc::std::declval<U>());
+    } && common_reference_with<add_lvalue_reference_t<const T>, add_lvalue_reference_t<const U>> &&
+    common_reference_with<add_lvalue_reference_t<common_type_t<T, U>>,
+        common_reference_t<add_lvalue_reference_t<const T>, add_lvalue_reference_t<const U>>>;
+}
+```
+
+T and U are the two candidate types. The test checks their common type and the corresponding common references.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - The common_type in both directions must be the same, and both T and U must be explicitly convertible to that common type; the const lvalue references of the two must have a compatible common reference, and that reference must also be compatible with the lvalue reference of the common value type.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. The common type of short and int is int. An int pointer and an ordinary integer have no common type. Both pointer types in the final pair can be represented by const int*. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::common_with<int, double>);
-static_assert(!asc::std::common_with<int, void>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_common_with(__gm__ int* out)
+{
+    out[0] = s::common_with<short, int>;
+    out[1] = s::common_with<int*, int>;
+    out[2] = s::common_with<int*, const int*>;
+}
 ```
 
 ## Related APIs

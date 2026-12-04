@@ -34,7 +34,7 @@ Standard semantics reference: [cppreference `compare`](https://en.cppreference.c
 
 ## Declaration
 
-The current version exposes this interface as a class type. Construct a function object before passing the two values.
+Call a default-constructed function object, for example `compare_weak_order_fallback{}(left, right)`.
 
 ```cpp
 namespace asc::std {
@@ -47,32 +47,55 @@ struct compare_weak_order_fallback {
 
 ## Parameters
 
-| Parameter | Input/Output | Description |
-| --- | --- | --- |
-| `left` | Input | The first value participating in the comparison. |
-| `right` | Input | The second value participating in the comparison. |
+Both arguments are forwarding references. `T` is deduced from the first operand, `left`, and `U` from the second, `right`. Their types may differ. The result orders `left` relative to `right`.
 
 ## Return Value
 
-Returns an `asc::std::weak_ordering` comparison category value.
-
-| Call form | Return type |
-| --- | --- |
-| Two values | `asc::std::weak_ordering` |
+Returns `weak_ordering`. Compare the result against the named values `less`, `equivalent`, `greater`.
 
 ## Constraints
 
-- The arguments must support an applicable three-way comparison, or support both equality and less-than comparison.
+In C++17, the comparator uses the element operators. In C++20 it first tries the three-way expression on the two argument types. If that expression is available, its result is converted to the requested comparison category. For the ordinary comparison path, equality is tested first and then left < right. If both are false, the result is greater. Supply operands that follow this ordering. For inputs that can be unordered, use compare_partial_order_fallback.
 
 ## Example
 
-The following snippet constructs a function object and then compares two integers.
+For a single-core launch, `out` must hold at least 4 `int` values. First construct the comparator and pass it two values. The ticket type supplies only == and <, both of which inspect key and ignore label, so two tickets with key 2 compare equivalent. In C++20, ranked supplies <=> returning weak_ordering. C++17 uses ordinary comparisons. Expected output: `[1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/compare>
 
-inline constexpr auto example = asc::std::compare_weak_order_fallback{}(1, 2);
-static_assert(example < 0);
+namespace s = asc::std;
+
+struct ticket {
+    int key;
+    int label;
+    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
+    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
+};
+#if __cplusplus >= 202002L
+struct ranked {
+    int key;
+    friend CANN_ASC_STL_API s::weak_ordering operator<=>(ranked a, ranked b)
+    {
+        using O = s::weak_ordering;
+        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equivalent;
+    }
+};
+#endif
+
+extern "C" __global__ __vector__ void example_compare_compare_weak_order_fallback(__gm__ int* out)
+{
+    const s::compare_weak_order_fallback cmp{};
+    ticket left{2, 7}, same{2, 8};
+    out[0] = cmp(left, ticket{4, 1}) == s::weak_ordering::less;
+    out[1] = cmp(left, same) == s::weak_ordering::equivalent;
+    out[2] = cmp(ticket{5, 0}, left) == s::weak_ordering::greater;
+#if __cplusplus >= 202002L
+    out[3] = cmp(ranked{5}, ranked{2}) == s::weak_ordering::greater;
+#else
+    out[3] = cmp(ticket{5, 0}, left) == s::weak_ordering::greater;
+#endif
+}
 ```
 
 ## Related APIs

@@ -34,11 +34,9 @@ Standard semantics reference: [cppreference `bit`](https://en.cppreference.com/w
 
 ## Function Prototype
 
-The following is the template declaration constrained by the unsigned integer selection condition; the result-selection alias only controls which legal types participate.
-
 ```cpp
 namespace asc::std {
-template<class T> [[nodiscard]] constexpr __unsigned_integer_result_t<T, int> countr_zero(T value) noexcept;
+template<class T> [[nodiscard]] constexpr int countr_zero(T value) noexcept;
 }
 ```
 
@@ -48,7 +46,7 @@ template<class T> [[nodiscard]] constexpr __unsigned_integer_result_t<T, int> co
 
 | Parameter | Description |
 | --- | --- |
-| `T` | Supported cv-unqualified unsigned integer type; bool and ordinary character encoding types are not accepted. |
+| `T` | Unsigned integer type of the input. |
 
 **Function Parameters**
 
@@ -58,31 +56,28 @@ template<class T> [[nodiscard]] constexpr __unsigned_integer_result_t<T, int> co
 
 ## Return Value
 
-| Type | Meaning |
+| Return type | Description |
 | --- | --- |
-| `int` | Number of consecutive zero bits starting from the least significant bit; the number of bits in T when the input is 0. |
+| `int` | The number of consecutive zero bits from the least significant end, or the width of T for zero. |
 
 ## Constraints
 
-- The standard unsigned integer type requirements apply. When using the result as a sparse-mask bit index, first check that the input is nonzero: the result for zero is the bit width, not a valid index.
+Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsigned long long`. Targets with the 128-bit integer extension enabled also accept `__uint128_t`. Check for zero before using the result as a bit index.
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count consecutive zeros from the least significant end. Decimal 40 is 00101000, ending in three zeros. Expected output in order: `[8, 3, 0]`.
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_countr_zero(__gm__ int* out)
 {
-    unsigned long long mask = (1ULL << 31) | (1ULL << 63);
-    unsigned positions[2] = {};
-    unsigned count = 0;
-    while (mask != 0) {
-        positions[count++] = asc::std::countr_zero(mask);
-        mask &= mask - 1;
-    }
-    return count == 2 && positions[0] == 31 && positions[1] == 63;
+    out[0] = s::countr_zero(static_cast<unsigned char>(0));
+    out[1] = s::countr_zero(static_cast<unsigned char>(40));
+    out[2] = s::countr_zero(static_cast<unsigned char>(1));
 }
 ```
 

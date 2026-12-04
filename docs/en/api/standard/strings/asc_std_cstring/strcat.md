@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strcat` appends a narrow string to the end of the destination string; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strcat` appends a narrow string to the end of the destination string.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -47,7 +47,7 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `destination` | Input/Output | destination must already contain the terminating null character on entry; the capacity must be at least the original destination length + strlen(source) + 1. |
-| `source` | Input | Source data or source object. This call executes synchronously and the read is complete when it returns; the source storage only needs to remain valid for the duration of the call. |
+| `source` | Input | const char* pointing to a readable, null-terminated source string. |
 
 ## Return Value
 
@@ -59,20 +59,26 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- The source and destination ranges must not overlap; the caller provides readable input, writable capacity, and any necessary terminating null character as described in Parameters.
+- The strings must not overlap. The destination must hold the characters of both strings plus the terminating null.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 4 integers to `out` in global memory. The five-char writable destination initially holds a, and the read-only source holds bc. Appending gives abc followed by a terminator, leaving the fifth slot unchanged. The returned pointer is the start of dst. Expected output: `[1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strcat(__gm__ int* out)
 {
-    char target[8] = "ab";
-    char* result = asc::std::strcat(target, "cd");
-    return result == target && target[2] == 'c' && target[3] == 'd' && target[4] == '\0';
+    char dst[5] = {'a', '\0', '?', '?', '?'};
+    const char src[] = {'b', 'c', '\0'};
+    char* result = s::strcat(dst, src);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'a' && dst[1] == 'b';
+    out[2] = dst[2] == 'c' && dst[3] == '\0';
+    out[3] = dst[4] == '?';
 }
 ```
 

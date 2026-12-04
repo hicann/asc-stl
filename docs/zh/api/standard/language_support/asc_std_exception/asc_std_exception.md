@@ -1,12 +1,14 @@
 # 头文件asc/std/exception
 
-提供异常基础类型、终止处理和当前异常查询功能
+该头文件公开无参数终止函数 `asc::std::terminate()`。它不会返回，因此只能在处理无法继续执行的错误时调用。
 
 ## 使用方式
 
 ```cpp
 #include <asc/std/exception>
 ```
+
+见 [terminate 的 Kernel 示例](terminate.md)，其中列出就绪标志为零和非零时各自的执行结果。
 
 ## API列表
 

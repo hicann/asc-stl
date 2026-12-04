@@ -62,21 +62,24 @@ template<class T> [[nodiscard]] constexpr T bit_ceil(T value) noexcept;
 
 ## 约束说明
 
-- 向上取整所得2的幂必须能由T表示；输入0和1返回1。最高可表示2的幂本身是合法输入，更大的值不满足结果可表示前提。
-
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。 结果必须能以输入类型表示；例如 8 位 unsigned char 的最大合法输入为 128。
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 5 个 `int`。输入显式取 8 位无符号整数。向上取到 2 的幂。0 返回 1，恰好为 2 的幂时保留原值，9 取到 16。只传入向上取整后仍可表示的值。对 8 位 unsigned char，127 取到 128，128 本身仍合法；129 的下一个二次幂无法表示。预期依次写入 `[1, 8, 16, 128, 128]`。
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_bit_ceil(__gm__ int* out)
 {
-    const auto result = asc::std::bit_ceil(5u);
-    return result == 8u;
+    out[0] = s::bit_ceil(static_cast<unsigned char>(0));
+    out[1] = s::bit_ceil(static_cast<unsigned char>(8));
+    out[2] = s::bit_ceil(static_cast<unsigned char>(9));
+    out[3] = s::bit_ceil(static_cast<unsigned char>(127));
+    out[4] = s::bit_ceil(static_cast<unsigned char>(128));
 }
 ```
 

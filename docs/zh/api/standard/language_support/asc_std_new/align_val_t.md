@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/new>`。
 
-`asc::std::align_val_t`把扩展对齐值传给定位对象生命周期接口。
+该枚举以字节为单位表示对齐值。全局 placement new 接收调用方提供的地址；调用方负责让该地址满足对象要求的对齐。
 
 标准语义参考：[cppreference `new`](https://en.cppreference.com/w/cpp/header/new)。
 
@@ -44,21 +44,34 @@ enum class align_val_t : __SIZE_TYPE__ {};
 
 ## 约束说明
 
-- 提供placement对象生命周期和无动态分配的接口。
+- 对齐的字节数及存储容量须满足目标类型的要求。仅构造此枚举不会分配或对齐存储。
 
 ## 调用示例
 
-该枚举携带对齐字节数，值应为2的幂。它与系统std::align_val_t是不同类型，不能直接传给系统的对齐new重载。
+`out` 指向可容纳 4 个 `int` 的全局内存。align_val_t 是以字节表示对齐值的强类型枚举。示例辅助函数接收已对齐的 32 字节缓冲区，并仅检查该使用场景要求的地址对齐及容量。枚举值 32 本身不会改变存储布局。预期写入 `[32, 0, 1, 0]`。
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+CANN_ASC_STL_API bool reserve(unsigned char* storage, s::size_t bytes, s::align_val_t alignment)
 {
-    constexpr asc::std::align_val_t alignment{64};
-    static_assert(static_cast<asc::std::size_t>(alignment) == 64);
-    return true;
+    using address_type = __UINTPTR_TYPE__;
+    const auto n = static_cast<s::size_t>(alignment);
+    return n == 32 && bytes >= 32 && reinterpret_cast<address_type>(storage) % n == 0;
+}
+
+extern "C" __global__ __vector__ void example_new_align_val_t(__gm__ int* out)
+{
+    alignas(32) unsigned char storage[32]{};
+    const s::align_val_t requested{32};
+    const s::align_val_t smaller{16};
+    out[0] = static_cast<int>(requested);
+    out[1] = requested == smaller;
+    out[2] = static_cast<int>(reserve(storage, sizeof(storage), requested));
+    out[3] = static_cast<int>(reserve(storage, 8, requested));
 }
 ```
 

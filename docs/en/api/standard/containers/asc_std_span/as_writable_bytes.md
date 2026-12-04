@@ -61,28 +61,38 @@ constexpr auto as_writable_bytes(span<T, Extent> value) noexcept
 
 | Return type | Description |
 | --- | --- |
-| `auto` | Returns a non-owning byte view observing the same storage; the original span does not transfer ownership. |
+| `span<byte, N>` | A byte view of the same storage, with length `value.size_bytes()`. |
 
 ## Constraints
 
-- Fixed or dynamic extents are supported, as well as pointers, arrays, and compatible contiguous ranges.
-- In AI Core SIMD programming, this can be used only when the element pointer or range is representable as a standard plain pointer; no non-standard GM/UB pointer overload is provided.
-- The returned byte view does not own the storage; the original range represented by values must cover the entire lifetime of the view's use.
+The input `value` may have fixed or dynamic extent. In the return type, `N` is `Extent * sizeof(T)` for a fixed extent and `dynamic_extent` otherwise. The underlying storage must stay valid for as long as the byte view is used.Elements must be writable and neither const nor volatile.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 4 `int` values. The element type must be writable. The span object itself may be const. The fixed and dynamic byte views update one byte each, so the original array now holds 255 and 0. Its empty suffix also admits a writable byte view. Expected output: `[255, 0, 2, 1]`.
 
 ```cpp
 #include <asc/std/span>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_span_as_writable_bytes(__gm__ int* out)
 {
-    int values[4] = {1, 2, 3, 4};
-    const asc::std::span<int> view(values);
-    const auto bytes = asc::std::as_writable_bytes(view);
-    return bytes.size() == sizeof(values) && bytes.data() ==
-        reinterpret_cast<asc::std::byte*>(values);
+    unsigned char input[] = {0x11, 0x22};
+    s::span<unsigned char, 2> fixed(input);
+    s::span<unsigned char> dynamic = fixed;
+    const auto fixed_copy = fixed;
+    auto bytes = s::as_writable_bytes(fixed_copy);
+    auto runtime_bytes = s::as_writable_bytes(dynamic);
+    static_assert(s::is_same_v<decltype(bytes), s::span<s::byte, 2>>);
+    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<s::byte>>);
+    bytes.front() = s::byte{0xff};
+    runtime_bytes.back() = s::byte{0};
+    out[0] = input[0];
+    out[1] = input[1];
+    out[2] = bytes.size();
+    out[3] = s::as_writable_bytes(dynamic.last(0)).empty();
 }
 ```
 

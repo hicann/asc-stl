@@ -28,37 +28,51 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::signed_integral`判定以下条件：T同时满足integral<T>与is_signed_v<T>。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断类型是否为可以表示负数的整数类型。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_signed_integral只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_signed_integral = asc::std::signed_integral<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool signed_integral = integral<T> && is_signed_v<T>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class T>
+concept signed_integral = integral<T> && is_signed_v<T>;
+}
+```
+
+T 是待检查的类型。可以传入对象类型、引用类型或带 const、volatile 限定的类型。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - T同时满足integral<T>与is_signed_v<T>。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 3 个 `int`。signed char 是有符号整数。unsigned int 不带符号，float 虽可表示负数但不是整数。预期写入 `[1, 0, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::signed_integral<int>);
-static_assert(!asc::std::signed_integral<unsigned int>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_signed_integral(__gm__ int* out)
+{
+    out[0] = s::signed_integral<signed char>;
+    out[1] = s::signed_integral<unsigned int>;
+    out[2] = s::signed_integral<float>;
+}
 ```
 
 ## 关联API

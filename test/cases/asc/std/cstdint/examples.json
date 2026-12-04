@@ -1,106 +1,152 @@
 {
   "directory": "docs/zh/api/standard/language_support/asc_std_cstdint",
   "examples": {
+    "exact_width_limits.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "fast_width_limits.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "fast_width_types.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
     "int16_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "int32_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "int64_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "int8_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
+    },
+    "integer_constant_macros.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     },
     "intptr_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
+    },
+    "least_width_limits.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "least_width_types.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
+    "pointer_max_limits.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     },
     "ptrdiff_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "ptrdiff_min.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
+    },
+    "signal_wide_limits.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
     },
     "size_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "uint16_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uint32_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uint64_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uint8_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uintptr_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     }
   }
 }

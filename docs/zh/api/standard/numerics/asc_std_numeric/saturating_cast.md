@@ -69,19 +69,22 @@ template<class U, class T> constexpr U saturating_cast(T value) noexcept;
 
 ## 调用示例
 
-以下示例将300转换为`unsigned char`；当前目标的该类型最大值为255，结果饱和为255。
+单核调用时，`out` 至少容纳 7 个 `int`。源类型是 int，目标是 8 位 unsigned char。低于下限取 0，范围内保留原值，高于上限取 255。改变目标类型后，255U 转为 signed char 被限制到 127。−128 正好可表示，−129 会被限制到 −128。负数转换到更宽的无符号类型仍以零为下界。预期依次写入 `[0, 42, 255, 127, -128, -128, 1]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_cast<unsigned char>(300);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_cast(__gm__ int* out)
 {
-    return example() == 255;
+    out[0] = s::saturating_cast<unsigned char>(-1);
+    out[1] = s::saturating_cast<unsigned char>(42);
+    out[2] = s::saturating_cast<unsigned char>(300);
+    out[3] = s::saturating_cast<signed char>(255U);
+    out[4] = s::saturating_cast<signed char>(-128);
+    out[5] = s::saturating_cast<signed char>(-129);
+    out[6] = s::saturating_cast<unsigned long long>(-1) == 0ULL;
 }
 ```
 

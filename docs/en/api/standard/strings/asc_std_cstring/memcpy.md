@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::memcpy` copies the specified number of bytes between non-overlapping memory regions; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::memcpy` copies the specified number of bytes between non-overlapping memory regions.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -39,6 +39,8 @@ namespace asc::std {
 template<int = 0> void* memcpy(void* destination, const void* source, size_t count) noexcept;
 } // namespace asc::std
 ```
+
+Device code uses the function template shown above and can call `asc::std::memcpy(dst, src, count)` directly. Hosted builds using GCC 9 or earlier import the system `::memcpy` and use the ordinary function call syntax.
 
 ## Parameters
 
@@ -52,8 +54,8 @@ template<int = 0> void* memcpy(void* destination, const void* source, size_t cou
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `destination` | Output | Destination storage that receives the result. This call executes synchronously and the write is complete when it returns; the destination storage only needs to remain valid for the duration of the call, and sufficient space must be reserved for the content to be written. |
-| `source` | Input | Source data or source object. This call executes synchronously and the read is complete when it returns; the source storage only needs to remain valid for the duration of the call. |
+| `destination` | Output | Writable void* destination with room for at least count bytes. |
+| `source` | Input | Readable const void* source with at least count bytes available. |
 | `count` | Input | Number of bytes to operate on; not automatically converted according to the type size of the source or destination object. |
 
 ## Return Value
@@ -66,21 +68,27 @@ template<int = 0> void* memcpy(void* destination, const void* source, size_t cou
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- The source and destination ranges must not overlap; the caller provides readable input, writable capacity, and any necessary terminating null character as described in Parameters.
+- Both ranges must be valid and disjoint. Copying continues past zero bytes until `count` bytes have been copied. Use `memmove` when the ranges may overlap.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 5 integers to `out` in global memory. Copy three bytes from a const void* source into a separate writable buffer, including the embedded zero. The result is the start of the destination. Calling the same template with explicit <> and a count of zero leaves the final destination byte at 4. Expected output: `[1, 6, 0, 9, 4]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memcpy(__gm__ int* out)
 {
-    const char source[] = "abc";
-    char target[4]{};
-    void* result = asc::std::memcpy(target, source, 4);
-    return result == target && target[0] == 'a' && target[2] == 'c' && target[3] == '\0';
+    const unsigned char src[] = {6, 0, 9};
+    unsigned char dst[] = {1, 2, 3, 4};
+    void* result = s::memcpy(dst, src, 3);
+    s::memcpy<>(dst + 3, src, 0);
+    out[0] = result == dst;
+    for (int i = 0; i < 4; ++i) {
+        out[i + 1] = dst[i];
+    }
 }
 ```
 

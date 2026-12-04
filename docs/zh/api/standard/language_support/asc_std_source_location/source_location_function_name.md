@@ -37,7 +37,6 @@
 所属类型：[`asc::std::source_location`](source_location.md)。
 
 ```cpp
-// asc::std::source_location 类内的声明节选；模板形参和其他成员由所属类提供。
 [[nodiscard]] constexpr const char* function_name() const noexcept;
 ```
 
@@ -49,24 +48,37 @@
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `const char *` | 返回以零字符结尾的只读字符序列指针，其有效期受所属对象约束。 |
+| `const char *` | 返回保存的名称指针。其有效期由所指字符串的存储决定；显式传入 nullptr 时返回 nullptr。 |
 
 ## 约束说明
 
-- 提供标准source_location接口。
-- 当编译器不能直接提供列号时，column()使用标准允许的回退值。
+默认构造的名称指向空字符串。显式传入 nullptr 时，须先判空再读取字符。复制位置会复制指针值，调用方提供的字符串须在读取时有效。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 2 个 `int` 的全局内存。function_name() 无参数，返回 const char*。示例把自动捕获的字符串与编译器给出的当前 Kernel 函数名逐字符比较，并检查名称非空。显式将第二个参数置空时，可以直接比较返回指针。预期写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+CANN_ASC_STL_API constexpr bool same_name(const char* a, const char* b)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    while (*a && *a == *b) {
+        ++a;
+        ++b;
+    }
+    return *a == *b;
+}
+
+extern "C" __global__ __vector__ void example_source_location_source_location_function_name(__gm__ int* out)
+{
+    constexpr auto captured = s::source_location::current();
+    constexpr auto omitted = s::source_location::current(nullptr, nullptr);
+    constexpr bool matches = same_name(captured.function_name(), __builtin_FUNCTION());
+    out[0] = matches && captured.function_name()[0] != '\0';
+    out[1] = omitted.function_name() == nullptr;
 }
 ```
 

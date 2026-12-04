@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/execution>`。
+头文件为 `<asc/std/execution>`。
 
-`asc::std::execution::sequenced_policy`标记标准执行策略形式；具体执行路径以本页约束为准。
+`sequenced_policy` 是执行策略类型，对应的预定义常量为 `seq`。函数可以用这一类型区分接收不同策略的重载。
 
 标准语义参考：[cppreference `execution`](https://en.cppreference.com/w/cpp/header/execution)。
 
@@ -42,21 +42,26 @@ class sequenced_policy;
 
 ## 约束说明
 
-- 提供四种执行策略类型、对象和特征。
-- 已提供的算法重载采用符合标准的顺序执行语义。
+在 Kernel 中可使用策略类型和常量。调用具体算法前，还需检查该算法的策略重载是否支持当前设备执行方式。策略对象本身不会启动线程或决定并行度。
 
 ## 调用示例
 
-以下示例检查执行策略标记类型。该类型本身不启动任务；算法是否接受某个策略，以对应算法的重载为准。
+`out` 指向全局内存，可写入 3 个 `int`。`sequenced_policy` 是可用花括号构造的策略类型。这里分别检查局部对象是否属于执行策略、与 `par` 的按值副本是否同型，以及 `seq` 是否是本类型的常量。构造策略对象本身不会启动工作线程。预期写入 `[1, 0, 1]`。
 
 ```cpp
 #include <asc/std/execution>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_execution_execution_sequenced_policy(__gm__ int* out)
 {
-    static_assert(asc::std::is_execution_policy_v<asc::std::execution::sequenced_policy>);
-    static_assert(!asc::std::is_execution_policy_v<int>);
-    return true;
+    using policy = s::execution::sequenced_policy;
+    policy p{};
+    auto other = s::execution::par;
+    out[0] = s::is_execution_policy<decltype(p)>::value;
+    out[1] = s::is_same_v<policy, decltype(other)>;
+    out[2] = s::is_same_v<const policy, decltype(s::execution::seq)>;
 }
 ```
 

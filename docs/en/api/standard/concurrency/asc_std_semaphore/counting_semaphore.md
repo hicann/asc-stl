@@ -30,36 +30,59 @@ Header: `<asc/std/semaphore>`.
 
 `asc::std::counting_semaphore` coordinates threads acquiring and releasing resources through a permit count.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore).
 
 ## Declaration
 
 ```cpp
 namespace asc::std {
-template<ptrdiff_t least_max_value = INT_MAX> class counting_semaphore;
+template<ptrdiff_t least_max_value = INT_MAX>
+class counting_semaphore {
+public:
+    static constexpr long long max() noexcept;
+    explicit counting_semaphore(long long initial) noexcept;
+    counting_semaphore(const counting_semaphore&) = delete;
+    counting_semaphore& operator=(const counting_semaphore&) = delete;
+    void release(long long update = 1) noexcept;
+    bool try_acquire() noexcept;
+    void acquire() noexcept;
+};
 } // namespace asc::std
 ```
 
+These are the SIMT declarations. On the Host the constructor also defaults initial to zero. The nonnegative ptrdiff_t template argument least_max_value determines the long long returned by max(). The API provides untimed acquisition and a nonblocking try. It has no try_acquire_for or try_acquire_until members.
+
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A Host object uses ordinary memory. On Ascend 950, construct the object in aligned global memory before sharing it with AI Core SIMT threads. Destroy it and reuse its storage only after all accesses and waits have ended. The synchronization type is unavailable in AI Core SIMD code.
+
+The copy constructor and copy assignment operator are deleted. Threads access the same synchronization object through a pointer or reference.
+
+The kernel checks both copy restrictions at compile time.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The template argument 3 specifies the required maximum count, and constructor argument 1 is the number initially available. Take the first permit, then release two. After acquire() consumes one, only one further try_acquire() succeeds. Expected output: `[1, 1, 0]`.
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_counting_semaphore(int* out, void* storage)
 {
-    asc::std::counting_semaphore<2> permits(0);
-    if (permits.try_acquire()) return false;
-    permits.release();
-    return permits.try_acquire() && !permits.try_acquire();
+    using Counter = s::counting_semaphore<3>;
+    static_assert(!s::is_copy_constructible_v<Counter>);
+    static_assert(!s::is_copy_assignable_v<Counter>);
+    auto* gate = ::new (storage) Counter(1);
+    out[0] = gate->try_acquire();
+    gate->release(2);
+    gate->acquire();
+    out[1] = gate->try_acquire();
+    out[2] = gate->try_acquire();
+    gate->~Counter();
 }
 ```
 

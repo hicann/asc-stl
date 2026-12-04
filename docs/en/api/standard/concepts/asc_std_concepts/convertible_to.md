@@ -28,37 +28,53 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::convertible_to` determines the following condition: From is implicitly convertible to To and static_cast<To>(declval<From>()) is valid; the corresponding explicit and implicit conversions must also satisfy consistent value semantics.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Checks whether the source type supports both implicit and explicit conversion to the target type. The two conversions must produce equivalent values.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_convertible_to is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class From, class To>
-inline constexpr bool satisfies_convertible_to = asc::std::convertible_to<From, To>;
+namespace asc::std {
+template <class From, class To>
+inline constexpr bool convertible_to = __convertible_to_impl<From, To>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class From, class To>
+concept convertible_to = is_convertible_v<From, To> && requires { static_cast<To>(::asc::std::declval<From>()); };
+}
+```
+
+From is the source expression type. To is the destination type. Their order determines the direction of conversion.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - From is implicitly convertible to To and static_cast<To>(declval<From>()) is valid; the corresponding explicit and implicit conversions must also satisfy consistent value semantics.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. A short converts implicitly to int. Constructing Count requires an explicit conversion, so the second check is false. Adding const to the pointed-to type is a valid conversion. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::convertible_to<int, double>);
-static_assert(!asc::std::convertible_to<int*, int>);
+namespace s = asc::std;
+
+struct Count { CANN_ASC_STL_API explicit Count(int); };
+
+extern "C" __global__ __vector__ void example_concepts_convertible_to(__gm__ int* out)
+{
+    out[0] = s::convertible_to<short, int>;
+    out[1] = s::convertible_to<int, Count>;
+    out[2] = s::convertible_to<int*, const int*>;
+}
 ```
 
 ## Related APIs

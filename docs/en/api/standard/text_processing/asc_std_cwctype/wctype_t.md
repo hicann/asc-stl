@@ -28,15 +28,13 @@
 
 Header: `<asc/std/cwctype>`.
 
-`asc::std::wctype_t` identifies the time, character conversion, or wide character type corresponding to the current ABI.
-
-This interface is available on Host (full interface) and Device (C locale related interfaces).
+`asc::std::wctype_t` stores a wide-character classification descriptor returned by wctype.
 
 Standard semantics reference: [cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype).
 
 ## Declaration
 
-Host preserves the system type identity:
+The host uses the type from its standard library.
 
 ```cpp
 namespace asc::std {
@@ -44,7 +42,7 @@ using wctype_t = ::std::wctype_t;
 }
 ```
 
-Device uses an unsigned integer representation:
+Device code uses `unsigned int`.
 
 ```cpp
 namespace asc::std {
@@ -54,23 +52,29 @@ using wctype_t = unsigned int;
 
 ## Constraints
 
-- The Host behavior is implemented by the system `<cwctype>` and is affected by the current C locale.
-- The wide character classification and case conversion on Device use the C locale as fixed.
-- Host provides the full interface, and the device side provides only the C locale related interfaces.
+Store the descriptor returned by `wctype`. Check for a successful lookup before passing it to `iswctype` in the same environment and locale. On the device its representation is integral, but code should use a named lookup instead of a numeric literal.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+For a single-core launch, `out` must hold at least 4 `int` values. A wctype_t stores the descriptor for a named category. The digit descriptor accepts the final decimal digit '9' and rejects the adjacent colon. The unknown name gives zero. Check the result before applying it. Expected output: `[1, 1, 0, 1]`.
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_wctype_t(__gm__ int* out)
 {
-    asc::std::wctype_t category = asc::std::wctype("digit");
-    return asc::std::iswctype(L'7', category) != 0 && asc::std::iswctype(L'A', category) == 0;
+    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
+    s::wctype_t category = s::wctype(digit);
+    out[0] = category != 0;
+    out[1] = s::iswctype(L'9', category) != 0;
+    out[2] = s::iswctype(L':', category) != 0;
+    const char missing[] = {'?', '\0'};
+    out[3] = s::wctype(missing) == 0;
 }
 ```
+
 
 ## Related APIs
 

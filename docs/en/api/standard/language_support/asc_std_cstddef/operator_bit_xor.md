@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::operator^` performs the corresponding bitwise or shift operation on std::byte values.
+Set each result bit when the two input bits differ, returning a new asc::std::byte.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -46,34 +46,35 @@ constexpr byte operator^(byte lhs, byte rhs) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `lhs` | Input | The left byte operand participating in the bitwise XOR. |
-| `rhs` | Input | The right byte operand participating in the bitwise XOR. |
+| `lhs` | Input | The left operand of type `byte`. |
+| `rhs` | Input | The right operand of type `byte`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `byte` | Returns the value obtained by performing the corresponding bitwise or shift operation on the `byte` operands. |
+| `byte` | Set each result bit when the two input bits differ. |
 
 ## Constraints
 
-- The standard declaration is provided.
+Use asc::std::byte operands and call to_integer to read the result as an integer.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Both operands are bytes. The result 0xc3 contains bits set in exactly one input. The operator returns a new byte and leaves the original value at 240. Expected output in order: `[195, 240]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::byte lhs, asc::std::byte rhs)
-{
-    return asc::std::operator^(lhs, rhs);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_operator_bit_xor(__gm__ int* out)
 {
-    return asc::std::to_integer<unsigned int>(example(asc::std::byte{3}, asc::std::byte{5})) == 6u;
+    s::byte value{0xf0};
+    const s::byte mask{0x33};
+    const s::byte result = (value ^ mask);
+    out[0] = s::to_integer<int>(result);
+    out[1] = s::to_integer<int>(value);
 }
 ```
 

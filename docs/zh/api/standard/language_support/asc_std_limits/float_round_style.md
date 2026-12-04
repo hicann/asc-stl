@@ -50,16 +50,23 @@ enum float_round_style {
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+单核调用时，`out` 至少容纳 7 个 `int`。读取类型报告的舍入方式。float 报告取最近可表示值，int 报告向零取整。随后输出五个枚举成员的整数编码，对应未知、向零、取最近值、向正无穷、向负无穷。预期写入 `[1, 1, -1, 0, 1, 2, 3]`。
 
 ```cpp
 #include <asc/std/limits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_limits_float_round_style(__gm__ int* out)
 {
-    // 查询当前目标float类型的表示和舍入特性。
-    const auto style = asc::std::numeric_limits<float>::round_style;
-    return style == asc::std::round_to_nearest || style == asc::std::round_toward_zero || style == asc::std::round_toward_infinity || style == asc::std::round_toward_neg_infinity || style == asc::std::round_indeterminate;
+    const s::float_round_style mode = s::numeric_limits<float>::round_style;
+    out[0] = mode == s::round_to_nearest;
+    out[1] = s::numeric_limits<int>::round_style == s::round_toward_zero;
+    out[2] = static_cast<int>(s::round_indeterminate);
+    out[3] = static_cast<int>(s::round_toward_zero);
+    out[4] = static_cast<int>(s::round_to_nearest);
+    out[5] = static_cast<int>(s::round_toward_infinity);
+    out[6] = static_cast<int>(s::round_toward_neg_infinity);
 }
 ```
 

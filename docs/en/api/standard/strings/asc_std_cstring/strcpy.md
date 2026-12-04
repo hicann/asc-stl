@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strcpy` copies a narrow string terminated by a zero character; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strcpy` copies a narrow string terminated by a zero character.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -47,7 +47,7 @@ constexpr char* strcpy(char* destination, const char* source);
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `destination` | Output | destination must be writable and accommodate at least strlen(source)+1 bytes, including the terminating null character. |
-| `source` | Input | Source data or source object. This call executes synchronously and the read is complete when it returns; the source storage only needs to remain valid for the duration of the call. |
+| `source` | Input | const char* pointing to a readable, null-terminated source string. |
 
 ## Return Value
 
@@ -59,20 +59,26 @@ constexpr char* strcpy(char* destination, const char* source);
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- The source and destination ranges must not overlap; the caller provides readable input, writable capacity, and any necessary terminating null character as described in Parameters.
+- The ranges must not overlap. Reserve at least `strlen(source) + 1` characters in the destination, including the terminating null.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 4 integers to `out` in global memory. The source and destination do not overlap. The destination needs at least two chars for x and its terminator. The return value points to the destination, and the spare third element retains its question mark. Expected output: `[1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strcpy(__gm__ int* out)
 {
-    char target[4]{};
-    char* result = asc::std::strcpy(target, "abc");
-    return result == target && target[0] == 'a' && target[2] == 'c' && target[3] == '\0';
+    const char src[] = {'x', '\0'};
+    char dst[] = {'?', '?', '?'};
+    char* result = s::strcpy(dst, src);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'x';
+    out[2] = dst[1] == '\0';
+    out[3] = dst[2] == '?';
 }
 ```
 

@@ -8,6 +8,8 @@ Provides fundamental types such as `size_t`, `ptrdiff_t`, `nullptr_t`, and `byte
 #include <asc/std/cstddef>
 ```
 
+For a kernel example, see [operator_shift_left_assign](operator_shift_left_assign.md). The left operand is a byte and the shift count is an int. The result 0xc0 contains the low eight bits after shifting left twice. Compound assignment modifies value and returns a reference to that object.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |
@@ -29,4 +31,5 @@ Provides fundamental types such as `size_t`, `ptrdiff_t`, `nullptr_t`, and `byte
 | [asc::std::ptrdiff_t](ptrdiff_t.md) | Type alias | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::size_t](size_t.md) | Type alias | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::to_integer](to_integer.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [NULL](null.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [offsetof](offsetof.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |

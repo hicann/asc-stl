@@ -34,25 +34,24 @@ Standard semantics reference: [cppreference `cfloat`](https://en.cppreference.co
 
 ## Declaration
 
-This macro is provided by the platform header; the public header keeps its spelling and value and does not invent a substitute macro name.
-
-```cpp
-#include <asc/std/cfloat>
-```
+Use `FLT_EVAL_METHOD` without parentheses. On 950PR the expression has type `int`.
 
 ## Constraints
 
-- Only macros actually supported by the compiler ABI are provided.
+This macro describes how intermediate results are evaluated. The declared types of variables stay the same.
 
 ## Example
 
-The following Host example uses concrete inputs and checks an observable result of the interface.
+`out` points to global memory with room for one `int`. This integer describes intermediate evaluation precision. Zero uses the expression type, 1 evaluates float and double at double precision, 2 uses long double, and −1 means indeterminate. The output is the device compiler's mode. The expected output for this 950PR build is `[0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/type_traits>
 
-static_assert(asc::std::is_same_v<decltype(FLT_EVAL_METHOD), int>);
+extern "C" __global__ __vector__ void example_flt_eval_method(__gm__ int* out)
+{
+    const int mode = FLT_EVAL_METHOD;
+    out[0] = mode;
+}
 ```
 
 ## Related APIs

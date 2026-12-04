@@ -8,6 +8,8 @@
 #include <asc/std/limits>
 ```
 
+按查询类型阅读 [numeric_limits](numeric_limits.md) 的成员表与 Kernel 示例；它同时说明整数、浮点数、未特化类型以及有条件启用的低精度格式。舍入方式和次正规数相关枚举列在下表。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

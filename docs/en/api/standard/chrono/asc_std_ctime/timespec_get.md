@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ctime>`.
 
-`asc::std::timespec_get` is provided by `<asc/std/ctime>`; it is a host-only base time acquisition that forwards to ::timespec_get with base TIME_UTC
+On the Host, timespec_get forwards the timespec pointer and the requested time base to the system function. Use TIME_UTC to request the current calendar time.
 
 Standard semantics reference: [cppreference `ctime`](https://en.cppreference.com/w/cpp/header/ctime).
 
@@ -59,11 +59,11 @@ namespace asc::std {
 
 ## Constraints
 
-- Returns the calendar time value since the epoch, available on the host side.
+- A successful Host call writes the time into the supplied timespec and returns its time base.
 
-## Example
+## Host Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Read the current UTC time. On success the return value is `TIME_UTC` and the nanoseconds field lies between 0 and 999999999.
 
 ```cpp
 #include <asc/std/ctime>
@@ -73,6 +73,37 @@ bool example()
     asc::std::timespec value{};
     const int status = asc::std::timespec_get(&value, TIME_UTC);
     return status == TIME_UTC && value.tv_nsec >= 0 && value.tv_nsec < 1000000000L;
+}
+```
+
+## Example
+
+For a single-core launch, `out` must hold at least 2 `int` values. A kernel can use a timespec supplied by its caller. This example separates 3 seconds and 250000000 nanoseconds into whole seconds and remaining milliseconds, giving 3 and 250. Query the calendar clock with timespec_get and TIME_UTC on the Host. Expected output: `[3, 250]`.
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_timespec_get(__gm__ int* out)
+{
+    const s::timespec supplied{3, 250000000L};
+    out[0] = static_cast<int>(supplied.tv_sec);
+    out[1] = static_cast<int>(supplied.tv_nsec / 1000000L);
+}
+```
+
+This compilation example supplies a writable timespec pointer and TIME_UTC. Device code cannot make this query because its header has no timespec_get declaration.
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_ctime_timespec_get(__gm__ int* out)
+{
+    s::timespec stamp{};
+    out[0] = s::timespec_get(&stamp, TIME_UTC);
 }
 ```
 

@@ -8,6 +8,8 @@
 #include <asc/std/cassert>
 ```
 
+[断言示例](assert.md) 用计数器说明 `NDEBUG` 如何控制条件是否求值。启用断言时，失败的条件会中止当前 Kernel 的正常执行。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

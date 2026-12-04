@@ -32,7 +32,7 @@ Host语义参考：[cppreference字符转换接口](https://en.cppreference.com/
 
 ## 函数原型
 
-Host通过`using`引入系统`std::c16rtomb`，异常说明和参数名称以系统声明为准。以下为Device声明；省略了执行位置宏。Device实现使用的`__SIZE_TYPE__`等价于公开的`asc::std::size_t`。
+以下是设备侧声明。Host 端使用系统的 `std::c16rtomb`。
 
 ```cpp
 namespace asc::std {
@@ -59,21 +59,29 @@ size_t c16rtomb(char* output, char16_t value, mbstate_t* state) noexcept;
 ## 约束说明
 
 - Device不执行UTF多单元续接，不更新state。Host在连续转换中保持同一状态对象，转换不同序列时重新初始化状态。
-- 输入和输出存储在调用期间保持有效；输入范围与输出容量符合参数说明。
+- 设备端通过返回值报告编码错误，出错时不设置 `errno`。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向能容纳 7 个 `int` 的全局内存。char16_t 保存一个 UTF-16 码元，char* 指向一个可写字节，mbstate_t 保存转换状态。Device 使用固定 C 区域设置。0x7f 是可转换的最后一个值，写入一个字节；0x80 返回 size_t(-1)，先前的 127 保留。只查询 ASCII 字母 A 的长度时，输出指针可以为空，返回 1。另检查编码空字符时写一个零字节；设备即使省略输出与状态指针也仍检查 0x80 的取值范围。预期写入 `[1, 127, 1, 127, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cuchar>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cuchar_c16rtomb(__gm__ int* out)
 {
-    char output[8] = {};
-    asc::std::mbstate_t state{};
-    auto count = asc::std::c16rtomb(output, u'A', &state);
-    return count == 1 && output[0] == 'A';
+    s::mbstate_t state{};
+    char byte = '?';
+    out[0] = static_cast<int>(s::c16rtomb(&byte, static_cast<char16_t>(0x7f), &state));
+    out[1] = static_cast<unsigned char>(byte);
+    const auto rejected = s::c16rtomb(&byte, static_cast<char16_t>(0x80), &state);
+    out[2] = rejected == static_cast<s::size_t>(-1);
+    out[3] = static_cast<unsigned char>(byte);
+    out[4] = static_cast<int>(s::c16rtomb(nullptr, u'A', &state));
+    out[5] = s::c16rtomb(&byte, static_cast<char16_t>(0), nullptr) == 1 && byte == 0;
+    out[6] = s::c16rtomb(nullptr, static_cast<char16_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
 }
 ```
 

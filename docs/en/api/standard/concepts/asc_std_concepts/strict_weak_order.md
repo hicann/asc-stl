@@ -28,41 +28,59 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::strict_weak_order` determines a binary relation that constitutes a strict weak ordering: on top of the four call combinations of `relation` all being valid, the semantics additionally require irreflexivity (`r(a, a)` is false), transitivity, and that the incomparability relation (neither `r(a, b)` nor `r(b, a)`) is itself transitive. The compiler does not automatically prove these mathematical properties.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether the comparator can be called for the supplied types. A strict weak order must also obey ordering rules, including that no value precedes itself.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_strict_weak_order is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class R, class T, class U>
-inline constexpr bool satisfies_strict_weak_order = asc::std::strict_weak_order<R, T, U>;
+namespace asc::std {
+template <class R, class T, class U>
+inline constexpr bool strict_weak_order = relation<R, T, U>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class R, class T, class U>
+concept strict_weak_order = relation<R, T, U>;
+}
+```
+
+R is the binary predicate type. T and U are the element types. Calls with (T,T), (U,U), (T,U) and (U,T) must all yield Boolean-testable results.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - The syntactic condition is relation<R,T,U>; it additionally requires the strict relation to be irreflexive and transitive, and the equivalence relation defined by mutual non-less-than to be transitive. The compiler does not automatically prove these mathematical properties.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 5 `int` values. Less takes two ints, and short arguments convert to int. An int* cannot convert to int, making the mixed pointer case fail. Integer less-than never puts a value before itself, and the ordering is transitive. The compiler checks call expressions. The implementer also needs to ensure the ordering laws hold. LessEqual passes the type check, yet it orders 2 before itself. This violates the irreflexivity required of a strict weak order. Expected output: `[1, 0, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct increment { int operator()(int value) const { return value + 1; } };
+namespace s = asc::std;
 
-struct less { bool operator()(int left, int right) const { return left < right; } };
+struct Less {
+    CANN_ASC_STL_API bool operator()(int a, int b) const { return a < b; }
+};
 
-static_assert(asc::std::strict_weak_order<less, int, int>);
-static_assert(!asc::std::strict_weak_order<increment, int, int>);
+struct LessEqual { CANN_ASC_STL_API bool operator()(int a, int b) const { return a <= b; } };
+
+extern "C" __global__ __vector__ void example_concepts_strict_weak_order(__gm__ int* out)
+{
+    out[0] = s::strict_weak_order<Less, int, short>;
+    out[1] = s::strict_weak_order<Less, int, int*>;
+    out[2] = s::strict_weak_order<Less, int, int>;
+    out[3] = s::strict_weak_order<LessEqual, int, int>;
+    out[4] = LessEqual{}(2, 2);
+}
 ```
 
 ## Related APIs

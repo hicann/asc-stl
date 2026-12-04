@@ -40,21 +40,21 @@
 
 ## 约束说明
 
-- 提供标准声明。
+type 应为标准布局类型，member 为其非静态数据成员且不能是位域。结果为以字节计的 size_t 常量。优先采用系统头提供的宏。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。宏接收标准布局类型 Pair 和成员名。偏移按字节计，第一个 int 从 0 开始，第二个紧随第一个。预期依次写入 `[0, 1]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-#ifndef offsetof
-#error "offsetof is required by this public Header"
-#endif
-struct record { int first; int second; };
-static_assert(offsetof(record, first) == 0);
-static_assert(offsetof(record, second) == sizeof(int));
+extern "C" __global__ __vector__ void example_offsetof(__gm__ int* out)
+{
+    struct Pair { int first; int second; };
+    out[0] = offsetof(Pair, first);
+    out[1] = offsetof(Pair, second) == sizeof(int);
+}
 ```
 
 ## 关联API

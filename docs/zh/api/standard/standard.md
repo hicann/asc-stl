@@ -126,8 +126,8 @@
 | [asc::std::upper_bound](algorithms/asc_std_algorithm/upper_bound.md) | asc/std/algorithm | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::array](containers/asc_std_array/array.md) | asc/std/array | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::get](containers/asc_std_array/get.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [`asc::std::operator!=`（array重载）（函数模板）](containers/asc_std_array/operator_not_equal.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [`asc::std::operator==`（array重载）（函数模板）](containers/asc_std_array/operator_equal.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator!=`（array）](containers/asc_std_array/operator_not_equal.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator==`（array）](containers/asc_std_array/operator_equal.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::to_array](containers/asc_std_array/to_array.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::tuple_element](containers/asc_std_array/tuple_element.md) | asc/std/array | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::tuple_size](containers/asc_std_array/tuple_size.md) | asc/std/array | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -259,6 +259,7 @@
 | [asc::std::barrier::barrier](concurrency/asc_std_barrier/barrier_barrier.md) | asc/std/barrier | 构造函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::barrier::max](concurrency/asc_std_barrier/barrier_max.md) | asc/std/barrier | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::barrier::wait](concurrency/asc_std_barrier/barrier_wait.md) | asc/std/barrier | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::barrier::operator=](concurrency/asc_std_barrier/barrier_operator_assign.md) | asc/std/barrier | 已删除的成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bit_cast](utilities/asc_std_bit/bit_cast.md) | asc/std/bit | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bit_ceil](utilities/asc_std_bit/bit_ceil.md) | asc/std/bit | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bit_floor](utilities/asc_std_bit/bit_floor.md) | asc/std/bit | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -321,9 +322,47 @@
 | [EDOM](diagnostics/asc_std_cerrno/edom.md) | asc/std/cerrno | 宏 | C++17+ | Host（完整接口）、Device（常量接口） | Ascend 950 |
 | [EILSEQ](diagnostics/asc_std_cerrno/eilseq.md) | asc/std/cerrno | 宏 | C++17+ | Host（完整接口）、Device（常量接口） | Ascend 950 |
 | [ERANGE](diagnostics/asc_std_cerrno/erange.md) | asc/std/cerrno | 宏 | C++17+ | Host（完整接口）、Device（常量接口） | Ascend 950 |
-| [errno](diagnostics/asc_std_cerrno/errno.md) | asc/std/cerrno | 宏 | C++17+ | Host（完整接口）、Device（常量接口） | Ascend 950 |
+| [errno](diagnostics/asc_std_cerrno/errno.md) | asc/std/cerrno | 宏 | C++17+ | 仅 Host，可读写的 errno 状态 | Ascend 950 |
 | [DECIMAL_DIG](language_support/asc_std_cfloat/decimal_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [FLT_EVAL_METHOD](language_support/asc_std_cfloat/flt_eval_method.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_DECIMAL_DIG](language_support/asc_std_cfloat/dbl_decimal_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_DIG](language_support/asc_std_cfloat/dbl_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_EPSILON](language_support/asc_std_cfloat/dbl_epsilon.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_HAS_SUBNORM](language_support/asc_std_cfloat/dbl_has_subnorm.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_MANT_DIG](language_support/asc_std_cfloat/dbl_mant_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_MAX](language_support/asc_std_cfloat/dbl_max.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_MAX_10_EXP](language_support/asc_std_cfloat/dbl_max_10_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_MAX_EXP](language_support/asc_std_cfloat/dbl_max_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_MIN](language_support/asc_std_cfloat/dbl_min.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_MIN_10_EXP](language_support/asc_std_cfloat/dbl_min_10_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_MIN_EXP](language_support/asc_std_cfloat/dbl_min_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [DBL_TRUE_MIN](language_support/asc_std_cfloat/dbl_true_min.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_DECIMAL_DIG](language_support/asc_std_cfloat/flt_decimal_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_DIG](language_support/asc_std_cfloat/flt_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_EPSILON](language_support/asc_std_cfloat/flt_epsilon.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_HAS_SUBNORM](language_support/asc_std_cfloat/flt_has_subnorm.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_MANT_DIG](language_support/asc_std_cfloat/flt_mant_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_MAX](language_support/asc_std_cfloat/flt_max.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_MAX_10_EXP](language_support/asc_std_cfloat/flt_max_10_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_MAX_EXP](language_support/asc_std_cfloat/flt_max_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_MIN](language_support/asc_std_cfloat/flt_min.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_MIN_10_EXP](language_support/asc_std_cfloat/flt_min_10_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_MIN_EXP](language_support/asc_std_cfloat/flt_min_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_RADIX](language_support/asc_std_cfloat/flt_radix.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_ROUNDS](language_support/asc_std_cfloat/flt_rounds.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [FLT_TRUE_MIN](language_support/asc_std_cfloat/flt_true_min.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_DECIMAL_DIG](language_support/asc_std_cfloat/ldbl_decimal_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_DIG](language_support/asc_std_cfloat/ldbl_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_EPSILON](language_support/asc_std_cfloat/ldbl_epsilon.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_HAS_SUBNORM](language_support/asc_std_cfloat/ldbl_has_subnorm.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_MANT_DIG](language_support/asc_std_cfloat/ldbl_mant_dig.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_MAX](language_support/asc_std_cfloat/ldbl_max.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_MAX_10_EXP](language_support/asc_std_cfloat/ldbl_max_10_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_MAX_EXP](language_support/asc_std_cfloat/ldbl_max_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_MIN](language_support/asc_std_cfloat/ldbl_min.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_MIN_10_EXP](language_support/asc_std_cfloat/ldbl_min_10_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_MIN_EXP](language_support/asc_std_cfloat/ldbl_min_exp.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LDBL_TRUE_MIN](language_support/asc_std_cfloat/ldbl_true_min.md) | asc/std/cfloat | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::errc](text_processing/asc_std_charconv/errc.md) | asc/std/charconv | 枚举 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::from_chars（函数）](text_processing/asc_std_charconv/from_chars_function.md) | asc/std/charconv | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::from_chars（函数模板）](text_processing/asc_std_charconv/from_chars_function_template.md) | asc/std/charconv | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -566,6 +605,19 @@
 | [ULLONG_MAX](language_support/asc_std_climits/ullong_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [ULONG_MAX](language_support/asc_std_climits/ulong_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [USHRT_MAX](language_support/asc_std_climits/ushrt_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [CHAR_MAX](language_support/asc_std_climits/char_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [CHAR_MIN](language_support/asc_std_climits/char_min.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_MAX](language_support/asc_std_climits/int_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_MIN](language_support/asc_std_climits/int_min.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LLONG_MAX](language_support/asc_std_climits/llong_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LLONG_MIN](language_support/asc_std_climits/llong_min.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LONG_MAX](language_support/asc_std_climits/long_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [LONG_MIN](language_support/asc_std_climits/long_min.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [MB_LEN_MAX](language_support/asc_std_climits/mb_len_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [SCHAR_MAX](language_support/asc_std_climits/schar_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [SCHAR_MIN](language_support/asc_std_climits/schar_min.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [SHRT_MAX](language_support/asc_std_climits/shrt_max.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [SHRT_MIN](language_support/asc_std_climits/shrt_min.md) | asc/std/climits | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [FP_ILOGB0](numerics/asc_std_cmath/fp_ilogb0.md) | asc/std/cmath | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [FP_ILOGBNAN](numerics/asc_std_cmath/fp_ilogbnan.md) | asc/std/cmath | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [FP_INFINITE](numerics/asc_std_cmath/fp_infinite.md) | asc/std/cmath | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -706,10 +758,10 @@
 | [asc::std::tgammaf](numerics/asc_std_cmath/tgammaf.md) | asc/std/cmath | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::trunc](numerics/asc_std_cmath/trunc.md) | asc/std/cmath | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::truncf](numerics/asc_std_cmath/truncf.md) | asc/std/cmath | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::compare_partial_order_fallback](language_support/asc_std_compare/compare_partial_order_fallback.md) | asc/std/compare | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::compare_strong_order_fallback](language_support/asc_std_compare/compare_strong_order_fallback.md) | asc/std/compare | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::compare_partial_order_fallback](language_support/asc_std_compare/compare_partial_order_fallback.md) | asc/std/compare | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::compare_strong_order_fallback](language_support/asc_std_compare/compare_strong_order_fallback.md) | asc/std/compare | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::compare_three_way](language_support/asc_std_compare/compare_three_way.md) | asc/std/compare | 类 | C++20+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::compare_weak_order_fallback](language_support/asc_std_compare/compare_weak_order_fallback.md) | asc/std/compare | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::compare_weak_order_fallback](language_support/asc_std_compare/compare_weak_order_fallback.md) | asc/std/compare | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::is_eq](language_support/asc_std_compare/is_eq.md) | asc/std/compare | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::is_gt](language_support/asc_std_compare/is_gt.md) | asc/std/compare | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::is_gteq](language_support/asc_std_compare/is_gteq.md) | asc/std/compare | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -719,6 +771,9 @@
 | [asc::std::partial_ordering](language_support/asc_std_compare/partial_ordering.md) | asc/std/compare | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::strong_ordering](language_support/asc_std_compare/strong_ordering.md) | asc/std/compare | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::weak_ordering](language_support/asc_std_compare/weak_ordering.md) | asc/std/compare | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`strong_ordering` — `operator==, operator!=, operator<, operator<=, operator>, operator>=`](language_support/asc_std_compare/strong_ordering.md) | asc/std/compare | 自由函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`weak_ordering` — `operator==, operator!=, operator<, operator<=, operator>, operator>=`](language_support/asc_std_compare/weak_ordering.md) | asc/std/compare | 自由函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`partial_ordering` — `operator==, operator!=, operator<, operator<=, operator>, operator>=`](language_support/asc_std_compare/partial_ordering.md) | asc/std/compare | 自由函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::arg](numerics/asc_std_complex/arg.md) | asc/std/complex | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::complex](numerics/asc_std_complex/complex.md) | asc/std/complex | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::complex::complex](numerics/asc_std_complex/complex_complex.md) | asc/std/complex | 构造函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -774,6 +829,7 @@
 | [asc::std::totally_ordered](concepts/asc_std_concepts/totally_ordered.md) | asc/std/concepts | C++17：布尔变量模板；C++20+：概念 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::totally_ordered_with](concepts/asc_std_concepts/totally_ordered_with.md) | asc/std/concepts | C++17：布尔变量模板；C++20+：概念 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::unsigned_integral](concepts/asc_std_concepts/unsigned_integral.md) | asc/std/concepts | C++17：布尔变量模板；C++20+：概念 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::ranges::swap](concepts/asc_std_concepts/ranges_swap.md) | asc/std/concepts | 变量 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::byte](language_support/asc_std_cstddef/byte.md) | asc/std/cstddef | 枚举 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::max_align_t](language_support/asc_std_cstddef/max_align_t.md) | asc/std/cstddef | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::nullptr_t](language_support/asc_std_cstddef/nullptr_t.md) | asc/std/cstddef | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -792,6 +848,7 @@
 | [asc::std::size_t](language_support/asc_std_cstddef/size_t.md) | asc/std/cstddef | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::to_integer](language_support/asc_std_cstddef/to_integer.md) | asc/std/cstddef | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [offsetof](language_support/asc_std_cstddef/offsetof.md) | asc/std/cstddef | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [NULL](language_support/asc_std_cstddef/null.md) | asc/std/cstddef | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [PTRDIFF_MAX](language_support/asc_std_cstdint/ptrdiff_max.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [PTRDIFF_MIN](language_support/asc_std_cstdint/ptrdiff_min.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [SIZE_MAX](language_support/asc_std_cstdint/size_max.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -805,6 +862,80 @@
 | [asc::std::uint64_t](language_support/asc_std_cstdint/uint64_t.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::uint8_t](language_support/asc_std_cstdint/uint8_t.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::uintptr_t](language_support/asc_std_cstdint/uintptr_t.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_least8_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_least8_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_least16_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_least16_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_least32_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_least32_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_least64_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_least64_t](language_support/asc_std_cstdint/least_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_fast8_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_fast8_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_fast16_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_fast16_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_fast32_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_fast32_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::int_fast64_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::uint_fast64_t](language_support/asc_std_cstdint/fast_width_types.md) | asc/std/cstdint | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT8_MIN](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT8_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT8_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT16_MIN](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT16_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT16_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT32_MIN](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT32_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT32_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT64_MIN](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT64_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT64_MAX](language_support/asc_std_cstdint/exact_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST8_MIN](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST8_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_LEAST8_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST16_MIN](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST16_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_LEAST16_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST32_MIN](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST32_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_LEAST32_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST64_MIN](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_LEAST64_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_LEAST64_MAX](language_support/asc_std_cstdint/least_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST8_MIN](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST8_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_FAST8_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST16_MIN](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST16_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_FAST16_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST32_MIN](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST32_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_FAST32_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST64_MIN](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT_FAST64_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT_FAST64_MAX](language_support/asc_std_cstdint/fast_width_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INTPTR_MIN](language_support/asc_std_cstdint/pointer_max_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INTPTR_MAX](language_support/asc_std_cstdint/pointer_max_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINTPTR_MAX](language_support/asc_std_cstdint/pointer_max_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INTMAX_MIN](language_support/asc_std_cstdint/pointer_max_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INTMAX_MAX](language_support/asc_std_cstdint/pointer_max_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINTMAX_MAX](language_support/asc_std_cstdint/pointer_max_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [SIG_ATOMIC_MIN](language_support/asc_std_cstdint/signal_wide_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [SIG_ATOMIC_MAX](language_support/asc_std_cstdint/signal_wide_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [WCHAR_MIN](language_support/asc_std_cstdint/signal_wide_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [WCHAR_MAX](language_support/asc_std_cstdint/signal_wide_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [WINT_MIN](language_support/asc_std_cstdint/signal_wide_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [WINT_MAX](language_support/asc_std_cstdint/signal_wide_limits.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT8_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT8_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT16_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT16_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT32_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT32_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INT64_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINT64_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [INTMAX_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [UINTMAX_C](language_support/asc_std_cstdint/integer_constant_macros.md) | asc/std/cstdint | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::div](utilities/asc_std_cstdlib/div.md) | asc/std/cstdlib | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::div_t](utilities/asc_std_cstdlib/div_t.md) | asc/std/cstdlib | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::div_t::quot](utilities/asc_std_cstdlib/div_t_quot.md) | asc/std/cstdlib | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -819,6 +950,11 @@
 | [asc::std::lldiv_t](utilities/asc_std_cstdlib/lldiv_t.md) | asc/std/cstdlib | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::lldiv_t::quot](utilities/asc_std_cstdlib/lldiv_t_quot.md) | asc/std/cstdlib | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::lldiv_t::rem](utilities/asc_std_cstdlib/lldiv_t_rem.md) | asc/std/cstdlib | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::abs](utilities/asc_std_cstdlib/abs.md) | asc/std/cstdlib | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::fabs](utilities/asc_std_cstdlib/fabs.md) | asc/std/cstdlib | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::fabsf](utilities/asc_std_cstdlib/fabs.md) | asc/std/cstdlib | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::fabsl](utilities/asc_std_cstdlib/fabs.md) | asc/std/cstdlib | 函数 | C++17+ | 启用 long double 的 Host | Ascend 950 |
+| [asc::std::aligned_alloc](utilities/asc_std_cstdlib/aligned_alloc.md) | asc/std/cstdlib | 函数 | `C++17+` | 仅 Host | Ascend 950 |
 | [asc::std::memchr](strings/asc_std_cstring/memchr.md) | asc/std/cstring | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::memcmp](strings/asc_std_cstring/memcmp.md) | asc/std/cstring | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::memcpy](strings/asc_std_cstring/memcpy.md) | asc/std/cstring | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -837,12 +973,20 @@
 | [asc::std::strrchr](strings/asc_std_cstring/strrchr.md) | asc/std/cstring | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::strspn](strings/asc_std_cstring/strspn.md) | asc/std/cstring | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::strstr](strings/asc_std_cstring/strstr.md) | asc/std/cstring | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::size_t](strings/asc_std_cstring/size_t.md) | asc/std/cstring | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [NULL](strings/asc_std_cstring/null.md) | asc/std/cstring | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [CLOCKS_PER_SEC](chrono/asc_std_ctime/clocks_per_sec.md) | asc/std/ctime | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [TIME_UTC](chrono/asc_std_ctime/time_utc.md) | asc/std/ctime | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::clock](chrono/asc_std_ctime/clock.md) | asc/std/ctime | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::clock_t](chrono/asc_std_ctime/clock_t.md) | asc/std/ctime | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::difftime](chrono/asc_std_ctime/difftime.md) | asc/std/ctime | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::time_t](chrono/asc_std_ctime/time_t.md) | asc/std/ctime | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::size_t](chrono/asc_std_ctime/size_t.md) | asc/std/ctime | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::timespec](chrono/asc_std_ctime/timespec.md) | asc/std/ctime | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::time](chrono/asc_std_ctime/time.md) | asc/std/ctime | 函数 | `C++17+` | Host | Ascend 950 |
+| [asc::std::timespec_get](chrono/asc_std_ctime/timespec_get.md) | asc/std/ctime | 函数 | `C++17+` | Host | Ascend 950 |
+| [asc::std::timespec::tv_sec](chrono/asc_std_ctime/timespec.md) | asc/std/ctime | 数据成员 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::timespec::tv_nsec](chrono/asc_std_ctime/timespec.md) | asc/std/ctime | 数据成员 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::c16rtomb](text_processing/asc_std_cuchar/c16rtomb.md) | asc/std/cuchar | 函数 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::c32rtomb](text_processing/asc_std_cuchar/c32rtomb.md) | asc/std/cuchar | 函数 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::c8rtomb](text_processing/asc_std_cuchar/c8rtomb.md) | asc/std/cuchar | 函数 | C++20+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
@@ -904,6 +1048,8 @@
 | [asc::std::wctrans_t](text_processing/asc_std_cwctype/wctrans_t.md) | asc/std/cwctype | 类型别名 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::wctype](text_processing/asc_std_cwctype/wctype.md) | asc/std/cwctype | 函数 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::wctype_t](text_processing/asc_std_cwctype/wctype_t.md) | asc/std/cwctype | 类型别名 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
+| [WEOF](text_processing/asc_std_cwctype/weof.md) | asc/std/cwctype | 宏 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
+| [asc::std::wint_t](text_processing/asc_std_cwctype/wint_t.md) | asc/std/cwctype | 类型别名 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::deque](containers/asc_std_deque/deque.md) | asc/std/deque | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::deque::allocator_type](containers/asc_std_deque/deque_allocator_type.md) | asc/std/deque | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::deque::back](containers/asc_std_deque/deque_back.md) | asc/std/deque | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -1554,6 +1700,7 @@
 | [asc::std::destroying_delete](language_support/asc_std_new/destroying_delete.md) | asc/std/new | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::nothrow](language_support/asc_std_new/nothrow.md) | asc/std/new | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::nothrow_t](language_support/asc_std_new/nothrow_t.md) | asc/std/new | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::launder](language_support/asc_std_new/launder.md) | asc/std/new | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::e_v](numerics/asc_std_numbers/e_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::egamma_v](numerics/asc_std_numbers/egamma_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::inv_pi_v](numerics/asc_std_numbers/inv_pi_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -1563,23 +1710,36 @@
 | [asc::std::ln2_v](numerics/asc_std_numbers/ln2_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::log10e_v](numerics/asc_std_numbers/log10e_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::log2e_v](numerics/asc_std_numbers/log2e_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::e](numerics/asc_std_numbers/numbers_e.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::egamma](numerics/asc_std_numbers/numbers_egamma.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::inv_pi](numerics/asc_std_numbers/numbers_inv_pi.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::inv_sqrt3](numerics/asc_std_numbers/numbers_inv_sqrt3.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::inv_sqrtpi](numerics/asc_std_numbers/numbers_inv_sqrtpi.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::ln10](numerics/asc_std_numbers/numbers_ln10.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::ln2](numerics/asc_std_numbers/numbers_ln2.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::log10e](numerics/asc_std_numbers/numbers_log10e.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::log2e](numerics/asc_std_numbers/numbers_log2e.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::phi](numerics/asc_std_numbers/numbers_phi.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::pi](numerics/asc_std_numbers/numbers_pi.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::sqrt2](numerics/asc_std_numbers/numbers_sqrt2.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::numbers::sqrt3](numerics/asc_std_numbers/numbers_sqrt3.md) | asc/std/numbers | 变量 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::e](numerics/asc_std_numbers/numbers_e.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::egamma](numerics/asc_std_numbers/numbers_egamma.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::inv_pi](numerics/asc_std_numbers/numbers_inv_pi.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::inv_sqrt3](numerics/asc_std_numbers/numbers_inv_sqrt3.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::inv_sqrtpi](numerics/asc_std_numbers/numbers_inv_sqrtpi.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::ln10](numerics/asc_std_numbers/numbers_ln10.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::ln2](numerics/asc_std_numbers/numbers_ln2.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::log10e](numerics/asc_std_numbers/numbers_log10e.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::log2e](numerics/asc_std_numbers/numbers_log2e.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::phi](numerics/asc_std_numbers/numbers_phi.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::pi](numerics/asc_std_numbers/numbers_pi.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::sqrt2](numerics/asc_std_numbers/numbers_sqrt2.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
+| [asc::std::numbers::sqrt3](numerics/asc_std_numbers/numbers_sqrt3.md) | asc/std/numbers | 变量 | C++17+ | Host；AI Core SIMD/SIMT 编译期常量 | Ascend 950 |
 | [asc::std::phi_v](numerics/asc_std_numbers/phi_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::pi_v](numerics/asc_std_numbers/pi_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::sqrt2_v](numerics/asc_std_numbers/sqrt2_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::sqrt3_v](numerics/asc_std_numbers/sqrt3_v.md) | asc/std/numbers | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::e_v](numerics/asc_std_numbers/numbers_e_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::egamma_v](numerics/asc_std_numbers/numbers_egamma_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::inv_pi_v](numerics/asc_std_numbers/numbers_inv_pi_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::inv_sqrt3_v](numerics/asc_std_numbers/numbers_inv_sqrt3_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::inv_sqrtpi_v](numerics/asc_std_numbers/numbers_inv_sqrtpi_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::ln10_v](numerics/asc_std_numbers/numbers_ln10_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::ln2_v](numerics/asc_std_numbers/numbers_ln2_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::log10e_v](numerics/asc_std_numbers/numbers_log10e_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::log2e_v](numerics/asc_std_numbers/numbers_log2e_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::phi_v](numerics/asc_std_numbers/numbers_phi_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::pi_v](numerics/asc_std_numbers/numbers_pi_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::sqrt2_v](numerics/asc_std_numbers/numbers_sqrt2_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::numbers::sqrt3_v](numerics/asc_std_numbers/numbers_sqrt3_v.md) | asc/std/numbers | 变量模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::accumulate](numerics/asc_std_numeric/accumulate.md) | asc/std/numeric | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::adjacent_difference](numerics/asc_std_numeric/adjacent_difference.md) | asc/std/numeric | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::exclusive_scan](numerics/asc_std_numeric/exclusive_scan.md) | asc/std/numeric | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -1948,6 +2108,7 @@
 | [asc::std::counting_semaphore::max](concurrency/asc_std_semaphore/counting_semaphore_max.md) | asc/std/semaphore | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::counting_semaphore::release](concurrency/asc_std_semaphore/counting_semaphore_release.md) | asc/std/semaphore | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::counting_semaphore::try_acquire](concurrency/asc_std_semaphore/counting_semaphore_try_acquire.md) | asc/std/semaphore | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::counting_semaphore::counting_semaphore](concurrency/asc_std_semaphore/counting_semaphore_counting_semaphore.md) | asc/std/semaphore | 构造函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::set](containers/asc_std_set/set.md) | asc/std/set | 类模板 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::set::begin](containers/asc_std_set/set_begin.md) | asc/std/set | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::set::clear](containers/asc_std_set/set_clear.md) | asc/std/set | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -1974,6 +2135,8 @@
 | [asc::std::shared_lock::try_lock](concurrency/asc_std_shared_mutex/shared_lock_try_lock.md) | asc/std/shared_mutex | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::shared_lock::unlock](concurrency/asc_std_shared_mutex/shared_lock_unlock.md) | asc/std/shared_mutex | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::shared_lock::~shared_lock](concurrency/asc_std_shared_mutex/shared_lock_destructor_shared_lock.md) | asc/std/shared_mutex | 析构函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::swap](concurrency/asc_std_shared_mutex/shared_lock_swap.md) | asc/std/shared_mutex | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::shared_lock::operator bool](concurrency/asc_std_shared_mutex/shared_lock_owns_lock.md) | asc/std/shared_mutex | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::source_location](language_support/asc_std_source_location/source_location.md) | asc/std/source_location | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::source_location::column](language_support/asc_std_source_location/source_location_column.md) | asc/std/source_location | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::source_location::current](language_support/asc_std_source_location/source_location_current.md) | asc/std/source_location | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -1982,9 +2145,39 @@
 | [asc::std::source_location::line](language_support/asc_std_source_location/source_location_line.md) | asc/std/source_location | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::source_location::source_location](language_support/asc_std_source_location/source_location_source_location.md) | asc/std/source_location | 构造函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::source_location::~source_location](language_support/asc_std_source_location/source_location_destructor_source_location.md) | asc/std/source_location | 析构函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::source_location::operator=](language_support/asc_std_source_location/source_location_operator_assign.md) | asc/std/source_location | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::as_bytes](containers/asc_std_span/as_bytes.md) | asc/std/span | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::as_writable_bytes](containers/asc_std_span/as_writable_bytes.md) | asc/std/span | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::span](containers/asc_std_span/span.md) | asc/std/span | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::dynamic_extent](containers/asc_std_span/dynamic_extent.md) | asc/std/span | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::ranges::enable_borrowed_range](containers/asc_std_span/ranges_enable_borrowed_range.md) | asc/std/span | 变量模板特化 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::ranges::enable_view](containers/asc_std_span/ranges_enable_view.md) | asc/std/span | 变量模板特化 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::element_type](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::value_type](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::size_type](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::difference_type](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::pointer](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::const_pointer](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::reference](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::const_reference](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::iterator](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::reverse_iterator](containers/asc_std_span/span_types.md) | asc/std/span | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::data](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::front](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::back](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::operator\[\]](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::size](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::size_bytes](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::empty](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::begin](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::end](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::rbegin](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::rend](containers/asc_std_span/span_access.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::first](containers/asc_std_span/span_slices.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::last](containers/asc_std_span/span_slices.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::subspan](containers/asc_std_span/span_slices.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::extent](containers/asc_std_span/dynamic_extent.md) | asc/std/span | 静态成员常量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::span::operator=](containers/asc_std_span/dynamic_extent.md) | asc/std/span | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::stack](containers/asc_std_stack/stack.md) | asc/std/stack | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::stack::const_reference](containers/asc_std_stack/stack_const_reference.md) | asc/std/stack | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::stack::container_type](containers/asc_std_stack/stack_container_type.md) | asc/std/stack | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -2042,6 +2235,7 @@
 | [asc::std::wstring_view](strings/asc_std_string_view/wstring_view.md) | asc/std/string_view | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::is_error_code_enum](diagnostics/asc_std_system_error/is_error_code_enum.md) | asc/std/system_error | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::is_error_condition_enum](diagnostics/asc_std_system_error/is_error_condition_enum.md) | asc/std/system_error | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::errc](diagnostics/asc_std_system_error/errc.md) | asc/std/system_error | 枚举 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::apply](utilities/asc_std_tuple/apply.md) | asc/std/tuple | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::forward_as_tuple](utilities/asc_std_tuple/forward_as_tuple.md) | asc/std/tuple | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ignore](utilities/asc_std_tuple/ignore.md) | asc/std/tuple | 变量 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -2443,6 +2637,36 @@
 | [`asc::std::operator>`（array）](containers/asc_std_array/operator_greater.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator>=`（variant）](utilities/asc_std_variant/operator_greater_equal.md) | asc/std/variant | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator>=`（array）](containers/asc_std_array/operator_greater_equal.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::value_type`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::size_type`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::difference_type`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::reference`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::const_reference`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::pointer`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::const_pointer`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::iterator`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::const_iterator`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::reverse_iterator`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::const_reverse_iterator`](containers/asc_std_array/array_member_types.md) | asc/std/array | 成员类型 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::operator[]`](containers/asc_std_array/array_element_access.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::front`](containers/asc_std_array/array_element_access.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::back`](containers/asc_std_array/array_element_access.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::data`](containers/asc_std_array/array_element_access.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::elements`](containers/asc_std_array/array_element_access.md) | asc/std/array | 数据成员 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::begin`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::end`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::cbegin`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::cend`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::rbegin`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::rend`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::crbegin`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::crend`](containers/asc_std_array/array_iterators.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::empty`](containers/asc_std_array/array_capacity.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::size`](containers/asc_std_array/array_capacity.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::max_size`](containers/asc_std_array/array_capacity.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::fill`](containers/asc_std_array/array_modifiers.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`array::swap`](containers/asc_std_array/array_modifiers.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::swap` (array)](containers/asc_std_array/array_modifiers.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator==`（pair）](utilities/asc_std_utility/pair_operator_equal.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator<`（pair）](utilities/asc_std_utility/pair_operator_less.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator==`（scoped_allocator）](memory_management/asc_std_scoped_allocator/operator_equal.md) | asc/std/scoped_allocator | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -2473,3 +2697,52 @@
 | [CANN_ASC_STL_HAS_TO_ARRAY](language_support/asc_std_version/has_to_array.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [CANN_ASC_STL_HAS_TYPE_IDENTITY](language_support/asc_std_version/has_type_identity.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [CANN_ASC_STL_HAS_UNREACHABLE](language_support/asc_std_version/has_unreachable.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [CANN_ASC_STL_LIB_addressof_constexpr](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_apply](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_as_const](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_bit_cast](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_bitops](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_bool_constant](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_bounded_array_traits](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_byte](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_clamp](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_constexpr_numeric](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_endian](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_exchange_function](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_gcd_lcm](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_has_unique_object_representations](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_int_pow2](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_integer_comparison_functions](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_integer_sequence](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_integral_constant_callable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_invoke](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_invoke_r](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_aggregate](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_constant_evaluated](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_final](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_invocable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_nothrow_convertible](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_null_pointer](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_scoped_enum](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_is_swappable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_launder](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_logical_traits](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_make_from_tuple](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_make_reverse_iterator](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_not_fn](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_raw_memory_algorithms](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_remove_cvref](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_robust_nonmodifying_seq_ops](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_sample](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_shift](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_source_location](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_ssize](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_to_address](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_to_array](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_to_underlying](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_tuple_element_t](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_tuples_by_type](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_type_identity](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_unreachable](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_unwrap_ref](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [CANN_ASC_STL_LIB_void_t](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |

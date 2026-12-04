@@ -61,28 +61,38 @@ constexpr auto as_bytes(span<T, Extent> value) noexcept
 
 | Return type | Description |
 | --- | --- |
-| `auto` | Returns a non-owning byte view observing the same storage; the original span does not transfer ownership. |
+| `span<const byte, N>` | A byte view of the same storage, with length `value.size_bytes()`. |
 
 ## Constraints
 
-- Fixed or dynamic extents are supported, as well as pointers, arrays, and compatible contiguous ranges.
-- In AI Core SIMD programming, this can be used only when the element pointer or range is representable as a standard plain pointer; no non-standard GM/UB pointer overload is provided.
-- The returned byte view does not own the storage; the original range represented by values must cover the entire lifetime of the view's use.
+The input `value` may have fixed or dynamic extent. In the return type, `N` is `Extent * sizeof(T)` for a fixed extent and `dynamic_extent` otherwise. The underlying storage must stay valid for as long as the byte view is used.The input elements may be mutable or const, but must not be volatile.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 5 `int` values. The input can view const or writable elements. Its result always views const bytes. Three unsigned chars expose three bytes regardless of byte order. After changing the original array, the byte view reads 126. Two ints occupy 2×sizeof(int) bytes, and an empty input yields zero bytes. Expected output: `[0, 255, 126, 1, 1]`.
 
 ```cpp
 #include <asc/std/span>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_span_as_bytes(__gm__ int* out)
 {
-    int values[4] = {1, 2, 3, 4};
-    const asc::std::span<int> view(values);
-    const auto bytes = asc::std::as_bytes(view);
-    return bytes.size() == sizeof(values) && bytes.data() ==
-        reinterpret_cast<const asc::std::byte*>(values);
+    unsigned char input[] = {0x00, 0x5a, 0xff};
+    s::span<const unsigned char, 3> fixed(input);
+    s::span<unsigned char> dynamic(input);
+    auto bytes = s::as_bytes(fixed);
+    auto runtime_bytes = s::as_bytes(dynamic);
+    static_assert(s::is_same_v<decltype(bytes), s::span<const s::byte, 3>>);
+    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<const s::byte>>);
+    out[0] = s::to_integer<int>(bytes.front());
+    out[1] = s::to_integer<int>(bytes.back());
+    input[1] = 0x7e;
+    out[2] = s::to_integer<int>(runtime_bytes[1]);
+    int words[2]{};
+    out[3] = s::as_bytes(s::span<int, 2>(words)).size() == 2 * sizeof(int);
+    out[4] = s::as_bytes(dynamic.first(0)).empty();
 }
 ```
 

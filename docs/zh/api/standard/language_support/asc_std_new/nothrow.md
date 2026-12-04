@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/new>`。
 
-`asc::std::nothrow`标记分配失败时不抛出异常的分配形式。
+该常量可作为函数参数，标识调用方约定的失败处理方式。具体行为由接收标签的函数实现。
 
 标准语义参考：[cppreference `new`](https://en.cppreference.com/w/cpp/header/new)。
 
@@ -36,25 +36,38 @@
 
 ```cpp
 namespace asc::std {
-inline constexpr const nothrow_t nothrow;
+inline constexpr nothrow_t nothrow{};
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 提供placement对象生命周期和无动态分配的接口。
+- 该类型与编译器或宿主标准库的同名类型不同。本头文件没有接收此标签的动态分配重载。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向可容纳 3 个 `int` 的全局内存。常量对象 nothrow 的类型是 const nothrow_t。示例的查找函数以该标签选择“失败返回空指针”的调用形式。已有的两个槽位中，下标 1 存放 9，下标 2 和 −1 越界。该函数只查询已有存储。预期写入 `[9, 1, 1]`。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/new>
+#include <asc/std/type_traits>
 
-auto value = asc::std::nothrow;
+namespace s = asc::std;
 
-static_assert(asc::std::is_same_v<decltype(value), asc::std::nothrow_t>);
+CANN_ASC_STL_API int* find_slot(int* base, int count, int index, s::nothrow_t) noexcept
+{
+    return index >= 0 && index < count ? base + index : nullptr;
+}
+
+extern "C" __global__ __vector__ void example_new_nothrow(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::nothrow), const s::nothrow_t>);
+    int data[] = {4, 9};
+    int* found = find_slot(data, 2, 1, s::nothrow);
+    out[0] = *found;
+    out[1] = find_slot(data, 2, 2, s::nothrow) == nullptr;
+    out[2] = find_slot(data, 2, -1, s::nothrow) == nullptr;
+}
 ```
 
 ## 关联API

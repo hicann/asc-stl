@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstdint>`。
 
-`asc::std::uint64_t`提供对应位宽、符号性或指针宽度的整数类型别名。
+`asc::std::uint64_t`是恰好 64 位的无符号整数，可表示从 `0` 到 `18446744073709551615` 的值。
 
 标准语义参考：[cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint)。
 
@@ -44,24 +44,26 @@ using ::uint64_t;
 
 ## 约束说明
 
-- 仅提供Ascend 950与Host ABI中实际存在的类型和宏。
+此别名要求平台提供恰好 64 位的整数类型。选用最小宽度类型 `uint_least64_t` 时，实际宽度可以更大。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向能容纳 3 个 `int` 的全局内存。uint64_t 是恰好 64 位的无符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。下限为 0。最大值加 1 后显式转回该宽度，结果回到 0。预期写入 `[64, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/type_traits>
+#include <asc/std/climits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_uint64_t(__gm__ int* out)
 {
-    using Integer = asc::std::uint64_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == false);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    using T = s::uint64_t;
+    constexpr T low = 0;
+    constexpr T high = UINT64_MAX;
+    out[0] = sizeof(T) * CHAR_BIT;
+    out[1] = low == 0;
+    out[2] = static_cast<T>(high + 1u) == 0;
 }
 ```
 

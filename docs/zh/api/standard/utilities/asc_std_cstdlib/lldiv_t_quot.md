@@ -37,25 +37,30 @@
 所属类型：[`asc::std::lldiv_t`](lldiv_t.md)。
 
 ```cpp
-// asc::std::lldiv_t 类内的声明节选；模板形参和其他成员由所属类提供。
 long long quot;
 ```
 
 ## 约束说明
 
-- 提供整数重载及相应结果类型。
+成员按名称访问。quot 是向零取整的商。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向全局内存，可写入 3 个 `int`。函数接收两个 long long，返回 lldiv_t 对象，成员 quot 与 rem 都是 long long。商向零取整。被除数与除数异号时商为负，两者同为负时商为正。被除数为零时商为零。预期写入 `[-2, 2, 0]`。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdlib_lldiv_t_quot(__gm__ int* out)
 {
-    asc::std::lldiv_t result = asc::std::lldiv(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::lldiv_t r0 = s::lldiv(7LL, -3LL);
+    const s::lldiv_t r1 = s::lldiv(-7LL, -3LL);
+    const s::lldiv_t r2 = s::lldiv(0LL, 3LL);
+    out[0] = static_cast<int>(r0.quot);
+    out[1] = static_cast<int>(r1.quot);
+    out[2] = static_cast<int>(r2.quot);
 }
 ```
 

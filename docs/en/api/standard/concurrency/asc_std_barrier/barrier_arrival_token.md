@@ -39,36 +39,67 @@ Standard semantics reference: [cppreference `barrier`](https://en.cppreference.c
 Member of: [`asc::std::barrier`](barrier.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::barrier class; template parameters and other members are provided by the owning class.
 class arrival_token;
+```
+
+Only the barrier that owns the token can create one from a phase number. These public special members are implicit in this implementation, so tokens can be copied, moved and assigned.
+
+```cpp
+arrival_token(const arrival_token&) = default;
+arrival_token(arrival_token&&) = default;
+arrival_token& operator=(const arrival_token&) = default;
+arrival_token& operator=(arrival_token&&) = default;
 ```
 
 ## Constraints
 
 - The token must be obtained from the arrive operation of the same barrier and must be associated with the current or the immediately preceding valid phase; tokens from other barriers or stale tokens older than the valid phases must not be used. The barrier object must remain valid until the wait returns.
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A copied or moved token still identifies its original phase. Transferring it neither registers another arrival nor extends that phase’s validity. A caller cannot default-construct a token or construct it from an integer. The example obtains two tokens and passes them through construction and assignment before waiting.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one block of one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. A token returned by arrive identifies a phase of this barrier. First and second belong to phase one. Waiting on each leaves its completion count at 1. Next belongs to phase two. Pass tokens to wait as rvalues and use them only for the current phase or the immediately preceding phase. Expected output: `[1, 1, 2]`.
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
+#include <asc/std/type_traits>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier_arrival_token(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    auto token = barrier.arrive();
-    barrier.wait(static_cast<decltype(token)&&>(token));
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(2, count_phase{completed});
+    using token = gate::arrival_token;
+    static_assert(!s::is_default_constructible_v<token>);
+    static_assert(!s::is_constructible_v<token, unsigned long long>);
+    static_assert(s::is_copy_constructible_v<token> && s::is_copy_assignable_v<token>);
+    static_assert(s::is_move_constructible_v<token> && s::is_move_assignable_v<token>);
+    token first = b->arrive();
+    token second = b->arrive();
+    out[0] = *completed;
+    token copied(first);
+    token moved(s::move(second));
+    copied = first;
+    token forwarded(copied);
+    forwarded = s::move(moved);
+    b->wait(s::move(copied));
+    b->wait(s::move(forwarded));
+    out[1] = *completed;
+    token next = b->arrive(2);
+    b->wait(s::move(next));
+    out[2] = *completed;
+    b->~gate();
 }
 ```
 

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::memmove` copies the specified number of bytes between memory regions where overlapping is allowed; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::memmove` copies the specified number of bytes between memory regions where overlapping is allowed.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -46,8 +46,8 @@ void* memmove(void* destination, const void* source, size_t count) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `destination` | Output | Destination storage that receives the result. This call executes synchronously and the write is complete when it returns; the destination storage only needs to remain valid for the duration of the call, and sufficient space must be reserved for the content to be written. |
-| `source` | Input | Source data or source object. This call executes synchronously and the read is complete when it returns; the source storage only needs to remain valid for the duration of the call. |
+| `destination` | Output | Writable void* destination with room for at least count bytes. |
+| `source` | Input | Readable const void* source with at least count bytes available. |
 | `count` | Input | Number of bytes to operate on; not automatically converted according to the type size of the source or destination object. |
 
 ## Return Value
@@ -64,16 +64,24 @@ void* memmove(void* destination, const void* source, size_t count) noexcept;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 9 integers to `out` in global memory. The four-byte array contains both source and destination. First shift three bytes one position right, returning b+1, then shift them left. Both copies overlap and each preserves the source bytes as they were at the start of that call. A zero-length move returns the destination. Moving the entire range onto itself also preserves the data. Expected output: `[1, 1, 2, 3, 1, 2, 3, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memmove(__gm__ int* out)
 {
-    char text[] = "abcd";
-    void* result = asc::std::memmove(text + 1, text, 3);
-    return result == text + 1 && text[0] == 'a' && text[1] == 'a' && text[3] == 'c';
+    unsigned char b[] = {1, 2, 3, 4};
+    void* shifted = s::memmove(b + 1, b, 3);
+    out[0] = shifted == b + 1;
+    out[1] = b[1]; out[2] = b[2]; out[3] = b[3];
+    s::memmove(b, b + 1, 3);
+    out[4] = b[0]; out[5] = b[1]; out[6] = b[2];
+    void* untouched = s::memmove(b, b + 1, 0);
+    out[7] = untouched == b && b[0] == 1;
+    out[8] = s::memmove(b, b, sizeof(b)) == b && b[3] == 3;
 }
 ```
 

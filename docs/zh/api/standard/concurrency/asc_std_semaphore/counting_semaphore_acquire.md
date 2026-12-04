@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/semaphore>`。
+头文件为 `<asc/std/semaphore>`。
 
 `asc::std::counting_semaphore::acquire`等待并消耗一个信号量许可。
-
-该接口的可用位置为Host、AI Core SIMT编程。
 
 标准语义参考：[cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore)。
 
@@ -39,7 +37,6 @@
 所属类型：[`asc::std::counting_semaphore`](counting_semaphore.md)。
 
 ```cpp
-// asc::std::counting_semaphore 类内的声明节选；模板形参和其他成员由所属类提供。
 void acquire() noexcept;
 ```
 
@@ -53,21 +50,30 @@ void acquire() noexcept;
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+在 950PR 上，一个线程先在对齐的全局内存中构造对象，其他 SIMT 线程才能使用它。待所有线程使用完毕，再析构对象。Host 可使用普通内存，AI Core SIMD 无法构造此对象。
+
+等待期间，负责释放许可的线程必须有机会执行。单线程示例先使条件成立，再等待。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+用一个 SIMT 线程执行。`out` 指向可写入 3 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。初始没有许可，非阻塞查询先返回 false。acquire() 无参数、返回 void；示例先放入两个许可才调用它，因此不会挂起。调用后只剩一个许可可成功领取。预期写入 `[0, 1, 0]`。
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_counting_semaphore_acquire(int* out, void* storage)
 {
-    asc::std::counting_semaphore<2> permits(1);
-    permits.acquire();
-    return !permits.try_acquire();
+    using Counter = s::counting_semaphore<2>;
+    auto* gate = ::new (storage) Counter(0);
+    out[0] = gate->try_acquire();
+    gate->release(2);
+    gate->acquire();
+    out[1] = gate->try_acquire();
+    out[2] = gate->try_acquire();
+    gate->~Counter();
 }
 ```
 

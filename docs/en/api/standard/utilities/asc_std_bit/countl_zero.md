@@ -34,11 +34,9 @@ Standard semantics reference: [cppreference `bit`](https://en.cppreference.com/w
 
 ## Function Prototype
 
-The following is the template declaration constrained by the unsigned integer selection condition; the result-selection alias only controls which legal types participate.
-
 ```cpp
 namespace asc::std {
-template<class T> constexpr __unsigned_integer_result_t<T, int> countl_zero(T value) noexcept;
+template<class T> constexpr int countl_zero(T value) noexcept;
 }
 ```
 
@@ -48,7 +46,7 @@ template<class T> constexpr __unsigned_integer_result_t<T, int> countl_zero(T va
 
 | Parameter | Description |
 | --- | --- |
-| `T` | Supported cv-unqualified unsigned integer type; bool and ordinary character encoding types are not accepted. |
+| `T` | Unsigned integer type of the input. |
 
 **Function Parameters**
 
@@ -58,31 +56,28 @@ template<class T> constexpr __unsigned_integer_result_t<T, int> countl_zero(T va
 
 ## Return Value
 
-| Applicable prototype | Return type | Description |
-| --- | --- | --- |
-| Prototype 1 | `int` | Returns the count of the corresponding leading bits, trailing bits, or all set bits. |
-| Prototype 2 | `int` | Returns the count of the corresponding leading bits, trailing bits, or all set bits. |
+| Return type | Description |
+| --- | --- |
+| `int` | The number of consecutive zero bits from the most significant end, or the width of T for zero. |
 
 ## Constraints
 
-- Follows the standard unsigned integer type constraints.
+Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsigned long long`. Targets with the 128-bit integer extension enabled also accept `__uint128_t`.
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count consecutive zeros from the most significant end. An all-zero byte gives 8, and 00010000 gives 3. Expected output in order: `[8, 3, 0]`.
 
 ```cpp
-#include <asc/std/limits>
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::countl_zero(3u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_countl_zero(__gm__ int* out)
 {
-    return example() == asc::std::numeric_limits<unsigned int>::digits - 2;
+    out[0] = s::countl_zero(static_cast<unsigned char>(0));
+    out[1] = s::countl_zero(static_cast<unsigned char>(16));
+    out[2] = s::countl_zero(static_cast<unsigned char>(128));
 }
 ```
 

@@ -39,36 +39,67 @@
 所属类型：[`asc::std::barrier`](barrier.md)。
 
 ```cpp
-// asc::std::barrier 类内的声明节选；模板形参和其他成员由所属类提供。
 class arrival_token;
+```
+
+当前实现只允许所属 barrier 从阶段编号创建令牌。下面是编译器隐式生成的公开成员；令牌可以复制、移动和赋值。
+
+```cpp
+arrival_token(const arrival_token&) = default;
+arrival_token(arrival_token&&) = default;
+arrival_token& operator=(const arrival_token&) = default;
+arrival_token& operator=(arrival_token&&) = default;
 ```
 
 ## 约束说明
 
 - 令牌必须由同一个barrier的arrive操作取得，并关联当前或紧前一个有效阶段；不得使用其他屏障的令牌或跨越有效阶段的旧令牌。barrier对象在等待返回前须保持有效。
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+复制或移动只会传递原阶段的标记，既不登记新的到达，也不延长该阶段的有效期。该实现不能默认构造令牌，也不能从一个整数直接构造令牌。示例从两个独立到达取得令牌，分别经过复制、移动、赋值后交给 wait。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 3 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。令牌由同一 barrier 的 arrive 返回，用于标记所属阶段。first、second 属于第一阶段，即使先后等待，完成次数仍为 1。next 属于第二阶段。令牌按右值传给 wait，只使用当前或紧邻上一阶段的令牌。预期写入 `[1, 1, 2]`。
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
+#include <asc/std/type_traits>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier_arrival_token(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    auto token = barrier.arrive();
-    barrier.wait(static_cast<decltype(token)&&>(token));
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(2, count_phase{completed});
+    using token = gate::arrival_token;
+    static_assert(!s::is_default_constructible_v<token>);
+    static_assert(!s::is_constructible_v<token, unsigned long long>);
+    static_assert(s::is_copy_constructible_v<token> && s::is_copy_assignable_v<token>);
+    static_assert(s::is_move_constructible_v<token> && s::is_move_assignable_v<token>);
+    token first = b->arrive();
+    token second = b->arrive();
+    out[0] = *completed;
+    token copied(first);
+    token moved(s::move(second));
+    copied = first;
+    token forwarded(copied);
+    forwarded = s::move(moved);
+    b->wait(s::move(copied));
+    b->wait(s::move(forwarded));
+    out[1] = *completed;
+    token next = b->arrive(2);
+    b->wait(s::move(next));
+    out[2] = *completed;
+    b->~gate();
 }
 ```
 

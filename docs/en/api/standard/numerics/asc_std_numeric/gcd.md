@@ -69,19 +69,20 @@ template<class T, class U> constexpr common_type_t<T, U> gcd(T left, U right);
 
 ## Example
 
-The following example computes the greatest common divisor of 12 and 18 and returns 6.
+For a single-core launch, `out` must hold at least 5 `int` values. The two ints are compared by magnitude. The greatest common divisor of −12 and 18 is 6. A single zero gives the other magnitude, and two zeros give 0. For int and unsigned int the common result type is unsigned int. The magnitudes of −18 and 24 give 6, while 17 and 1 are coprime. Expected output in order: `[6, 9, 0, 6, 1]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::gcd(12, 18);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_gcd(__gm__ int* out)
 {
-    return example() == 6;
+    out[0] = s::gcd(-12, 18);
+    out[1] = s::gcd(0, 9);
+    out[2] = s::gcd(0, 0);
+    out[3] = static_cast<int>(s::gcd(-18, 24U));
+    out[4] = s::gcd(17, 1);
 }
 ```
 

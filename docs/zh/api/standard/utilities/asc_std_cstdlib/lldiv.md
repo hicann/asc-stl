@@ -36,7 +36,7 @@
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept;
+constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -46,37 +46,39 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `numerator` | 输入 | 被除数（分子），类型为long long。 |
-| `denominator` | 输入 | 除数（分母），类型为long long；不得为0。 |
+| `numerator` | 输入 | `long long` 类型的被除数。 |
+| `denominator` | 输入 | `long long` 类型的除数。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `lldiv_t` | 返回对应结果结构。 |
+| `lldiv_t` | `quot` 保存商，`rem` 保存余数，两者均为 `long long`。 |
 
 ## 约束说明
 
-- 除数必须非零，且商必须可由返回整数类型表示；有符号最小值除以-1不满足这一前提，不能作为正常输入。
-
-- 提供整数重载及相应结果类型。
+ASC-STL 将零除数替换为 1，结果为原被除数和余数 0。商必须能用对应的有符号整数类型表示；最小值除以 −1 的商超出该范围。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 6 个 `int`。函数接收两个 long long，返回 lldiv_t 对象，成员 quot 与 rem 都是 long long。long long 的 −7 除以 3 得到商 −2、余数 −1。被除数为 0 时两项都为 0。最后两项检查零除数的 ASC-STL 行为，−9 除以替代值 1 得到 −9 和 0。预期写入 `[-2, -1, 0, 0, -9, 0]`。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-decltype(auto) example(long long numerator, long long denominator)
-{
-    return asc::std::lldiv(numerator, denominator);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cstdlib_lldiv(__gm__ int* out)
 {
-    const auto result = example(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::lldiv_t r0 = s::lldiv(-7LL, 3LL);
+    const s::lldiv_t r1 = s::lldiv(0LL, 3LL);
+    out[0] = static_cast<int>(r0.quot);
+    out[1] = static_cast<int>(r0.rem);
+    out[2] = static_cast<int>(r1.quot);
+    out[3] = static_cast<int>(r1.rem);
+    const auto zero = s::lldiv(-9LL, 0LL);
+    out[4] = static_cast<int>(zero.quot);
+    out[5] = static_cast<int>(zero.rem);
 }
 ```
 

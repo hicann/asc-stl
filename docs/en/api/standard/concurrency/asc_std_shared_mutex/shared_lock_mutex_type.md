@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::mutex_type` identifies the Lockable type referenced by the lock wrapper.
+`asc::std::shared_lock::mutex_type` is an alias for the template argument `Mutex`.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -37,39 +37,50 @@ Standard semantics reference: [cppreference `shared_mutex`](https://en.cpprefere
 Member of: [`asc::std::shared_lock`](shared_lock.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::shared_lock class; template parameters and other members are provided by the owning class.
 using mutex_type = Mutex;
 ```
 
 ## Constraints
 
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+The alias preserves the template argument Mutex. An object of that type must implement the shared-lock operations used and remain alive while the guard uses it.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+The kernel writes 3 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. shared_lock<ReaderState>::mutex_type is its template argument ReaderState. Construct the underlying object using M. The return type of mutex() is M*, and the returned pointer identifies that object. Expected output: `[1, 1, 1]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
 #include <asc/std/type_traits>
 
-struct Mutex {
-    bool locked = false;
-    void lock() { locked = true; }
-    bool try_lock() { if (locked) return false; locked = true; return true; }
-    void unlock() { locked = false; }
-    void lock_shared() { lock(); }
-    bool try_lock_shared() { return try_lock(); }
-    void unlock_shared() { unlock(); }
-};
+namespace s = asc::std;
 
-bool example()
+struct ReaderState {
+    int readers = 0;
+    int unlocks = 0;
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
+    {
+        if (!available) return false;
+        ++readers;
+        return true;
+    }
+    CANN_ASC_STL_API void unlock_shared() noexcept
+    {
+        --readers;
+        ++unlocks;
+    }
+};
+using Guard = s::shared_lock<ReaderState>;
+
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_mutex_type(__gm__ int* out)
 {
-    static_assert(asc::std::is_same_v<asc::std::shared_lock<Mutex>::mutex_type, Mutex>);
-    return true;
+    using M = Guard::mutex_type;
+    M state;
+    Guard guard(state, s::defer_lock);
+    out[0] = s::is_same_v<M, ReaderState>;
+    out[1] = s::is_same_v<decltype(guard.mutex()), M*>;
+    out[2] = guard.mutex() == &state;
 }
 ```
 

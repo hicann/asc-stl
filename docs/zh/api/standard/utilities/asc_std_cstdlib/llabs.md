@@ -26,17 +26,13 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cstdlib>`。
-
-`asc::std::llabs`返回对应宽度有符号整数的绝对值。
-
-标准语义参考：[cppreference `cstdlib`](https://en.cppreference.com/w/cpp/header/cstdlib)。
+包含 `<asc/std/cstdlib>`。 `asc::std::llabs` 接收一个 `long long` 整数，返回同一类型的绝对值。
 
 ## 函数原型
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr long long llabs(long long value) noexcept;
+constexpr long long llabs(long long value) noexcept;
 } // namespace asc::std
 ```
 
@@ -56,23 +52,26 @@ namespace asc::std {
 
 ## 约束说明
 
-- 提供整数重载及相应结果类型。
+调用前排除 `long long` 的最小负数，因为其绝对值超出了 `long long` 的最大值。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 5 个 `int`。llabs 接收并返回 long long。负数取反，零与正数保持原值；只应传入绝对值可由 long long 表示的输入。最后两项示范同一头文件导出的 float 和 double 版 abs。double 比较在编译期完成。预期写入 `[7, 0, 7, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-decltype(auto) example(long long value)
-{
-    return asc::std::llabs(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+constexpr bool double_case = s::abs(-2.5) == 2.5;
+
+extern "C" __global__ __vector__ void example_cstdlib_llabs(__gm__ int* out)
 {
-    return example(-7) == 7;
+    out[0] = static_cast<int>(s::llabs(-7LL));
+    out[1] = static_cast<int>(s::llabs(0LL));
+    out[2] = static_cast<int>(s::llabs(7LL));
+    out[3] = s::abs(-2.5f) == 2.5f;
+    out[4] = double_case;
 }
 ```
 

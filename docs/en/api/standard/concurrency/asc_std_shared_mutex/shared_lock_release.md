@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::release` disassociates the wrapper from the underlying Lockable without actively unlocking.
+`asc::std::shared_lock::release` returns the associated mutex pointer and clears the guard. A previously held lock remains held and must be released by the caller.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -37,7 +37,6 @@ Standard semantics reference: [cppreference `shared_mutex`](https://en.cpprefere
 Member of: [`asc::std::shared_lock`](shared_lock.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::shared_lock class; template parameters and other members are provided by the owning class.
 Mutex* release() noexcept;
 ```
 
@@ -53,62 +52,54 @@ No parameters.
 
 ## Constraints
 
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+release is valid on an empty or associated guard. If the guard owned a lock, responsibility for the matching unlock passes to the caller. The guard is left empty.
 
 ## Example
 
-The following Host snippet demonstrates the call with standard lock objects; the caller must follow the lock ownership and lifetime constraints.
+The kernel writes 9 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. Releasing an empty guard returns null. Releasing an owning guard returns a ReaderState* and clears the guard. The underlying state still has one reader and no unlocks. The caller uses the returned pointer to perform the matching unlock. Releasing a deferred guard also returns its associated pointer. There was no share to unlock. Calling release again on that guard yields null. Expected output: `[1, 1, 1, 1, 0, 0, 1, 0, 1]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_release(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    lock_type guard(mutex);
-    auto* released = guard.release();
-    const bool detached = released == &mutex && mutex.locked && !guard.owns_lock() && guard.mutex() == nullptr;
-    released->unlock_shared();
-    return detached && !mutex.locked && mutex.unlocks == 1;
+    ReaderState state;
+    Guard empty;
+    out[0] = empty.release() == nullptr;
+    Guard owner(state);
+    ReaderState* raw = owner.release();
+    out[1] = raw == &state;
+    out[2] = owner.mutex() == nullptr && !owner.owns_lock();
+    out[3] = state.readers;
+    out[4] = state.unlocks;
+    raw->unlock_shared();
+    out[5] = state.readers;
+    ReaderState deferred_state;
+    Guard deferred(deferred_state, s::defer_lock);
+    out[6] = deferred.release() == &deferred_state;
+    out[7] = deferred_state.unlocks;
+    out[8] = deferred.release() == nullptr;
 }
 ```
 

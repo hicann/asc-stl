@@ -6,23 +6,20 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "c32rtomb.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "c8rtomb.md": {
       "standards": [
         20
       ],
-      "mode": "host",
-      "expression": "example()",
+      "mode": "simd",
       "header_standards": [
         17
       ]
@@ -32,23 +29,20 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "mbrtoc32.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "mbrtoc8.md": {
       "standards": [
         20
       ],
-      "mode": "host",
-      "expression": "example()",
+      "mode": "simd",
       "header_standards": [
         17
       ]
@@ -58,8 +52,7 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     }
   }
 }

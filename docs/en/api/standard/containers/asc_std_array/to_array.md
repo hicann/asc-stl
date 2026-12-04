@@ -99,17 +99,33 @@ template<typename T, size_t Size> constexpr array<remove_cv_t<T>, Size> to_array
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+The kernel writes 5 integers to `out` in global memory. The lvalue overload copies const int[2] into writable array<int,2>. Updating that copy leaves the source element at 3. The rvalue overload moves each item. This example’s move constructor sets its source to −1, making the move visible. Expected output: `[3, -2, 2, 9, -1]`.
 
 ```cpp
 #include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+namespace s = asc::std;
+
+struct item {
+    int value;
+    CANN_ASC_STL_API explicit item(int n) : value(n) {}
+    item(const item&) = delete;
+    CANN_ASC_STL_API item(item&& other) : value(other.value) { other.value = -1; }
+};
+
+extern "C" __global__ __vector__ void example_array_to_array(__gm__ int* out)
 {
-    int source[2] = {2, 4};
-    const auto result = asc::std::to_array(source);
-    source[0] = 9;
-    return result.size() == 2 && result[0] == 2 && result[1] == 4;
+    const int input[] = {3, 8};
+    auto copy = s::to_array(input);
+    copy[0] = -2;
+    item moving[] = {item(5), item(9)};
+    auto moved = s::to_array(s::move(moving));
+    out[0] = input[0];
+    out[1] = copy[0];
+    out[2] = copy.size();
+    out[3] = moved.back().value;
+    out[4] = moving[1].value;
 }
 ```
 

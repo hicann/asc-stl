@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/shared_mutex>`。
 
-`asc::std::shared_lock::swap`交换两个对象保存的状态或元素。
+`asc::std::shared_lock::swap` 交换两个对象的互斥指针和持锁状态。
 
 标准语义参考：[cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex)。
 
@@ -37,8 +37,16 @@
 所属类型：[`asc::std::shared_lock`](shared_lock.md)。
 
 ```cpp
-// asc::std::shared_lock 类内的声明节选；模板形参和其他成员由所属类提供。
 void swap(shared_lock<Mutex>& other) noexcept;
+```
+
+自由函数接受底层 Mutex 类型相同的两个可修改包装器，调用成员 swap 交换它们。
+
+```cpp
+namespace asc::std {
+template<class Mutex>
+void swap(shared_lock<Mutex>& left, shared_lock<Mutex>& right) noexcept;
+} // namespace asc::std
 ```
 
 ## 参数说明
@@ -47,7 +55,8 @@ void swap(shared_lock<Mutex>& other) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `other` | 输入/输出 | 与当前对象交换状态的另一对象；交换后双方保存对方原有状态。 |
+| `other` | 输入/输出 | 成员函数的参数，类型为 `shared_lock&`；与当前对象交换状态。 |
+| `left`, `right` | 输入/输出 | 自由函数的两个 `shared_lock<Mutex>&` 参数；交换后各自持有对方原有的指针和持锁状态。 |
 
 ## 返回值说明
 
@@ -55,61 +64,49 @@ void swap(shared_lock<Mutex>& other) noexcept;
 
 ## 约束说明
 
-- shared_lock<Mutex>的mutex_type，default/普通/defer/try/adopt构造、删除copy、move构造/赋值和析构。
-- 有效状态上的lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool及非成员swap。
-- 显式非抛Device SharedLockable域。
-- Host、AI Core SIMD编程 和AI Core SIMT编程。
+交换前底层对象都须在使用期间保持有效。交换后关联指针与所有权成对转移，成员和非成员形式均不会调用底层加锁或解锁操作。
 
 ## 调用示例
 
-以下Host片段使用标准锁对象演示调用；调用方须遵守锁的所有权和生命周期约束。
+`out` 指向可容纳 6 个 `int` 的全局内存。ReaderState 是单线程示例类型，用计数记录加锁和解锁。成员 swap 接收另一个 Guard&；非成员 swap 接收两个 Guard&。第一次交换关联对象和所有权，第二次恢复初始状态。整个过程中底层对象 a 始终只有一个读者，没有发生额外解锁。预期写入 `[1, 1, 1, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_swap(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    example_mutex second;
-    lock_type left(mutex), right(second, asc::std::defer_lock);
+    ReaderState a, b;
+    Guard left(a);
+    Guard right(b, s::defer_lock);
     left.swap(right);
-    return !left.owns_lock() && left.mutex() == &second && right.owns_lock() && right.mutex() == &mutex;
+    out[0] = left.mutex() == &b && !left.owns_lock();
+    out[1] = right.mutex() == &a && right.owns_lock();
+    s::swap(left, right);
+    out[2] = left.mutex() == &a && left.owns_lock();
+    out[3] = right.mutex() == &b && !right.owns_lock();
+    out[4] = a.readers;
+    out[5] = a.unlocks;
 }
 ```
 

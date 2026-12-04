@@ -1,12 +1,14 @@
 # Header asc/std/cinttypes
 
-Provides fixed-width integer format macros and `intmax_t`-related integer conversion functions
+Provides maximum-width integer types and arithmetic, plus the two decimal output format fragments PRIdMAX and PRIuMAX.
 
 ## Usage
 
 ```cpp
 #include <asc/std/cinttypes>
 ```
+
+Use [imaxdiv](imaxdiv.md) to obtain both results and [imaxdiv_t](imaxdiv_t.md) for their field definitions. This header supplies [PRIdMAX](pridmax.md) and [PRIuMAX](priumax.md) only when each name is still undefined. Any other `PRI` output macros or `SCN` input macros must come from another header.
 
 ## API List
 

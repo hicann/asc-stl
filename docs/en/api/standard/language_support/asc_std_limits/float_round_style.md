@@ -50,16 +50,23 @@ enum float_round_style {
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+For a single-core launch, `out` must hold at least 7 `int` values. Read the rounding style advertised by each type. Float reports rounding to the nearest representable value, and int reports rounding toward zero. The remaining entries are the enum codes for indeterminate, toward zero, to nearest, toward positive infinity and toward negative infinity. Expected output: `[1, 1, -1, 0, 1, 2, 3]`.
 
 ```cpp
 #include <asc/std/limits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_limits_float_round_style(__gm__ int* out)
 {
-    // Query the representation and rounding characteristics of the float type for the current target.
-    const auto style = asc::std::numeric_limits<float>::round_style;
-    return style == asc::std::round_to_nearest || style == asc::std::round_toward_zero || style == asc::std::round_toward_infinity || style == asc::std::round_toward_neg_infinity || style == asc::std::round_indeterminate;
+    const s::float_round_style mode = s::numeric_limits<float>::round_style;
+    out[0] = mode == s::round_to_nearest;
+    out[1] = s::numeric_limits<int>::round_style == s::round_toward_zero;
+    out[2] = static_cast<int>(s::round_indeterminate);
+    out[3] = static_cast<int>(s::round_toward_zero);
+    out[4] = static_cast<int>(s::round_to_nearest);
+    out[5] = static_cast<int>(s::round_toward_infinity);
+    out[6] = static_cast<int>(s::round_toward_neg_infinity);
 }
 ```
 

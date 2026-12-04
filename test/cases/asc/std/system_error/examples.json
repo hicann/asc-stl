@@ -1,21 +1,26 @@
 {
   "directory": "docs/zh/api/standard/diagnostics/asc_std_system_error",
   "examples": {
+    "errc.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    },
     "is_error_code_enum.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "is_error_condition_enum.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     }
   }
 }

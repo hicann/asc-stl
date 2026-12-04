@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `bit`](https://en.cppreference.com/w
 
 ```cpp
 namespace asc::std {
-template<class T> [[nodiscard]] constexpr int countl_one(T value) noexcept;
+template<class T> constexpr int countl_one(T value) noexcept;
 } // namespace asc::std
 ```
 
@@ -58,27 +58,26 @@ template<class T> [[nodiscard]] constexpr int countl_one(T value) noexcept;
 
 | Return type | Description |
 | --- | --- |
-| `int` | Returns the count of the corresponding leading bits, trailing bits, or all set bits. |
+| `int` | The number of consecutive one bits from the most significant end, or the width of T if all bits are set. |
 
 ## Constraints
 
-- Follows the standard unsigned integer type constraints.
+Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsigned long long`. Targets with the 128-bit integer extension enabled also accept `__uint128_t`.
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count consecutive ones from the most significant end. The leading run of 11110000 has length four, while 00000001 starts with zero. Expected output in order: `[8, 4, 0]`.
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::countl_one(3u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_countl_one(__gm__ int* out)
 {
-    return example() == 0;
+    out[0] = s::countl_one(static_cast<unsigned char>(255));
+    out[1] = s::countl_one(static_cast<unsigned char>(240));
+    out[2] = s::countl_one(static_cast<unsigned char>(1));
 }
 ```
 

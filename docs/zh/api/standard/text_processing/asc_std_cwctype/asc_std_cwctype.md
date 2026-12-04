@@ -8,12 +8,14 @@
 #include <asc/std/cwctype>
 ```
 
+通过 [wint_t](wint_t.md) 保存宽字符和 [WEOF](weof.md)。[iswalnum](iswalnum.md) 展示设备如何区分数字、英文字母和输入结束标记。分类描述符见 [wctype](wctype.md)，大小写转换描述符见 [wctrans](wctrans.md)。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
 | --- | --- | --- | --- | --- |
-| [WEOF](../asc_std_cwchar/weof.md) | 宏 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
-| [asc::std::wint_t](../asc_std_cwchar/wint_t.md) | 类型别名 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
+| [WEOF](weof.md) | 宏 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
+| [asc::std::wint_t](wint_t.md) | 类型别名 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::iswalnum](iswalnum.md) | 函数 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::iswalpha](iswalpha.md) | 函数 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |
 | [asc::std::iswblank](iswblank.md) | 函数 | C++17+ | Host（完整接口）、Device（C locale相关接口） | Ascend 950 |

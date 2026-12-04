@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strncat`最多追加指定数量的窄字符；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strncat`最多追加指定数量的窄字符。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -46,9 +46,9 @@ constexpr char* strncat(char* destination, const char* source, size_t count) noe
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `destination` | 输入/输出 | destination进入调用时须为零终止字符串；容量至少为原长度+min(count, strlen(source))+1，末尾还会写入终止空字符。 |
-| `source` | 输入 | 源数据或源对象。本调用为同步执行，返回时读取已完成；源存储在调用期间保持有效即可。 |
-| `count` | 输入 | 参与操作的元素数量。 |
+| `destination` | 输入/输出 | 指向已以空字符结束的可写字符串的 char*。除原字符串内容之外，还需有足够位置容纳实际追加的字符和一个终止符。 |
+| `source` | 输入 | 指向可读源字符的 const char*。传入的范围须含终止空字符，或至少有 count 个可读字符。 |
+| `count` | 输入 | size_t 类型的字符数量上限。 |
 
 ## 返回值说明
 
@@ -60,20 +60,30 @@ constexpr char* strncat(char* destination, const char* source, size_t count) noe
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 源与目标范围不得重叠；调用方按参数说明提供可读输入、可写容量及必要终止空字符。
+- 两个范围不得重叠。`count` 只限制从源串追加的字符数。目标还需要保留原字符串以及一个新的终止空字符。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 5 个 `int` 的全局内存。dst 是有五个位置的可写 char 数组，原字符串为 a；src 是只读字符串 bc。上限 1 只追加 b，再写结束符。上限 0 保留现有字符串和其后的哨兵。返回值仍指向 dst 起点。最后从无终止符的两个可读字节追加 x、y。上限正好是 2，目标的最后一格用于终止符。预期写入 `[1, 1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strncat(__gm__ int* out)
 {
-    char target[8] = "ab";
-    char* result = asc::std::strncat(target, "cdef", 2);
-    return result == target && target[2] == 'c' && target[3] == 'd' && target[4] == '\0';
+    char dst[5] = {'a', '\0', '?', '?', '?'};
+    const char src[] = {'b', 'c', '\0'};
+    char* result = s::strncat(dst, src, 1);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'a' && dst[1] == 'b';
+    out[2] = dst[2] == '\0';
+    s::strncat(dst, src, 0);
+    out[3] = dst[2] == '\0' && dst[3] == '?';
+    const char raw[] = {'x', 'y'};
+    s::strncat(dst, raw, 2);
+    out[4] = dst[2] == 'x' && dst[3] == 'y' && dst[4] == '\0';
 }
 ```
 

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strncat` appends at most the specified number of narrow characters; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strncat` appends at most the specified number of narrow characters.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -46,9 +46,9 @@ constexpr char* strncat(char* destination, const char* source, size_t count) noe
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `destination` | Input/Output | destination must be a zero-terminated string on entry; the capacity must be at least the original length + min(count, strlen(source)) + 1, and a terminating null character is additionally written at the end. |
-| `source` | Input | Source data or source object. This call executes synchronously and the read is complete when it returns; the source storage only needs to remain valid for the duration of the call. |
-| `count` | Input | Number of elements to operate on. |
+| `destination` | Input/Output | char* pointing to a writable, null-terminated string. Reserve space beyond its initial contents for the characters actually appended and one terminating null. |
+| `source` | Input | const char* pointing to readable source characters. Supply a terminating null within the readable range or at least count readable characters. |
+| `count` | Input | Maximum number of source characters, of type size_t. |
 
 ## Return Value
 
@@ -60,20 +60,30 @@ constexpr char* strncat(char* destination, const char* source, size_t count) noe
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- The source and destination ranges must not overlap; the caller provides readable input, writable capacity, and any necessary terminating null character as described in Parameters.
+- The ranges must not overlap. The count bounds only the characters appended from the source. The destination must also hold its original contents and the new terminating null.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 5 integers to `out` in global memory. The five-char writable destination initially holds a, and the read-only source holds bc. A limit of one appends b and a terminator. A limit of zero preserves the existing string and the sentinel beyond it. The returned pointer is the start of dst. The final source contains two readable characters x and y with no terminator. The limit is exactly two, and the last destination slot holds the appended null. Expected output: `[1, 1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strncat(__gm__ int* out)
 {
-    char target[8] = "ab";
-    char* result = asc::std::strncat(target, "cdef", 2);
-    return result == target && target[2] == 'c' && target[3] == 'd' && target[4] == '\0';
+    char dst[5] = {'a', '\0', '?', '?', '?'};
+    const char src[] = {'b', 'c', '\0'};
+    char* result = s::strncat(dst, src, 1);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'a' && dst[1] == 'b';
+    out[2] = dst[2] == '\0';
+    s::strncat(dst, src, 0);
+    out[3] = dst[2] == '\0' && dst[3] == '?';
+    const char raw[] = {'x', 'y'};
+    s::strncat(dst, raw, 2);
+    out[4] = dst[2] == 'x' && dst[3] == 'y' && dst[4] == '\0';
 }
 ```
 

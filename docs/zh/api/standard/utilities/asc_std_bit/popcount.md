@@ -56,29 +56,28 @@ template<class T> [[nodiscard]] constexpr int popcount(T value) noexcept;
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `int` | 返回对应前导位、尾随位或全部置位位的数量。 |
+| `int` | 输入的二进制表示中值为 1 的位数。 |
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。统计整个值中为 1 的位数。165 的二进制是 10100101，其中四位为 1。预期依次写入 `[0, 1, 4]`。
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::popcount(7u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_popcount(__gm__ int* out)
 {
-    return example() == 3;
+    out[0] = s::popcount(static_cast<unsigned char>(0));
+    out[1] = s::popcount(static_cast<unsigned char>(128));
+    out[2] = s::popcount(static_cast<unsigned char>(165));
 }
 ```
 

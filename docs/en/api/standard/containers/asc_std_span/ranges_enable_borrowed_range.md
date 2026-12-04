@@ -28,7 +28,7 @@
 
 Header: `<asc/std/span>`.
 
-`asc::std::ranges::enable_borrowed_range<span<T,Extent>>` is provided by `<asc/std/span>`, standard C++20: span is a borrowed range (ranges dangling semantics)
+A span is registered as a borrowed range. Destroying the view object leaves its iterators valid as long as the underlying storage remains alive.
 
 Standard semantics reference: [cppreference `span`](https://en.cppreference.com/w/cpp/header/span).
 
@@ -41,20 +41,31 @@ inline constexpr bool enable_borrowed_range<asc::std::span<T, Extent>> = true;
 } // namespace asc::std::ranges
 ```
 
-This is a variable template specialization with the value `true`, indicating that the type satisfies the corresponding view/borrowed-range registration.
-
 ## Constraints
 
-- Standard C++20: span is a borrowed range (ranges dangling semantics).
+The template parameter `T` is the element type, and `Extent` is the element count or `dynamic_extent`. This library provides the Boolean query in both C++17 and C++20.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 4 `int` values. Fixed and dynamic spans both opt in as borrowed ranges. The owning array does not. The temporary span is destroyed after begin() returns, but its backing array is alive, so kept[1] changes the second element to −3. Expected output: `[1, 1, 0, -3]`.
 
 ```cpp
 #include <asc/std/span>
+#include <asc/std/array>
 
-static_assert(asc::std::ranges::enable_borrowed_range<asc::std::span<int>>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_span_ranges_enable_borrowed_range(__gm__ int* out)
+{
+    using s::ranges::enable_borrowed_range;
+    out[0] = enable_borrowed_range<s::span<int, 0>>;
+    out[1] = enable_borrowed_range<s::span<const int>>;
+    out[2] = enable_borrowed_range<s::array<int, 2>>;
+    int data[] = {4, 8};
+    int* kept = s::span<int, 2>(data).begin();
+    kept[1] = -3;
+    out[3] = data[1];
+}
 ```
 
 ## Related APIs

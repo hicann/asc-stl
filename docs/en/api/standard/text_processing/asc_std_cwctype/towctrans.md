@@ -28,9 +28,7 @@
 
 Header: `<asc/std/cwctype>`.
 
-`asc::std::towctrans` obtains or applies wide character classification and conversion descriptors according to the currently supported C locale rules.
-
-This interface is available on Host (full interface) and Device (C locale related interfaces).
+`asc::std::towctrans` applies the descriptor’s case mapping to the supplied wide character.
 
 Standard semantics reference: [cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype).
 
@@ -59,25 +57,31 @@ wint_t towctrans(wint_t value, wctrans_t descriptor) noexcept;
 
 ## Constraints
 
-- The descriptor must come from a non-zero descriptor successfully returned by wctrans under the same locale; obtain the descriptor again after a locale change. The 0 returned for an unknown name must not be treated as a valid descriptor.
-
-- The Host behavior is implemented by the system `<cwctype>` and is affected by the current C locale.
-- The wide character classification and case conversion on Device use the C locale as fixed.
-- Host provides the full interface, and the device side provides only the C locale related interfaces.
+Obtain the mapping descriptor from `wctrans`. For portable use, check that it is nonzero and use it in the same environment and locale where it was obtained. On the device an unknown descriptor leaves `value` unchanged.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 4 `int` values. The first argument is a wint_t and the second selects a conversion. toupper changes a to A, and tolower changes Z to z. WEOF falls outside the case-conversion ranges and is preserved. Device code preserves the input for the zero descriptor of an unknown name. Portable code first checks the descriptor. Expected output: `[1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_towctrans(__gm__ int* out)
 {
-    const auto descriptor = asc::std::wctrans("toupper");
-    return descriptor != 0 && asc::std::towctrans(L'a', descriptor) == L'A';
+    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
+    const char lower[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
+    const s::wctrans_t up = s::wctrans(upper);
+    const s::wctrans_t down = s::wctrans(lower);
+    out[0] = s::towctrans(L'a', up) == L'A';
+    out[1] = s::towctrans(L'Z', down) == L'z';
+    out[2] = s::towctrans(WEOF, up) == WEOF;
+    const char missing[] = {'?', '\0'};
+    out[3] = s::towctrans(L'A', s::wctrans(missing)) == L'A';
 }
 ```
+
 
 ## Related APIs
 

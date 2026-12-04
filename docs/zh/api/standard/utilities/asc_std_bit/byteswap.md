@@ -62,20 +62,24 @@ template<class Integer> [[nodiscard]] constexpr Integer byteswap(Integer value) 
 
 ## 约束说明
 
-- 遵循标准无符号/整数约束。
-- byteswap不支持bool，并支持标准整数位宽。
+Integer 可以是有符号或无符号整数，不能是 bool。函数按字节反转，与机器采用大端还是小端无关；一个字节的输入保持原值。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 5 个 `int`。950 上 unsigned short 占两个字节，交换后 0x1234 变为 0x3412。unsigned char 只有一个字节，值保持不变。后续分别反转 32 位和 64 位无符号整数的全部字节，再用有符号 short 检查同一个 16 位模式。预期依次写入 `[1, 1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_byteswap(__gm__ int* out)
 {
-    const asc::std::uint32_t input = 0x12345678u;
-    return asc::std::byteswap(input) == 0x78563412u;
+    out[0] = s::byteswap(static_cast<unsigned short>(0x1234)) == 0x3412;
+    out[1] = s::byteswap(static_cast<unsigned char>(0xa5)) == 0xa5;
+    out[2] = s::byteswap(0x01020304u) == 0x04030201u;
+    out[3] = s::byteswap(0x0102030405060708ULL) == 0x0807060504030201ULL;
+    out[4] = s::byteswap(static_cast<short>(0x1234)) == 0x3412;
 }
 ```
 

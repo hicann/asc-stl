@@ -26,15 +26,11 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cerrno>`。
-
-`EILSEQ`表示多字节字符序列无效。
-
-该接口的可用位置为Host（完整接口）、Device（常量接口）。
-
-标准语义参考：[cppreference `cerrno`](https://en.cppreference.com/w/cpp/header/cerrno)。
+包含 `<asc/std/cerrno>` 后，Kernel 可以用错误码 `EILSEQ` 报告以下情况：字符转换遇到无效的字节序列。
 
 ## 声明
+
+设备编译时，头文件提供如下固定值。Host 从平台 C 库取得同名宏。
 
 ```cpp
 #define EILSEQ 84
@@ -42,21 +38,22 @@
 
 ## 约束说明
 
-- Host完整交付标准errno可修改状态与EDOM/EILSEQ/ERANGE。
-- Device交付EDOM/EILSEQ/ERANGE三个正int常量表达式，固定产品ABI值33/84/34。
-- Host提供完整接口，设备端仅提供所列常量。
+设备将 `EILSEQ` 定义为正的 int 常量 84。如果编译前已将该宏定义为其他值，此头会报编译错误。Kernel 可把该常量写入调用方的状态槽；读取宏本身不会产生错误或改变状态。Host 上按平台的 `<cerrno>` 解释错误码。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 2 个 `int`。只检查这两个输入字节。0x41 是合法的单字节 UTF-8 字符，0xff 不能出现在合法 UTF-8 序列中，示例主动报告 EILSEQ。预期写入 `[0, 84]`。
 
 ```cpp
 #include <asc/std/cerrno>
 
-#ifndef EILSEQ
-#error "EILSEQ is required by this public Header"
-#endif
-static_assert(EILSEQ > 0 && EILSEQ != EDOM);
+extern "C" __global__ __vector__ void example_cerrno_eilseq(__gm__ int* out)
+{
+    unsigned char first[] = {0x41, 0xff};
+    for (int i = 0; i < 2; ++i) {
+        out[i] = first[i] == 0xff ? EILSEQ : 0;
+    }
+}
 ```
 
 ## 关联API

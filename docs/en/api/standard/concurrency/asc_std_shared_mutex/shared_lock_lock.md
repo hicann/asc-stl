@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::lock` acquires ownership of the caller-provided Lockable object.
+`asc::std::shared_lock::lock` calls `lock_shared()` on the associated mutex and returns once it holds a shared lock.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -37,7 +37,6 @@ Standard semantics reference: [cppreference `shared_mutex`](https://en.cpprefere
 Member of: [`asc::std::shared_lock`](shared_lock.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::shared_lock class; template parameters and other members are provided by the owning class.
 void lock();
 ```
 
@@ -51,66 +50,46 @@ No return value.
 
 ## Constraints
 
-- Device-side spin waiting must guarantee that the lock holder can make progress concurrently; a waiter must not continuously occupy the same scheduling group and thereby prevent the holder from executing. Custom Mutex types must satisfy the forward-progress guarantee of the corresponding execution model.
-
-- The underlying Mutex object must be alive and associated with the wrapper. lock or try_lock requires that the wrapper does not currently hold the lock; an empty wrapper after default construction or release cannot be locked directly.
-
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+The guard must be associated with a live object and must not already own a lock. If lock_shared can block, execution must allow current holders to continue and release the lock.
 
 ## Example
 
-The following Host snippet demonstrates the call with standard lock objects; the caller must follow the lock ownership and lifetime constraints.
+The kernel writes 4 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. lock() takes no arguments. The guard is associated with a live object and does not already own its lock. The underlying read lock is immediately available. Acquisition sets ownership and adds one reader. The example then unlocks explicitly. Expected output: `[1, 0, 1, 1]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_lock(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    lock_type guard(mutex, asc::std::defer_lock);
+    ReaderState state;
+    Guard guard(state, s::defer_lock);
+    out[0] = guard.mutex() == &state;
+    out[1] = guard.owns_lock();
     guard.lock();
-    const bool held = guard.owns_lock() && mutex.locked;
+    out[2] = guard.owns_lock();
+    out[3] = state.readers;
     guard.unlock();
-    return held && !mutex.locked && mutex.unlocks == 1;
 }
 ```
 

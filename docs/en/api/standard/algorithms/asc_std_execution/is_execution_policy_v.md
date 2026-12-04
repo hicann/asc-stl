@@ -28,7 +28,7 @@
 
 Header: `<asc/std/execution>`.
 
-`asc::std::is_execution_policy_v` determines at compile time whether a type is a standard execution policy.
+Tests at compile time whether the type `T` is one of the four execution policy types.
 
 Standard semantics reference: [cppreference `execution`](https://en.cppreference.com/w/cpp/header/execution).
 
@@ -37,25 +37,36 @@ Standard semantics reference: [cppreference `execution`](https://en.cppreference
 ```cpp
 namespace asc::std {
 template <class T>
-inline constexpr const bool is_execution_policy_v = asc::std::is_execution_policy<T>::value;
+inline constexpr bool is_execution_policy_v = asc::std::is_execution_policy<T>::value;
 }  // namespace asc::std
 ```
 
 ## Constraints
 
-- Provides the four execution policy types, objects, and traits.
-- The provided algorithm overloads adopt standard-compliant sequential execution semantics.
+When inspecting a policy constant or reference, decide whether to remove top-level const and reference qualifiers first. The trait checks the supplied type directly.
 
 ## Example
 
-The following snippet reads the interface value with concrete template arguments.
+`out` points to global memory with room for 7 `int` values. The template argument is the type to inspect. It recognizes all four unqualified policy types. An integer, the const-qualified type of `seq`, and a reference each give false. The variable template directly supplies a bool. The last two checks use the same named constant. Its lvalue reference type is rejected. Removing the reference and then the top-level const recovers the policy type. Expected output: `[1, 1, 0, 0, 0, 0, 1]`.
 
 ```cpp
 #include <asc/std/execution>
+#include <asc/std/type_traits>
 
-inline constexpr auto example = asc::std::is_execution_policy_v<asc::std::execution::sequenced_policy>;
-static_assert(example);
-static_assert(!asc::std::is_execution_policy_v<int>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_execution_is_execution_policy_v(__gm__ int* out)
+{
+    out[0] = s::is_execution_policy_v<s::execution::sequenced_policy> && s::is_execution_policy_v<s::execution::parallel_policy>;
+    out[1] = s::is_execution_policy_v<s::execution::unsequenced_policy> && s::is_execution_policy_v<s::execution::parallel_unsequenced_policy>;
+    out[2] = s::is_execution_policy_v<int>;
+    out[3] = s::is_execution_policy_v<decltype(s::execution::seq)>;
+    out[4] = s::is_execution_policy_v<s::execution::sequenced_policy&>;
+    using argument = decltype((s::execution::seq));
+    using bare = s::remove_cv_t<s::remove_reference_t<argument>>;
+    out[5] = s::is_execution_policy_v<argument>;
+    out[6] = s::is_execution_policy_v<bare>;
+}
 ```
 
 ## Related APIs

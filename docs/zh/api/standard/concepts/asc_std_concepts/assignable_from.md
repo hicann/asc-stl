@@ -28,37 +28,54 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::assignable_from`判定以下条件：Lhs须为左值引用；两侧底层对象的const左值引用须有兼容公共引用，并且lhs=forward<Rhs>(rhs)有效且结果类型恰为Lhs。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+能否把右侧的值赋给左侧对象。左侧类型必须是左值引用，赋值后得到的仍是这个对象的引用。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_assignable_from只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class Lhs, class Rhs>
-inline constexpr bool satisfies_assignable_from = asc::std::assignable_from<Lhs, Rhs>;
+namespace asc::std {
+template <class Lhs, class Rhs>
+inline constexpr bool assignable_from = __assignable_from_impl<Lhs, Rhs>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class Lhs, class Rhs>
+concept assignable_from = is_lvalue_reference_v<Lhs> &&
+    common_reference_with<__make_const_lvalue_ref<Lhs>, __make_const_lvalue_ref<Rhs>> && requires(Lhs lhs, Rhs&& rhs) {
+        { lhs = ::asc::std::forward<Rhs>(rhs) } -> same_as<Lhs>;
+    };
+}
+```
+
+Lhs 给出赋值目标的引用类型，Rhs 是右侧表达式的类型。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - Lhs须为左值引用；两侧底层对象的const左值引用须有兼容公共引用，并且lhs=forward<Rhs>(rhs)有效且结果类型恰为Lhs。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 3 个 `int`。short 可赋给 int 左值，赋值表达式返回 int&。const int& 不能接收新值，普通 int 类型也不满足左值引用要求。预期写入 `[1, 0, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::assignable_from<int&, int>);
-static_assert(!asc::std::assignable_from<int, int>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_assignable_from(__gm__ int* out)
+{
+    out[0] = s::assignable_from<int&, short>;
+    out[1] = s::assignable_from<const int&, int>;
+    out[2] = s::assignable_from<int, int>;
+}
 ```
 
 ## 关联API

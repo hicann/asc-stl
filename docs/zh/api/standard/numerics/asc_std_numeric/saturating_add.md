@@ -69,17 +69,20 @@ template<class T> constexpr T saturating_add(T left, T right) noexcept;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 5 个 `int`。8 位无符号加法超过 255 时取 255。另以 signed char 同时覆盖下溢、恰好达到上限、超过上限三种情况，数学结果 −140、127、128 分别保存为 −128、127、127。预期依次写入 `[255, 32, -128, 127, 127]`。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/limits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_saturating_add(__gm__ int* out)
 {
-    const int maximum = asc::std::numeric_limits<int>::max();
-    const auto result = asc::std::saturating_add(maximum - 2, 5);
-    return result == maximum && asc::std::saturating_add(200, 100) == 300;
+    out[0] = s::saturating_add<unsigned char>(250, 12);
+    out[1] = s::saturating_add<unsigned char>(20, 12);
+    out[2] = s::saturating_add<signed char>(-120, -20);
+    out[3] = s::saturating_add<signed char>(120, 7);
+    out[4] = s::saturating_add<signed char>(120, 8);
 }
 ```
 

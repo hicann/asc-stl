@@ -26,11 +26,13 @@
 
 ## Description
 
-Header: `<asc/std/cstdalign>`.
+Include `<asc/std/cstdalign>`.
 
-`__alignas_is_defined` provides a C-compatible feature macro with the value 1 in C++17 mode, used to check the C++-compatible definition of the alignment keyword.
+`__alignas_is_defined` is a C++17 compatibility macro. Use `alignas(16)` to request 16-byte alignment and `alignof(T)` to read the alignment of type `T` in bytes. These language features are available in both C++17 and C++20.
 
 ## Declaration
+
+When first defined in C++17, the macro expands to the integer constant 1. Use its name without parentheses.
 
 ```cpp
 #define __alignas_is_defined 1
@@ -38,17 +40,25 @@ Header: `<asc/std/cstdalign>`.
 
 ## Constraints
 
-- This library supplements this macro only in C++17 mode; in C++20 and later modes the header can still be included, but this library does not add the macro there.
-- If a preceding system header already defines this macro, this library keeps that definition and does not deliberately redefine or remove it.
+In C++20 you can still include the header. It leaves the macro undefined unless there was a previous definition, which is preserved in either mode.
 
 ## Example
 
-The following snippet applies to C++17.
+`out` points to global memory with space for 2 `int` values. The first slot receives the marker value, or zero if the marker is absent. The second uses `alignof` to read the alignment in bytes of `Record`, which was declared with `alignas(16)`. With no definition before inclusion, the C++20 output is `[0, 16]`. The C++17 output is `[1, 16]`.
 
 ```cpp
 #include <asc/std/cstdalign>
 
-static_assert(__alignas_is_defined == 1);
+extern "C" __global__ __vector__ void example_cstdalign_alignas_is_defined(__gm__ int* out)
+{
+#if defined(__alignas_is_defined)
+    out[0] = __alignas_is_defined;
+#else
+    out[0] = 0;
+#endif
+    struct alignas(16) Record { int field; };
+    out[1] = alignof(Record);
+}
 ```
 
 ## Related APIs

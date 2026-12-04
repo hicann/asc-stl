@@ -28,37 +28,53 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::equality_comparable` determines the following condition: == and != on const lvalue references of T are valid and the results are boolean-testable; the equality relation on values must also satisfy equivalence relation semantics.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests equality and inequality between two values of the same type, with results usable as conditions.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_equality_comparable is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_equality_comparable = asc::std::equality_comparable<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool equality_comparable = __weakly_equality_comparable_with<T, T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept equality_comparable = __weakly_equality_comparable_with<T, T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - == and != on const lvalue references of T are valid and the results are boolean-testable; the equality relation on values must also be reflexive, symmetric, and transitive. The condition query does not automatically prove these equivalence relation semantics.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Int supports equality and inequality comparisons. Record has a data member but declares no comparisons. Pointers to const int can still compare addresses. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::equality_comparable<int>);
-static_assert(!asc::std::equality_comparable<void>);
+namespace s = asc::std;
+
+struct Record { int id; };
+
+extern "C" __global__ __vector__ void example_concepts_equality_comparable(__gm__ int* out)
+{
+    out[0] = s::equality_comparable<int>;
+    out[1] = s::equality_comparable<Record>;
+    out[2] = s::equality_comparable<const int*>;
+}
 ```
 
 ## Related APIs

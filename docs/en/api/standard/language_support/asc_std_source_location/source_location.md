@@ -42,20 +42,26 @@ class source_location;
 
 ## Constraints
 
-- Provides the standard source_location interface.
-- When the compiler cannot directly provide the column, column() uses the fallback value allowed by the standard.
+In a default-constructed location the names are empty strings and the line and column are zero. Use `current()` to record a call site. If the compiler cannot report the column, `column()` returns zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 3 integer values to `out` in global memory. A default-constructed location has line zero. current takes two name pointers and two unsigned integers. Passing two null pointers sets both names to null while 27 and 3 record the line and column. Copying the object preserves those coordinates. Expected output: `[0, 27, 3]`.
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    using Location = s::source_location;
+    constexpr Location empty{};
+    constexpr auto site = Location::current(nullptr, nullptr, 27, 3);
+    constexpr Location copy = site;
+    out[0] = empty.line();
+    out[1] = copy.line();
+    out[2] = copy.column();
 }
 ```
 

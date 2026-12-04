@@ -28,7 +28,7 @@
 
 Header: `<asc/std/compare>`.
 
-`asc::std::is_gt` determines whether a comparison category result satisfies the relation specified by the name.
+`asc::std::is_gt` evaluates `value > 0` and returns bool. It tests whether the comparison result is greater than zero.
 
 Standard semantics reference: [cppreference `compare`](https://en.cppreference.com/w/cpp/header/compare).
 
@@ -46,41 +46,36 @@ constexpr bool is_gt(partial_ordering value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The comparison category value (partial_ordering) to test; determines whether it represents the "greater than" relation. |
+| `value` | Input | The `partial_ordering` result to test, such as `partial_ordering::less`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `bool` | Returns `true` when the condition holds, and `false` otherwise. |
+| `bool` | Returns `true` for `greater` and `false` for every other result. |
 
 ## Constraints
 
 - `weak_ordering` and `strong_ordering` can be passed through implicit conversion. This function returns `false` for `partial_ordering::unordered`.
 
-- ASC comparison category constants, comparison with zero, and standard category conversions are supported.
-
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 6 `int` values. The parameter is a partial_ordering. The first four calls ask whether less, equivalent, greater and unordered mean “greater”. For unordered the result is 0. The last two calls implicitly convert a strong equal and a weak greater result to partial_ordering. Expected output: `[0, 0, 1, 0, 0, 1]`.
 
 ```cpp
 #include <asc/std/compare>
 
-bool example(asc::std::partial_ordering value)
-{
-    return asc::std::is_gt(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_compare_is_gt(__gm__ int* out)
 {
-    using order = asc::std::partial_ordering;
-    return example(order::less) == false &&
-        example(order::equivalent) == false &&
-        example(order::greater) == true &&
-        example(order::unordered) == false &&
-        asc::std::is_gt(asc::std::weak_ordering::equivalent) == false &&
-        asc::std::is_gt(asc::std::strong_ordering::greater) == true;
+    using P = s::partial_ordering;
+    out[0] = s::is_gt(P::less);
+    out[1] = s::is_gt(P::equivalent);
+    out[2] = s::is_gt(P::greater);
+    out[3] = s::is_gt(P::unordered);
+    out[4] = s::is_gt(s::strong_ordering::equal);
+    out[5] = s::is_gt(s::weak_ordering::greater);
 }
 ```
 

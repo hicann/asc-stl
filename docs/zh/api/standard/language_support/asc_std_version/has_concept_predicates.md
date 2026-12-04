@@ -26,27 +26,35 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_CONCEPT_PREDICATES`查询ASC-STL是否提供类型、迭代器与范围的布尔判定形式。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_CONCEPT_PREDICATES` 可以判断当前配置能否在编译期检查类型、迭代器和范围是否满足条件。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
+本版本在 C++17 和 C++20 下均将该宏定义为 1。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 2 个 `int`。此宏取 1。same_as 比较两个模板类型。两个 int 相同；int 与 const int 不同。C++17 也能将该谓词作为布尔值使用。预期写入 `[1, 0]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/concepts>
 
-static_assert(CANN_ASC_STL_HAS_CONCEPT_PREDICATES == 0 || CANN_ASC_STL_HAS_CONCEPT_PREDICATES == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_concept_predicates(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+    out[0] = s::same_as<int, int>;
+    out[1] = s::same_as<int, const int>;
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## 关联API

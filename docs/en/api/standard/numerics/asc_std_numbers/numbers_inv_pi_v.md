@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::inv_pi_v` is provided by `<asc/std/numbers>` and provides the `inv_pi_v` constant or variable. The interface follows the semantics of the corresponding C++ standard facility; ASC-STL's language modes and call locations are governed by the declaration on this page.
+`asc::std::numbers::inv_pi_v` represents the reciprocal of pi, 1/π. Its float instantiation is approximately 0.318309873.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -42,18 +42,31 @@ template<class Tp> inline constexpr Tp inv_pi_v = __numbers<Tp>::__inv_pi();
 
 ## Constraints
 
-- Provides a float variable template.
-- 1/pi variable template, with the same bounds as above.
+- Both C++17 and C++20 are supported. The type template parameter `Tp` has only a float implementation. Instantiating int, double or long double triggers a compile-time assertion.
+- The two qualified forms, `asc::std::inv_pi_v<float>` and `asc::std::numbers::inv_pi_v<float>`, yield the same binary32 value. The separate named double object is `asc::std::numbers::inv_pi`.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the reciprocal of pi, approximately 0.3183099. In this example, a circle of circumference six has diameter about 1.910. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x3ea2f983`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[318, 1909, 1050868099, 1]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-constexpr float value = asc::std::numbers::inv_pi_v<float>;
-static_assert(value > 0.31f && value < 0.33f);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_numbers_inv_pi_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::numbers::inv_pi_v<float>), const float>);
+    constexpr float value = s::numbers::inv_pi_v<float>;
+    constexpr float result = 6 * value;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::inv_pi_v<float> == s::numbers::inv_pi_v<float>;
+}
 ```
 
 ## Related APIs

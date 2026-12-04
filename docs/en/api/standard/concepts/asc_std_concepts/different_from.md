@@ -28,37 +28,51 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::different_from` determines whether `T` and `U`, after removing references and cv-qualifiers, are different types; it is suitable for excluding templates of the same underlying type. For example, `int` and `const int&` are not different underlying types.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether two types differ after removing references and top-level const and volatile.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_different_from is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T, class U>
-inline constexpr bool satisfies_different_from = asc::std::different_from<T, U>;
+namespace asc::std {
+template <class T, class U>
+inline constexpr bool different_from = !same_as<remove_cvref_t<T>, remove_cvref_t<U>>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T, class U>
+concept different_from = !same_as<remove_cvref_t<T>, remove_cvref_t<U>>;
+}
+```
+
+T and U are the types to compare. This ASC-STL extension removes references and top-level qualifiers before testing for distinct types.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - After removing references and cv-qualifiers from the two types, they do not satisfy same_as; for example, int and const int& are not different underlying types.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. The comparison strips references and top-level const and volatile. Both types in the second pair become int. In the final pair const qualifies the pointee, so the pointer types remain different. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::different_from<int, long>);
-static_assert(!asc::std::different_from<int, const int&>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_different_from(__gm__ int* out)
+{
+    out[0] = s::different_from<int, long>;
+    out[1] = s::different_from<const int&, int&&>;
+    out[2] = s::different_from<int*, const int*>;
+}
 ```
 
 ## Related APIs

@@ -38,6 +38,9 @@ Standard semantics reference: [cppreference `array`](https://en.cppreference.com
 namespace asc::std {
 template<class T, size_t Size> struct array;
 template<class T> struct array<T, 0>;
+
+template<class T, class... Args, enable_if_t<(is_same_v<T, Args> && ...), int> = 0>
+array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 } // namespace asc::std
 ```
 
@@ -50,20 +53,64 @@ template<class T> struct array<T, 0>;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+The kernel writes 13 integers to `out` in global memory. The template arguments explicitly set the element type to int and the extent to 3. Both forward and reverse iterator pairs span three elements. After writes through the mutable references, the const array reference reads 3, 5 and 8 from the same storage. Member swap exchanges the arrays and free swap exchanges them back. The zero-length array permits fill and swap and has no element to dereference. Expected output: `[3, 10, 3, 3, 3, 16, 16, 3, 3, 3, -1, 8, 1]`.
 
 ```cpp
 #include <asc/std/array>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_array_array(__gm__ int* out)
 {
-    asc::std::array<int, 3> values{{1, 2, 3}};
-    values[1] = 7;
-    return values.size() == 3 && values.front() == 1 && values[1] == 7 && values.back() == 3;
+    s::array<int, 3> values{{2, 4, 6}};
+    const auto& read = values;
+    out[0] = values.max_size();
+    out[1] = read[0] + *read.cbegin() + *read.crbegin();
+    out[2] = read.end() - read.begin();
+    out[3] = read.cend() - read.cbegin();
+    out[4] = read.crend() - read.crbegin();
+    values.front() = 3;
+    values.back() = 8;
+    values[1] = 5;
+    out[5] = *values.begin() + *values.rbegin() + values.data()[1];
+    out[6] = read.front() + read.back() + read.data()[1];
+    out[7] = values.end() - values.begin();
+    out[8] = values.rend() - values.rbegin();
+    out[9] = read.rend() - read.rbegin();
+    s::array<int, 3> other{};
+    other.fill(-1);
+    values.swap(other);
+    out[10] = read.front();
+    s::swap(values, other);
+    out[11] = read.back();
+    s::array<int, 0> empty{}, also_empty{};
+    empty.fill(9);
+    empty.swap(also_empty);
+    out[12] = empty.empty() && empty.size() == 0 && empty.begin() == empty.end();
+}
+```
+
+Expected compilation failure. The array deduction guide is available only on the host in this version. An AI Core kernel must supply the element type and extent as in the example above.
+
+```cpp
+#include <asc/std/array>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_array_array(__gm__ int* out)
+{
+    s::array values{2, 4, 6};
+    out[0] = values[0];
 }
 ```
 
 ## Related APIs
+
+- [`value_type`, `size_type`, `difference_type`, `reference`, `const_reference`, `pointer`, `const_pointer`, `iterator`, `const_iterator`, `reverse_iterator`, `const_reverse_iterator`](array_member_types.md)
+- [`operator[]`, `front`, `back`, `data`, `elements`](array_element_access.md)
+- [`begin`, `end`, `cbegin`, `cend`, `rbegin`, `rend`, `crbegin`, `crend`](array_iterators.md)
+- [`empty`, `size`, `max_size`](array_capacity.md)
+- [`fill`, `swap`](array_modifiers.md)
 
 - [API list for this header](asc_std_array.md)
 

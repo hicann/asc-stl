@@ -28,37 +28,59 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::movable` determines the following condition: T must be an object type that satisfies move_constructible<T>, assignable_from<T&,T>, and swappable<T>.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether an object can be move-constructed, move-assigned and swapped with another object of the same type.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_movable is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_movable = asc::std::movable<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool movable = __movable_impl<T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept movable = is_object_v<T> && move_constructible<T> && assignable_from<T&, T> && swappable<T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - T must be an object type that satisfies move_constructible<T>, assignable_from<T&,T>, and swappable<T>.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Handle is an object that supports move construction, assignment and swapping, even though copying is deleted. Const int cannot be assigned, and int& is a reference rather than an object type. Expected output: `[1, 0, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::movable<int>);
-static_assert(!asc::std::movable<const int>);
+namespace s = asc::std;
+
+struct Handle {
+    Handle() = default;
+    Handle(Handle&&) = default;
+    Handle& operator=(Handle&&) = default;
+    Handle(const Handle&) = delete;
+    Handle& operator=(const Handle&) = delete;
+};
+
+extern "C" __global__ __vector__ void example_concepts_movable(__gm__ int* out)
+{
+    out[0] = s::movable<Handle>;
+    out[1] = s::movable<const int>;
+    out[2] = s::movable<int&>;
+}
 ```
 
 ## Related APIs

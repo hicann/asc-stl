@@ -28,11 +28,11 @@
 
 Header: `<asc/std/array>`.
 
-Compares arrays element by element. Equality requires all corresponding elements to be equal; ordering is determined by the first unequal element, and when all elements are equal the arrays are equivalent.
+All corresponding elements compare equal.
 
 ## Function Prototype
 
-The following is the function template declaration in the `asc::std` namespace; execution-space macros are omitted.
+Declared in namespace `asc::std`.
 
 ```cpp
 template<class T, size_t Size>
@@ -50,27 +50,32 @@ constexpr bool operator==(const array<T, Size>& left, const array<T, Size>& righ
 
 ## Return Value
 
-Returns `bool`, which is `true` when the comparison relation holds and `false` otherwise.
+Returns a `bool`. Two empty arrays compare equal.
 
 ## Constraints
 
-- The elements must support the selected equality or ordering comparison; a zero-length array requires no element access.
+The comparison uses element `==`. No elements are read from a zero-length array.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+The kernel writes 4 integers to `out` in global memory. Both operands have the same element type and length. The first elements tie. At index 1, −1 precedes 0, so the last elements 9 and −8 do not affect the ordering. The four == comparisons use the original order, reversed order, an equal copy and two empty arrays. The empty arrays compare equal. Expected output: `[0, 0, 1, 1]`.
 
 ```cpp
 #include <asc/std/array>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_array_operator_equal(__gm__ int* out)
 {
-    asc::std::array<int, 2> left{1, 2};
-    asc::std::array<int, 2> right{1, 2};
-    return left == right;
+    const s::array<int, 3> left{{2, -1, 9}}, right{{2, 0, -8}}, copy = left;
+    const s::array<int, 0> empty_a{}, empty_b{};
+    out[0] = left == right;
+    out[1] = right == left;
+    out[2] = left == copy;
+    out[3] = empty_a == empty_b;
 }
 ```
 
 ## Related Comparison Interfaces
 
-Other type overloads from the original combined page are now covered separately in: [variant](../../utilities/asc_std_variant/operator_equal.md), [string_view](../../strings/asc_std_string_view/operator_equal.md), [optional](../../utilities/asc_std_optional/operator_equal.md), [pair](../../utilities/asc_std_utility/pair_operator_equal.md), [scoped_allocator](../../memory_management/asc_std_scoped_allocator/operator_equal.md), [complex](../../numerics/asc_std_complex/operator_equal.md), [philox_engine](../../numerics/asc_std_random/philox_engine_operator_equal.md), [uniform_real_distribution](../../numerics/asc_std_random/uniform_real_distribution_operator_equal.md), [uniform_real_distribution_param_type](../../numerics/asc_std_random/uniform_real_distribution_param_type_operator_equal.md).
+See also the comparison operators for [variant](../../utilities/asc_std_variant/operator_equal.md), [string_view](../../strings/asc_std_string_view/operator_equal.md), [optional](../../utilities/asc_std_optional/operator_equal.md), [pair](../../utilities/asc_std_utility/pair_operator_equal.md), [scoped_allocator](../../memory_management/asc_std_scoped_allocator/operator_equal.md), [complex](../../numerics/asc_std_complex/operator_equal.md), [philox_engine](../../numerics/asc_std_random/philox_engine_operator_equal.md), [uniform_real_distribution](../../numerics/asc_std_random/uniform_real_distribution_operator_equal.md), [uniform_real_distribution_param_type](../../numerics/asc_std_random/uniform_real_distribution_param_type_operator_equal.md).

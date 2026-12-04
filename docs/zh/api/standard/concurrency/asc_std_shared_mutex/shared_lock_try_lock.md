@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/shared_mutex>`。
 
-`asc::std::shared_lock::try_lock`尝试获取Lockable所有权并报告是否成功。
+`asc::std::shared_lock::try_lock` 尝试获取关联互斥对象的共享锁。取得锁时返回 `true`，暂时无法取得时返回 `false`。
 
 标准语义参考：[cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex)。
 
@@ -37,7 +37,6 @@
 所属类型：[`asc::std::shared_lock`](shared_lock.md)。
 
 ```cpp
-// asc::std::shared_lock 类内的声明节选；模板形参和其他成员由所属类提供。
 bool try_lock();
 ```
 
@@ -49,68 +48,52 @@ bool try_lock();
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `bool` | 条件成立时返回`true`，否则返回`false`。 |
+| `bool` | 本次成功取得共享锁时返回 `true`；未取得时返回 `false`。 |
 
 ## 约束说明
 
-- Device自旋等待须保证锁持有者能并发推进；不能由等待者持续占用同一调度组而阻止持有者执行。自定义Mutex须满足相应执行模型的前进保证。
-
-- 底层Mutex对象必须存活且已与包装器关联。lock或try_lock要求当前包装器尚未持有锁；默认构造或release后的空包装器不能直接加锁。
-
-- shared_lock<Mutex>的mutex_type，default/普通/defer/try/adopt构造、删除copy、move构造/赋值和析构。
-- 有效状态上的lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool及非成员swap。
-- 显式非抛Device SharedLockable域。
-- Host、AI Core SIMD编程 和AI Core SIMT编程。
+调用前须关联有效的底层对象且尚未持锁。返回 true 时获得共享所有权；返回 false 时仅保留关联，之后可以重试。
 
 ## 调用示例
 
-以下Host片段使用标准锁对象演示调用；调用方须遵守锁的所有权和生命周期约束。
+`out` 指向可容纳 5 个 `int` 的全局内存。ReaderState 是单线程示例类型，用计数记录加锁和解锁。try_lock() 需要已关联且未持锁的包装器，只尝试一次。底层拒绝第一次尝试后仍可重试；第二次允许获取，返回 true 并记录所有权。此后先解锁，避免在持锁时重复申请。预期写入 `[0, 0, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_try_lock(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    lock_type guard(mutex, asc::std::defer_lock);
-    const bool acquired = guard.try_lock();
-    return acquired && guard.owns_lock() && mutex.locked;
+    ReaderState state;
+    Guard guard(state, s::defer_lock);
+    state.available = false;
+    out[0] = guard.try_lock();
+    out[1] = guard.owns_lock();
+    state.available = true;
+    out[2] = guard.try_lock();
+    out[3] = guard.owns_lock();
+    out[4] = state.readers;
+    guard.unlock();
 }
 ```
 

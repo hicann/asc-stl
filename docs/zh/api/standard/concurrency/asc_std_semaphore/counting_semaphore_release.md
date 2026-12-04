@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/semaphore>`。
+头文件为 `<asc/std/semaphore>`。
 
 `asc::std::counting_semaphore::release`增加指定数量的信号量许可，并使可推进的等待者继续执行。
-
-该接口的可用位置为Host、AI Core SIMT编程。
 
 标准语义参考：[cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore)。
 
@@ -39,7 +37,6 @@
 所属类型：[`asc::std::counting_semaphore`](counting_semaphore.md)。
 
 ```cpp
-// asc::std::counting_semaphore 类内的声明节选；模板形参和其他成员由所属类提供。
 void release(long long update = 1) noexcept;
 ```
 
@@ -49,7 +46,7 @@ void release(long long update = 1) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `update` | 输入 | 本次增加的许可数量，须为正数；增加后的内部计数不得超过max()。 |
+| `update` | 输入 | long long 类型的非负许可数量。零表示不增加许可；增加后的计数不能超过 max()。 |
 
 ## 返回值说明
 
@@ -57,22 +54,31 @@ void release(long long update = 1) noexcept;
 
 ## 约束说明
 
-- Host对象使用本机普通内存及CPU原子操作，不管理NPU的GM状态。AI Core SIMT共享对象须位于GM，且在并发访问前完成初始化；不支持AI Core SIMD调用。
-- 所有参与者必须能够并发推进，带等待的操作还要求完成条件可被满足。
+在 950PR 上，一个线程先在对齐的全局内存中构造对象，其他 SIMT 线程才能使用它。待所有线程使用完毕，再析构对象。Host 可使用普通内存，AI Core SIMD 无法构造此对象。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+以一个 SIMT 线程执行。out 指向可写 5 个 int 的全局内存；另为 storage 提供至少 sizeof(Counter) 字节、满足 alignof(Counter) 的全局内存。初始计数为零，release(0) 后仍取不到许可。省略参数与显式传入 2 分别增加一个、两个许可。三次成功获取后计数清零，下一次返回 false。预期写入 `[0, 1, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_counting_semaphore_release(int* out, void* storage)
 {
-    asc::std::counting_semaphore<2> permits(0);
-    if (permits.try_acquire()) return false;
-    permits.release();
-    return permits.try_acquire() && !permits.try_acquire();
+    using Counter = s::counting_semaphore<3>;
+    auto* gate = ::new (storage) Counter(0);
+    gate->release(0);
+    out[0] = gate->try_acquire();
+    gate->release();
+    gate->release(2);
+    out[1] = gate->try_acquire();
+    out[2] = gate->try_acquire();
+    out[3] = gate->try_acquire();
+    out[4] = gate->try_acquire();
+    gate->~Counter();
 }
 ```
 

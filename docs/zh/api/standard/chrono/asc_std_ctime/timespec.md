@@ -34,29 +34,38 @@
 
 ## 声明
 
+以下为设备声明；Host 复用系统的 timespec。
+
 ```cpp
 namespace asc::std {
-struct timespec;
+struct timespec {
+    time_t tv_sec;
+    long tv_nsec;
+};
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- Host使用标准时钟。
-- AI Core SIMD编程中使用get_sys_cnt，AI Core SIMT编程中使用clock64。
-- Device计数器频率为页面声明的1 GHz，difftime仅进行值计算。
+用 tv_sec 保存整秒数，tv_nsec 保存不足一秒的纳秒数。表示规范化时间时，tv_nsec 的范围为 0 至 999999999。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 3 个 `int` 的全局内存。设备结构的 tv_sec 类型是 time_t，tv_nsec 类型是 long。示例从 2 秒加 999999999 纳秒的位置前进 1 纳秒，按规范化表示写成 3 秒、0 纳秒。结构不会自动处理进位。预期写入 `[2, 999999999, 3]`。
 
 ```cpp
 #include <asc/std/ctime>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_timespec(__gm__ int* out)
 {
-    asc::std::timespec time{2, 500000000};
-    return time.tv_sec == 2 && time.tv_nsec == 500000000;
+    s::timespec stamp{2, 999999999L};
+    out[0] = static_cast<int>(stamp.tv_sec);
+    out[1] = static_cast<int>(stamp.tv_nsec);
+    stamp.tv_sec += 1;
+    stamp.tv_nsec = 0;
+    out[2] = static_cast<int>(stamp.tv_sec);
 }
 ```
 

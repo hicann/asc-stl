@@ -69,19 +69,20 @@ template<class T> constexpr T saturating_sub(T left, T right) noexcept;
 
 ## Example
 
-The following example computes 2 minus 8 and returns -6.
+For a single-core launch, `out` must hold at least 5 `int` values. An 8-bit unsigned difference below zero is clamped to zero. Signed subtraction can cross either limit. 120−(−20) clamps to 127. −120−8 reaches the lower limit exactly, and −120−9 also yields −128. Expected output in order: `[0, 5, 127, -128, -128]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_sub(2, 8);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_sub(__gm__ int* out)
 {
-    return example() == -6;
+    out[0] = s::saturating_sub<unsigned char>(3, 8);
+    out[1] = s::saturating_sub<unsigned char>(9, 4);
+    out[2] = s::saturating_sub<signed char>(120, -20);
+    out[3] = s::saturating_sub<signed char>(-120, 8);
+    out[4] = s::saturating_sub<signed char>(-120, 9);
 }
 ```
 

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::swap` swaps the states or elements held by two objects.
+`asc::std::shared_lock::swap` exchanges the mutex pointers and ownership flags of two guards.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -37,8 +37,16 @@ Standard semantics reference: [cppreference `shared_mutex`](https://en.cpprefere
 Member of: [`asc::std::shared_lock`](shared_lock.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::shared_lock class; template parameters and other members are provided by the owning class.
 void swap(shared_lock<Mutex>& other) noexcept;
+```
+
+The free function takes two modifiable guards for the same Mutex type and delegates to the member.
+
+```cpp
+namespace asc::std {
+template<class Mutex>
+void swap(shared_lock<Mutex>& left, shared_lock<Mutex>& right) noexcept;
+} // namespace asc::std
 ```
 
 ## Parameters
@@ -47,7 +55,8 @@ void swap(shared_lock<Mutex>& other) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `other` | Input/Output | The other object whose state is swapped with the current object; after the swap, both hold each other's original state. |
+| `other` | Input/Output | The `shared_lock&` passed to the member function. Its state is exchanged with this guard. |
+| `left`, `right` | Input/Output | Two `shared_lock<Mutex>&` arguments to the free function. Their mutex pointers and ownership flags are exchanged. |
 
 ## Return Value
 
@@ -55,61 +64,49 @@ No return value.
 
 ## Constraints
 
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+Keep all associated objects alive during use. Both forms of swap exchange the association and ownership together without calling the underlying lock or unlock operations.
 
 ## Example
 
-The following Host snippet demonstrates the call with standard lock objects; the caller must follow the lock ownership and lifetime constraints.
+The kernel writes 6 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. Member swap accepts the other Guard& and non-member swap accepts two Guard& arguments. The first swaps both association and ownership, and the second restores them. The underlying object a continuously has one reader and receives no unlock during either swap. Expected output: `[1, 1, 1, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_swap(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    example_mutex second;
-    lock_type left(mutex), right(second, asc::std::defer_lock);
+    ReaderState a, b;
+    Guard left(a);
+    Guard right(b, s::defer_lock);
     left.swap(right);
-    return !left.owns_lock() && left.mutex() == &second && right.owns_lock() && right.mutex() == &mutex;
+    out[0] = left.mutex() == &b && !left.owns_lock();
+    out[1] = right.mutex() == &a && right.owns_lock();
+    s::swap(left, right);
+    out[2] = left.mutex() == &a && left.owns_lock();
+    out[3] = right.mutex() == &b && !right.owns_lock();
+    out[4] = a.readers;
+    out[5] = a.unlocks;
 }
 ```
 

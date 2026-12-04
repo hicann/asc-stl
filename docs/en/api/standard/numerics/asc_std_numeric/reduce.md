@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::reduce` reduces the range starting from the initial value in the input order of the current implementation.
+Combine a range of elements into a single value. Addition is the default. The caller can supply an initial value and a binary operation. This implementation reads the elements in input order.
 
 This page describes the sequentially executed overloads. The Device parallel submission entry point is [`asc::parallel::reduce`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_reduce.md); for its parameters, status return, and completion conditions, see the corresponding page.
 
@@ -74,9 +74,9 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
-| `BinaryO` | The callable type of the binary operation that merges the accumulated value step by step: accepts two T values and returns a result convertible to T. |
+| `BinaryO` | A callable that accepts the running value and one input element. Its result must be assignable to `T`. |
 
 **Function Parameters**
 
@@ -84,7 +84,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `init` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `init` | Input | The starting value. An empty input range returns this value. |
 | `binary_op` | Input | The binary reduction operation object, which merges step by step as binary_op(current accumulated value, current element); the overload omitting this parameter uses `operator+`. |
 
 ### Parameters of Prototype 2
@@ -93,7 +93,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 | `T` | The type of the reduction initial value, the intermediate accumulated value, and the returned result. |
 
 **Function Parameters**
@@ -102,7 +102,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `init` | Input | The reduction initial value, used as the starting accumulated value for element-by-element merging; returned as is when the range is empty. |
+| `init` | Input | The starting value. An empty input range returns this value. |
 
 ### Parameters of Prototype 3
 
@@ -110,7 +110,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
 
 **Function Parameters**
 
@@ -123,9 +123,9 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `T` | Returns the value of the input range reduced with the selected binary operation. |
-| Prototype 2 | `T` | Returns the value of the input range reduced with the selected binary operation. |
-| Prototype 3 | `typename iterator_traits<InputIterator>::value_type` | Returns the value of the input range reduced with the selected binary operation. |
+| Prototype 1 | `T` | The result of combining `init` and all input elements with `binary_op`. |
+| Prototype 2 | `T` | The initial value plus all input elements. |
+| Prototype 3 | `typename iterator_traits<InputIterator>::value_type` | The sum of the elements, starting from a value-initialized object of the element type. |
 
 ## Constraints
 
@@ -135,20 +135,23 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-The following example reduces 1, 2, 3, 4 starting from 0 and returns 10.
+For a single-core launch, `out` must hold at least 6 `int` values. The two int pointers bound three elements. With no initial value, addition starts at zero and gives 9. Supplying 10 gives 19. Supplying 1 and multiplication gives 24. The last three calls use an empty range. With no initial value the result is value-initialized int (0). The other forms preserve −7 and 5 respectively. Expected output in order: `[9, 19, 24, 0, -7, 5]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-decltype(auto) example()
-{
-    int input[4] = {1, 2, 3, 4};
-    return asc::std::reduce(input, input + 4, 0);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_reduce(__gm__ int* out)
 {
-    return example() == 10;
+    int data[] = {2, 3, 4};
+    out[0] = s::reduce(data, data + 3);
+    out[1] = s::reduce(data, data + 3, 10);
+    out[2] = s::reduce(data, data + 3, 1, s::multiplies<int>{});
+    out[3] = s::reduce(data, data);
+    out[4] = s::reduce(data, data, -7);
+    out[5] = s::reduce(data, data, 5, s::multiplies<int>{});
 }
 ```
 

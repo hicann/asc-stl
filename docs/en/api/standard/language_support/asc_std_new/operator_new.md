@@ -35,7 +35,7 @@ Standard semantics reference: [cppreference `new`](https://en.cppreference.com/w
 ## Function Prototype
 
 ```cpp
-void* ::operator new(asc::std::size_t, void* ptr) noexcept;
+void* operator new(__SIZE_TYPE__, void* ptr) noexcept;
 ```
 
 ## Parameters
@@ -44,8 +44,8 @@ void* ::operator new(asc::std::size_t, void* ptr) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `asc::std::size_t` (unnamed) | Input | The first parameter of the placement form, an unnamed std::size_t size parameter that indicates the number of bytes occupied by the object to be constructed; this interface does not allocate memory and does not use this value. |
-| `ptr` | Input | The raw storage address provided by the caller; it must satisfy the size and alignment requirements of the object to be constructed. This placement function returns this address directly and does not allocate storage. |
+| Unnamed `size_t` | Input | Requested size of the object in bytes. The function returns the supplied address without allocating this many bytes. |
+| `ptr` | Input | A `void*` pointing to caller-provided storage, large enough for the object and aligned for its type. |
 
 ## Return Value
 
@@ -57,23 +57,32 @@ void* ::operator new(asc::std::size_t, void* ptr) noexcept;
 
 - Provides placement object lifetime interfaces and interfaces without dynamic allocation.
 
+Calling ::operator new(size, ptr) directly returns ptr. A placement new expression then constructs an object in that storage. Explicitly destroy objects that need destruction before reusing or returning the storage. The scope owns the local byte buffer.
+
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes 4 integers to `out` in global memory. The first argument is a byte count. The second is a void* to storage with enough space and alignment for record. Calling the function returns that address. The placement new expression starts the object lifetime there. After ending the first lifetime, construct the second record in the same storage and use launder to read −4. Expected output: `[1, 7, 1, -4]`.
 
 ```cpp
 #include <asc/std/new>
 
-decltype(auto) example(void* storage)
-{
-    void* address = ::operator new(sizeof(int), storage);
-    return address;
-}
+namespace s = asc::std;
 
-bool verify_example()
+struct record { const int value; };
+
+extern "C" __global__ __vector__ void example_new_operator_new(__gm__ int* out)
 {
-    alignas(int) unsigned char storage[sizeof(int)];
-    return example(static_cast<void*>(storage)) == static_cast<void*>(storage);
+    alignas(record) unsigned char storage[sizeof(record)];
+    void* address = static_cast<void*>(storage);
+    void* returned = ::operator new(sizeof(record), address);
+    out[0] = returned == address;
+    auto* first = ::new (returned) record{7};
+    out[1] = first->value;
+    first->~record();
+    auto* second = ::new (address) record{-4};
+    out[2] = static_cast<void*>(second) == address;
+    out[3] = s::launder(first)->value;
+    second->~record();
 }
 ```
 

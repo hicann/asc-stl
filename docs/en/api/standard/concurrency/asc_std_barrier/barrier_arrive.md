@@ -39,7 +39,6 @@ Standard semantics reference: [cppreference `barrier`](https://en.cppreference.c
 Member of: [`asc::std::barrier`](barrier.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::barrier class; template parameters and other members are provided by the owning class.
 arrival_token arrive(long long update = 1);
 ```
 
@@ -49,38 +48,52 @@ arrival_token arrive(long long update = 1);
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `update` | Input | The number of arrivals registered this time; must be a positive number (1 by default). The total number of arrivals within a single phase must not exceed the initial participant count. |
+| `update` | Input | Number of arrivals to register, of type long long and defaulting to 1. It must be positive and at most the count still outstanding in this phase. An earlier `arrive_and_drop()` counts once toward this phase and reduces the expected count of subsequent phases by one. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `arrival_token` | Returns the phase token. |
+| `arrival_token` | Identifies the phase in which this arrival was registered. Pass it as an rvalue to `wait` on the same barrier. |
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+The call registers the arrivals and returns a token. If the update brings the remaining count to zero, the caller runs the completion callback before returning the token.
+
+The count and phase preconditions are specified in the [C++ draft barrier preconditions](https://eel.is/c++draft/thread.barrier.class).
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one block of one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. Omitting update registers one arrival. The first phase subtracts 1 and then 2. The second subtracts 3 in a single call. The long long update must be positive and at most the current remaining count. The last arrival invokes completion and resets the count before publishing the next phase. Expected output: `[0, 1, 2]`.
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier_arrive(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    auto token = barrier.arrive();
-    barrier.wait(static_cast<decltype(token)&&>(token));
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(3, count_phase{completed});
+    auto first = b->arrive();
+    out[0] = *completed;
+    auto rest = b->arrive(2);
+    out[1] = *completed;
+    b->wait(s::move(first));
+    b->wait(s::move(rest));
+    auto all = b->arrive(3);
+    b->wait(s::move(all));
+    out[2] = *completed;
+    b->~gate();
 }
 ```
 

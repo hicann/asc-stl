@@ -38,18 +38,34 @@
 
 ## 调用示例
 
+`out` 指向全局内存，可写入 2 个 `int`。先检查修订宏是否定义、是否至少达到 201907L，再对 int[2] 使用 to_array。当前实现写入年月整数 201907 和复制所得的第二个值 4。预期写入 `[201907, 4]`。
+
 ```cpp
 #include <asc/std/version>
 #include <asc/std/array>
 
-#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
-constexpr auto values = asc::std::to_array({2, 4});
-static_assert(values[0] == 2 && values[1] == 4);
-#else
-#error "ASC-STL to_array revision 201907 is required"
-#endif
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_feature_test_macros(__gm__ int* out)
+{
+    #if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+    int source[]{2, 4};
+    auto values = s::to_array(source);
+    out[0] = static_cast<int>(CANN_ASC_STL_LIB_to_array);
+    out[1] = values[1];
+    #else
+    out[0] = 0;
+    out[1] = 0;
+    #endif
+}
 ```
 
 ## 关联API
 
 - [本头文件的接口列表](asc_std_version.md)
+
+当前设备编译配置下，18 个能力开关中有两个随语言模式变化。C++17 中 `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` 与 `CANN_ASC_STL_HAS_FORMAT` 均为 0，C++20 中均为 1。其余 16 个开关在这两种模式下均为 1。
+
+- [类型、调用与元组的修订宏](type_revision_macros.md)
+- [算法、数值与工具的修订宏](algorithm_revision_macros.md)
+- [依赖编译条件的修订宏](conditional_revision_macros.md)

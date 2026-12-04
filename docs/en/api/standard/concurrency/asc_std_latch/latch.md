@@ -30,37 +30,57 @@ Header: `<asc/std/latch>`.
 
 `asc::std::latch` coordinates thread waiting on a one-shot completion condition through a decrementing count.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `latch`](https://en.cppreference.com/w/cpp/header/latch).
 
 ## Declaration
 
 ```cpp
 namespace asc::std {
-class latch;
+class latch {
+public:
+    static constexpr ptrdiff_t max() noexcept;
+    explicit constexpr latch(ptrdiff_t expected) noexcept;
+    latch(const latch&) = delete;
+    latch& operator=(const latch&) = delete;
+    void count_down(ptrdiff_t update = 1) noexcept;
+    bool try_wait() const noexcept;
+    void wait() const noexcept;
+    void arrive_and_wait(ptrdiff_t update = 1) noexcept;
+};
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A Host object uses ordinary memory. On Ascend 950, construct the object in aligned global memory before sharing it with AI Core SIMT threads. Destroy it and reuse its storage only after all accesses and waits have ended. The synchronization type is unavailable in AI Core SIMD code.
+
+The copy constructor and copy assignment operator are deleted. Threads access the same synchronization object through a pointer or reference.
+
+The kernel checks both copy restrictions at compile time.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. An initial count of two requires two arrivals. One SIMT thread decrements it once and observes that it is still closed. Its final arrive_and_wait() brings the count to zero, so the wait returns. All queries precede destruction. Expected output: `[0, 0, 1]`.
 
 ```cpp
 #include <asc/std/latch>
+#include <asc/std/new>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_latch_latch(int* out, void* storage)
 {
-    asc::std::latch gate(1);
-    if (gate.try_wait()) return false;
-    gate.count_down();
-    gate.wait();
-    return gate.try_wait();
+    using Counter = s::latch;
+    static_assert(!s::is_copy_constructible_v<Counter>);
+    static_assert(!s::is_copy_assignable_v<Counter>);
+    auto* gate = ::new (storage) Counter(2);
+    out[0] = gate->try_wait();
+    gate->count_down();
+    out[1] = gate->try_wait();
+    gate->arrive_and_wait();
+    out[2] = gate->try_wait();
+    gate->~Counter();
 }
 ```
 

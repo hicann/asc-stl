@@ -36,7 +36,9 @@ Standard semantics reference: [cppreference `new`](https://en.cppreference.com/w
 
 ```cpp
 namespace asc::std {
-struct destroying_delete_t;
+struct destroying_delete_t {
+    explicit destroying_delete_t() = default;
+};
 } // namespace asc::std
 ```
 
@@ -47,17 +49,33 @@ struct destroying_delete_t;
 
 ## Example
 
-The following example checks the type of the public tag and the corresponding object; it can be used in both C++17 and C++20.
+The kernel writes 3 integers to `out` in global memory. destroying_delete_t is an empty type with an explicit default constructor and no constructor from int. The named tag is passed to an ordinary finish function, which increments the destruction count to 1. Constructing the tag does not invoke a delete expression. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+struct record {
+    int* destroyed;
+    CANN_ASC_STL_API ~record() { ++*destroyed; }
+};
+CANN_ASC_STL_API void finish(record* value, s::destroying_delete_t) noexcept
 {
-    static_assert(asc::std::is_empty_v<asc::std::destroying_delete_t>);
-    static_assert(asc::std::is_same_v<decltype(asc::std::destroying_delete), const asc::std::destroying_delete_t>);
-    return true;
+    value->~record();
+}
+
+extern "C" __global__ __vector__ void example_new_destroying_delete_t(__gm__ int* out)
+{
+    s::destroying_delete_t tag{};
+    int destroyed = 0;
+    alignas(record) unsigned char storage[sizeof(record)];
+    auto* p = ::new (static_cast<void*>(storage)) record{&destroyed};
+    out[0] = s::is_empty_v<s::destroying_delete_t>;
+    out[1] = s::is_constructible_v<s::destroying_delete_t, int>;
+    finish(p, tag);
+    out[2] = destroyed;
 }
 ```
 

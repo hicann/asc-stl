@@ -28,15 +28,13 @@
 
 头文件路径为：`<asc/std/cwctype>`。
 
-`asc::std::wctrans_t`标识当前ABI对应的时间、字符转换或宽字符类型。
-
-该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
+`asc::std::wctrans_t` 保存 wctrans 返回的宽字符转换描述符。
 
 标准语义参考：[cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype)。
 
 ## 声明
 
-Host保留系统类型身份：
+Host 使用系统标准库定义的类型。
 
 ```cpp
 namespace asc::std {
@@ -44,7 +42,7 @@ using wctrans_t = ::std::wctrans_t;
 }
 ```
 
-Device使用无符号整数表示：
+设备端使用 `unsigned int`。
 
 ```cpp
 namespace asc::std {
@@ -54,23 +52,29 @@ using wctrans_t = unsigned int;
 
 ## 约束说明
 
-- Host行为由系统`<cwctype>`实现，受当前C语言区域设置影响。
-- Device的宽字符分类及大小写转换固定使用C locale。
-- Host提供完整接口，设备端仅提供C语言区域设置相关接口。
+保存同一环境中 `wctrans` 返回的标识，查询成功后再传给 `towctrans`。Host 使用系统库的类型，不能假定转换标识是整数。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+单核调用时，`out` 至少容纳 4 个 `int`。wctrans_t 用于保存可传给 towctrans 的转换标识。toupper 选择转大写，z 变成 Z，问号保持原值。未知名称返回零，应先检查再应用。预期写入 `[1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_wctrans_t(__gm__ int* out)
 {
-    asc::std::wctrans_t transform = asc::std::wctrans("toupper");
-    return asc::std::towctrans(L'a', transform) == L'A';
+    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
+    s::wctrans_t operation = s::wctrans(upper);
+    out[0] = operation != 0;
+    out[1] = s::towctrans(L'z', operation) == L'Z';
+    out[2] = s::towctrans(L'?', operation) == L'?';
+    const char missing[] = {'?', '\0'};
+    out[3] = s::wctrans(missing) == 0;
 }
 ```
+
 
 ## 关联API
 

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::operator~` performs the corresponding bitwise or shift operation on std::byte values.
+Invert each bit, returning a new asc::std::byte.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -52,27 +52,25 @@ constexpr byte operator~(byte value) noexcept;
 
 | Return type | Description |
 | --- | --- |
-| `byte` | Returns the value obtained by performing the corresponding bitwise or shift operation on the `byte` operands. |
+| `byte` | Invert each bit. |
 
 ## Constraints
 
-- The standard declaration is provided.
+Use asc::std::byte operands and call to_integer to read the result as an integer.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One AI Core writes to `out`, a global buffer with room for at least 1 `int`. Complementing the byte changes 00001111 to 11110000, which converts to the int value 240. Expected output in order: `[240]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::byte value)
-{
-    return asc::std::operator~(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_operator_bit_not(__gm__ int* out)
 {
-    return asc::std::to_integer<unsigned int>(example(asc::std::byte{3})) == 252u;
+    const s::byte value{0x0f};
+    out[0] = s::to_integer<int>(~value);
 }
 ```
 

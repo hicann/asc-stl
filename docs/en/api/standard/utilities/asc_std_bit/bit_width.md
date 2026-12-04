@@ -62,23 +62,22 @@ template<class T> [[nodiscard]] constexpr int bit_width(T value) noexcept;
 
 ## Constraints
 
-- Follows the standard unsigned integer type constraints.
+Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsigned long long`. Targets with the 128-bit integer extension enabled also accept `__uint128_t`.
 
 ## Example
 
-The following snippet shows the call on this page with concrete values.
+One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. The result counts bits needed to represent the value. Binary 1000 needs four bits. Expected output in order: `[0, 1, 4]`.
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::bit_width(5u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_bit_width(__gm__ int* out)
 {
-    return example() == 3;
+    out[0] = s::bit_width(static_cast<unsigned char>(0));
+    out[1] = s::bit_width(static_cast<unsigned char>(1));
+    out[2] = s::bit_width(static_cast<unsigned char>(8));
 }
 ```
 

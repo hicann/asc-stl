@@ -60,9 +60,9 @@ namespace asc::std {
 
 - Returns the calendar time value since the epoch, available on the host side.
 
-## Example
+## Host Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Passing `&stored` returns the calendar time and stores the same value in `stored` on success.
 
 ```cpp
 #include <asc/std/ctime>
@@ -72,6 +72,36 @@ bool example()
     asc::std::time_t stored{};
     const auto observed = asc::std::time(&stored);
     return observed != static_cast<asc::std::time_t>(-1) && stored == observed;
+}
+```
+
+## Example
+
+Run on one AI Core with space for 1 int value at out in global memory. Only the Host provides time(time_t*). A kernel can use a calendar-second value obtained by the caller. The fixed value 42 demonstrates how to consume that input without querying a calendar clock. Expected output: `[42]`.
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_time(__gm__ int* out)
+{
+    const s::time_t supplied = 42;
+    out[0] = static_cast<int>(supplied);
+}
+```
+
+This device compilation example passes a valid time_t pointer. The device header has no time declaration, so the call must be rejected.
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_ctime_time(__gm__ int* out)
+{
+    s::time_t stored{};
+    out[0] = static_cast<int>(s::time(&stored));
 }
 ```
 

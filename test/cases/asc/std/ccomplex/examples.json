@@ -1,0 +1,12 @@
+{
+  "directory": "docs/zh/api/standard/numerics/asc_std_ccomplex",
+  "examples": {
+    "asc_std_ccomplex.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    }
+  }
+}

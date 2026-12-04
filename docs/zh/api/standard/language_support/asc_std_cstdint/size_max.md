@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstdint>`。
 
-`SIZE_MAX`给出`SIZE`对应整数类型或大小的界限值。
+`SIZE_MAX`给出 `size_t` 的可表示上限，以整数常量表达式提供。
 
 标准语义参考：[cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint)。
 
@@ -42,16 +42,24 @@
 
 ## 约束说明
 
-- 仅提供Ascend 950与Host ABI中实际存在的类型和宏。
+计算缓冲区字节数时，若 `count > SIZE_MAX / sizeof(T)`，则 `count * sizeof(T)` 超出 `size_t` 的范围。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+`out` 指向能容纳 2 个 `int` 的全局内存。宏 SIZE_MAX 给出 size_t 的上限。该值是 size_t 的最大无符号大小。把 −1 转为 size_t 得到同一值，最大值加 1 后按无符号规则回到 0。预期写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/cstdint>
+#include <asc/std/cstddef>
 
-static_assert(SIZE_MAX >= 65535U);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_size_max(__gm__ int* out)
+{
+    constexpr s::size_t high = SIZE_MAX;
+    out[0] = high == static_cast<s::size_t>(-1);
+    out[1] = static_cast<s::size_t>(high + 1u) == 0;
+}
 ```
 
 ## 关联API

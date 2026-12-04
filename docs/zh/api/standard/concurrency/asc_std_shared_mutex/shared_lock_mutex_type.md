@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/shared_mutex>`。
 
-`asc::std::shared_lock::mutex_type`标识锁包装器引用的Lockable类型。
+`asc::std::shared_lock::mutex_type` 是模板实参 `Mutex` 的类型别名。
 
 标准语义参考：[cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex)。
 
@@ -37,39 +37,50 @@
 所属类型：[`asc::std::shared_lock`](shared_lock.md)。
 
 ```cpp
-// asc::std::shared_lock 类内的声明节选；模板形参和其他成员由所属类提供。
 using mutex_type = Mutex;
 ```
 
 ## 约束说明
 
-- shared_lock<Mutex>的mutex_type，default/普通/defer/try/adopt构造、删除copy、move构造/赋值和析构。
-- 有效状态上的lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool及非成员swap。
-- 显式非抛Device SharedLockable域。
-- Host、AI Core SIMD编程 和AI Core SIMT编程。
+类型别名保留模板实参 Mutex。通过该类型构造的对象须实现示例中使用的共享加锁操作，并在包装器使用它时保持有效。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+`out` 指向可容纳 3 个 `int` 的全局内存。ReaderState 是单线程示例类型，用计数记录加锁和解锁。shared_lock<ReaderState>::mutex_type 就是模板参数 ReaderState。以 M 构造底层对象，mutex() 的返回类型是 M*，并且返回该对象地址。预期写入 `[1, 1, 1]`。
 
 ```cpp
 #include <asc/std/shared_mutex>
 #include <asc/std/type_traits>
 
-struct Mutex {
-    bool locked = false;
-    void lock() { locked = true; }
-    bool try_lock() { if (locked) return false; locked = true; return true; }
-    void unlock() { locked = false; }
-    void lock_shared() { lock(); }
-    bool try_lock_shared() { return try_lock(); }
-    void unlock_shared() { unlock(); }
-};
+namespace s = asc::std;
 
-bool example()
+struct ReaderState {
+    int readers = 0;
+    int unlocks = 0;
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
+    {
+        if (!available) return false;
+        ++readers;
+        return true;
+    }
+    CANN_ASC_STL_API void unlock_shared() noexcept
+    {
+        --readers;
+        ++unlocks;
+    }
+};
+using Guard = s::shared_lock<ReaderState>;
+
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_mutex_type(__gm__ int* out)
 {
-    static_assert(asc::std::is_same_v<asc::std::shared_lock<Mutex>::mutex_type, Mutex>);
-    return true;
+    using M = Guard::mutex_type;
+    M state;
+    Guard guard(state, s::defer_lock);
+    out[0] = s::is_same_v<M, ReaderState>;
+    out[1] = s::is_same_v<decltype(guard.mutex()), M*>;
+    out[2] = guard.mutex() == &state;
 }
 ```
 

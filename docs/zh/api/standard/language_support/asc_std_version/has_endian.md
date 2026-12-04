@@ -26,27 +26,35 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_ENDIAN`查询ASC-STL是否提供endian字节序词汇。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_ENDIAN` 可以判断当前配置能否用 `endian` 查询字节顺序。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
+本版本在 C++17 和 C++20 下均将该宏定义为 1。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 2 个 `int`。此宏取 1，公开 endian 枚举。little 和 big 分别表示低位字节在前、高位字节在前。第二个值表明本例的 950PR 使用小端顺序。预期写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/bit>
 
-static_assert(CANN_ASC_STL_HAS_ENDIAN == 0 || CANN_ASC_STL_HAS_ENDIAN == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_endian(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_ENDIAN
+    out[0] = s::endian::little != s::endian::big;
+    out[1] = s::endian::native == s::endian::little;
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## 关联API

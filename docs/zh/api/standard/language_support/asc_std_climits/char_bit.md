@@ -28,30 +28,30 @@
 
 头文件路径为：`<asc/std/climits>`。
 
-`CHAR_BIT`给出`CHAR_BIT`对应整数类型或大小的界限值。
+`CHAR_BIT` 给出一个 C++ 字节占用的二进制位数。sizeof(char) 始终等于 1，这里一个字节含 8 位。
 
 标准语义参考：[cppreference `climits`](https://en.cppreference.com/w/cpp/header/climits)。
 
 ## 声明
 
-本宏由平台头文件提供，公开头文件保留其拼写和值，不另造替代宏名。
-
-```cpp
-#include <asc/std/climits>
-```
+直接使用 `CHAR_BIT`，不带括号。在 950PR 上，表达式的类型为 `int`。
 
 ## 约束说明
 
-- 仅提供编译器ABI实际支持的宏。
+`sizeof` 的单位是字节。将 `sizeof(T)` 乘以 `CHAR_BIT` 可得到位数。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+`out` 指向全局内存，可写入 2 个 `int`。CHAR_BIT 给出一个字节的位数。950 上一个 unsigned char 占 1 字节，含 8 位。预期依次写入 `[8, 1]`。
 
 ```cpp
 #include <asc/std/climits>
 
-static_assert(CHAR_BIT >= 8);
+extern "C" __global__ __vector__ void example_char_bit(__gm__ int* out)
+{
+    out[0] = CHAR_BIT;
+    out[1] = sizeof(unsigned char);
+}
 ```
 
 ## 关联API

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numbers>`。
 
-`asc::std::sqrt3_v`提供3的平方根的编译期值。
+`asc::std::sqrt3_v` 表示3 的正平方根。以 `float` 实例化后的值约为 1.73205078。
 
 标准语义参考：[cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers)。
 
@@ -42,17 +42,31 @@ template<class Tp> inline constexpr Tp sqrt3_v = __numbers<Tp>::__sqrt3();
 
 ## 约束说明
 
-- 提供float变量模板。
+- C++17 和 C++20 均支持。`Tp` 是类型模板参数，当前实现仅提供 `float`；实例化 `int`、`double` 或 `long double` 会触发编译期断言。
+- 同名模板有两种限定写法，`asc::std::sqrt3_v<float>` 和 `asc::std::numbers::sqrt3_v<float>` 使用相同的单精度值。读取独立的双精度命名对象请使用 `asc::std::numbers::sqrt3`。
 
 ## 调用示例
 
-以下片段用具体模板实参读取接口值。
+`out` 指向能容纳 4 个 `int` 的全局内存。3 的平方根约为 1.7320508。边长为 2 的立方体，体对角线长约为 3.464。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 把这个 `float` 的 32 个二进制位按整数读出，结果是 `0x3fddb3d7`。`out[3]` 比较两种写法，值相等时写入 1。预期写入 `[1732, 3464, 1071494103, 1]`。
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-inline constexpr auto example = asc::std::sqrt3_v<float>;
-static_assert(example > 1.7320507 && example < 1.7320509);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_sqrt3_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::sqrt3_v<float>), const float>);
+    constexpr float value = s::sqrt3_v<float>;
+    constexpr float result = 2 * value;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::sqrt3_v<float> == s::numbers::sqrt3_v<float>;
+}
 ```
 
 ## 关联API

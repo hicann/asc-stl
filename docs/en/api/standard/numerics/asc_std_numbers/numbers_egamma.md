@@ -28,9 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::egamma` provides the compile-time value of the Euler-Mascheroni constant.
-
-This interface is available on Host and in AI Core SIMT programming.
+`asc::std::numbers::egamma` represents the Euler–Mascheroni constant. This named object is declared `inline constexpr double`. Its binary64 value is approximately 0.57721566490153287.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -44,19 +42,36 @@ inline constexpr double egamma = 0x1.2788cfc6fb618f49a37c7f0202a6p-1;
 
 ## Constraints
 
-- 13 standard named double constants.
-- Usable on Host and in AI Core SIMT programming; objects participating in the operation and their storage must be valid at the corresponding execution location.
-- On a regular AI Core, only uses that involve no runtime double after constant folding.
+- The object is available in C++17 and C++20. It takes no template or function arguments. The binary64 value is rounded independently. Widening `egamma_v<float>` to double preserves only its binary32 approximation.
+- A kernel may read the constant at compile time and write an integer result. On the 950 target, BiSheng rejects multiplication of a runtime double loaded from GM in an AI Core function, including a SIMT build.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the Euler–Mascheroni constant, approximately 0.57721566490153287. In this example, subtracting the constant from one gives about 0.423. Both values are multiplied by 1000 and converted to int, discarding the fractional part. The double constant equals the 64-bit floating-point literal `0x1.2788cfc6fb619p-1` and differs from the widened float value. Both comparisons are evaluated at compile time. Expected output: `[577, 422, 1, 0]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
 
-inline constexpr auto value = asc::std::numbers::egamma;
-static_assert(value > 0.5772156 && value < 0.5772158);
+namespace s = asc::std;
+
+namespace {
+static_assert(s::is_same_v<decltype(s::numbers::egamma), const double>);
+constexpr double value = s::numbers::egamma;
+constexpr double result = 1 - value;
+constexpr bool exact_binary64 = value == 0x1.2788cfc6fb619p-1;
+constexpr bool equals_widened_float = value == static_cast<double>(s::egamma_v<float>);
+constexpr int scaled_value = static_cast<int>(1000 * value);
+constexpr int scaled_result = static_cast<int>(1000 * result);
+}
+
+extern "C" __global__ __vector__ void example_numbers_numbers_egamma(__gm__ int* out)
+{
+    out[0] = scaled_value;
+    out[1] = scaled_result;
+    out[2] = exact_binary64;
+    out[3] = equals_widened_float;
+}
 ```
 
 ## Related APIs

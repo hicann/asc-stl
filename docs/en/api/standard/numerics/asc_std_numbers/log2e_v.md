@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::log2e_v` provides the compile-time value of the base-2 logarithm of e.
+`asc::std::log2e_v` represents the base-two logarithm of e. Its float instantiation is approximately 1.44269502.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -42,17 +42,31 @@ template<class Tp> inline constexpr Tp log2e_v = __numbers<Tp>::__log2e();
 
 ## Constraints
 
-- Provides a float variable template.
+- Both C++17 and C++20 are supported. The type template parameter `Tp` has only a float implementation. Instantiating int, double or long double triggers a compile-time assertion.
+- The two qualified forms, `asc::std::log2e_v<float>` and `asc::std::numbers::log2e_v<float>`, yield the same binary32 value. The separate named double object is `asc::std::numbers::log2e`.
 
 ## Example
 
-The following snippet reads the interface value with concrete template arguments.
+The kernel writes four integers to `out` in global memory. The constant is the base-2 logarithm of e, approximately 1.4426950. In this example, the base-2 logarithm of e squared is about 2.885. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x3fb8aa3b`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[1442, 2885, 1069066811, 1]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-inline constexpr auto example = asc::std::log2e_v<float>;
-static_assert(example > 1.4426949 && example < 1.4426952);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_log2e_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::log2e_v<float>), const float>);
+    constexpr float value = s::log2e_v<float>;
+    constexpr float result = 2 * value;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::log2e_v<float> == s::numbers::log2e_v<float>;
+}
 ```
 
 ## Related APIs

@@ -44,18 +44,21 @@ Device未预先定义该宏时，ASC-STL提供以下缺省定义：
 
 ## 约束说明
 
-- Host使用标准时钟。
-- AI Core SIMD编程中使用get_sys_cnt，AI Core SIMT编程中使用clock64。
-- Device计数器频率为页面声明的1 GHz，difftime仅进行值计算。
+设备头文件只在宏尚未定义时提供默认值。不同运行环境提供的值可能不同；要解释实际读数，还需确认所用设备计数器的时基。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向可容纳 2 个 `int` 的全局内存。宏是编译期数值，无需传参。示例检查声明的每秒 tick 数为正，再按此单位将两秒对应的 tick 数换算回 2。设备头文件在该宏尚未定义时提供 1000000000L；示例不测量硬件频率。预期写入 `[1, 2]`。
 
 ```cpp
 #include <asc/std/ctime>
 
-static_assert(CLOCKS_PER_SEC > 0);
+extern "C" __global__ __vector__ void example_ctime_clocks_per_sec(__gm__ int* out)
+{
+    constexpr long ticks_per_second = CLOCKS_PER_SEC;
+    out[0] = ticks_per_second > 0;
+    out[1] = static_cast<int>((2 * ticks_per_second) / ticks_per_second);
+}
 ```
 
 ## 关联API

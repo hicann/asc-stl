@@ -123,16 +123,24 @@ The unnamed template constraint parameters in the declarations are used to selec
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+For a single-core launch, `out` must hold at least 8 `int` values. The integer midpoint rounds 3.5 toward its first argument, giving 3 or 4 when reversed. The float overload returns 3.5f, so the comparison writes 1. Two int pointers into the same array yield a pointer two elements past the start. Reversing the pointers over an odd distance of five chooses index 3, closer to the first pointer. A one-past-end pointer is valid for this same array. For the endpoints of a 32-bit device int, reversing the inputs changes the result from −1 to 0. Expected output in order: `[3, 4, 1, 2, 3, 3, -1, 0]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_midpoint(__gm__ int* out)
 {
-    int values[5] = {};
-    return asc::std::midpoint(-3, 3) == 0 &&
-        asc::std::midpoint(values, values + 4) == values + 2;
+    int data[6] = {};
+    out[0] = s::midpoint(2, 5);
+    out[1] = s::midpoint(5, 2);
+    out[2] = s::midpoint(2.0f, 5.0f) == 3.5f;
+    out[3] = s::midpoint(data, data + 5) - data;
+    out[4] = s::midpoint(data + 5, data) - data;
+    out[5] = s::midpoint(data + 6, data) - data;
+    out[6] = s::midpoint(-2147483647 - 1, 2147483647);
+    out[7] = s::midpoint(2147483647, -2147483647 - 1);
 }
 ```
 

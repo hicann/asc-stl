@@ -26,28 +26,37 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED`查询ASC-STL是否提供可靠区分常量求值与运行期求值的编译器能力。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED` 可以判断当前配置能否判断表达式是否正在常量求值。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
-- 值为1表示编译器能够可靠区分常量求值；值为0时不能将保守回退当作可靠的求值上下文检测。
+编译器支持可靠的常量求值检测时为 1。值为 0 时，不能依赖回退实现区分编译时与运行时。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 2 个 `int`。本例的 BiSheng 提供常量求值检测，能力宏为 1。constexpr 的 bool 初始化在编译时发生；给全局内存元素赋值时的普通调用属于运行时上下文，两个结果分别为真和假。预期写入 `[1, 0]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/type_traits>
 
-static_assert(CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED == 0 || CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_is_constant_evaluated(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+    constexpr bool at_compile_time = s::is_constant_evaluated();
+    out[0] = at_compile_time;
+    out[1] = s::is_constant_evaluated();
+    #else
+    out[0] = -1;
+    out[1] = -1;
+    #endif
+}
 ```
 
 ## 关联API

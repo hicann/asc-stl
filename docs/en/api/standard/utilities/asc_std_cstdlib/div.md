@@ -38,7 +38,7 @@ Standard semantics reference: [cppreference `cstdlib`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr div_t div(int numerator, int denominator) noexcept;
+constexpr div_t div(int numerator, int denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -46,7 +46,7 @@ namespace asc::std {
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr ldiv_t div(long numerator, long denominator) noexcept;
+constexpr ldiv_t div(long numerator, long denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -54,7 +54,7 @@ namespace asc::std {
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr lldiv_t div(long long numerator, long long denominator) noexcept;
+constexpr lldiv_t div(long long numerator, long long denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -66,8 +66,8 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `numerator` | Input | The dividend (numerator), with type int, long, or long long respectively. |
-| `denominator` | Input | The divisor (denominator), with the same type as the dividend of the corresponding prototype; must not be 0. |
+| `numerator` | Input | The dividend, of type `int`. |
+| `denominator` | Input | The divisor, of type `int`. |
 
 ### Parameters of Prototype 2
 
@@ -75,8 +75,8 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `numerator` | Input | The dividend (numerator), with type int, long, or long long respectively. |
-| `denominator` | Input | The divisor (denominator), with the same type as the dividend of the corresponding prototype; must not be 0. |
+| `numerator` | Input | The dividend, of type `long`. |
+| `denominator` | Input | The divisor, of type `long`. |
 
 ### Parameters of Prototype 3
 
@@ -84,39 +84,41 @@ namespace asc::std {
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `numerator` | Input | The dividend (numerator), with type int, long, or long long respectively. |
-| `denominator` | Input | The divisor (denominator), with the same type as the dividend of the corresponding prototype; must not be 0. |
+| `numerator` | Input | The dividend, of type `long long`. |
+| `denominator` | Input | The divisor, of type `long long`. |
 
 ## Return Value
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `div_t` | Returns the corresponding result structure. |
-| Prototype 2 | `ldiv_t` | Returns the corresponding result structure. |
-| Prototype 3 | `lldiv_t` | Returns the corresponding result structure. |
+| Prototype 1 | `div_t` | `quot` holds the quotient and `rem` the remainder. Both have type `int`. |
+| Prototype 2 | `ldiv_t` | `quot` holds the quotient and `rem` the remainder. Both have type `long`. |
+| Prototype 3 | `lldiv_t` | `quot` holds the quotient and `rem` the remainder. Both have type `long long`. |
 
 ## Constraints
 
-- The divisor must be non-zero, and the quotient must be representable by the returned integer type; the signed minimum value divided by -1 does not satisfy this premise and cannot be used as a normal input.
-
-- Provides integer overloads and the corresponding result types.
+ASC-STL substitutes 1 for a zero denominator. The quotient then equals the numerator and the remainder is zero. The quotient must fit the signed result type. Dividing its minimum by −1 would overflow.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+`out` points to global memory with room for 8 `int` values. The literal suffixes select the int, long, and long long overloads and their corresponding result types. The quotient truncates toward zero. A nonzero remainder has the numerator’s sign. Using the effective denominator, the numerator equals quotient × denominator + remainder. The last pair checks ASC-STL’s zero-denominator handling. Dividing −9 by the substituted value 1 gives −9 and 0. Expected output: `[-2, -1, -2, 1, 2, -1, -9, 0]`.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-decltype(auto) example(int numerator, int denominator)
-{
-    return asc::std::div(numerator, denominator);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cstdlib_div(__gm__ int* out)
 {
-    const auto result = example(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::div_t i = s::div(-7, 3);
+    const s::ldiv_t l = s::div(7L, -3L);
+    const s::lldiv_t ll = s::div(-7LL, -3LL);
+    out[0] = i.quot; out[1] = i.rem;
+    out[2] = static_cast<int>(l.quot); out[3] = static_cast<int>(l.rem);
+    out[4] = static_cast<int>(ll.quot); out[5] = static_cast<int>(ll.rem);
+    const auto zero = s::div(-9, 0);
+    out[6] = static_cast<int>(zero.quot);
+    out[7] = static_cast<int>(zero.rem);
 }
 ```
 

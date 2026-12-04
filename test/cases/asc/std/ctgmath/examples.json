@@ -1,0 +1,12 @@
+{
+  "directory": "docs/zh/api/standard/numerics/asc_std_ctgmath",
+  "examples": {
+    "asc_std_ctgmath.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    }
+  }
+}

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ratio>`。
 
-`asc::std::deca`提供对应SI十进制前缀的编译期有理数别名。
+`asc::std::deca`是国际单位制前缀的比例类型，换算到基本单位时乘以 `10^1`。
 
 标准语义参考：[cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio)。
 
@@ -42,20 +42,27 @@ using deca = ratio<10LL, 1LL>;
 
 ## 约束说明
 
-- 分母不得为零；规范化后的分子和分母必须可由`intmax_t`表示。
+这是已经定义的类型别名，直接用作模板实参即可。读取 `num` 和 `den` 可分别得到该单位换算因子的分子和分母。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+单核调用时，`out` 至少容纳 5 个 `int`。deca 是一个比例类型，表示一个带此前缀的单位等于 10 个基本单位。分子和分母可直接按 intmax_t 比较，最后用 1 除以该比例，验证反向换算系数为 1/10。比较两个实际前缀：一个 deca 单位等于 100 个 deci 单位；后两项写出该换算比例的分子、分母。预期写入 `[1, 1, 1, 100, 1]`。
 
 ```cpp
 #include <asc/std/ratio>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_deca(__gm__ int* out)
 {
-    static_assert(asc::std::deca::num == 10LL);
-    static_assert(asc::std::deca::den == 1LL);
-    return true;
+    using scale = s::deca;
+    using reciprocal = s::ratio_divide<s::ratio<1>, scale>;
+    out[0] = scale::num == 10LL;
+    out[1] = scale::den == 1LL;
+    out[2] = reciprocal::num == 1LL && reciprocal::den == 10LL;
+    using between = s::ratio_divide<s::deca, s::deci>;
+    out[3] = between::num;
+    out[4] = between::den;
 }
 ```
 

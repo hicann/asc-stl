@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::operator<<` shifts the integer value of the std::byte contained in `lhs` left by `shift` bits, and the shift result is returned as a `byte`. `shift` must be a non-negative integer, and the shift count must be less than the width in bits of `unsigned int`; the operation first promotes the byte value to `unsigned int`, and converts it back to `byte` after the shift.
+Shifts the bits of `lhs` left by `shift` positions, filling the vacated positions with zeros. Returns the result as a new `byte`.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -52,7 +52,7 @@ template<class Integer> constexpr byte operator<<(byte lhs, Integer shift) noexc
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `lhs` | Input | The byte operand participating in the left shift; shifted left by the bits of its underlying unsigned char. |
+| `lhs` | Input | The left operand of type `byte`. |
 | `shift` | Input | The number of bits to shift left. |
 
 ## Return Value
@@ -63,24 +63,26 @@ template<class Integer> constexpr byte operator<<(byte lhs, Integer shift) noexc
 
 ## Constraints
 
-- The standard declaration is provided.
+The count must be integral, at least zero, and smaller than the width of unsigned int. The operation shifts an unsigned int and converts the result back to byte.
 
 ## Example
 
-The following snippet shows the call on this page with concrete objects.
+One AI Core writes to `out`, a global buffer with room for at least 4 `int`. The left operand is a byte and the shift count is an int. The result 0xc0 contains the low eight bits after shifting left twice. The operator returns a new byte and leaves the original value at 240. Unsigned shift counts 0 and 8 show the boundaries of one byte. Zero leaves 129 unchanged. Eight is within the width of unsigned int, and converting the result back to an eight-bit byte gives zero. Expected output in order: `[192, 240, 129, 0]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example()
-{
-    asc::std::byte value{1};
-    return asc::std::operator<<(value, 2);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_operator_shift_left(__gm__ int* out)
 {
-    return asc::std::to_integer<unsigned int>(example()) == 4u;
+    s::byte value{0xf0};
+    const s::byte result = (value << 2);
+    out[0] = s::to_integer<int>(result);
+    out[1] = s::to_integer<int>(value);
+    s::byte edge{0x81};
+    out[2] = s::to_integer<int>(edge << 0u);
+    out[3] = s::to_integer<int>(edge << 8u);
 }
 ```
 

@@ -26,28 +26,35 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_FORMAT` queries whether ASC-STL provides the consteval validation interface for typed formatting.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_FORMAT` to find out whether you can check format strings at compile time in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
-- The value is 1 only when the language mode and the compiler provide the required `consteval` capability; the C++17 result aggregation is queried separately by `CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT`.
+The value is 0 in C++17. In C++20 and later it is 1 when the compiler supports `consteval`, as detected through the standard feature macro or the BiSheng keyword check. Test `format_to_n_result` separately.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+Run on one AI Core with space for 1 int value at out in global memory. The flag follows support for immediate validation of format strings. When enabled in C++20, the example checks the format-string type for one int argument. C++17 takes the fallback and still has the formatting result-record type. Both paths store one. Expected output: `[1]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/format>
 
-static_assert(CANN_ASC_STL_HAS_FORMAT == 0 || CANN_ASC_STL_HAS_FORMAT == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_format(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_FORMAT
+    using F = s::format_string<int>;
+    out[0] = sizeof(F) > 0;
+    #else
+    out[0] = !CANN_ASC_STL_HAS_FORMAT && CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT;
+    #endif
+}
 ```
 
 ## Related APIs

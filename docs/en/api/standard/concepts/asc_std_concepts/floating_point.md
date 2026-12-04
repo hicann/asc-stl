@@ -28,37 +28,51 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::floating_point` determines the following condition: is_floating_point_v<T> is true, determined by the floating-point type traits supported by the product.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether a type is a floating-point type, including its const and volatile forms.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_floating_point is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_floating_point = asc::std::floating_point<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool floating_point = is_floating_point_v<T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept floating_point = is_floating_point_v<T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - is_floating_point_v<T> is true, determined by the floating-point type traits supported by the product.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Const float remains a floating-point type. Int is integral, while double& is a reference type even though it refers to a floating-point value. Expected output: `[1, 0, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::floating_point<float>);
-static_assert(!asc::std::floating_point<int>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_floating_point(__gm__ int* out)
+{
+    out[0] = s::floating_point<const float>;
+    out[1] = s::floating_point<int>;
+    out[2] = s::floating_point<double&>;
+}
 ```
 
 ## Related APIs

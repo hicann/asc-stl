@@ -28,37 +28,53 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::totally_ordered` determines the following condition: T must be equality comparable, and const lvalues must support boolean tests of <, >, <=, and >=; the relation must satisfy total ordering semantics.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests equality, inequality and ordering comparisons between values of the same type. The comparisons must describe a consistent total order.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_totally_ordered is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_totally_ordered = asc::std::totally_ordered<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool totally_ordered = __weakly_equality_comparable_with<T, T> && __partially_ordered_with<T, T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept totally_ordered = equality_comparable<T> && __partially_ordered_with<T, T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - T must be equality comparable, and const lvalues must support boolean tests of <, >, <=, and >=; the relation must satisfy total ordering semantics.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Signed and unsigned integers have equality and ordering operators. Record provides neither. The integer comparisons used here also obey the laws of a total order. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::totally_ordered<int>);
-static_assert(!asc::std::totally_ordered<void>);
+namespace s = asc::std;
+
+struct Record { int id; };
+
+extern "C" __global__ __vector__ void example_concepts_totally_ordered(__gm__ int* out)
+{
+    out[0] = s::totally_ordered<int>;
+    out[1] = s::totally_ordered<Record>;
+    out[2] = s::totally_ordered<unsigned int>;
+}
 ```
 
 ## Related APIs

@@ -26,27 +26,38 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_SUBMDSPAN` queries whether ASC-STL provides the listed slicing interfaces of submdspan.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_SUBMDSPAN` to find out whether you can select a slice of a multidimensional view with `submdspan` in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
+This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. Index one selects the second row and full_extent retains all columns. The resulting one-dimensional view has length two and starts with 6. Expected output: `[2, 6]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/mdspan>
 
-static_assert(CANN_ASC_STL_HAS_SUBMDSPAN == 0 || CANN_ASC_STL_HAS_SUBMDSPAN == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_submdspan(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_SUBMDSPAN
+    int cells[]{2, 4, 6, 8};
+    s::mdspan<int, s::extents<int, 2, 2>> grid(cells);
+    auto row = s::submdspan(grid, 1, s::full_extent);
+    out[0] = row.extent(0);
+    out[1] = row(0);
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

@@ -26,44 +26,44 @@
 
 ## Description
 
-Header: `<asc/std/cassert>`.
+Include `<asc/std/cassert>`.
 
-`assert` checks the condition in debug builds and triggers an assertion failure when the condition is false.
-
-Standard semantics reference: [cppreference `cassert`](https://en.cppreference.com/w/cpp/header/cassert).
+`assert(expression)` checks an expression that can be used as a Boolean condition. With assertions enabled, a true condition lets execution continue. A false condition reports an assertion failure and aborts the process on the host through the system’s `<assert.h>`. On the device it stops the current kernel.
 
 ## Declaration
 
-Host follows the macro definition from `<assert.h>`. The following is the device-side branch:
+The macro takes one condition and yields a `void` expression. Its call syntax is shown below.
 
 ```cpp
-#if defined(NDEBUG)
-#define assert(expression) ((void)0)
-#else
-#define assert(expression) ((expression) ? (void)0 : __builtin_trap())
-#endif
+assert(expression)
 ```
 
 ## Constraints
 
-- The expansion result is a void expression and cannot be used as a condition such as in an if.
-- When NDEBUG is not defined, the condition is checked; on failure, Host performs a platform diagnostic and terminates, and the device side triggers a trap.
-- When NDEBUG is defined, expression is not evaluated; normal logic must not rely on side effects inside assertions.
+Each inclusion of `<asc/std/cassert>` uses the current definition of `NDEBUG`. After changing `NDEBUG`, include the header again to configure subsequent assertions. An enabled assertion evaluates its condition once. Defining `NDEBUG` skips the condition entirely. Keep assignments and calls needed for normal execution outside the assertion. Enclose a condition containing a top-level comma in parentheses.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 2 `int` values. Without NDEBUG, the first expression increments evaluations to one and succeeds. With NDEBUG it is skipped, leaving zero. The mode-specific check writes one in either build. The second condition is true and 12 divided by 4 gives three. The counter is used only to observe evaluation. Expected output: `[1, 3]`.
 
 ```cpp
 #include <asc/std/cassert>
 
-bool example()
+extern "C" __global__ __vector__ void example_cassert_assert(__gm__ int* out)
 {
-    const int value = 2 + 3;
-    assert(value == 5);
-    return value == 5;
+    int evaluations = 0;
+    assert(++evaluations == 1);
+    #if defined(NDEBUG)
+    out[0] = evaluations == 0;
+    #else
+    out[0] = evaluations == 1;
+    #endif
+    const int samples = 4;
+    assert(samples > 0);
+    out[1] = 12 / samples;
 }
 ```
+
 
 ## Related APIs
 

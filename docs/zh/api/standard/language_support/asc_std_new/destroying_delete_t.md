@@ -36,7 +36,9 @@
 
 ```cpp
 namespace asc::std {
-struct destroying_delete_t;
+struct destroying_delete_t {
+    explicit destroying_delete_t() = default;
+};
 } // namespace asc::std
 ```
 
@@ -47,17 +49,33 @@ struct destroying_delete_t;
 
 ## 调用示例
 
-以下示例检查公开标签的类型和对应对象，可在C++17和C++20使用。
+`out` 指向可容纳 3 个 `int` 的全局内存。destroying_delete_t 是可显式默认构造的空类型，不能由 int 构造。示例用命名标签调用普通的 finish 函数，析构计数为 1。标签本身不触发语言级的 delete 表达式。预期写入 `[1, 0, 1]`。
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+struct record {
+    int* destroyed;
+    CANN_ASC_STL_API ~record() { ++*destroyed; }
+};
+CANN_ASC_STL_API void finish(record* value, s::destroying_delete_t) noexcept
 {
-    static_assert(asc::std::is_empty_v<asc::std::destroying_delete_t>);
-    static_assert(asc::std::is_same_v<decltype(asc::std::destroying_delete), const asc::std::destroying_delete_t>);
-    return true;
+    value->~record();
+}
+
+extern "C" __global__ __vector__ void example_new_destroying_delete_t(__gm__ int* out)
+{
+    s::destroying_delete_t tag{};
+    int destroyed = 0;
+    alignas(record) unsigned char storage[sizeof(record)];
+    auto* p = ::new (static_cast<void*>(storage)) record{&destroyed};
+    out[0] = s::is_empty_v<s::destroying_delete_t>;
+    out[1] = s::is_constructible_v<s::destroying_delete_t, int>;
+    finish(p, tag);
+    out[2] = destroyed;
 }
 ```
 

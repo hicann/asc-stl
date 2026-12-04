@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numeric>`。
 
-`asc::std::adjacent_difference`依次写出相邻输入元素的差分。
+原样写出首元素。从第二个元素开始，写出当前元素减去前一元素的差，或写出 `binary_op(当前元素, 前一元素)` 的结果。
 
 本页说明顺序执行的重载。Device并行提交入口为[`asc::parallel::adjacent_difference`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_adjacent_difference.md)，其参数、状态返回和完成条件见对应页面。
 
@@ -64,8 +64,8 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator adj
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `OutputIterator` | 写入结果范围的迭代器类型；目标存储须有足够容量。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `OutputIterator` | 可写入结果并递增的迭代器类型，例如指向输出数组的 `int*`。 |
 | `BinaryOperation` | 计算相邻差分的二元运算可调用对象类型：接受当前项与前一项，返回差分结果。 |
 
 **函数参数**
@@ -74,7 +74,7 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator adj
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `result` | 输出 | 写入结果的输出迭代器；目标范围须有足够容量。 |
+| `result` | 输出 | 输出范围的起点。每个输入元素写出一个结果，调用方需预留相应数量的位置。 |
 | `binary_op` | 输入 | 二元差分运算对象，按binary_op(当前项, 前一项)计算相邻元素差分；省略该参数的重载使用`operator-`。 |
 
 ### 原型2的参数
@@ -83,8 +83,8 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator adj
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `OutputIterator` | 写入结果范围的迭代器类型；目标存储须有足够容量。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `OutputIterator` | 可写入结果并递增的迭代器类型，例如指向输出数组的 `int*`。 |
 
 **函数参数**
 
@@ -92,7 +92,7 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator adj
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `result` | 输出 | 写入结果的输出迭代器；目标范围须有足够容量。 |
+| `result` | 输出 | 输出范围的起点。每个输入元素写出一个结果，调用方需预留相应数量的位置。 |
 
 ## 返回值说明
 
@@ -109,21 +109,35 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator adj
 
 ## 调用示例
 
-以下示例将1、2、3、4的相邻差分1、1、1、1写入四个输出元素。
+单核调用时，`out` 至少容纳 13 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。首元素原样复制。后续元素默认减去前一项，自定义加法则将相邻两项相加。输入和输出从同一位置开始时，后续差值仍取原数组的相邻项：1−3 和 −4−1。空区间返回传入的输出指针。预期依次写入 `[3, 2, 1, 1, 3, 2, 5, 7, 3, 3, -2, -5, 1]`。
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_adjacent_difference(__gm__ int* out)
 {
-    int input[4] = {1, 2, 3, 4};
-    int output[4] = {};
-    const auto end = asc::std::adjacent_difference(input, input + 4, output);
-    return end == output + 4 &&
-        output[0] == 1 &&
-        output[1] == 1 &&
-        output[2] == 1 &&
-        output[3] == 1;
+    int data[] = {2, 3, 4};
+    int result[3] = {};
+    int* end = s::adjacent_difference(data, data + 3, result);
+    out[0] = end - result;
+    out[1] = result[0];
+    out[2] = result[1];
+    out[3] = result[2];
+    end = s::adjacent_difference(data, data + 3, result, s::plus<int>{});
+    out[4] = end - result;
+    out[5] = result[0];
+    out[6] = result[1];
+    out[7] = result[2];
+    int same[] = {3, 1, -4};
+    int* tail = s::adjacent_difference(same, same + 3, same);
+    out[8] = tail - same;
+    out[9] = same[0];
+    out[10] = same[1];
+    out[11] = same[2];
+    out[12] = s::adjacent_difference(same, same, same) == same;
 }
 ```
 

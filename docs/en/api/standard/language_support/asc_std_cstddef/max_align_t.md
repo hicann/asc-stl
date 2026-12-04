@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::max_align_t` identifies the size, pointer difference, null pointer, or maximum alignment type corresponding to the current C++ ABI.
+`asc::std::max_align_t` A type aligned at least as strictly as every scalar type.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -36,27 +36,27 @@ Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-using max_align_t = struct max_align_t;
+using ::max_align_t;
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- The standard declaration is provided.
+Types with stricter explicit alignas requirements may need separate handling.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One AI Core writes to `out`, a global buffer with room for at least 2 `int`. alignof gives the alignment required by a type. The alignment of max_align_t suffices for both int and double, so both checks are true. Expected output in order: `[1, 1]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_max_align_t(__gm__ int* out)
 {
-    alignas(asc::std::max_align_t) unsigned char storage[sizeof(asc::std::max_align_t)]{};
-    static_assert(alignof(asc::std::max_align_t) >= alignof(double));
-    // The aligned byte storage can be used for subsequent explicit object construction.
-    return storage[0] == 0;
+    out[0] = alignof(s::max_align_t) >= alignof(int);
+    out[1] = alignof(s::max_align_t) >= alignof(double);
 }
 ```
 

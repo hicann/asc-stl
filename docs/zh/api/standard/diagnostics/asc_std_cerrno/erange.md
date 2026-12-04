@@ -26,15 +26,11 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cerrno>`。
-
-`ERANGE`表示计算或转换结果超出可表示范围。
-
-该接口的可用位置为Host（完整接口）、Device（常量接口）。
-
-标准语义参考：[cppreference `cerrno`](https://en.cppreference.com/w/cpp/header/cerrno)。
+包含 `<asc/std/cerrno>` 后，Kernel 可以用错误码 `ERANGE` 报告以下情况：数值超出了结果类型可表示的范围。
 
 ## 声明
+
+设备编译时，头文件提供如下固定值。Host 从平台 C 库取得同名宏。
 
 ```cpp
 #define ERANGE 34
@@ -42,21 +38,22 @@
 
 ## 约束说明
 
-- Host完整交付标准errno可修改状态与EDOM/EILSEQ/ERANGE。
-- Device交付EDOM/EILSEQ/ERANGE三个正int常量表达式，固定产品ABI值33/84/34。
-- Host提供完整接口，设备端仅提供所列常量。
+设备将 `ERANGE` 定义为正的 int 常量 34。如果编译前已将该宏定义为其他值，此头会报编译错误。Kernel 可把该常量写入调用方的状态槽；读取宏本身不会产生错误或改变状态。Host 上按平台的 `<cerrno>` 解释错误码。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 4 个 `int`。转换为 8 位无符号数前分别检查上下界。−1 和 256 超界，0 和 255 正好位于允许范围的两端。示例通过状态槽显式报告 ERANGE。预期写入 `[34, 0, 0, 34]`。
 
 ```cpp
 #include <asc/std/cerrno>
 
-#ifndef ERANGE
-#error "ERANGE is required by this public Header"
-#endif
-static_assert(ERANGE > 0 && ERANGE != EDOM);
+extern "C" __global__ __vector__ void example_cerrno_erange(__gm__ int* out)
+{
+    int samples[] = {-1, 0, 255, 256};
+    for (int i = 0; i < 4; ++i) {
+        out[i] = (samples[i] < 0 || samples[i] > 255) ? ERANGE : 0;
+    }
+}
 ```
 
 ## 关联API

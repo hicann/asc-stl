@@ -34,11 +34,9 @@
 
 ## 函数原型
 
-以下为受无符号整数选择条件约束的模板声明；结果选择别名只控制合法类型的参与。
-
 ```cpp
 namespace asc::std {
-template<class T> constexpr __unsigned_integer_result_t<T, int> countl_zero(T value) noexcept;
+template<class T> constexpr int countl_zero(T value) noexcept;
 }
 ```
 
@@ -48,7 +46,7 @@ template<class T> constexpr __unsigned_integer_result_t<T, int> countl_zero(T va
 
 | 参数名 | 描述 |
 | --- | --- |
-| `T` | 支持的无cv无符号整数类型；不接受bool和普通字符编码类型。 |
+| `T` | 输入的无符号整数类型。 |
 
 **函数参数**
 
@@ -58,31 +56,28 @@ template<class T> constexpr __unsigned_integer_result_t<T, int> countl_zero(T va
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `int` | 返回对应前导位、尾随位或全部置位位的数量。 |
-| 原型2 | `int` | 返回对应前导位、尾随位或全部置位位的数量。 |
+| 返回类型 | 含义 |
+| --- | --- |
+| `int` | 从最高位起连续零位的数量；输入为 0 时等于 T 的有效位数。 |
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。从最高位起连续数 0。全零的 8 位值返回 8，00010000 返回 3。预期依次写入 `[8, 3, 0]`。
 
 ```cpp
-#include <asc/std/limits>
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::countl_zero(3u);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_countl_zero(__gm__ int* out)
 {
-    return example() == asc::std::numeric_limits<unsigned int>::digits - 2;
+    out[0] = s::countl_zero(static_cast<unsigned char>(0));
+    out[1] = s::countl_zero(static_cast<unsigned char>(16));
+    out[2] = s::countl_zero(static_cast<unsigned char>(128));
 }
 ```
 

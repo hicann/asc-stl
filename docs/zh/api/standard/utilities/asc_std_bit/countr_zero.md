@@ -34,11 +34,9 @@
 
 ## 函数原型
 
-以下为受无符号整数选择条件约束的模板声明；结果选择别名只控制合法类型的参与。
-
 ```cpp
 namespace asc::std {
-template<class T> [[nodiscard]] constexpr __unsigned_integer_result_t<T, int> countr_zero(T value) noexcept;
+template<class T> [[nodiscard]] constexpr int countr_zero(T value) noexcept;
 }
 ```
 
@@ -48,7 +46,7 @@ template<class T> [[nodiscard]] constexpr __unsigned_integer_result_t<T, int> co
 
 | 参数名 | 描述 |
 | --- | --- |
-| `T` | 支持的无cv无符号整数类型；不接受bool和普通字符编码类型。 |
+| `T` | 输入的无符号整数类型。 |
 
 **函数参数**
 
@@ -58,31 +56,28 @@ template<class T> [[nodiscard]] constexpr __unsigned_integer_result_t<T, int> co
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 本函数 | `int` | 从最低位开始连续0位的数量；输入为0时返回T的位数。 |
+| 返回类型 | 含义 |
+| --- | --- |
+| `int` | 从最低位起连续零位的数量；输入为 0 时等于 T 的有效位数。 |
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。把返回值用作稀疏掩码的位索引时，应先检查输入非零；输入为0时的返回值是位数，不是有效索引。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。 把结果用作位下标前，先排除输入 0。
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。从最低位起连续数 0。40 写作 00101000，末尾有三个 0。预期依次写入 `[8, 3, 0]`。
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_countr_zero(__gm__ int* out)
 {
-    unsigned long long mask = (1ULL << 31) | (1ULL << 63);
-    unsigned positions[2] = {};
-    unsigned count = 0;
-    while (mask != 0) {
-        positions[count++] = asc::std::countr_zero(mask);
-        mask &= mask - 1;
-    }
-    return count == 2 && positions[0] == 31 && positions[1] == 63;
+    out[0] = s::countr_zero(static_cast<unsigned char>(0));
+    out[1] = s::countr_zero(static_cast<unsigned char>(40));
+    out[2] = s::countr_zero(static_cast<unsigned char>(1));
 }
 ```
 

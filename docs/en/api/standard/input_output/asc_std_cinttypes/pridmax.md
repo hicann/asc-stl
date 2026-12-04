@@ -26,39 +26,42 @@
 
 ## Description
 
-Header: `<asc/std/cinttypes>`.
+Include `<asc/std/cinttypes>`.
 
-`PRIdMAX` provides the printf format conversion specifier for the maximum-width signed integer (intmax_t); this product uses the LP64 data model, where intmax_t is long.
-
-Standard semantics reference: [cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes).
+`PRIdMAX` supplies the decimal output format for an `intmax_t` argument to `printf`. Concatenating it with `"%"` gives `%ld` on 950PR.
 
 ## Declaration
 
+The header supplies this fallback on the target LP64 configuration if no prior definition exists.
+
 ```cpp
+#ifndef PRIdMAX
 #define PRIdMAX "ld"
+#endif
 ```
+
 
 ## Constraints
 
-- Provides pure integer type operations and format macros.
+On the 950PR Host and in both device modes, `asc::std::intmax_t` is an eight-byte `long`. The header therefore supplies the string literal `"ld"`. Put `"%"` immediately before the macro to form `%ld`. If a previously included system header defines `PRIdMAX`, its definition is retained.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 2 `int` values. This argument-free macro supplies the format fragment for intmax_t. On 950PR, prefixing the percent sign builds %ld, three visible characters. The kernel inspects the format string. Expected output: `[3, 1]`.
 
 ```cpp
-#include <cstdio>
 #include <asc/std/cinttypes>
 
-#ifndef PRIdMAX
-#error "PRIdMAX is required by this public Header"
-#endif
+namespace {
+constexpr char format_text[] = "%" PRIdMAX;
+constexpr int length = sizeof(format_text) - 1;
+constexpr bool matches = format_text[0] == '%' && format_text[1] == 'l' && format_text[2] == 'd';
+}
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cinttypes_pridmax(__gm__ int* out)
 {
-    char text[32] = {};
-    const int count = ::std::snprintf(text, sizeof(text), "%" PRIdMAX, static_cast<asc::std::intmax_t>(123));
-    return count == 3 && text[0] == '1' && text[1] == '2' && text[2] == '3' && text[3] == 0;
+    out[0] = length;
+    out[1] = matches;
 }
 ```
 

@@ -28,30 +28,32 @@
 
 Header: `<asc/std/climits>`.
 
-`USHRT_MAX` gives the limit value of the integer type or size corresponding to `USHRT`.
+`USHRT_MAX` is the inclusive upper bound of the integer type `unsigned short` on this target.
 
 Standard semantics reference: [cppreference `climits`](https://en.cppreference.com/w/cpp/header/climits).
 
 ## Declaration
 
-This macro is provided by the platform header; the public header keeps its spelling and value and does not invent a substitute macro name.
-
-```cpp
-#include <asc/std/climits>
-```
+Use `USHRT_MAX` without parentheses. On 950PR the expression has type `int`.
 
 ## Constraints
 
-- Only macros actually supported by the compiler ABI are provided.
+Converting an integer to an unsigned type reduces it modulo the number of values that type can represent. Converting one past its maximum back to that type gives zero.
 
 ## Example
 
-The following Host example uses concrete inputs and checks an observable result of the interface.
+`out` points to global memory with room for 2 `int` values. USHRT_MAX is the maximum of unsigned short. Converting −1 to that unsigned type gives the same value. Adding one and converting back gives zero, so both checks write 1. Expected output in order: `[1, 1]`.
 
 ```cpp
 #include <asc/std/climits>
 
-static_assert(USHRT_MAX >= 65535U);
+extern "C" __global__ __vector__ void example_ushrt_max(__gm__ int* out)
+{
+    using T = unsigned short;
+    const T largest = USHRT_MAX;
+    out[0] = largest == static_cast<T>(-1);
+    out[1] = static_cast<T>(largest + 1u) == 0;
+}
 ```
 
 ## Related APIs

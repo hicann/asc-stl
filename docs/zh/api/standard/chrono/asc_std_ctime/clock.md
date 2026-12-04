@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ctime>`。
 
-`asc::std::clock`返回当前执行环境的处理器时钟计数值。
+`asc::std::clock`在 Host 上读取进程使用的处理器时间，在设备上读取当前执行单元的计数器。
 
 标准语义参考：[cppreference `ctime`](https://en.cppreference.com/w/cpp/header/ctime)。
 
@@ -48,25 +48,28 @@ clock_t clock() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `clock_t` | 返回当前执行环境的处理器时钟计数值。 |
+| `clock_t` | 在 Host 上读取进程使用的处理器时间，在设备上读取当前执行单元的计数器。 |
 
 ## 约束说明
 
-- Host使用标准时钟。
-- AI Core SIMD编程中使用get_sys_cnt，AI Core SIMT编程中使用clock64。
-- Device计数器频率为页面声明的1 GHz，difftime仅进行值计算。
+SIMD Kernel 读取 get_sys_cnt，SIMT Kernel 读取 clock64。比较同一计数器的读数，考虑回绕；换算为秒要依据目标计数器的时基。
+
+Host 转发到系统 ::clock()，返回进程消耗的处理器时间；系统无法提供该值时可返回 clock_t(-1)。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向可容纳 1 个 `int` 的全局内存。连续两次读取同一执行单元的本地计数。示例在计数器未回绕的两次读取间检查次序，允许两个读数相同。读数是 tick，不能用来获取当前日期。预期写入 `[1]`。
 
 ```cpp
 #include <asc/std/ctime>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_clock(__gm__ int* out)
 {
-    const auto value = asc::std::clock();
-    return value != static_cast<asc::std::clock_t>(-1);
+    const s::clock_t begin = s::clock();
+    const s::clock_t end = s::clock();
+    out[0] = end >= begin;
 }
 ```
 

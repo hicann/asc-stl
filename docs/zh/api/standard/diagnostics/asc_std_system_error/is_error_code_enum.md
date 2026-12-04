@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/system_error>`。
 
-`asc::std::is_error_code_enum`标记枚举类型可用于构造错误码。
+检查类型 `T` 是否登记为错误码枚举。默认模板的结果是 `false`，本头文件没有为 `errc` 提供错误码特化。
 
 标准语义参考：[cppreference `system_error`](https://en.cppreference.com/w/cpp/header/system_error)。
 
@@ -36,26 +36,34 @@
 
 ```cpp
 namespace asc::std {
-template<class T> struct is_error_code_enum;
+template<class T> struct is_error_code_enum : false_type {};
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 提供invalid_argument、result_out_of_range和value_too_large错误值、对应特征及枚举比较操作。
+模板参数 `T` 是类型，不需要传入枚举值。 以 `Trait` 表示实例化后的类。`Trait::value_type` 是 `bool`，`Trait::type` 是所继承的 `true_type` 或 `false_type`。三种读法 `Trait::value`、`Trait{}()` 和 `static_cast<bool>(Trait{})` 给出相同的结果。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+单核调用时，`out` 至少容纳 3 个 `int`。模板参数是要检查的类型。普通枚举以及本库的 errc 都没有注册为错误码枚举，因此前两项为 0。errc 中的参数错误和超出范围仍可直接区分。预期写入 `[0, 0, 1]`。
 
 ```cpp
 #include <asc/std/system_error>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_system_error_is_error_code_enum(__gm__ int* out)
 {
-    static_assert(!asc::std::is_error_code_enum<int>::value);
-    static_assert(!asc::std::is_error_code_enum<asc::std::errc>::value);
-    return true;
+    enum class LocalCode { missing };
+    using Trait = s::is_error_code_enum<s::errc>;
+    static_assert(s::is_same_v<Trait::value_type, bool>);
+    static_assert(s::is_same_v<Trait::type, s::false_type>);
+    static_assert(Trait{}() == Trait::value);
+    out[0] = s::is_error_code_enum<LocalCode>::value;
+    out[1] = static_cast<bool>(Trait{});
+    out[2] = s::errc::invalid_argument != s::errc::result_out_of_range;
 }
 ```
 

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numeric>`。
 
-`asc::std::partial_sum`依次写出前缀归约结果。
+先写出第一个元素，再把后续元素依次加到当前值上，每加一次写出一个结果。传入 `binary_op` 可将加法换为其他运算。
 
 标准语义参考：[cppreference `numeric`](https://en.cppreference.com/w/cpp/header/numeric)。
 
@@ -58,8 +58,8 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `OutputIterator` | 写入结果范围的迭代器类型；目标存储须有足够容量。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `OutputIterator` | 可写入结果并递增的迭代器类型，例如指向输出数组的 `int*`。 |
 | `BinaryOperation` | 前缀归约的二元运算可调用对象类型：接受当前部分和与当前元素，返回新的部分和。 |
 
 **函数参数**
@@ -68,7 +68,7 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `result` | 输出 | 写入结果的输出迭代器；目标范围须有足够容量。 |
+| `result` | 输出 | 输出范围的起点。每个输入元素写出一个结果，调用方需预留相应数量的位置。 |
 | `binary_op` | 输入 | 二元归约运算对象，按binary_op(当前部分和, 当前元素)生成前缀结果；省略该参数的重载使用`operator+`。 |
 
 ### 原型2的参数
@@ -77,8 +77,8 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `OutputIterator` | 写入结果范围的迭代器类型；目标存储须有足够容量。 |
+| `InputIterator` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `OutputIterator` | 可写入结果并递增的迭代器类型，例如指向输出数组的 `int*`。 |
 
 **函数参数**
 
@@ -86,7 +86,7 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `result` | 输出 | 写入结果的输出迭代器；目标范围须有足够容量。 |
+| `result` | 输出 | 输出范围的起点。每个输入元素写出一个结果，调用方需预留相应数量的位置。 |
 
 ## 返回值说明
 
@@ -103,21 +103,34 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 ## 调用示例
 
-以下示例将1、2、3、4的前缀和1、3、6、10写入四个输出元素。
+单核调用时，`out` 至少容纳 12 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。默认记录从开头到当前位置的和。改用乘法，第三项是 2×3×4。在原数组中计算带负数的前缀和，依次得到 −2、1、−4。空区间没有输出，返回指针保持在起点。预期依次写入 `[3, 2, 5, 9, 3, 2, 6, 24, -2, 1, -4, 1]`。
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_partial_sum(__gm__ int* out)
 {
-    int input[4] = {1, 2, 3, 4};
-    int output[4] = {};
-    const auto end = asc::std::partial_sum(input, input + 4, output);
-    return end == output + 4 &&
-        output[0] == 1 &&
-        output[1] == 3 &&
-        output[2] == 6 &&
-        output[3] == 10;
+    int data[] = {2, 3, 4};
+    int result[3] = {};
+    int* end = s::partial_sum(data, data + 3, result);
+    out[0] = end - result;
+    out[1] = result[0];
+    out[2] = result[1];
+    out[3] = result[2];
+    end = s::partial_sum(data, data + 3, result, s::multiplies<int>{});
+    out[4] = end - result;
+    out[5] = result[0];
+    out[6] = result[1];
+    out[7] = result[2];
+    int same[] = {-2, 3, -5};
+    s::partial_sum(same, same + 3, same);
+    out[8] = same[0];
+    out[9] = same[1];
+    out[10] = same[2];
+    out[11] = s::partial_sum(same, same, same) == same;
 }
 ```
 

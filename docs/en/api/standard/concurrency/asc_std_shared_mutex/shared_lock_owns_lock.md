@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::owns_lock` checks whether the wrapper holds the underlying Lockable object.
+`asc::std::shared_lock::owns_lock` reports whether this guard owns a shared lock. The explicit conversion to `bool` gives the same result.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -37,9 +37,11 @@ Standard semantics reference: [cppreference `shared_mutex`](https://en.cpprefere
 Member of: [`asc::std::shared_lock`](shared_lock.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::shared_lock class; template parameters and other members are provided by the owning class.
 bool owns_lock() const noexcept;
+explicit operator bool() const noexcept;
 ```
+
+The explicit conversion works in a condition or a static_cast<bool>. A guard cannot implicitly initialize a bool by copy-initialization.
 
 ## Parameters
 
@@ -49,65 +51,55 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `bool` | Returns `true` when the condition holds, otherwise `false`. |
+| `bool` | Returns `true` when the guard owns a shared lock, and `false` when empty or merely associated. |
 
 ## Constraints
 
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+Any live guard may be queried, including a moved-from source. Explicit conversion to bool agrees with owns_lock(). Association without ownership yields false.
 
 ## Example
 
-The following Host snippet demonstrates the call with standard lock objects; the caller must follow the lock ownership and lifetime constraints.
+The kernel writes 7 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. owns_lock() and the explicit conversion to bool both query shared ownership. Empty and associated-only guards report false, both queries report true after acquisition, and ownership is false after unlock. The final checks confirm that a const guard can be explicitly converted to bool and that it cannot be implicitly converted. Expected output: `[0, 0, 1, 1, 0, 1, 0]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
+#include <asc/std/type_traits>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_owns_lock(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    lock_type guard(mutex, asc::std::defer_lock);
-    const bool deferred = !guard.owns_lock();
+    ReaderState state;
+    Guard empty;
+    Guard guard(state, s::defer_lock);
+    out[0] = empty.owns_lock();
+    out[1] = static_cast<bool>(guard);
     guard.lock();
-    return deferred && guard.owns_lock();
+    out[2] = guard.owns_lock();
+    out[3] = static_cast<bool>(guard);
+    guard.unlock();
+    out[4] = guard.owns_lock();
+    out[5] = s::is_constructible_v<bool, const Guard&>;
+    out[6] = s::is_convertible_v<const Guard&, bool>;
 }
 ```
 

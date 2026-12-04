@@ -26,27 +26,34 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_UNREACHABLE` queries whether ASC-STL provides the unreachable marker.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_UNREACHABLE` to find out whether you can mark a point the program never reaches with `unreachable()` in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
+This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+Run on one AI Core with space for 1 int value at out in global memory. The flag is 1 for the unreachable marker. noexcept checks the exception specification of the zero-argument call without executing it, and yields true. Expected output: `[1]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/utility>
 
-static_assert(CANN_ASC_STL_HAS_UNREACHABLE == 0 || CANN_ASC_STL_HAS_UNREACHABLE == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_unreachable(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_UNREACHABLE
+    out[0] = noexcept(s::unreachable());
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

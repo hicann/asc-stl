@@ -3,13 +3,10 @@
   "examples": {
     "alignas_is_defined.md": {
       "standards": [
-        17
-      ],
-      "mode": "host",
-      "expression": null,
-      "header_standards": [
+        17,
         20
-      ]
+      ],
+      "mode": "simd"
     }
   }
 }

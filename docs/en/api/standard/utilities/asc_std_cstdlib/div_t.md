@@ -36,25 +36,34 @@ Standard semantics reference: [cppreference `cstdlib`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-struct div_t;
+struct div_t {
+    int quot;
+    int rem;
+};
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- Provides integer overloads and the corresponding result types.
+The declaration shows the members when the library supplies its own result structure. A hosted configuration can import the system type. Access both fields by name so the example works with either layout.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+`out` points to global memory with room for 4 `int` values. The function takes two int values and returns a div_t object. Both quot and rem have type int. For int values, −7 divided by 3 has quotient −2 and remainder −1. A zero numerator yields zero in both fields. Expected output: `[-2, -1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdlib_div_t(__gm__ int* out)
 {
-    asc::std::div_t result = asc::std::div(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::div_t r0 = s::div(-7, 3);
+    const s::div_t r1 = s::div(0, 3);
+    out[0] = static_cast<int>(r0.quot);
+    out[1] = static_cast<int>(r0.rem);
+    out[2] = static_cast<int>(r1.quot);
+    out[3] = static_cast<int>(r1.rem);
 }
 ```
 

@@ -30,8 +30,6 @@ Header: `<asc/std/latch>`.
 
 `asc::std::latch::latch` initializes a `latch` object with the constructor form listed on this page.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `latch`](https://en.cppreference.com/w/cpp/header/latch).
 
 ## Function Prototype
@@ -46,7 +44,7 @@ constexpr explicit latch(ptrdiff_t expected) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `expected` | Input | The initial count; must be non-negative. After the total number of arrivals reaches this value, all waiters are released. |
+| `expected` | Input | Signed ptrdiff_t initial count in [0, max()]. Zero allows waits to return immediately. |
 
 ## Return Value
 
@@ -54,21 +52,29 @@ No return value.
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A Host object uses ordinary memory. On Ascend 950, construct the object in aligned global memory before sharing it with AI Core SIMT threads. Destroy it and reuse its storage only after all accesses and waits have ended. The synchronization type is unavailable in AI Core SIMD code.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one block of one SIMT thread. Reserve three ints in global memory at out and separate aligned storage of at least sizeof(Counter) bytes for the object. The zero-count object is ready immediately. After destruction, reconstruct it at the same address with the maximum legal count. It is initially closed. Subtracting that full count in one operation opens it. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/latch>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_latch_latch_latch(int* out, void* storage)
 {
-    asc::std::latch gate(0);
-    gate.wait();
-    return gate.try_wait();
+    using Counter = s::latch;
+    auto* gate = ::new (storage) Counter(0);
+    out[0] = gate->try_wait();
+    gate->~Counter();
+    gate = ::new (storage) Counter(Counter::max());
+    out[1] = gate->try_wait();
+    gate->count_down(Counter::max());
+    out[2] = gate->try_wait();
+    gate->~Counter();
 }
 ```
 

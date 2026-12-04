@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`、`<asc/std/cuchar>`、`<asc/std/cwchar>`。
 
-`asc::std::size_t`标识当前C++ ABI对应的大小、指针差值、空指针或最大对齐类型。
+`asc::std::size_t` sizeof 的无符号整数结果类型，表示对象占用的字节数。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -36,7 +36,7 @@
 
 ```cpp
 namespace asc::std {
-using size_t = unsigned long;
+using ::size_t;
 } // namespace asc::std
 ```
 
@@ -44,25 +44,22 @@ using size_t = unsigned long;
 
 ## 约束说明
 
-- `asc::std::size_t`是无符号整数类型，用于表示对象字节数、元素数量和索引。
-- 最大可表示值取决于目标平台的地址宽度；从更宽或有符号整数转换前应检查范围。
+从更宽的类型或带符号值转换前，应检查值能否用 size_t 表示。底层整数类型由目标平台决定。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。sizeof 返回以字节为单位的无符号大小。数组总大小除以一个 int 的大小，得到三个元素，存入 size_t。预期依次写入 `[3]`。
 
 ```cpp
 #include <asc/std/cstddef>
-#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_size_t(__gm__ int* out)
 {
-    using Integer = asc::std::size_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == false);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    int data[3] = {};
+    s::size_t count = sizeof(data) / sizeof(data[0]);
+    out[0] = static_cast<int>(count);
 }
 ```
 

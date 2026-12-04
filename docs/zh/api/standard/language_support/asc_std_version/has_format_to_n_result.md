@@ -26,27 +26,37 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT`查询ASC-STL是否提供format_to_n_result结果聚合。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT` 可以判断当前配置能否用 `format_to_n_result` 保存输出位置和完整输出长度。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
+本版本在 C++17 和 C++20 下均将该宏定义为 1。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 2 个 `int`。此宏在 C++17 和 C++20 均取 1。用 char* 和 ptrdiff_t 构造结果对象，分别表示写入终点及完整文本长度。示例构造了写入 2 字节而完整长度为 5 的记录。预期写入 `[2, 5]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/format>
 
-static_assert(CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT == 0 || CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_format_to_n_result(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+    char buf[3]{};
+    s::format_to_n_result<char*> result{buf + 2, 5};
+    out[0] = static_cast<int>(result.out - buf);
+    out[1] = static_cast<int>(result.size);
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## 关联API

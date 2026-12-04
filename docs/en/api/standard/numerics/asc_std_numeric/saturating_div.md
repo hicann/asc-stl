@@ -70,19 +70,20 @@ template<class T> constexpr T saturating_div(T left, T right) noexcept;
 
 ## Example
 
-The following example computes 8 divided by 2 and returns 4.
+For a single-core launch, `out` must hold at least 5 `int` values. Dividing −128 by −1 exceeds the signed 8-bit maximum and yields 127. Dividing −7 by 2 truncates toward zero to −3. The divisor must be nonzero. The minimum divided by 1 stays at the lower bound. Unsigned 255/2 yields integer 127, and zero is a valid dividend. Expected output in order: `[127, -3, -128, 127, 0]`.
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_div(8, 2);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_div(__gm__ int* out)
 {
-    return example() == 4;
+    out[0] = s::saturating_div<signed char>(-128, -1);
+    out[1] = s::saturating_div<signed char>(-7, 2);
+    out[2] = s::saturating_div<signed char>(-128, 1);
+    out[3] = s::saturating_div<unsigned char>(255, 2);
+    out[4] = s::saturating_div<signed char>(0, -1);
 }
 ```
 

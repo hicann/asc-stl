@@ -28,9 +28,7 @@
 
 Header: `<asc/std/cwctype>`.
 
-`asc::std::wctype` obtains or applies wide character classification and conversion descriptors according to the currently supported C locale rules.
-
-This interface is available on Host (full interface) and Device (C locale related interfaces).
+`asc::std::wctype` looks up a lowercase class name for use with iswctype.
 
 Standard semantics reference: [cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype).
 
@@ -48,7 +46,7 @@ wctype_t wctype(const char* property) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `property` | Input | The narrow character property name terminated by a zero character, for example alpha or digit. The returned descriptor is used by the corresponding wide character classification or conversion function. |
+| `property` | Input | A null-terminated name such as `"digit"`. Pass the returned descriptor to `iswctype`. |
 
 ## Return Value
 
@@ -58,25 +56,31 @@ wctype_t wctype(const char* property) noexcept;
 
 ## Constraints
 
-- property must point to a valid name terminated by a zero character. On Device, the classification names are alnum, alpha, blank, cntrl, digit, graph, lower, print, punct, space, upper, and xdigit.
-
-- The Host behavior is implemented by the system `<cwctype>` and is affected by the current C locale.
-- The wide character classification and case conversion on Device use the C locale as fixed.
-- Host provides the full interface, and the device side provides only the C locale related interfaces.
+Pass a null-terminated narrow string. Device code recognizes these case-sensitive names: `alnum`, `alpha`, `blank`, `cntrl`, `digit`, `graph`, `lower`, `print`, `punct`, `space`, `upper`, and `xdigit`. Other names return zero. The host looks up the name in its current C locale.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 5 `int` values. Pass a null-terminated array of char. The name digit yields a valid classification descriptor. Appending s makes digits an unknown name, which yields zero. Also look up xdigit, an empty string, and a null pointer. The last two yield zero in this device implementation. The null pointer case is device-specific. Expected output: `[1, 0, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_wctype(__gm__ int* out)
 {
-    const auto descriptor = asc::std::wctype("digit");
-    return descriptor != 0 && asc::std::iswctype(L'7', descriptor) != 0;
+    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
+    const char unknown[] = {'d', 'i', 'g', 'i', 't', 's', '\0'};
+    out[0] = s::wctype(digit) != 0;
+    out[1] = s::wctype(unknown) != 0;
+    const char empty[] = {'\0'};
+    const char alternate[] = {'x', 'd', 'i', 'g', 'i', 't', '\0'};
+    out[2] = s::wctype(alternate) != 0;
+    out[3] = s::wctype(empty) != 0;
+    out[4] = s::wctype(nullptr) != 0;
 }
 ```
+
 
 ## Related APIs
 

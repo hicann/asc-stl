@@ -40,21 +40,21 @@ Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.c
 
 ## Constraints
 
-- The standard declaration is provided.
+Use a standard-layout type and a non-static data member other than a bit-field. The result is a size_t constant in bytes. The system header supplies the macro when available.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One AI Core writes to `out`, a global buffer with room for at least 2 `int`. The macro takes the standard-layout type Pair and a member name. Offsets are in bytes. The first int starts at zero, and the second follows one int later. Expected output in order: `[0, 1]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-#ifndef offsetof
-#error "offsetof is required by this public Header"
-#endif
-struct record { int first; int second; };
-static_assert(offsetof(record, first) == 0);
-static_assert(offsetof(record, second) == sizeof(int));
+extern "C" __global__ __vector__ void example_offsetof(__gm__ int* out)
+{
+    struct Pair { int first; int second; };
+    out[0] = offsetof(Pair, first);
+    out[1] = offsetof(Pair, second) == sizeof(int);
+}
 ```
 
 ## Related APIs

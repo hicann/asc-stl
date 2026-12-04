@@ -1,0 +1,12 @@
+{
+  "directory": "docs/zh/api/standard/language_support/asc_std_ciso646",
+  "examples": {
+    "asc_std_ciso646.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simd"
+    }
+  }
+}

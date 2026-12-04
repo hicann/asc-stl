@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strcat`把窄字符串追加到目标字符串末尾；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strcat`把窄字符串追加到目标字符串末尾。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -47,7 +47,7 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `destination` | 输入/输出 | destination进入调用时须已包含终止空字符；容量至少为原目标长度+strlen(source)+1。 |
-| `source` | 输入 | 源数据或源对象。本调用为同步执行，返回时读取已完成；源存储在调用期间保持有效即可。 |
+| `source` | 输入 | 指向可读的零终止源字符串的 const char*。 |
 
 ## 返回值说明
 
@@ -59,20 +59,26 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 源与目标范围不得重叠；调用方按参数说明提供可读输入、可写容量及必要终止空字符。
+- 两个字符串不得重叠。`destination` 至少能容纳两个原字符串的字符数之和再加一个终止空字符。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 4 个 `int` 的全局内存。dst 是有五个位置的可写 char 数组，原字符串为 a；src 是只读字符串 bc。追加后得到 abc 及结束符，额外的第五个位置保持原值。返回值仍指向 dst 起点。预期写入 `[1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strcat(__gm__ int* out)
 {
-    char target[8] = "ab";
-    char* result = asc::std::strcat(target, "cd");
-    return result == target && target[2] == 'c' && target[3] == 'd' && target[4] == '\0';
+    char dst[5] = {'a', '\0', '?', '?', '?'};
+    const char src[] = {'b', 'c', '\0'};
+    char* result = s::strcat(dst, src);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'a' && dst[1] == 'b';
+    out[2] = dst[2] == 'c' && dst[3] == '\0';
+    out[3] = dst[4] == '?';
 }
 ```
 

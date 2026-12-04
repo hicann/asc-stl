@@ -37,7 +37,6 @@ Standard semantics reference: [cppreference `source_location`](https://en.cppref
 Member of: [`asc::std::source_location`](source_location.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::source_location class; template parameters and other members are provided by the enclosing class.
 [[nodiscard]] constexpr const char* function_name() const noexcept;
 ```
 
@@ -49,24 +48,37 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `const char *` | Returns a pointer to a read-only null-terminated character sequence whose validity is bound to the enclosing object. |
+| `const char *` | Returns the stored name pointer. Its validity depends on the underlying string storage. An explicitly supplied null pointer is returned as null. |
 
 ## Constraints
 
-- Provides the standard source_location interface.
-- When the compiler cannot directly provide the column, column() uses the fallback value allowed by the standard.
+The default name points to an empty string. Check for null before reading characters if the caller supplied nullptr. Copying a location copies the pointer value, so a caller-supplied string must still be valid when read.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 2 integer values to `out` in global memory. function_name() takes no arguments and returns a const char*. The example compares the captured characters with the compiler’s name for this kernel and checks that the name is nonempty. Passing a null second argument makes the returned pointer null. Expected output: `[1, 1]`.
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+CANN_ASC_STL_API constexpr bool same_name(const char* a, const char* b)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    while (*a && *a == *b) {
+        ++a;
+        ++b;
+    }
+    return *a == *b;
+}
+
+extern "C" __global__ __vector__ void example_source_location_source_location_function_name(__gm__ int* out)
+{
+    constexpr auto captured = s::source_location::current();
+    constexpr auto omitted = s::source_location::current(nullptr, nullptr);
+    constexpr bool matches = same_name(captured.function_name(), __builtin_FUNCTION());
+    out[0] = matches && captured.function_name()[0] != '\0';
+    out[1] = omitted.function_name() == nullptr;
 }
 ```
 

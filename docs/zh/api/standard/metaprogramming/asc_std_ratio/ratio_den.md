@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ratio>`。
 
-`asc::std::ratio::den`保存编译期有理数的分母。
+`asc::std::ratio::den`给出约分后的正分母。
 
 标准语义参考：[cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio)。
 
@@ -44,22 +44,26 @@ static_assert(R::den == 4);
 
 ## 约束说明
 
-- 分母不得为零；规范化后的分子和分母必须可由`intmax_t`表示。
-- 原始模板实参的分子和分母均不得为`INTMAX_MIN`；分母必须非零，约分和符号规范化的中间结果及最终结果须能由`intmax_t`表示。
+分母必须非零。此实现先取分子和分母的绝对值，再约分，因此两项模板实参都不能是 `INTMAX_MIN`。结果的分母总是正数。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+单核调用时，`out` 至少容纳 4 个 `int`。den 是 intmax_t 常量，表示约分后的正分母。6/−8 约分为 −3/4。零值与仅传一个整数参数的比例均以 1 为分母。大负分母与分子共同约去 2，归约后的分母为正的 intmax_t。预期写入 `[4, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/ratio>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio_den(__gm__ int* out)
 {
-    using Ratio = asc::std::ratio<-6, -8>;
-    static_assert(Ratio::num == 3);
-    static_assert(Ratio::den == 4);
-    return true;
+    out[0] = s::ratio<6, -8>::den;
+    out[1] = s::ratio<0, -8>::den;
+    out[2] = s::ratio<5>::den;
+    using big = s::ratio<-2, -9223372036854775806LL>;
+    static_assert(s::is_same_v<decltype(big::den), const s::intmax_t>);
+    out[3] = big::den == 4611686018427387903LL;
 }
 ```
 

@@ -28,9 +28,7 @@
 
 头文件路径为：`<asc/std/numbers>`。
 
-`asc::std::numbers::pi`提供圆周率的编译期值。
-
-该接口的可用位置为Host、AI Core SIMT编程。
+`asc::std::numbers::pi` 表示圆的周长与直径之比。这是声明为 `inline constexpr double` 的命名对象，其 binary64 值约为 3.1415926535897931。
 
 标准语义参考：[cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers)。
 
@@ -44,19 +42,36 @@ inline constexpr double pi = 0x1.921fb54442d18469898cc51701b8p+1;
 
 ## 约束说明
 
-- 13个标准double命名常量。
-- 可用于Host与AI Core SIMT编程；参与操作的对象及其存储须在对应执行位置有效。
-- 普通AICore仅constant-fold后无runtime double的用法。
+- C++17 和 C++20 均提供该对象，无模板实参或函数参数。该常量直接按双精度舍入；把同名的 `pi_v<float>` 转成 double 只能保留单精度近似值。
+- Kernel 可在编译期读取命名常量并写出整数结果。950 的 BiSheng 编译器会拒绝在 AI Core 函数中用 GM 读入的 double 值执行乘法；该限制同样适用于 SIMT 编译。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向能容纳 4 个 `int` 的全局内存。圆周率约为 3.1415926535897931。半径为 1 的圆周长约为 6.283。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 为 1，因为常量的值等于双精度字面量 `0x1.921fb54442d18p+1`。将单精度值转换为 `double` 时，先前舍入的精度无法恢复，因此 `out[3]` 为 0。预期写入 `[3141, 6283, 1, 0]`。
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
 
-inline constexpr auto value = asc::std::numbers::pi;
-static_assert(value > 3.1415925 && value < 3.1415928);
+namespace s = asc::std;
+
+namespace {
+static_assert(s::is_same_v<decltype(s::numbers::pi), const double>);
+constexpr double value = s::numbers::pi;
+constexpr double result = 2 * value;
+constexpr bool exact_binary64 = value == 0x1.921fb54442d18p+1;
+constexpr bool equals_widened_float = value == static_cast<double>(s::pi_v<float>);
+constexpr int scaled_value = static_cast<int>(1000 * value);
+constexpr int scaled_result = static_cast<int>(1000 * result);
+}
+
+extern "C" __global__ __vector__ void example_numbers_numbers_pi(__gm__ int* out)
+{
+    out[0] = scaled_value;
+    out[1] = scaled_result;
+    out[2] = exact_binary64;
+    out[3] = equals_widened_float;
+}
 ```
 
 ## 关联API

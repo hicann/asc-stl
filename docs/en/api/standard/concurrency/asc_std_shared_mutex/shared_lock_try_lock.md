@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::try_lock` tries to acquire ownership of the Lockable and reports whether it succeeded.
+`asc::std::shared_lock::try_lock` tries to acquire a shared lock on the associated mutex. It returns `true` if it acquired the lock and `false` if it could not.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -37,7 +37,6 @@ Standard semantics reference: [cppreference `shared_mutex`](https://en.cpprefere
 Member of: [`asc::std::shared_lock`](shared_lock.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::shared_lock class; template parameters and other members are provided by the owning class.
 bool try_lock();
 ```
 
@@ -49,68 +48,52 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `bool` | Returns `true` when the condition holds, otherwise `false`. |
+| `bool` | Returns `true` when this attempt acquires a shared lock and `false` otherwise. |
 
 ## Constraints
 
-- Device-side spin waiting must guarantee that the lock holder can make progress concurrently; a waiter must not continuously occupy the same scheduling group and thereby prevent the holder from executing. Custom Mutex types must satisfy the forward-progress guarantee of the corresponding execution model.
-
-- The underlying Mutex object must be alive and associated with the wrapper. lock or try_lock requires that the wrapper does not currently hold the lock; an empty wrapper after default construction or release cannot be locked directly.
-
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+Associate the guard with a live object before trying, and call only while it does not own a lock. A true result grants ownership. A false result keeps the association and allows a later retry.
 
 ## Example
 
-The following Host snippet demonstrates the call with standard lock objects; the caller must follow the lock ownership and lifetime constraints.
+The kernel writes 5 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. try_lock() needs an associated guard without ownership and makes one attempt. The first rejection leaves the guard eligible to retry. The second attempt succeeds, returns true and records ownership. The guard then unlocks without attempting a second acquisition while owning. Expected output: `[0, 0, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_try_lock(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    lock_type guard(mutex, asc::std::defer_lock);
-    const bool acquired = guard.try_lock();
-    return acquired && guard.owns_lock() && mutex.locked;
+    ReaderState state;
+    Guard guard(state, s::defer_lock);
+    state.available = false;
+    out[0] = guard.try_lock();
+    out[1] = guard.owns_lock();
+    state.available = true;
+    out[2] = guard.try_lock();
+    out[3] = guard.owns_lock();
+    out[4] = state.readers;
+    guard.unlock();
 }
 ```
 

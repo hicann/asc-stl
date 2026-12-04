@@ -30,8 +30,6 @@ Header: `<asc/std/semaphore>`.
 
 `asc::std::binary_semaphore` provides an alias of a counting semaphore whose maximum permit count is one.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore).
 
 ## Declaration
@@ -44,22 +42,29 @@ using binary_semaphore = counting_semaphore<1>;
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A Host object uses ordinary memory. On Ascend 950, construct the object in aligned global memory before sharing it with AI Core SIMT threads. Destroy it and reuse its storage only after all accesses and waits have ended. The synchronization type is unavailable in AI Core SIMD code.
+
+The copy constructor and copy assignment operator are deleted. Threads access the same synchronization object through a pointer or reference.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. binary_semaphore is an alias for counting_semaphore<1>. The single initial permit can be taken once. A second attempt fails. Releasing one permit enables another acquisition. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_binary_semaphore(int* out, void* storage)
 {
-    asc::std::binary_semaphore permits(0);
-    if (permits.try_acquire()) return false;
-    permits.release();
-    return permits.try_acquire() && !permits.try_acquire();
+    using Counter = s::binary_semaphore;
+    auto* gate = ::new (storage) Counter(1);
+    out[0] = gate->try_acquire();
+    out[1] = gate->try_acquire();
+    gate->release();
+    out[2] = gate->try_acquire();
+    gate->~Counter();
 }
 ```
 

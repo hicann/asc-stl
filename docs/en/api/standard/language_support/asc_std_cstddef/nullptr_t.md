@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstddef>`.
 
-`asc::std::nullptr_t` identifies the size, pointer difference, null pointer, or maximum alignment type corresponding to the current C++ ABI.
+`asc::std::nullptr_t` The type of the null pointer literal nullptr, which converts to a null object pointer or member pointer.
 
 Standard semantics reference: [cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef).
 
@@ -42,20 +42,22 @@ using nullptr_t = decltype(nullptr);
 
 ## Constraints
 
-- The standard declaration is provided.
+The type itself is distinct from a pointer type. A conversion yields the null value of the target pointer type.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One AI Core writes to `out`, a global buffer with room for at least 1 `int`. A nullptr_t object holds nullptr and converts to a null int pointer. The comparison is true and writes 1. Expected output in order: `[1]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_nullptr_t(__gm__ int* out)
 {
-    asc::std::nullptr_t empty = nullptr;
-    int* pointer = empty;
-    return pointer == nullptr;
+    s::nullptr_t empty = nullptr;
+    int* ptr = empty;
+    out[0] = ptr == nullptr;
 }
 ```
 

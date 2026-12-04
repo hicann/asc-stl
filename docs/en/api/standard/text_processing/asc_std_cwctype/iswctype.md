@@ -28,9 +28,7 @@
 
 Header: `<asc/std/cwctype>`.
 
-`asc::std::iswctype` classifies the input character according to the currently supported C locale rules.
-
-This interface is available on Host (full interface) and Device (C locale related interfaces).
+`asc::std::iswctype` tests whether a wide character belongs to the class identified by the descriptor.
 
 Standard semantics reference: [cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype).
 
@@ -55,29 +53,33 @@ int iswctype(wint_t value, wctype_t descriptor) noexcept;
 
 | Return type | Description |
 | --- | --- |
-| `int` | Returns a non-zero value when the character satisfies the classification indicated by the interface name, and returns zero otherwise. |
+| `int` | Nonzero if the character belongs to the requested class. Device code returns zero for nonmembers and WEOF. |
 
 ## Constraints
 
-- The descriptor must come from a non-zero descriptor successfully returned by wctype under the same locale; obtain the descriptor again after a locale change. The 0 returned for an unknown name must not be treated as a valid descriptor.
-
-- The Host behavior is implemented by the system `<cwctype>` and is affected by the current C locale.
-- The wide character classification and case conversion on Device use the C locale as fixed.
-- Host provides the full interface, and the device side provides only the C locale related interfaces.
+Obtain the class descriptor from `wctype`. For portable use, check that it is nonzero and use it in the same environment and locale where it was obtained. An unknown descriptor yields zero on the device.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 4 `int` values. Pass a wint_t character code and a wctype_t descriptor. The digit category accepts '0' and rejects both A and the WEOF end marker. With the zero descriptor for an unknown name, device code returns zero. Portable code checks the descriptor before use. Expected output: `[1, 0, 0, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_iswctype(__gm__ int* out)
 {
-    const auto descriptor = asc::std::wctype("alpha");
-    return descriptor != 0 && asc::std::iswctype(L'A', descriptor) != 0;
+    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
+    const s::wctype_t category = s::wctype(digit);
+    out[0] = s::iswctype(L'0', category) != 0;
+    out[1] = s::iswctype(L'A', category) != 0;
+    out[2] = s::iswctype(WEOF, category) != 0;
+    const char missing[] = {'?', '\0'};
+    out[3] = s::iswctype(L'9', s::wctype(missing)) != 0;
 }
 ```
+
 
 ## Related APIs
 

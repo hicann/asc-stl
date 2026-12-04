@@ -28,9 +28,7 @@
 
 头文件路径为：`<asc/std/cwctype>`。
 
-`asc::std::wctrans`按当前支持的C区域设置规则取得或应用宽字符分类与转换描述符。
-
-该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
+`asc::std::wctrans` 将小写映射名查为转换描述符，再传给 towctrans。
 
 标准语义参考：[cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype)。
 
@@ -48,7 +46,7 @@ wctrans_t wctrans(const char* property) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `property` | 输入 | 以零字符终止的窄字符属性名称，例如tolower或toupper。返回的描述符用于对应宽字符分类或转换函数。 |
+| `property` | 输入 | 指向以空字符结尾的名称字符串，例如 `"toupper"`。将返回的标识传给 `towctrans`。 |
 
 ## 返回值说明
 
@@ -58,25 +56,31 @@ wctrans_t wctrans(const char* property) noexcept;
 
 ## 约束说明
 
-- property须指向以零字符结尾的有效名称。Device中转换名称仅为tolower和toupper。
-
-- Host行为由系统`<cwctype>`实现，受当前C语言区域设置影响。
-- Device的宽字符分类及大小写转换固定使用C locale。
-- Host提供完整接口，设备端仅提供C语言区域设置相关接口。
+用以空字符结尾的窄字符串传入转换名。设备按大小写匹配 `tolower` 和 `toupper`。其他名称返回 0。Host 按当前 C 区域设置查询。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 5 个 `int`。参数是以零结尾的 char 数组。设备按完整名称查找转换，toupper 得到有效标识，省略前两个字母的 upper 得到零。另检查有效的 tolower、空字符串与空指针。后两项只演示设备实现对无效名称返回 0 的行为。预期写入 `[1, 0, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_wctrans(__gm__ int* out)
 {
-    const auto descriptor = asc::std::wctrans("tolower");
-    return descriptor != 0 && asc::std::towctrans(L'A', descriptor) == L'a';
+    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
+    const char shortened[] = {'u', 'p', 'p', 'e', 'r', '\0'};
+    out[0] = s::wctrans(upper) != 0;
+    out[1] = s::wctrans(shortened) != 0;
+    const char empty[] = {'\0'};
+    const char alternate[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
+    out[2] = s::wctrans(alternate) != 0;
+    out[3] = s::wctrans(empty) != 0;
+    out[4] = s::wctrans(nullptr) != 0;
 }
 ```
+
 
 ## 关联API
 

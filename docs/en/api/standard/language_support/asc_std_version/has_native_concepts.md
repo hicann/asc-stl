@@ -26,28 +26,34 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_NATIVE_CONCEPTS` queries whether ASC-STL provides the native concept forms of the current language mode.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` to find out whether you can express template requirements with C++ `concept` syntax in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
-- In C++17 mode the value is 0; the boolean variable templates for types and expressions can still be queried through `CANN_ASC_STL_HAS_CONCEPT_PREDICATES`.
+The value is 0 in C++17. In C++20 and later it is 1 when `__cpp_concepts` is at least `201907L`. Boolean type predicates are also available in C++17.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+Run on one AI Core with space for 1 int value at out in global memory. C++20 with native concept support takes the first branch. C++17 takes the Boolean-predicate branch. Both compare int with int and yield one. Expected output: `[1]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/concepts>
 
-static_assert(CANN_ASC_STL_HAS_NATIVE_CONCEPTS == 0 || CANN_ASC_STL_HAS_NATIVE_CONCEPTS == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_native_concepts(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+    out[0] = s::same_as<int, int>;
+    #else
+    out[0] = CANN_ASC_STL_HAS_CONCEPT_PREDICATES && s::same_as<int, int>;
+    #endif
+}
 ```
 
 ## Related APIs

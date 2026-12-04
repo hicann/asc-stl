@@ -35,7 +35,7 @@
 ## 函数原型
 
 ```cpp
-void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
+void* operator new[](__SIZE_TYPE__, void* ptr) noexcept;
 ```
 
 ## 参数说明
@@ -44,8 +44,8 @@ void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `asc::std::size_t`（未命名） | 输入 | placement形式的第一个参数，为未命名的std::size_t大小参数，表示请求构造数组所占用的总字节数；本接口不分配内存，不使用该值。 |
-| `ptr` | 输入 | 调用方提供的原始存储地址，须满足待构造对象的大小及对齐要求；该placement函数直接返回此地址，不分配存储。 |
+| 未命名的 `size_t` | 输入 | 请求构造的数组占用的字节数。函数直接返回第二个参数，无需按此大小申请空间。 |
+| `ptr` | 输入 | 类型为 `void*`，指向调用方准备的存储。该区域须容纳整个数组，并满足元素类型的对齐要求。 |
 
 ## 返回值说明
 
@@ -57,23 +57,28 @@ void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
 
 - 该重载支持 Host、AI Core SIMD 和 AI Core SIMT。`ptr` 须指向具有足够大小和对齐的存储。
 
+字节数应覆盖全部元素。定位 new[] 表达式负责逐个构造；管理非平凡析构类型时，应按构造的逆序析构各元素，再释放底层存储。长度为零时仍须提供有效的存储地址，不能访问其元素。
+
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向可容纳 6 个 `int` 的全局内存。调用方提供能容纳三个 int 的对齐字节区。直接调用 operator new[] 返回起始地址；随后用数组 placement new 初始化三个 int，依次读到 −1、0、4。最后在同一区域构造零元素数组，只比较返回地址。预期写入 `[1, 1, -1, 0, 4, 1]`。
 
 ```cpp
 #include <asc/std/new>
 
-decltype(auto) example(void* storage)
+extern "C" __global__ __vector__ void example_new_operator_new_array(__gm__ int* out)
 {
-    void* address = ::operator new[](sizeof(int), storage);
-    return address;
-}
-
-bool verify_example()
-{
-    alignas(int) unsigned char storage[sizeof(int)];
-    return example(static_cast<void*>(storage)) == static_cast<void*>(storage);
+    alignas(int) unsigned char storage[3 * sizeof(int)];
+    void* address = static_cast<void*>(storage);
+    void* returned = ::operator new[](sizeof(storage), address);
+    out[0] = returned == address;
+    int* values = ::new (returned) int[3]{-1, 0, 4};
+    out[1] = static_cast<void*>(values) == address;
+    out[2] = values[0];
+    out[3] = values[1];
+    out[4] = values[2];
+    int* empty = ::new (address) int[0];
+    out[5] = static_cast<void*>(empty) == address;
 }
 ```
 

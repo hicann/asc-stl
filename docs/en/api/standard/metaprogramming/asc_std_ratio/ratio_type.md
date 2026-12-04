@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ratio>`.
 
-`asc::std::ratio::type` provides the member type computed by the type trait, mapping, or adaptor.
+`asc::std::ratio::type` names the normalized ratio type formed from the reduced `num` and `den`.
 
 Standard semantics reference: [cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio).
 
@@ -37,26 +37,33 @@ Standard semantics reference: [cppreference `ratio`](https://en.cppreference.com
 Member of: [`asc::std::ratio`](ratio.md).
 
 ```cpp
-// Declaration excerpt from inside the asc::std::ratio class; template parameters and other members are provided by the enclosing class.
+// Declared inside asc::std::ratio.
 using type = ratio<num, den>;
 ```
 
 ## Constraints
 
-- The denominator must not be zero; the normalized numerator and denominator must be representable by `intmax_t`.
-- The numerator and denominator of the original template arguments must not be `INTMAX_MIN`; the denominator must be nonzero, and the intermediate and final results of the reduction and sign normalization must be representable by `intmax_t`.
+The denominator must be nonzero. This implementation takes the absolute value of each argument before reducing the fraction, so neither argument can be `INTMAX_MIN`. The resulting denominator is always positive.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+For a single-core launch, `out` must hold at least 5 `int` values. The nested type rebuilds the ratio from its reduced integers. Although 6/−8 and −3/4 have equal numerical values, their original template arguments differ, so the original and reduced types differ. Zero reduces to ratio<0,1>. Normalizing again preserves the type. ratio_equal compares numerical values and therefore returns true for the original and normalized forms. Expected output: `[1, 0, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/ratio>
+#include <asc/std/type_traits>
 
-void use_type()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio_type(__gm__ int* out)
 {
-    using alias_type = typename asc::std::ratio<2, 4>::type;
-    static_assert(alias_type::num == 1 && alias_type::den == 2);
+    using input = s::ratio<6, -8>;
+    using reduced = input::type;
+    out[0] = s::is_same_v<reduced, s::ratio<-3, 4>>;
+    out[1] = s::is_same_v<input, reduced>;
+    out[2] = s::is_same_v<s::ratio<0, -8>::type, s::ratio<0>>;
+    out[3] = s::is_same_v<reduced::type, reduced>;
+    out[4] = s::ratio_equal<input, reduced>::value;
 }
 ```
 

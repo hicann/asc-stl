@@ -61,28 +61,38 @@ constexpr auto as_writable_bytes(span<T, Extent> value) noexcept
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `auto` | 返回观察同一存储的非拥有字节视图；原span不转移所有权。 |
+| `span<byte, N>` | 字节视图与输入共享存储，长度为 `value.size_bytes()`。 |
 
 ## 约束说明
 
-- 支持固定或动态extent，以及指针、数组和兼容的连续范围。
-- AI Core SIMD编程 中仅当元素指针或范围可表示为标准普通指针时才可使用，不提供非标准GM/UB指针重载。
-- 返回的字节视图不拥有存储；values所代表的原范围必须覆盖视图的全部使用期。
+参数 `value` 可以是固定或动态长度的视图。固定长度时，返回类型中的 `N` 为 `Extent * sizeof(T)`；动态长度时为 `dynamic_extent`。底层数组须在使用字节视图期间保持有效。 元素必须可写，不能是 `const` 或 `volatile`。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 4 个 `int`。输入 span 的元素须可写；视图对象本身可加 const。固定长度和动态长度的结果各改一个字节，原数组变为 255、0。零长尾段仍是合法的可写字节视图。预期写入 `[255, 0, 2, 1]`。
 
 ```cpp
 #include <asc/std/span>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_span_as_writable_bytes(__gm__ int* out)
 {
-    int values[4] = {1, 2, 3, 4};
-    const asc::std::span<int> view(values);
-    const auto bytes = asc::std::as_writable_bytes(view);
-    return bytes.size() == sizeof(values) && bytes.data() ==
-        reinterpret_cast<asc::std::byte*>(values);
+    unsigned char input[] = {0x11, 0x22};
+    s::span<unsigned char, 2> fixed(input);
+    s::span<unsigned char> dynamic = fixed;
+    const auto fixed_copy = fixed;
+    auto bytes = s::as_writable_bytes(fixed_copy);
+    auto runtime_bytes = s::as_writable_bytes(dynamic);
+    static_assert(s::is_same_v<decltype(bytes), s::span<s::byte, 2>>);
+    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<s::byte>>);
+    bytes.front() = s::byte{0xff};
+    runtime_bytes.back() = s::byte{0};
+    out[0] = input[0];
+    out[1] = input[1];
+    out[2] = bytes.size();
+    out[3] = s::as_writable_bytes(dynamic.last(0)).empty();
 }
 ```
 

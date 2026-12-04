@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strstr`查找子字符串首次出现的位置；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strstr`查找子字符串首次出现的位置。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -54,7 +54,7 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被查找的窄字符串首地址，以空字符结尾。 |
+| `value` | 输入 | `const char*`。以空字符结尾的字符串首地址。 |
 | `needle` | 输入 | 待查找的子串，以空字符结尾的窄字符串；为空串时直接返回value。 |
 
 ### 原型2的参数
@@ -63,33 +63,44 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被查找的窄字符串首地址，以空字符结尾。 |
+| `value` | 输入 | `char*`。以空字符结尾的字符串首地址。 |
 | `needle` | 输入 | 待查找的子串，以空字符结尾的窄字符串；为空串时直接返回value。 |
 
 ## 返回值说明
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
-| 原型2 | `const char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
+| 原型1 | `const char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
+| 原型2 | `char *` | 返回匹配位置的指针；没有匹配项时返回空指针。 |
 
 ## 约束说明
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- 查找不会改写原字符串。匹配时返回的指针指向原字符串，须在该字符串仍有效时使用。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 4 个 `int` 的全局内存。可写和只读输入都在下标 1 找到子串 ba，返回类型分别为 char* 和 const char*。空子串匹配起点，找不到的非空子串返回空指针。预期写入 `[1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strstr(__gm__ int* out)
 {
-    char text[] = "abcdef";
-    return asc::std::strstr(text, "cd") == text + 2 && asc::std::strstr(text, "xy") == nullptr;
+    char text[] = {'a', 'b', 'a', 'b', '\0'};
+    const char* read = text;
+    const char needle[] = {'b', 'a', '\0'};
+    const char empty[] = {'\0'};
+    const char missing[] = {'x', '\0'};
+    char* p = s::strstr(text, needle);
+    const char* q = s::strstr(read, needle);
+    out[0] = p == text + 1;
+    out[1] = q == read + 1;
+    out[2] = s::strstr(read, empty) == read;
+    out[3] = s::strstr(read, missing) == nullptr;
 }
 ```
 

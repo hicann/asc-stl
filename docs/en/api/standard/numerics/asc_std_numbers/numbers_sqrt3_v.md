@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::sqrt3_v` is provided by `<asc/std/numbers>` and provides the `sqrt3_v` constant or variable. The interface follows the semantics of the corresponding C++ standard facility; ASC-STL's language modes and call locations are governed by the declaration on this page.
+`asc::std::numbers::sqrt3_v` represents the positive square root of 3. Its float instantiation is approximately 1.73205078.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -42,18 +42,31 @@ template<class Tp> inline constexpr Tp sqrt3_v = __numbers<Tp>::__sqrt3();
 
 ## Constraints
 
-- Provides a float variable template.
-- sqrt(3) variable template, with the same bounds as above.
+- Both C++17 and C++20 are supported. The type template parameter `Tp` has only a float implementation. Instantiating int, double or long double triggers a compile-time assertion.
+- The two qualified forms, `asc::std::sqrt3_v<float>` and `asc::std::numbers::sqrt3_v<float>`, yield the same binary32 value. The separate named double object is `asc::std::numbers::sqrt3`.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the square root of three, approximately 1.7320508. In this example, a cube of side two has a space diagonal about 3.464 units long. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x3fddb3d7`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[1732, 3464, 1071494103, 1]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-constexpr float value = asc::std::numbers::sqrt3_v<float>;
-static_assert(value > 1.73f && value < 1.74f);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_numbers_sqrt3_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::numbers::sqrt3_v<float>), const float>);
+    constexpr float value = s::numbers::sqrt3_v<float>;
+    constexpr float result = 2 * value;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::sqrt3_v<float> == s::numbers::sqrt3_v<float>;
+}
 ```
 
 ## Related APIs

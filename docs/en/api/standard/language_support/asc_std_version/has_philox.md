@@ -26,27 +26,36 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_PHILOX` queries whether ASC-STL provides the Philox counter-based random engine.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_PHILOX` to find out whether you can use a counter-based Philox random number engine in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
+This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+For a single-core launch, `out` must hold at least 3 `int` values. The flag is 1 for the counter-based Philox engine. Its two predefined types use 32-bit and 64-bit words. The round_count of philox4x32 is ten rounds per transformation. Expected output: `[32, 64, 10]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/random>
 
-static_assert(CANN_ASC_STL_HAS_PHILOX == 0 || CANN_ASC_STL_HAS_PHILOX == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_philox(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_PHILOX
+    out[0] = s::philox4x32::word_size;
+    out[1] = s::philox4x64::word_size;
+    out[2] = s::philox4x32::round_count;
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

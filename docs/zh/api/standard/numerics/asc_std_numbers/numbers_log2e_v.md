@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numbers>`。
 
-`asc::std::numbers::log2e_v`由`<asc/std/numbers>`提供，提供`log2e_v`常量或变量。接口遵循对应C++ 标准设施的语义；ASC-STL的语言模式和调用位置以本页声明为准。
+`asc::std::numbers::log2e_v` 表示以 2 为底的 e 的对数。以 `float` 实例化后的值约为 1.44269502。
 
 标准语义参考：[cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers)。
 
@@ -42,18 +42,31 @@ template<class Tp> inline constexpr Tp log2e_v = __numbers<Tp>::__log2e();
 
 ## 约束说明
 
-- 提供float变量模板。
-- log2(e)变量模板，同上边界。
+- C++17 和 C++20 均支持。`Tp` 是类型模板参数，当前实现仅提供 `float`；实例化 `int`、`double` 或 `long double` 会触发编译期断言。
+- 同名模板有两种限定写法，`asc::std::log2e_v<float>` 和 `asc::std::numbers::log2e_v<float>` 使用相同的单精度值。读取独立的双精度命名对象请使用 `asc::std::numbers::log2e`。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向能容纳 4 个 `int` 的全局内存。e 的二进制对数约为 1.4426950。e 的平方的二进制对数约为 2.885。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 把这个 `float` 的 32 个二进制位按整数读出，结果是 `0x3fb8aa3b`。`out[3]` 比较两种写法，值相等时写入 1。预期写入 `[1442, 2885, 1069066811, 1]`。
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-constexpr float value = asc::std::numbers::log2e_v<float>;
-static_assert(value > 1.4f && value < 1.5f);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_numbers_log2e_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::numbers::log2e_v<float>), const float>);
+    constexpr float value = s::numbers::log2e_v<float>;
+    constexpr float result = 2 * value;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::log2e_v<float> == s::numbers::log2e_v<float>;
+}
 ```
 
 ## 关联API

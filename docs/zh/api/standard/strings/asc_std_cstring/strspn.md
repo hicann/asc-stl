@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strspn`统计起始位置连续属于给定字符集合的长度；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strspn`统计起始位置连续属于给定字符集合的长度。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -53,24 +53,31 @@ namespace asc::std {
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `size_t` | 返回满足该接口匹配规则的初始连续字符数量。 |
+| `size_t` | 从 `value` 开头连续属于 `accepted`的字符个数。 |
 
 ## 约束说明
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- value 和 accepted 均为零终止字符串。返回值是从 value 起点连续出现在 accepted 中的字符数；重复的集合成员只表示同一个可接受字符。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 3 个 `int` 的全局内存。两个参数均为以零结尾的 const char*。前两个字符 a 和 b 在允许集合中，第三个字符 3 不在。允许集合为空时无法匹配首字符。空输入的前缀长度为 0。预期写入 `[2, 0, 0]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strspn(__gm__ int* out)
 {
-    return asc::std::strspn("abc123", "abc") == 3;
+    const char text[] = {'a', 'b', '3', 'a', '\0'};
+    const char set[] = {'b', 'a', '\0'};
+    const char empty[] = {'\0'};
+    out[0] = static_cast<int>(s::strspn(text, set));
+    out[1] = static_cast<int>(s::strspn(text, empty));
+    out[2] = static_cast<int>(s::strspn(empty, set));
 }
 ```
 

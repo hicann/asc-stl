@@ -8,6 +8,10 @@ Provides numeric algorithms such as reduction, scan, inner product, difference, 
 #include <asc/std/numeric>
 ```
 
+For a kernel example, see [midpoint](midpoint.md). The integer midpoint rounds 3.5 toward its first argument, giving 3 or 4 when reversed. The float overload returns 3.5f, so the comparison writes 1. Two int pointers into the same array yield a pointer two elements past the start.
+
+The asc::std numeric algorithms in this header can be called inside C++17 and C++20 kernels. Seven asynchronous interfaces belong to asc::parallel and are defined by `<asc/algorithm>`. In Clang builds with `CANN_ASC_STL_USE_SIMT_LAUNCH`, the host submits them with an `asc::device_policy`, receives an `execution_status` and reads results from the designated device global-memory outputs after completion. Each corresponding API page links to its parallel entry point.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

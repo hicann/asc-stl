@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cctype>`.
 
-`asc::std::isxdigit` determines whether the input is a hexadecimal digit 0 through 9, a through f, or A through F; it returns a non-zero value when the condition is satisfied and 0 otherwise.
+`asc::std::isxdigit` determines whether the input is a hexadecimal digit 0 through 9, a through f, or A through F; it returns nonzero for a match and zero otherwise.
 
 Standard semantics reference: [cppreference `cctype`](https://en.cppreference.com/w/cpp/header/cctype).
 
@@ -46,34 +46,40 @@ int isxdigit(int value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The character value to classify; it must be representable as an unsigned char or equal to EOF, otherwise the behavior is undefined. |
+| `value` | Input | An `int` holding an unsigned byte value or the end-of-input marker `EOF`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `int` | Returns a non-zero value if the character satisfies the classification indicated by the interface name, and zero otherwise. |
+| `int` | On device, returns nonzero for 0–9, A–F, or a–f and zero otherwise, including for EOF. |
 
 ## Constraints
 
-- The input must be `EOF` or a value representable by `unsigned char`; other negative values do not satisfy the precondition.
-- Host delegates to the current system C locale.
-- The device-side execution environment uses a fixed C locale.
-- The valid input domain is EOF and all 256 unsigned char values.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+Pass an int holding EOF or a value representable as unsigned char. Convert a possibly signed char to unsigned char before promotion to int. Preserve EOF when it comes from an input function. Device code uses fixed C-locale rules. Host code delegates to its standard library.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 6 `int` values. The function takes an int code representable by unsigned char. A hexadecimal digit is in 0–9, A–F, or a–f. G lies beyond the alphabetic limit. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 1, 0, 0, 0]`.
 
 ```cpp
 #include <asc/std/cctype>
+#include <stdio.h>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cctype_isxdigit(__gm__ int* out)
 {
-    return asc::std::isxdigit('F') != 0;
+    out[0] = s::isxdigit('9') != 0;
+    out[1] = s::isxdigit('F') != 0;
+    out[2] = s::isxdigit('f') != 0;
+    out[3] = s::isxdigit('G') != 0;
+    const int high_byte = static_cast<unsigned char>(0xff);
+    out[4] = s::isxdigit(high_byte) != 0;
+    out[5] = s::isxdigit(EOF) != 0;
 }
 ```
+
 
 ## Related APIs
 

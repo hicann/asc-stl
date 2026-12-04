@@ -53,22 +53,24 @@ using clock_t = long long;
 
 ## Constraints
 
-- Host uses the standard clock.
-- In AI Core SIMD programming, get_sys_cnt is used; in AI Core SIMT programming, clock64 is used.
-- The device-side counter frequency is the 1 GHz declared on this page, and difftime only performs the value computation.
+On device the type holds ticks. Compare values from the same counter and establish its time base before converting to time.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 2 integers to `out` in global memory. On device, clock_t is long long. The supplied readings 80 and 95 differ by 15 ticks. Converting the difference to time requires the time base of the counter in use. Expected output: `[1, 15]`.
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_clock_t(__gm__ int* out)
 {
-    asc::std::clock_t begin = 2;
-    asc::std::clock_t end = 5;
-    return end - begin == 3;
+    const s::clock_t start = 80;
+    const s::clock_t finish = 95;
+    out[0] = s::is_same_v<s::clock_t, long long>;
+    out[1] = static_cast<int>(finish - start);
 }
 ```
 

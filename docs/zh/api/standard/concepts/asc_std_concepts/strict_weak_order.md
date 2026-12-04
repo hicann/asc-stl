@@ -28,41 +28,59 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::strict_weak_order`判定构成严格弱序的二元关系：在满足`relation`的四种调用组合均有效的基础上，语义上还要求非自反（`r(a, a)`为假）、传递，且不可比关系（既非`r(a, b)`亦非`r(b, a)`）自身具有传递性。编译器不自动证明这些数学性质。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断二元条件可否用于给定的两种类型。用它表示严格弱序还需满足排序规则，例如任意值都不能排在自身之前。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_strict_weak_order只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class R, class T, class U>
-inline constexpr bool satisfies_strict_weak_order = asc::std::strict_weak_order<R, T, U>;
+namespace asc::std {
+template <class R, class T, class U>
+inline constexpr bool strict_weak_order = relation<R, T, U>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class R, class T, class U>
+concept strict_weak_order = relation<R, T, U>;
+}
+```
+
+R 是二元判定函数的类型，T、U 是元素类型。检查使用 (T,T)、(U,U)、(T,U)、(U,T) 作为实参时能否得到可用的布尔结果。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - 语法条件为relation<R,T,U>；还要求严格关系非自反、传递，且由互不小于定义的等价关系满足传递性。编译器不自动证明这些数学性质。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 5 个 `int`。Less 使用两个 int 参数，short 也可参与。int* 不能转为 int，所以混合指针的调用失败。整数小于关系不会把任何数排在自身之前，同序比较具有传递性。编译器能检查调用形式，排序规则的这些性质还需由实现者保证。 LessEqual 在类型上通过检查，实际将 2 排在自身之前，违反严格弱序的反自反要求。预期写入 `[1, 0, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-struct increment { int operator()(int value) const { return value + 1; } };
+namespace s = asc::std;
 
-struct less { bool operator()(int left, int right) const { return left < right; } };
+struct Less {
+    CANN_ASC_STL_API bool operator()(int a, int b) const { return a < b; }
+};
 
-static_assert(asc::std::strict_weak_order<less, int, int>);
-static_assert(!asc::std::strict_weak_order<increment, int, int>);
+struct LessEqual { CANN_ASC_STL_API bool operator()(int a, int b) const { return a <= b; } };
+
+extern "C" __global__ __vector__ void example_concepts_strict_weak_order(__gm__ int* out)
+{
+    out[0] = s::strict_weak_order<Less, int, short>;
+    out[1] = s::strict_weak_order<Less, int, int*>;
+    out[2] = s::strict_weak_order<Less, int, int>;
+    out[3] = s::strict_weak_order<LessEqual, int, int>;
+    out[4] = LessEqual{}(2, 2);
+}
 ```
 
 ## 关联API

@@ -140,17 +140,37 @@ struct tuple_element<1, const ranges::subrange<Iter, Sent, Kind>>;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+`out` 指向可容纳 12 个 `int` 的全局内存。下标从 0 开始。数组元素保留 const/volatile，元组里的 int& 即使通过 const 元组查询仍为 int&。const 整数序列的元素为 int；const subrange 的终点类型仍为 int*。pair 的第二元素是 short，最后与 int 比较得到 0。预期写入 `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/array>
+#include <asc/std/tuple>
+#include <asc/std/utility>
+#include <asc/std/complex>
+#include <asc/std/ranges>
 #include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_array_tuple_element(__gm__ int* out)
 {
-    using Array = asc::std::array<int, 3>;
-    static_assert(asc::std::is_same_v<asc::std::tuple_element<1, Array>::type, int>);
-    return true;
+    using A = s::array<int, 2>;
+    using T = s::tuple<char, int&>;
+    using P = s::pair<int, short>;
+    using Seq = s::integer_sequence<int, 8, 13>;
+    using R = s::ranges::subrange<int*>;
+    out[0] = s::is_same_v<s::tuple_element_t<1, A>, int>;
+    out[1] = s::is_same_v<s::tuple_element_t<0, const A>, const int>;
+    out[2] = s::is_same_v<s::tuple_element_t<0, volatile A>, volatile int>;
+    out[3] = s::is_same_v<s::tuple_element_t<0, const volatile A>, const volatile int>;
+    out[4] = s::is_same_v<s::tuple_element_t<1, const T>, int&>;
+    out[5] = s::is_same_v<s::tuple_element_t<1, P>, short>;
+    out[6] = s::is_same_v<s::tuple_element_t<1, const Seq>, int>;
+    out[7] = s::is_same_v<s::tuple_element_t<0, Seq>, int>;
+    out[8] = s::is_same_v<s::tuple_element_t<1, s::complex<float>>, float>;
+    out[9] = s::is_same_v<s::tuple_element_t<0, R>, int*>;
+    out[10] = s::is_same_v<s::tuple_element_t<1, const R>, int*>;
+    out[11] = s::is_same_v<s::tuple_element_t<1, P>, int>;
 }
 ```
 

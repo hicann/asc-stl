@@ -8,6 +8,8 @@
 #include <asc/std/execution>
 ```
 
+这四个常量分别是 `seq`、`par`、`par_unseq`、`unseq`。Kernel 可以根据参数类型区分它们。查看 [par](execution_par.md) 了解按值传递策略时如何选择重载，或查看 [is_execution_policy](is_execution_policy.md) 了解常量和引用的判断结果。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

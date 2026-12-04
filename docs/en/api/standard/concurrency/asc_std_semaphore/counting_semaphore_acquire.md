@@ -30,8 +30,6 @@ Header: `<asc/std/semaphore>`.
 
 `asc::std::counting_semaphore::acquire` waits for and consumes one semaphore permit.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore).
 
 ## Function Prototype
@@ -39,7 +37,6 @@ Standard semantics reference: [cppreference `semaphore`](https://en.cppreference
 Member of: [`asc::std::counting_semaphore`](counting_semaphore.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::counting_semaphore class; template parameters and other members are provided by the owning class.
 void acquire() noexcept;
 ```
 
@@ -53,21 +50,30 @@ No return value.
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A Host object uses ordinary memory. On Ascend 950, construct the object in aligned global memory before sharing it with AI Core SIMT threads. Destroy it and reuse its storage only after all accesses and waits have ended. The synchronization type is unavailable in AI Core SIMD code.
+
+If the operation can wait, the threads responsible for the remaining arrivals or releases must be able to run concurrently. In a single-thread kernel, satisfy the condition before waiting.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The initial nonblocking attempt returns false because there are no permits. acquire() takes no arguments and returns void. Release two permits before calling it so there is no blocking. Exactly one permit remains available afterwards. Expected output: `[0, 1, 0]`.
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_counting_semaphore_acquire(int* out, void* storage)
 {
-    asc::std::counting_semaphore<2> permits(1);
-    permits.acquire();
-    return !permits.try_acquire();
+    using Counter = s::counting_semaphore<2>;
+    auto* gate = ::new (storage) Counter(0);
+    out[0] = gate->try_acquire();
+    gate->release(2);
+    gate->acquire();
+    out[1] = gate->try_acquire();
+    out[2] = gate->try_acquire();
+    gate->~Counter();
 }
 ```
 

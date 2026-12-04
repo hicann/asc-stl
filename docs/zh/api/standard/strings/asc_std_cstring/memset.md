@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::memset`把指定数量的字节写成同一个字节值；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::memset`把指定数量的字节写成同一个字节值。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -46,7 +46,7 @@ void* memset(void* destination, int value, size_t count) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `destination` | 输出 | 用于接收结果的目标存储。本调用为同步执行，返回时写入已完成；目标存储在调用期间保持有效即可，且须为待写入内容预留足够空间。 |
+| `destination` | 输出 | 可写的 void* 首地址，从此处开始至少容纳 count 个字节。 |
 | `value` | 输入 | 写入每个字节的字节值；转换为unsigned char后写入。 |
 | `count` | 输入 | 操作的字节数；不随源对象或目标对象的类型大小自动换算。 |
 
@@ -64,16 +64,22 @@ void* memset(void* destination, int value, size_t count) noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 5 个 `int` 的全局内存。填充值的参数是 int。0x105 转为 8 位无符号字节后为 5，仅写入数组中间的两个字节。长度为零的第二次调用不写入。预期写入 `[1, 7, 5, 5, 10]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memset(__gm__ int* out)
 {
-    unsigned char bytes[4]{};
-    void* result = asc::std::memset(bytes, 0x41, 4);
-    return result == bytes && bytes[0] == 0x41 && bytes[3] == 0x41;
+    unsigned char bytes[] = {7, 8, 9, 10};
+    void* start = s::memset(bytes + 1, 0x105, 2);
+    s::memset(bytes, 0, 0);
+    out[0] = start == bytes + 1;
+    for (int i = 0; i < 4; ++i) {
+        out[i + 1] = bytes[i];
+    }
 }
 ```
 

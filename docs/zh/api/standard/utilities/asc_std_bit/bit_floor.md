@@ -56,25 +56,28 @@ template<class T> [[nodiscard]] constexpr T bit_floor(T value) noexcept;
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `T` | 返回不大于输入的最大2的幂。 |
+| `T` | 结果为不超过输入的最大二次幂；输入 0 时返回 0。 |
 
 ## 约束说明
 
-- 遵循标准无符号整数类型约束。
+可传入 `unsigned char`、`unsigned short`、`unsigned int`、`unsigned long` 或 `unsigned long long`。编译目标启用 128 位整数扩展时也接受 `__uint128_t`。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。0 返回 0。8 与 15 的结果都是 8，即不超过输入的最大 2 的幂。预期依次写入 `[0, 8, 8]`。
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_bit_floor(__gm__ int* out)
 {
-    const auto result = asc::std::bit_floor(5u);
-    return result == 4u;
+    out[0] = s::bit_floor(static_cast<unsigned char>(0));
+    out[1] = s::bit_floor(static_cast<unsigned char>(8));
+    out[2] = s::bit_floor(static_cast<unsigned char>(15));
 }
 ```
 

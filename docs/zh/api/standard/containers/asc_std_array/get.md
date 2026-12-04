@@ -26,9 +26,11 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/array>`、`<asc/std/tuple>`、`<asc/std/utility>`、`<asc/std/variant>`。
+头文件路径为：`<asc/std/array>`、`<asc/std/tuple>`、`<asc/std/utility>`、`<asc/std/variant>`、`<asc/std/complex>`、`<asc/std/ranges>`。
 
-`asc::std::get`按编译期索引访问`array`、`tuple`、`pair`的元素，以及`<asc/std/tuple>`导出的`complex<float>`实部或虚部；`tuple`和`pair`还可按类型访问。返回的是原对象中元素的引用，cv限定和值类别随实参传播；被引用对象必须继续存活。`variant`另提供本页列出的8个`get`重载，访问当前活跃候选项；其不匹配失败路径直接触发trap。需要先检查是否匹配时可使用`get_if`。
+对 `array<T, Size>`，`get<Index>(a)` 返回第 `Index` 个元素的引用，要求 `Index < Size`。可写左值、只读左值、可写右值和只读右值分别返回 `T&`、`const T&`、`T&&` 和 `const T&&`。
+
+`tuple` 和 `pair` 可按索引或唯一类型取元素；`complex<float>` 可按索引取实部或虚部。`variant` 的索引或类型必须与当前保存的值匹配，匹配失败会触发 trap。需要先判断时使用 `get_if`。整数序列按值返回常量，子范围按值返回起点或终点。
 
 标准语义参考：[cppreference `array`](https://en.cppreference.com/w/cpp/header/array)。
 
@@ -401,6 +403,27 @@ constexpr decltype(auto) get(const variant<Types...>&& value);
 ```
 
 此原型对应公开头文件：`<asc/std/variant>`。
+
+### 按值返回的重载
+
+整数序列的重载由 `<asc/std/utility>` 提供。Index 从 0 开始且必须小于 Values 的数量，返回序列中对应的 T 值。子范围的两个重载由 `<asc/std/ranges>` 提供，也可通过 `asc::std::get` 调用。Index 为 0 时返回起点迭代器，为 1 时返回终点。通过常量引用取起点要求迭代器可复制。示出 C++20 的约束写法，C++17 提供相同索引约束。
+
+```cpp
+namespace asc::std {
+template<size_t Index, class T, T... Values>
+constexpr T get(integer_sequence<T, Values...>) noexcept;
+}
+
+namespace asc::std::ranges {
+template<size_t Index, class Iter, class Sent, subrange_kind Kind>
+    requires ((Index == 0 && copyable<Iter>) || Index == 1)
+constexpr auto get(const subrange<Iter, Sent, Kind>& value);
+
+template<size_t Index, class Iter, class Sent, subrange_kind Kind>
+    requires (Index < 2)
+constexpr auto get(subrange<Iter, Sent, Kind>&& value);
+}
+```
 
 ## 参数说明
 
@@ -1007,25 +1030,71 @@ constexpr decltype(auto) get(const variant<Types...>&& value);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+`out` 指向可容纳 41 个 `int` 的全局内存。每四项选同一元素，依次传入可写左值、常量左值、可写右值、常量右值。用编译期下标读取数组末项、元组、pair、复数虚部和 variant 的活动成员。按类型选取时，short 在元组及 variant 中唯一，int 和 short 分别选中 pair 的首、次项。这里读取引用，没有搬走元素。最后五项另取整数序列的第二个常量及 subrange 的两个端点。终点指向数组之后，只计算距离。预期写入 `[7, 7, 7, 7, 2, 2, 2, 2, 11, 11, 11, 11, 13, 13, 13, 13, 13, 13, 13, 13, 17, 17, 17, 17, 23, 23, 23, 23, 29, 29, 29, 29, 29, 29, 29, 29, -6, 31, 2, 31, 2]`。
 
 ```cpp
 #include <asc/std/array>
+#include <asc/std/tuple>
+#include <asc/std/utility>
+#include <asc/std/complex>
 #include <asc/std/variant>
 #include <asc/std/type_traits>
+#include <asc/std/ranges>
 
-bool example()
+namespace s = asc::std;
+
+template<asc::std::size_t I, class T>
+CANN_ASC_STL_API void read_index(T& value, __gm__ int* out)
 {
-    asc::std::array<int, 2> values{{1, 2}};
-    auto& first = asc::std::get<0>(values);
-    static_assert(asc::std::is_same_v<decltype(first), int&>);
-    first = 7;
-    asc::std::variant<int, float> selected(3);
-    if (!asc::std::holds_alternative<int>(selected)) return false;
-    auto& active = asc::std::get<int>(selected);
-    static_assert(asc::std::is_same_v<decltype(active), int&>);
-    active = 9;
-    return &first == &values[0] && values[0] == 7 && asc::std::get<0>(selected) == 9;
+    const T& cv = value;
+    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
+    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
+    out[0] = static_cast<int>(s::get<I>(value));
+    out[1] = static_cast<int>(s::get<I>(cv));
+    out[2] = static_cast<int>(s::get<I>(s::move(value)));
+    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
+}
+
+template<class I, class T>
+CANN_ASC_STL_API void read_type(T& value, __gm__ int* out)
+{
+    const T& cv = value;
+    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
+    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
+    out[0] = static_cast<int>(s::get<I>(value));
+    out[1] = static_cast<int>(s::get<I>(cv));
+    out[2] = static_cast<int>(s::get<I>(s::move(value)));
+    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
+}
+
+extern "C" __global__ __vector__ void example_array_get(__gm__ int* out)
+{
+    s::array<int, 2> a{{3, 7}};
+    s::tuple<int, short> t{2, static_cast<short>(11)};
+    s::pair<int, short> p{13, static_cast<short>(17)};
+    s::complex<float> z{19.0F, 23.0F};
+    s::variant<int, short> v(s::in_place_index<1>, static_cast<short>(29));
+    read_index<1>(a, out);
+    read_index<0>(t, out + 4);
+    read_type<short>(t, out + 8);
+    read_index<0>(p, out + 12);
+    read_type<int>(p, out + 16);
+    read_type<short>(p, out + 20);
+    read_index<1>(z, out + 24);
+    read_index<1>(v, out + 28);
+    read_type<short>(v, out + 32);
+    s::integer_sequence<int, 4, -6, 8> seq;
+    out[36] = s::get<1>(seq);
+    int raw[] = {31, 37};
+    const s::ranges::subrange<int*> bounds(raw + 0, raw + 2);
+    out[37] = *s::get<0>(bounds);
+    out[38] = s::get<1>(bounds) - raw;
+    out[39] = *s::get<0>(s::ranges::subrange<int*>(raw + 0, raw + 2));
+    out[40] = s::get<1>(s::ranges::subrange<int*>(raw + 0, raw + 2)) - raw;
 }
 ```
 

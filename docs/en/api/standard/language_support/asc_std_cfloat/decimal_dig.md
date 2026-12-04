@@ -34,24 +34,24 @@ Standard semantics reference: [cppreference `cfloat`](https://en.cppreference.co
 
 ## Declaration
 
-`DECIMAL_DIG` is an integer constant macro provided by the platform `<float.h>` introduced by `<asc/std/cfloat>`. Its concrete value is determined by the floating-point format of the target platform and must not be written as a fixed replacement identifier.
+Use `DECIMAL_DIG` without parentheses. On 950PR the expression has type `int`.
 
 ## Constraints
 
-- Only macros actually supported by the compiler ABI are provided.
+The value depends on the floating-point format of the target.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+`out` points to global memory with room for 2 `int` values. DECIMAL_DIG gives a sufficient number of significant decimal digits for a round trip from the widest floating-point type. Its value covers both DBL_DECIMAL_DIG and LDBL_DECIMAL_DIG, so both comparisons write 1. Expected output in order: `[1, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
 
-#ifndef DECIMAL_DIG
-#error "DECIMAL_DIG must be provided by asc/std/cfloat"
-#endif
-
-static_assert(DECIMAL_DIG > 0);
+extern "C" __global__ __vector__ void example_decimal_dig(__gm__ int* out)
+{
+    out[0] = DECIMAL_DIG >= DBL_DECIMAL_DIG;
+    out[1] = DECIMAL_DIG >= LDBL_DECIMAL_DIG;
+}
 ```
 
 ## Related APIs

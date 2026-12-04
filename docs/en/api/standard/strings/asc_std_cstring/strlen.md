@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strlen` computes the length of a narrow string up to but not including the terminating zero character; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strlen` computes the length of a narrow string up to but not including the terminating zero character.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -58,18 +58,23 @@ namespace asc::std {
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- This interface accesses inputs read-only and does not restrict read-only inputs from being identical to or overlapping each other; the returned borrowed pointer must be used while the original character storage is still valid.
+- value points to a readable, null-terminated sequence of char. The first null ends the scan and is excluded from the size_t length.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 3 integers to `out` in global memory. The const char* must point to a null-terminated sequence. The first null terminator is excluded from the length. Starting at the null itself gives zero, and starting at c gives one. Expected output: `[2, 0, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strlen(__gm__ int* out)
 {
-    return asc::std::strlen("abc") == 3;
+    const char text[] = {'a', 'b', '\0', 'c', '\0'};
+    out[0] = static_cast<int>(s::strlen(text));
+    out[1] = static_cast<int>(s::strlen(text + 2));
+    out[2] = static_cast<int>(s::strlen(text + 3));
 }
 ```
 

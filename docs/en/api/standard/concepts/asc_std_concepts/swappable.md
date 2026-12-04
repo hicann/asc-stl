@@ -28,37 +28,51 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::swappable` determines the following condition: ranges::swap is usable on two lvalues of type T; usability is determined by dispatch to ADL, equal-length arrays, and move swap.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether two lvalues of the same type can be exchanged with `asc::std::ranges::swap`.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_swappable is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_swappable = asc::std::swappable<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool swappable = __swappable_impl<T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept swappable = requires(T& left, T& right) { ::asc::std::ranges::__swap_cpo{}(left, right); };
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - ranges::swap is usable on two lvalues of type T; usability is determined by dispatch to ADL, equal-length arrays, and move swap.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Two writable ints can exchange values, whereas two const ints cannot. Equal-length int arrays can be swapped element by element. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::swappable<int>);
-static_assert(!asc::std::swappable<const int>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_swappable(__gm__ int* out)
+{
+    out[0] = s::swappable<int>;
+    out[1] = s::swappable<const int>;
+    out[2] = s::swappable<int[2]>;
+}
 ```
 
 ## Related APIs

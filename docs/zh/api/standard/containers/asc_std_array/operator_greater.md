@@ -28,11 +28,11 @@
 
 头文件路径为：`<asc/std/array>`。
 
-按元素比较数组。相等要求所有对应元素相等；顺序按首个不等元素确定，全部元素相等时数组等价。
+从下标 0 起比较元素。第一对能用 `<` 分出先后的元素决定顺序，右边较小时返回真。
 
 ## 函数原型
 
-以下为`asc::std`命名空间中的函数模板声明；执行空间宏已省略。
+命名空间为 `asc::std`。
 
 ```cpp
 template<class T, size_t Size>
@@ -50,27 +50,32 @@ constexpr bool operator>(const array<T, Size>& left, const array<T, Size>& right
 
 ## 返回值说明
 
-返回`bool`，比较关系成立时为`true`，否则为`false`。
+结果类型为 `bool`。按顺序等价时返回假。
 
 ## 约束说明
 
-- 元素必须支持所选相等或顺序比较；零长度数组无需访问元素。
+比较使用元素的 `<` 运算。零长度数组没有需要访问的元素。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+`out` 指向可容纳 4 个 `int` 的全局内存。两个操作数类型与长度须相同。left 与 right 的首项相等；第二项 −1 小于 0，已经决定顺序，第三项 9 和 −8 不改变结果。依次用 > 比较原顺序、反序、相同内容和两个空数组；相等的数组也包括两个空数组。预期写入 `[0, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/array>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_array_operator_greater(__gm__ int* out)
 {
-    asc::std::array<int, 2> left{1, 3};
-    asc::std::array<int, 2> right{1, 2};
-    return left > right;
+    const s::array<int, 3> left{{2, -1, 9}}, right{{2, 0, -8}}, copy = left;
+    const s::array<int, 0> empty_a{}, empty_b{};
+    out[0] = left > right;
+    out[1] = right > left;
+    out[2] = left > copy;
+    out[3] = empty_a > empty_b;
 }
 ```
 
 ## 相关比较接口
 
-原混合页面中的其他类型重载现分别收录于：[variant](../../utilities/asc_std_variant/operator_greater.md)、[string_view](../../strings/asc_std_string_view/operator_greater.md)、[optional](../../utilities/asc_std_optional/operator_greater.md)。
+其他类型的同名比较运算符见 [variant](../../utilities/asc_std_variant/operator_greater.md)、[string_view](../../strings/asc_std_string_view/operator_greater.md)、[optional](../../utilities/asc_std_optional/operator_greater.md)。

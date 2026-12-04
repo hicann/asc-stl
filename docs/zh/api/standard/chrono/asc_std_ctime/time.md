@@ -60,9 +60,9 @@ namespace asc::std {
 
 - 返回纪元以来的日历时间数值，宿主侧可用。
 
-## 调用示例
+## Host 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+传入 `&stored` 时，成功调用会把同一个时间值写入 `stored` 并作为返回值给出。
 
 ```cpp
 #include <asc/std/ctime>
@@ -72,6 +72,36 @@ bool example()
     asc::std::time_t stored{};
     const auto observed = asc::std::time(&stored);
     return observed != static_cast<asc::std::time_t>(-1) && stored == observed;
+}
+```
+
+## 调用示例
+
+单核调用时，`out` 至少容纳 1 个 `int`。只有 Host 提供 time(time_t*)。在 Kernel 中处理日历秒值时，可以使用调用方事先取得的 time_t。本例用 42 秒演示传入值的处理，没有读取设备上的日历时钟。预期写入 `[42]`。
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_time(__gm__ int* out)
+{
+    const s::time_t supplied = 42;
+    out[0] = static_cast<int>(supplied);
+}
+```
+
+以下设备编译反例尝试传入一个有效 time_t 指针。设备头文件不声明 time，编译器应拒绝此调用。
+
+```cpp
+#include <asc/std/ctime>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_ctime_time(__gm__ int* out)
+{
+    s::time_t stored{};
+    out[0] = static_cast<int>(s::time(&stored));
 }
 ```
 

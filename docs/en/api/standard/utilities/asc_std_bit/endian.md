@@ -40,23 +40,31 @@ enum class endian;
 } // namespace asc::std
 ```
 
+
+| Enumerator | Meaning |
+| --- | --- |
+| `little` | The least significant byte has the lowest address. |
+| `big` | The most significant byte has the lowest address. |
+| `native` | The order of the current compilation target. |
+
 ## Constraints
 
 - `endian::native` equals either `endian::little` or `endian::big`; mixed byte orders are not supported.
-- Both the Host and device environments of this product are little-endian, that is, `endian::native == endian::little`.
+- The value of native is selected at compile time. A 950PR kernel is little-endian. Portable code can compare the enumerators to determine the order on its target.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One AI Core writes to `out`, a global buffer with room for at least 2 `int`. The enumeration takes no arguments. On this little-endian target the least significant byte has the lowest address. Native equals little, and little differs from big. Expected output in order: `[1, 0]`.
 
 ```cpp
 #include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_endian(__gm__ int* out)
 {
-    static_assert(asc::std::endian::little != asc::std::endian::big);
-    // The currently supported Host and Device use a purely big-endian or purely little-endian byte order.
-    return asc::std::endian::native == asc::std::endian::little || asc::std::endian::native == asc::std::endian::big;
+    out[0] = s::endian::native == s::endian::little;
+    out[1] = s::endian::little == s::endian::big;
 }
 ```
 

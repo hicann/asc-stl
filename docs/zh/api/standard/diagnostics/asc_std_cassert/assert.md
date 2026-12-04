@@ -26,44 +26,44 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cassert>`。
+头文件为 `<asc/std/cassert>`。
 
-`assert`在调试构建中检查条件，条件为假时触发断言失败。
-
-标准语义参考：[cppreference `cassert`](https://en.cppreference.com/w/cpp/header/cassert)。
+`assert(expression)` 检查一个可作为布尔条件使用的表达式。启用断言后，条件为真时继续执行。条件为假时，Host 按系统 `<assert.h>` 的规定报告断言失败并中止进程，设备上则停止当前 Kernel。
 
 ## 声明
 
-Host沿用`<assert.h>`的宏定义。以下为Device分支：
+这个宏接收一个条件表达式，结果类型为 `void`。调用形式如下。
 
 ```cpp
-#if defined(NDEBUG)
-#define assert(expression) ((void)0)
-#else
-#define assert(expression) ((expression) ? (void)0 : __builtin_trap())
-#endif
+assert(expression)
 ```
 
 ## 约束说明
 
-- 展开结果为void表达式，不能作为if等条件使用。
-- 未定义NDEBUG时检查条件；失败时Host执行平台诊断并终止，Device触发trap。
-- 定义NDEBUG时不求值expression；不得依靠断言中的副作用实现正常逻辑。
+每次包含 `<asc/std/cassert>` 时，宏定义都取决于当时是否已定义 `NDEBUG`。调整 `NDEBUG` 后重新包含此头文件，后续的 `assert` 调用就会采用新设置。启用断言时，条件只求值一次。定义 `NDEBUG` 时，条件完全跳过。把正常计算所需的赋值和函数调用放在断言外；如果条件中含有顶层逗号，用括号将整个条件括起。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+`out` 指向全局内存，可写入 2 个 `int`。NDEBUG 未定义时，第一个表达式将 evaluations 增到 1 且条件为真；定义 NDEBUG 后它不求值，计数仍为 0。按编译模式检查计数，两种配置都先写入 1。第二个断言的条件成立，12 除以 4 得到 3。此计数仅用于观察求值次数。预期写入 `[1, 3]`。
 
 ```cpp
 #include <asc/std/cassert>
 
-bool example()
+extern "C" __global__ __vector__ void example_cassert_assert(__gm__ int* out)
 {
-    const int value = 2 + 3;
-    assert(value == 5);
-    return value == 5;
+    int evaluations = 0;
+    assert(++evaluations == 1);
+    #if defined(NDEBUG)
+    out[0] = evaluations == 0;
+    #else
+    out[0] = evaluations == 1;
+    #endif
+    const int samples = 4;
+    assert(samples > 0);
+    out[1] = 12 / samples;
 }
 ```
+
 
 ## 关联API
 

@@ -53,24 +53,31 @@ constexpr double difftime(time_t end, time_t start) noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `double` | 返回两个时间值之间以秒为单位的差的计算结果。 |
+| `double` | `end - start` 的秒数。`end` 早于 `start` 时结果为负，两者相等时为零。 |
 
 ## 约束说明
 
-- Host使用标准时钟。
-- AI Core SIMD编程中使用get_sys_cnt，AI Core SIMT编程中使用clock64。
-- Device计数器频率为页面声明的1 GHz，difftime仅进行值计算。
+两个参数均须使用同一时间原点和秒单位。函数只计算给定值之差，无需查询设备时钟。
+
+实现先求两个整数秒数的差值大小，再转换为 double。因此两个很大的相邻秒数仍相差 1；若差值本身超过 double 的精确整数范围，结果可能经过舍入。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向可容纳 3 个 `int` 的全局内存。第一个 time_t 是终点，第二个是起点，单位均为秒。正序、反序和相同输入分别得到 double 值 2、−2、0。为在设备上核对结果，示例读取双精度数的 64 位表示。预期写入 `[1, 1, 1]`。
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_difftime(__gm__ int* out)
 {
-    return asc::std::difftime(static_cast<asc::std::time_t>(100), static_cast<asc::std::time_t>(40)) == 60.0;
+    const s::time_t start = 10;
+    const s::time_t end = 12;
+    out[0] = s::bit_cast<unsigned long long>(s::difftime(end, start)) == 0x4000000000000000ULL;
+    out[1] = s::bit_cast<unsigned long long>(s::difftime(start, end)) == 0xc000000000000000ULL;
+    out[2] = s::bit_cast<unsigned long long>(s::difftime(start, start)) == 0;
 }
 ```
 

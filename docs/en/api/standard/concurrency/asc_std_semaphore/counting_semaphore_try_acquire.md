@@ -30,8 +30,6 @@ Header: `<asc/std/semaphore>`.
 
 `asc::std::counting_semaphore::try_acquire` attempts to consume one semaphore permit and reports the result.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore).
 
 ## Function Prototype
@@ -39,7 +37,6 @@ Standard semantics reference: [cppreference `semaphore`](https://en.cppreference
 Member of: [`asc::std::counting_semaphore`](counting_semaphore.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::counting_semaphore class; template parameters and other members are provided by the owning class.
 bool try_acquire() noexcept;
 ```
 
@@ -51,26 +48,31 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `bool` | Returns `true` when the condition holds, otherwise `false`. |
+| `bool` | Returns true after taking one permit, or false when it observes a zero count. |
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A Host object uses ordinary memory. On Ascend 950, construct the object in aligned global memory before sharing it with AI Core SIMT threads. Destroy it and reuse its storage only after all accesses and waits have ended. The synchronization type is unavailable in AI Core SIMD code.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The no-argument try_acquire() returns bool. With zero permits it returns immediately and writes zero here. With one permit it succeeds and consumes it. Another attempt then returns false. Expected output: `[0, 1, 0]`.
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_counting_semaphore_try_acquire(int* out, void* storage)
 {
-    asc::std::counting_semaphore<2> permits(0);
-    if (permits.try_acquire()) return false;
-    permits.release();
-    return permits.try_acquire() && !permits.try_acquire();
+    using Counter = s::counting_semaphore<2>;
+    auto* gate = ::new (storage) Counter(0);
+    out[0] = gate->try_acquire();
+    gate->release();
+    out[1] = gate->try_acquire();
+    out[2] = gate->try_acquire();
+    gate->~Counter();
 }
 ```
 

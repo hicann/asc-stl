@@ -26,11 +26,13 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cstdalign>`。
+头文件为 `<asc/std/cstdalign>`。
 
-`__alignas_is_defined`在C++17模式提供值为1的C兼容功能宏，用于检查对齐关键字的C++兼容定义。
+`__alignas_is_defined` 是 C++17 的兼容宏。`alignas(16)` 可以给类型指定 16 字节对齐，`alignof(T)` 可以读取类型 `T` 的对齐字节数。这些语言特性在 C++17 和 C++20 下均可直接使用。
 
 ## 声明
+
+C++17 下，首次定义为整数常量 1。直接写宏名，无需括号。
 
 ```cpp
 #define __alignas_is_defined 1
@@ -38,17 +40,25 @@
 
 ## 约束说明
 
-- 本库仅在C++17模式补充该宏，C++20及以上模式仍可包含头文件，但不由本库新增该宏。
-- 如果此前的系统头已经定义该宏，本库保留其定义，不主动重定义或删除。
+C++20 下仍可包含该头文件，但头文件不会新增此宏。如果包含前已经定义了该宏，两种模式都会保留原值。
 
 ## 调用示例
 
-以下片段适用于C++17。
+`out` 指向可写 2 个 `int` 的全局内存。第一个输出读取兼容宏，缺少该宏时写入 0。第二个输出使用 alignof 读取以 alignas(16) 声明的 Record 的对齐字节数。若包含头文件前没有定义此宏，C++20 预期写入 `[0, 16]`；C++17 预期写入 `[1, 16]`。
 
 ```cpp
 #include <asc/std/cstdalign>
 
-static_assert(__alignas_is_defined == 1);
+extern "C" __global__ __vector__ void example_cstdalign_alignas_is_defined(__gm__ int* out)
+{
+#if defined(__alignas_is_defined)
+    out[0] = __alignas_is_defined;
+#else
+    out[0] = 0;
+#endif
+    struct alignas(16) Record { int field; };
+    out[1] = alignof(Record);
+}
 ```
 
 ## 关联API

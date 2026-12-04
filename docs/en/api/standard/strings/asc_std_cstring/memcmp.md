@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::memcmp` compares two memory regions byte by byte; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::memcmp` compares two memory regions byte by byte.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -60,20 +60,25 @@ namespace asc::std {
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- This interface accesses inputs read-only and does not restrict read-only inputs from being identical to or overlapping each other; the returned borrowed pointer must be used while the original character storage is still valid.
+- Both ranges are compared as unsigned bytes. Readable ranges may coincide or overlap. The first difference determines the sign. A zero count compares equal.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 4 integers to `out` in global memory. The const void* inputs are compared as unsigned bytes. Their first bytes agree, and 0x80 exceeds 0x7f at the next position. Only the sign matters for unequal inputs. Comparing the first byte or zero bytes returns zero. Expected output: `[1, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_memcmp(__gm__ int* out)
 {
-    const char left[] = "abc";
-    const char right[] = "abd";
-    return asc::std::memcmp(left, right, 3) < 0 && asc::std::memcmp(left, left, 3) == 0;
+    const unsigned char a[] = {0, 0x80};
+    const unsigned char b[] = {0, 0x7f};
+    out[0] = s::memcmp(a, b, 2) > 0;
+    out[1] = s::memcmp(b, a, 2) < 0;
+    out[2] = s::memcmp(a, b, 1);
+    out[3] = s::memcmp(a, b, 0);
 }
 ```
 

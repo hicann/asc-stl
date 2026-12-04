@@ -8,6 +8,8 @@
 #include <asc/std/cctype>
 ```
 
+Kernel 调用与输出见 [isalnum](isalnum.md)。输入类型为 int，可传入 unsigned char 能表示的字符编码。数字与字母都属于字母数字，字符 ':' 紧跟 '9' 之后，属于标点。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

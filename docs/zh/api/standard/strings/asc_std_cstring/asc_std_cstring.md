@@ -8,10 +8,14 @@
 #include <asc/std/cstring>
 ```
 
+字节操作以 size_t 表示字节数。[memmove](memmove.md) 可移动重叠范围；[memcpy](memcpy.md) 用于互不重叠的范围。字符串操作通常在第一个空字符停止，带计数上限的 [strncpy](strncpy.md) 与 [strncat](strncat.md) 对终止符的处理不同。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
 | --- | --- | --- | --- | --- |
+| [asc::std::size_t](size_t.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [NULL](null.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::memchr](memchr.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::memcmp](memcmp.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::memcpy](memcpy.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

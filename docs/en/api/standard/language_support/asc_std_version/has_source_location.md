@@ -26,27 +26,40 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_SOURCE_LOCATION` queries whether ASC-STL provides the source_location location vocabulary type.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_SOURCE_LOCATION` to find out whether you can read the call site with `source_location::current()` in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
+The value is 1 in C++17 and C++20. A 950PR kernel can read the call-site line number. On the host, test `CANN_ASC_STL_LIB_source_location` separately for the complete revision, including file and function names.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+For a single-core launch, `out` must hold at least 2 `int` values. The subset flag is 1 on device and current() records the call-site line. The second field checks the full revision macro, which is absent on device. The subset does not promise file-name and function-name strings. Expected output: `[1, 0]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/source_location>
 
-static_assert(CANN_ASC_STL_HAS_SOURCE_LOCATION == 0 || CANN_ASC_STL_HAS_SOURCE_LOCATION == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_source_location(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_SOURCE_LOCATION
+    constexpr auto pos = s::source_location::current();
+    out[0] = pos.line() != 0;
+    #if defined(CANN_ASC_STL_LIB_source_location)
+    out[1] = 1;
+    #else
+    out[1] = 0;
+    #endif
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

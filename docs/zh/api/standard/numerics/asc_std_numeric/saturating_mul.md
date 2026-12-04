@@ -69,19 +69,20 @@ template<class T> constexpr T saturating_mul(T left, T right) noexcept;
 
 ## 调用示例
 
-以下示例计算8乘以2，返回16。
+单核调用时，`out` 至少容纳 5 个 `int`。8 位有符号乘积 −200 低于下限，得到 −128。两个负数乘得正的 200，超过 signed char 上限而返回 127。unsigned char 的 128×2 返回 255；乘 0 返回 0。预期依次写入 `[-128, -60, 127, 255, 0]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-decltype(auto) example()
-{
-    return asc::std::saturating_mul(8, 2);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_saturating_mul(__gm__ int* out)
 {
-    return example() == 16;
+    out[0] = s::saturating_mul<signed char>(-100, 2);
+    out[1] = s::saturating_mul<signed char>(-20, 3);
+    out[2] = s::saturating_mul<signed char>(-100, -2);
+    out[3] = s::saturating_mul<unsigned char>(128, 2);
+    out[4] = s::saturating_mul<signed char>(-128, 0);
 }
 ```
 

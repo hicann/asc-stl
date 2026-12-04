@@ -34,11 +34,15 @@
 
 ## 声明
 
-swap是inline constexpr的定制点对象，实际实现类不作为公开接口。下列仅查询该对象的类型；swap_object_type是示例别名。调用形式为asc::std::ranges::swap(left, right)。
+在 `asc::std::ranges` 命名空间中，`swap` 是一个可调用对象。调用 `swap(left, right)` 会修改两个参数，返回类型为 `void`。
 
 ```cpp
-using swap_object_type = decltype(asc::std::ranges::swap);
+namespace asc::std::ranges {
+inline constexpr __swap_detail::__fn swap{};
+}
 ```
+
+若类型所在的命名空间提供了适用的 `swap`，则把两个参数转发给它。数组参数须为等长的数组引用，元素也必须能交换。其余情形要求两个可修改的同类型左值，支持移动构造和移动赋值。
 
 ## 约束说明
 
@@ -48,20 +52,41 @@ using swap_object_type = decltype(asc::std::ranges::swap);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 9 个 `int`。同一调用名称处理三种输入。两个 int 交换值，等长数组交换每个位置，Box 则找到与类型位于同一命名空间的 swap。最后写出的标志 1 表明调用了 Box 的定制版本。预期写入 `[2, 1, 5, 6, 3, 4, 8, 7, 1]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-bool example()
+namespace s = asc::std;
+
+namespace swap_demo {
+struct Box { int value; bool used_custom_swap = false; };
+CANN_ASC_STL_API void swap(Box& a, Box& b) noexcept
 {
-    int left = 1;
-    int right = 2;
-    asc::std::ranges::swap(left, right);
-    int first[2] = {3, 4};
-    int second[2] = {5, 6};
-    asc::std::ranges::swap(first, second);
-    return left == 2 && right == 1 && first[0] == 5 && second[1] == 4;
+    int saved = a.value;
+    a.value = b.value;
+    b.value = saved;
+    a.used_custom_swap = b.used_custom_swap = true;
+}
+}
+
+extern "C" __global__ __vector__ void example_concepts_ranges_swap(__gm__ int* out)
+{
+    int a = 1, b = 2;
+    s::ranges::swap(a, b);
+    int first[] = {3, 4}, second[] = {5, 6};
+    s::ranges::swap(first, second);
+    swap_demo::Box left{7}, right{8};
+    s::ranges::swap(left, right);
+    out[0] = a;
+    out[1] = b;
+    out[2] = first[0];
+    out[3] = first[1];
+    out[4] = second[0];
+    out[5] = second[1];
+    out[6] = left.value;
+    out[7] = right.value;
+    out[8] = left.used_custom_swap;
 }
 ```
 

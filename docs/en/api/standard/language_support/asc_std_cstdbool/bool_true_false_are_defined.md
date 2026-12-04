@@ -26,11 +26,13 @@
 
 ## Description
 
-Header: `<asc/std/cstdbool>`.
+Include `<asc/std/cstdbool>`.
 
-`__bool_true_false_are_defined` provides a C-compatible feature macro with the value 1 in C++17 mode, used to check the C++-compatible definition of the boolean type.
+`__bool_true_false_are_defined` is a C++17 compatibility macro. `bool` has two values, `true` and `false`. Converting them to `int` gives 1 and 0, respectively. These language features are available in both C++17 and C++20.
 
 ## Declaration
+
+When first defined in C++17, the macro expands to the integer constant 1. Use its name without parentheses.
 
 ```cpp
 #define __bool_true_false_are_defined 1
@@ -38,17 +40,26 @@ Header: `<asc/std/cstdbool>`.
 
 ## Constraints
 
-- This library supplements this macro only in C++17 mode; in C++20 and later modes the header can still be included, but this library does not add the macro there.
-- If a preceding system header already defines this macro, this library keeps that definition and does not deliberately redefine or remove it.
+In C++20 you can still include the header. It leaves the macro undefined unless there was a previous definition, which is preserved in either mode.
 
 ## Example
 
-The following snippet applies to C++17.
+`out` points to global memory with space for 3 `int` values. The first slot receives the marker value, or zero if the marker is absent. The other two convert the bool value true and its logical negation to int, yielding 1 and 0. With no definition before inclusion, the C++20 output is `[0, 1, 0]`. The C++17 output is `[1, 1, 0]`.
 
 ```cpp
 #include <asc/std/cstdbool>
 
-static_assert(__bool_true_false_are_defined == 1);
+extern "C" __global__ __vector__ void example_cstdbool_bool_true_false_are_defined(__gm__ int* out)
+{
+#if defined(__bool_true_false_are_defined)
+    out[0] = __bool_true_false_are_defined;
+#else
+    out[0] = 0;
+#endif
+    const bool enabled = true;
+    out[1] = static_cast<int>(enabled);
+    out[2] = static_cast<int>(!enabled);
+}
 ```
 
 ## Related APIs

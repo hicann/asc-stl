@@ -26,27 +26,37 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_INPLACE_VECTOR` queries whether ASC-STL provides the listed non-throwing interfaces of inplace_vector.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_INPLACE_VECTOR` to find out whether you can store elements inside a fixed-capacity `inplace_vector` in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
+This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1 for the fixed-capacity container and its nonthrowing operations. The template arguments int and 3 specify the element type and inline capacity. An empty instance has room for three and contains zero elements. Expected output: `[3, 0]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/inplace_vector>
 
-static_assert(CANN_ASC_STL_HAS_INPLACE_VECTOR == 0 || CANN_ASC_STL_HAS_INPLACE_VECTOR == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_inplace_vector(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_INPLACE_VECTOR
+    using V = s::inplace_vector<int, 3>;
+    V values{};
+    out[0] = static_cast<int>(V::capacity());
+    out[1] = static_cast<int>(values.size());
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

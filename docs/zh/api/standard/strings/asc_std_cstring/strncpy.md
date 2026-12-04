@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strncpy`按指定宽度复制窄字符串并依标准规则填充；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strncpy`按指定宽度复制窄字符串并依标准规则填充。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -47,8 +47,8 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `destination` | 输出 | destination须可写且至少容纳count个字符。源较短时补零，源长度达到count时不会追加终止空字符。 |
-| `source` | 输入 | 源数据或源对象。本调用为同步执行，返回时读取已完成；源存储在调用期间保持有效即可。 |
-| `count` | 输入 | 参与操作的元素数量。 |
+| `source` | 输入 | 指向可读源字符的 const char*。传入的范围须含终止空字符，或至少有 count 个可读字符。 |
+| `count` | 输入 | size_t 类型的字符数量上限。 |
 
 ## 返回值说明
 
@@ -60,20 +60,30 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 源与目标范围不得重叠；调用方按参数说明提供可读输入、可写容量及必要终止空字符。
+- 两个范围不得重叠。恰好写入 `count` 个字符；若前 `count` 个源字符均非零，目标中不会自动添加终止符。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 6 个 `int` 的全局内存。可写目标有五个 char。上限为 1 时只复制 x，没有附加结束符；上限为 4 时复制 xy，并用零补足到四个字符。最后一个位置不在写入范围。长度为零的调用保留目标的首尾字符。预期写入 `[1, 1, 1, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strncpy(__gm__ int* out)
 {
-    char target[4] = {'x', 'x', 'x', 'x'};
-    char* result = asc::std::strncpy(target, "a", 4);
-    return result == target && target[0] == 'a' && target[1] == '\0' && target[3] == '\0';
+    const char src[] = {'x', 'y', '\0'};
+    char dst[] = {'?', '?', '?', '?', '?'};
+    char* result = s::strncpy(dst, src, 1);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'x' && dst[1] == '?';
+    s::strncpy(dst, src, 4);
+    out[2] = dst[0] == 'x' && dst[1] == 'y';
+    out[3] = dst[2] == '\0' && dst[3] == '\0';
+    out[4] = dst[4] == '?';
+    s::strncpy(dst, src, 0);
+    out[5] = dst[0] == 'x' && dst[4] == '?';
 }
 ```
 

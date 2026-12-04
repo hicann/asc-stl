@@ -35,7 +35,7 @@ Standard semantics reference: [cppreference `new`](https://en.cppreference.com/w
 ## Function Prototype
 
 ```cpp
-void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
+void* operator new[](__SIZE_TYPE__, void* ptr) noexcept;
 ```
 
 ## Parameters
@@ -44,8 +44,8 @@ void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `asc::std::size_t` (unnamed) | Input | The first parameter of the placement form, an unnamed std::size_t size parameter that indicates the total number of bytes occupied by the array to be constructed; this interface does not allocate memory and does not use this value. |
-| `ptr` | Input | The raw storage address provided by the caller; it must satisfy the size and alignment requirements of the object to be constructed. This placement function returns this address directly and does not allocate storage. |
+| Unnamed `size_t` | Input | Requested size of the array in bytes. The function returns the supplied address without allocating this many bytes. |
+| `ptr` | Input | A `void*` pointing to caller-provided storage, large enough for the array and aligned for its type. |
 
 ## Return Value
 
@@ -57,23 +57,28 @@ void* ::operator new[](asc::std::size_t, void* ptr) noexcept;
 
 - This overload is available on Host and in AI Core SIMD and SIMT. `ptr` must point to sufficiently sized and aligned storage.
 
+Supply enough bytes for all elements. A placement new[] expression initializes the elements. For elements with nontrivial destructors, destroy them in reverse construction order before releasing the backing storage. A zero-length array still requires a valid storage address and has no elements to access.
+
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes 6 integers to `out` in global memory. The caller provides aligned storage for three ints. A direct call to operator new[] returns its address. An array placement new expression then initializes the three elements to −1, 0 and 4. Finally a zero-length array is constructed in the same storage and only its pointer is compared. Expected output: `[1, 1, -1, 0, 4, 1]`.
 
 ```cpp
 #include <asc/std/new>
 
-decltype(auto) example(void* storage)
+extern "C" __global__ __vector__ void example_new_operator_new_array(__gm__ int* out)
 {
-    void* address = ::operator new[](sizeof(int), storage);
-    return address;
-}
-
-bool verify_example()
-{
-    alignas(int) unsigned char storage[sizeof(int)];
-    return example(static_cast<void*>(storage)) == static_cast<void*>(storage);
+    alignas(int) unsigned char storage[3 * sizeof(int)];
+    void* address = static_cast<void*>(storage);
+    void* returned = ::operator new[](sizeof(storage), address);
+    out[0] = returned == address;
+    int* values = ::new (returned) int[3]{-1, 0, 4};
+    out[1] = static_cast<void*>(values) == address;
+    out[2] = values[0];
+    out[3] = values[1];
+    out[4] = values[2];
+    int* empty = ::new (address) int[0];
+    out[5] = static_cast<void*>(empty) == address;
 }
 ```
 

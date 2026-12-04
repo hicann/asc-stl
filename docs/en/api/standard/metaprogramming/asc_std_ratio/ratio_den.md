@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ratio>`.
 
-`asc::std::ratio::den` holds the denominator of the compile-time rational number.
+`asc::std::ratio::den` stores the positive denominator of the reduced fraction.
 
 Standard semantics reference: [cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio).
 
@@ -44,22 +44,26 @@ static_assert(R::den == 4);
 
 ## Constraints
 
-- The denominator must not be zero; the normalized numerator and denominator must be representable by `intmax_t`.
-- The numerator and denominator of the original template arguments must not be `INTMAX_MIN`; the denominator must be nonzero, and the intermediate and final results of the reduction and sign normalization must be representable by `intmax_t`.
+The denominator must be nonzero. This implementation takes the absolute value of each argument before reducing the fraction, so neither argument can be `INTMAX_MIN`. The resulting denominator is always positive.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+For a single-core launch, `out` must hold at least 4 `int` values. The intmax_t constant den is the positive denominator after reduction. The fraction 6/−8 becomes −3/4. Zero and a ratio with a single integer argument have denominator 1. The large negative denominator shares a factor of 2 with its numerator. Its normalized value is a positive intmax_t. Expected output: `[4, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/ratio>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio_den(__gm__ int* out)
 {
-    using Ratio = asc::std::ratio<-6, -8>;
-    static_assert(Ratio::num == 3);
-    static_assert(Ratio::den == 4);
-    return true;
+    out[0] = s::ratio<6, -8>::den;
+    out[1] = s::ratio<0, -8>::den;
+    out[2] = s::ratio<5>::den;
+    using big = s::ratio<-2, -9223372036854775806LL>;
+    static_assert(s::is_same_v<decltype(big::den), const s::intmax_t>);
+    out[3] = big::den == 4611686018427387903LL;
 }
 ```
 

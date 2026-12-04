@@ -26,27 +26,37 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_MDSPAN` queries whether ASC-STL provides the listed multidimensional view interfaces of mdspan.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_MDSPAN` to find out whether you can index existing storage in multiple dimensions with `mdspan` in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
+This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. A two-row, two-column mdspan views four consecutive int values without copying them. Its second dimension has extent two. Zero-based element (1, 0) holds 6. Expected output: `[2, 6]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/mdspan>
 
-static_assert(CANN_ASC_STL_HAS_MDSPAN == 0 || CANN_ASC_STL_HAS_MDSPAN == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_mdspan(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_MDSPAN
+    int cells[]{2, 4, 6, 8};
+    s::mdspan<int, s::extents<int, 2, 2>> grid(cells);
+    out[0] = grid.extent(1);
+    out[1] = grid(1, 0);
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

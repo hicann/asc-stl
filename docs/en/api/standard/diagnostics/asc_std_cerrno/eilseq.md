@@ -26,15 +26,11 @@
 
 ## Description
 
-Header: `<asc/std/cerrno>`.
-
-`EILSEQ` indicates an invalid multibyte character sequence.
-
-This interface is available on Host (full interface) and Device (constant interfaces).
-
-Standard semantics reference: [cppreference `cerrno`](https://en.cppreference.com/w/cpp/header/cerrno).
+Include `<asc/std/cerrno>` to use the `EILSEQ` error code in a kernel. A character conversion encountered an invalid byte sequence.
 
 ## Declaration
+
+The device header supplies the fixed value below. On the Host, the platform C library supplies the macro.
 
 ```cpp
 #define EILSEQ 84
@@ -42,21 +38,22 @@ Standard semantics reference: [cppreference `cerrno`](https://en.cppreference.co
 
 ## Constraints
 
-- Host fully delivers the standard modifiable errno state and EDOM/EILSEQ/ERANGE.
-- Device delivers EDOM/EILSEQ/ERANGE as three positive int constant expressions, with the fixed product ABI values 33/84/34.
-- Host provides the full interface, and the device side provides only the listed constants.
+On the device, `EILSEQ` is the positive int constant 84. A conflicting predefined value is a compile-time error. A kernel can store the constant in a caller-owned status slot. Reading it alone has no side effect. On the Host, interpret the code using the platform’s `<cerrno>`.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+`out` points to global memory with room for 2 `int` values. For these two input bytes, 0x41 is a valid single-byte UTF-8 character and 0xff cannot occur in a valid UTF-8 sequence. The example explicitly reports EILSEQ for the latter. Expected output: `[0, 84]`.
 
 ```cpp
 #include <asc/std/cerrno>
 
-#ifndef EILSEQ
-#error "EILSEQ is required by this public Header"
-#endif
-static_assert(EILSEQ > 0 && EILSEQ != EDOM);
+extern "C" __global__ __vector__ void example_cerrno_eilseq(__gm__ int* out)
+{
+    unsigned char first[] = {0x41, 0xff};
+    for (int i = 0; i < 2; ++i) {
+        out[i] = first[i] == 0xff ? EILSEQ : 0;
+    }
+}
 ```
 
 ## Related APIs

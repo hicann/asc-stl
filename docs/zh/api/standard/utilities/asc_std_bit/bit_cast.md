@@ -53,7 +53,7 @@ template<class To, class From> [[nodiscard]] constexpr To bit_cast(const From& f
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `fx` | 输入 | 提供“在满足大小和可平凡复制约束时复制对象表示并得到目标类型值”使用的对象引用；被引用对象须在调用期间有效。 |
+| `fx` | 输入 | 类型为 `const From&`。函数读取该对象的位，并以 `To` 类型返回这些位表示的值。 |
 
 ## 返回值说明
 
@@ -69,19 +69,17 @@ template<class To, class From> [[nodiscard]] constexpr To bit_cast(const From& f
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。950 上的 float 和 unsigned 均占 32 位。第一次把 1.0f 的位模式读成整数，第二次把整数的位模式读成 2.0f。两次比较都成立。预期依次写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/bit>
 
-decltype(auto) example()
-{
-    return asc::std::bit_cast<unsigned int>(1.0f);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_bit_cast(__gm__ int* out)
 {
-    return example() == 0x3f800000u;
+    out[0] = s::bit_cast<unsigned>(1.0f) == 0x3f800000u;
+    out[1] = s::bit_cast<float>(0x40000000u) == 2.0f;
 }
 ```
 

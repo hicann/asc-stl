@@ -28,37 +28,57 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::swappable_with` determines the following condition: T and U have a compatible common reference, and ranges::swap is callable for all four forwarding combinations T/T, U/U, T/U, and U/T.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests swaps between two types in both argument orders and swaps of each type with itself.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_swappable_with is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T, class U>
-inline constexpr bool satisfies_swappable_with = asc::std::swappable_with<T, U>;
+namespace asc::std {
+template <class T, class U>
+inline constexpr bool swappable_with = __swappable_with_impl<T, U>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T, class U>
+concept swappable_with = common_reference_with<T, U> && requires(T&& left, U&& right) {
+    ::asc::std::ranges::__swap_cpo{}(::asc::std::forward<T>(left), ::asc::std::forward<T>(left));
+    ::asc::std::ranges::__swap_cpo{}(::asc::std::forward<U>(right), ::asc::std::forward<U>(right));
+    ::asc::std::ranges::__swap_cpo{}(::asc::std::forward<T>(left), ::asc::std::forward<U>(right));
+    ::asc::std::ranges::__swap_cpo{}(
+        ::asc::std::forward<U>(right), ::asc::std::forward<T>(left));
+};
+}
+```
+
+T and U are the two types being checked together. Each may carry const, volatile or reference qualifiers.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - T and U have a compatible common reference, and ranges::swap is callable for all four forwarding combinations T/T, U/U, T/U, and U/T.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Two int lvalues can be swapped. Plain int arguments are forwarded as rvalues in this check and cannot act as targets for the int swap. The last pair has unequal array lengths. Expected output: `[1, 0, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::swappable_with<int&, int&>);
-static_assert(!asc::std::swappable_with<int, int>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_swappable_with(__gm__ int* out)
+{
+    out[0] = s::swappable_with<int&, int&>;
+    out[1] = s::swappable_with<int, int>;
+    out[2] = s::swappable_with<int(&)[2], int(&)[3]>;
+}
 ```
 
 ## Related APIs

@@ -37,25 +37,30 @@ Standard semantics reference: [cppreference `cstdlib`](https://en.cppreference.c
 Member of: [`asc::std::ldiv_t`](ldiv_t.md).
 
 ```cpp
-// Excerpt of the declaration inside class asc::std::ldiv_t; template parameters and other members are provided by the owning class.
 long quot;
 ```
 
 ## Constraints
 
-- Provides integer overloads and the corresponding result types.
+Access the field by name. The quotient truncates toward zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+`out` points to global memory with room for 3 `int` values. The function takes two long values and returns a ldiv_t object. Both quot and rem have type long. The quotient truncates toward zero. Opposite signs give a negative quotient here, two negative operands give a positive quotient, and a zero numerator gives zero. Expected output: `[-2, 2, 0]`.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdlib_ldiv_t_quot(__gm__ int* out)
 {
-    asc::std::ldiv_t result = asc::std::ldiv(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::ldiv_t r0 = s::ldiv(7L, -3L);
+    const s::ldiv_t r1 = s::ldiv(-7L, -3L);
+    const s::ldiv_t r2 = s::ldiv(0L, 3L);
+    out[0] = static_cast<int>(r0.quot);
+    out[1] = static_cast<int>(r1.quot);
+    out[2] = static_cast<int>(r2.quot);
 }
 ```
 

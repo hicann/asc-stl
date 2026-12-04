@@ -28,9 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::numbers::inv_pi` provides the compile-time value of the reciprocal of pi.
-
-This interface is available on Host and in AI Core SIMT programming.
+`asc::std::numbers::inv_pi` represents the reciprocal of pi, 1/π. This named object is declared `inline constexpr double`. Its binary64 value is approximately 0.31830988618379069.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -44,19 +42,36 @@ inline constexpr double inv_pi = 0x1.45f306dc9c882a53f84eafa3ea6ap-2;
 
 ## Constraints
 
-- 13 standard named double constants.
-- Usable on Host and in AI Core SIMT programming; objects participating in the operation and their storage must be valid at the corresponding execution location.
-- On a regular AI Core, only uses that involve no runtime double after constant folding.
+- The object is available in C++17 and C++20. It takes no template or function arguments. The binary64 value is rounded independently. Widening `inv_pi_v<float>` to double preserves only its binary32 approximation.
+- A kernel may read the constant at compile time and write an integer result. On the 950 target, BiSheng rejects multiplication of a runtime double loaded from GM in an AI Core function, including a SIMT build.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes four integers to `out` in global memory. The constant is the reciprocal of pi, approximately 0.31830988618379069. In this example, a circle of circumference six has diameter about 1.910. Both values are multiplied by 1000 and converted to int, discarding the fractional part. The double constant equals the 64-bit floating-point literal `0x1.45f306dc9c883p-2` and differs from the widened float value. Both comparisons are evaluated at compile time. Expected output: `[318, 1909, 1, 0]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
 
-inline constexpr auto value = asc::std::numbers::inv_pi;
-static_assert(value > 0.3183098 && value < 0.3183100);
+namespace s = asc::std;
+
+namespace {
+static_assert(s::is_same_v<decltype(s::numbers::inv_pi), const double>);
+constexpr double value = s::numbers::inv_pi;
+constexpr double result = 6 * value;
+constexpr bool exact_binary64 = value == 0x1.45f306dc9c883p-2;
+constexpr bool equals_widened_float = value == static_cast<double>(s::inv_pi_v<float>);
+constexpr int scaled_value = static_cast<int>(1000 * value);
+constexpr int scaled_result = static_cast<int>(1000 * result);
+}
+
+extern "C" __global__ __vector__ void example_numbers_numbers_inv_pi(__gm__ int* out)
+{
+    out[0] = scaled_value;
+    out[1] = scaled_result;
+    out[2] = exact_binary64;
+    out[3] = equals_widened_float;
+}
 ```
 
 ## Related APIs

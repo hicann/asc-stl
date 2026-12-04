@@ -8,6 +8,8 @@ Provides counting, rotation, byte swapping, and bit-level conversion operations
 #include <asc/std/bit>
 ```
 
+For a kernel example, see [rotl](rotl.md). The input is the 8-bit pattern 10000001 and the count is an int. Positive counts rotate left with wraparound. A negative count reverses direction, and a full eight positions restores 129.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

@@ -26,28 +26,34 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_NATIVE_CONCEPTS`查询ASC-STL是否提供当前语言模式中的原生concept形式。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` 可以判断当前配置能否使用 C++ 的 `concept` 语法描述模板参数约束。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
-- C++17模式值为0，类型与表达式的布尔变量模板仍可通过`CANN_ASC_STL_HAS_CONCEPT_PREDICATES`查询。
+C++17 下为 0。C++20 及以上模式中，编译器定义的 `__cpp_concepts` 至少为 `201907L` 时为 1。C++17 可使用布尔形式的类型判断。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 1 个 `int`。启用原生 concept 语法的 C++20 编译器选第一支；C++17 用第二支的布尔谓词写法。两种形式都判断两个 int 类型相同，所以结果都是 1。预期写入 `[1]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/concepts>
 
-static_assert(CANN_ASC_STL_HAS_NATIVE_CONCEPTS == 0 || CANN_ASC_STL_HAS_NATIVE_CONCEPTS == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_native_concepts(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+    out[0] = s::same_as<int, int>;
+    #else
+    out[0] = CANN_ASC_STL_HAS_CONCEPT_PREDICATES && s::same_as<int, int>;
+    #endif
+}
 ```
 
 ## 关联API

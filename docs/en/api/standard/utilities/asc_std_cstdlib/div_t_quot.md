@@ -37,25 +37,30 @@ Standard semantics reference: [cppreference `cstdlib`](https://en.cppreference.c
 Member of: [`asc::std::div_t`](div_t.md).
 
 ```cpp
-// Excerpt of the declaration inside class asc::std::div_t; template parameters and other members are provided by the owning class.
 int quot;
 ```
 
 ## Constraints
 
-- Provides integer overloads and the corresponding result types.
+Access the field by name. The quotient truncates toward zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+`out` points to global memory with room for 3 `int` values. The function takes two int values and returns a div_t object. Both quot and rem have type int. The quotient truncates toward zero. Opposite signs give a negative quotient here, two negative operands give a positive quotient, and a zero numerator gives zero. Expected output: `[-2, 2, 0]`.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdlib_div_t_quot(__gm__ int* out)
 {
-    asc::std::div_t result = asc::std::div(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::div_t r0 = s::div(7, -3);
+    const s::div_t r1 = s::div(-7, -3);
+    const s::div_t r2 = s::div(0, 3);
+    out[0] = static_cast<int>(r0.quot);
+    out[1] = static_cast<int>(r1.quot);
+    out[2] = static_cast<int>(r2.quot);
 }
 ```
 

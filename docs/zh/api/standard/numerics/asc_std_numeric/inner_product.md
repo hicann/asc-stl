@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/numeric>`。
 
-`asc::std::inner_product`对两个范围逐项组合并从初值归约结果。
+对两个输入范围逐项配对。默认把每一对的乘积加到初值上，也可以分别指定如何组合一对元素、如何将结果并入累加值。
 
 标准语义参考：[cppreference `numeric`](https://en.cppreference.com/w/cpp/header/numeric)。
 
@@ -58,8 +58,8 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator1` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `InputIterator2` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator1` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `InputIterator2` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 | `T` | 归约初值、中间累加值与返回结果的类型。 |
 | `BinaryOperation1` | 把逐项组合结果并入累加值的二元归约运算可调用对象类型。 |
 | `BinaryOperation2` | 组合两个输入范围对应位置元素的二元变换可调用对象类型。 |
@@ -71,7 +71,7 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 | `first1` | 输入 | 第一个输入范围的起始迭代器或指针。 |
 | `last1` | 输入 | 第一个输入范围的结束位置，不包含该位置。 |
 | `first2` | 输入 | 第二个输入范围的起始迭代器；该范围长度不得小于第一个范围。 |
-| `init` | 输入 | 归约初值，作为逐元素合并的起始累加值；范围为空时原样返回该值。 |
+| `init` | 输入 | 累加的起始值。输入为空时，函数直接返回此值。 |
 | `binary_op1` | 输入 | 二元归约运算对象，把binary_op2组合两个范围对应元素的结果并入当前累加值。 |
 | `binary_op2` | 输入 | 二元组合运算对象，作用于两个范围中对应位置的元素；省略该参数的重载使用逐项相乘。 |
 
@@ -81,8 +81,8 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 | 参数名 | 描述 |
 | --- | --- |
-| `InputIterator1` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `InputIterator2` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
+| `InputIterator1` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
+| `InputIterator2` | 可解引用读取元素、可递增到下一元素的迭代器类型，例如 `const int*`。 |
 | `T` | 归约初值、中间累加值与返回结果的类型。 |
 
 **函数参数**
@@ -92,14 +92,14 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 | `first1` | 输入 | 第一个输入范围的起始迭代器或指针。 |
 | `last1` | 输入 | 第一个输入范围的结束位置，不包含该位置。 |
 | `first2` | 输入 | 第二个输入范围的起始迭代器；该范围长度不得小于第一个范围。 |
-| `init` | 输入 | 归约初值，作为逐元素合并的起始累加值；范围为空时原样返回该值。 |
+| `init` | 输入 | 累加的起始值。输入为空时，函数直接返回此值。 |
 
 ## 返回值说明
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `T` | 返回输入值按接口规定运算后的数值结果。 |
-| 原型2 | `T` | 返回输入值按接口规定运算后的数值结果。 |
+| 原型1 | `T` | 从 `init` 开始，用 `binary_op1` 合并每一对元素经 `binary_op2` 计算的结果。 |
+| 原型2 | `T` | 初值与各对元素乘积之和。 |
 
 ## 约束说明
 
@@ -109,20 +109,24 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 ## 调用示例
 
-以下示例将数组与自身逐项相乘后累加，返回30。
+单核调用时，`out` 至少容纳 4 个 `int`。两段 int 数组各有两个元素。默认先逐对相乘再相加，得到 1 + 2×4 + 3×5 = 24。自定义重载先将每对相加，再把两个和乘入初值，得到 1×6×8 = 48。空区间保留初值 −8。最后一次只读一对元素，先求 2+4，再乘初值 2，结果为 12。预期依次写入 `[24, 48, -8, 12]`。
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-decltype(auto) example()
-{
-    int input[4] = {1, 2, 3, 4};
-    return asc::std::inner_product(input, input + 4, input, 0);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_inner_product(__gm__ int* out)
 {
-    return example() == 30;
+    int left[] = {2, 3};
+    int right[] = {4, 5};
+    out[0] = s::inner_product(left, left + 2, right, 1);
+    out[1] = s::inner_product(left, left + 2, right, 1,
+        s::multiplies<int>{}, s::plus<int>{});
+    out[2] = s::inner_product(left, left, right, -8);
+    out[3] = s::inner_product(left, left + 1, right, 2,
+        s::multiplies<int>{}, s::plus<int>{});
 }
 ```
 

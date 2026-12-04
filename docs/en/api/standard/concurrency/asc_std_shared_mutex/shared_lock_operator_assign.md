@@ -28,7 +28,7 @@
 
 Header: `<asc/std/shared_mutex>`.
 
-`asc::std::shared_lock::operator=` updates the object with the selected assignment overload and returns the specified result.
+`asc::std::shared_lock::operator=` releases any shared lock held by the destination, then takes over the source mutex pointer and ownership state.
 
 Standard semantics reference: [cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex).
 
@@ -37,8 +37,8 @@ Standard semantics reference: [cppreference `shared_mutex`](https://en.cpprefere
 Member of: [`asc::std::shared_lock`](shared_lock.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::shared_lock class; template parameters and other members are provided by the owning class.
 shared_lock<Mutex>& operator=(shared_lock<Mutex>&& other) noexcept;
+shared_lock& operator=(const shared_lock&) = delete;
 ```
 
 ## Parameters
@@ -57,61 +57,62 @@ shared_lock<Mutex>& operator=(shared_lock<Mutex>&& other) noexcept;
 
 ## Constraints
 
-- shared_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
-- lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
-- The explicit non-throwing Device SharedLockable domain.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+Move assignment first calls unlock_shared on an owning target’s previous object. With two distinct guards, the source becomes empty and the target receives the source association and ownership.
 
 ## Example
 
-The following Host snippet demonstrates the call with standard lock objects; the caller must follow the lock ownership and lifetime constraints.
+The kernel writes 11 integers to `out` in global memory. ReaderState is a single-thread example type that counts acquisitions and releases. The distinct guards initially own locks on different objects. Move assignment unlocks the target’s old object, then takes the source pointer and ownership. The source becomes empty, the return value refers to the target, and the target unlocks its new object at destruction. Copy assignment is deleted. Moving a deferred guard preserves association without creating a reader. Self-move of an owning guard in this implementation releases its share once and leaves it empty. Expected output: `[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0]`.
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
+#include <asc/std/type_traits>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_operator_assign(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    lock_type source(mutex);
-    lock_type target;
-    target = static_cast<lock_type&&>(source);
-    return target.owns_lock() && target.mutex() == &mutex && !source.owns_lock() && source.mutex() == nullptr;
+    ReaderState original, replacement;
+    {
+        Guard target(original);
+        Guard source(replacement);
+        Guard& result = (target = static_cast<Guard&&>(source));
+        out[0] = &result == &target;
+        out[1] = original.unlocks;
+        out[2] = target.mutex() == &replacement && target.owns_lock();
+        out[3] = source.mutex() == nullptr && !source.owns_lock();
+    }
+    out[4] = replacement.unlocks;
+    out[5] = s::is_copy_assignable_v<Guard>;
+    ReaderState deferred_state;
+    Guard deferred(deferred_state, s::defer_lock), target;
+    target = static_cast<Guard&&>(deferred);
+    out[6] = target.mutex() == &deferred_state && !target.owns_lock();
+    out[7] = deferred.mutex() == nullptr;
+    out[8] = deferred_state.readers;
+    target.lock();
+    Guard& same = target;
+    target = static_cast<Guard&&>(same);
+    out[9] = deferred_state.unlocks;
+    out[10] = target.mutex() != nullptr || target.owns_lock();
 }
 ```
 

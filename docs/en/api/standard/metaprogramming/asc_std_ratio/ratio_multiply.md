@@ -28,33 +28,46 @@
 
 Header: `<asc/std/ratio>`.
 
-`asc::std::ratio_multiply` combines two compile-time rational numbers according to the arithmetic or comparison relation indicated by the name.
+`asc::std::ratio_multiply` takes two ratio types, `R1` and `R2`. The result is the reduced ratio type for `R1 * R2`, with members `num` and `den`.
 
 Standard semantics reference: [cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio).
 
 ## Declaration
 
-`asc::std::ratio_multiply<R1, R2>` is the normalized ratio type obtained by applying the `*` operation to two compile-time rational numbers. Public usage does not depend on internal operation helper templates.
-
 ```cpp
-using Result = asc::std::ratio_multiply<asc::std::ratio<1, 2>, asc::std::ratio<1, 3>>;
+namespace asc::std {
+template <class R1, class R2>
+using ratio_multiply = typename __ratio_multiply<R1, R2>::type;
+}
 ```
 
 ## Constraints
 
-- The denominator must not be zero; the normalized numerator and denominator must be representable by `intmax_t`.
+Pass ratio types for `R1` and `R2`. The intermediate integers and the numerator and denominator of the reduced result must fit in `intmax_t`.
 
 ## Example
 
-The following snippet selects concrete template arguments to demonstrate the alias type.
+For a single-core launch, `out` must hold at least 6 `int` values. Both arguments are ratio types. The first result is (−1/2) × (1/3) = -1/6. Read its numerator and positive denominator. Multiplying by zero gives 0/1. Use the maximum 64-bit intmax_t as M. The two large fractions are reciprocals, so cross-cancellation gives a product of 1, and the denominator reduces to 1. Expected output: `[-1, 6, 0, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/ratio>
 
-void use_type()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio_multiply(__gm__ int* out)
 {
-    using selected = asc::std::ratio_multiply<asc::std::ratio<1, 2>, asc::std::ratio<1, 3>>;
-    static_assert(selected::num == 1 && selected::den == 6);
+    using left = s::ratio<1, -2>;
+    using right = s::ratio<1, 3>;
+    using result = s::ratio_multiply<left, right>;
+    using boundary = s::ratio_multiply<left, s::ratio<0>>;
+    out[0] = result::num;
+    out[1] = result::den;
+    out[2] = boundary::num;
+    out[3] = boundary::den;
+    constexpr s::intmax_t M = 9223372036854775807LL;
+    using wide = s::ratio_multiply<s::ratio<M, 3>, s::ratio<3, M>>;
+    out[4] = wide::num;
+    out[5] = wide::den;
 }
 ```
 

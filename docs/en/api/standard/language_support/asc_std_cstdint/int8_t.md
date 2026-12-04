@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstdint>`.
 
-`asc::std::int8_t` provides an integer type alias with the corresponding bit width, signedness, or pointer width.
+`asc::std::int8_t` is an exactly 8-bit signed integer ranging from `-128` to `127`.
 
 Standard semantics reference: [cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint).
 
@@ -44,24 +44,26 @@ using ::int8_t;
 
 ## Constraints
 
-- Only the types and macros that actually exist in the Ascend 950 and Host ABIs are provided.
+The platform must provide an integer type exactly 8 bits wide. The minimum-width alternative, `int_least8_t`, may be wider.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 3 integers to `out` in global memory. int8_t is an exactly 8-bit signed integer type. Multiply the size in bytes by CHAR_BIT to recover the width in bits. The minimum is negative, and adding the maximum to it gives −1. Expected output: `[8, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/type_traits>
+#include <asc/std/climits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_int8_t(__gm__ int* out)
 {
-    using Integer = asc::std::int8_t;
-    static_assert(asc::std::is_integral_v<Integer>);
-    static_assert(asc::std::is_signed_v<Integer> == true);
-    Integer left = 2;
-    Integer right = 3;
-    return left + right == 5;
+    using T = s::int8_t;
+    constexpr T low = INT8_MIN;
+    constexpr T high = INT8_MAX;
+    out[0] = sizeof(T) * CHAR_BIT;
+    out[1] = low < 0;
+    out[2] = low + high == -1;
 }
 ```
 

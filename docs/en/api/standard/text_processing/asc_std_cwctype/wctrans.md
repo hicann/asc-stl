@@ -28,9 +28,7 @@
 
 Header: `<asc/std/cwctype>`.
 
-`asc::std::wctrans` obtains or applies wide character classification and conversion descriptors according to the currently supported C locale rules.
-
-This interface is available on Host (full interface) and Device (C locale related interfaces).
+`asc::std::wctrans` looks up a lowercase mapping name for use with towctrans.
 
 Standard semantics reference: [cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype).
 
@@ -48,7 +46,7 @@ wctrans_t wctrans(const char* property) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `property` | Input | The narrow character property name terminated by a zero character, for example tolower or toupper. The returned descriptor is used by the corresponding wide character classification or conversion function. |
+| `property` | Input | A null-terminated name such as `"toupper"`. Pass the returned descriptor to `towctrans`. |
 
 ## Return Value
 
@@ -58,25 +56,31 @@ wctrans_t wctrans(const char* property) noexcept;
 
 ## Constraints
 
-- property must point to a valid name terminated by a zero character. On Device, the conversion names are only tolower and toupper.
-
-- The Host behavior is implemented by the system `<cwctype>` and is affected by the current C locale.
-- The wide character classification and case conversion on Device use the C locale as fixed.
-- Host provides the full interface, and the device side provides only the C locale related interfaces.
+Pass a null-terminated narrow string. Device code recognizes the case-sensitive names `tolower` and `toupper`. Other names return zero. The host looks up the name in its current C locale.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 5 `int` values. Use a null-terminated array of char. Lookup uses the full conversion name. toupper returns a valid descriptor, while upper returns zero. Also look up tolower, an empty string, and a null pointer. The last two yield zero in this device implementation. The null pointer case is device-specific. Expected output: `[1, 0, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_wctrans(__gm__ int* out)
 {
-    const auto descriptor = asc::std::wctrans("tolower");
-    return descriptor != 0 && asc::std::towctrans(L'A', descriptor) == L'a';
+    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
+    const char shortened[] = {'u', 'p', 'p', 'e', 'r', '\0'};
+    out[0] = s::wctrans(upper) != 0;
+    out[1] = s::wctrans(shortened) != 0;
+    const char empty[] = {'\0'};
+    const char alternate[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
+    out[2] = s::wctrans(alternate) != 0;
+    out[3] = s::wctrans(empty) != 0;
+    out[4] = s::wctrans(nullptr) != 0;
 }
 ```
+
 
 ## Related APIs
 

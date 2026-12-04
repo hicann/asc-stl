@@ -127,15 +127,32 @@ struct tuple_size<ranges::subrange<Iter, Sent, Kind>>;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+The kernel writes 10 integers to `out` in global memory. The type alone determines the count. Const and volatile qualifications preserve the three-element array’s count. The empty array and empty tuple have count 0. The integer sequence contains three constants. A pair, a complex number and a subrange each expose two components. For subrange these are its iterator and sentinel. Expected output: `[3, 3, 3, 0, 0, 3, 2, 3, 2, 2]`.
 
 ```cpp
 #include <asc/std/array>
+#include <asc/std/tuple>
+#include <asc/std/utility>
+#include <asc/std/complex>
+#include <asc/std/ranges>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_array_tuple_size(__gm__ int* out)
 {
-    static_assert(asc::std::tuple_size<asc::std::array<int, 3>>::value == 3);
-    return true;
+    using A = s::array<int, 3>;
+    using R = s::ranges::subrange<int*>;
+    out[0] = s::tuple_size<const A>::value;
+    out[1] = s::tuple_size<volatile A>::value;
+    out[2] = s::tuple_size<const volatile A>::value;
+    out[3] = s::tuple_size<s::array<int, 0>>::value;
+    out[4] = s::tuple_size<s::tuple<>>::value;
+    out[5] = s::tuple_size<s::tuple<short, int, char>>::value;
+    out[6] = s::tuple_size<s::pair<int, int>>::value;
+    out[7] = s::tuple_size<s::integer_sequence<int, 8, 13, 21>>::value;
+    out[8] = s::tuple_size<s::complex<float>>::value;
+    out[9] = s::tuple_size<R>::value;
 }
 ```
 

@@ -37,25 +37,30 @@
 所属类型：[`asc::std::ldiv_t`](ldiv_t.md)。
 
 ```cpp
-// asc::std::ldiv_t 类内的声明节选；模板形参和其他成员由所属类提供。
 long rem;
 ```
 
 ## 约束说明
 
-- 提供整数重载及相应结果类型。
+成员按名称访问。rem 为零或与被除数同号。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向全局内存，可写入 3 个 `int`。函数接收两个 long，返回 ldiv_t 对象，成员 quot 与 rem 都是 long。非零余数的符号取决于被除数，因此 7 除以 −3 余 1，−7 除以 3 余 −1，整除时余数为 0。预期写入 `[1, -1, 0]`。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdlib_ldiv_t_rem(__gm__ int* out)
 {
-    asc::std::ldiv_t result = asc::std::ldiv(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::ldiv_t r0 = s::ldiv(7L, -3L);
+    const s::ldiv_t r1 = s::ldiv(-7L, 3L);
+    const s::ldiv_t r2 = s::ldiv(6L, 3L);
+    out[0] = static_cast<int>(r0.rem);
+    out[1] = static_cast<int>(r1.rem);
+    out[2] = static_cast<int>(r2.rem);
 }
 ```
 

@@ -26,9 +26,11 @@
 
 ## Description
 
-Headers: `<asc/std/array>`, `<asc/std/tuple>`, `<asc/std/utility>`, `<asc/std/variant>`.
+Headers: `<asc/std/array>`, `<asc/std/tuple>`, `<asc/std/utility>`, `<asc/std/variant>`, `<asc/std/complex>`, `<asc/std/ranges>`.
 
-`asc::std::get` accesses, by compile-time index, the elements of `array`, `tuple`, and `pair`, as well as the real or imaginary part of the `complex<float>` exported by `<asc/std/tuple>`; `tuple` and `pair` can also be accessed by type. It returns a reference to the element in the original object, with cv-qualification and value category propagated from the argument; the referenced object must remain alive. `variant` additionally provides the 8 `get` overloads listed on this page, which access the currently active alternative; their mismatch failure path directly triggers a trap. When a match needs to be checked first, `get_if` can be used.
+For an `array<T, Size>`, `get<Index>(a)` returns a reference to element `Index`, which must be less than `Size`. A mutable lvalue, const lvalue, mutable rvalue, or const rvalue gives `T&`, `const T&`, `T&&`, or `const T&&`, respectively.
+
+For a `tuple` or `pair`, select an element by index or by its unique type. For `complex<float>`, the index selects the real or imaginary part. A `variant` must hold the requested alternative; a mismatch triggers a trap. Use `get_if` to test first. Integer sequences return values, and subranges return their begin iterator or end sentinel by value.
 
 Standard semantics reference: [cppreference `array`](https://en.cppreference.com/w/cpp/header/array).
 
@@ -401,6 +403,27 @@ constexpr decltype(auto) get(const variant<Types...>&& value);
 ```
 
 This prototype corresponds to the common header: `<asc/std/variant>`.
+
+### Overloads that return by value
+
+Include `<asc/std/utility>` for integer sequences. Index starts at zero and must be smaller than the number of Values. The result is a value of type T. Include `<asc/std/ranges>` for the two subrange overloads, which are also available as `asc::std::get`. Index 0 returns the start iterator, and index 1 returns the end sentinel. Obtaining the start through a const reference requires a copyable iterator. The declarations show the C++20 constraints. The C++17 forms enforce the same index restrictions.
+
+```cpp
+namespace asc::std {
+template<size_t Index, class T, T... Values>
+constexpr T get(integer_sequence<T, Values...>) noexcept;
+}
+
+namespace asc::std::ranges {
+template<size_t Index, class Iter, class Sent, subrange_kind Kind>
+    requires ((Index == 0 && copyable<Iter>) || Index == 1)
+constexpr auto get(const subrange<Iter, Sent, Kind>& value);
+
+template<size_t Index, class Iter, class Sent, subrange_kind Kind>
+    requires (Index < 2)
+constexpr auto get(subrange<Iter, Sent, Kind>&& value);
+}
+```
 
 ## Parameters
 
@@ -1007,25 +1030,71 @@ This prototype corresponds to the common header: `<asc/std/variant>`.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+The kernel writes 41 integers to `out` in global memory. Each group of four accesses the same element through a mutable lvalue, const lvalue, mutable rvalue and const rvalue. Index lookup reads the last array element, a tuple element, a pair element, the imaginary part and the active variant alternative. Type lookup selects the unique short in the tuple or variant, and the first or second member of the pair by its type. Reading the references leaves the elements intact. The last five outputs use value-returning overloads for the second constant in an integer sequence and the endpoints of lvalue and temporary subranges. The past-the-end pointer is used only for a distance. Expected output: `[7, 7, 7, 7, 2, 2, 2, 2, 11, 11, 11, 11, 13, 13, 13, 13, 13, 13, 13, 13, 17, 17, 17, 17, 23, 23, 23, 23, 29, 29, 29, 29, 29, 29, 29, 29, -6, 31, 2, 31, 2]`.
 
 ```cpp
 #include <asc/std/array>
+#include <asc/std/tuple>
+#include <asc/std/utility>
+#include <asc/std/complex>
 #include <asc/std/variant>
 #include <asc/std/type_traits>
+#include <asc/std/ranges>
 
-bool example()
+namespace s = asc::std;
+
+template<asc::std::size_t I, class T>
+CANN_ASC_STL_API void read_index(T& value, __gm__ int* out)
 {
-    asc::std::array<int, 2> values{{1, 2}};
-    auto& first = asc::std::get<0>(values);
-    static_assert(asc::std::is_same_v<decltype(first), int&>);
-    first = 7;
-    asc::std::variant<int, float> selected(3);
-    if (!asc::std::holds_alternative<int>(selected)) return false;
-    auto& active = asc::std::get<int>(selected);
-    static_assert(asc::std::is_same_v<decltype(active), int&>);
-    active = 9;
-    return &first == &values[0] && values[0] == 7 && asc::std::get<0>(selected) == 9;
+    const T& cv = value;
+    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
+    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
+    out[0] = static_cast<int>(s::get<I>(value));
+    out[1] = static_cast<int>(s::get<I>(cv));
+    out[2] = static_cast<int>(s::get<I>(s::move(value)));
+    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
+}
+
+template<class I, class T>
+CANN_ASC_STL_API void read_type(T& value, __gm__ int* out)
+{
+    const T& cv = value;
+    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
+    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
+    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
+    out[0] = static_cast<int>(s::get<I>(value));
+    out[1] = static_cast<int>(s::get<I>(cv));
+    out[2] = static_cast<int>(s::get<I>(s::move(value)));
+    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
+}
+
+extern "C" __global__ __vector__ void example_array_get(__gm__ int* out)
+{
+    s::array<int, 2> a{{3, 7}};
+    s::tuple<int, short> t{2, static_cast<short>(11)};
+    s::pair<int, short> p{13, static_cast<short>(17)};
+    s::complex<float> z{19.0F, 23.0F};
+    s::variant<int, short> v(s::in_place_index<1>, static_cast<short>(29));
+    read_index<1>(a, out);
+    read_index<0>(t, out + 4);
+    read_type<short>(t, out + 8);
+    read_index<0>(p, out + 12);
+    read_type<int>(p, out + 16);
+    read_type<short>(p, out + 20);
+    read_index<1>(z, out + 24);
+    read_index<1>(v, out + 28);
+    read_type<short>(v, out + 32);
+    s::integer_sequence<int, 4, -6, 8> seq;
+    out[36] = s::get<1>(seq);
+    int raw[] = {31, 37};
+    const s::ranges::subrange<int*> bounds(raw + 0, raw + 2);
+    out[37] = *s::get<0>(bounds);
+    out[38] = s::get<1>(bounds) - raw;
+    out[39] = *s::get<0>(s::ranges::subrange<int*>(raw + 0, raw + 2));
+    out[40] = s::get<1>(s::ranges::subrange<int*>(raw + 0, raw + 2)) - raw;
 }
 ```
 

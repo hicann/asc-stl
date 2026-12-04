@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstring>`.
 
-`asc::std::strncpy` copies a narrow string with the specified width and pads according to the standard rule; AI Core SIMD programming accepts only compatible plain-pointer address spaces.
+`asc::std::strncpy` copies a narrow string with the specified width and pads according to the standard rule.
 
 Standard semantics reference: [cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring).
 
@@ -47,8 +47,8 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `destination` | Output | destination must be writable and accommodate at least count characters. Zeroes are padded when the source is shorter; no terminating null character is appended when the source length reaches count. |
-| `source` | Input | Source data or source object. This call executes synchronously and the read is complete when it returns; the source storage only needs to remain valid for the duration of the call. |
-| `count` | Input | Number of elements to operate on. |
+| `source` | Input | const char* pointing to readable source characters. Supply a terminating null within the readable range or at least count readable characters. |
+| `count` | Input | Maximum number of source characters, of type size_t. |
 
 ## Return Value
 
@@ -60,20 +60,30 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
-- The source and destination ranges must not overlap; the caller provides readable input, writable capacity, and any necessary terminating null character as described in Parameters.
+- The ranges must not overlap. Exactly `count` characters are written. If none of the first `count` source characters is null, the copy has no added terminator.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+The kernel writes 6 integers to `out` in global memory. The destination has room for five chars. A limit of one copies only x without a terminator. A limit of four copies xy and pads the rest of those four positions with zeros. The fifth position is untouched. A zero-count copy preserves the first and last destination characters. Expected output: `[1, 1, 1, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strncpy(__gm__ int* out)
 {
-    char target[4] = {'x', 'x', 'x', 'x'};
-    char* result = asc::std::strncpy(target, "a", 4);
-    return result == target && target[0] == 'a' && target[1] == '\0' && target[3] == '\0';
+    const char src[] = {'x', 'y', '\0'};
+    char dst[] = {'?', '?', '?', '?', '?'};
+    char* result = s::strncpy(dst, src, 1);
+    out[0] = result == dst;
+    out[1] = dst[0] == 'x' && dst[1] == '?';
+    s::strncpy(dst, src, 4);
+    out[2] = dst[0] == 'x' && dst[1] == 'y';
+    out[3] = dst[2] == '\0' && dst[3] == '\0';
+    out[4] = dst[4] == '?';
+    s::strncpy(dst, src, 0);
+    out[5] = dst[0] == 'x' && dst[4] == '?';
 }
 ```
 

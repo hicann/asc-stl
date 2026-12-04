@@ -53,24 +53,31 @@ constexpr double difftime(time_t end, time_t start) noexcept;
 
 | Return type | Description |
 | --- | --- |
-| `double` | The computed difference in seconds between the two time values. |
+| `double` | The difference `end - start` in seconds. The result is negative when `end` is earlier than `start` and zero when they are equal. |
 
 ## Constraints
 
-- Host uses the standard clock.
-- In AI Core SIMD programming, get_sys_cnt is used; in AI Core SIMT programming, clock64 is used.
-- The device-side counter frequency is the 1 GHz declared on this page, and difftime only performs the value computation.
+Supply two values that use the same time origin and are expressed in seconds. The function subtracts these inputs without reading a clock.
+
+The implementation finds the magnitude of the integer difference before converting to double. Two adjacent large timestamps therefore differ by one second. Differences beyond the exact integer range of double may be rounded.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes 3 integers to `out` in global memory. The first time_t is the ending instant and the second is the start, both in seconds. Forward, reverse and equal inputs yield the double values 2, −2 and 0. The kernel checks their 64-bit representations. Expected output: `[1, 1, 1]`.
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/bit>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_difftime(__gm__ int* out)
 {
-    return asc::std::difftime(static_cast<asc::std::time_t>(100), static_cast<asc::std::time_t>(40)) == 60.0;
+    const s::time_t start = 10;
+    const s::time_t end = 12;
+    out[0] = s::bit_cast<unsigned long long>(s::difftime(end, start)) == 0x4000000000000000ULL;
+    out[1] = s::bit_cast<unsigned long long>(s::difftime(start, end)) == 0xc000000000000000ULL;
+    out[2] = s::bit_cast<unsigned long long>(s::difftime(start, start)) == 0;
 }
 ```
 

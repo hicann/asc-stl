@@ -45,13 +45,33 @@ inline constexpr destroying_delete_t destroying_delete{};
 
 ## Example
 
-The following example uses a tag parameter of an ordinary function and does not rely on destroying delete syntax.
+The kernel writes 2 integers to `out` in global memory. destroying_delete is a tag constant. The caller supplies the storage, and the helper explicitly calls the record destructor when passed the tag. The count advances from 0 to 1. Storage remains part of the kernel’s local buffer. Expected output: `[0, 1]`.
 
 ```cpp
 #include <asc/std/new>
+#include <asc/std/type_traits>
 
-constexpr bool selected(asc::std::destroying_delete_t) { return true; }
-static_assert(selected(asc::std::destroying_delete));
+namespace s = asc::std;
+
+struct record {
+    int* destroyed;
+    CANN_ASC_STL_API ~record() { ++*destroyed; }
+};
+CANN_ASC_STL_API void finish(record* value, s::destroying_delete_t) noexcept
+{
+    value->~record();
+}
+
+extern "C" __global__ __vector__ void example_new_destroying_delete(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::destroying_delete), const s::destroying_delete_t>);
+    int destroyed = 0;
+    alignas(record) unsigned char storage[sizeof(record)];
+    auto* p = ::new (static_cast<void*>(storage)) record{&destroyed};
+    out[0] = destroyed;
+    finish(p, s::destroying_delete);
+    out[1] = destroyed;
+}
 ```
 
 ## Related APIs

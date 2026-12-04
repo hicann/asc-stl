@@ -28,7 +28,7 @@
 
 Header: `<asc/std/system_error>`.
 
-`asc::std::is_error_condition_enum` marks an enumeration type as usable for constructing error conditions.
+Tests whether `T` is registered as an error-condition enumeration. The primary template gives `false`. The specialization for `errc` gives `true`.
 
 Standard semantics reference: [cppreference `system_error`](https://en.cppreference.com/w/cpp/header/system_error).
 
@@ -36,26 +36,35 @@ Standard semantics reference: [cppreference `system_error`](https://en.cpprefere
 
 ```cpp
 namespace asc::std {
-template<class T> struct is_error_condition_enum;
+template<class T> struct is_error_condition_enum : false_type {};
+template<> struct is_error_condition_enum<errc> : true_type {};
 } // namespace asc::std
 ```
 
 ## Constraints
 
-- Provides the invalid_argument, result_out_of_range, and value_too_large error values, the corresponding traits, and enumeration comparison operations.
+The specialization matches the exact type. Both `const errc` and `errc&` select the primary template. For an instantiated trait `Trait`, `Trait::value_type` is `bool` and `Trait::type` is the inherited `true_type` or `false_type`. Reading `Trait::value`, calling `Trait{}()`, and converting `Trait{}` to `bool` give the same result.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Run on one AI Core with room for four ints in global memory at out. The exact errc type selects the specialization. Both int and const errc use the default. The last slot converts a specialized trait object to bool. Expected output: `[1, 0, 0, 1]`.
 
 ```cpp
 #include <asc/std/system_error>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_system_error_is_error_condition_enum(__gm__ int* out)
 {
-    static_assert(asc::std::is_error_condition_enum<asc::std::errc>::value);
-    static_assert(!asc::std::is_error_condition_enum<int>::value);
-    return true;
+    using Trait = s::is_error_condition_enum<s::errc>;
+    static_assert(s::is_same_v<Trait::value_type, bool>);
+    static_assert(s::is_same_v<Trait::type, s::true_type>);
+    static_assert(Trait{}() == Trait::value);
+    out[0] = s::is_error_condition_enum<s::errc>::value;
+    out[1] = s::is_error_condition_enum<int>::value;
+    out[2] = s::is_error_condition_enum<const s::errc>::value;
+    out[3] = static_cast<bool>(s::is_error_condition_enum<s::errc>{});
 }
 ```
 

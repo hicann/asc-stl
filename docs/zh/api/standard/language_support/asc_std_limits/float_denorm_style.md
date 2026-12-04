@@ -49,16 +49,22 @@ enum float_denorm_style {
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+单核调用时，`out` 至少容纳 6 个 `int`。has_denorm 描述 float 是否能表示比最小正规正数还小的非零数。检查该类型报告的模式和两个常量的大小关系。再写出“不确定、没有、有次正规表示”三个枚举成员的编码 −1、0、1，并验证整数类型报告无次正规数。预期写入 `[1, 1, -1, 0, 1, 1]`。
 
 ```cpp
 #include <asc/std/limits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_limits_float_denorm_style(__gm__ int* out)
 {
-    // 查询当前目标float类型的表示和舍入特性。
-    const auto style = asc::std::numeric_limits<float>::has_denorm;
-    return style == asc::std::denorm_present || style == asc::std::denorm_absent || style == asc::std::denorm_indeterminate;
+    const s::float_denorm_style mode = s::numeric_limits<float>::has_denorm;
+    out[0] = mode == s::denorm_present;
+    out[1] = s::numeric_limits<float>::denorm_min() < s::numeric_limits<float>::min();
+    out[2] = static_cast<int>(s::denorm_indeterminate);
+    out[3] = static_cast<int>(s::denorm_absent);
+    out[4] = static_cast<int>(s::denorm_present);
+    out[5] = s::numeric_limits<int>::has_denorm == s::denorm_absent;
 }
 ```
 

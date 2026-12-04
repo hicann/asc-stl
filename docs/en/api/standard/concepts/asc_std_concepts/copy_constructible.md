@@ -28,43 +28,61 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::copy_constructible` determines the following condition: T must be move constructible, and constructible and implicitly convertible from T&, const T&, and const T respectively; copy construction must preserve the source value.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Checks construction from an object of the same type, including a mutable lvalue, a const lvalue and a const rvalue. The type must also support move construction.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_copy_constructible is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_copy_constructible = asc::std::copy_constructible<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool copy_constructible = __copy_constructible_impl<T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept copy_constructible =
+    move_constructible<T> && constructible_from<T, T&> && convertible_to<T&, T> && constructible_from<T, const T&> &&
+    convertible_to<const T&, T> && constructible_from<T, const T> && convertible_to<const T, T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - T must be move constructible, and constructible and implicitly convertible from T&, const T&, and const T respectively; copy construction must preserve the source value.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Both int and const int can be constructed from an existing value. Handle allows moves but deletes its copy constructor. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct no_copy {
-    no_copy() = default;
-    no_copy(const no_copy&) = delete;
-    no_copy(no_copy&&) = default;
+namespace s = asc::std;
+
+struct Handle {
+    Handle() = default;
+    Handle(Handle&&) = default;
+    Handle& operator=(Handle&&) = default;
+    Handle(const Handle&) = delete;
+    Handle& operator=(const Handle&) = delete;
 };
 
-static_assert(asc::std::copy_constructible<int>);
-static_assert(!asc::std::copy_constructible<no_copy>);
+extern "C" __global__ __vector__ void example_concepts_copy_constructible(__gm__ int* out)
+{
+    out[0] = s::copy_constructible<int>;
+    out[1] = s::copy_constructible<Handle>;
+    out[2] = s::copy_constructible<const int>;
+}
 ```
 
 ## Related APIs

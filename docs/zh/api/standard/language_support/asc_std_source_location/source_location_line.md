@@ -37,7 +37,6 @@
 所属类型：[`asc::std::source_location`](source_location.md)。
 
 ```cpp
-// asc::std::source_location 类内的声明节选；模板形参和其他成员由所属类提供。
 [[nodiscard]] constexpr uint_least32_t line() const noexcept;
 ```
 
@@ -53,20 +52,24 @@
 
 ## 约束说明
 
-- 提供标准source_location接口。
-- 当编译器不能直接提供列号时，column()使用标准允许的回退值。
+默认构造的位置返回 0。`current` 的第三个实参指定行号；省略时，支持行号内建函数的编译器记录调用所在的行。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+`out` 指向可容纳 2 个 `int` 的全局内存。line() 无参数，返回能表示至少 32 位无符号整数的行号类型。第一项核对调用所在的行，即使代码移到另一个文件也成立。第二项说明显式传入行号 0 会原样保留。预期写入 `[1, 0]`。
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location_line(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    constexpr unsigned expected = __LINE__ + 1;
+    constexpr auto captured = s::source_location::current();
+    constexpr auto zero = s::source_location::current(nullptr, nullptr, 0);
+    out[0] = captured.line() == expected;
+    out[1] = zero.line();
 }
 ```
 

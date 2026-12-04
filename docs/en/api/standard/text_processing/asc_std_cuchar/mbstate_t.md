@@ -61,17 +61,28 @@ struct mbstate_t {
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 7 integers to `out` in global memory. Value-initialize an mbstate_t and pass its address to successive calls. The character 7 consumes one byte and has code unit 55. A null input pointer resets the device state, writes a null code unit, and returns zero. The same state can then decode the original character again. The device-specific state has an unsigned int member. Setting it to 7 makes the distinction observable. Non-null input with zero length preserves the state, and the subsequent null input resets it to zero. Expected output: `[1, 55, 0, 0, 1, 1, 1]`.
 
 ```cpp
 #include <asc/std/cuchar>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cuchar_mbstate_t(__gm__ int* out)
 {
-    asc::std::mbstate_t state{};
-    char16_t result{};
-    auto count = asc::std::mbrtoc16(&result, "A", 1, &state);
-    return count == 1 && result == u'A';
+    s::mbstate_t state{};
+    const char text[] = {'7'};
+    char32_t unit = U'?';
+    out[0] = static_cast<int>(s::mbrtoc32(&unit, text, 1, &state));
+    out[1] = static_cast<int>(unit);
+    out[2] = static_cast<int>(s::mbrtoc32(&unit, nullptr, 0, &state));
+    out[3] = static_cast<int>(unit);
+    out[4] = static_cast<int>(s::mbrtoc32(&unit, text, 1, &state));
+    state.state = 7;
+    const auto rejected = s::mbrtoc32(&unit, text, 0, &state);
+    out[5] = rejected == static_cast<s::size_t>(-2) && state.state == 7;
+    s::mbrtoc32(nullptr, nullptr, 0, &state);
+    out[6] = state.state == 0;
 }
 ```
 

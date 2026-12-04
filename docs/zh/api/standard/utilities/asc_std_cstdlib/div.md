@@ -38,7 +38,7 @@
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr div_t div(int numerator, int denominator) noexcept;
+constexpr div_t div(int numerator, int denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -46,7 +46,7 @@ namespace asc::std {
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr ldiv_t div(long numerator, long denominator) noexcept;
+constexpr ldiv_t div(long numerator, long denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -54,7 +54,7 @@ namespace asc::std {
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr lldiv_t div(long long numerator, long long denominator) noexcept;
+constexpr lldiv_t div(long long numerator, long long denominator) noexcept;
 } // namespace asc::std
 ```
 
@@ -66,8 +66,8 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `numerator` | 输入 | 被除数（分子），类型分别为int、long、long long。 |
-| `denominator` | 输入 | 除数（分母），类型与对应原型的被除数一致；不得为0。 |
+| `numerator` | 输入 | `int` 类型的被除数。 |
+| `denominator` | 输入 | `int` 类型的除数。 |
 
 ### 原型2的参数
 
@@ -75,8 +75,8 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `numerator` | 输入 | 被除数（分子），类型分别为int、long、long long。 |
-| `denominator` | 输入 | 除数（分母），类型与对应原型的被除数一致；不得为0。 |
+| `numerator` | 输入 | `long` 类型的被除数。 |
+| `denominator` | 输入 | `long` 类型的除数。 |
 
 ### 原型3的参数
 
@@ -84,39 +84,41 @@ namespace asc::std {
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `numerator` | 输入 | 被除数（分子），类型分别为int、long、long long。 |
-| `denominator` | 输入 | 除数（分母），类型与对应原型的被除数一致；不得为0。 |
+| `numerator` | 输入 | `long long` 类型的被除数。 |
+| `denominator` | 输入 | `long long` 类型的除数。 |
 
 ## 返回值说明
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `div_t` | 返回对应结果结构。 |
-| 原型2 | `ldiv_t` | 返回对应结果结构。 |
-| 原型3 | `lldiv_t` | 返回对应结果结构。 |
+| 原型1 | `div_t` | `quot` 保存商，`rem` 保存余数，两者均为 `int`。 |
+| 原型2 | `ldiv_t` | `quot` 保存商，`rem` 保存余数，两者均为 `long`。 |
+| 原型3 | `lldiv_t` | `quot` 保存商，`rem` 保存余数，两者均为 `long long`。 |
 
 ## 约束说明
 
-- 除数必须非零，且商必须可由返回整数类型表示；有符号最小值除以-1不满足这一前提，不能作为正常输入。
-
-- 提供整数重载及相应结果类型。
+ASC-STL 将零除数替换为 1，结果为原被除数和余数 0。商必须能用对应的有符号整数类型表示；最小值除以 −1 的商超出该范围。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 8 个 `int`。字面量后缀分别选中 int、long、long long 重载，结果类型也随之改变。quot 是向零取整的商，rem 与非零被除数同号或为零。使用实际参与运算的除数时，被除数等于商乘以除数再加余数。最后两项检查零除数的 ASC-STL 行为，−9 除以替代值 1 得到 −9 和 0。预期写入 `[-2, -1, -2, 1, 2, -1, -9, 0]`。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-decltype(auto) example(int numerator, int denominator)
-{
-    return asc::std::div(numerator, denominator);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cstdlib_div(__gm__ int* out)
 {
-    const auto result = example(17, 5);
-    return result.quot == 3 && result.rem == 2;
+    const s::div_t i = s::div(-7, 3);
+    const s::ldiv_t l = s::div(7L, -3L);
+    const s::lldiv_t ll = s::div(-7LL, -3LL);
+    out[0] = i.quot; out[1] = i.rem;
+    out[2] = static_cast<int>(l.quot); out[3] = static_cast<int>(l.rem);
+    out[4] = static_cast<int>(ll.quot); out[5] = static_cast<int>(ll.rem);
+    const auto zero = s::div(-9, 0);
+    out[6] = static_cast<int>(zero.quot);
+    out[7] = static_cast<int>(zero.rem);
 }
 ```
 

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/new>`。
 
-`asc::std::nothrow_t`标记分配失败时不抛出异常的分配形式。
+该标签类型可作为函数参数，标识调用方约定的失败处理方式。具体行为由接收标签的函数实现。
 
 标准语义参考：[cppreference `new`](https://en.cppreference.com/w/cpp/header/new)。
 
@@ -36,27 +36,54 @@
 
 ```cpp
 namespace asc::std {
-struct nothrow_t;
+struct nothrow_t {
+    explicit nothrow_t() = default;
+};
 } // namespace asc::std
 ```
 
 ## 约束说明
 
-- 提供placement对象生命周期和无动态分配的接口。
+- 该类型与编译器或宿主标准库的同名类型不同。本头文件没有接收此标签的动态分配重载。
 
 ## 调用示例
 
-该标记供接受ASC-STL标记类型的重载使用；不能把它直接传给只接受系统std::nothrow_t的new表达式。
+`out` 指向可容纳 4 个 `int` 的全局内存。nothrow_t 是可显式默认构造的空标签，不能由 int 构造。命名标签及临时标签可传给同一辅助函数；唯一的有效下标 0 读到 7，下标 1 返回空指针。预期写入 `[1, 0, 7, 1]`。
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+CANN_ASC_STL_API int* find_slot(int* base, int count, int index, s::nothrow_t) noexcept
 {
-    static_assert(asc::std::is_empty_v<asc::std::nothrow_t>);
-    static_assert(asc::std::is_same_v<decltype(asc::std::nothrow), const asc::std::nothrow_t>);
-    return true;
+    return index >= 0 && index < count ? base + index : nullptr;
+}
+
+extern "C" __global__ __vector__ void example_new_nothrow_t(__gm__ int* out)
+{
+    s::nothrow_t tag{};
+    int data[] = {7};
+    out[0] = s::is_empty_v<s::nothrow_t>;
+    out[1] = s::is_constructible_v<s::nothrow_t, int>;
+    out[2] = *find_slot(data, 1, 0, tag);
+    out[3] = find_slot(data, 1, 1, s::nothrow_t{}) == nullptr;
+}
+```
+
+以下是预期被拒绝的 Kernel。当前头文件提供的全局 placement new 重载要求第二个参数是 void*；它未提供接受 asc::std::nothrow_t 的动态分配重载。
+
+```cpp
+#include <asc/std/new>
+#include <asc/std/type_traits>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_new_nothrow_t(__gm__ int* out)
+{
+    void* ptr = ::operator new(sizeof(int), s::nothrow);
+    out[0] = ptr != nullptr;
 }
 ```
 

@@ -8,12 +8,14 @@ Provides wide character classification, case tests, and case conversion.
 #include <asc/std/cwctype>
 ```
 
+Use [wint_t](wint_t.md) to hold wide characters and [WEOF](weof.md). The [iswalnum](iswalnum.md) example distinguishes digits, English letters, and end of input on device. Look up a classification with [wctype](wctype.md) and a case mapping with [wctrans](wctrans.md).
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |
 | --- | --- | --- | --- | --- |
-| [WEOF](../asc_std_cwchar/weof.md) | Macro | C++17+ | Host (full interface), Device (C locale related interfaces) | Ascend 950 |
-| [asc::std::wint_t](../asc_std_cwchar/wint_t.md) | Type alias | C++17+ | Host (full interface), Device (C locale related interfaces) | Ascend 950 |
+| [WEOF](weof.md) | Macro | C++17+ | Host (full interface), Device (C locale related interfaces) | Ascend 950 |
+| [asc::std::wint_t](wint_t.md) | Type alias | C++17+ | Host (full interface), Device (C locale related interfaces) | Ascend 950 |
 | [asc::std::iswalnum](iswalnum.md) | Function | C++17+ | Host (full interface), Device (C locale related interfaces) | Ascend 950 |
 | [asc::std::iswalpha](iswalpha.md) | Function | C++17+ | Host (full interface), Device (C locale related interfaces) | Ascend 950 |
 | [asc::std::iswblank](iswblank.md) | Function | C++17+ | Host (full interface), Device (C locale related interfaces) | Ascend 950 |

@@ -8,6 +8,8 @@
 #include <asc/std/cstddef>
 ```
 
+Kernel 示例见 [operator_shift_left_assign](operator_shift_left_assign.md)。左操作数为 byte，移位数为 int。结果 0xc0 表示左移两位后保留的低八位。复合赋值修改 value，返回指向同一对象的引用。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
@@ -29,4 +31,5 @@
 | [asc::std::ptrdiff_t](ptrdiff_t.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::size_t](size_t.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::to_integer](to_integer.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [NULL](null.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [offsetof](offsetof.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

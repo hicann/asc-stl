@@ -28,9 +28,7 @@
 
 头文件路径为：`<asc/std/cwctype>`。
 
-`asc::std::iswblank`判断输入是否为水平空白字符（C语言区域设置下为空格和制表符）；符合时返回非零，不符合时返回0。
-
-该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
+`asc::std::iswblank`判断输入是否为水平空白字符（C语言区域设置下为空格和制表符）；属于该类时返回非零值，否则返回 0。
 
 标准语义参考：[cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype)。
 
@@ -48,32 +46,37 @@ int iswblank(wint_t value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待分类的宽字符（wint_t）；取值须可表示为宽字符或等于WEOF，等于WEOF时结果为0。 |
+| `value` | 输入 | 宽字符的 `wint_t` 编码，也可以传入结束标记 `WEOF`。 |
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `int` | 字符满足接口名称所指分类时返回非零值，否则返回零。 |
+| `int` | 在设备上匹配 空格与水平制表符 时返回非零值，其他值（包括 WEOF）返回 0。 |
 
 ## 约束说明
 
-- Host行为由系统`<cwctype>`实现，受当前C语言区域设置影响。
-- Device的宽字符分类及大小写转换固定使用C locale。
-- Host提供完整接口，设备端仅提供C语言区域设置相关接口。
+传入 wint_t 类型的宽字符值，或结束标记 WEOF。Host 要求普通输入可以用 wchar_t 表示。设备使用固定 C 规则；Host 委托给标准库并遵循它的字符分类规则。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 5 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。空格和水平制表符可在同一行留出空白。换行符属于空白字符，但不会通过此项检查。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+00A0。设备的固定 C 分类返回 0。预期写入 `[1, 1, 0, 0, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_iswblank(__gm__ int* out)
 {
-    return asc::std::iswblank(L' ') != 0;
+    out[0] = s::iswblank(L' ') != 0;
+    out[1] = s::iswblank(L'\t') != 0;
+    out[2] = s::iswblank(L'\n') != 0;
+    out[3] = s::iswblank(WEOF) != 0;
+    out[4] = s::iswblank(0xa0u) != 0;
 }
 ```
+
 
 ## 关联API
 

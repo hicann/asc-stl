@@ -28,7 +28,7 @@
 
 Header: `<asc/std/execution>`.
 
-`asc::std::is_execution_policy` marks a standard execution policy form; the actual execution path is subject to the constraints on this page.
+Tests at compile time whether the type `T` is one of the four execution policy types.
 
 Standard semantics reference: [cppreference `execution`](https://en.cppreference.com/w/cpp/header/execution).
 
@@ -42,21 +42,27 @@ template<class T> struct is_execution_policy;
 
 ## Constraints
 
-- Provides the four execution policy types, objects, and traits.
-- The provided algorithm overloads adopt standard-compliant sequential execution semantics.
+When inspecting a policy constant or reference, decide whether to remove top-level const and reference qualifiers first. The trait checks the supplied type directly.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+`out` points to global memory with room for 7 `int` values. The template argument is the type to inspect. It recognizes all four unqualified policy types. An integer, the const-qualified type of `seq`, and a reference each give false. Read the bool from the class template’s static value member. The last two results use the operations inherited from integral_constant. Converting the policy trait object to bool yields true, and calling the trait object for int yields false. Expected output: `[1, 1, 0, 0, 0, 1, 0]`.
 
 ```cpp
 #include <asc/std/execution>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_execution_is_execution_policy(__gm__ int* out)
 {
-    static_assert(asc::std::is_execution_policy<asc::std::execution::sequenced_policy>::value);
-    static_assert(!asc::std::is_execution_policy<int>::value);
-    return true;
+    out[0] = s::is_execution_policy<s::execution::sequenced_policy>::value && s::is_execution_policy<s::execution::parallel_policy>::value;
+    out[1] = s::is_execution_policy<s::execution::unsequenced_policy>::value && s::is_execution_policy<s::execution::parallel_unsequenced_policy>::value;
+    out[2] = s::is_execution_policy<int>::value;
+    out[3] = s::is_execution_policy<decltype(s::execution::seq)>::value;
+    out[4] = s::is_execution_policy<s::execution::sequenced_policy&>::value;
+    using policy_trait = s::is_execution_policy<s::execution::parallel_policy>;
+    out[5] = static_cast<bool>(policy_trait{});
+    out[6] = s::is_execution_policy<int>{}();
 }
 ```
 

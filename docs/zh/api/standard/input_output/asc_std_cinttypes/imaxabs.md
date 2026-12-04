@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cinttypes>`。
+头文件为 `<asc/std/cinttypes>`。
 
-`asc::std::imaxabs`返回对应宽度有符号整数的绝对值。
-
-标准语义参考：[cppreference `cinttypes`](https://en.cppreference.com/w/cpp/header/cinttypes)。
+`asc::std::imaxabs` 接收一个 `intmax_t` 整数，返回同一类型的绝对值。
 
 ## 函数原型
 
@@ -46,7 +44,7 @@ constexpr intmax_t imaxabs(intmax_t value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待取绝对值的intmax_t有符号整数；为最小负值INTMAX_MIN时其绝对值无法以intmax_t表示。 |
+| `value` | 输入 | `intmax_t` 类型的有符号整数。 |
 
 ## 返回值说明
 
@@ -56,25 +54,29 @@ constexpr intmax_t imaxabs(intmax_t value) noexcept;
 
 ## 约束说明
 
-- 提供纯整数类型运算和格式宏。
+输入的数学绝对值必须能用 intmax_t 表示。对 950PR 上的最小负数，调用前需排除或单独处理。函数没有溢出状态返回值。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 4 个 `int`。负数 −17、零和正数 17 的绝对值分别是 17、0、17。最大正数的相反数仍然可安全取绝对值。这台设备上再小 1 的最小负数没有可表示的绝对值，示例不传入该值。预期写入 `[17, 0, 17, 1]`。
 
 ```cpp
 #include <asc/std/cinttypes>
+#include <asc/std/limits>
 
-decltype(auto) example(asc::std::intmax_t value)
-{
-    return asc::std::imaxabs(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cinttypes_imaxabs(__gm__ int* out)
 {
-    return example(-7) == 7;
+    using T = s::intmax_t;
+    constexpr T highest = s::numeric_limits<T>::max();
+    out[0] = static_cast<int>(s::imaxabs(T{-17}));
+    out[1] = static_cast<int>(s::imaxabs(T{0}));
+    out[2] = static_cast<int>(s::imaxabs(T{17}));
+    out[3] = s::imaxabs(-highest) == highest;
 }
 ```
+
 
 ## 关联API
 

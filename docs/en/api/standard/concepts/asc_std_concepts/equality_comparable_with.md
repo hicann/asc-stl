@@ -28,37 +28,54 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::equality_comparable_with` determines the following condition: each of the two types is equality comparable, their const lvalues have a compatible and equality comparable common reference, and cross-type == and != are supported in both directions.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests equality and inequality across two types. Each type and their common reference must also support equality comparisons.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_equality_comparable_with is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T, class U>
-inline constexpr bool satisfies_equality_comparable_with = asc::std::equality_comparable_with<T, U>;
+namespace asc::std {
+template <class T, class U>
+inline constexpr bool equality_comparable_with = __equality_comparable_with_impl<T, U>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T, class U>
+concept equality_comparable_with = equality_comparable<T> && equality_comparable<U> &&
+    common_reference_with<__make_const_lvalue_ref<T>, __make_const_lvalue_ref<U>> &&
+    equality_comparable<common_reference_t<__make_const_lvalue_ref<T>, __make_const_lvalue_ref<U>>> &&
+    __weakly_equality_comparable_with<T, U>;
+}
+```
+
+T and U are the two types being checked together. Each may carry const, volatile or reference qualifiers.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - Each of the two types is equality comparable, their const lvalues have a compatible and equality comparable common reference, and cross-type == and != are supported in both directions.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. Int and short support cross-type equality. An ordinary int and an int pointer do not. Making the pointee const still permits address equality. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::equality_comparable_with<int, long>);
-static_assert(!asc::std::equality_comparable_with<int, void>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_equality_comparable_with(__gm__ int* out)
+{
+    out[0] = s::equality_comparable_with<int, short>;
+    out[1] = s::equality_comparable_with<int*, int>;
+    out[2] = s::equality_comparable_with<int*, const int*>;
+}
 ```
 
 ## Related APIs

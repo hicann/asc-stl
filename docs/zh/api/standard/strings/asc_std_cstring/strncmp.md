@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstring>`。
 
-`asc::std::strncmp`最多比较指定数量的窄字符；AI Core SIMD编程 仅接受兼容的普通指针地址空间。
+`asc::std::strncmp`最多比较指定数量的窄字符。
 
 标准语义参考：[cppreference `cstring`](https://en.cppreference.com/w/cpp/header/cstring)。
 
@@ -60,18 +60,25 @@ namespace asc::std {
 
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
-- 本接口只读访问输入，不限制只读输入彼此相同或重叠；返回的借用指针须在原字符存储仍有效时使用。
+- 只比较前 count 个字符，遇到空字符便提前停止。没有空字符的输入至少须有 count 个可读字符。count 为零时返回 0。
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+`out` 指向能容纳 4 个 `int` 的全局内存。两个 const char* 指向 ab 与 ac。第二个字符决定顺序，只比较返回值的正负。限定为 1 个或 0 个字符时检测不到差异。预期写入 `[1, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstring_strncmp(__gm__ int* out)
 {
-    return asc::std::strncmp("abc", "abd", 2) == 0 && asc::std::strncmp("abc", "abd", 3) < 0;
+    const char a[] = {'a', 'b', '\0'};
+    const char b[] = {'a', 'c', '\0'};
+    out[0] = s::strncmp(a, b, 2) < 0;
+    out[1] = s::strncmp(b, a, 2) > 0;
+    out[2] = s::strncmp(a, b, 1);
+    out[3] = s::strncmp(a, b, 0);
 }
 ```
 

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cstdint>`.
 
-`SIZE_MAX` gives the bound of the integer type or size corresponding to `SIZE`.
+`SIZE_MAX` is an integer constant expression for the maximum representable value of `size_t`.
 
 Standard semantics reference: [cppreference `cstdint`](https://en.cppreference.com/w/cpp/header/cstdint).
 
@@ -42,16 +42,24 @@ This macro is provided by the platform header; the public header preserves its s
 
 ## Constraints
 
-- Only the types and macros that actually exist in the Ascend 950 and Host ABIs are provided.
+When computing a buffer size, `count * sizeof(T)` exceeds the range of `size_t` if `count > SIZE_MAX / sizeof(T)`.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+The kernel writes 2 integers to `out` in global memory. The macro SIZE_MAX supplies the upper bound for size_t. This is the largest unsigned size_t value. Converting −1 to size_t gives the same value, and adding one to the maximum wraps to zero. Expected output: `[1, 1]`.
 
 ```cpp
 #include <asc/std/cstdint>
+#include <asc/std/cstddef>
 
-static_assert(SIZE_MAX >= 65535U);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cstdint_size_max(__gm__ int* out)
+{
+    constexpr s::size_t high = SIZE_MAX;
+    out[0] = high == static_cast<s::size_t>(-1);
+    out[1] = static_cast<s::size_t>(high + 1u) == 0;
+}
 ```
 
 ## Related APIs

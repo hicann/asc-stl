@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ratio>`.
 
-`asc::std::ratio_less_equal_v` determines at compile time whether two rational numbers satisfy the magnitude relation indicated by the name.
+`asc::std::ratio_less_equal_v` compares the numerical values of the ratio types `R1` and `R2`. The result is true for `R1 <= R2`. Read the Boolean variable directly.
 
 Standard semantics reference: [cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio).
 
@@ -42,16 +42,32 @@ template<class R1, class R2> inline constexpr bool ratio_less_equal_v = ratio_le
 
 ## Constraints
 
-- The denominator must not be zero; the normalized numerator and denominator must be representable by `intmax_t`.
+Supply two `ratio` types. Comparison uses the reduced numerator and denominator, so `ratio<2, 4>` and `ratio<1, 2>` compare equal.
 
 ## Example
 
-The following snippet checks the interface result with concrete template arguments and an independent expected value.
+For a single-core launch, `out` must hold at least 4 `int` values. Pass two ratio types. The Boolean variable template tests left <= right. The first pair represents the same value (1/2 and −2/−4). The next pairs compare −1/2 with 1/2 in both orders. The last call reads the const bool variable template for two large fractions close to 1. L=1−1/M is greater than R=1−1/(M−1), although directly multiplying the cross products would exceed 64 bits. Expected output: `[1, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/ratio>
+#include <asc/std/type_traits>
 
-static_assert((asc::std::ratio_less_equal_v<asc::std::ratio<1, 2>, asc::std::ratio<1, 3>>) == false);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio_less_equal_v(__gm__ int* out)
+{
+    using half = s::ratio<1, 2>;
+    using same = s::ratio<-2, -4>;
+    using negative = s::ratio<1, -2>;
+    out[0] = s::ratio_less_equal_v<half, same>;
+    out[1] = s::ratio_less_equal_v<negative, half>;
+    out[2] = s::ratio_less_equal_v<half, negative>;
+    constexpr s::intmax_t M = 9223372036854775807LL;
+    using L = s::ratio<M - 1, M>;
+    using R = s::ratio<M - 2, M - 1>;
+    static_assert(s::is_same_v<decltype(s::ratio_less_equal_v<L, R>), const bool>);
+    out[3] = s::ratio_less_equal_v<L, R>;
+}
 ```
 
 ## Related APIs

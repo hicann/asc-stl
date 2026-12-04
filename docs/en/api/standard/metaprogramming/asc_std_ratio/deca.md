@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ratio>`.
 
-`asc::std::deca` provides a compile-time rational number alias for the corresponding SI decimal prefix.
+`asc::std::deca` is the SI prefix ratio with scale `10^1` relative to the base unit.
 
 Standard semantics reference: [cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio).
 
@@ -42,20 +42,27 @@ using deca = ratio<10LL, 1LL>;
 
 ## Constraints
 
-- The denominator must not be zero; the normalized numerator and denominator must be representable by `intmax_t`.
+Use this predefined type directly as a template argument. Its `num` and `den` members give the numerator and denominator of the unit conversion factor.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+For a single-core launch, `out` must hold at least 5 `int` values. deca is a ratio type. One prefixed unit equals 10 base units. Compare its intmax_t numerator and denominator directly. Dividing one by the ratio gives the reverse conversion factor 1/10. Comparing two named prefixes, one deca unit equals 100 deci units. The last two entries are the numerator and denominator of that conversion. Expected output: `[1, 1, 1, 100, 1]`.
 
 ```cpp
 #include <asc/std/ratio>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_deca(__gm__ int* out)
 {
-    static_assert(asc::std::deca::num == 10LL);
-    static_assert(asc::std::deca::den == 1LL);
-    return true;
+    using scale = s::deca;
+    using reciprocal = s::ratio_divide<s::ratio<1>, scale>;
+    out[0] = scale::num == 10LL;
+    out[1] = scale::den == 1LL;
+    out[2] = reciprocal::num == 1LL && reciprocal::den == 10LL;
+    using between = s::ratio_divide<s::deca, s::deci>;
+    out[3] = between::num;
+    out[4] = between::den;
 }
 ```
 

@@ -42,19 +42,22 @@ enum class byte : unsigned char {};
 
 ## Constraints
 
-- The standard declaration is provided.
+byte is a scoped enumeration with unsigned char as its underlying type. Use bitwise operations or call to_integer explicitly to obtain an integer value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Initialize a byte with 0x21. Its integer value is 33 and its size is one byte. Expected output in order: `[33, 1]`.
 
 ```cpp
 #include <asc/std/cstddef>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_byte(__gm__ int* out)
 {
-    const asc::std::byte value{0x0f};
-    return asc::std::to_integer<unsigned int>(value) == 15;
+    s::byte flags{0x21};
+    out[0] = s::to_integer<int>(flags);
+    out[1] = sizeof(flags);
 }
 ```
 

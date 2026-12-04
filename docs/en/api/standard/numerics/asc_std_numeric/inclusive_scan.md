@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numeric>`.
 
-`asc::std::inclusive_scan` writes out the prefix reduction including the current input.
+Combine the input elements in order and write the running value after each element. Addition is the default. The caller can also supply an operation and an initial value.
 
 This page describes the sequentially executed overloads. The Device parallel submission entry point is [`asc::parallel::inclusive_scan`](../../../extension/device_parallel_algorithms_and_arguments/asc_algorithm/parallel_inclusive_scan.md); for its parameters, status return, and completion conditions, see the corresponding page.
 
@@ -74,8 +74,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 | `BinaryO` | The callable type of the binary operation for the prefix reduction: accepts the current partial sum and the current element. |
 
 **Function Parameters**
@@ -84,7 +84,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 | `binary_op` | Input | The binary reduction operation object, which produces the prefix results including the current item as binary_op(current accumulated value, current element); the overload omitting this parameter uses `operator+`. |
 
 ### Parameters of Prototype 2
@@ -93,8 +93,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 | `T` | The type of the reduction initial value and the prefix results. |
 | `BinaryO` | The callable type of the binary operation for the prefix reduction: accepts the current partial sum and the current element. |
 
@@ -104,7 +104,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 | `binary_op` | Input | The binary reduction operation object, which produces the prefix results including the current item as binary_op(current accumulated value, current element); the overload omitting this parameter uses `operator+`. |
 | `init` | Input | The reduction initial value, used as the starting accumulated value before the first output; it is counted into every output element. |
 
@@ -114,8 +114,8 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 | Parameter | Description |
 | --- | --- |
-| `InputIterator` | The iterator type for reading elements of the input range; must satisfy the traversal capability required by the prototype. |
-| `OutputIterator` | The iterator type for writing the result range; the destination storage must have sufficient capacity. |
+| `InputIterator` | An input iterator, such as `const int*`. Dereferencing reads an element and incrementing advances to the next one. |
+| `OutputIterator` | A writable output iterator, such as an `int*` pointing into the destination array. |
 
 **Function Parameters**
 
@@ -123,7 +123,7 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 | --- | --- | --- |
 | `first` | Input | The starting iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The output iterator for writing the results; the destination range must have sufficient capacity. |
+| `result` | Output | The first output position. Reserve one destination element for every input element. |
 
 ## Return Value
 
@@ -141,21 +141,39 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-The following example writes the prefix sums 1, 3, 6, 10 including the current item to the four output elements.
+For a single-core launch, `out` must hold at least 16 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. Each prefix includes the current element. The calls compute running sums, running products, and running products starting from 10. The in-place scan starts at 4 and includes each new input before writing the sum. Its last value is 0. An empty input returns the original output pointer. Expected output in order: `[3, 2, 5, 9, 3, 2, 6, 24, 3, 20, 60, 240, 2, 5, 0, 1]`.
 
 ```cpp
 #include <asc/std/numeric>
+#include <asc/std/functional>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_inclusive_scan(__gm__ int* out)
 {
-    int input[4] = {1, 2, 3, 4};
-    int output[4] = {};
-    const auto end = asc::std::inclusive_scan(input, input + 4, output);
-    return end == output + 4 &&
-        output[0] == 1 &&
-        output[1] == 3 &&
-        output[2] == 6 &&
-        output[3] == 10;
+    int data[] = {2, 3, 4};
+    int result[3] = {};
+    int* end = s::inclusive_scan(data, data + 3, result);
+    out[0] = end - result;
+    out[1] = result[0];
+    out[2] = result[1];
+    out[3] = result[2];
+    end = s::inclusive_scan(data, data + 3, result, s::multiplies<int>{});
+    out[4] = end - result;
+    out[5] = result[0];
+    out[6] = result[1];
+    out[7] = result[2];
+    end = s::inclusive_scan(data, data + 3, result, s::multiplies<int>{}, 10);
+    out[8] = end - result;
+    out[9] = result[0];
+    out[10] = result[1];
+    out[11] = result[2];
+    int same[] = {-2, 3, -5};
+    s::inclusive_scan(same, same + 3, same, s::plus<int>{}, 4);
+    out[12] = same[0];
+    out[13] = same[1];
+    out[14] = same[2];
+    out[15] = s::inclusive_scan(same, same, same) == same;
 }
 ```
 

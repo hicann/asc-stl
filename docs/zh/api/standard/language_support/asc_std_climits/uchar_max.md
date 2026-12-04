@@ -28,33 +28,32 @@
 
 头文件路径为：`<asc/std/climits>`。
 
-`UCHAR_MAX`给出`UCHAR`对应整数类型或大小的界限值。
+`UCHAR_MAX` 给出 `unsigned char` 可表示的最大整数值。
 
 标准语义参考：[cppreference `climits`](https://en.cppreference.com/w/cpp/header/climits)。
 
 ## 声明
 
-```cpp
-#define UCHAR_MAX 255
-```
-
-当前目标的`unsigned char`为8位；若系统头文件已定义该宏，产品保留系统定义。
+直接使用 `UCHAR_MAX`，不带括号。在 950PR 上，表达式的类型为 `int`。
 
 ## 约束说明
 
-- 仅提供编译器ABI实际支持的宏。
+转换到无符号类型时，结果按该类型的取值个数取模。把最大值加一再转回该类型会得到零。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 2 个 `int`。UCHAR_MAX 是 unsigned char 的最大值。把 −1 转为该无符号类型得到同一值。把最大值加 1 再存回该类型，结果为 0，因此两个比较均写入 1。预期依次写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/climits>
 
-#ifndef UCHAR_MAX
-#error "UCHAR_MAX is required by this public Header"
-#endif
-static_assert(UCHAR_MAX >= 255);
+extern "C" __global__ __vector__ void example_uchar_max(__gm__ int* out)
+{
+    using T = unsigned char;
+    const T largest = UCHAR_MAX;
+    out[0] = largest == static_cast<T>(-1);
+    out[1] = static_cast<T>(largest + 1u) == 0;
+}
 ```
 
 ## 关联API

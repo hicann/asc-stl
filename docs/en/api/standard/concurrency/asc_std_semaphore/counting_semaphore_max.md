@@ -30,8 +30,6 @@ Header: `<asc/std/semaphore>`.
 
 `asc::std::counting_semaphore::max` returns the maximum value allowed by this type.
 
-This interface is available on the Host and in AI Core SIMT programming.
-
 Standard semantics reference: [cppreference `semaphore`](https://en.cppreference.com/w/cpp/header/semaphore).
 
 ## Function Prototype
@@ -39,7 +37,6 @@ Standard semantics reference: [cppreference `semaphore`](https://en.cppreference
 Member of: [`asc::std::counting_semaphore`](counting_semaphore.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::counting_semaphore class; template parameters and other members are provided by the owning class.
 static constexpr long long max() noexcept;
 ```
 
@@ -55,20 +52,23 @@ No parameters.
 
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+Call the static member `max()` directly in host or AI Core SIMT code. No synchronization object is required.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one SIMT thread with room for four ints in global memory at out. max() returns long long. The binary alias has capacity one. Explicit template arguments 3 and 0 give capacities three and zero. Omitting the template argument selects INT_MAX, so the last comparison writes one. Expected output: `[1, 3, 0, 1]`.
 
 ```cpp
 #include <asc/std/semaphore>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ void example_semaphore_counting_semaphore_max(int* out)
 {
-    static_assert(asc::std::counting_semaphore<2>::max() == 2);
-    return true;
+    out[0] = static_cast<int>(s::binary_semaphore::max());
+    out[1] = static_cast<int>(s::counting_semaphore<3>::max());
+    out[2] = static_cast<int>(s::counting_semaphore<0>::max());
+    out[3] = s::counting_semaphore<>::max() == INT_MAX;
 }
 ```
 

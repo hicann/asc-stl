@@ -28,7 +28,7 @@
 
 Header: `<asc/std/numbers>`.
 
-`asc::std::phi_v` provides the compile-time value of the golden ratio.
+`asc::std::phi_v` represents the golden ratio (1 + √5)/2. Its float instantiation is approximately 1.61803401.
 
 Standard semantics reference: [cppreference `numbers`](https://en.cppreference.com/w/cpp/header/numbers).
 
@@ -42,17 +42,31 @@ template<class Tp> inline constexpr Tp phi_v = __numbers<Tp>::__phi();
 
 ## Constraints
 
-- Provides a float variable template.
+- Both C++17 and C++20 are supported. The type template parameter `Tp` has only a float implementation. Instantiating int, double or long double triggers a compile-time assertion.
+- The two qualified forms, `asc::std::phi_v<float>` and `asc::std::numbers::phi_v<float>`, yield the same binary32 value. The separate named double object is `asc::std::numbers::phi`.
 
 ## Example
 
-The following snippet reads the interface value with concrete template arguments.
+The kernel writes four integers to `out` in global memory. The constant is the golden ratio (1+√5)/2, approximately 1.6180340. In this example, subtracting one gives the short-to-long side ratio, about 0.618. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x3fcf1bbd`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[1618, 618, 1070537661, 1]`.
 
 ```cpp
 #include <asc/std/numbers>
+#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-inline constexpr auto example = asc::std::phi_v<float>;
-static_assert(example > 1.6180338 && example < 1.6180341);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_numbers_phi_v(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::phi_v<float>), const float>);
+    constexpr float value = s::phi_v<float>;
+    constexpr float result = value - 1;
+    out[0] = static_cast<int>(1000 * value);
+    out[1] = static_cast<int>(1000 * result);
+    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
+    out[2] = static_cast<int>(binary32_bits);
+    out[3] = s::phi_v<float> == s::numbers::phi_v<float>;
+}
 ```
 
 ## Related APIs

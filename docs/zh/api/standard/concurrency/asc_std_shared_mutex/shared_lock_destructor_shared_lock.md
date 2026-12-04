@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/shared_mutex>`。
 
-`asc::std::shared_lock::~shared_lock`销毁`shared_lock`对象并结束其生命周期。
+`asc::std::shared_lock::~shared_lock` 在对象仍持锁时调用底层互斥对象的 `unlock_shared()`。空对象或仅关联互斥对象时不执行解锁。
 
 标准语义参考：[cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex)。
 
@@ -48,62 +48,50 @@
 
 ## 约束说明
 
-- shared_lock<Mutex>的mutex_type，default/普通/defer/try/adopt构造、删除copy、move构造/赋值和析构。
-- 有效状态上的lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool及非成员swap。
-- 显式非抛Device SharedLockable域。
-- Host、AI Core SIMD编程 和AI Core SIMT编程。
+若包装器仍持锁，底层对象必须在析构期间保持有效。此时析构调用一次 unlock_shared；若为空或只关联对象，则不调用。
 
 ## 调用示例
 
-以下片段要求object指向已构造的锁包装器；析构会按持有状态释放锁，存储由调用方管理。
+`out` 指向可容纳 4 个 `int` 的全局内存。ReaderState 是单线程示例类型，用计数记录加锁和解锁。空包装器和延迟加锁的包装器均未持锁，析构时解锁次数仍为 0。以普通构造获得所有权后，析构会解锁一次。底层对象在两个作用域结束后仍然有效。预期写入 `[0, 1, 0, 1]`。
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_destructor_shared_lock(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    alignas(lock_type) unsigned char storage[sizeof(lock_type)];
-    auto* guard = ::new (static_cast<void*>(storage)) lock_type(mutex);
-    const bool held = guard->owns_lock() && mutex.locked;
-    guard->~lock_type();
-    return held && !mutex.locked && mutex.unlocks == 1;
+    ReaderState state;
+    {
+        Guard empty;
+        Guard deferred(state, s::defer_lock);
+    }
+    out[0] = state.unlocks;
+    {
+        Guard owner(state);
+        out[1] = state.readers;
+    }
+    out[2] = state.readers;
+    out[3] = state.unlocks;
 }
 ```
 

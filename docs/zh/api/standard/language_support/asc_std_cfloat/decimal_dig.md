@@ -34,24 +34,24 @@
 
 ## 声明
 
-`DECIMAL_DIG`是由`<asc/std/cfloat>`引入的平台`<float.h>`所提供的整型常量宏。具体值由目标平台的浮点格式决定，不应写成固定的替换标识符。
+直接使用 `DECIMAL_DIG`，不带括号。在 950PR 上，表达式的类型为 `int`。
 
 ## 约束说明
 
-- 仅提供编译器ABI实际支持的宏。
+这里的数值取决于目标浮点格式。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+`out` 指向全局内存，可写入 2 个 `int`。DECIMAL_DIG 是整数常量，给出把最宽浮点类型的值写成十进制再读回时足以保留原值的有效位数。示例比较位数，结果均为 1。预期依次写入 `[1, 1]`。
 
 ```cpp
 #include <asc/std/cfloat>
 
-#ifndef DECIMAL_DIG
-#error "DECIMAL_DIG must be provided by asc/std/cfloat"
-#endif
-
-static_assert(DECIMAL_DIG > 0);
+extern "C" __global__ __vector__ void example_decimal_dig(__gm__ int* out)
+{
+    out[0] = DECIMAL_DIG >= DBL_DECIMAL_DIG;
+    out[1] = DECIMAL_DIG >= LDBL_DECIMAL_DIG;
+}
 ```
 
 ## 关联API

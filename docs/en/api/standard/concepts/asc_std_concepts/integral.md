@@ -28,37 +28,62 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::integral` determines the following condition: is_integral_v<T> is true, including bool and the corresponding cv-qualified types.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests whether a type is integral. This includes character types and bool.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_integral is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_integral = asc::std::integral<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool integral = is_integral_v<T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept integral = is_integral_v<T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - is_integral_v<T> is true, including bool and the corresponding cv-qualified types.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 4 `int` values. Top-level const leaves int integral. Float is floating-point. Bool is an integral type despite having only two values. The helper twice uses this condition as a constrained template parameter when native concepts are available and with enable_if_t in C++17. Passing the int value 4 writes 8. Expected output: `[1, 0, 1, 8]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::integral<int>);
-static_assert(!asc::std::integral<double>);
+namespace s = asc::std;
+
+#if defined(__cpp_concepts) && __cpp_concepts >= 201907L
+template <s::integral T>
+#else
+template <class T, s::enable_if_t<s::integral<T>, int> = 0>
+#endif
+CANN_ASC_STL_API constexpr T twice(T value)
+{
+    return value + value;
+}
+
+extern "C" __global__ __vector__ void example_concepts_integral(__gm__ int* out)
+{
+    out[0] = s::integral<const int>;
+    out[1] = s::integral<float>;
+    out[2] = s::integral<bool>;
+    out[3] = twice(4);
+}
 ```
 
 ## Related APIs

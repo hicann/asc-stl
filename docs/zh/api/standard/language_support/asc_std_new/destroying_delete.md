@@ -45,13 +45,33 @@ inline constexpr destroying_delete_t destroying_delete{};
 
 ## 调用示例
 
-以下示例使用普通函数的标签参数，不依赖销毁型delete语法。
+`out` 指向可容纳 2 个 `int` 的全局内存。destroying_delete 是普通标签常量。该示例由调用方提供存储，finish 根据标签显式调用析构函数。计数从 0 变为 1，存储仍属于 Kernel 局部缓冲区。预期写入 `[0, 1]`。
 
 ```cpp
 #include <asc/std/new>
+#include <asc/std/type_traits>
 
-constexpr bool selected(asc::std::destroying_delete_t) { return true; }
-static_assert(selected(asc::std::destroying_delete));
+namespace s = asc::std;
+
+struct record {
+    int* destroyed;
+    CANN_ASC_STL_API ~record() { ++*destroyed; }
+};
+CANN_ASC_STL_API void finish(record* value, s::destroying_delete_t) noexcept
+{
+    value->~record();
+}
+
+extern "C" __global__ __vector__ void example_new_destroying_delete(__gm__ int* out)
+{
+    static_assert(s::is_same_v<decltype(s::destroying_delete), const s::destroying_delete_t>);
+    int destroyed = 0;
+    alignas(record) unsigned char storage[sizeof(record)];
+    auto* p = ::new (static_cast<void*>(storage)) record{&destroyed};
+    out[0] = destroyed;
+    finish(p, s::destroying_delete);
+    out[1] = destroyed;
+}
 ```
 
 ## 关联API

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ratio>`。
 
-`asc::std::ratio_equal_v`在编译期判断两个有理数是否满足名称所指的大小关系。
+`asc::std::ratio_equal_v`比较比例类型 `R1` 和 `R2` 的数值。满足 `R1 == R2` 时为真。该布尔变量模板直接给出结果。
 
 标准语义参考：[cppreference `ratio`](https://en.cppreference.com/w/cpp/header/ratio)。
 
@@ -42,16 +42,32 @@ template<class R1, class R2> inline constexpr bool ratio_equal_v = ratio_equal<R
 
 ## 约束说明
 
-- 分母不得为零；规范化后的分子和分母必须可由`intmax_t`表示。
+传入两个 `ratio` 类型。比较使用约分后的分子和分母，因此 `ratio<2, 4>` 和 `ratio<1, 2>` 表示同一个数。
 
 ## 调用示例
 
-以下片段用具体模板实参和独立预期值检查接口结果。
+单核调用时，`out` 至少容纳 4 个 `int`。传入两个比例类型，用布尔变量模板判断左侧数值 == 右侧数值。先比较两个相等的表示 1/2 与 −2/−4，再依次比较 −1/2 与 1/2、1/2 与 −1/2。最后用 const bool 变量模板比较两个接近 1 的大分数：L=1−1/M 比 R=1−1/(M−1) 更大，直接相乘求交叉积会超出 64 位。预期写入 `[1, 0, 0, 0]`。
 
 ```cpp
 #include <asc/std/ratio>
+#include <asc/std/type_traits>
 
-static_assert((asc::std::ratio_equal_v<asc::std::ratio<1, 2>, asc::std::ratio<1, 3>>) == false);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ratio_ratio_equal_v(__gm__ int* out)
+{
+    using half = s::ratio<1, 2>;
+    using same = s::ratio<-2, -4>;
+    using negative = s::ratio<1, -2>;
+    out[0] = s::ratio_equal_v<half, same>;
+    out[1] = s::ratio_equal_v<negative, half>;
+    out[2] = s::ratio_equal_v<half, negative>;
+    constexpr s::intmax_t M = 9223372036854775807LL;
+    using L = s::ratio<M - 1, M>;
+    using R = s::ratio<M - 2, M - 1>;
+    static_assert(s::is_same_v<decltype(s::ratio_equal_v<L, R>), const bool>);
+    out[3] = s::ratio_equal_v<L, R>;
+}
 ```
 
 ## 关联API

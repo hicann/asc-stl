@@ -28,39 +28,52 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::default_initializable` determines the following condition: T satisfies constructible_from<T>, T{} is valid, and default initialization of T with no arguments is valid; satisfying only zero-initialization or value-initialization is not sufficient.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Checks initialization without arguments, both with empty braces and with no initializer.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_default_initializable is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T>
-inline constexpr bool satisfies_default_initializable = asc::std::default_initializable<T>;
+namespace asc::std {
+template <class T>
+inline constexpr bool default_initializable =
+    constructible_from<T> && __brace_default_initializable<T> && __default_initializable<T>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T>
+concept default_initializable = constructible_from<T> && requires { T{}; } && __default_initializable<T>;
+}
+```
+
+T is the type to inspect. An object type, a reference type or a type with const or volatile qualifiers can be supplied.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - T satisfies constructible_from<T>, T{} is valid, and default initialization of T with no arguments is valid; satisfying only zero-initialization or value-initialization is not sufficient.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 3 `int` values. An int can be default-initialized. A reference must bind to an object. A const int needs an initializer, so the availability of const int value-initialization alone is insufficient. Expected output: `[1, 0, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct no_default { no_default() = delete; };
+namespace s = asc::std;
 
-static_assert(asc::std::default_initializable<int>);
-static_assert(!asc::std::default_initializable<no_default>);
+extern "C" __global__ __vector__ void example_concepts_default_initializable(__gm__ int* out)
+{
+    out[0] = s::default_initializable<int>;
+    out[1] = s::default_initializable<int&>;
+    out[2] = s::default_initializable<const int>;
+}
 ```
 
 ## Related APIs

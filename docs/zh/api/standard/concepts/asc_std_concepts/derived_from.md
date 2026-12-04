@@ -28,41 +28,56 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::derived_from`判定`Derived`与`Base`是否满足`is_base_of_v<Base, Derived>`与`is_convertible_v<const volatile Derived*, const volatile Base*>`同时成立。对不同类类型，这要求公有且无歧义的继承关系；相同的非union类类型也可满足该条件，普通整数类型即使相同也不满足。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断一个类是否就是指定基类，或是否通过公开且无歧义的继承得到该基类。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_derived_from只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class Derived, class Base>
-inline constexpr bool satisfies_derived_from = asc::std::derived_from<Derived, Base>;
+namespace asc::std {
+template <class Derived, class Base>
+inline constexpr bool derived_from = __derived_from_impl<Derived, Base>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class Derived, class Base>
+concept derived_from = is_base_of_v<Base, Derived> && is_convertible_v<const volatile Derived*, const volatile Base*>;
+}
+```
+
+第一个参数 Derived 是待检查的派生类，第二个参数 Base 是目标基类。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - `is_base_of_v<Base, Derived>`与`is_convertible_v<const volatile Derived*, const volatile Base*>`须同时成立；对不同类类型要求公有且无歧义的继承。相同的非union类类型可满足该条件，普通整数类型即使相同也不满足。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 4 个 `int`。公有继承允许从子类指针转为基类指针。私有继承阻止该转换。同一非联合类 Base 满足自身的判断，两个 int 则不满足类继承条件。预期写入 `[1, 0, 1, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-struct base {};
-struct public_derived : base {};
-class private_derived : private base {};
+namespace s = asc::std;
 
-static_assert(asc::std::derived_from<public_derived, base>);
-static_assert(!asc::std::derived_from<private_derived, base>);
+struct Base {};
+struct PublicChild : Base {};
+class HiddenChild : private Base {};
+
+extern "C" __global__ __vector__ void example_concepts_derived_from(__gm__ int* out)
+{
+    out[0] = s::derived_from<PublicChild, Base>;
+    out[1] = s::derived_from<HiddenChild, Base>;
+    out[2] = s::derived_from<Base, Base>;
+    out[3] = s::derived_from<int, int>;
+}
 ```
 
 ## 关联API

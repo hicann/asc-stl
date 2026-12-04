@@ -28,41 +28,59 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::equivalence_relation` determines a binary relation that constitutes an equivalence relation: on top of the four call combinations of `relation` all being valid, the semantics additionally require that `r(a, a)` is true, that the relation is symmetric (`r(a, b)` implies `r(b, a)`), and that it is transitive (`r(a, b)` and `r(b, c)` imply `r(a, c)`). The compiler does not automatically prove these mathematical properties.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Tests a two-argument predicate used to express equivalence. An equivalence relation must also be reflexive, symmetric and transitive, as integer equality is.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_equivalence_relation is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class R, class T, class U>
-inline constexpr bool satisfies_equivalence_relation = asc::std::equivalence_relation<R, T, U>;
+namespace asc::std {
+template <class R, class T, class U>
+inline constexpr bool equivalence_relation = relation<R, T, U>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class R, class T, class U>
+concept equivalence_relation = relation<R, T, U>;
+}
+```
+
+R is the binary predicate type. T and U are the element types. Calls with (T,T), (U,U), (T,U) and (U,T) must all yield Boolean-testable results.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - The syntactic condition is relation<R,T,U>; it additionally requires the relation to be reflexive, symmetric, and transitive. The compiler does not automatically prove these mathematical properties.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 5 `int` values. Equal takes two ints, and short arguments convert to int. An int* cannot convert to int, making the mixed pointer case fail. Integer equality also obeys reflexivity, symmetry and transitivity. The implementer is responsible for these mathematical properties. AlwaysFalse passes the type check, yet comparing 2 with itself returns false. It violates reflexivity and cannot serve as an equivalence relation. Expected output: `[1, 0, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-struct increment { int operator()(int value) const { return value + 1; } };
+namespace s = asc::std;
 
-struct equal { bool operator()(int left, int right) const { return left == right; } };
+struct Equal {
+    CANN_ASC_STL_API bool operator()(int a, int b) const { return a == b; }
+};
 
-static_assert(asc::std::equivalence_relation<equal, int, int>);
-static_assert(!asc::std::equivalence_relation<increment, int, int>);
+struct AlwaysFalse { CANN_ASC_STL_API bool operator()(int, int) const { return false; } };
+
+extern "C" __global__ __vector__ void example_concepts_equivalence_relation(__gm__ int* out)
+{
+    out[0] = s::equivalence_relation<Equal, int, short>;
+    out[1] = s::equivalence_relation<Equal, int, int*>;
+    out[2] = s::equivalence_relation<Equal, int, int>;
+    out[3] = s::equivalence_relation<AlwaysFalse, int, int>;
+    out[4] = AlwaysFalse{}(2, 2);
+}
 ```
 
 ## Related APIs

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cctype>`.
 
-`asc::std::isspace` determines whether the input is a whitespace character (space, horizontal tab, newline, carriage return, form feed, and vertical tab in the C locale); it returns a non-zero value when the condition is satisfied and 0 otherwise.
+`asc::std::isspace` determines whether the input is a whitespace character (space, horizontal tab, newline, carriage return, form feed, and vertical tab in the C locale); it returns nonzero for a match and zero otherwise.
 
 Standard semantics reference: [cppreference `cctype`](https://en.cppreference.com/w/cpp/header/cctype).
 
@@ -46,34 +46,40 @@ int isspace(int value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The character value to classify; it must be representable as an unsigned char or equal to EOF, otherwise the behavior is undefined. |
+| `value` | Input | An `int` holding an unsigned byte value or the end-of-input marker `EOF`. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `int` | Returns a non-zero value if the character satisfies the classification indicated by the interface name, and zero otherwise. |
+| `int` | On device, returns nonzero for space and 0x09–0x0D (tab, newline, vertical tab, form feed, carriage return) and zero otherwise, including for EOF. |
 
 ## Constraints
 
-- The input must be `EOF` or a value representable by `unsigned char`; other negative values do not satisfy the precondition.
-- Host delegates to the current system C locale.
-- The device-side execution environment uses a fixed C locale.
-- The valid input domain is EOF and all 256 unsigned char values.
-- Host, AI Core SIMD programming, and AI Core SIMT programming.
+Pass an int holding EOF or a value representable as unsigned char. Convert a possibly signed char to unsigned char before promotion to int. Preserve EOF when it comes from an input function. Device code uses fixed C-locale rules. Host code delegates to its standard library.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+For a single-core launch, `out` must hold at least 6 `int` values. The function takes an int code representable by unsigned char. The control codes from tab through carriage return and the space character count as whitespace. The exclamation mark is graphical. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 1, 0, 0, 0]`.
 
 ```cpp
 #include <asc/std/cctype>
+#include <stdio.h>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cctype_isspace(__gm__ int* out)
 {
-    return asc::std::isspace('\t') != 0;
+    out[0] = s::isspace('\t') != 0;
+    out[1] = s::isspace('\r') != 0;
+    out[2] = s::isspace(' ') != 0;
+    out[3] = s::isspace('!') != 0;
+    const int high_byte = static_cast<unsigned char>(0xff);
+    out[4] = s::isspace(high_byte) != 0;
+    out[5] = s::isspace(EOF) != 0;
 }
 ```
+
 
 ## Related APIs
 

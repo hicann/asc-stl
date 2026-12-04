@@ -37,7 +37,6 @@ Standard semantics reference: [cppreference `source_location`](https://en.cppref
 Member of: [`asc::std::source_location`](source_location.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::source_location class; template parameters and other members are provided by the enclosing class.
 [[nodiscard]] constexpr uint_least32_t column() const noexcept;
 ```
 
@@ -53,21 +52,23 @@ No parameters.
 
 ## Constraints
 
-- Provides the standard source_location interface.
-- When the compiler cannot directly provide the column, column() uses the fallback value allowed by the standard.
+A default-constructed location returns zero. Explicit values are preserved. If the column builtin is unavailable, automatic capture uses zero for the column.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 2 integer values to `out` in global memory. Record the same line, 17, with two unsigned columns. column() takes no arguments and returns the first column (1) or the unknown column (0). Explicit column values are independent of indentation. Expected output: `[1, 0]`.
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location_column(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    // The current call is written within column 100; 0 indicates that the compiler did not provide the column.
-    return location.column() <= 100 && location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    constexpr auto at_start = s::source_location::current(nullptr, nullptr, 17, 1);
+    constexpr auto unknown = s::source_location::current(nullptr, nullptr, 17, 0);
+    out[0] = at_start.column();
+    out[1] = unknown.column();
 }
 ```
 

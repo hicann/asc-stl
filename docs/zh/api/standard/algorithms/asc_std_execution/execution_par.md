@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/execution>`。
+头文件为 `<asc/std/execution>`。
 
-`asc::std::execution::par`表示并行策略形式；当前版本对应重载使用顺序执行路径。
+`par` 的声明类型是 `const parallel_policy`，按值传参后得到策略类型的副本。
 
 标准语义参考：[cppreference `execution`](https://en.cppreference.com/w/cpp/header/execution)。
 
@@ -36,26 +36,36 @@
 
 ```cpp
 namespace asc::std::execution {
-inline constexpr const parallel_policy par;
+inline constexpr parallel_policy par{};
 }  // namespace asc::std::execution
 ```
 
 ## 约束说明
 
-- 提供四种执行策略类型、对象和特征。
-- 已提供的算法重载采用符合标准的顺序执行语义。
+在 Kernel 中可使用策略类型和常量。调用具体算法前，还需检查该算法的策略重载是否支持当前设备执行方式。策略对象本身不会启动线程或决定并行度。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 3 个 `int`。`par` 是类型为 `const parallel_policy` 的策略常量。用 `auto` 按值复制后，副本的类型为 `parallel_policy`。示例用两个自定义的 `policy_id` 重载演示如何按策略类型选择函数，返回的数字是本例约定的标记。预期写入 `[1, 2, 1]`。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/execution>
+#include <asc/std/type_traits>
 
-auto value = asc::std::execution::par;
+namespace s = asc::std;
 
-static_assert(asc::std::is_same_v<decltype(value), asc::std::execution::parallel_policy>);
+__aicore__ inline int policy_id(s::execution::parallel_policy) { return 2; }
+__aicore__ inline int policy_id(s::execution::sequenced_policy) { return 1; }
+
+extern "C" __global__ __vector__ void example_execution_execution_par(__gm__ int* out)
+{
+    using policy = s::execution::parallel_policy;
+    static_assert(s::is_same_v<decltype(s::execution::par), const policy>);
+    auto copy = s::execution::par;
+    out[0] = s::is_execution_policy_v<decltype(copy)>;
+    out[1] = policy_id(copy);
+    out[2] = policy_id(s::execution::seq);
+}
 ```
 
 ## 关联API

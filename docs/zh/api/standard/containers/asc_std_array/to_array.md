@@ -99,17 +99,33 @@ template<typename T, size_t Size> constexpr array<remove_cv_t<T>, Size> to_array
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+`out` 指向可容纳 5 个 `int` 的全局内存。左值重载把 const int[2] 复制成可写的 array<int,2>；改写副本不会改变源数组。右值重载逐个移动 item，示例的移动构造显式将源值改成 −1，因此能区分复制和移动。预期写入 `[3, -2, 2, 9, -1]`。
 
 ```cpp
 #include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+namespace s = asc::std;
+
+struct item {
+    int value;
+    CANN_ASC_STL_API explicit item(int n) : value(n) {}
+    item(const item&) = delete;
+    CANN_ASC_STL_API item(item&& other) : value(other.value) { other.value = -1; }
+};
+
+extern "C" __global__ __vector__ void example_array_to_array(__gm__ int* out)
 {
-    int source[2] = {2, 4};
-    const auto result = asc::std::to_array(source);
-    source[0] = 9;
-    return result.size() == 2 && result[0] == 2 && result[1] == 4;
+    const int input[] = {3, 8};
+    auto copy = s::to_array(input);
+    copy[0] = -2;
+    item moving[] = {item(5), item(9)};
+    auto moved = s::to_array(s::move(moving));
+    out[0] = input[0];
+    out[1] = copy[0];
+    out[2] = copy.size();
+    out[3] = moved.back().value;
+    out[4] = moving[1].value;
 }
 ```
 

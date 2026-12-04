@@ -1,12 +1,14 @@
 # Header asc/std/concepts
 
-Provides compile-time determination of types and expressions. C++17 uses Boolean variable templates, and C++20 and above use concepts.
+The 32 compile-time conditions accept types as template arguments. They are Boolean variable templates in C++17 and native concepts when a C++20 compiler provides `__cpp_concepts >= 201907L`. The header also supplies the callable object `asc::std::ranges::swap` for exchanging values.
 
 ## Usage
 
 ```cpp
 #include <asc/std/concepts>
 ```
+
+See [assignable_from](assignable_from.md) for a kernel call and its output. Assignment from short into an int lvalue returns int&. A const int reference cannot receive the new value, and plain int is not an lvalue reference.
 
 ## API List
 

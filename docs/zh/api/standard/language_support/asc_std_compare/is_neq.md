@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/compare>`。
 
-`asc::std::is_neq`判断比较类别结果是否满足名称指定的关系。
+`asc::std::is_neq` 计算 `value != 0`，返回 bool，表示比较结果是否不等于零。
 
 标准语义参考：[cppreference `compare`](https://en.cppreference.com/w/cpp/header/compare)。
 
@@ -46,41 +46,36 @@ constexpr bool is_neq(partial_ordering value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被检测的比较类别值（partial_ordering）；判断其是否表示“不相等”关系。 |
+| `value` | 输入 | 待检查的 `partial_ordering` 比较结果，例如 `partial_ordering::less`。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `bool` | 条件成立时返回`true`，否则返回`false`。 |
+| `bool` | 传入 `less`、`greater`、`unordered` 时返回 `true`，其他结果返回 `false`。 |
 
 ## 约束说明
 
 - `weak_ordering`和`strong_ordering`可隐式转换后传入；对`partial_ordering::unordered`，本函数返回`true`。
 
-- 支持ASC比较类别常量、与零比较以及标准类别转换。
-
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+单核调用时，`out` 至少容纳 6 个 `int`。参数类型是 partial_ordering。依次检查 less、equivalent、greater、unordered 是否表示“不等价”。unordered 的结果是 1。最后两个参数分别由 strong_ordering 和 weak_ordering 转换为 partial_ordering。预期写入 `[1, 0, 1, 1, 0, 1]`。
 
 ```cpp
 #include <asc/std/compare>
 
-bool example(asc::std::partial_ordering value)
-{
-    return asc::std::is_neq(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_compare_is_neq(__gm__ int* out)
 {
-    using order = asc::std::partial_ordering;
-    return example(order::less) == true &&
-        example(order::equivalent) == false &&
-        example(order::greater) == true &&
-        example(order::unordered) == true &&
-        asc::std::is_neq(asc::std::weak_ordering::equivalent) == false &&
-        asc::std::is_neq(asc::std::strong_ordering::greater) == true;
+    using P = s::partial_ordering;
+    out[0] = s::is_neq(P::less);
+    out[1] = s::is_neq(P::equivalent);
+    out[2] = s::is_neq(P::greater);
+    out[3] = s::is_neq(P::unordered);
+    out[4] = s::is_neq(s::strong_ordering::equal);
+    out[5] = s::is_neq(s::weak_ordering::greater);
 }
 ```
 

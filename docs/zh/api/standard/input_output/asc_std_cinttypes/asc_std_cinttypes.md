@@ -1,12 +1,14 @@
 # 头文件asc/std/cinttypes
 
-提供定宽整数格式宏和`intmax_t`相关整数转换函数
+提供最大宽度整数的类型与运算，并提供两个十进制输出格式片段 PRIdMAX 和 PRIuMAX。
 
 ## 使用方式
 
 ```cpp
 #include <asc/std/cinttypes>
 ```
+
+用 [imaxdiv](imaxdiv.md) 同时取得商与余数，字段定义见 [imaxdiv_t](imaxdiv_t.md)。如果此前没有定义，本头文件提供 [PRIdMAX](pridmax.md) 与 [PRIuMAX](priumax.md)。其他 `PRI` 输出格式和 `SCN` 输入格式若可用，则来自先前包含的系统头。
 
 ## API列表
 

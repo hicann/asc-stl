@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/shared_mutex>`。
 
-`asc::std::shared_lock::operator=`按所选赋值重载更新对象，并返回规定的结果。
+`asc::std::shared_lock::operator=` 先释放目标当前持有的共享锁，再接管源对象的互斥指针和持锁状态。
 
 标准语义参考：[cppreference `shared_mutex`](https://en.cppreference.com/w/cpp/header/shared_mutex)。
 
@@ -37,8 +37,8 @@
 所属类型：[`asc::std::shared_lock`](shared_lock.md)。
 
 ```cpp
-// asc::std::shared_lock 类内的声明节选；模板形参和其他成员由所属类提供。
 shared_lock<Mutex>& operator=(shared_lock<Mutex>&& other) noexcept;
+shared_lock& operator=(const shared_lock&) = delete;
 ```
 
 ## 参数说明
@@ -53,65 +53,66 @@ shared_lock<Mutex>& operator=(shared_lock<Mutex>&& other) noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `shared_lock<Mutex> &` | 返回更新后的当前对象引用，可继续进行赋值或复合操作。 |
+| `shared_lock<Mutex> &` | 目标对象本身的引用，即 `*this`。 |
 
 ## 约束说明
 
-- shared_lock<Mutex>的mutex_type，default/普通/defer/try/adopt构造、删除copy、move构造/赋值和析构。
-- 有效状态上的lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool及非成员swap。
-- 显式非抛Device SharedLockable域。
-- Host、AI Core SIMD编程 和AI Core SIMT编程。
+当目标原先持锁时，移动赋值会先对目标原对象调用 unlock_shared。使用两个不同的包装器后，源为空，目标继承源的关联指针和所有权。
 
 ## 调用示例
 
-以下Host片段使用标准锁对象演示调用；调用方须遵守锁的所有权和生命周期约束。
+`out` 指向可容纳 11 个 `int` 的全局内存。ReaderState 是单线程示例类型，用计数记录加锁和解锁。源和目标是两个不同的包装器，分别持有不同对象的共享锁。移动赋值先释放目标原有的锁，再接管源的指针和所有权。源变为空，返回值引用目标，新的锁在目标析构时释放。复制赋值已删除。 从只关联的包装器移动赋值会保留关联，读者数仍为零。当前实现中，持锁包装器对自身移动赋值会解锁一次并变为空状态。预期写入 `[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0]`。
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <new>
+#include <asc/std/type_traits>
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
+namespace s = asc::std;
+
+struct ReaderState {
+    int readers = 0;
     int unlocks = 0;
-    void lock()
+    bool available = true;
+    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
+    CANN_ASC_STL_API bool try_lock_shared() noexcept
     {
-        locked = true;
-    }
-    bool try_lock()
-    {
-        if (locked)
-            return false;
-        locked = true;
+        if (!available) return false;
+        ++readers;
         return true;
     }
-    void unlock()
+    CANN_ASC_STL_API void unlock_shared() noexcept
     {
-        locked = false;
+        --readers;
         ++unlocks;
     }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
-    }
 };
+using Guard = s::shared_lock<ReaderState>;
 
-bool example()
+extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_operator_assign(__gm__ int* out)
 {
-    using lock_type = asc::std::shared_lock<example_mutex>;
-    example_mutex mutex;
-    lock_type source(mutex);
-    lock_type target;
-    target = static_cast<lock_type&&>(source);
-    return target.owns_lock() && target.mutex() == &mutex && !source.owns_lock() && source.mutex() == nullptr;
+    ReaderState original, replacement;
+    {
+        Guard target(original);
+        Guard source(replacement);
+        Guard& result = (target = static_cast<Guard&&>(source));
+        out[0] = &result == &target;
+        out[1] = original.unlocks;
+        out[2] = target.mutex() == &replacement && target.owns_lock();
+        out[3] = source.mutex() == nullptr && !source.owns_lock();
+    }
+    out[4] = replacement.unlocks;
+    out[5] = s::is_copy_assignable_v<Guard>;
+    ReaderState deferred_state;
+    Guard deferred(deferred_state, s::defer_lock), target;
+    target = static_cast<Guard&&>(deferred);
+    out[6] = target.mutex() == &deferred_state && !target.owns_lock();
+    out[7] = deferred.mutex() == nullptr;
+    out[8] = deferred_state.readers;
+    target.lock();
+    Guard& same = target;
+    target = static_cast<Guard&&>(same);
+    out[9] = deferred_state.unlocks;
+    out[10] = target.mutex() != nullptr || target.owns_lock();
 }
 ```
 

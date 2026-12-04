@@ -34,11 +34,15 @@ Standard semantics reference: [cppreference `concepts`](https://en.cppreference.
 
 ## Declaration
 
-swap is an inline constexpr customization point object whose actual implementation class is not part of the public interface. The following only queries the type of this object; swap_object_type is an example alias. The call form is asc::std::ranges::swap(left, right).
+The callable object `swap` belongs to `asc::std::ranges`. Calling `swap(left, right)` exchanges the two arguments in place and returns `void`.
 
 ```cpp
-using swap_object_type = decltype(asc::std::ranges::swap);
+namespace asc::std::ranges {
+inline constexpr __swap_detail::__fn swap{};
+}
 ```
+
+When the type’s associated namespace provides an applicable `swap`, both arguments are forwarded to it. Equal-length arrays are accepted by reference if their elements can be swapped. The fallback accepts two modifiable lvalues of the same type and uses move construction and move assignment.
 
 ## Constraints
 
@@ -48,20 +52,41 @@ using swap_object_type = decltype(asc::std::ranges::swap);
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 9 `int` values. One call name handles three cases. Two ints exchange values and equal-length arrays swap corresponding elements. For Box, lookup finds swap in the type's own namespace. The final flag 1 confirms that the custom operation ran. Expected output: `[2, 1, 5, 6, 3, 4, 8, 7, 1]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-bool example()
+namespace s = asc::std;
+
+namespace swap_demo {
+struct Box { int value; bool used_custom_swap = false; };
+CANN_ASC_STL_API void swap(Box& a, Box& b) noexcept
 {
-    int left = 1;
-    int right = 2;
-    asc::std::ranges::swap(left, right);
-    int first[2] = {3, 4};
-    int second[2] = {5, 6};
-    asc::std::ranges::swap(first, second);
-    return left == 2 && right == 1 && first[0] == 5 && second[1] == 4;
+    int saved = a.value;
+    a.value = b.value;
+    b.value = saved;
+    a.used_custom_swap = b.used_custom_swap = true;
+}
+}
+
+extern "C" __global__ __vector__ void example_concepts_ranges_swap(__gm__ int* out)
+{
+    int a = 1, b = 2;
+    s::ranges::swap(a, b);
+    int first[] = {3, 4}, second[] = {5, 6};
+    s::ranges::swap(first, second);
+    swap_demo::Box left{7}, right{8};
+    s::ranges::swap(left, right);
+    out[0] = a;
+    out[1] = b;
+    out[2] = first[0];
+    out[3] = first[1];
+    out[4] = second[0];
+    out[5] = second[1];
+    out[6] = left.value;
+    out[7] = right.value;
+    out[8] = left.used_custom_swap;
 }
 ```
 

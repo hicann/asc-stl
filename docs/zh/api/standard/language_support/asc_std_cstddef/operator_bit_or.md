@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cstddef>`。
 
-`asc::std::operator|`对std::byte值执行对应的按位或移位操作。
+保留任一操作数中为 1 的位，返回新的 asc::std::byte。
 
 标准语义参考：[cppreference `cstddef`](https://en.cppreference.com/w/cpp/header/cstddef)。
 
@@ -46,34 +46,35 @@ constexpr byte operator|(byte lhs, byte rhs) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `lhs` | 输入 | 参与按位或的左byte操作数。 |
-| `rhs` | 输入 | 参与按位或的右byte操作数。 |
+| `lhs` | 输入 | 左操作数，类型为 `byte`。 |
+| `rhs` | 输入 | 右操作数，类型为 `byte`。 |
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `byte` | 返回对`byte`操作数执行对应按位或移位运算后的值。 |
+| `byte` | 保留任一操作数中为 1 的位。 |
 
 ## 约束说明
 
-- 提供标准声明。
+操作数使用 asc::std::byte；要按整数读取结果，可使用 to_integer。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。两个操作数的类型都是 byte。结果 0xf3 表示至少一者置位的位。运算返回新的 byte，原值仍为 240。预期依次写入 `[243, 240]`。
 
 ```cpp
 #include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::byte lhs, asc::std::byte rhs)
-{
-    return asc::std::operator|(lhs, rhs);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_operator_bit_or(__gm__ int* out)
 {
-    return asc::std::to_integer<unsigned int>(example(asc::std::byte{3}, asc::std::byte{5})) == 7u;
+    s::byte value{0xf0};
+    const s::byte mask{0x33};
+    const s::byte result = (value | mask);
+    out[0] = s::to_integer<int>(result);
+    out[1] = s::to_integer<int>(value);
 }
 ```
 

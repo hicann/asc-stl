@@ -46,7 +46,7 @@ template<class ForwardIterator, class T> constexpr void iota(ForwardIterator fir
 
 | 参数名 | 描述 |
 | --- | --- |
-| `ForwardIterator` | 待填充范围的迭代器类型；须可写入所指元素并向后遍历。 |
+| `ForwardIterator` | 可写入元素并前进到下一位置的迭代器类型。 |
 | `T` | 填充起始值的类型；递增后须能赋值给范围元素，二者类型可以不同；须支持 ++ 自增。 |
 
 **函数参数**
@@ -68,16 +68,27 @@ template<class ForwardIterator, class T> constexpr void iota(ForwardIterator fir
 
 ## 调用示例
 
-以下示例将四个输出元素依次填为1、2、3、4。
+单核调用时，`out` 至少容纳 6 个 `int`。两个 int 指针给出三个可写位置。第一项收到初值 −1，之后每写一项加 1。函数返回 void，结果保存在数组里。空区间保留原值 7。初始值也可以是 short，它每次递增后赋给输出区间的 int 元素。预期依次写入 `[-1, 0, 1, 7, -3, -2]`。
 
 ```cpp
 #include <asc/std/numeric>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_iota(__gm__ int* out)
 {
-    int output[4] = {};
-    asc::std::iota(output, output + 4, 1);
-    return output[0] == 1 && output[1] == 2 && output[2] == 3 && output[3] == 4;
+    int values[3] = {};
+    s::iota(values, values + 3, -1);
+    for (int i = 0; i < 3; ++i) {
+        out[i] = values[i];
+    }
+    int untouched = 7;
+    s::iota(&untouched, &untouched, 100);
+    out[3] = untouched;
+    int values2[2]{};
+    s::iota(values2, values2 + 2, static_cast<short>(-3));
+    out[4] = values2[0];
+    out[5] = values2[1];
 }
 ```
 

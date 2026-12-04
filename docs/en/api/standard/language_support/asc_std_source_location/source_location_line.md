@@ -37,7 +37,6 @@ Standard semantics reference: [cppreference `source_location`](https://en.cppref
 Member of: [`asc::std::source_location`](source_location.md).
 
 ```cpp
-// Excerpt of the declaration inside the asc::std::source_location class; template parameters and other members are provided by the enclosing class.
 [[nodiscard]] constexpr uint_least32_t line() const noexcept;
 ```
 
@@ -53,20 +52,24 @@ No parameters.
 
 ## Constraints
 
-- Provides the standard source_location interface.
-- When the compiler cannot directly provide the column, column() uses the fallback value allowed by the standard.
+A default-constructed location returns zero. The third argument to `current` sets the line number. If omitted, a compiler with a line-number builtin records the line of the call.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The kernel writes 2 integer values to `out` in global memory. line() takes no arguments and returns an unsigned line number with at least 32 value bits. The first comparison tracks the call even if the example moves. The second checks that an explicit zero line is preserved. Expected output: `[1, 0]`.
 
 ```cpp
 #include <asc/std/source_location>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_source_location_source_location_line(__gm__ int* out)
 {
-    const auto location = asc::std::source_location::current();
-    return location.line() > 0 && location.file_name()[0] != '\0' && location.function_name()[0] != '\0';
+    constexpr unsigned expected = __LINE__ + 1;
+    constexpr auto captured = s::source_location::current();
+    constexpr auto zero = s::source_location::current(nullptr, nullptr, 0);
+    out[0] = captured.line() == expected;
+    out[1] = zero.line();
 }
 ```
 

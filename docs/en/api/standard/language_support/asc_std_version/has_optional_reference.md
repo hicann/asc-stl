@@ -26,27 +26,39 @@
 
 ## Description
 
-Header: `<asc/std/version>`.
-
-`CANN_ASC_STL_HAS_OPTIONAL_REFERENCE` queries whether ASC-STL provides the listed reference interfaces of optional<T&>.
+Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_OPTIONAL_REFERENCE` to find out whether you can bind an optional reference to an existing object with `optional<T&>` in the current configuration.
 
 ## Declaration
 
-This object-like macro is available starting from C++17 and expands to an integer constant expression with the value 0 or 1; it can be used in `#if` conditional compilation.
+This integer macro takes no arguments. Use its name directly in `#if` in C++17 and later.
 
 ## Constraints
 
-- The value describes the capability of the selected interface subset of ASC-STL in the current configuration; it does not indicate a complete implementation of an entire ISO standard version and does not describe the Host `std` namespace.
-- When the value is 1, the concrete operation must still satisfy the type, overload, execution location, resource, and constant-evaluation constraints of the corresponding API.
+This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-The following snippet checks the value form of a capability-query macro; for how to use the concrete facility, see the corresponding API page.
+For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. optional<int&> binds to an existing int. Writing 9 through the reference updates the original variable. The default-constructed optional has no referent. Expected output: `[9, 0]`.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/optional>
 
-static_assert(CANN_ASC_STL_HAS_OPTIONAL_REFERENCE == 0 || CANN_ASC_STL_HAS_OPTIONAL_REFERENCE == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_optional_reference(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+    int n = 3;
+    s::optional<int&> ref{n};
+    *ref = 9;
+    s::optional<int&> empty{};
+    out[0] = n;
+    out[1] = empty.has_value();
+    #else
+    out[0] = -1;
+    #endif
+}
 ```
 
 ## Related APIs

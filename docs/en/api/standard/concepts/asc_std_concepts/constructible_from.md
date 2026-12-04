@@ -28,37 +28,57 @@
 
 Header: `<asc/std/concepts>`.
 
-`asc::std::constructible_from` determines the following condition: T satisfies destructible, and is_constructible_v<T,Args...> is true.
-
-C++17 provides an `inline constexpr bool` variable template of the same name; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 the name can also be used together with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
+Checks whether the supplied argument types can construct an object whose destructor cannot throw.
 
 Standard semantics reference: [cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts).
 
 ## Declaration
 
-This public name is an inline constexpr bool variable template in C++17 and a native concept in C++20 and above with concepts enabled. The two forms have the same template parameters. The following queries the Boolean value through the already-defined public name; it is not a forward declaration of the concept; satisfies_constructible_from is only the query name used in the example.
+C++17 variable template
 
 ```cpp
-template<class T, class... Args>
-inline constexpr bool satisfies_constructible_from = asc::std::constructible_from<T, Args...>;
+namespace asc::std {
+template <class T, class... Args>
+inline constexpr bool constructible_from = destructible<T> && is_constructible_v<T, Args...>;
+}
 ```
+
+C++20 concept
+
+```cpp
+namespace asc::std {
+template <class T, class... Args>
+concept constructible_from = destructible<T> && is_constructible_v<T, Args...>;
+}
+```
+
+T is the target type. Args... lists zero or more constructor argument types in order.
 
 ## Constraints
 
-- The C++17 variable template does not participate in concept constraint subsumption.
 - T satisfies destructible, and is_constructible_v<T,Args...> is true.
-- The same-named condition can be used in static_assert or SFINAE from C++17 onward; the native concept, requires, and constraint subsumption require the corresponding C++20 language support.
-- The condition query only checks the expressible type and expression properties; it does not actually construct, swap, or call objects, and does not replace the corresponding runtime semantic preconditions.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For a single-core launch, `out` must hold at least 5 `int` values. Direct construction accepts Count's explicit int constructor. Omitting the argument fails because Count has no default constructor. An int reference can be initialized from an int lvalue. Pair takes int followed by const int*. Supplying these argument types in order succeeds. Reversing them fails. Expected output: `[1, 0, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::constructible_from<int, int>);
-static_assert(!asc::std::constructible_from<void>);
+namespace s = asc::std;
+
+struct Count { CANN_ASC_STL_API explicit Count(int); };
+
+struct Pair { CANN_ASC_STL_API Pair(int, const int*); };
+
+extern "C" __global__ __vector__ void example_concepts_constructible_from(__gm__ int* out)
+{
+    out[0] = s::constructible_from<Count, int>;
+    out[1] = s::constructible_from<Count>;
+    out[2] = s::constructible_from<int&, int&>;
+    out[3] = s::constructible_from<Pair, int, const int*>;
+    out[4] = s::constructible_from<Pair, const int*, int>;
+}
 ```
 
 ## Related APIs

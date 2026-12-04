@@ -28,9 +28,7 @@
 
 头文件路径为：`<asc/std/cwctype>`。
 
-`asc::std::iswctype`按当前支持的C区域设置规则分类输入字符。
-
-该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
+`asc::std::iswctype` 检查给定宽字符是否属于描述符指定的类。
 
 标准语义参考：[cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype)。
 
@@ -53,31 +51,35 @@ int iswctype(wint_t value, wctype_t descriptor) noexcept;
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `int` | 字符满足接口名称所指分类时返回非零值，否则返回零。 |
+| `int` | 字符属于描述符指定的类时返回非零。设备对不匹配的字符和 WEOF 返回 0。 |
 
 ## 约束说明
 
-- descriptor须来自同一区域设置下wctype成功返回的非零描述符；区域设置变更后重新取得描述符。不得把未知名称返回的0当作有效描述符。
-
-- Host行为由系统`<cwctype>`实现，受当前C语言区域设置影响。
-- Device的宽字符分类及大小写转换固定使用C locale。
-- Host提供完整接口，设备端仅提供C语言区域设置相关接口。
+用 `wctype` 取得分类标识。跨环境使用时，应先检查标识非零，且在取得标识的同一环境及区域设置下调用。设备端遇到未知标识返回 0。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 4 个 `int`。第一个参数是 wint_t 字符编码，第二个是 wctype_t 分类标识。digit 匹配 '0'，字母 A 和结束标记 WEOF 都不匹配。设备对未知名称的零描述符返回 0；可移植代码先检查描述符是否有效。预期写入 `[1, 0, 0, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_iswctype(__gm__ int* out)
 {
-    const auto descriptor = asc::std::wctype("alpha");
-    return descriptor != 0 && asc::std::iswctype(L'A', descriptor) != 0;
+    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
+    const s::wctype_t category = s::wctype(digit);
+    out[0] = s::iswctype(L'0', category) != 0;
+    out[1] = s::iswctype(L'A', category) != 0;
+    out[2] = s::iswctype(WEOF, category) != 0;
+    const char missing[] = {'?', '\0'};
+    out[3] = s::iswctype(L'9', s::wctype(missing)) != 0;
 }
 ```
+
 
 ## 关联API
 

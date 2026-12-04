@@ -26,17 +26,13 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cstdlib>`。
-
-`asc::std::labs`返回对应宽度有符号整数的绝对值。
-
-标准语义参考：[cppreference `cstdlib`](https://en.cppreference.com/w/cpp/header/cstdlib)。
+包含 `<asc/std/cstdlib>`。 `asc::std::labs` 接收一个 `long` 整数，返回同一类型的绝对值。
 
 ## 函数原型
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr long labs(long value) noexcept;
+constexpr long labs(long value) noexcept;
 } // namespace asc::std
 ```
 
@@ -56,23 +52,25 @@ namespace asc::std {
 
 ## 约束说明
 
-- 提供整数重载及相应结果类型。
+调用前排除 `long` 的最小负数，因为其绝对值超出了 `long` 的最大值。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+`out` 指向全局内存，可写入 6 个 `int`。labs 接收并返回 long。负数取反，零与正数保持原值；只应传入绝对值可由 long 表示的输入。最后三项分别选取同一头文件中 abs 的 int、long 和 long long 重载。预期写入 `[7, 0, 7, 1, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-decltype(auto) example(long value)
-{
-    return asc::std::labs(value);
-}
+namespace s = asc::std;
 
-bool verify_example()
+extern "C" __global__ __vector__ void example_cstdlib_labs(__gm__ int* out)
 {
-    return example(-7) == 7;
+    out[0] = static_cast<int>(s::labs(-7L));
+    out[1] = static_cast<int>(s::labs(0L));
+    out[2] = static_cast<int>(s::labs(7L));
+    out[3] = s::abs(-7) == 7;
+    out[4] = s::abs(-7L) == 7L;
+    out[5] = s::abs(-7LL) == 7LL;
 }
 ```
 

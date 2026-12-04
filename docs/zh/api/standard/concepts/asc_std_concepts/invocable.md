@@ -28,39 +28,62 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::invocable`判定以下条件：按INVOKE规则对转发后的Fn与Args...调用有效，支持普通可调用对象以及符合规则的成员指针调用。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+判断给定的实参类型能否调用一个函数、函数对象或成员指针。此检查在编译期完成。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_invocable只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class Fn, class... Args>
-inline constexpr bool satisfies_invocable = asc::std::invocable<Fn, Args...>;
+namespace asc::std {
+template <class Fn, class... Args>
+inline constexpr bool invocable = is_invocable_v<Fn, Args...>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class Fn, class... Args>
+concept invocable = requires(Fn&& function, Args&&... arguments) {
+    ::asc::std::invoke(::asc::std::forward<Fn>(function), ::asc::std::forward<Args>(arguments)...);
+};
+}
+```
+
+Fn 可以是函数、函数对象或成员指针。Args... 按调用顺序给出零个或多个参数类型。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - 按INVOKE规则对转发后的Fn与Args...调用有效，支持普通可调用对象以及符合规则的成员指针调用。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 5 个 `int`。IsPositive 接受一个 int，不能接收 int 指针。数据成员指针配合 Record 左值也可由 invoke 读取，对应第三项为真。 Binary 是接收 int 和 const int* 的函数指针。完整参数列表可调用，省略两个参数不可调用。预期写入 `[1, 0, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-struct increment { int operator()(int value) const { return value + 1; } };
+namespace s = asc::std;
 
-static_assert(asc::std::invocable<increment, int>);
-static_assert(!asc::std::invocable<increment, int*>);
+struct IsPositive {
+    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+};
+struct Record { int id; };
+
+using Binary = int (*)(int, const int*);
+
+extern "C" __global__ __vector__ void example_concepts_invocable(__gm__ int* out)
+{
+    out[0] = s::invocable<IsPositive, int>;
+    out[1] = s::invocable<IsPositive, int*>;
+    out[2] = s::invocable<int Record::*, Record&>;
+    out[3] = s::invocable<Binary, int, const int*>;
+    out[4] = s::invocable<Binary>;
+}
 ```
 
 ## 关联API

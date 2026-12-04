@@ -26,9 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/cerrno>`。
-
-`errno`是Host上可修改的int左值宏，用于读取C兼容接口规定的错误码；应按具体接口约定判断何时读取，成功调用不保证清零。Device不提供errno状态。
+`<asc/std/cerrno>` 在 Host 上提供 `errno`。它可作为 `int` 变量读取和赋值。先按所调用函数的约定检查是否失败，再读取错误码。成功的调用可以保留旧值。
 
 ## 声明
 
@@ -44,9 +42,9 @@ Host通过公开头文件取得平台`<cerrno>`的errno宏；具体展开式由�
 - Device仅提供EDOM、EILSEQ、ERANGE三个错误码常量，不提供errno对象。
 - 只在具体C接口约定的失败条件成立时解释该错误码；需要区分旧错误时由调用方先清零。
 
-## 调用示例
+## Host 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+先保存本线程的错误码，将其清零并检查，再恢复原值。
 
 ```cpp
 #include <asc/std/cerrno>
@@ -58,6 +56,32 @@ bool example()
     const bool cleared = errno == 0;
     errno = saved;
     return cleared;
+}
+```
+
+## 调用示例
+
+`out` 指向全局内存，可写入 1 个 `int`。设备端没有可读写的 errno 对象。这个 Kernel 在执行除法前检查除数，并通过调用方的状态槽返回 EDOM。预期写入 `[33]`。
+
+```cpp
+#include <asc/std/cerrno>
+
+extern "C" __global__ __vector__ void example_cerrno_errno(__gm__ int* out)
+{
+    const int divisor = 0;
+    out[0] = divisor == 0 ? EDOM : 0;
+}
+```
+
+设备端尝试给 errno 赋值应当编译失败。
+
+```cpp
+#include <asc/std/cerrno>
+
+extern "C" __global__ __vector__ void rejected_example_cerrno_errno(__gm__ int* out)
+{
+    errno = EDOM;
+    out[0] = errno;
 }
 ```
 

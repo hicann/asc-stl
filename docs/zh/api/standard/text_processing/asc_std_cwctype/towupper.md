@@ -30,8 +30,6 @@
 
 `asc::std::towupper`将小写字母转换为对应大写字母；无对应转换时返回原值。
 
-该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
-
 标准语义参考：[cppreference `cwctype`](https://en.cppreference.com/w/cpp/header/cwctype)。
 
 ## 函数原型
@@ -48,32 +46,38 @@ wint_t towupper(wint_t value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待转换大小写的宽字符（wint_t）；取值须可表示为宽字符或等于WEOF，等于WEOF时原样返回。 |
+| `value` | 输入 | 宽字符的 `wint_t` 编码，也可以传入结束标记 `WEOF`。 |
 
 ## 返回值说明
 
-| 返回值类型 | 含义 |
+| 返回类型 | 含义 |
 | --- | --- |
-| `wint_t` | 返回按指定字符转换规则得到的宽字符。 |
+| `wint_t` | 将 a–z 映射到 A–Z；设备对其他输入保留原值，包括 WEOF。 |
 
 ## 约束说明
 
-- Host行为由系统`<cwctype>`实现，受当前C语言区域设置影响。
-- Device的宽字符分类及大小写转换固定使用C locale。
-- Host提供完整接口，设备端仅提供C语言区域设置相关接口。
+传入 wint_t 类型的宽字符值，或结束标记 WEOF。Host 要求普通输入可以用 wchar_t 表示。设备使用固定 C 规则；Host 委托给标准库并遵循它的字符分类规则。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+单核调用时，`out` 至少容纳 6 个 `int`。参数与返回值的类型均为 wint_t。将 a、z 转为 A、Z，已经是大写的 Z 保持原值。数字字符 7 保持编码 55。宽字符结束标记 WEOF 原样返回，最后一项比较为真。另检查有效的非 ASCII 宽字符 U+00E9。此实现保留原宽字符值。预期写入 `[65, 90, 90, 55, 1, 1]`。
 
 ```cpp
 #include <asc/std/cwctype>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_cwctype_towupper(__gm__ int* out)
 {
-    return asc::std::towupper(L'a') == L'A';
+    out[0] = static_cast<int>(s::towupper(L'a'));
+    out[1] = static_cast<int>(s::towupper(L'z'));
+    out[2] = static_cast<int>(s::towupper(L'Z'));
+    out[3] = static_cast<int>(s::towupper(L'7'));
+    out[4] = s::towupper(WEOF) == WEOF;
+    out[5] = s::towupper(0xe9u) == 0xe9u;
 }
 ```
+
 
 ## 关联API
 

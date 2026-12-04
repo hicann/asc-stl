@@ -28,37 +28,52 @@
 
 头文件路径为：`<asc/std/concepts>`。
 
-`asc::std::common_reference_with`判定以下条件：common_reference_t<T,U>与common_reference_t<U,T>须相同，且T和U都可转换为该公共引用类型。
-
-C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
+两个类型的值能否转换为同一种公共引用类型。交换两个模板参数后，得到的公共引用类型必须相同。
 
 标准语义参考：[cppreference `concepts`](https://en.cppreference.com/w/cpp/header/concepts)。
 
 ## 声明
 
-本公开名称在C++17中为inline constexpr bool变量模板；启用concepts的C++20及以上为原生concept。两种形式模板参数相同。以下以已定义的公开名称查询布尔值，不是概念前置声明；satisfies_common_reference_with只是示例中的查询名称。
+C++17 中的变量模板
 
 ```cpp
-template<class T, class U>
-inline constexpr bool satisfies_common_reference_with = asc::std::common_reference_with<T, U>;
+namespace asc::std {
+template <class T, class U>
+inline constexpr bool common_reference_with = __common_reference_with_impl<T, U>;
+}
 ```
+
+C++20 中的概念
+
+```cpp
+namespace asc::std {
+template <class T, class U>
+concept common_reference_with = same_as<common_reference_t<T, U>, common_reference_t<U, T>> &&
+    convertible_to<T, common_reference_t<T, U>> && convertible_to<U, common_reference_t<T, U>>;
+}
+```
+
+T 和 U 是要用同一种引用或值来表示的两个类型；请保留实际的引用及 const 限定。
 
 ## 约束说明
 
-- C++17变量模板不参与concept约束偏序。
 - common_reference_t<T,U>与common_reference_t<U,T>须相同，且T和U都可转换为该公共引用类型。
-- 同名条件从C++17起可用于static_assert或SFINAE；原生concept、requires及约束偏序需要相应C++20语言支持。
-- 条件查询只检查可表达的类型与表达式性质，不实际构造、交换或调用对象，也不替代相应的运行期语义前提。
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+单核调用时，`out` 至少容纳 3 个 `int`。int& 和 const int& 都能转为 const int&。int& 与 int* 没有共同表示。最后一组可以用 const int* 表示同一指针值。预期写入 `[1, 0, 1]`。
 
 ```cpp
 #include <asc/std/concepts>
 
-static_assert(asc::std::common_reference_with<int&, const int&>);
-static_assert(!asc::std::common_reference_with<int, void>);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_concepts_common_reference_with(__gm__ int* out)
+{
+    out[0] = s::common_reference_with<int&, const int&>;
+    out[1] = s::common_reference_with<int&, int*>;
+    out[2] = s::common_reference_with<int*&, const int*>;
+}
 ```
 
 ## 关联API

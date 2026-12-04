@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/exception>`。
 
-`asc::std::terminate`终止当前执行且不会返回。Host调用当前标准终止处理函数；设备侧结束当前设备执行。
+`asc::std::terminate`终止当前执行且不会返回。Host 调用当前安装的终止处理函数。Kernel 调用时会触发设备故障。
 
 标准语义参考：[cppreference `exception`](https://en.cppreference.com/w/cpp/header/exception)。
 
@@ -36,7 +36,7 @@
 
 ```cpp
 namespace asc::std {
-void terminate() noexcept;
+[[noreturn]] void terminate() noexcept;
 } // namespace asc::std
 ```
 
@@ -46,40 +46,30 @@ void terminate() noexcept;
 
 ## 返回值说明
 
-无返回值。
+返回类型为 `void`。一旦进入此函数，控制流就停在终止路径，调用者后面的语句不会执行。
 
 ## 约束说明
 
-- 调用后不会返回。
-- Host调用当前标准终止处理函数。
+- `[[noreturn]]` 表示调用者无法继续执行；`noexcept` 表示此函数不会向调用者抛出 C++ 异常。
 - AI Core SIMD和AI Core SIMT编程中终止当前设备执行。设备故障的具体状态码不属于接口保证。
 
 ## 调用示例
 
-以下代码用于毕昇ASC翻译单元，分别展示Host提交侧与AI Core设备函数中的调用。
+单核调用时，`out` 至少容纳 1 个 `int`。调用方把一个 int 类型的就绪标志预先写入 out[0]。任意非零值表示数据已就绪，Kernel 会把该位置改写为 1。若输入为 0，则调用无参数的 terminate() 结束设备执行，后面的赋值不会发生。零输入的分支不会正常返回。对于非零输入，预期写入 `[1]`。
 
 ```cpp
 #include <asc/std/exception>
-#include <cstdio>
-#include <cstdlib>
-#include <exception>
 
-#if defined(__CCE__) || defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-__aicore__ void device_example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_exception_terminate(__gm__ int* out)
 {
-    asc::std::terminate();
+    static_assert(noexcept(s::terminate()));
+    if (out[0] == 0) {
+        s::terminate();
+    }
+    out[0] = 1;
 }
-#else
-int main()
-{
-    ::std::set_terminate([] {
-        ::std::puts("ASC_STL_TERMINATE_HANDLER_PASS");
-        ::std::fflush(stdout);
-        ::std::_Exit(42);
-    });
-    asc::std::terminate();
-}
-#endif
 ```
 
 ## 关联API

@@ -52,21 +52,24 @@ No parameters.
 
 ## Constraints
 
-- Host uses the standard clock.
-- In AI Core SIMD programming, get_sys_cnt is used; in AI Core SIMT programming, clock64 is used.
-- The device-side counter frequency is the 1 GHz declared on this page, and difftime only performs the value computation.
+A SIMD kernel reads get_sys_cnt and a SIMT kernel reads clock64. Compare readings of the same counter and account for wraparound. Converting the difference to seconds requires the time base of that counter.
+
+The Host forwards to ::clock(), which reports processor time consumed by the program and may return clock_t(-1) when unavailable.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+The kernel writes one integer to `out` in global memory. Read the local counter twice on the same execution unit. Over this interval without wraparound, the second reading may equal or exceed the first. The readings are ticks and do not identify a calendar date. Expected output: `[1]`.
 
 ```cpp
 #include <asc/std/ctime>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_ctime_clock(__gm__ int* out)
 {
-    const auto value = asc::std::clock();
-    return value != static_cast<asc::std::clock_t>(-1);
+    const s::clock_t begin = s::clock();
+    const s::clock_t end = s::clock();
+    out[0] = end >= begin;
 }
 ```
 

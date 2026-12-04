@@ -26,28 +26,35 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/version>`。
-
-`CANN_ASC_STL_HAS_FORMAT`查询ASC-STL是否提供带类型格式化的consteval校验接口。
+包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_FORMAT` 可以判断当前配置能否在编译期检查格式字符串。
 
 ## 声明
 
-该对象式宏从C++17起可使用，展开为值为0或1的整型常量表达式，可用于`#if`条件编译。
+这是一个无参数的整型宏。从 C++17 起可在 `#if` 中直接写宏名。
 
 ## 约束说明
 
-- 值描述当前配置中ASC-STL已选接口子集的能力，不表示整个ISO标准版本的完整实现，也不描述Host的`std`命名空间。
-- 值为1时，具体操作仍须满足相应API的类型、重载、执行位置、资源与常量求值约束。
-- 只有语言模式与编译器提供所需的`consteval`能力时值为1；C++17结果聚合由`CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT`单独查询。
+C++17 下为 0。C++20 及以上模式中，编译器支持 `consteval`（标准特性宏或毕昇关键字检测）时为 1。`format_to_n_result` 可单独查询。
 
 ## 调用示例
 
-以下片段检查能力查询宏的取值形式；具体设施的使用方法见对应API页面。
+`out` 指向全局内存，可写入 1 个 `int`。能力宏由编译器是否可在编译期强制校验格式串决定。C++20 启用该能力时，示例检查单个 int 参数的格式串类型。C++17 走备用分支，仍能使用格式化结果记录类型；两条路径都写入 1。预期写入 `[1]`。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/format>
 
-static_assert(CANN_ASC_STL_HAS_FORMAT == 0 || CANN_ASC_STL_HAS_FORMAT == 1);
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_version_has_format(__gm__ int* out)
+{
+    #if CANN_ASC_STL_HAS_FORMAT
+    using F = s::format_string<int>;
+    out[0] = sizeof(F) > 0;
+    #else
+    out[0] = !CANN_ASC_STL_HAS_FORMAT && CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT;
+    #endif
+}
 ```
 
 ## 关联API

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/execution>`.
 
-`asc::std::execution::unsequenced_policy` marks a standard execution policy form; the actual execution path is subject to the constraints on this page.
+`unsequenced_policy` is the type of the predefined policy constant `unseq`. Functions can use this type to distinguish overloads that take different policies.
 
 Standard semantics reference: [cppreference `execution`](https://en.cppreference.com/w/cpp/header/execution).
 
@@ -42,21 +42,26 @@ class unsequenced_policy;
 
 ## Constraints
 
-- Provides the four execution policy types, objects, and traits.
-- The provided algorithm overloads adopt standard-compliant sequential execution semantics.
+Policy types and constants can be used inside a kernel. To call an algorithm, check that its policy overload supports the current device mode. The policy object itself does not launch threads or set their number.
 
 ## Example
 
-The following example checks the execution policy tag type. The type itself does not start any task; whether an algorithm accepts a policy is determined by the overloads of that algorithm.
+`out` points to global memory with room for 3 `int` values. Construct a local `unsequenced_policy` with empty braces. The three checks ask whether the object is an execution policy, whether its type matches a copy of `par_unseq`, and whether `unseq` is a constant of this type. Constructing a policy object does not start a worker. Expected output: `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/execution>
+#include <asc/std/type_traits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_execution_execution_unsequenced_policy(__gm__ int* out)
 {
-    static_assert(asc::std::is_execution_policy_v<asc::std::execution::unsequenced_policy>);
-    static_assert(!asc::std::is_execution_policy_v<int>);
-    return true;
+    using policy = s::execution::unsequenced_policy;
+    policy p{};
+    auto other = s::execution::par_unseq;
+    out[0] = s::is_execution_policy<decltype(p)>::value;
+    out[1] = s::is_same_v<policy, decltype(other)>;
+    out[2] = s::is_same_v<const policy, decltype(s::execution::unseq)>;
 }
 ```
 

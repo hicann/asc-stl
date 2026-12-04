@@ -38,33 +38,75 @@ Standard semantics reference: [cppreference `barrier`](https://en.cppreference.c
 
 ```cpp
 namespace asc::std {
-template<class CompletionFunction = __barrier_detail::__empty_completion> class barrier;
+template<class CompletionFunction = __barrier_detail::__empty_completion> class barrier {
+public:
+    class arrival_token;
+    explicit barrier(long long expected, CompletionFunction completion = CompletionFunction());
+    barrier(const barrier&) = delete;
+    barrier& operator=(const barrier&) = delete;
+    static constexpr long long max() noexcept;
+    arrival_token arrive(long long update = 1);
+    void wait(arrival_token&& token) const;
+    void arrive_and_wait();
+    void arrive_and_drop();
+};
 } // namespace asc::std
 ```
 
+The synopsis lists the Host and AI Core SIMT members. The AI Core SIMD branch deletes the count-taking constructor and does not declare max, arrive, wait or either combined operation. Construct the barrier at its final address, since the object cannot be copied or moved.
+
 ## Constraints
 
-- Host objects use native ordinary memory and CPU atomic operations and do not manage NPU GM state. AI Core SIMT shared objects must be located in GM and must be initialized before concurrent access; calls in AI Core SIMD programming are not supported.
-- All participants must be able to make progress concurrently, and operations that wait additionally require that the completion condition can be satisfied.
+A phase ends when all arrivals have been registered. The last arriving thread runs the completion callback before the next phase begins. Threads participating in a barrier share one object. In AI Core SIMT kernels, construct that object in GM before other threads access it.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Launch one block of one SIMT thread. Reserve space for 4 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. An expected count of 2 requires two arrivals per phase. One arrive leaves one outstanding and the callback count at zero. Arrive_and_wait supplies the missing arrival. In the second phase arrive(2) supplies both. Each wait uses a token immediately after its phase completed. Expected output: `[0, 0, 1, 2]`.
 
 ```cpp
 #include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
 
-struct completion {
-    int* phases;
-    void operator()() noexcept { ++*phases; }
+namespace s = asc::std;
+
+struct count_phase {
+    int* completed;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
 };
 
-bool example()
+extern "C" __global__ void example_barrier_barrier(int* out, void* storage)
 {
-    int phases = 0;
-    asc::std::barrier<completion> barrier(1, completion{&phases});
-    barrier.arrive_and_wait();
-    return phases == 1;
+    using gate = s::barrier<count_phase>;
+    static_assert(sizeof(gate) <= 128);
+    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
+    auto* b = ::new (storage) gate(2, count_phase{completed});
+    out[0] = *completed;
+    auto first = b->arrive();
+    out[1] = *completed;
+    b->arrive_and_wait();
+    b->wait(s::move(first));
+    out[2] = *completed;
+    auto second = b->arrive(2);
+    b->wait(s::move(second));
+    out[3] = *completed;
+    b->~gate();
+}
+```
+
+This separate AI Core SIMD kernel is expected to fail compilation. Barrier construction is deleted in SIMD mode. The runnable example uses AI Core SIMT.
+
+```cpp
+#include <asc/std/barrier>
+#include <asc/std/new>
+#include <asc/std/utility>
+
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void rejected_example_barrier_barrier(__gm__ int* out)
+{
+    s::barrier<> gate(1);
+    out[0] = sizeof(gate) > 0;
 }
 ```
 

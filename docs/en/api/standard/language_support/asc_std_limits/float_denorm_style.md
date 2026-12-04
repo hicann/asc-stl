@@ -49,16 +49,22 @@ enum float_denorm_style {
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+For a single-core launch, `out` must hold at least 6 `int` values. has_denorm describes whether float represents nonzero magnitudes smaller than its smallest positive normal value. The kernel checks the reported mode and compares the two type constants. The next three entries are the codes for indeterminate, absent and present. The last entry confirms that integers report no subnormal representation. Expected output: `[1, 1, -1, 0, 1, 1]`.
 
 ```cpp
 #include <asc/std/limits>
 
-bool example()
+namespace s = asc::std;
+
+extern "C" __global__ __vector__ void example_limits_float_denorm_style(__gm__ int* out)
 {
-    // Query the representation and rounding characteristics of the float type for the current target.
-    const auto style = asc::std::numeric_limits<float>::has_denorm;
-    return style == asc::std::denorm_present || style == asc::std::denorm_absent || style == asc::std::denorm_indeterminate;
+    const s::float_denorm_style mode = s::numeric_limits<float>::has_denorm;
+    out[0] = mode == s::denorm_present;
+    out[1] = s::numeric_limits<float>::denorm_min() < s::numeric_limits<float>::min();
+    out[2] = static_cast<int>(s::denorm_indeterminate);
+    out[3] = static_cast<int>(s::denorm_absent);
+    out[4] = static_cast<int>(s::denorm_present);
+    out[5] = s::numeric_limits<int>::has_denorm == s::denorm_absent;
 }
 ```
 
