@@ -109,7 +109,6 @@
 | [asc::std::unique](unique.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::unique_copy](unique_copy.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::upper_bound](upper_bound.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-
 | [asc::std::ranges::find](ranges_find.md) | 函数对象 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ranges::contains](ranges_contains.md) | 函数对象 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ranges::sort](ranges_sort.md) | 函数对象 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

@@ -109,7 +109,6 @@ Provides standard sequential algorithms such as find, comparison, copy, transfor
 | [asc::std::unique](unique.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::unique_copy](unique_copy.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::upper_bound](upper_bound.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-
 | [asc::std::ranges::find](ranges_find.md) | Function object | C++17+ | Host, AI Core SIMD, AI Core SIMT | Ascend 950 |
 | [asc::std::ranges::contains](ranges_contains.md) | Function object | C++17+ | Host, AI Core SIMD, AI Core SIMT | Ascend 950 |
 | [asc::std::ranges::sort](ranges_sort.md) | Function object | C++17+ | Host, AI Core SIMD, AI Core SIMT | Ascend 950 |
