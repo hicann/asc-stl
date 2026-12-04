@@ -78,7 +78,9 @@ def audit_guard(lines: list[str]) -> tuple[str | None, list[str]]:
     )
     if guard_index is None:
         return None, ["missing #ifndef guard"]
-    guard = lines[guard_index].split(maxsplit=1)[1]
+    guard = lines[guard_index][len("#ifndef "):].strip()
+    if not guard:
+        return None, [f"line {guard_index + 1}: #ifndef guard is missing its macro name"]
     if not guard.startswith("CANN_ASC_STL_"):
         errors.append(f"guard lacks CANN_ASC_STL_ prefix: {guard}")
     define_index = guard_index + 1
@@ -179,10 +181,10 @@ def main() -> int:
     for path in candidates:
         text = path.read_text(encoding="utf-8", errors="ignore")
         guard = next(
-            (line.split(maxsplit=1)[1] for line in text.splitlines() if line.startswith("#ifndef ")),
+            (line[len("#ifndef "):].strip() for line in text.splitlines() if line.startswith("#ifndef ")),
             None,
         )
-        if guard is not None:
+        if guard:
             if guard in seen_guards:
                 violations.append(
                     f"{path}: duplicate guard also used by {seen_guards[guard]}"
