@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/bit>`。
+头文件为 `<asc/bit>`。
 
-`asc::bitfield_insert`使用`source`的低`width`位替换`destination`中从`start`位开始的位域，并保留目标值的其余位。
+将 `source` 的低 `width` 位写入 `destination` 从第 `start` 位开始的位置，保留其余位。
 
 ## 函数原型
 
@@ -53,8 +53,8 @@ constexpr T bitfield_insert(T destination, T source, int start, int width) noexc
 | --- | --- | --- |
 | `destination` | 输入 | 提供被替换位域所在的目标整数值；按值传入，替换结果经返回值给出，不涉及存储生命周期。 |
 | `source` | 输入 | 提供用于替换位域的源整数值；按值传入，不涉及存储生命周期。 |
-| `start` | 输入 | `destination`中被替换位域的起始位编号（最低位为第0位）；非法参数结果见约束说明。 |
-| `width` | 输入 | 被替换位域的位数；非法参数结果见约束说明。 |
+| `start` | 输入 | `destination`中被替换位域的起始位编号（最低位为第0位）。 |
+| `width` | 输入 | 被替换位域的位数。 |
 
 ## 返回值说明
 
@@ -64,15 +64,9 @@ constexpr T bitfield_insert(T destination, T source, int start, int width) noexc
 
 ## 约束说明
 
-- `T` 必须与 `asc::std::uint32_t` 或 `asc::std::uint64_t` 为同一类型；同型别名可匹配，仅位宽相同的另一种类型不自动匹配。不满足条件时不参与重载决议。
-- 按值推导去掉实参的顶层 cv 限定；显式指定 cv/ref 类型不满足类型约束。
-- 支持 C++17/C++20、Host、SIMT 线程和 SIMD 核内的普通标量代码。常量求值与运行时结果一致，函数不抛出异常。
-- 两个值参数共同推导同一 `T`；显式指定支持的 `T` 时按普通 C++ 值参数规则转换。
-- 最低有效位为第 0 位，区间按整数值编号，与内存字节序或 C++ 位域成员布局无关。
-- 设位宽为 `W`，合法区间满足 `0 <= start && start <= W && 0 <= width && width <= W - start`。
-- 源的低第 `j` 位替换目标第 `start + j` 位，其余源位忽略；区间外目标位保留，返回新值。
-- 零宽（包括 `(W, 0)`）或非法区间返回 `destination`；`(0, W)` 返回 `source`。最高位窗口 `(W - 1, 1)` 合法。
-- 负数、参数超过位宽或区间越界均按非法区间处理，包括任意 `int` 极值；不截短区间或对参数取模。
+支持 `asc::std::uint32_t` 和 `asc::std::uint64_t`（包括它们的类型别名）。 位号从最低位 0 开始。设 W 为该类型的位数。
+
+非空位域须满足 `0 <= start && start < W && 0 < width && width <= W - start`。位数为 0 或范围越界时，返回原来的 `destination`。取全部 W 位时返回 `source`。 两个值参数推导出的类型须相同。
 
 ## 调用示例
 

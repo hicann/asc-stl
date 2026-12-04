@@ -137,9 +137,12 @@ def check_structure(root: Path) -> list[str]:
 
 def prepared_spec(spec: dict) -> dict:
     spec = dict(spec)
-    if spec.get("sdk") != "cann":
+    if spec.get("sdk") not in ("asc", "cann"):
         return spec
     sdk = Path(os.environ.get("ASCEND_HOME_PATH", "/usr/local/Ascend/ascend-toolkit/latest"))
+    if spec["sdk"] == "asc":
+        spec["include_flags"] = [*spec.get("include_flags", []), "-isystem", str(sdk / "asc/include")]
+        return spec
     driver = Path(os.environ.get("ASCEND_DRIVER_PATH", "/usr/local/Ascend/driver"))
     directories = [sdk / "lib64", driver / "lib64/driver", driver / "lib64/common"]
     spec["include_flags"] = [*spec.get("include_flags", []), "-I", str(sdk / "include")]
@@ -153,8 +156,12 @@ def prepared_spec(spec: dict) -> dict:
 
 
 def example_command(root: Path, spec: dict, standard: int, compiler: str, source_path: Path) -> list[str]:
-    command = [compiler, f"-std=c++{standard}", "-O2", "-I", str(root / "include")]
-    command += spec.get("include_flags", [])
+    command = [compiler, f"-std=c++{standard}", "-O2"]
+    if "experimental/include" in spec.get("include_dirs", []):
+        # The experimental and installed interfaces may share the same header name.
+        command += [*spec["include_flags"], "-I", str(root / "include")]
+    else:
+        command += ["-I", str(root / "include"), *spec.get("include_flags", [])]
     if spec.get("mode", "host") not in ("host", "runtime"):
         command += ["--asc-aicore-lang", f"--npu-arch={spec['npu_arch']}", "-Werror", "-c"]
         if spec.get("mode") == "simt":
@@ -239,8 +246,12 @@ def missing_headers(spec: dict, compiler: str) -> list[str]:
     missing = []
     for header in spec.get("required_headers", []):
         command = [compiler, "-E", "-x", "c++", "-", *spec.get("include_flags", [])]
-        result = subprocess.run(command, input=f"#include <{header}>\n",
-                                capture_output=True, text=True, timeout=30, check=False)
+        probe = f"#include <{header}>\n"
+        if spec.get("mode") in ("simd", "simt"):
+            # Check availability without parsing device declarations in Host language mode.
+            # The actual device compilation below will report any malformed header.
+            probe = f"#if !__has_include(<{header}>)\n#error missing header\n#endif\n"
+        result = subprocess.run(command, input=probe, capture_output=True, text=True, timeout=30, check=False)
         if result.returncode:
             missing.append(header)
     return missing

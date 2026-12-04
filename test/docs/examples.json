@@ -4799,5 +4799,40 @@
     ],
     "mode": "host",
     "expression": "example()"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_bit/device/scalar.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_bit/device/words.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_bit/device/vectors.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "required_headers": [
+      "asc/simd_types",
+      "asc/__memory/spans.h"
+    ],
+    "sdk": "asc"
   }
 }

@@ -851,14 +851,26 @@ if(ASC_STL_ENABLE_DEVICE_COMPILE_TESTS)
             set_tests_properties("${termination_test}" PROPERTIES
                 LABELS "device-compile;std-api;std-header-exception;affected-regression;nightly" TIMEOUT 120)
             set(doc_test "docs.device.cxx${standard}.${mode}")
+            set(dependencies all)
+            if(mode STREQUAL "simd")
+                set(dependencies core)
+            endif()
             add_test(NAME "${doc_test}"
                 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/check_api_docs.py
-                    --examples --standard ${standard} --mode ${mode} --compiler bisheng
+                    --examples --standard ${standard} --mode ${mode} --dependencies ${dependencies} --compiler bisheng
                     --npu-arch ${ASC_STL_NPU_ARCH} --require-all --jobs ${ASC_STL_DEVICE_COMPILE_JOBS}
                     --report ${CMAKE_CURRENT_BINARY_DIR}/docs-device-cxx${standard}-${mode}.json)
             set_tests_properties("${doc_test}" PROPERTIES
                 LABELS "docs-examples;device-compile;nightly" RUN_SERIAL TRUE TIMEOUT 3600 SKIP_RETURN_CODE 77)
         endforeach()
+        set(doc_test "docs.device.cxx${standard}.simd.optional")
+        add_test(NAME "${doc_test}"
+            COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/check_api_docs.py
+                --examples --standard ${standard} --mode simd --dependencies optional --compiler bisheng
+                --npu-arch ${ASC_STL_NPU_ARCH} --require-all --jobs ${ASC_STL_DEVICE_COMPILE_JOBS}
+                --report ${CMAKE_CURRENT_BINARY_DIR}/docs-device-cxx${standard}-simd-optional.json)
+        set_tests_properties("${doc_test}" PROPERTIES
+            LABELS "docs-examples;device-compile;nightly" RUN_SERIAL TRUE TIMEOUT 3600 SKIP_RETURN_CODE 77)
     endforeach()
     if(ASC_STL_DEVICE_CHANGED_TARGETS_FILE)
         list(APPEND asc_stl_device_compile_command --changed-targets-file ${ASC_STL_DEVICE_CHANGED_TARGETS_FILE})

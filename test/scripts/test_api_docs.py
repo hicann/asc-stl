@@ -189,6 +189,16 @@ class DocumentationChecks(unittest.TestCase):
         self.assertNotIn("-lascendcl", command)
         self.assertFalse(any(flag.startswith("-Wl,") for flag in command))
 
+    def test_experimental_device_headers_precede_public_namesakes(self):
+        experimental = self.root / "experimental/include"
+        spec = {"mode": "simd", "sdk": "asc", "include_dirs": ["experimental/include"],
+                "include_flags": ["-I", str(experimental)], "npu_arch": "dav-3510"}
+        with patch.dict(os.environ, {"ASCEND_HOME_PATH": "/sdk"}):
+            prepared = DOCS.prepared_spec(spec)
+        command = DOCS.example_command(self.root, prepared, 20, "bisheng", self.root / "example.asc")
+        self.assertLess(command.index(str(experimental)), command.index(str(self.root / "include")))
+        self.assertEqual(command[command.index("-isystem") + 1], "/sdk/asc/include")
+
     def test_runtime_sdk_example_retains_required_host_link_flags(self):
         with patch.dict(os.environ, {"ASCEND_HOME_PATH": "/sdk"}):
             prepared = DOCS.prepared_spec({"mode": "runtime", "sdk": "cann", "link_flags": ["-pthread"]})

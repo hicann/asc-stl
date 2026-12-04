@@ -2,6 +2,8 @@
 
 Provides bit reversal, mask generation, and bit field extraction and insertion for unsigned 32-bit and 64-bit integers
 
+[Experimental scalar, register and UB interfaces](device_apis.md)
+
 ## Usage
 
 ```cpp
