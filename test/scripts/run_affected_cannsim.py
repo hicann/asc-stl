@@ -52,6 +52,13 @@ def pr_inputs(source: Path, merge: str) -> tuple[str, set[Path]]:
     for path, flag in changes.items():
         if flag in {"A", "M"} and is_document(path):
             continue
+        # Experimental sources and tests have a separate build entry point.
+        # Keep them as inputs so an observed simulator dependency is selected.
+        if flag in {"A", "M"} and (
+            path.is_relative_to("experimental/include/asc") or path.is_relative_to("experimental/test")
+        ):
+            inputs.add(source / path)
+            continue
         # Removing a file can alter code guarded by __has_include even when that
         # file no longer appears in the candidate's dependency data.
         if flag != "M" or not is_compile_input(path):

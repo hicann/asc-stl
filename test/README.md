@@ -41,6 +41,10 @@ cases with incomplete dependency data. Shared configuration, unclassified
 changes and missing merge information select the full suite. Run
 `bash scripts/ci-cannsim-check.sh` locally for the full C++17 and C++20 suite.
 
+The cannsim selector checks added or edited files under
+`experimental/include/asc/` and `experimental/test/` against observed runtime
+dependencies. The experimental directories provide their own build entry point.
+
 The Device entry point uses the same PR baseline to select affected headers
 and Device compile cases. Independently registered Device checks still run.
 The Quick entry point uses four concurrent Host header compilers by default.

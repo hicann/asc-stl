@@ -129,6 +129,20 @@ class MergeInputsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires the full matrix"):
             pr_inputs(self.source, merge)
 
+    def test_experimental_additions_are_checked_against_runtime_dependencies(self) -> None:
+        header = self.source / "experimental/include/asc/functional"
+        build = self.source / "experimental/test/functional/CMakeLists.txt"
+        write(header, "fixture\n")
+        write(build, "fixture\n")
+        base, merge = self.merge()
+        self.assertEqual(pr_inputs(self.source, merge), (base, {header, build}))
+
+    def test_new_standard_header_still_requires_full_run(self) -> None:
+        write(self.source / "include/asc/new_header", "fixture\n")
+        _, merge = self.merge()
+        with self.assertRaisesRegex(ValueError, "requires the full matrix"):
+            pr_inputs(self.source, merge)
+
     def test_untracked_test_inputs_require_full_run(self) -> None:
         write(self.source / "include/asc/detail.h", "changed on feature\n")
         _, merge = self.merge()
