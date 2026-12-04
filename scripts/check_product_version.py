@@ -73,8 +73,17 @@ def verified_file(root, record):
     return content
 
 
+def unique_json_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"Duplicate JSON field: {key}")
+        fields[key] = value
+    return fields
+
+
 def acceptance_evidence(content, implementation):
-    evidence = json.loads(content)
+    evidence = json.loads(content, object_pairs_hook=unique_json_fields)
     if evidence.get("implementation_commit") != implementation:
         raise ValueError("Acceptance must identify the registered implementation commit")
     cases = evidence.get("cases")
@@ -104,7 +113,10 @@ def delivered_feature(root, row, package_date):
 
 def check(root):
     values = product_macros(root)
-    registry = json.loads((root / "docs/release/extension_features.json").read_text(encoding="utf-8"))
+    registry = json.loads(
+        (root / "docs/release/extension_features.json").read_text(encoding="utf-8"),
+        object_pairs_hook=unique_json_fields,
+    )
     if not integer(registry.get("schema_version")) or registry["schema_version"] != 1:
         raise ValueError("Unsupported extension delivery registry schema")
     package_date = release_date(registry.get("release_date"))
