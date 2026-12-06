@@ -63,7 +63,7 @@ def registered_page_errors(root: Path, registry: dict, example_pages: set[str]) 
             errors.append(f"Registered example page is missing: {page}")
         expected = spec.get("expected_exit", 0)
         marker = spec.get("expected_output", "")
-        if expected not in (0, 42) or not isinstance(expected, int):
+        if isinstance(expected, bool) or not isinstance(expected, int) or expected not in (0, 42):
             errors.append(f"Unsupported expected example exit: {page}")
         if expected == 42:
             if not isinstance(marker, str) or not marker or "\n" in marker:

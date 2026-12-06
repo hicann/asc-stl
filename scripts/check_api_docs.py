@@ -195,8 +195,11 @@ def run_example(binary: Path, record: dict, kind: str, spec: dict) -> dict:
     result = subprocess.run([str(binary)], capture_output=True, text=True, timeout=30, check=False)
     expected = spec.get("expected_exit", 0)
     marker = spec.get("expected_output", "")
-    protocol = expected == 0 or (expected == 42 and isinstance(marker, str) and bool(marker)
-                                and "\n" not in marker and spec.get("mode", "host") == "host")
+    valid_exit = isinstance(expected, int) and not isinstance(expected, bool)
+    protocol = valid_exit and (
+        expected == 0 or (expected == 42 and isinstance(marker, str) and bool(marker)
+                          and "\n" not in marker and spec.get("mode", "host") == "host")
+    )
     matched = protocol and result.returncode == expected and (not marker or marker in result.stdout.splitlines())
     stage = "expected_termination" if expected else kind
     status = "PASS" if matched else "FAIL"

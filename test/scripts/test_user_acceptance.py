@@ -41,6 +41,16 @@ class AcceptanceFailures(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             acceptance.validate_samples("\n".join(json.dumps(row) for row in rows), 3, "asc_stl")
 
+    def test_boolean_sample_fields_are_rejected(self):
+        base = [{"scenario": scenario, "sample": 0, "implementation": "asc_stl",
+                 "elapsed_ns": 10, "checksum": 20}
+                for scenario in sorted(acceptance.SCENARIOS)]
+        for field, value in (("sample", False), ("elapsed_ns", True), ("checksum", True)):
+            rows = [dict(row) for row in base]
+            rows[0][field] = value
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, "noninteger"):
+                acceptance.validate_samples("\n".join(json.dumps(row) for row in rows), 1, "asc_stl")
+
     def test_timeout_preserves_partial_diagnostics(self):
         with tempfile.TemporaryDirectory() as directory:
             log = Path(directory) / "timeout.log"

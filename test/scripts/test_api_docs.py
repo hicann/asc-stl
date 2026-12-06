@@ -258,10 +258,15 @@ class DocumentationChecks(unittest.TestCase):
         self.page.write_text("example")
         base = {"mode": "host", "standards": [17, 20], "expected_exit": 42}
         for update in ({}, {"expected_output": ""}, {"expected_output": "one\ntwo"},
-                       {"expected_exit": 7}, {"mode": "runtime", "expected_output": "marker"}):
+                       {"expected_exit": 7}, {"expected_exit": False}, {"expected_exit": True},
+                       {"mode": "runtime", "expected_output": "marker"}):
             with self.subTest(update=update):
                 self.assertTrue(registered_page_errors(self.root, {page: dict(base, **update)}, {page}))
         self.assertEqual(registered_page_errors(self.root, {page: dict(base, expected_output="marker")}, {page}), [])
+        process = subprocess.CompletedProcess([], 0, stdout="", stderr="")
+        with patch.object(DOCS.subprocess, "run", return_value=process):
+            result = DOCS.run_example(self.root / "binary", {}, "run", {"expected_exit": False})
+        self.assertEqual(result["status"], "FAIL")
 
     def test_structure_gate_rejects_unregistered_examples(self):
         coverage = {"errors": [], "unregistered_pages": ["docs/zh/api/missing.md"]}

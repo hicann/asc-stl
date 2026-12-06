@@ -86,7 +86,8 @@ def validate_samples(text: str, samples: int, implementation: str) -> list[dict]
     required = {"scenario", "sample", "implementation", "elapsed_ns", "checksum"}
     if any(not isinstance(row, dict) or not required.issubset(row) for row in rows):
         raise ValueError("malformed workload sample")
-    if any(not isinstance(row[key], int) for row in rows for key in ("sample", "elapsed_ns", "checksum")):
+    if any(not isinstance(row[key], int) or isinstance(row[key], bool)
+           for row in rows for key in ("sample", "elapsed_ns", "checksum")):
         raise ValueError("noninteger workload sample")
     expected = {(name, sample) for name in SCENARIOS for sample in range(samples)}
     observed = [(row["scenario"], row["sample"]) for row in rows]
