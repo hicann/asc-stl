@@ -16,6 +16,7 @@
 #include <asc/__numeric/checked.h>
 
 #include <cassert>
+#include <initializer_list>
 #include <limits>
 
 int main()
@@ -59,6 +60,10 @@ int main()
     assert(saturating_mul_low.overflow && saturating_mul_low.value == int_min);
     auto saturating_div = asc::detail::saturating_div_impl(int_min, -1);
     assert(saturating_div.overflow && saturating_div.value == int_max);
+    for (int numerator : {-5, 0, 5}) {
+        const auto zero_divisor = asc::detail::saturating_div_impl(numerator, 0);
+        assert(zero_divisor.overflow && zero_divisor.value == int_max);
+    }
     auto saturating_sub = asc::detail::saturating_sub_impl(int_min, 1);
     assert(saturating_sub.overflow && saturating_sub.value == int_min);
 

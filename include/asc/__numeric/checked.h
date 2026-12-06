@@ -232,7 +232,8 @@ template <class T>
 CANN_ASC_STL_API constexpr overflow_result<T> saturating_div_impl(T left, T right) noexcept
 {
     overflow_result<T> result = div_overflow_impl(left, right);
-    // The only division overflow carries a positive mathematical result.
+    // This checked helper returns the upper bound for both division by zero
+    // and the unrepresentable signed quotient min / -1.
     result.value = result.overflow ? checked_maximum<T>() : result.value;
     return result;
 }
