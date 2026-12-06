@@ -36,7 +36,7 @@
 
 `asc::std::allocator_traits<Allocator>::const_pointer`是成员类型别名。
 
-若Allocator提供const_pointer，则采用该类型；否则由pointer_traits<pointer>::rebind<const value_type> 得到。
+若Allocator提供const_pointer，则采用该类型；否则由`pointer_traits<pointer>::rebind<const value_type>` 得到。
 
 在依赖类型上下文中按以下形式使用：
 
@@ -47,7 +47,7 @@ using selected_const_pointer = typename asc::std::allocator_traits<Allocator>::c
 
 ## 约束说明
 
-- 若Allocator提供const_pointer，则采用该类型；否则由pointer_traits<pointer>::rebind<const value_type> 得到。
+- 若Allocator提供const_pointer，则采用该类型；否则由`pointer_traits<pointer>::rebind<const value_type>` 得到。
 - `Allocator`是调用方显式提供的分配器类型；本成员类型查询不执行分配。
 
 ## 调用示例

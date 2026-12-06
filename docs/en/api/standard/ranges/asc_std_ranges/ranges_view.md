@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ranges>`.
 
-`asc::std::ranges::view` checks the following range conditions: satisfies range<T> and movable<T>, and enable_view<T> is true; view identity itself does not guarantee ownership of the underlying elements.
+`asc::std::ranges::view` checks the following range conditions: satisfies `range<T>` and `movable<T>`, and `enable_view<T>` is true; view identity itself does not guarantee ownership of the underlying elements.
 
 In C++17, an `inline constexpr bool` variable template of the same name is provided; in C++20 and above with concepts enabled, a native concept is provided. Both forms can be used in `static_assert`, and in C++17 it can also be used with `enable_if`. Constrained template parameters, `requires`, and constraint subsumption still require C++20 language support.
 
@@ -45,7 +45,7 @@ inline constexpr bool satisfies_view = asc::std::ranges::view<T>;
 
 ## Constraints
 
-- Satisfies range<T> and movable<T>, and enable_view<T> is true; view identity itself does not guarantee ownership of the underlying elements.
+- Satisfies `range<T>` and `movable<T>`, and `enable_view<T>` is true; view identity itself does not guarantee ownership of the underlying elements.
 - The same-named boolean template in C++17 can be used in static_assert or SFINAE; native concept syntax and constraint subsumption require the corresponding C++20 language capabilities.
 - The compile-time condition being satisfied still requires users to comply with iterator validity, complexity, and the corresponding semantic requirements.
 

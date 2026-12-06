@@ -73,8 +73,8 @@ constexpr asc::args::runtime_bounds<T> bounds(T lower, T upper) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `lower` | 输入 | 运行期边界下限：存入返回的runtime_bounds<T> 并经lower()查询。 |
-| `upper` | 输入 | 运行期边界上限：存入返回的runtime_bounds<T> 并经upper()查询。 |
+| `lower` | 输入 | 运行期边界下限：存入返回的`runtime_bounds<T>` 并经lower()查询。 |
+| `upper` | 输入 | 运行期边界上限：存入返回的`runtime_bounds<T>` 并经upper()查询。 |
 
 ## 返回值说明
 

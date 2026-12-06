@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `memory`](https://en.cppreference.co
 
 `asc::std::allocator_traits<Allocator>::difference_type` is a member type alias.
 
-If Allocator provides difference_type, that type is used; otherwise pointer_traits<pointer>::difference_type is used.
+If Allocator provides difference_type, that type is used; otherwise `pointer_traits<pointer>::difference_type` is used.
 
 In a dependent-type context, use the following form:
 
@@ -47,7 +47,7 @@ using selected_difference_type = typename asc::std::allocator_traits<Allocator>:
 
 ## Constraints
 
-- If Allocator provides difference_type, that type is used; otherwise pointer_traits<pointer>::difference_type is used.
+- If Allocator provides difference_type, that type is used; otherwise `pointer_traits<pointer>::difference_type` is used.
 - `Allocator` is the allocator type explicitly provided by the caller; this member type query performs no allocation.
 
 ## Example

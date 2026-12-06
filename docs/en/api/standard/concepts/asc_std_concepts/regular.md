@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- T satisfies both semiregular<T> and equality_comparable<T>.
+- T satisfies both `semiregular<T>` and `equality_comparable<T>`.
 
 ## Example
 

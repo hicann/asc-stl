@@ -55,7 +55,7 @@ void lock();
 
 - 底层Mutex对象必须存活且已与包装器关联。lock或try_lock要求当前包装器尚未持有锁；默认构造或release后的空包装器不能直接加锁。
 
-- unique_lock<Mutex>的mutex_type，default/普通/defer/try/adopt构造、删除copy、move构造/赋值和析构。
+- `unique_lock<Mutex>`的mutex_type，default/普通/defer/try/adopt构造、删除copy、move构造/赋值和析构。
 - 有效状态上的lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool及非成员swap。
 - 显式非抛Device Lockable域。
 - Host、AI Core SIMD编程 和AI Core SIMT编程。

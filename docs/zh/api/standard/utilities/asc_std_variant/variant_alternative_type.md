@@ -34,7 +34,7 @@
 
 ## 声明
 
-`asc::std::variant_alternative<Index, Variant>::type`是Variant的第Index个备选项类型；Variant的cv限定附加到结果类型。Index必须小于variant_size_v<Variant>。
+`asc::std::variant_alternative<Index, Variant>::type`是Variant的第Index个备选项类型；Variant的cv限定附加到结果类型。Index必须小于`variant_size_v<Variant>`。
 
 ```cpp
 using Variant = const asc::std::variant<int, float>;

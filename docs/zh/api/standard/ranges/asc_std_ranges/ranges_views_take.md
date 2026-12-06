@@ -57,7 +57,7 @@ using object_type = decltype(asc::std::ranges::views::take);
 
 ## 返回值说明
 
-empty_view直接返回原空视图类型。随机访问且有大小的span、basic_string_view及适用subrange使用直通重建；span结果可为动态extent；iota_view按起点和截断终点重建，Bound类型可能变化。repeat_view调整次数。其它输入返回take_view<views::all_t<Range>>。
+empty_view直接返回原空视图类型。随机访问且有大小的span、basic_string_view及适用subrange使用直通重建；span结果可为动态extent；iota_view按起点和截断终点重建，Bound类型可能变化。repeat_view调整次数。其它输入返回`take_view<views::all_t<Range>>`。
 
 精确结果类型可用`decltype(asc::std::ranges::views::take(输入, 数量))`在对应输入类型上查询；不能统一写成一个包装view类型。
 

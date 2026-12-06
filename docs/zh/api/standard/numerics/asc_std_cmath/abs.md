@@ -124,7 +124,7 @@ constexpr long long abs(long long value) noexcept;
 
 - 提供整数重载及相应结果类型。
 - 标准整数重载要求参数的绝对值可由返回类型表示，例如`abs(INT_MIN)`不满足该要求，行为无定义。
-- 标量精度与执行位置按各原型确定；复数输入仅支持complex<float>。
+- 标量精度与执行位置按各原型确定；复数输入仅支持`complex<float>`。
 - 接口可用性取决于相应的float数学能力。
 
 ## 调用示例

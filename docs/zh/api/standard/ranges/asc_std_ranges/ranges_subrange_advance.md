@@ -34,7 +34,7 @@
 
 ## 函数原型
 
-所属类型：[`subrange`](ranges_subrange.md)。以下省略SFINAE选择参数。next的const左值形式要求forward_iterator<It>；prev要求bidirectional_iterator<It>；It默认为Iter。距离类型为实现平台的ptrdiff_t。
+所属类型：[`subrange`](ranges_subrange.md)。以下省略SFINAE选择参数。next的const左值形式要求`forward_iterator<It>`；prev要求`bidirectional_iterator<It>`；It默认为Iter。距离类型为实现平台的ptrdiff_t。
 
 ### 原型1
 
@@ -57,7 +57,7 @@ constexpr subrange& advance(ptrdiff_t amount);
 ## 约束说明
 
 - 向正方向移动在原end处停止；负向移动须有bidirectional_iterator，且不得越过可达的底层起始边界。
-- amount及向iter_difference_t<Iter>的转换须可表示；prev还要求取负运算有效。
+- amount及向`iter_difference_t<Iter>`的转换须可表示；prev还要求取负运算有效。
 - 结果仍借用原存储，不延长元素生命周期。
 
 ## 调用示例

@@ -55,7 +55,7 @@ constexpr auto as_writable_bytes(span<T, Extent> value) noexcept
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The source span to convert; its element storage is reinterpreted as writable bytes (span<byte>), and writing through the byte view modifies the source elements. |
+| `value` | Input | The source span to convert; its element storage is reinterpreted as writable bytes (`span<byte>`), and writing through the byte view modifies the source elements. |
 
 ## Return Value
 

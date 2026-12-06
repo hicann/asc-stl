@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ranges>`。
 
-`asc::std::ranges::input_range`检查以下范围条件：满足range，且iterator_t<T>满足input_iterator。
+`asc::std::ranges::input_range`检查以下范围条件：满足range，且`iterator_t<T>`满足input_iterator。
 
 C++17中提供同名`inline constexpr bool`变量模板；启用concepts的C++20及以上提供原生concept。两种形式均可用于`static_assert`，C++17还可与`enable_if`配合使用。受约束模板参数、`requires`及约束偏序仍需要C++20语言支持。
 
@@ -45,7 +45,7 @@ inline constexpr bool satisfies_input_range = asc::std::ranges::input_range<T>;
 
 ## 约束说明
 
-- 满足range，且iterator_t<T>满足input_iterator。
+- 满足range，且`iterator_t<T>`满足input_iterator。
 - C++17的同名布尔模板可用于static_assert或SFINAE；原生concept语法及约束归约需要相应C++20语言能力。
 - 编译期条件成立仍要求使用者遵守迭代器有效期、复杂度及相应语义要求。
 

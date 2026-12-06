@@ -58,7 +58,7 @@ bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents, Layout, Accessor>
 | `view` | Input | The mdspan view to convert (non-owning); its data pointer must be non-null, otherwise false is returned. The conversion only borrows its data address and does not acquire ownership of the storage. |
 | `device_type` | Input | The device type recorded by the output tensor (a DLDeviceType enumerator); only kDLCPU and kDLExtDev are accepted, and other values return false. |
 | `device_id` | Input | The device number (int) recorded by the output tensor; it is written verbatim into its device description without validation. |
-| `output` | Output | The output object (dlpack_tensor<Extents::rank()>) that receives the DLPack tensor description; on success the data pointer, device, number of dimensions, dtype, and per-dimension shapes and strides are written (byte_offset is set to 0), and on failure it is left unchanged. |
+| `output` | Output | The output object (`dlpack_tensor<Extents::rank()>`) that receives the DLPack tensor description; on success the data pointer, device, number of dimensions, dtype, and per-dimension shapes and strides are written (byte_offset is set to 0), and on failure it is left unchanged. |
 
 ## Return Value
 

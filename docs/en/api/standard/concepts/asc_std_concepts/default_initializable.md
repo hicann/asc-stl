@@ -57,7 +57,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- T satisfies constructible_from<T>, T{} is valid, and default initialization of T with no arguments is valid; satisfying only zero-initialization or value-initialization is not sufficient.
+- T satisfies `constructible_from<T>`, T{} is valid, and default initialization of T with no arguments is valid; satisfying only zero-initialization or value-initialization is not sufficient.
 
 ## Example
 

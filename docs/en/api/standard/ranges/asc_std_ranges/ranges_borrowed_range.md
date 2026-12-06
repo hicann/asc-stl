@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ranges>`.
 
-`asc::std::ranges::borrowed_range` checks the following range condition: satisfies range, and T is an lvalue reference, or remove_cvref_t<T> has enable_borrowed_range enabled; allows obtaining, from a temporary range object, iterators that do not depend on that object's lifetime.
+`asc::std::ranges::borrowed_range` checks the following range condition: satisfies range, and T is an lvalue reference, or `remove_cvref_t<T>` has enable_borrowed_range enabled; allows obtaining, from a temporary range object, iterators that do not depend on that object's lifetime.
 
 C++17 provides a same-named `inline constexpr bool` variable template; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 it can also be used together with `enable_if`. Constrained template parameters, `requires`, and partial ordering of constraints still require C++20 language support.
 
@@ -45,7 +45,7 @@ inline constexpr bool satisfies_borrowed_range = asc::std::ranges::borrowed_rang
 
 ## Constraints
 
-- Satisfies range, and T is an lvalue reference, or remove_cvref_t<T> has enable_borrowed_range enabled; allows obtaining, from a temporary range object, iterators that do not depend on that object's lifetime.
+- Satisfies range, and T is an lvalue reference, or `remove_cvref_t<T>` has enable_borrowed_range enabled; allows obtaining, from a temporary range object, iterators that do not depend on that object's lifetime.
 - The same-named C++17 Boolean template can be used in static_assert or SFINAE; native concept syntax and constraint subsumption require the corresponding C++20 language capabilities.
 - A compile-time condition holding still requires users to observe iterator validity, complexity, and the corresponding semantic requirements.
 

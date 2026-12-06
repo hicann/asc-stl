@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- T satisfies both integral<T> and is_signed_v<T>.
+- T satisfies both `integral<T>` and `is_signed_v<T>`.
 
 ## Example
 

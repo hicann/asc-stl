@@ -56,7 +56,7 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 约束说明
 
-- is_nothrow_destructible_v<T>为true，要求对象能以不抛出异常的析构操作结束生命周期。
+- `is_nothrow_destructible_v<T>`为true，要求对象能以不抛出异常的析构操作结束生命周期。
 
 ## 调用示例
 

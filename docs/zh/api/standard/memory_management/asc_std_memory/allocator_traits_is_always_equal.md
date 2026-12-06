@@ -34,7 +34,7 @@
 
 ## 声明
 
-`asc::std::allocator_traits<Allocator>::is_always_equal`优先使用Allocator自身的同名成员类型；否则为is_empty<Allocator>。
+`asc::std::allocator_traits<Allocator>::is_always_equal`优先使用Allocator自身的同名成员类型；否则为`is_empty<Allocator>`。
 
 ```cpp
 template<class Allocator>

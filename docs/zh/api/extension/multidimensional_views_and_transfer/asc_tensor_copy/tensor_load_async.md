@@ -56,8 +56,8 @@ asc::tensor_copy_status tensor_load_async(const asc::pipeline_ref& pipeline, uns
 | --- | --- | --- |
 | `pipeline` | 输入 | 承载本次异步搬运的GM-UB流水线引用（自身不持有资源）；搬运完成前须保持有效。 |
 | `stage` | 输入 | 本次加载提交到的流水线级索引（0起）；须小于该流水线的级数，否则返回invalid_stage且不发起搬运。 |
-| `destination` | 输出 | 接收加载数据的UB目标存储视图（ub_span<T>）；元素容量须不小于按目标步长与两侧填充折算的需求元素数（否则返回insufficient_destination），搬运完成前存储须保持有效。 |
-| `source` | 输入 | 被加载的GM源存储视图（gm_span<const T>）；元素容量须不小于按源步长折算的需求元素数、不含填充（否则返回insufficient_source），搬运完成前存储须保持有效。 |
+| `destination` | 输出 | 接收加载数据的UB目标存储视图（`ub_span<T>`）；元素容量须不小于按目标步长与两侧填充折算的需求元素数（否则返回insufficient_destination），搬运完成前存储须保持有效。 |
+| `source` | 输入 | 被加载的GM源存储视图（`gm_span<const T>`）；元素容量须不小于按源步长折算的需求元素数、不含填充（否则返回insufficient_source），搬运完成前存储须保持有效。 |
 | `descriptor` | 输入 | 描述各维度范围、源/目标步长与两侧填充的搬运描述符；须通过其validate校验（success），否则直接返回对应失败状态且不发起搬运。 |
 | `fill_value` | 输入 | 写入目标两侧填充区域的元素值，类型同T。 |
 

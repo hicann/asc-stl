@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- T must be an object type that satisfies move_constructible<T>, assignable_from<T&,T>, and swappable<T>.
+- T must be an object type that satisfies `move_constructible<T>`, assignable_from<T&,T>, and `swappable<T>`.
 
 ## Example
 

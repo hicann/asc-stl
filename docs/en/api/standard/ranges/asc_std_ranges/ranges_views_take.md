@@ -57,7 +57,7 @@ using object_type = decltype(asc::std::ranges::views::take);
 
 ## Return Value
 
-empty_view returns the original empty view type directly. Random-access and sized span, basic_string_view, and applicable subrange use pass-through reconstruction; a span result may have dynamic extent; iota_view is rebuilt from its start and truncated end, and the Bound type may change. repeat_view adjusts the count. Other inputs return take_view<views::all_t<Range>>.
+empty_view returns the original empty view type directly. Random-access and sized span, basic_string_view, and applicable subrange use pass-through reconstruction; a span result may have dynamic extent; iota_view is rebuilt from its start and truncated end, and the Bound type may change. repeat_view adjusts the count. Other inputs return `take_view<views::all_t<Range>>`.
 
 The exact result type can be queried on the corresponding input type with `decltype(asc::std::ranges::views::take(input, count))`; it cannot be uniformly written as a single wrapping view type.
 

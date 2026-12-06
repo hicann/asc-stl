@@ -40,7 +40,7 @@ class asc::std::uniform_real_distribution<float>::param_type;
 
 ## Constraints
 
-- Only uniform_real_distribution<float> is provided.
+- Only `uniform_real_distribution<float>` is provided.
 - Results lie within the specified half-open interval; no double, long double, or other statistical distributions are provided.
 
 ## Example

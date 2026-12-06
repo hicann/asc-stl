@@ -57,7 +57,7 @@ using object_type = decltype(asc::std::ranges::views::drop);
 
 ## Return Value
 
-empty_view returns the original empty view type directly. Random-access and sized span, basic_string_view, iota_view, and applicable subrange use pass-through reconstruction, and a span result may switch to dynamic extent; repeat_view adjusts the count or keeps the unbounded form. Other inputs return drop_view<views::all_t<Range>>.
+empty_view returns the original empty view type directly. Random-access and sized span, basic_string_view, iota_view, and applicable subrange use pass-through reconstruction, and a span result may switch to dynamic extent; repeat_view adjusts the count or keeps the unbounded form. Other inputs return `drop_view<views::all_t<Range>>`.
 
 The exact result type can be queried on the corresponding input type with `decltype(asc::std::ranges::views::drop(input, count))`; it cannot be uniformly written as a single wrapping view type.
 

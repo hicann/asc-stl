@@ -48,7 +48,7 @@ using object_type = decltype(asc::std::ranges::views::common);
 
 ## 返回值说明
 
-输入已满足common_range时直接返回views::all(range)的类型；其它输入返回common_view<views::all_t<Range>>，将不同迭代器/哨兵统一为common_iterator。
+输入已满足common_range时直接返回views::all(range)的类型；其它输入返回`common_view<views::all_t<Range>>`，将不同迭代器/哨兵统一为common_iterator。
 
 精确结果类型可用`decltype(asc::std::ranges::views::common(输入))`在对应输入类型上查询；不能统一写成一个包装view类型。
 

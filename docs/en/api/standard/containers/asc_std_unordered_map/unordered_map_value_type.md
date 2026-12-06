@@ -47,7 +47,7 @@ using entry_type =
 ## Constraints
 
 - Entries have `const Key first` and `T second` members.
-- Entries should be constructed with the container's value_type; it must not be assumed to be the same type as asc::std::pair<const Key, T>.
+- Entries should be constructed with the container's value_type; it must not be assumed to be the same type as `asc::std::pair<const Key, T>`.
 
 ## Example
 

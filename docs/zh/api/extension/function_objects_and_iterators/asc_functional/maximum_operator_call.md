@@ -44,7 +44,7 @@ constexpr auto operator()(Left&& left, Right&& right) const
 
 ## 约束说明
 
-比较表达式为static_cast<bool>(left < right)，真时选右，否则选左。透明版以原类型const左值比较，仅在选中后转发构造结果；指定类型版从const T&构造。两侧结果构造均须有效，比较/布尔转换或构造无效时排除重载。noexcept还计入相关临时析构。
+比较表达式为`static_cast<bool>`(left < right)，真时选右，否则选左。透明版以原类型const左值比较，仅在选中后转发构造结果；指定类型版从const T&构造。两侧结果构造均须有效，比较/布尔转换或构造无效时排除重载。noexcept还计入相关临时析构。
 
 结果为完整、无顶层cv的非数组值类型；透明实参去引用后须为完整、非volatile的非数组对象。临时实参可直接传入，结果若含指针/视图仍按自身规则借用。异型比较遵循普通C++转换。严格浮点配置下，NaN导致比较假并取左，同类型正负零取左侧符号；不使用fmin/fmax规则。
 

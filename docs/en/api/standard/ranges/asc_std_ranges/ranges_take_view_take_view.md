@@ -50,7 +50,7 @@ Participates only when View satisfies default_initializable; C++20 Host uses a c
 constexpr take_view(View base, range_difference_t<View> count);
 ```
 
-Stores the moved base and the non-negative count; count must be representable by range_difference_t<View>.
+Stores the moved base and the non-negative count; count must be representable by `range_difference_t<View>`.
 
 ## Parameters
 

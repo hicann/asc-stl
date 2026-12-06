@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- is_floating_point_v<T> is true, determined by the floating-point type traits supported by the product.
+- `is_floating_point_v<T>` is true, determined by the floating-point type traits supported by the product.
 
 ## Example
 

@@ -50,7 +50,7 @@ constexpr explicit operator bool() const;
 
 ## 返回值说明
 
-非空时返回true，空时返回false；转换为explicit，可用于if条件或显式static_cast<bool>。
+非空时返回true，空时返回false；转换为explicit，可用于if条件或显式`static_cast<bool>`。
 
 ## 约束说明
 

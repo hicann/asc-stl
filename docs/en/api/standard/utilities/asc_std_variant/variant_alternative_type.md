@@ -34,7 +34,7 @@ Standard semantics reference: [cppreference `variant`](https://en.cppreference.c
 
 ## Declaration
 
-`asc::std::variant_alternative<Index, Variant>::type` is the Index-th alternative type of Variant; Variant's cv qualification is applied to the resulting type. Index must be less than variant_size_v<Variant>.
+`asc::std::variant_alternative<Index, Variant>::type` is the Index-th alternative type of Variant; Variant's cv qualification is applied to the resulting type. Index must be less than `variant_size_v<Variant>`.
 
 ```cpp
 using Variant = const asc::std::variant<int, float>;

@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- is_nothrow_destructible_v<T> is true, requiring that the object can end its lifetime with a destructor operation that does not throw.
+- `is_nothrow_destructible_v<T>` is true, requiring that the object can end its lifetime with a destructor operation that does not throw.
 
 ## Example
 

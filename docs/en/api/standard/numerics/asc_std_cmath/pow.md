@@ -168,7 +168,7 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 - The extended floating-point templates of the exponent and scaling families accept only half and bfloat16; no extended overloads of these families are provided for FP8.
 
-- Scalar precision and execution location are determined per prototype; complex input supports only complex<float>.
+- Scalar precision and execution location are determined per prototype; complex input supports only `complex<float>`.
 - Interface availability depends on the corresponding float math capability.
 
 ## Example

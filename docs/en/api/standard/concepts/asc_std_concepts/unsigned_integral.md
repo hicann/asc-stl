@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- T satisfies integral<T> but not signed_integral<T>; consistent with the standard definition, bool also satisfies this condition.
+- T satisfies `integral<T>` but not `signed_integral<T>`; consistent with the standard definition, bool also satisfies this condition.
 
 ## Example
 

@@ -51,7 +51,7 @@ constexpr drop_view(View base, range_difference_t<View> count)
     noexcept(is_nothrow_move_constructible_v<View>);
 ```
 
-Stores the moved base and a non-negative count; count must be representable by range_difference_t<View>.
+Stores the moved base and a non-negative count; count must be representable by `range_difference_t<View>`.
 
 ## Parameters
 

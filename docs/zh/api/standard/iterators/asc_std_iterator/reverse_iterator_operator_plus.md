@@ -47,7 +47,7 @@ constexpr reverse_iterator<Iter> operator+(difference_type count) const;
 friend constexpr reverse_iterator operator+(difference_type count, const reverse_iterator& value);
 ```
 
-这是reverse_iterator<Iter>类内的隐藏友元声明，使用count+value调用，不是成员函数。
+这是`reverse_iterator<Iter>`类内的隐藏友元声明，使用count+value调用，不是成员函数。
 
 ## 参数说明
 

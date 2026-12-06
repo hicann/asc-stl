@@ -43,7 +43,7 @@ using mutex_type = Mutex;
 
 ## Constraints
 
-- unique_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
+- `unique_lock<Mutex>`: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
 - lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
 - The explicit non-throwing Device Lockable domain.
 - Host, AI Core SIMD programming, and AI Core SIMT programming.

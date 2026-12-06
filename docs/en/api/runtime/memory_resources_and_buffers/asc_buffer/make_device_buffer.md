@@ -86,7 +86,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `output` | Output | Reference to the device_buffer<T> object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
+| `output` | Output | Reference to the `device_buffer<T>` object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
 | `resource` | Input | Reference to the device memory resource (device_memory_resource_ref): the buffer storage is allocated by this resource, which must remain valid until the buffer is closed. |
 | `stream` | Input | Reference to the Stream associated with the buffer: asynchronous operations such as initialization copies are submitted on this Stream; it must remain valid until the related asynchronous work completes. |
 | `element_count` | Input | Number of elements (in elements): in Prototypes 1/2 it is the number of elements to allocate (0 returns an invalid-parameter status), and in Prototype 4 it is the number of elements copied from first. |
@@ -103,7 +103,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `output` | Output | Reference to the device_buffer<T> object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
+| `output` | Output | Reference to the `device_buffer<T>` object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
 | `resource` | Input | Reference to the device memory resource (device_memory_resource_ref): the buffer storage is allocated by this resource, which must remain valid until the buffer is closed. |
 | `stream` | Input | Reference to the Stream associated with the buffer: asynchronous operations such as initialization copies are submitted on this Stream; it must remain valid until the related asynchronous work completes. |
 | `element_count` | Input | Number of elements (in elements): in Prototypes 1/2 it is the number of elements to allocate (0 returns an invalid-parameter status), and in Prototype 4 it is the number of elements copied from first. |
@@ -121,7 +121,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `output` | Output | Reference to the device_buffer<T> object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
+| `output` | Output | Reference to the `device_buffer<T>` object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
 | `resource` | Input | Reference to the device memory resource (device_memory_resource_ref): the buffer storage is allocated by this resource, which must remain valid until the buffer is closed. |
 | `stream` | Input | Reference to the Stream associated with the buffer: asynchronous operations such as initialization copies are submitted on this Stream; it must remain valid until the related asynchronous work completes. |
 | `first` | Input | Pointer to the first element of the contiguous Host element range to copy: in Prototype 3 it delimits the range together with last, and in Prototype 4 it delimits the length together with element_count. |
@@ -139,7 +139,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `output` | Output | Reference to the device_buffer<T> object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
+| `output` | Output | Reference to the `device_buffer<T>` object that receives the result: when entering the replacement phase, the old buffer is closed first; if the close fails, the original ownership is retained and an error is returned, and after a successful allocation the new buffer is held. |
 | `resource` | Input | Reference to the device memory resource (device_memory_resource_ref): the buffer storage is allocated by this resource, which must remain valid until the buffer is closed. |
 | `stream` | Input | Reference to the Stream associated with the buffer: asynchronous operations such as initialization copies are submitted on this Stream; it must remain valid until the related asynchronous work completes. |
 | `first` | Input | Pointer to the first element of the contiguous Host element range to copy: in Prototype 3 it delimits the range together with last, and in Prototype 4 it delimits the length together with element_count. |

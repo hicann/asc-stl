@@ -50,7 +50,7 @@ constexpr take_view();
 constexpr take_view(View base, range_difference_t<View> count);
 ```
 
-保存移动后的base及非负count；count须能由range_difference_t<View>表示。
+保存移动后的base及非负count；count须能由`range_difference_t<View>`表示。
 
 ## 参数说明
 

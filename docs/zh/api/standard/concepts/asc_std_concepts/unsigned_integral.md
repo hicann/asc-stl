@@ -56,7 +56,7 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 约束说明
 
-- T满足integral<T>且不满足signed_integral<T>；与标准定义一致，bool也满足此条件。
+- T满足`integral<T>`且不满足`signed_integral<T>`；与标准定义一致，bool也满足此条件。
 
 ## 调用示例
 

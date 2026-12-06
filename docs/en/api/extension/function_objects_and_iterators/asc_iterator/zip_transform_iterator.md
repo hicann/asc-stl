@@ -26,7 +26,7 @@
 
 ## Description
 
-The alias transform_iterator<zip_function<F>,zip_iterator<I...>> reads components and expands them into the callable.
+The alias `transform_iterator<zip_function<F>,zip_iterator<I...>>` reads components and expands them into the callable.
 
 `<asc/iterator>`
 

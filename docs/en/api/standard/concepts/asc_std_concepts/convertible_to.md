@@ -56,7 +56,7 @@ From is the source expression type. To is the destination type. Their order dete
 
 ## Constraints
 
-- From is implicitly convertible to To and static_cast<To>(declval<From>()) is valid; the corresponding explicit and implicit conversions must also satisfy consistent value semantics.
+- From is implicitly convertible to To and `static_cast<To>`(`declval<From>`()) is valid; the corresponding explicit and implicit conversions must also satisfy consistent value semantics.
 
 ## Example
 

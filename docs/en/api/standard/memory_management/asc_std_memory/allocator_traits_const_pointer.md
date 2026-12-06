@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `memory`](https://en.cppreference.co
 
 `asc::std::allocator_traits<Allocator>::const_pointer` is a member type alias.
 
-If Allocator provides const_pointer, that type is used; otherwise it is obtained as pointer_traits<pointer>::rebind<const value_type>.
+If Allocator provides const_pointer, that type is used; otherwise it is obtained as `pointer_traits<pointer>::rebind<const value_type>`.
 
 In a dependent-type context, use the following form:
 
@@ -47,7 +47,7 @@ using selected_const_pointer = typename asc::std::allocator_traits<Allocator>::c
 
 ## Constraints
 
-- If Allocator provides const_pointer, that type is used; otherwise it is obtained as pointer_traits<pointer>::rebind<const value_type>.
+- If Allocator provides const_pointer, that type is used; otherwise it is obtained as `pointer_traits<pointer>::rebind<const value_type>`.
 - `Allocator` is the allocator type explicitly provided by the caller; this member type query performs no allocation.
 
 ## Example

@@ -124,7 +124,7 @@ The return type is determined per prototype (`float`, `double`, `long double`, `
 
 - Integer overloads and the corresponding result types are provided.
 - The standard integer overloads require the absolute value of the argument to be representable by the return type; for example, `abs(INT_MIN)` does not satisfy this requirement and the behavior is undefined.
-- Scalar precision and execution location are determined per prototype; complex input supports only complex<float>.
+- Scalar precision and execution location are determined per prototype; complex input supports only `complex<float>`.
 - Interface availability depends on the corresponding float math capability.
 
 ## Example

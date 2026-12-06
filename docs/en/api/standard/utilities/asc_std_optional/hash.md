@@ -28,7 +28,7 @@
 
 Header: `<asc/std/optional>`.
 
-`asc::std::hash<asc::std::optional<T>>` is provided by `<asc/std/optional>`, a hash specialization for optional: an empty value hashes to 0, and an engaged value hashes to hash<remove_const_t<T>>{}(*value); it can serve as the hasher selected by unordered containers, provided the hash and the equality relation of the contained value are consistent.
+`asc::std::hash<asc::std::optional<T>>` is provided by `<asc/std/optional>`, a hash specialization for optional: an empty value hashes to 0, and an engaged value hashes to `hash<remove_const_t<T>>{}(*value)`; it can serve as the hasher selected by unordered containers, provided the hash and the equality relation of the contained value are consistent.
 
 Standard semantics reference: [cppreference `optional`](https://en.cppreference.com/w/cpp/header/optional).
 
@@ -44,13 +44,13 @@ template <class T> struct hash<optional<T>> { size_t operator()(const optional<T
 
 | Parameter | Description |
 | --- | --- |
-| `T` | The type of the value contained in the optional; its hash<remove_const_t<T>> must be callable and consistent with the equality relation. |
+| `T` | The type of the value contained in the optional; its `hash<remove_const_t<T>>` must be callable and consistent with the equality relation. |
 
 **Function Parameters**
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The optional object whose hash is computed; the hash value is 0 when it contains no value, and hash<remove_const_t<T>>{}(*value) when it does. |
+| `value` | Input | The optional object whose hash is computed; the hash value is 0 when it contains no value, and `hash<remove_const_t<T>>{}(*value)` when it does. |
 
 ## Return Value
 
@@ -61,8 +61,8 @@ template <class T> struct hash<optional<T>> { size_t operator()(const optional<T
 ## Constraints
 
 - The inner `hash<remove_const_t<T>>` must be callable and return the same result for equal T values; callability is only a necessary condition.
-- The hash value of an empty optional is 0; an engaged value returns hash<remove_const_t<T>>{}(*value).
-- `operator()` accepts const optional<T>& and returns size_t, and can be used by unordered containers that select this hasher and adopt a compatible key equality relation.
+- The hash value of an empty optional is 0; an engaged value returns `hash<remove_const_t<T>>{}(*value)`.
+- `operator()` accepts const `optional<T>`& and returns size_t, and can be used by unordered containers that select this hasher and adopt a compatible key equality relation.
 - If the element type falls into the [object byte fallback](../asc_std_bitset/hash.md), deterministic bytes and consistent representation for equivalent objects are likewise required; user types with padding, fields ignored by equality comparison, or non-trivial state must provide a suitable custom hash. Wrapping in optional does not fix a mismatch between the inner hash and the equality relation.
 
 ## Example

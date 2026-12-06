@@ -48,7 +48,7 @@ using object_type = decltype(asc::std::ranges::views::common);
 
 ## Return Value
 
-When the input already satisfies common_range, the type of views::all(range) is returned directly; other inputs return common_view<views::all_t<Range>>, which unifies differing iterator/sentinel types into common_iterator.
+When the input already satisfies common_range, the type of views::all(range) is returned directly; other inputs return `common_view<views::all_t<Range>>`, which unifies differing iterator/sentinel types into common_iterator.
 
 The exact result type can be queried on the corresponding input type with `decltype(asc::std::ranges::views::common(input))`; it cannot be uniformly written as a single wrapping view type.
 

@@ -100,7 +100,7 @@ template<class T> [[nodiscard]] double arg(T value) noexcept;
 
 ## 约束说明
 
-- ASC复数输入只支持complex<float>；Host标量另外支持double、long double及整数。整数模板通过static_assert要求T为整数类型。
+- ASC复数输入只支持`complex<float>`；Host标量另外支持double、long double及整数。整数模板通过static_assert要求T为整数类型。
 - 接口可用性取决于相应的float数学能力。
 
 ## 调用示例

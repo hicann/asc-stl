@@ -64,7 +64,7 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<T> ref(reference_wra
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input/Output | The wrapped lvalue object; the returned reference_wrapper<T> stores a reference to it, and the object's lifetime must cover the wrapper's period of use. |
+| `value` | Input/Output | The wrapped lvalue object; the returned `reference_wrapper<T>` stores a reference to it, and the object's lifetime must cover the wrapper's period of use. |
 
 ### Parameters of Prototype 2
 
@@ -78,7 +78,7 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<T> ref(reference_wra
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | An existing reference_wrapper object; returns a reference_wrapper<T> referring to the same target. |
+| `value` | Input | An existing reference_wrapper object; returns a `reference_wrapper<T>` referring to the same target. |
 
 ## Return Value
 

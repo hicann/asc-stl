@@ -59,7 +59,7 @@ Lhs is the reference type of the assignment target. Rhs is the type of the sourc
 
 ## Constraints
 
-- Lhs must be an lvalue reference; the const lvalue references of the underlying objects on both sides must have a compatible common reference, and lhs=forward<Rhs>(rhs) must be valid with the result type being exactly Lhs.
+- Lhs must be an lvalue reference; the const lvalue references of the underlying objects on both sides must have a compatible common reference, and lhs=`forward<Rhs>(rhs)` must be valid with the result type being exactly Lhs.
 
 ## Example
 

@@ -36,7 +36,7 @@
 
 `asc::std::allocator_traits<Allocator>::difference_type`是成员类型别名。
 
-若Allocator提供difference_type，则采用该类型；否则使用pointer_traits<pointer>::difference_type。
+若Allocator提供difference_type，则采用该类型；否则使用`pointer_traits<pointer>::difference_type`。
 
 在依赖类型上下文中按以下形式使用：
 
@@ -47,7 +47,7 @@ using selected_difference_type = typename asc::std::allocator_traits<Allocator>:
 
 ## 约束说明
 
-- 若Allocator提供difference_type，则采用该类型；否则使用pointer_traits<pointer>::difference_type。
+- 若Allocator提供difference_type，则采用该类型；否则使用`pointer_traits<pointer>::difference_type`。
 - `Allocator`是调用方显式提供的分配器类型；本成员类型查询不执行分配。
 
 ## 调用示例

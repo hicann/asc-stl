@@ -100,7 +100,7 @@ Returns the phase angle atan2(imaginary part, real part) in radians. A complex i
 
 ## Constraints
 
-- ASC complex input supports only complex<float>; Host scalars additionally support double, long double, and integers. The integer template uses static_assert to require T to be an integer type.
+- ASC complex input supports only `complex<float>`; Host scalars additionally support double, long double, and integers. The integer template uses static_assert to require T to be an integer type.
 - Interface availability depends on the corresponding float math capability.
 
 ## Example

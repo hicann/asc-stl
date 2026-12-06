@@ -39,7 +39,7 @@ constexpr bool operator()(const U& input) const
 
 ## Constraints
 
-Heterogeneous const-lvalue comparisons use static_cast<bool>(input == value_) without consuming the stored value. Invalid equality or explicit bool conversion excludes the call. noexcept covers comparison, conversion, and temporary destruction. C++20 rewritten candidates follow the language rules.
+Heterogeneous const-lvalue comparisons use `static_cast<bool>`(input == value_) without consuming the stored value. Invalid equality or explicit bool conversion excludes the call. noexcept covers comparison, conversion, and temporary destruction. C++20 rewritten candidates follow the language rules.
 
 C++17 and C++20 are supported. Host, SIMT, and SIMD scalar calls require comparison, conversion, construction, and destruction in the current execution domain. Device calls follow the no-exception execution contract.
 

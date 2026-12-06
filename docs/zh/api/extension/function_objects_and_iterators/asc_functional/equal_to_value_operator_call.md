@@ -39,7 +39,7 @@ constexpr bool operator()(const U& input) const
 
 ## 约束说明
 
-支持异型const左值比较，使用static_cast<bool>(input == value_)，不消耗保存值。比较或显式bool转换无效时排除调用；noexcept覆盖比较、转换及相关临时析构。C++20比较重写候选按语言规则处理。
+支持异型const左值比较，使用`static_cast<bool>`(input == value_)，不消耗保存值。比较或显式bool转换无效时排除调用；noexcept覆盖比较、转换及相关临时析构。C++20比较重写候选按语言规则处理。
 
 C++17和C++20均支持。Host、SIMT、SIMD标量调用须满足当前调用域的比较、转换、构造和析构要求；Device调用遵守无异常执行约定。
 

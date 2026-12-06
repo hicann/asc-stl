@@ -34,7 +34,7 @@ Standard semantics reference: [cppreference `memory`](https://en.cppreference.co
 
 ## Declaration
 
-The first line is the primary template and the second is the raw-pointer partial specialization; the second template parameter is a default selection parameter, and calls usually just write pointer_traits<Ptr>.
+The first line is the primary template and the second is the raw-pointer partial specialization; the second template parameter is a default selection parameter, and calls usually just write `pointer_traits<Ptr>`.
 
 ```cpp
 namespace asc::std {

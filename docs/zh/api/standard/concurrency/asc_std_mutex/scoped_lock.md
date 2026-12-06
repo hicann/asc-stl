@@ -54,8 +54,8 @@ template<class Mutex> class scoped_lock<Mutex>;
 
 - Device自旋等待须保证锁持有者能并发推进；不能由等待者持续占用同一调度组而阻止持有者执行。自定义Mutex须满足相应执行模型的前进保证。
 
-- lock_guard<Mutex>的普通/adopt构造、mutex_type、删除copy及析构。
-- scoped_lock<>和scoped_lock<Mutex>的普通/adopt构造、删除copy及析构。
+- `lock_guard<Mutex>`的普通/adopt构造、mutex_type、删除copy及析构。
+- scoped_lock<>和`scoped_lock<Mutex>`的普通/adopt构造、删除copy及析构。
 - 仅显式Mutex的lock/unlock在当前执行空间有效且调用满足adopt前置条件的域。
 - Host、AI Core SIMD编程 和AI Core SIMT编程。
 

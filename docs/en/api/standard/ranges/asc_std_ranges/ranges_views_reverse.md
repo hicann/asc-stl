@@ -48,7 +48,7 @@ using object_type = decltype(asc::std::ranges::views::reverse);
 
 ## Return Value
 
-When the input is a reverse_view, its base() is returned without adding another layer of reverse view; a subrange made of reverse iterators can be unwrapped into a plain iterator subrange; other applicable inputs return reverse_view<views::all_t<Range>>.
+When the input is a reverse_view, its base() is returned without adding another layer of reverse view; a subrange made of reverse iterators can be unwrapped into a plain iterator subrange; other applicable inputs return `reverse_view<views::all_t<Range>>`.
 
 The exact result type can be queried on the corresponding input type with `decltype(asc::std::ranges::views::reverse(input))`; it cannot be uniformly written as a single wrapping view type.
 

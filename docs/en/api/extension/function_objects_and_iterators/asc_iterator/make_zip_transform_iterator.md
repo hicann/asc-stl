@@ -26,7 +26,7 @@
 
 ## Description
 
-Constructs the adaptor, deducing and owning its state. The alias transform_iterator<zip_function<F>,zip_iterator<I...>> reads components and expands them into the callable.
+Constructs the adaptor, deducing and owning its state. The alias `transform_iterator<zip_function<F>,zip_iterator<I...>>` reads components and expands them into the callable.
 
 `<asc/iterator>`
 

@@ -44,7 +44,7 @@ constexpr auto operator()(Left&& left, Right&& right) const
 
 ## Constraints
 
-The comparison is static_cast<bool>(right < left): true selects right, otherwise left. Transparent calls compare const lvalues of the original types, then forward only the selected argument. Typed calls construct from const T&. Both constructions must be valid; invalid comparisons, bool conversions, or constructions exclude the overload. noexcept also accounts for relevant temporary destruction.
+The comparison is `static_cast<bool>`(right < left): true selects right, otherwise left. Transparent calls compare const lvalues of the original types, then forward only the selected argument. Typed calls construct from const T&. Both constructions must be valid; invalid comparisons, bool conversions, or constructions exclude the overload. noexcept also accounts for relevant temporary destruction.
 
 The result is a complete, unqualified non-array value type. Transparent argument types must be complete non-volatile non-array objects after removing references. Temporary arguments are supported; pointer/view results keep their own borrowing requirements. Heterogeneous comparisons use ordinary C++ conversions. With strict floating-point semantics, an unordered NaN comparison selects left and equivalent signed zeros retain the left sign; fmin/fmax rules are not used.
 

@@ -57,7 +57,7 @@ No parameters.
 
 - Device-side spin waiting must guarantee that the lock holder can make progress concurrently; a waiter must not continuously occupy the same scheduling group and thereby prevent the holder from executing. Custom Mutex types must satisfy the forward-progress guarantee of the corresponding execution model.
 
-- unique_lock<Mutex>: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
+- `unique_lock<Mutex>`: mutex_type, default/plain/defer/try/adopt constructors, deleted copy, move construction/assignment, and destructor.
 - lock/try_lock/unlock/swap/release/mutex/owns_lock/operator bool and the non-member swap on valid states.
 - The explicit non-throwing Device Lockable domain.
 - Host, AI Core SIMD programming, and AI Core SIMT programming.

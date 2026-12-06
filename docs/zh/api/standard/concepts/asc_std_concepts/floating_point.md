@@ -56,7 +56,7 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 约束说明
 
-- is_floating_point_v<T>为true，按产品支持的浮点类型特征进行判断。
+- `is_floating_point_v<T>`为true，按产品支持的浮点类型特征进行判断。
 
 ## 调用示例
 

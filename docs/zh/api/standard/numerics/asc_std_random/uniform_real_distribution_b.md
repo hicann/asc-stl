@@ -50,7 +50,7 @@ constexpr float asc::std::uniform_real_distribution<float>::b() const noexcept;
 
 ## 约束说明
 
-- 仅提供uniform_real_distribution<float>。
+- 仅提供`uniform_real_distribution<float>`。
 - 结果位于指定的半开区间内，不提供double、long double及其他统计分布。
 
 ## 调用示例

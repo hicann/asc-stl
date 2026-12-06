@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- T satisfies both copyable<T> and default_initializable<T>.
+- T satisfies both `copyable<T>` and `default_initializable<T>`.
 
 ## Example
 

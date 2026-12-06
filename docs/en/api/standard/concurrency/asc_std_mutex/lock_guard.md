@@ -42,8 +42,8 @@ template<class Mutex> class lock_guard;
 
 ## Constraints
 
-- lock_guard<Mutex>: plain/adopt constructors, mutex_type, deleted copy, and destructor.
-- scoped_lock<> and scoped_lock<Mutex>: plain/adopt constructors, deleted copy, and destructor.
+- `lock_guard<Mutex>`: plain/adopt constructors, mutex_type, deleted copy, and destructor.
+- scoped_lock<> and `scoped_lock<Mutex>`: plain/adopt constructors, deleted copy, and destructor.
 - Only the domain in which lock/unlock of the explicit Mutex are valid in the current execution space and the call satisfies the adopt preconditions.
 - Host, AI Core SIMD programming, and AI Core SIMT programming.
 

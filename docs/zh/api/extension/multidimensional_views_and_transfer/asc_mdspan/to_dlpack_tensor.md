@@ -58,7 +58,7 @@ bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents, Layout, Accessor>
 | `view` | 输入 | 被转换的mdspan视图（非拥有）；其数据指针须非空，否则返回false。转换仅借用其数据地址，不获得存储所有权。 |
 | `device_type` | 输入 | 输出张量记录的设备类型（DLDeviceType枚举值）；仅接受kDLCPU与kDLExtDev，其它取值返回false。 |
 | `device_id` | 输入 | 输出张量记录的设备编号（int），原样写入其设备描述，不做校验。 |
-| `output` | 输出 | 接收DLPack张量描述的输出对象（dlpack_tensor<Extents::rank()>）；成功时写入数据指针、设备、维数、dtype及逐维形状与步长（byte_offset置0），失败时不改动。 |
+| `output` | 输出 | 接收DLPack张量描述的输出对象（`dlpack_tensor<Extents::rank()>`）；成功时写入数据指针、设备、维数、dtype及逐维形状与步长（byte_offset置0），失败时不改动。 |
 
 ## 返回值说明
 

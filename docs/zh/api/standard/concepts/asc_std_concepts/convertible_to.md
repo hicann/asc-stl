@@ -56,7 +56,7 @@ From 是源表达式的类型，To 是目标类型。模板参数顺序决定转
 
 ## 约束说明
 
-- From可隐式转换为To，并且static_cast<To>(declval<From>())有效；相应显式和隐式转换还须满足一致的值语义。
+- From可隐式转换为To，并且`static_cast<To>`(`declval<From>`())有效；相应显式和隐式转换还须满足一致的值语义。
 
 ## 调用示例
 

@@ -55,7 +55,7 @@ constexpr auto as_bytes(span<T, Extent> value) noexcept
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待转换的源span；其元素存储被重解释为只读字节（span<const byte>），不复制元素。 |
+| `value` | 输入 | 待转换的源span；其元素存储被重解释为只读字节（`span<const byte>`），不复制元素。 |
 
 ## 返回值说明
 

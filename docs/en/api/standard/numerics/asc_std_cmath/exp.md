@@ -140,7 +140,7 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 - Host follows the subnormal behavior of the system math library; the AI Core SIMT programming backend may flush subnormal results to zero, so Host underflow boundaries must not be applied directly to device results.
 
-- Scalar precision and execution location are determined per prototype; complex inputs support only complex<float>.
+- Scalar precision and execution location are determined per prototype; complex inputs support only `complex<float>`.
 - Interface availability depends on the corresponding float math capability.
 
 ## Example

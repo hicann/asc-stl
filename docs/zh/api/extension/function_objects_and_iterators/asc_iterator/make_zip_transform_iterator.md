@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-创建对应适配器，推导并按值保存所需状态。组合别名 transform_iterator<zip_function<F>,zip_iterator<I...>>，同时读取并展开各分量给函数。
+创建对应适配器，推导并按值保存所需状态。组合别名 `transform_iterator<zip_function<F>,zip_iterator<I...>>`，同时读取并展开各分量给函数。
 
 `<asc/iterator>`
 

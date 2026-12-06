@@ -128,7 +128,7 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 - Whether an extended type can be instantiated depends on target type support; ordinary transcendental functions are computed in float and converted back to the original format, and the rules for integer rounding and adjacent values are given in the dedicated notes on this page.
 
-- Scalar precision and execution location are determined per prototype; complex input supports only complex<float>.
+- Scalar precision and execution location are determined per prototype; complex input supports only `complex<float>`.
 - Interface availability depends on the corresponding float math capability.
 
 ## Example

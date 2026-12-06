@@ -55,7 +55,7 @@ constexpr auto as_bytes(span<T, Extent> value) noexcept
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | The source span to convert; its element storage is reinterpreted as read-only bytes (span<const byte>), with no element copied. |
+| `value` | Input | The source span to convert; its element storage is reinterpreted as read-only bytes (`span<const byte>`), with no element copied. |
 
 ## Return Value
 

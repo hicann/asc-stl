@@ -56,7 +56,7 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 约束说明
 
-- T须为对象类型，满足move_constructible<T>、assignable_from<T&,T>和swappable<T>。
+- T须为对象类型，满足`move_constructible<T>`、assignable_from<T&,T>和`swappable<T>`。
 
 ## 调用示例
 

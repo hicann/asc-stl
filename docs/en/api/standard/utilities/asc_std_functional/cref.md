@@ -78,7 +78,7 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<const T> cref(refere
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | An existing reference_wrapper<T> object; returns a constant reference wrapper to the same target. |
+| `value` | Input | An existing `reference_wrapper<T>` object; returns a constant reference wrapper to the same target. |
 
 ## Return Value
 

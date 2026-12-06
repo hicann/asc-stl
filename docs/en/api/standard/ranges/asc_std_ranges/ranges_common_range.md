@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ranges>`.
 
-`asc::std::ranges::common_range` checks the following range condition: satisfies range, and iterator_t<T> and sentinel_t<T> are the same type.
+`asc::std::ranges::common_range` checks the following range condition: satisfies range, and `iterator_t<T>` and `sentinel_t<T>` are the same type.
 
 C++17 provides a same-named `inline constexpr bool` variable template; C++20 and above with concepts enabled provide a native concept. Both forms can be used in `static_assert`, and in C++17 it can also be used together with `enable_if`. Constrained template parameters, `requires`, and partial ordering of constraints still require C++20 language support.
 
@@ -45,7 +45,7 @@ inline constexpr bool satisfies_common_range = asc::std::ranges::common_range<T>
 
 ## Constraints
 
-- Satisfies range, and iterator_t<T> and sentinel_t<T> are the same type.
+- Satisfies range, and `iterator_t<T>` and `sentinel_t<T>` are the same type.
 - The same-named C++17 Boolean template can be used in static_assert or SFINAE; native concept syntax and constraint subsumption require the corresponding C++20 language capabilities.
 - A compile-time condition holding still requires users to observe iterator validity, complexity, and the corresponding semantic requirements.
 

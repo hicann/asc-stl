@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/optional>`。
 
-`asc::std::hash<asc::std::optional<T>>`由`<asc/std/optional>`提供，optional的哈希特化：空值哈希0，有值时hash<remove_const_t<T>>{}(*value)；可作为无序容器所选择的哈希器，前提是所含值的哈希与相等关系一致。
+`asc::std::hash<asc::std::optional<T>>`由`<asc/std/optional>`提供，optional的哈希特化：空值哈希0，有值时`hash<remove_const_t<T>>{}(*value)`；可作为无序容器所选择的哈希器，前提是所含值的哈希与相等关系一致。
 
 标准语义参考：[cppreference `optional`](https://en.cppreference.com/w/cpp/header/optional)。
 
@@ -44,13 +44,13 @@ template <class T> struct hash<optional<T>> { size_t operator()(const optional<T
 
 | 参数名 | 描述 |
 | --- | --- |
-| `T` | optional所含值的类型；其hash<remove_const_t<T>>须可调用并与相等关系一致。 |
+| `T` | optional所含值的类型；其`hash<remove_const_t<T>>`须可调用并与相等关系一致。 |
 
 **函数参数**
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 被计算哈希的optional对象；不含值时哈希值为0，含值时为hash<remove_const_t<T>>{}(*value)。 |
+| `value` | 输入 | 被计算哈希的optional对象；不含值时哈希值为0，含值时为`hash<remove_const_t<T>>{}(*value)`。 |
 
 ## 返回值说明
 
@@ -61,8 +61,8 @@ template <class T> struct hash<optional<T>> { size_t operator()(const optional<T
 ## 约束说明
 
 - 内层`hash<remove_const_t<T>>`须可调用，且对相等的T值返回相同结果；可调用性只是必要条件。
-- 空optional的哈希值为0；含值时返回hash<remove_const_t<T>>{}(*value)。
-- `operator()`接受const optional<T>& 并返回size_t，可供选择本哈希器且采用相容键相等关系的无序容器使用。
+- 空optional的哈希值为0；含值时返回`hash<remove_const_t<T>>{}(*value)`。
+- `operator()`接受const `optional<T>`& 并返回size_t，可供选择本哈希器且采用相容键相等关系的无序容器使用。
 - 若元素类型落入[对象字节回退](../asc_std_bitset/hash.md)，同样要求确定字节及等价对象表示一致；含填充、被相等判断忽略的字段或非平凡状态的用户类型须提供合适的自定义哈希。包装为optional不会修复内层哈希与相等关系的失配。
 
 ## 调用示例

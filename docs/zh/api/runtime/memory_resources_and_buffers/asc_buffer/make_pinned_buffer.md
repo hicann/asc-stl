@@ -86,7 +86,7 @@ asc::execution_status make_pinned_buffer(asc::pinned_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的pinned_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`pinned_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | 页锁定内存资源引用（pinned_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 记录于缓冲状态的Stream引用：缓冲后续的流序操作按该Stream排序；须在缓冲生命周期内有效。 |
 | `element_count` | 输入 | 元素个数（以元素计）：原型1/2为待分配的元素数（为0时返回参数无效），原型4为从first复制的元素数。 |
@@ -103,7 +103,7 @@ asc::execution_status make_pinned_buffer(asc::pinned_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的pinned_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`pinned_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | 页锁定内存资源引用（pinned_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 记录于缓冲状态的Stream引用：缓冲后续的流序操作按该Stream排序；须在缓冲生命周期内有效。 |
 | `element_count` | 输入 | 元素个数（以元素计）：原型1/2为待分配的元素数（为0时返回参数无效），原型4为从first复制的元素数。 |
@@ -121,7 +121,7 @@ asc::execution_status make_pinned_buffer(asc::pinned_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的pinned_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`pinned_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | 页锁定内存资源引用（pinned_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 记录于缓冲状态的Stream引用：缓冲后续的流序操作按该Stream排序；须在缓冲生命周期内有效。 |
 | `first` | 输入 | 待复制的Host连续元素范围首指针：原型3与last界定范围，原型4与element_count界定长度。 |
@@ -139,7 +139,7 @@ asc::execution_status make_pinned_buffer(asc::pinned_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的pinned_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`pinned_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | 页锁定内存资源引用（pinned_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 记录于缓冲状态的Stream引用：缓冲后续的流序操作按该Stream排序；须在缓冲生命周期内有效。 |
 | `first` | 输入 | 待复制的Host连续元素范围首指针：原型3与last界定范围，原型4与element_count界定长度。 |

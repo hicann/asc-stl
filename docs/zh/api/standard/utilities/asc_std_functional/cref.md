@@ -78,7 +78,7 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<const T> cref(refere
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 已有的reference_wrapper<T> 对象；返回指向同一目标的常量引用包装器。 |
+| `value` | 输入 | 已有的`reference_wrapper<T>` 对象；返回指向同一目标的常量引用包装器。 |
 
 ## 返回值说明
 

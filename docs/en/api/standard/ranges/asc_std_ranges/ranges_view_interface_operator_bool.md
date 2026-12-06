@@ -50,7 +50,7 @@ No function parameters; Derived2 defaults to Derived and is used to defer the em
 
 ## Return Value
 
-Returns true when non-empty and false when empty; the conversion is explicit and can be used in an if condition or an explicit static_cast<bool>.
+Returns true when non-empty and false when empty; the conversion is explicit and can be used in an if condition or an explicit `static_cast<bool>`.
 
 ## Constraints
 

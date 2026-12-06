@@ -168,7 +168,7 @@ pow(const T& base, const complex<U>& exponent) noexcept;
 
 - 指数和缩放族的扩展浮点模板仅接受half和bfloat16；FP8未提供该族扩展重载。
 
-- 标量精度与执行位置按各原型确定；复数输入仅支持complex<float>。
+- 标量精度与执行位置按各原型确定；复数输入仅支持`complex<float>`。
 - 接口可用性取决于相应的float数学能力。
 
 ## 调用示例

@@ -34,7 +34,7 @@ Standard semantics reference: [cppreference `ranges`](https://en.cppreference.co
 
 ## Function Prototype
 
-Member of: [`subrange`](ranges_subrange.md). SFINAE selection parameters are omitted below. The const lvalue form of next requires forward_iterator<It>; prev requires bidirectional_iterator<It>; It defaults to Iter. The distance type is ptrdiff_t of the implementation platform.
+Member of: [`subrange`](ranges_subrange.md). SFINAE selection parameters are omitted below. The const lvalue form of next requires `forward_iterator<It>`; prev requires `bidirectional_iterator<It>`; It defaults to Iter. The distance type is ptrdiff_t of the implementation platform.
 
 ### Prototype 1
 
@@ -58,7 +58,7 @@ Returns a copy of the subrange with its start moved in the reverse direction by 
 ## Constraints
 
 - Moving in the positive direction stops at the original end; negative movement requires bidirectional_iterator and must not move past the reachable underlying start boundary.
-- amount and the conversion to iter_difference_t<Iter> must be representable; prev additionally requires negation to be valid.
+- amount and the conversion to `iter_difference_t<Iter>` must be representable; prev additionally requires negation to be valid.
 - The result still borrows the original storage and does not extend the lifetime of the elements.
 
 ## Example

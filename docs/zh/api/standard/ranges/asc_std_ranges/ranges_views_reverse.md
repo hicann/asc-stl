@@ -48,7 +48,7 @@ using object_type = decltype(asc::std::ranges::views::reverse);
 
 ## 返回值说明
 
-输入是reverse_view时返回其base()，不再增加一层反向视图；反向迭代器组成的subrange可解包为普通迭代器subrange；其它适用输入返回reverse_view<views::all_t<Range>>。
+输入是reverse_view时返回其base()，不再增加一层反向视图；反向迭代器组成的subrange可解包为普通迭代器subrange；其它适用输入返回`reverse_view<views::all_t<Range>>`。
 
 精确结果类型可用`decltype(asc::std::ranges::views::reverse(输入))`在对应输入类型上查询；不能统一写成一个包装view类型。
 

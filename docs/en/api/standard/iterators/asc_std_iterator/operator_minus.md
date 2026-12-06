@@ -44,7 +44,7 @@ constexpr iter_difference_t<Iter> operator-(const move_sentinel<Sentinel>& senti
 }
 ```
 
-sized_sentinel_for<Sentinel, Iter> must hold. C++17 and the device side use SFINAE, and Host C++20 uses requires; this condition guarantees that the underlying difference result of the C++17 declaration is the same as iter_difference_t<Iter>.
+sized_sentinel_for<Sentinel, Iter> must hold. C++17 and the device side use SFINAE, and Host C++20 uses requires; this condition guarantees that the underlying difference result of the C++17 declaration is the same as `iter_difference_t<Iter>`.
 
 ### Prototype 2
 
@@ -126,7 +126,7 @@ friend constexpr auto operator-(const reverse_iterator& left, const reverse_iter
     -> decltype(::asc::std::declval<const Iter2&>() - ::asc::std::declval<const Iter&>());
 ```
 
-This prototype is inside the reverse_iterator<Iter> class; it is a hidden friend and must be used with the left-right operator syntax. The underlying difference expression in reverse order must be valid.
+This prototype is inside the `reverse_iterator<Iter>` class; it is a hidden friend and must be used with the left-right operator syntax. The underlying difference expression in reverse order must be valid.
 
 ## Parameters
 

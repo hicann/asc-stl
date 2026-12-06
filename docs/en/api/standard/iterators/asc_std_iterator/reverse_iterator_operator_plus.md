@@ -47,7 +47,7 @@ constexpr reverse_iterator<Iter> operator+(difference_type count) const;
 friend constexpr reverse_iterator operator+(difference_type count, const reverse_iterator& value);
 ```
 
-This is a hidden friend declaration inside the reverse_iterator<Iter> class, called as count+value; it is not a member function.
+This is a hidden friend declaration inside the `reverse_iterator<Iter>` class, called as count+value; it is not a member function.
 
 ## Parameters
 

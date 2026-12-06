@@ -47,7 +47,7 @@ using entry_type =
 ## 约束说明
 
 - 条目具有`const Key first`与`T second`成员。
-- 应使用容器的value_type构造条目；不能假定它与asc::std::pair<const Key, T>为同一类型。
+- 应使用容器的value_type构造条目；不能假定它与`asc::std::pair<const Key, T>`为同一类型。
 
 ## 调用示例
 

@@ -73,8 +73,8 @@ constexpr asc::args::runtime_bounds<T> bounds(T lower, T upper) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `lower` | Input | Runtime lower bound: stored into the returned runtime_bounds<T> and queried through lower(). |
-| `upper` | Input | Runtime upper bound: stored into the returned runtime_bounds<T> and queried through upper(). |
+| `lower` | Input | Runtime lower bound: stored into the returned `runtime_bounds<T>` and queried through lower(). |
+| `upper` | Input | Runtime upper bound: stored into the returned `runtime_bounds<T>` and queried through upper(). |
 
 ## Return Value
 

@@ -55,7 +55,7 @@ constexpr auto as_writable_bytes(span<T, Extent> value) noexcept
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待转换的源span；其元素存储被重解释为可写字节（span<byte>），通过字节视图写入即修改源元素。 |
+| `value` | 输入 | 待转换的源span；其元素存储被重解释为可写字节（`span<byte>`），通过字节视图写入即修改源元素。 |
 
 ## 返回值说明
 

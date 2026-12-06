@@ -64,7 +64,7 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<T> ref(reference_wra
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入/输出 | 被包装的左值对象；返回的reference_wrapper<T> 保存指向它的引用，对象生命周期须覆盖包装器使用期。 |
+| `value` | 输入/输出 | 被包装的左值对象；返回的`reference_wrapper<T>` 保存指向它的引用，对象生命周期须覆盖包装器使用期。 |
 
 ### 原型2的参数
 
@@ -78,7 +78,7 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<T> ref(reference_wra
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 已有的reference_wrapper对象；返回指向同一目标的reference_wrapper<T>。 |
+| `value` | 输入 | 已有的reference_wrapper对象；返回指向同一目标的`reference_wrapper<T>`。 |
 
 ## 返回值说明
 

@@ -86,7 +86,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的device_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`device_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | Device内存资源引用（device_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 与缓冲关联的Stream引用：初始化复制等异步操作按该Stream提交；须保持有效直至相关异步工作完成。 |
 | `element_count` | 输入 | 元素个数（以元素计）：原型1/2为待分配的元素数（为0时返回参数无效），原型4为从first复制的元素数。 |
@@ -103,7 +103,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的device_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`device_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | Device内存资源引用（device_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 与缓冲关联的Stream引用：初始化复制等异步操作按该Stream提交；须保持有效直至相关异步工作完成。 |
 | `element_count` | 输入 | 元素个数（以元素计）：原型1/2为待分配的元素数（为0时返回参数无效），原型4为从first复制的元素数。 |
@@ -121,7 +121,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的device_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`device_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | Device内存资源引用（device_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 与缓冲关联的Stream引用：初始化复制等异步操作按该Stream提交；须保持有效直至相关异步工作完成。 |
 | `first` | 输入 | 待复制的Host连续元素范围首指针：原型3与last界定范围，原型4与element_count界定长度。 |
@@ -139,7 +139,7 @@ asc::execution_status make_device_buffer(asc::device_buffer<T>& output, const as
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 接收结果的device_buffer<T> 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
+| `output` | 输出 | 接收结果的`device_buffer<T>` 对象引用：进入替换阶段时先关闭旧缓冲；关闭失败保留原所有权并返回错误，成功分配后持有新缓冲。 |
 | `resource` | 输入 | Device内存资源引用（device_memory_resource_ref）：缓冲存储由该资源分配，须在缓冲关闭前保持有效。 |
 | `stream` | 输入 | 与缓冲关联的Stream引用：初始化复制等异步操作按该Stream提交；须保持有效直至相关异步工作完成。 |
 | `first` | 输入 | 待复制的Host连续元素范围首指针：原型3与last界定范围，原型4与element_count界定长度。 |

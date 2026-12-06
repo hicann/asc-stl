@@ -115,7 +115,7 @@ template<class U> complex<T>& operator=(const ::std::complex<U>& other) noexcept
 
 ## Constraints
 
-- The system std::complex<U> assignment in Prototype 4 is for Host only and requires the system standard library to be available; it must not be called in device mode.
+- The system `std::complex<U>` assignment in Prototype 4 is for Host only and requires the system standard library to be available; it must not be called in device mode.
 
 - Only the float or `complex<float>` operations declared on this page are provided.
 - Interface availability depends on the corresponding float math capability.

@@ -57,7 +57,7 @@ using object_type = decltype(asc::std::ranges::views::drop);
 
 ## 返回值说明
 
-empty_view直接返回原空视图类型。随机访问且有大小的span、basic_string_view、iota_view及适用subrange使用直通重建，span结果可改为动态extent；repeat_view调整次数或保留无界形式。其它输入返回drop_view<views::all_t<Range>>。
+empty_view直接返回原空视图类型。随机访问且有大小的span、basic_string_view、iota_view及适用subrange使用直通重建，span结果可改为动态extent；repeat_view调整次数或保留无界形式。其它输入返回`drop_view<views::all_t<Range>>`。
 
 精确结果类型可用`decltype(asc::std::ranges::views::drop(输入, 数量))`在对应输入类型上查询；不能统一写成一个包装view类型。
 

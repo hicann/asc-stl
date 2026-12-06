@@ -34,7 +34,7 @@ Standard semantics reference: [cppreference `memory`](https://en.cppreference.co
 
 ## Declaration
 
-`asc::std::allocator_traits<Allocator>::is_always_equal` prefers Allocator's own member type of the same name; otherwise it is is_empty<Allocator>.
+`asc::std::allocator_traits<Allocator>::is_always_equal` prefers Allocator's own member type of the same name; otherwise it is `is_empty<Allocator>`.
 
 ```cpp
 template<class Allocator>

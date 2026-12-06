@@ -44,7 +44,7 @@ constexpr iter_difference_t<Iter> operator-(const move_sentinel<Sentinel>& senti
 }
 ```
 
-sized_sentinel_for<Sentinel, Iter>须成立。C++17及Device使用SFINAE、Host C++20使用requires；该条件保证C++17声明的底层差值结果与iter_difference_t<Iter>相同。
+sized_sentinel_for<Sentinel, Iter>须成立。C++17及Device使用SFINAE、Host C++20使用requires；该条件保证C++17声明的底层差值结果与`iter_difference_t<Iter>`相同。
 
 ### 原型2
 
@@ -126,7 +126,7 @@ friend constexpr auto operator-(const reverse_iterator& left, const reverse_iter
     -> decltype(::asc::std::declval<const Iter2&>() - ::asc::std::declval<const Iter&>());
 ```
 
-此原型位于reverse_iterator<Iter>的类内，是隐藏友元，须使用left-right的运算符语法。底层反向次序的差值表达式须有效。
+此原型位于`reverse_iterator<Iter>`的类内，是隐藏友元，须使用left-right的运算符语法。底层反向次序的差值表达式须有效。
 
 ## 参数说明
 

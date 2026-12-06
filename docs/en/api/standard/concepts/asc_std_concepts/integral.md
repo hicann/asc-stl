@@ -56,7 +56,7 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Constraints
 
-- is_integral_v<T> is true, including bool and the corresponding cv-qualified types.
+- `is_integral_v<T>` is true, including bool and the corresponding cv-qualified types.
 
 ## Example
 
