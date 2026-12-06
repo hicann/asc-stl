@@ -33,6 +33,7 @@
 #include <asc/std/__iterator/reverse_iterator.h>
 #include <asc/std/__memory/pointer_traits.h>
 #include <asc/std/__ranges/access.h>
+#include <asc/std/__type_traits/decay.h>
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/is_object.h>
@@ -62,14 +63,16 @@ inline constexpr bool __ptr_to_object = is_pointer_v<T> && is_object_v<remove_po
 template <class T, class = void>
 struct __has_member_data : false_type {};
 template <class T>
-struct __has_member_data<T, void_t<decltype(::asc::std::declval<T>().data())>>
-    : bool_constant<__access_detail::__can_borrow<T> && __ptr_to_object<decltype(::asc::std::declval<T>().data())>> {};
+struct __has_member_data<T, void_t<decltype(::asc::std::declval<T&>().data())>>
+    : bool_constant<__access_detail::__can_borrow<T> &&
+          __ptr_to_object<decay_t<decltype(::asc::std::declval<T&>().data())>>> {};
 
 template <class T, class = void>
-struct __ranges_begin_invocable : false_type {};
+struct __has_contiguous_begin : false_type {};
 template <class T>
-struct __ranges_begin_invocable<T, void_t<decltype((void)::asc::std::ranges::__begin_cpo{}(::asc::std::declval<T>()))>>
-    : bool_constant<__access_detail::__can_borrow<T>> {};
+struct __has_contiguous_begin<T, void_t<decltype(::asc::std::ranges::__begin_cpo{}(::asc::std::declval<T&>()))>>
+    : bool_constant<__access_detail::__can_borrow<T> &&
+          contiguous_iterator<decltype(::asc::std::ranges::__begin_cpo{}(::asc::std::declval<T&>()))>> {};
 
 struct __fn {
     template <class T, enable_if_t<__has_member_data<T>::value, int> = 0>
@@ -78,7 +81,7 @@ struct __fn {
         return value.data();
     }
 
-    template <class T, enable_if_t<!__has_member_data<T>::value && __ranges_begin_invocable<T&&>::value, int> = 0>
+    template <class T, enable_if_t<!__has_member_data<T>::value && __has_contiguous_begin<T&&>::value, int> = 0>
     CANN_ASC_STL_API constexpr auto operator()(T&& value) const
         noexcept(noexcept(::asc::std::to_address(::asc::std::ranges::__begin_cpo{}(value))))
     {

@@ -39,23 +39,23 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
     add_dependencies(asc_stl_cannsim_tests asc_stl_random_runtime)
     foreach(mode IN ITEMS simd simt)
         if(mode STREQUAL "simt")
-            set(seed_groups 0 1 2 3 4 5)
+            # Lanes with the same discard count take the same path through the skip-ahead loop.
+            set(skip_counts 0 1 2 63 64 1000 4294967296 9223372036854775808 18446744073709551615)
         else()
-            set(seed_groups all)
+            set(skip_counts all)
         endif()
-        foreach(seed IN LISTS seed_groups)
-            set(test_name runtime.cannsim.random.${mode}.${seed})
+        foreach(skip IN LISTS skip_counts)
+            set(test_name runtime.cannsim.random.${mode}.${skip})
             add_test(NAME ${test_name}
                 COMMAND bash "${ASC_STL_TEST_ROOT}/scripts/run_cannsim_test.sh"
                         "${ASC_STL_CANNSIM_EXECUTABLE}" "${random_build}/asc_stl_random_${mode}"
-                        "${ASC_STL_CANNSIM_SOC}" "${CMAKE_CURRENT_BINARY_DIR}/random-${mode}-${seed}-results"
+                        "${ASC_STL_CANNSIM_SOC}" "${CMAKE_CURRENT_BINARY_DIR}/random-${mode}-${skip}-results"
                         "${ASC_STL_CANN_PACKAGE_PATH}/lib64" "ASC_STL_RANDOM_RUNTIME_PASS")
             set_tests_properties(${test_name} PROPERTIES
                 LABELS "cannsim-runtime;affected-regression;nightly" TIMEOUT ${ASC_STL_CANNSIM_CASE_TIMEOUT_SECONDS}
                 FIXTURES_REQUIRED asc_stl_cannsim_ready RUN_SERIAL TRUE)
             if(mode STREQUAL "simt")
-                # Keep all 54 vectors, split by seed to bound SIMT emulation cost.
-                set_tests_properties(${test_name} PROPERTIES ENVIRONMENT "ASC_STL_RANDOM_SEED_INDEX=${seed}")
+                set_tests_properties(${test_name} PROPERTIES ENVIRONMENT "ASC_STL_RANDOM_SKIP=${skip}")
             endif()
         endforeach()
     endforeach()

@@ -37,7 +37,9 @@ CANN_ASC_STL_API void evaluate(Output output, asc::std::uint64_t seed, unsigned 
     failures += copy != engine;
     copy.seed(seed);
     failures += copy != asc::pcg64(seed);
-    failures += !asc_stl_random_test::composition(seed);
+    // Distribution composition starts from the seed and is independent of discard.
+    if (skip == 0)
+        failures += !asc_stl_random_test::composition(seed);
     failures += !asc_stl_random_test::short_discard(seed, static_cast<unsigned>(skip & 63U));
     output[0] = first;
     output[1] = second;

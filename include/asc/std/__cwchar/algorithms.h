@@ -269,6 +269,10 @@ CANN_ASC_STL_API wchar_t* wmemchr(wchar_t* input, wchar_t value, __SIZE_TYPE__ c
 CANN_ASC_STL_API wchar_t* wmemcpy(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
 {
 #if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    // BiSheng 9.3 stalls when unrolling a fixed-size SIMT wide-character copy.
+#pragma clang loop unroll(disable)
+#endif
     for (__SIZE_TYPE__ index = 0; index < count; ++index) {
         destination[index] = source[index];
     }

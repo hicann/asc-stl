@@ -18,6 +18,7 @@
 #include <cstddef>
 #include <type_traits>
 #include <utility>
+#include "../../../../support/b028_allocator.h"
 #include "device_checks.h"
 
 namespace s = asc::std;

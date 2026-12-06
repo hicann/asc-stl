@@ -154,7 +154,13 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API double __internal_unsafe_exp_with_r
 // denormal sin/cos products keep their bits and guaranteed over/underflow is
 // clamped instead of branching.
 template <>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<float> exp(const complex<float>& value) noexcept
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    // BiSheng 15 fails to lower an out-of-line complex<float> return on this SIMT path.
+    CANN_ASC_STL_DETAIL_FORCE_INLINE
+#endif
+        complex<float>
+        exp(const complex<float>& value) noexcept
 {
     const float r = value.real();
     const float i = value.imag();

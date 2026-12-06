@@ -34,7 +34,13 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API T arg(const complex<T>& value) noexcept
+CANN_ASC_STL_NODISCARD
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    // Keep the local complex reference in its caller on the BiSheng SIMT backend.
+    CANN_ASC_STL_DETAIL_FORCE_INLINE
+#endif
+        CANN_ASC_STL_HOST_SIMT_API T
+        arg(const complex<T>& value) noexcept
 {
     return ::asc::std::atan2(value.imag(), value.real());
 }

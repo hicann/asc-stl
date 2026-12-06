@@ -390,7 +390,12 @@ CANN_ASC_STL_DETAIL_FORCE_INLINE
     return *this;
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T>& complex<T>::operator/=(complex rhs) noexcept
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+// BiSheng cannot lower the out-of-line compound division call on local complex values.
+CANN_ASC_STL_DETAIL_FORCE_INLINE
+#endif
+    CANN_ASC_STL_API constexpr complex<T>&
+    complex<T>::operator/=(complex rhs) noexcept
 {
     *this = *this / rhs;
     return *this;

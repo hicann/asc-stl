@@ -457,18 +457,25 @@ public:
     static constexpr bool __is_matching_extents =
         ((OtherExtents == dynamic_extent || Extents == dynamic_extent || OtherExtents == Extents) && ... && true);
 
+    template <bool Explicit, class OtherIndexType, size_t... OtherExtents>
+    CANN_ASC_STL_API static constexpr bool __can_convert_extents() noexcept
+    {
+        if constexpr (sizeof...(OtherExtents) != sizeof...(Extents)) {
+            return false;
+        } else {
+            return __is_matching_extents<OtherExtents...> &&
+                (__is_explicit_conversion<OtherIndexType, OtherExtents...> == Explicit);
+        }
+    }
+
     template <class OtherIndexType, size_t... OtherExtents,
-        enable_if_t<(sizeof...(OtherExtents) == sizeof...(Extents)) && __is_matching_extents<OtherExtents...> &&
-                !__is_explicit_conversion<OtherIndexType, OtherExtents...>,
-            int> = 0>
+        enable_if_t<__can_convert_extents<false, OtherIndexType, OtherExtents...>(), int> = 0>
     CANN_ASC_STL_API constexpr extents(const extents<OtherIndexType, OtherExtents...>& other) noexcept
         : extents(__extent_delegate_tag{}, other)
     {}
 
     template <class OtherIndexType, size_t... OtherExtents,
-        enable_if_t<(sizeof...(OtherExtents) == sizeof...(Extents)) && __is_matching_extents<OtherExtents...> &&
-                __is_explicit_conversion<OtherIndexType, OtherExtents...>,
-            int> = 0>
+        enable_if_t<__can_convert_extents<true, OtherIndexType, OtherExtents...>(), int> = 0>
     CANN_ASC_STL_API explicit constexpr extents(const extents<OtherIndexType, OtherExtents...>& other) noexcept
         : extents(__extent_delegate_tag{}, other)
     {}
@@ -511,7 +518,7 @@ struct __to_dynamic_extent {
 };
 
 template <class... IndexTypes>
-extents(IndexTypes...) -> extents<size_t, __to_dynamic_extent::template value<IndexTypes>...>;
+CANN_ASC_STL_HOST_DEVICE extents(IndexTypes...) -> extents<size_t, __to_dynamic_extent::template value<IndexTypes>...>;
 
 namespace __mdspan_detail {
 

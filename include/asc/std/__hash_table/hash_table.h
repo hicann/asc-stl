@@ -198,6 +198,8 @@ public:
         }
         node_allocator nodes(allocator_);
         node* created = nodes.allocate(1);
+        if (created == nullptr)
+            return __arena_pair<iterator, bool>(end(), false);
         ::new (static_cast<void*>(created)) node(buckets_[bucket], iteration_head_, static_cast<Input&&>(input));
         buckets_[bucket] = created;
         iteration_head_ = created;

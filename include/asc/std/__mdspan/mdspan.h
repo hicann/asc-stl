@@ -557,33 +557,34 @@ private:
 
 template <class Element, class... IndexTypes,
     enable_if_t<(sizeof...(IndexTypes) > 0) && (is_convertible_v<IndexTypes, size_t> && ... && true), int> = 0>
-explicit mdspan(
+CANN_ASC_STL_HOST_DEVICE explicit mdspan(
     Element*, IndexTypes...) -> mdspan<Element, extents<size_t, __mdspan_detail::__maybe_static_ext<IndexTypes>...>>;
 
 template <class Pointer, enable_if_t<is_pointer_v<remove_reference_t<Pointer>>, int> = 0>
-mdspan(Pointer&&) -> mdspan<remove_pointer_t<remove_reference_t<Pointer>>, extents<size_t>>;
+CANN_ASC_STL_HOST_DEVICE mdspan(Pointer&&) -> mdspan<remove_pointer_t<remove_reference_t<Pointer>>, extents<size_t>>;
 
 template <class CArray, enable_if_t<is_array_v<CArray> && rank_v<CArray> == 1, int> = 0>
-mdspan(CArray&) -> mdspan<remove_all_extents_t<CArray>, extents<size_t, extent_v<CArray, 0>>>;
+CANN_ASC_STL_HOST_DEVICE mdspan(CArray&) -> mdspan<remove_all_extents_t<CArray>, extents<size_t, extent_v<CArray, 0>>>;
 
 template <class Element, class OtherIndexType, size_t Size>
-mdspan(Element*, const array<OtherIndexType, Size>&) -> mdspan<Element, dextents<size_t, Size>>;
+CANN_ASC_STL_HOST_DEVICE mdspan(
+    Element*, const array<OtherIndexType, Size>&) -> mdspan<Element, dextents<size_t, Size>>;
 
 template <class Element, class OtherIndexType, size_t Size>
-mdspan(Element*, span<OtherIndexType, Size>) -> mdspan<Element, dextents<size_t, Size>>;
+CANN_ASC_STL_HOST_DEVICE mdspan(Element*, span<OtherIndexType, Size>) -> mdspan<Element, dextents<size_t, Size>>;
 
 // All constructors take data_handle_type (from the accessor) rather than Element*,
 // which would defeat automatic deduction, so this guide is provided explicitly.
 template <class Element, class OtherIndexType, size_t... ExtentsPack>
-mdspan(Element*,
+CANN_ASC_STL_HOST_DEVICE mdspan(Element*,
     const extents<OtherIndexType, ExtentsPack...>&) -> mdspan<Element, extents<OtherIndexType, ExtentsPack...>>;
 
 template <class Element, class MappingType>
-mdspan(Element*,
+CANN_ASC_STL_HOST_DEVICE mdspan(Element*,
     const MappingType&) -> mdspan<Element, typename MappingType::extents_type, typename MappingType::layout_type>;
 
 template <class MappingType, class AccessorType>
-mdspan(const typename AccessorType::data_handle_type, const MappingType&,
+CANN_ASC_STL_HOST_DEVICE mdspan(const typename AccessorType::data_handle_type, const MappingType&,
     const AccessorType&) -> mdspan<typename AccessorType::element_type, typename MappingType::extents_type,
                              typename MappingType::layout_type, AccessorType>;
 

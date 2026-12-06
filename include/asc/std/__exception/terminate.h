@@ -28,7 +28,6 @@
 #endif
 
 #include <asc/__detail/attributes.h>
-#include <asc/std/cassert>
 
 #include <exception>
 

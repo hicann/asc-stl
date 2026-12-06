@@ -32,6 +32,7 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/limits>
 #include <asc/std/tuple>
+#include <asc/std/type_traits>
 namespace asc_stl_b016_test {
 struct sentinel {
     int* end;
@@ -200,11 +201,11 @@ CANN_ASC_STL_API int evaluate_random_and_tuple() noexcept
 CANN_ASC_STL_API int evaluate_range_data() noexcept
 {
     int values[] = {1, 2, 3, 4};
-    wrapped_range range{values};
-    int* range_data = asc::std::ranges::data(range);
+    static_assert(!asc::std::is_invocable_v<decltype(asc::std::ranges::data), wrapped_range&>,
+        "operator-> alone does not make an iterator contiguous");
     nonpointer_data_range fallback{values};
     int* fallback_data = asc::std::ranges::data(fallback);
-    return (range_data != values) + (fallback_data != values) + (asc::std::ranges::data(values) != values);
+    return (fallback_data != values) + (asc::std::ranges::data(values) != values);
 }
 
 CANN_ASC_STL_API int evaluate_device_hierarchy() noexcept

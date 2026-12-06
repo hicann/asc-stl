@@ -195,13 +195,32 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float nextafter(
     float x, float y) noexcept
 {
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    // Step the IEEE binary32 encoding directly on SIMT. In Cannsim the
+    // scalar library does not step a finite input toward infinity correctly.
+    constexpr unsigned sign_mask = 0x80000000U;
+    constexpr unsigned infinity = 0x7f800000U;
+    const unsigned from = ::asc::std::__fp_get_storage(x);
+    const unsigned to = ::asc::std::__fp_get_storage(y);
+    const unsigned from_magnitude = from & ~sign_mask;
+    const unsigned to_magnitude = to & ~sign_mask;
+    if (from_magnitude <= infinity && to_magnitude <= infinity) {
+        if (from == to || (from_magnitude == 0 && to_magnitude == 0))
+            return y;
+        if (from_magnitude == 0)
+            return ::asc::std::__fp_from_storage<float>((to & sign_mask) | 1U);
+        const bool same_sign = ((from ^ to) & sign_mask) == 0;
+        const bool away_from_zero = same_sign && from_magnitude < to_magnitude;
+        return ::asc::std::__fp_from_storage<float>(away_from_zero ? from + 1U : from - 1U);
+    }
+#endif
     return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(nextafterf, __builtin_nextafterf, (x, y));
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float nextafterf(
     float x, float y) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(nextafterf, __builtin_nextafterf, (x, y));
+    return ::asc::std::nextafter(x, y);
 }
 
 //! @brief Step one encoding in the original format, avoiding a float step

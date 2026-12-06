@@ -16,6 +16,7 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #include <vector>
 #include "launch.h"
 #include "vectors.h"
@@ -27,50 +28,39 @@ using random_runtime = random_simulation_runtime;
 using random_runtime = asc_stl_test::hardware_runtime;
 #endif
 
-bool verify(const std::vector<std::uint64_t>& actual, unsigned first, unsigned count)
+bool verify(const std::vector<std::uint64_t>& actual, const std::vector<random_vector>& expected)
 {
-    for (unsigned i = 0; i != count; ++i) {
+    for (unsigned i = 0; i != expected.size(); ++i) {
         const auto offset = i * random_output_stride;
-        if (actual[offset] != random_vectors[first + i].first ||
-            actual[offset + 1] != random_vectors[first + i].second || actual[offset + 2] != 0) {
-            std::cerr << "Mismatch at " << i << " first=" << actual[offset] << " second=" << actual[offset + 1]
-                      << " status=" << actual[offset + 2] << '\n';
+        const auto& item = expected[i];
+        if (actual[offset] != item.first || actual[offset + 1] != item.second || actual[offset + 2] != 0) {
+            std::cerr << "Mismatch at seed=" << item.seed << " skip=" << item.skip << " first=" << actual[offset]
+                      << " second=" << actual[offset + 1] << " status=" << actual[offset + 2] << '\n';
             return false;
         }
     }
     return true;
 }
 
-struct vector_range {
-    unsigned first;
-    unsigned count;
-};
-
-vector_range selected_vectors()
-{
-#if defined(ASC_STL_RANDOM_SIMULATION)
-    const char* selected = std::getenv("ASC_STL_RANDOM_SEED_INDEX");
-    if (selected != nullptr) {
-        if (selected[0] < '0' || selected[0] > '5' || selected[1] != '\0')
-            return {0, 0};
-        return {static_cast<unsigned>(selected[0] - '0') * 9, 9};
-    }
-#endif
-    return {0, sizeof(random_vectors) / sizeof(random_vectors[0])};
-}
-
 int main()
 {
-    const auto selected = selected_vectors();
-    if (selected.count == 0)
-        return 2;
-    const unsigned count = selected.count;
+    std::vector<random_vector> expected;
     std::vector<std::uint64_t> input;
-    for (unsigned i = selected.first; i != selected.first + count; ++i) {
-        const auto& item = random_vectors[i];
+#if defined(ASC_STL_RANDOM_SIMULATION)
+    const char* skip = std::getenv("ASC_STL_RANDOM_SKIP");
+#endif
+    for (const auto& item : random_vectors) {
+#if defined(ASC_STL_RANDOM_SIMULATION)
+        if (skip != nullptr && std::to_string(item.skip) != skip)
+            continue;
+#endif
+        expected.push_back(item);
         input.push_back(item.seed);
         input.push_back(item.skip);
     }
+    const unsigned count = static_cast<unsigned>(expected.size());
+    if (count == 0)
+        return 2;
     std::vector<std::uint64_t> actual(count * random_output_stride, 0xbadc0ffeeULL);
     const auto input_bytes = input.size() * sizeof(input[0]);
     const auto output_bytes = actual.size() * sizeof(actual[0]);
@@ -91,7 +81,7 @@ int main()
         launch_random(output, device_input, count, stream);
         passed = runtime.synchronize(stream) == ACL_SUCCESS &&
             aclrtMemcpy(actual.data(), output_bytes, output, output_bytes, ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
-        passed = passed && verify(actual, selected.first, count);
+        passed = passed && verify(actual, expected);
     }
     if (output)
         passed = runtime.free_device(output) == ACL_SUCCESS && passed;

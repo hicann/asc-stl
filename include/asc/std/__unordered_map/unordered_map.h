@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/std/__exception/terminate.h>
 #include <asc/std/__hash_table/hash_table.h>
 #include <asc/std/__utility/pair.h>
 
@@ -98,10 +99,10 @@ public:
         iterator found = find(key);
         if (found != end())
             return found->second;
-        // insert() reports arena exhaustion by failing fast instead of
-        // returning an invalid iterator, so the returned node is always
-        // dereferenceable and the extra find() round trip is unnecessary.
-        return table_.insert(value_type(key, T{})).first->second;
+        auto inserted = table_.insert(value_type(key, T{}));
+        if (inserted.first == end())
+            asc::std::terminate();
+        return inserted.first->second;
     }
     CANN_ASC_STL_API void clear() noexcept
     {

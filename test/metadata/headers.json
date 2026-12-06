@@ -6083,8 +6083,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
-        "asc/__detail/attributes.h",
-        "asc/std/cassert"
+        "asc/__detail/attributes.h"
       ],
       "applicability": {
         "host_header": true,
@@ -9218,6 +9217,7 @@
         "asc/std/__iterator/reverse_iterator.h",
         "asc/std/__memory/pointer_traits.h",
         "asc/std/__ranges/access.h",
+        "asc/std/__type_traits/decay.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/integral_constant.h",
         "asc/std/__type_traits/is_object.h",
@@ -13215,7 +13215,8 @@
         "asc/std/__atomic/atomic_flag.h",
         "asc/std/__atomic/atomic_ref.h",
         "asc/std/__atomic/backend.h",
-        "asc/std/__atomic/memory_order.h"
+        "asc/std/__atomic/memory_order.h",
+        "asc/std/cstdint"
       ],
       "semantic_case": "asc/std/atomic",
       "runtime_case": "asc/std/atomic",
@@ -13246,7 +13247,8 @@
       "target": "asc/std/cassert",
       "visibility": "public",
       "dependencies": [
-        "asc/__config"
+        "asc/__config",
+        "asc/std/__exception/terminate.h"
       ],
       "applicability": {
         "host_header": true,
@@ -14516,6 +14518,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
+        "asc/std/__exception/terminate.h",
         "asc/std/__hash_table/hash_table.h",
         "asc/std/__utility/pair.h"
       ],

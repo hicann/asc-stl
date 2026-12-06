@@ -18,7 +18,7 @@
 #define ASC_STL_TEST_UNORDERED_SET_DEVICE_CHECKS_H
 
 #include <asc/std/unordered_set>
-#include "../../../../support/b028_allocator.h"
+#include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_unordered_set {
 struct collide {
@@ -36,13 +36,10 @@ struct equal {
 
 CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
-    using allocator = asc_stl_b028_test::arena_allocator<int>;
+    using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::unordered_set<int, collide, equal, allocator>;
     using value = int;
-    using arena = asc_stl_b028_test::arena_state;
-    auto* state_ptr = static_cast<arena*>(workspace);
-    ::new (static_cast<void*>(state_ptr)) arena{static_cast<unsigned char*>(workspace) + 256, 1792, 0, 0, 0};
-    arena& state = *state_ptr;
+    auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
         if (!a.empty() || a.begin() != a.end() || a.count(9) || a.find(9) != a.end())
@@ -79,6 +76,11 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         target.clear();
         if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
             return 11;
+        // Exhaust the arena after creating buckets so this insert fails at node allocation.
+        state.offset = sizeof(state.bytes);
+        const auto exhausted = target.insert(seed);
+        if (exhausted.first != target.end() || exhausted.second || !target.empty())
+            return 13;
     }
     return state.allocations == state.deallocations ? 0 : 12;
 }

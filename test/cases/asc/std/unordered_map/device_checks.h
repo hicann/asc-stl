@@ -73,8 +73,14 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         target = static_cast<table&&>(moved);
         if (!a.empty() || !moved.empty() || target.size() != 19 || target.count(-1) != 0)
             return 8;
-        if (target[31] != 0 || target.size() != 20 || target.count(31) != 1)
+        // Read the inserted value before checking the table's updated state.
+        const int inserted = target[31];
+        if (inserted != 0)
             return 10;
+        if (target.size() != 20)
+            return 13;
+        if (target.count(31) != 1)
+            return 14;
         target.clear();
         if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
             return 11;

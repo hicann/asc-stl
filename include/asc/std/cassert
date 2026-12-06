@@ -27,15 +27,20 @@
 #pragma system_header
 #endif
 
-#include <assert.h>
-
 #if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#include <asc/std/__exception/terminate.h>
+
 #undef assert
 #if defined(NDEBUG)
 #define assert(expression) ((void)0)
 #else
-#define assert(expression) ((expression) ? (void)0 : __builtin_trap())
+#define assert(expression) ((expression) ? (void)0 : ::asc::std::terminate())
 #endif
+#else
+#include <assert.h>
 #endif
+
+// A later inclusion must configure assert for the current value of NDEBUG.
+#undef CANN_ASC_STL_STD_CASSERT
 
 #endif  // CANN_ASC_STL_STD_CASSERT

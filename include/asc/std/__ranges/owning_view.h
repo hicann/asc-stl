@@ -74,6 +74,9 @@ public:
     CANN_ASC_STL_API constexpr owning_view(Range&& range) noexcept(is_nothrow_move_constructible_v<Range>)
         : range_(::asc::std::move(range))
     {}
+    CANN_ASC_STL_API constexpr owning_view(owning_view&&) = default;
+    CANN_ASC_STL_API constexpr owning_view& operator=(owning_view&&) = default;
+
     CANN_ASC_STL_API constexpr auto begin()
     {
         return __begin_cpo{}(range_);
