@@ -44,7 +44,7 @@ usage() {
     echo "    The following are all supported arguments:"
     echo ${dotted_line}
     echo "    -h, --help             Display help information"
-    echo "    -j <N>                 Parallel jobs, default: CPU core count"
+    echo "    -j <N>                 Parallel jobs for the install build (default: CPU core count)"
     echo "    -t, --test             Configure, build and run the Host gates:"
     echo "                           style check, header self-containment and Host"
     echo "                           semantic UT (requires C++17 compiler and Python 3)"
