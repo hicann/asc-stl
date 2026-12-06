@@ -51,7 +51,11 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr ForwardIterator stable_partit
     while (first != last && predicate(*first)) {
         ++first;
     }
+    if (first == last) {
+        return last;
+    }
     ForwardIterator boundary = first;
+    ++first;  // The element at the boundary has already been classified.
     for (ForwardIterator current = first; current != last; ++current) {
         if (predicate(*current)) {
             ForwardIterator next = current;

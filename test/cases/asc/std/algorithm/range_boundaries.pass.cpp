@@ -124,8 +124,13 @@ bool check_stability(const values& keys, std::size_t count)
     expected = source;
     actual = source;
     const auto expected_mid = std::stable_partition(expected.begin(), expected.begin() + count, predicate);
-    const auto actual_mid = ast::stable_partition(actual.begin(), actual.begin() + count, predicate);
-    if (actual != expected || actual_mid - actual.begin() != expected_mid - expected.begin())
+    std::size_t predicate_calls = 0;
+    const auto actual_mid = ast::stable_partition(actual.begin(), actual.begin() + count, [&](const row& value) {
+        ++predicate_calls;
+        return predicate(value);
+    });
+    if (predicate_calls != count || actual != expected ||
+        actual_mid - actual.begin() != expected_mid - expected.begin())
         return false;
 
     const std::size_t boundaries[] = {0, count / 3, 2 * count / 3, count};
