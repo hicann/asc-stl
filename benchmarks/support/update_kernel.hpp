@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+#pragma once
+#include <asc/std/algorithm>
+
+namespace bench_update {
+constexpr unsigned threads = 256, items = 4, max_blocks = 128;
+
+// Operation owns just the standard-library call. Tiling is shared by all five map-style updates.
+template <class Operation>
+__global__ void update_kernel(int* output, unsigned n)
+{
+    const unsigned lane = blockIdx.x * blockDim.x + threadIdx.x;
+    for (unsigned first = lane * items; first < n; first += gridDim.x * blockDim.x * items) {
+        const unsigned count = asc::std::min(items, n - first);
+        Operation{}(output + first, count);
+    }
+}
+
+template <class Operation>
+void submit(int* output, unsigned n, void* stream)
+{
+    const unsigned needed = 1 + (n - 1) / (threads * items);
+    const unsigned blocks = needed < max_blocks ? needed : max_blocks;
+    update_kernel<Operation><<<blocks, threads, 0, stream>>>(output, n);
+}
+
+struct Square { CANN_ASC_STL_API void operator()(int& x) const { x = x * x; } };
+struct Generate42 { CANN_ASC_STL_API int operator()() const { return 42; } };
+}

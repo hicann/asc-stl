@@ -1,0 +1,573 @@
+{
+  "adjacent_find": {
+    "target": "bench_adjacent_find_basic",
+    "elements": 65536,
+    "profile_variant": "eq-p01",
+    "variants": [
+      "eq-p100",
+      "eq-p50",
+      "eq-p01",
+      "greater-p100",
+      "greater-p50",
+      "greater-p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "all_of": {
+    "target": "bench_all_of_basic",
+    "elements": 65536,
+    "profile_variant": "p01",
+    "variants": [
+      "p100",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "any_of": {
+    "target": "bench_any_of_basic",
+    "elements": 65536,
+    "profile_variant": "p01",
+    "variants": [
+      "p100",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "copy": {
+    "target": "bench_copy_basic",
+    "elements": 65536,
+    "profile_variant": "contiguous",
+    "variants": [
+      "contiguous",
+      "random_access"
+    ],
+    "expected_kernels": [
+      "copy_kernel"
+    ]
+  },
+  "copy_if": {
+    "target": "bench_copy_if_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "copy_if_count_kernel",
+      "exclusive_offsets",
+      "copy_if_scatter_kernel"
+    ]
+  },
+  "copy_n": {
+    "target": "bench_copy_n_basic",
+    "elements": 65536,
+    "profile_variant": "contiguous",
+    "variants": [
+      "contiguous",
+      "random_access"
+    ],
+    "expected_kernels": [
+      "copy_n_kernel"
+    ]
+  },
+  "count": {
+    "target": "bench_count_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "count_partial_kernel",
+      "count_sum_kernel"
+    ],
+    "validation_kernels": [
+      "count_partial_kernel",
+      "count_sum_kernel"
+    ]
+  },
+  "count_if": {
+    "target": "bench_count_if_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "scalar_partials",
+      "scalar_finish"
+    ]
+  },
+  "equal": {
+    "target": "bench_equal_basic",
+    "elements": 65536,
+    "profile_variant": "iter-p50",
+    "variants": [
+      "iter-p100",
+      "iter-p50",
+      "iter-p01",
+      "range-p100",
+      "range-p50",
+      "range-p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "exclusive_scan": {
+    "target": "bench_exclusive_scan_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "op"
+    ],
+    "expected_kernels": [
+      "chunk_totals",
+      "prefix_chunks",
+      "scan_with_prefix"
+    ]
+  },
+  "fill": {
+    "target": "bench_fill",
+    "elements": 65536,
+    "profile_variant": "i32",
+    "variants": [
+      "i8",
+      "i16",
+      "i32",
+      "i64",
+      "f32",
+      "f64"
+    ],
+    "expected_kernels": [
+      "fill_kernel"
+    ]
+  },
+  "fill_n": {
+    "target": "bench_fill_n_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "update_kernel"
+    ]
+  },
+  "find": {
+    "target": "bench_find_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p100",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "find_if": {
+    "target": "bench_find_if_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p100",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "find_if_not": {
+    "target": "bench_find_if_not_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p100",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "for_each": {
+    "target": "bench_for_each_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "update_kernel"
+    ],
+    "validation_kernels": [
+      "update_kernel"
+    ]
+  },
+  "for_each_n": {
+    "target": "bench_for_each_n_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "update_kernel"
+    ],
+    "validation_kernels": [
+      "update_kernel"
+    ]
+  },
+  "generate": {
+    "target": "bench_generate_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "update_kernel"
+    ]
+  },
+  "generate_n": {
+    "target": "bench_generate_n_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "update_kernel"
+    ]
+  },
+  "inclusive_scan": {
+    "target": "bench_inclusive_scan_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "op",
+      "init"
+    ],
+    "expected_kernels": [
+      "chunk_totals",
+      "prefix_chunks",
+      "scan_with_prefix"
+    ]
+  },
+  "is_heap": {
+    "target": "bench_is_heap_basic",
+    "elements": 65536,
+    "profile_variant": "base-p50",
+    "variants": [
+      "base-p100",
+      "base-p50",
+      "base-p01",
+      "pred-p100",
+      "pred-p50",
+      "pred-p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "is_heap_until": {
+    "target": "bench_is_heap_until_basic",
+    "elements": 65536,
+    "profile_variant": "base-p50",
+    "variants": [
+      "base-p100",
+      "base-p50",
+      "base-p01",
+      "pred-p100",
+      "pred-p50",
+      "pred-p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "is_partitioned": {
+    "target": "bench_is_partitioned_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p100",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "partition_flags_kernel",
+      "partition_join_kernel"
+    ],
+    "validation_kernels": [
+      "partition_flags_kernel",
+      "partition_join_kernel"
+    ]
+  },
+  "is_sorted": {
+    "target": "bench_is_sorted_basic",
+    "elements": 65536,
+    "profile_variant": "base-p50",
+    "variants": [
+      "base-p100",
+      "base-p50",
+      "base-p01",
+      "pred-p100",
+      "pred-p50",
+      "pred-p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "is_sorted_until": {
+    "target": "bench_is_sorted_until_basic",
+    "elements": 65536,
+    "profile_variant": "base-p50",
+    "variants": [
+      "base-p100",
+      "base-p50",
+      "base-p01",
+      "pred-p100",
+      "pred-p50",
+      "pred-p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "max_element": {
+    "target": "bench_max_element_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "with_comp"
+    ],
+    "expected_kernels": [
+      "scalar_partials",
+      "scalar_finish"
+    ]
+  },
+  "merge": {
+    "target": "bench_merge_basic",
+    "elements": 65536,
+    "profile_variant": "asc-e1000-r50",
+    "variants": [
+      "asc-e1000-r25",
+      "asc-e1000-r50",
+      "asc-e1000-r75",
+      "asc-e0201-r25",
+      "asc-e0201-r50",
+      "asc-e0201-r75",
+      "desc-e1000-r25",
+      "desc-e1000-r50",
+      "desc-e1000-r75",
+      "desc-e0201-r25",
+      "desc-e0201-r50",
+      "desc-e0201-r75"
+    ],
+    "expected_kernels": [
+      "merge_kernel"
+    ]
+  },
+  "min_element": {
+    "target": "bench_min_element_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "with_comp"
+    ],
+    "expected_kernels": [
+      "scalar_partials",
+      "scalar_finish"
+    ]
+  },
+  "mismatch": {
+    "target": "bench_mismatch_basic",
+    "elements": 65536,
+    "profile_variant": "iter-p50",
+    "variants": [
+      "iter-p100",
+      "iter-p50",
+      "iter-p01",
+      "range-p100",
+      "range-p50",
+      "range-p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "none_of": {
+    "target": "bench_none_of_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p100",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "search_kernel"
+    ]
+  },
+  "partition": {
+    "target": "bench_partition_basic",
+    "elements": 65536,
+    "profile_variant": "e0544",
+    "variants": [
+      "e1000",
+      "e0544",
+      "e0000"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel",
+      "restore_kernel"
+    ]
+  },
+  "partition_copy": {
+    "target": "bench_partition_copy_basic",
+    "elements": 65536,
+    "profile_variant": "e0544",
+    "variants": [
+      "e1000",
+      "e0544",
+      "e0000"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel"
+    ]
+  },
+  "reduce": {
+    "target": "bench_reduce_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "reduce_parts",
+      "finish_reduce"
+    ]
+  },
+  "remove": {
+    "target": "bench_remove_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel",
+      "restore_kernel"
+    ]
+  },
+  "remove_copy": {
+    "target": "bench_remove_copy_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel"
+    ]
+  },
+  "remove_copy_if": {
+    "target": "bench_remove_copy_if_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel"
+    ]
+  },
+  "remove_if": {
+    "target": "bench_remove_if_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel",
+      "restore_kernel"
+    ]
+  },
+  "replace": {
+    "target": "bench_replace_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "ranged_kernel"
+    ]
+  },
+  "reverse": {
+    "target": "bench_reverse_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "reverse_pairs"
+    ]
+  },
+  "sort": {
+    "target": "bench_sort_basic",
+    "elements": 65536,
+    "profile_variant": "base-e1000",
+    "variants": [
+      "base-e1000",
+      "base-e0201",
+      "pred-e1000",
+      "pred-e0201"
+    ],
+    "expected_kernels": [
+      "sort_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles",
+      "merge_tiles"
+    ]
+  }
+}
