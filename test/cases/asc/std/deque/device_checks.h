@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_DEQUE_DEVICE_CHECKS_H
 
 #include <asc/std/deque>
+#include <asc/std/type_traits>
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_deque {
@@ -25,6 +26,14 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::deque<int, allocator>;
+    namespace s = asc::std;
+    static_assert(s::is_same_v<table::allocator_type, allocator>);
+    static_assert(s::is_same_v<table::value_type, int> && !s::is_const_v<table::value_type>);
+    static_assert(s::is_same_v<table::reference, int&> && s::is_assignable_v<table::reference, int>);
+    static_assert(s::is_same_v<table::const_reference, const int&> && !s::is_assignable_v<table::const_reference, int>);
+    static_assert(s::is_same_v<table::size_type, __SIZE_TYPE__> && s::is_unsigned_v<table::size_type>);
+    static_assert(s::is_same_v<table::iterator::iterator_category, s::random_access_iterator_tag>);
+    static_assert(s::is_same_v<table::difference_type, __PTRDIFF_TYPE__> && table::difference_type(-1) < 0);
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
@@ -36,8 +45,11 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         a.push_front(first);
         a.push_front(0);
         const auto& c = a;
-        if (&a.emplace_back(3) != &a.back() || &a.emplace_front(-1) != &a.front() || c.front() != -1 || c.back() != 3 ||
-            c.size() != 6)
+        int& back = a.emplace_back(3);
+        if (&back != &a.back())
+            return 2;
+        int& front = a.emplace_front(-1);
+        if (&front != &a.front() || c.front() != -1 || c.back() != 3 || c.size() != 6)
             return 2;
         auto it = a.end();
         if (*--it != 3 || *--it != 2 || *it++ != 2 || *it != 3)
@@ -50,6 +62,31 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         a.clear();
         if (!a.empty() || a.begin() != a.end())
             return 6;
+        // Fill all four blocks, then reuse the slot freed at each end.
+        for (int i = 0; i < 16; ++i)
+            a.push_back(first + i);
+        if (a.size() != 16 || a.end() - a.begin() != 16 || c.front() != first || c.back() != first + 15)
+            return 8;
+        for (int i = 0; i < 16; ++i)
+            if (c[i] != first + i || *(a.begin() + i) != c[i])
+                return 9;
+        a.pop_front();
+        int& new_back = a.emplace_back(-seed);
+        if (&new_back != &a.back() || a.size() != 16 || a.front() != first + 1 || a.back() != -seed)
+            return 10;
+        a.pop_back();
+        int& new_front = a.emplace_front(-seed);
+        if (&new_front != &a.front() || a.front() != -seed || c[15] != first + 15)
+            return 11;
+        a.clear();
+        a.clear();
+        a.push_front(-seed);
+        if (a.size() != 1 || &a.front() != &a.back() || a.front() != -seed)
+            return 12;
+        a.pop_back();
+        if (!a.empty() || a.begin() != a.end())
+            return 13;
+        a.emplace_back(first);  // Leave the last element for the destructor.
     }
     return state.allocations == state.deallocations ? 0 : 7;
 }

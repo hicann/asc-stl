@@ -17,6 +17,7 @@
 #pragma once
 
 #include <asc/std/compare>
+#include <asc/std/limits>
 #include "support/comparison_helpers_semantics.h"
 
 namespace asc_stl_test_compare {
@@ -36,6 +37,24 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (!(asc::std::compare_three_way{}(a, b) < 0) || !(asc::std::compare_three_way{}(1.0f, 1.0f) == 0) ||
         asc::std::compare_three_way{}(__builtin_nanf(""), 1.0f) == 0)
         return 2;
+#endif
+    namespace s = asc::std;
+    constexpr int low = s::numeric_limits<int>::min();
+    constexpr int high = s::numeric_limits<int>::max();
+    const auto strong = s::compare_strong_order_fallback{};
+    const auto weak = s::compare_weak_order_fallback{};
+    if (strong(low, high) != s::strong_ordering::less || strong(high, low) != s::strong_ordering::greater ||
+        strong(low, low) != s::strong_ordering::equal || weak(high, low) != s::weak_ordering::greater ||
+        weak(high, high) != s::weak_ordering::equivalent)
+        return 3;
+    const auto partial = s::compare_partial_order_fallback{};
+    const float nan = s::numeric_limits<float>::quiet_NaN();
+    if (partial(nan, 1.0F) != s::partial_ordering::unordered || partial(1.0F, nan) != s::partial_ordering::unordered ||
+        partial(-0.0F, 0.0F) != s::partial_ordering::equivalent)
+        return 4;
+#if CANN_ASC_STL_DETAIL_HAS_THREE_WAY_COMPARISON()
+    if (s::compare_three_way{}(high, low) <= 0 || s::compare_three_way{}(-0.0F, 0.0F) != 0)
+        return 5;
 #endif
     return 0;
 }

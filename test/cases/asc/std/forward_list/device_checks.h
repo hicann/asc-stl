@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_FORWARD_LIST_DEVICE_CHECKS_H
 
 #include <asc/std/forward_list>
+#include <asc/std/type_traits>
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_forward_list {
@@ -25,6 +26,13 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::forward_list<int, allocator>;
+    namespace s = asc::std;
+    static_assert(s::is_same_v<table::allocator_type, allocator>);
+    static_assert(s::is_same_v<table::value_type, int> && !s::is_const_v<table::value_type>);
+    static_assert(s::is_same_v<table::reference, int&> && s::is_assignable_v<table::reference, int>);
+    static_assert(s::is_same_v<table::const_reference, const int&> && !s::is_assignable_v<table::const_reference, int>);
+    static_assert(s::is_same_v<table::size_type, __SIZE_TYPE__> && s::is_unsigned_v<table::size_type>);
+    static_assert(s::is_same_v<table::iterator::iterator_category, s::forward_iterator_tag>);
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
@@ -34,7 +42,8 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         a.push_front(first);
         a.push_front(2);
         const auto& c = a;
-        if (&a.emplace_front(1) != &c.front() || c.front() != 1)
+        int& front = a.emplace_front(1);
+        if (&front != &c.front() || c.front() != 1)
             return 2;
         auto it = a.begin();
         if (*it.operator->() != 1 || *it++ != 1 || *++it != 3 || ++it != a.end())
@@ -47,6 +56,27 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         a.clear();
         if (!a.empty() || a.begin() != a.end())
             return 6;
+        a.clear();
+        a.push_front(-seed);
+        auto single = a.begin();
+        if (a.empty() || *single != -seed || ++single != a.end())
+            return 8;
+        a.pop_front();
+        if (!a.empty() || a.begin() != a.end())
+            return 9;
+        table vacant{allocator(&state)};
+        a.emplace_front(first);
+        const int released = state.deallocations;
+        if (&(a = static_cast<table&&>(vacant)) != &a || !a.empty() || state.deallocations != released + 1 ||
+            !vacant.empty())
+            return 10;
+        int& new_front = a.emplace_front(-seed);
+        if (&new_front != &a.front() || a.front() != -seed)
+            return 11;
+        auto& alias = a;
+        a = static_cast<table&&>(alias);
+        if (a.empty() || a.front() != -seed)
+            return 12;
     }
     return state.allocations == state.deallocations ? 0 : 7;
 }

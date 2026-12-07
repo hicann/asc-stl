@@ -19,6 +19,7 @@
 
 #include <asc/std/expected>
 #include <asc/std/type_traits>
+#include "support/state_boundaries.h"
 #include "../../../../support/vocabulary_copy_test.h"
 
 namespace asc_stl_test_expected {
@@ -63,6 +64,25 @@ CANN_ASC_STL_API bool monads(Item&& item, bool good)
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    const short zero = static_cast<short>(seed - 7);
+    if (int status = state_boundaries::observers(zero))
+        return 10 + status;
+    if (int status = state_boundaries::callbacks(zero))
+        return 20 + status;
+    asc_stl_copy_test::counts value_lifetime, error_lifetime;
+    using tracked = asc::std::expected<asc_stl_copy_test::payload, asc_stl_copy_test::payload>;
+    {
+        const tracked live_value(asc::std::in_place, value_lifetime, seed);
+        {
+            const tracked live_error(asc::std::unexpect, error_lifetime, zero);
+            if (!live_value || live_error || value_lifetime.live != 1 || error_lifetime.live != 1)
+                return 30;
+        }
+        if (value_lifetime.live != 1 || error_lifetime.live != 0)
+            return 31;
+    }
+    if (value_lifetime.live != 0 || error_lifetime.live != 0)
+        return 32;
     using asc::std::swap;
     static_assert(asc::std::is_same_v<result::value_type, int> && asc::std::is_same_v<result::error_type, short>);
     static_assert(asc_stl_copy_test::check_traits<same_value_and_error>());
@@ -88,7 +108,10 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 3;
     error = two;
     value = 14;
-    if (error != two || *value != 14 || &error.emplace(8) != error.operator->() || *error != 8)
+    if (error != two || *value != 14)
+        return 4;
+    int& emplaced = error.emplace(8);
+    if (&emplaced != error.operator->() || *error != 8)
         return 4;
     return 0;
 }

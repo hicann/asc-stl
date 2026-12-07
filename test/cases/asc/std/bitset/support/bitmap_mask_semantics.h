@@ -19,8 +19,75 @@
 
 #include <asc/std/bit>
 #include <asc/std/bitset>
+#include <asc/std/climits>
 
 namespace asc_stl_bitmap_mask_test {
+CANN_ASC_STL_API constexpr int conversions(unsigned long long packed)
+{
+    using asc::std::bitset;
+    const bitset<1> narrowed(packed);
+    if (narrowed.to_ullong() != (packed & 1ULL))
+        return 6;
+    const bitset<65> extended(packed);
+    if (extended[64] || extended[63] != static_cast<bool>(packed >> 63))
+        return 7;
+
+    constexpr unsigned long top_long = 1UL << (sizeof(unsigned long) * CHAR_BIT - 1);
+    constexpr unsigned long long top_long_long = 1ULL << (sizeof(unsigned long long) * CHAR_BIT - 1);
+    const bitset<sizeof(unsigned long) * CHAR_BIT> fit_long(top_long | 1UL);
+    const bitset<sizeof(unsigned long long) * CHAR_BIT> fit_long_long(top_long_long | 1ULL);
+    if (fit_long.to_ulong() != (top_long | 1UL) || fit_long_long.to_ullong() != (top_long_long | 1ULL))
+        return 8;
+    return 0;
+}
+
+CANN_ASC_STL_API constexpr int compound_masks(unsigned long long packed)
+{
+    using bits_type = asc::std::bitset<65>;
+    bits_type mask;
+    mask[63] = true;
+    mask[64] = true;
+    const unsigned low_position = static_cast<unsigned>(packed & 7ULL);
+    bits_type bits(1ULL << low_position);
+    if (&(bits |= mask) != &bits || bits.count() != 3 || !bits[low_position] || !bits[63] || !bits[64])
+        return 9;
+    if (&(bits &= mask) != &bits || bits != mask || bits[low_position])
+        return 10;
+    if (&(bits ^= bits) != &bits || bits.any())
+        return 11;
+
+    auto left = bits[63];
+    auto right = bits[64];
+    left = true;
+    right = left;
+    if (!left || !right)
+        return 12;
+    left.flip();
+    if (left || !~left || !right || !bits[64])
+        return 12;
+    right = left;
+    if (bits.any() || !~right)
+        return 13;
+
+    const bits_type first(1);
+    bits = first;
+    if (&(bits <<= 64) != &bits || bits == first || !bits[64] || bits.count() != 1)
+        return 14;
+    auto equivalent = first << 64;
+    bits[low_position] = true;
+    equivalent[low_position] = true;
+    const asc::std::hash<bits_type> hash{};
+    if (bits != equivalent || hash(bits) != hash(equivalent))
+        return 15;
+    if (&(bits >>= 64) != &bits || bits != first || hash(bits) != hash(first))
+        return 16;
+    const asc::std::bitset<0> zero, discarded(~0ULL);
+    const asc::std::hash<asc::std::bitset<0>> hash_zero{};
+    if (zero.any() || zero.size() != 0 || hash_zero(zero) != hash_zero(discarded))
+        return 17;
+    return 0;
+}
+
 CANN_ASC_STL_API constexpr int evaluate(unsigned long long packed = ~0ULL)
 {
     asc::std::bitset<0> empty(packed);
@@ -52,7 +119,9 @@ CANN_ASC_STL_API constexpr int evaluate(unsigned long long packed = ~0ULL)
         asc::std::countr_zero(word) != 0 || asc::std::countr_zero(0ULL) != 64) {
         return 5;
     }
-    return 0;
+    if (const int failure = conversions(packed))
+        return failure;
+    return compound_masks(packed);
 }
 }  // namespace asc_stl_bitmap_mask_test
 

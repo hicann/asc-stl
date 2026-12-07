@@ -20,12 +20,28 @@
 #include <asc/std/ctime>
 #include <asc/std/bit>
 #include <asc/std/limits>
+#include "runtime/semantics.h"
 
 namespace asc_stl_test_ctime {
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using T = asc::std::time_t;
+    asc::std::timespec stamp{};
+    stamp.tv_sec = -1;
+    stamp.tv_nsec = 999999999L;
+    if (stamp.tv_sec != -1 || stamp.tv_nsec != 999999999L)
+        return 3;
+    stamp.tv_nsec = 0;
+    if (stamp.tv_sec != -1 || stamp.tv_nsec != 0)
+        return 3;
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    int fields[4]{};
+    asc_stl_b021_runtime::evaluate(fields);
+    if (fields[0] != 0 || fields[1] < 0 || fields[1] > 0x3fff || fields[2] != -37 - fields[1] ||
+        fields[3] != 1234567 + fields[1])
+        return 4;
+#endif
     const T high = asc::std::numeric_limits<T>::max();
     const T low = asc::std::numeric_limits<T>::lowest();
     const auto offset = static_cast<T>(seed & 1);

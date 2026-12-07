@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+#ifndef ASC_STL_TEST_CTIME_RUNTIME_SEMANTICS_H
+#define ASC_STL_TEST_CTIME_RUNTIME_SEMANTICS_H
+
 #include <asc/std/ctime>
 #include "time_fields.h"
 
@@ -28,3 +31,5 @@ CANN_ASC_STL_API void evaluate(OutputPointer output)
         (CLOCKS_PER_SEC != 1000000000L ? 4 : 0);
 }
 }  // namespace asc_stl_b021_runtime
+
+#endif  // ASC_STL_TEST_CTIME_RUNTIME_SEMANTICS_H

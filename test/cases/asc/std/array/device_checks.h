@@ -32,6 +32,9 @@ CANN_ASC_STL_API constexpr int check(int seed = 7)
 {
     asc::std::array<int, 0> empty{}, also_empty{};
     const auto& const_empty = empty;
+    asc::std::array<int, 1> single{{seed}};
+    if (asc::std::get<0>(single) != seed || empty != also_empty)
+        return 7;
     empty.fill(4);
     empty.swap(also_empty);
     if (!empty.empty() || empty.max_size() != 0 || !endpoints(empty) || !endpoints(const_empty))
@@ -65,6 +68,22 @@ CANN_ASC_STL_API constexpr int check(int seed = 7)
         return 4;
     asc::std::swap(a, b);  // NOLINT(build/include_what_you_use)
     b.fill(9);
+    using empty_type = asc::std::array<int, 0>;
+    static_assert(asc::std::tuple_size<empty_type>::value == 0);
+    static_assert(asc::std::is_same_v<typename asc::std::tuple_element<0, const decltype(single)>::type, const int>);
+    if (!(empty == also_empty) || empty < also_empty || empty > also_empty || !(empty <= also_empty) ||
+        !(empty >= also_empty))
+        return 8;
+    const asc::std::array<int, 2> low{{3, 6}}, high{{3, 7}};
+    if (low == high || !(low < high) || high < low || !(high > low) || low > high || !(low <= low) || high <= low ||
+        !(high >= high) || low >= high)
+        return 9;
+    const int source[] = {seed};
+    auto copy = asc::std::to_array(source);
+    static_assert(asc::std::is_same_v<decltype(copy), asc::std::array<int, 1>>);
+    copy[0] = 0;
+    if (copy[0] != 0 || source[0] != seed)
+        return 10;
     return a[1] == -1 && b[0] == 9 && b[1] == 9 && b[2] == 9 ? 0 : 5;
 }
 }  // namespace asc_stl_test_array

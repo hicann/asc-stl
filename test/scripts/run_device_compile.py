@@ -120,6 +120,11 @@ def case_root(test_root: Path, target: str) -> Path:
 
 
 NEGATIVE_DIAGNOSTIC_MARKERS = {
+    "nested_to_array.fail.asc": "to_array does not accept multidimensional arrays",
+    "tuple_element_past_end.fail.asc": "array tuple_element index out of bounds",
+    "get_past_end.fail.asc": "array get index out of bounds",
+    "double_value_type.fail.asc": "asc-stl complex supports float only",
+    "excluded_policy_overload.fail.cpp": "no matching function for call to 'for_each'",
     "block_value_type_simt.fail.asc": "unsupported block collective value type",
     "seed_sequence.fail.cpp": "no viable conversion",
     "value.fail.cpp": "deleted",
@@ -143,7 +148,6 @@ NEGATIVE_DIAGNOSTIC_MARKERS = {
     "pipeline_dsimt.fail.asc": "no member named 'make_pipeline'",
     "pipeline_element_type.fail.asc": "approved int8",
     "simt_only.fail.asc": "call to __host__ function",
-    "excluded_policy_overload.fail.cpp": "no member named",
     "comparison_category_excluded.fail.cpp": "no type named",
     "function_excluded.fail.cpp": "no template named",
     "hash_unsupported_type.fail.cpp": "hash unsupported type must remain unavailable",

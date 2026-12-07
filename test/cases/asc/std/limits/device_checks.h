@@ -27,6 +27,13 @@ CANN_ASC_STL_API int check(int seed = 7)
     using floating = asc::std::numeric_limits<float>;
     static_assert(integer::is_signed && integer::is_integer && integer::digits >= 15);
     static_assert(floating::is_specialized && floating::radix == 2 && floating::digits == 24);
+    struct unspecialized {};
+    static_assert(!asc::std::numeric_limits<unspecialized>::is_specialized);
+    using boolean = asc::std::numeric_limits<bool>;
+    using byte = asc::std::numeric_limits<unsigned char>;
+    if (boolean::lowest() || !boolean::max() || byte::min() != 0 || static_cast<unsigned char>(byte::max() + 1u) != 0 ||
+        integer::lowest() != integer::min())
+        return 7;
     const int bounded = seed & 7;
     const float value = static_cast<float>(bounded + 1);
     if (integer::max() - bounded <= integer::lowest() ||

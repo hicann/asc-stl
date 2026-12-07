@@ -850,6 +850,16 @@ if(ASC_STL_ENABLE_DEVICE_COMPILE_TESTS)
                     --standard ${standard} --mode ${mode} --arch ${ASC_STL_NPU_ARCH})
             set_tests_properties("${termination_test}" PROPERTIES
                 LABELS "device-compile;std-api;std-header-exception;affected-regression;nightly" TIMEOUT 120)
+            set(assertion_test "semantic.device.cxx${standard}.asc.std.cassert.assert-codegen.${mode}")
+            add_test(NAME "${assertion_test}"
+                COMMAND ${Python3_EXECUTABLE} ${ASC_STL_CASES_ROOT}/asc/std/exception/verify_device_codegen.py
+                    --assertion --package ${ASC_STL_CANN_PACKAGE_PATH}
+                    --source ${ASC_STL_CASES_ROOT}/asc/std/cassert/assert_codegen.asc
+                    --include ${ASC_STL_INCLUDE_ROOT}
+                    --output ${CMAKE_CURRENT_BINARY_DIR}/assert-codegen-cxx${standard}-${mode}
+                    --standard ${standard} --mode ${mode} --arch ${ASC_STL_NPU_ARCH})
+            set_tests_properties("${assertion_test}" PROPERTIES
+                LABELS "device-compile;std-api;std-header-cassert;negative-boundary;affected-regression;nightly" TIMEOUT 120)
             set(doc_test "docs.device.cxx${standard}.${mode}")
             set(dependencies all)
             if(mode STREQUAL "simd")
@@ -1139,10 +1149,11 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
             VERBATIM)
         add_dependencies(asc_stl_std_${mode}_runtime_cannsim_build ${group_target})
         set(std_test "semantic.cannsim.asc.std.per-header.${mode}.${label}")
+        # Per-header checks compare values. Run them on the functional model where available.
         add_test(NAME ${std_test}
             COMMAND ${cannsim_runner} ${ASC_STL_CANNSIM_EXECUTABLE} ${group_build}/asc_stl_std_runtime
                 ${ASC_STL_CANNSIM_SOC} ${CMAKE_CURRENT_BINARY_DIR}/cannsim-results/std-runtime-${mode}/${label}
-                ${group_build} ASC_STL_STD_RUNTIME_PASS)
+                ${group_build} ASC_STL_STD_RUNTIME_PASS pv)
         set_tests_properties(${std_test} PROPERTIES LABELS "cannsim-runtime;affected-regression;nightly"
             FIXTURES_REQUIRED asc_stl_cannsim_ready RUN_SERIAL TRUE)
     endfunction()
@@ -1297,7 +1308,7 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
         NAME semantic.cannsim.asc.std.atomic.b022
         COMMAND ${cannsim_runner} ${ASC_STL_CANNSIM_EXECUTABLE} ${b022_cannsim_application}
                 ${ASC_STL_CANNSIM_SOC} ${CMAKE_CURRENT_BINARY_DIR}/cannsim-results/b022
-                ${b022_cannsim_library_dir} ASC_STL_CANNSIM_B022_PASS)
+                ${b022_cannsim_library_dir} ASC_STL_CANNSIM_B022_PASS pv)
     set_tests_properties(
         semantic.cannsim.asc.std.atomic.b022
         PROPERTIES LABELS "cannsim-runtime;affected-regression;nightly"
@@ -1306,7 +1317,7 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
         NAME semantic.cannsim.asc.std.pointer-bounds
         COMMAND ${cannsim_runner} ${ASC_STL_CANNSIM_EXECUTABLE} ${bounds_cannsim_application}
                 ${ASC_STL_CANNSIM_SOC} ${CMAKE_CURRENT_BINARY_DIR}/cannsim-results/pointer-bounds
-                ${bounds_cannsim_build_root} ASC_STL_CANNSIM_BOUNDS_PASS)
+                ${bounds_cannsim_build_root} ASC_STL_CANNSIM_BOUNDS_PASS pv)
     set_tests_properties(semantic.cannsim.asc.std.pointer-bounds PROPERTIES
         LABELS "cannsim-runtime;affected-regression;nightly"
         FIXTURES_REQUIRED asc_stl_cannsim_ready RUN_SERIAL TRUE)

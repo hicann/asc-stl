@@ -43,7 +43,21 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     open->wait();
     const bool ready = open->try_wait();
     open->~gate();
-    return ready ? 0 : 4;
+    if (!ready)
+        return 4;
+    auto* largest = ::new (workspace) gate(gate::max());
+    if (largest->try_wait())
+        return 5;
+    largest->count_down(gate::max() - 1);
+    if (largest->try_wait())
+        return 6;
+    largest->arrive_and_wait(1);
+    const gate& finished = *largest;
+    finished.wait();
+    finished.wait();
+    const bool past = finished.try_wait();
+    largest->~gate();
+    return past ? 0 : 7;
 }
 }  // namespace asc_stl_test_latch
 

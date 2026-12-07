@@ -61,6 +61,22 @@ CANN_ASC_STL_API int check()
     if (!property || !transform || !asc::std::iswctype(L'8', property) || asc::std::iswctype(L'A', property) ||
         asc::std::towctrans(L'b', transform) != L'B')
         return 14;
+    // The end-of-file sentinel is outside all character classes.
+    if (asc::std::iswalnum(WEOF) || asc::std::iswalpha(WEOF) || asc::std::iswblank(WEOF) || asc::std::iswcntrl(WEOF) ||
+        asc::std::iswdigit(WEOF) || asc::std::iswgraph(WEOF) || asc::std::iswlower(WEOF) || asc::std::iswprint(WEOF) ||
+        asc::std::iswpunct(WEOF) || asc::std::iswspace(WEOF) || asc::std::iswupper(WEOF) || asc::std::iswxdigit(WEOF))
+        return 15;
+    if (asc::std::towlower(WEOF) != WEOF || asc::std::towupper(WEOF) != WEOF)
+        return 16;
+    const char unknown[] = {'d', 'i', 'g', 'i', 't', 's', 0};
+    const char lower_name[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', 0};
+    const asc::std::wctype_t unknown_property = asc::std::wctype(unknown);
+    const asc::std::wctrans_t unknown_transform = asc::std::wctrans(unknown);
+    if (unknown_property || unknown_transform || asc::std::iswctype(WEOF, property))
+        return 17;
+    const asc::std::wctrans_t lower = asc::std::wctrans(lower_name);
+    if (!lower || asc::std::towctrans(L'A', lower) != L'a' || asc::std::towctrans(WEOF, lower) != WEOF)
+        return 18;
     return 0;
 }
 

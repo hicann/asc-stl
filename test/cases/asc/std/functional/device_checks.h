@@ -19,7 +19,15 @@
 #include <asc/std/functional>
 #include <asc/std/bit>
 
+#include "support/callable_boundaries.h"
+
 namespace asc_stl_test_functional {
+template <class T, class = void>
+struct has_transparency : asc::std::false_type {};
+template <class T>
+struct has_transparency<T, asc::std::void_t<typename T::is_transparent>>
+    : asc::std::is_same<typename T::is_transparent, void> {};
+
 template <class T>
 CANN_ASC_STL_API constexpr bool check_operators(int a, int b)
 {
@@ -68,8 +76,164 @@ CANN_ASC_STL_API int call_adapters(int seed)
     return 0;
 }
 
+CANN_ASC_STL_API int bind_and_mask_boundaries(int seed)
+{
+    namespace s = ::asc::std;
+    const auto reversed = s::bind<long>(s::minus<int>{}, s::placeholders::_2, s::placeholders::_1);
+    static_assert(s::is_same_v<decltype(reversed(1, 2)), long>);
+    if (reversed(seed, 0) != -seed || reversed(seed, seed) != 0)
+        return 1;
+    const auto unbound = s::bind_front(s::minus<int>{});
+    const auto fully_bound = s::bind_front(s::minus<int>{}, seed, seed + 1);
+    static_assert(!s::is_invocable_v<decltype(fully_bound), int>);
+    if (unbound(0, seed) != -seed || fully_bound() != -1)
+        return 2;
+
+    const auto high = 1u << (sizeof(unsigned) * __CHAR_BIT__ - 1);
+    const unsigned full = ~0u;
+    const unsigned char low = 1;
+    static_assert(s::is_same_v<decltype(s::bit_not<>{}(low)), int>);
+    static_assert(!s::is_invocable_v<s::bit_not<>, double>);
+    static_assert(!s::is_invocable_v<s::bit_and<>, double, unsigned>);
+    if (s::bit_and<unsigned>{}(full, high) != high || s::bit_and<>{}(high, low) != 0)
+        return 3;
+    if (s::bit_not<unsigned>{}(0u) != full || s::bit_not<unsigned>{}(full) != 0 || s::bit_not<>{}(low) != -2 ||
+        s::bit_not<>{}(high) != full - high)
+        return 4;
+    return 0;
+}
+
+struct member_value {
+    int current;
+    CANN_ASC_STL_API constexpr int add(int delta)
+    {
+        return current += delta;
+    }
+};
+
+CANN_ASC_STL_API int operator_boundaries(int seed)
+{
+    namespace s = ::asc::std;
+    const unsigned high = 1u << (sizeof(unsigned) * __CHAR_BIT__ - 1);
+    const unsigned rest = high - 1;
+    if (s::bit_or<unsigned>{}(high, rest) != ~0u || s::bit_or<>{}(high, 0u) != high)
+        return 1;
+    if (s::bit_xor<unsigned>{}(high, high) != 0 || s::bit_xor<>{}(high, rest) != ~0u)
+        return 2;
+    const int zero = seed - 7;
+    if (s::divides<int>{}(-seed, 2) != -3 || s::divides<>{}(zero, -seed) != 0)
+        return 3;
+    if (!s::equal_to<int>{}(zero, 0) || s::equal_to<>{}(-seed, seed))
+        return 4;
+    if (s::greater<int>{}(seed, seed) || !s::greater<>{}(zero, -seed))
+        return 5;
+    if (!s::greater_equal<int>{}(zero, zero) || s::greater_equal<>{}(-seed, zero))
+        return 6;
+    if (s::less<int>{}(zero, zero) || !s::less<>{}(-seed, zero))
+        return 7;
+    if (!s::less_equal<int>{}(-seed, -seed) || s::less_equal<>{}(zero, -seed))
+        return 8;
+    if (s::logical_and<int>{}(-seed, zero) || !s::logical_and<>{}(-seed, seed))
+        return 9;
+    if (!s::logical_not<int>{}(zero) || s::logical_not<>{}(-seed))
+        return 10;
+    if (s::logical_or<int>{}(zero, zero) || !s::logical_or<>{}(zero, -seed))
+        return 11;
+    if (s::minus<int>{}(-seed, -seed) != 0 || s::minus<>{}(zero, -seed) != seed)
+        return 12;
+
+    int values[] = {-seed, zero};
+    const s::default_searcher<int*> empty(values + 1, values + 1);
+    const auto at_start = empty(values, values + 2);
+    const auto at_end = empty(values + 2, values + 2);
+    if (at_start.first != values || at_start.second != values || at_end.first != values + 2 ||
+        at_end.second != values + 2)
+        return 13;
+    const int& read_only = values[0];
+    const auto reference = s::cref(read_only);
+    values[0] += 1;
+    if (&reference.get() != values || reference.get() != 1 - seed)
+        return 14;
+    if (&s::identity{}(read_only) != values || &s::identity{}(values[1]) != values + 1)
+        return 15;
+    member_value value{-seed};
+    if (&s::invoke(&member_value::current, &value) != &value.current)
+        return 16;
+    s::invoke_r<void>(&member_value::add, value, seed);
+    if (value.current != 0)
+        return 17;
+    const auto member = s::mem_fn(&member_value::current);
+    member(&value) = -seed;
+    if (&member(value) != &value.current || member(value) != -seed)
+        return 18;
+    const auto bound = s::bind(s::minus<int>{}, s::placeholders::_1, seed);
+    static_assert(s::is_bind_expression<decltype(bound)&>::value && !s::is_bind_expression<int>::value);
+    static_assert(s::is_bind_expression_v<decltype(bound)> && !s::is_bind_expression_v<decltype(member)>);
+    return 0;
+}
+
+template <class Placeholder>
+CANN_ASC_STL_API int selected_argument(Placeholder position, int last)
+{
+    auto select = asc::std::bind(asc::std::identity{}, position);
+    return select(1, -2, 3, -4, 5, -6, 7, -8, 9, last);
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    namespace s = asc::std;
+    static_assert(has_transparency<s::bit_and<>>::value && !has_transparency<s::bit_and<int>>::value);
+    static_assert(has_transparency<s::bit_not<>>::value && !has_transparency<s::bit_not<int>>::value);
+    static_assert(has_transparency<s::bit_or<>>::value && !has_transparency<s::bit_or<int>>::value);
+    static_assert(has_transparency<s::bit_xor<>>::value && !has_transparency<s::bit_xor<int>>::value);
+    static_assert(has_transparency<s::divides<>>::value && !has_transparency<s::divides<int>>::value);
+    static_assert(has_transparency<s::equal_to<>>::value && !has_transparency<s::equal_to<int>>::value);
+    static_assert(has_transparency<s::greater<>>::value && !has_transparency<s::greater<int>>::value);
+    static_assert(has_transparency<s::greater_equal<>>::value && !has_transparency<s::greater_equal<int>>::value);
+    static_assert(has_transparency<s::less<>>::value && !has_transparency<s::less<int>>::value);
+    static_assert(has_transparency<s::less_equal<>>::value && !has_transparency<s::less_equal<int>>::value);
+    static_assert(has_transparency<s::logical_and<>>::value && !has_transparency<s::logical_and<int>>::value);
+    static_assert(has_transparency<s::logical_not<>>::value && !has_transparency<s::logical_not<int>>::value);
+    static_assert(has_transparency<s::logical_or<>>::value && !has_transparency<s::logical_or<int>>::value);
+    static_assert(has_transparency<s::minus<>>::value && !has_transparency<s::minus<int>>::value);
+    static_assert(has_transparency<s::modulus<>>::value && !has_transparency<s::modulus<int>>::value);
+    static_assert(has_transparency<s::multiplies<>>::value && !has_transparency<s::multiplies<int>>::value);
+    static_assert(has_transparency<s::negate<>>::value && !has_transparency<s::negate<int>>::value);
+    static_assert(has_transparency<s::not_equal_to<>>::value && !has_transparency<s::not_equal_to<int>>::value);
+    static_assert(has_transparency<s::plus<>>::value && !has_transparency<s::plus<int>>::value);
+    static_assert(has_transparency<s::identity>::value && !has_transparency<int>::value);
+    static_assert(has_transparency<s::ranges::equal_to>::value && !has_transparency<s::equal_to<int>>::value);
+    static_assert(has_transparency<s::ranges::greater>::value && !has_transparency<s::greater<int>>::value);
+    static_assert(has_transparency<s::ranges::greater_equal>::value && !has_transparency<s::greater_equal<int>>::value);
+    static_assert(has_transparency<s::ranges::less>::value && !has_transparency<s::less<int>>::value);
+    static_assert(has_transparency<s::ranges::less_equal>::value && !has_transparency<s::less_equal<int>>::value);
+    static_assert(has_transparency<s::ranges::not_equal_to>::value && !has_transparency<s::not_equal_to<int>>::value);
+    static_assert(s::is_placeholder<decltype(s::placeholders::_3)&>::value == 3 && s::is_placeholder<int>::value == 0);
+    static_assert(s::is_placeholder_v<decltype(s::placeholders::_10)> == 10 && s::is_placeholder_v<const int&> == 0);
+    static_assert(s::is_same_v<s::reference_wrapper<const int>::type, const int> &&
+        s::is_same_v<s::reference_wrapper<int>::type, int>);
+    if (selected_argument(s::placeholders::_3, -seed) != 3)
+        return 73;
+    if (selected_argument(s::placeholders::_4, -seed) != -4)
+        return 74;
+    if (selected_argument(s::placeholders::_5, -seed) != 5)
+        return 75;
+    if (selected_argument(s::placeholders::_6, -seed) != -6)
+        return 76;
+    if (selected_argument(s::placeholders::_7, -seed) != 7)
+        return 77;
+    if (selected_argument(s::placeholders::_8, -seed) != -8)
+        return 78;
+    if (selected_argument(s::placeholders::_9, -seed) != 9)
+        return 79;
+    if (selected_argument(s::placeholders::_10, -seed) != -seed)
+        return 80;
+    if (int status = operator_boundaries(seed))
+        return 30 + status;
+    if (int status = check_callable_boundaries(seed))
+        return 50 + status;
+    if (int status = bind_and_mask_boundaries(seed))
+        return 20 + status;
     if (int status = call_adapters(seed))
         return 10 + status;
     // Equal signed zeros must remain interchangeable as hash keys.

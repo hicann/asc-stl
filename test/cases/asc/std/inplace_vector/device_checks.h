@@ -33,8 +33,91 @@ struct odd {
     }
 };
 
+struct counted_lifetime {
+    int* live;
+    CANN_ASC_STL_API explicit counted_lifetime(int* count) noexcept : live(count)
+    {
+        ++*live;
+    }
+    CANN_ASC_STL_API ~counted_lifetime()
+    {
+        --*live;
+    }
+};
+CANN_ASC_STL_API int lifetime_edges()
+{
+    int live = 0;
+    {
+        asc::std::inplace_vector<counted_lifetime, 2> values;
+        values.clear();
+        values.unchecked_emplace_back(&live);
+        values.unchecked_emplace_back(&live);
+        if (values.try_emplace_back(&live) || live != 2)
+            return 1;
+        values.pop_back();
+        if (live != 1)
+            return 2;
+        values.clear();
+        values.clear();
+        if (live != 0)
+            return 3;
+        values.unchecked_emplace_back(&live);
+    }
+    return live == 0 ? 0 : 4;
+}
+
+CANN_ASC_STL_API int single_slot(int seed)
+{
+    using vector_type = asc::std::inplace_vector<int, 1>;
+    vector_type values;
+    const vector_type& read = values;
+    static_assert(vector_type::capacity() == 1 && vector_type::max_size() == 1);
+    if (read.cbegin() != read.cend() || values.begin() != values.end() || values.data() != read.data())
+        return 1;
+    const int original = seed;
+    const auto inserted = values.try_push_back(original);
+    if (!inserted || &*inserted != values.data() || &values.front() != &values.back() || &read.front() != read.data() ||
+        &read.back() != read.data() || read.end() != read.data() + 1)
+        return 2;
+    if (values.try_push_back(original) || values.try_push_back(seed + 1) || values.size() != 1 || read[0] != seed)
+        return 3;
+    values[0] += 1;
+    values.swap(values);
+    vector_type* same = &values;
+    if (&(values = *same) != same || &(values = static_cast<vector_type&&>(*same)) != same || read[0] != seed + 1)
+        return 4;
+    if (values.erase_if(odd{}) != 0 || values.erase(read.cbegin(), read.cend()) != values.end() || !values.empty())
+        return 5;
+    if (values.erase(values.cbegin(), values.cend()) != values.end())
+        return 6;
+    if (&values.unchecked_push_back(seed) != values.data() || values.erase_if(odd{}) != 1 || !values.empty())
+        return 7;
+    return 0;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    namespace s = asc::std;
+    using empty_vector = s::inplace_vector<int, 0>;
+    using one_vector = s::inplace_vector<int, 1>;
+    static_assert(
+        s::is_same_v<empty_vector::const_iterator, const int*> && s::is_same_v<one_vector::const_iterator, const int*>);
+    static_assert(
+        s::is_same_v<empty_vector::const_pointer, const int*> && s::is_same_v<one_vector::const_pointer, const int*>);
+    static_assert(s::is_same_v<empty_vector::const_reference, const int&> &&
+        s::is_same_v<one_vector::const_reference, const int&>);
+    static_assert(s::is_same_v<empty_vector::difference_type, __PTRDIFF_TYPE__> &&
+        s::is_same_v<one_vector::difference_type, __PTRDIFF_TYPE__>);
+    static_assert(s::is_same_v<empty_vector::iterator, int*> && s::is_same_v<one_vector::iterator, int*>);
+    static_assert(s::is_same_v<empty_vector::pointer, int*> && s::is_same_v<one_vector::pointer, int*>);
+    static_assert(s::is_same_v<empty_vector::reference, int&> && s::is_same_v<one_vector::reference, int&>);
+    static_assert(
+        s::is_same_v<empty_vector::size_type, __SIZE_TYPE__> && s::is_same_v<one_vector::size_type, __SIZE_TYPE__>);
+    static_assert(s::is_same_v<empty_vector::value_type, int> && s::is_same_v<one_vector::value_type, int>);
+    if (const int failure = lifetime_edges())
+        return 10 + failure;
+    if (const int failure = single_slot(seed))
+        return 20 + failure;
     using seq = asc::std::inplace_vector<int, 4>;
     using empty_only = asc::std::inplace_vector<fixed_identity, 0>;
     empty_only first;

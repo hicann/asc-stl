@@ -4478,6 +4478,7 @@
         "asc/__detail/attributes.h",
         "asc/__detail/execution_space.h",
         "asc/std/__cmath/backend.h",
+        "asc/std/__cmath/isinf.h",
         "asc/std/__floating_point/cast.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/is_extended_floating_point.h",
@@ -13204,7 +13205,12 @@
         "device_compile": true,
         "cannsim_runtime": true,
         "hardware_runtime": false
-      }
+      },
+      "negative_cases": [
+        "get_past_end.fail.asc",
+        "nested_to_array.fail.asc",
+        "tuple_element_past_end.fail.asc"
+      ]
     },
     {
       "target": "asc/std/atomic",
@@ -13260,7 +13266,8 @@
       },
       "additional_cases": [
         "ndebug.pass.cpp",
-        "failure.fail.cpp"
+        "failure.fail.cpp",
+        "assert_codegen.asc"
       ]
     },
     {
@@ -13420,6 +13427,9 @@
       "runtime_case": "asc/warp",
       "additional_cases": [
         "overloads.pass.cpp"
+      ],
+      "negative_cases": [
+        "double_value_type.fail.asc"
       ]
     },
     {

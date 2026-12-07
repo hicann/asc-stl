@@ -496,6 +496,55 @@ CANN_ASC_STL_API int wrapper_swaps()
     return calls != 4 || left != 1 || right != 2;
 }
 
+// Check where the standard concepts change value as qualifiers, value categories or
+// the available operations change. Each assertion is instantiated in both language modes.
+struct private_derived : private base {};
+struct move_only {
+    move_only() = default;
+    move_only(move_only&&) = default;
+    move_only& operator=(move_only&&) = default;
+};
+struct equal_only {
+    friend CANN_ASC_STL_API bool operator==(equal_only, equal_only);
+    friend CANN_ASC_STL_API bool operator!=(equal_only, equal_only);
+};
+using nullary_function = int (*)();
+using unary_function = void (*)(int);
+using less_than = bool (*)(int, int);
+
+static_assert(s::assignable_from<int&, int> && !s::assignable_from<const int&, int>);
+static_assert(s::common_reference_with<const int&, int&> && !s::common_reference_with<int&, unrelated&>);
+static_assert(s::common_with<int, long> && !s::common_with<int, unrelated>);
+static_assert(s::constructible_from<int&, int&> && !s::constructible_from<int&, int>);
+static_assert(s::convertible_to<derived*, base*> && !s::convertible_to<base*, derived*>);
+static_assert(s::copy_constructible<int&> && !s::copy_constructible<move_only>);
+static_assert(s::copyable<int> && !s::copyable<move_only>);
+static_assert(s::default_initializable<int> && !s::default_initializable<const int>);
+static_assert(s::derived_from<base, base> && !s::derived_from<private_derived, base>);
+static_assert(s::destructible<int[2]> && !s::destructible<throwing_destructor>);
+static_assert(s::different_from<int*, const int*> && !s::different_from<int, const int&>);
+static_assert(s::equality_comparable<equal_only> && !s::equality_comparable<unrelated>);
+static_assert(s::equality_comparable_with<int*, const int*> && !s::equality_comparable_with<int*, long*>);
+static_assert(s::equivalence_relation<less_than, int, int> && !s::equivalence_relation<unary_function, int, int>);
+static_assert(s::floating_point<const float> && !s::floating_point<float&>);
+static_assert(s::integral<const bool> && !s::integral<int&>);
+static_assert(s::invocable<nullary_function> && !s::invocable<nullary_function, int>);
+static_assert(s::movable<move_only> && !s::movable<const int>);
+static_assert(s::move_constructible<move_only> && !s::move_constructible<immobile>);
+static_assert(s::predicate<nullary_function> && !s::predicate<unary_function, int>);
+static_assert(s::regular<int> && !s::regular<unrelated>);
+static_assert(s::regular_invocable<unary_function, int> && !s::regular_invocable<unary_function>);
+static_assert(s::relation<less_than, int, short> && !s::relation<less_than, int, unrelated>);
+static_assert(s::same_as<const int&, const int&> && !s::same_as<const int&, int&>);
+static_assert(s::semiregular<unrelated> && !s::semiregular<move_only>);
+static_assert(s::signed_integral<const int> && !s::signed_integral<bool>);
+static_assert(s::strict_weak_order<less_than, int, short> && !s::strict_weak_order<unary_function, int, short>);
+static_assert(s::swappable<int[2]> && !s::swappable<const int>);
+static_assert(s::swappable_with<int&, int&> && !s::swappable_with<int&, const int&>);
+static_assert(s::totally_ordered<int> && !s::totally_ordered<equal_only>);
+static_assert(s::totally_ordered_with<int, short> && !s::totally_ordered_with<equal_only, int>);
+static_assert(s::unsigned_integral<bool> && !s::unsigned_integral<signed char>);
+
 CANN_ASC_STL_API int evaluate()
 {
     return navigation() + algorithm_constraints() + wrapper_swaps() + constrained_identity(0);

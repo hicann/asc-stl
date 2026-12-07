@@ -442,8 +442,98 @@ CANN_ASC_STL_API int stable_order(int seed)
 }
 #endif
 
+CANN_ASC_STL_API int mutation_boundaries(int seed)
+{
+    int input[] = {seed, seed + 1};
+    int output[] = {-41, -42, -43};
+    auto absent = [seed](int x) { return x < seed; };
+    int victim = seed;
+    if (s::remove_if(input, input + 2, absent) != input + 2 ||
+        s::remove_if(&victim, &victim + 1, [seed](int x) { return x == seed; }) != &victim)
+        return 1;
+    s::replace(input, input, seed, -1);
+    s::replace(input, input + 2, seed - 1, -1);
+    s::replace_if(input, input + 2, absent, -1);
+    if (input[0] != seed || input[1] != seed + 1)
+        return 2;
+    if (s::replace_copy(input, input, output + 1, seed, -1) != output + 1 ||
+        s::replace_copy_if(input, input + 1, output + 1, absent, -1) != output + 2 || output[0] != -41 ||
+        output[1] != seed || output[2] != -43)
+        return 3;
+    output[1] = -42;
+    s::reverse(input, input + 1);
+    if (input[0] != seed || input[1] != seed + 1 || s::reverse_copy(input, input, output + 1) != output + 1 ||
+        output[1] != -42 || s::rotate(input, input + 2, input + 2) != input || input[0] != seed || input[1] != seed + 1)
+        return 4;
+    if (s::rotate_copy(input, input + 1, input + 1, output + 1) != output + 2 || output[1] != seed || output[2] != -43)
+        return 5;
+    if (s::shift_left(input, input + 2, 0) != input + 2 || input[0] != seed || input[1] != seed + 1 ||
+        s::shift_right(input, input + 2, 2) != input + 2)
+        return 6;
+    output[1] = -42;
+    int duplicates[] = {seed, seed, seed};
+    if (s::unique(duplicates, duplicates) != duplicates || s::unique(duplicates, duplicates + 3) != duplicates + 1 ||
+        s::unique_copy(duplicates, duplicates, output + 1) != output + 1 || output[1] != -42)
+        return 7;
+    int untouched = seed + 10;
+    if (s::swap_ranges(input, input, &untouched) != &untouched || untouched != seed + 10)
+        return 8;
+    int calls = 0;
+    auto increment = [&calls](int x) {
+        ++calls;
+        return x + 1;
+    };
+    auto add = [&calls](int x, int y) {
+        ++calls;
+        return x + y;
+    };
+    if (s::transform(input, input, &untouched, increment) != &untouched ||
+        s::transform(input, input, input, &untouched, add) != &untouched || calls != 0 || untouched != seed + 10)
+        return 9;
+    return 0;
+}
+
+CANN_ASC_STL_API int ordered_and_random_boundaries(int seed)
+{
+    int singleton[] = {seed};
+    int guard[] = {-71, -72, -73};
+    if (s::set_intersection(singleton, singleton, singleton, singleton + 1, guard + 1) != guard + 1 ||
+        s::set_difference(singleton, singleton + 1, singleton, singleton + 1, guard + 1) != guard + 1 ||
+        s::set_symmetric_difference(singleton, singleton + 1, singleton, singleton + 1, guard + 1) != guard + 1 ||
+        guard[1] != -72)
+        return 1;
+    if (s::set_union(singleton, singleton + 1, singleton, singleton, guard + 1) != guard + 2 || guard[0] != -71 ||
+        guard[1] != seed || guard[2] != -73)
+        return 2;
+    if (s::upper_bound(singleton, singleton + 1, seed - 1) != singleton ||
+        s::upper_bound(singleton, singleton, seed) != singleton)
+        return 3;
+    s::minstd_rand rng(17);
+    s::shuffle(singleton, singleton, rng);
+    s::shuffle(singleton, singleton + 1, rng);
+    s::sort(singleton, singleton);
+    s::sort_heap(singleton, singleton + 1);
+    if (singleton[0] != seed)
+        return 4;
+#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    int calls = 0;
+    s::stable_sort(singleton, singleton, [&calls](int a, int b) {
+        ++calls;
+        return a < b;
+    });
+    s::stable_sort(singleton, singleton + 1);
+    if (calls != 0 || singleton[0] != seed)
+        return 5;
+#endif
+    return 0;
+}
+
 CANN_ASC_STL_API int check(int seed)
 {
+    if (const int failure = mutation_boundaries(seed))
+        return 1800 + failure;
+    if (const int failure = ordered_and_random_boundaries(seed))
+        return 1900 + failure;
     if (const int failure = transfers(seed))
         return 100 + failure;
     if (const int failure = predicates(seed))

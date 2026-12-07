@@ -38,6 +38,39 @@ CANN_ASC_STL_API bool matches(T input, int base, const char* expected, int lengt
     return parsed.ec == asc::std::errc{} && parsed.ptr == expected + length && value == input;
 }
 
+CANN_ASC_STL_API bool character_overloads(int seed)
+{
+    namespace s = asc::std;
+    if (!matches(static_cast<char>(seed + 28), 36, "z", 1) || !matches(static_cast<signed char>(-seed), 10, "-7", 2) ||
+        !matches(static_cast<unsigned char>(255), 16, "ff", 2))
+        return false;
+    char text[] = "256!";
+    unsigned char preserved = 17;
+    const auto range = s::from_chars(text, text + 4, preserved);
+    const auto empty = s::from_chars(text, text, preserved);
+    if (range || range != s::from_chars_result{text + 3, s::errc::result_out_of_range} || empty ||
+        empty != s::from_chars_result{text, s::errc::invalid_argument} || preserved != 17)
+        return false;
+    const auto narrow = s::to_chars(text + 1, text + 1, static_cast<signed char>(-seed));
+    return !narrow && narrow == s::to_chars_result{text + 1, s::errc::value_too_large} && text[0] == '2' &&
+        text[1] == '5';
+}
+
+CANN_ASC_STL_API bool result_fields(int seed)
+{
+    namespace s = asc::std;
+    char digits[] = {'L', '?', 'R'};
+    const auto write = s::to_chars<unsigned short>(digits + 1, digits + 2, static_cast<unsigned short>(seed));
+    if (!write || !(write == s::to_chars_result{digits + 2, {}}) || write == s::to_chars_result{digits + 1, {}} ||
+        write == s::to_chars_result{digits + 2, s::errc::value_too_large} || digits[0] != 'L' || digits[2] != 'R')
+        return false;
+    unsigned short number = 91;
+    const auto read = s::from_chars<unsigned short>(digits + 1, digits + 3, number);
+    return read && number == seed && read == s::from_chars_result{digits + 2, {}} &&
+        read != s::from_chars_result{digits + 1, {}} &&
+        read != s::from_chars_result{digits + 2, s::errc::invalid_argument};
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     namespace s = asc::std;
@@ -63,6 +96,8 @@ CANN_ASC_STL_API int check(int seed = 7)
     const auto partial = s::from_chars(upper, upper + 3, value, 16);
     if (partial.ptr != upper + 2 || partial.ec != s::errc{} || value != 255)
         return 5;
+    if (!character_overloads(seed) || !result_fields(seed))
+        return 8;
     auto flags = s::chars_format::fixed;
     flags |= s::chars_format::scientific;
     if (flags != s::chars_format::general || (flags & s::chars_format::hex) != static_cast<s::chars_format>(0))

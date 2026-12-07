@@ -38,7 +38,10 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
         COMMAND ${CMAKE_COMMAND} --build "${random_build}" -j2)
     add_dependencies(asc_stl_cannsim_tests asc_stl_random_runtime)
     foreach(mode IN ITEMS simd simt)
+        set(simulator_mode)
         if(mode STREQUAL "simt")
+            # These skip-ahead vectors check RNG values and need only functional simulation.
+            set(simulator_mode pv)
             # Lanes with the same discard count take the same path through the skip-ahead loop.
             set(skip_counts 0 1 2 63 64 1000 4294967296 9223372036854775808 18446744073709551615)
         else()
@@ -50,7 +53,7 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
                 COMMAND bash "${ASC_STL_TEST_ROOT}/scripts/run_cannsim_test.sh"
                         "${ASC_STL_CANNSIM_EXECUTABLE}" "${random_build}/asc_stl_random_${mode}"
                         "${ASC_STL_CANNSIM_SOC}" "${CMAKE_CURRENT_BINARY_DIR}/random-${mode}-${skip}-results"
-                        "${ASC_STL_CANN_PACKAGE_PATH}/lib64" "ASC_STL_RANDOM_RUNTIME_PASS")
+                        "${ASC_STL_CANN_PACKAGE_PATH}/lib64" "ASC_STL_RANDOM_RUNTIME_PASS" ${simulator_mode})
             set_tests_properties(${test_name} PROPERTIES
                 LABELS "cannsim-runtime;affected-regression;nightly" TIMEOUT ${ASC_STL_CANNSIM_CASE_TIMEOUT_SECONDS}
                 FIXTURES_REQUIRED asc_stl_cannsim_ready RUN_SERIAL TRUE)

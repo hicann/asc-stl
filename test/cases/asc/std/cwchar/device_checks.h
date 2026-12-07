@@ -19,6 +19,8 @@
 #include <asc/std/cwchar>
 #include <asc/std/new>
 
+#include <asc/std/limits>
+
 namespace asc_stl_test_cwchar {
 
 CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int private_conversions(int seed)
@@ -52,10 +54,74 @@ struct buffers {
     wchar_t wc = 0;
 };
 
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int empty_ranges(buffers& data)
+{
+    namespace s = asc::std;
+    auto& dst = data.buf;
+    const auto& empty = data.empty;
+    const auto& word = data.word;
+    const auto& different = data.separators;
+    if (s::wcslen(empty) != 0 || s::wcschr(empty, 0) != empty || s::wcsrchr(word, 0) != word + 3 ||
+        s::wcscmp(word, word) != 0 || s::wcscmp(empty, word) >= 0 || s::wcscoll(empty, word) >= 0 ||
+        s::wcsncmp(word, different, 0) != 0 || s::wcsspn(word, empty) != 0 || s::wcscspn(word, empty) != 3 ||
+        s::wcsstr(word, different) != nullptr || s::wcspbrk(word, different) != nullptr)
+        return 1;
+    dst[0] = L'z';
+    dst[1] = 0;
+    dst[2] = L'!';
+    if (s::wcscat(dst, empty) != dst || s::wcsncat(dst, word, 0) != dst || s::wcsncpy(dst, word, 0) != dst ||
+        dst[0] != L'z' || dst[1] != 0 || dst[2] != L'!')
+        return 2;
+    constexpr auto empty_count = 0;
+    if (s::wmemset(dst, L'x', empty_count) != dst || s::wmemcpy(dst, word, 0) != dst ||
+        s::wmemchr(dst, L'z', 0) != nullptr || s::wmemcmp(dst, word, 0) != 0 || dst[0] != L'z' ||
+        s::wcscpy(dst, empty) != dst || dst[0] != 0)
+        return 3;
+    s::wmemcpy(dst, word, 4);
+    if (s::wmemmove(dst, dst + 1, 3) != dst || dst[0] != L'b' || dst[1] != L'a' || dst[2] != 0)
+        return 4;
+    if (s::wmemcmp(dst, word, 1) <= 0 || s::wmemcmp(word, dst, 1) >= 0)
+        return 5;
+    return 0;
+}
+
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int conversion_edges(buffers& data)
+{
+    namespace s = asc::std;
+    static_assert(WEOF == static_cast<s::wint_t>(-1));
+    if (s::btowc(0x7f) != static_cast<s::wint_t>(0x7f) || s::btowc(0x80) != WEOF || s::btowc(-1) != WEOF ||
+        s::wctob(static_cast<s::wint_t>(0x7f)) != 0x7f || s::wctob(WEOF) != -1 || s::wctob(0x80) != -1)
+        return 1;
+    data.state.state = 7;
+    if (s::mbsinit(&data.state) || !s::mbsinit(nullptr))
+        return 2;
+    data.state = {};
+    data.text[0] = static_cast<char>(0x80);
+    data.wc = L'X';
+    const auto error = static_cast<__SIZE_TYPE__>(-1);
+    if (s::mbrtowc(&data.wc, data.text, 1, &data.state) != error || data.wc != L'X' ||
+        s::mbrlen(data.text, 1, nullptr) != error)
+        return 3;
+    data.text[0] = 'A';
+    return 0;
+}
+#endif
+
 CANN_ASC_STL_API int check(int seed, void* workspace)
 {
+    constexpr const wchar_t* absent = NULL;
+    static_assert(absent == nullptr);
+    static_assert(WCHAR_MIN == asc::std::numeric_limits<wchar_t>::min());
+    static_assert(WCHAR_MAX == asc::std::numeric_limits<wchar_t>::max() && WCHAR_MAX > WCHAR_MIN);
     auto* storage = static_cast<buffers*>(workspace);
     ::new (workspace) buffers{};
+    if (const int failure = empty_ranges(*storage))
+        return 20 + failure;
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    if (const int failure = conversion_edges(*storage))
+        return 30 + failure;
+#endif
     auto& word = storage->word;
     const wchar_t* read = word;
     const auto& needle = storage->needle;

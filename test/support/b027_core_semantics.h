@@ -22,6 +22,7 @@
 #include <asc/std/bitset>
 #include <asc/std/inplace_vector>
 
+#include "../cases/asc/std/bitset/support/bitmap_mask_semantics.h"
 #include "../cases/asc/std/vector/support/vector_aliasing_semantics.h"
 namespace asc_stl_b027_core_test {
 CANN_ASC_STL_API int evaluate_inplace_search()
@@ -154,6 +155,8 @@ CANN_ASC_STL_API int evaluate()
     if (!bits.all() || bits.size() != 16)
         return 9;
 
+    if (const int failure = asc_stl_bitmap_mask_test::evaluate())
+        return 120 + failure;
     const int bitset_result = evaluate_bitset_word_boundaries();
     if (bitset_result != 0)
         return 80 + bitset_result;

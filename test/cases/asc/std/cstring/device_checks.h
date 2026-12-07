@@ -40,6 +40,38 @@ CANN_ASC_STL_API int bounded_copy(int seed)
                                                                                                                      4;
 }
 
+CANN_ASC_STL_API int empty_and_ordered(int seed)
+{
+    namespace s = ::asc::std;
+    char empty[] = {0};
+    char text[] = {'a', 'b', 0, '!'};
+    const char other[] = {'z', 0};
+    if (s::memchr(text, 'a', 0) != nullptr || s::memcmp(text, other, 0) != 0 || s::memcpy(text, other, 0) != text ||
+        s::memmove(text, text, sizeof(text)) != text || s::memset(text, 'X', 0) != text || text[0] != 'a' ||
+        text[3] != '!')
+        return 1;
+    // Keep the zero-length copy as a runtime check so GCC accepts this deliberate no-op.
+    const volatile s::size_t copy_count = 0;
+    // NOLINTNEXTLINE(runtime/printf)
+    if (s::strcat(text, empty) != text || s::strncat(text, other, 0) != text ||
+        s::strncpy(text, other, copy_count) != text || text[0] != 'a' || text[1] != 'b' || text[2] != 0 ||
+        text[3] != '!')
+        return 2;
+    const char absent[] = {'a', 'c', 0};
+    if (s::strstr(text, absent) != nullptr || s::strpbrk(text, other) != nullptr || s::strspn(text, empty) != 0 ||
+        s::strcspn(text, empty) != 2 || s::strchr(empty, 0) != empty || s::strrchr(text, 0) != text + 2)
+        return 3;
+    const char high[] = {static_cast<char>(0x80U + (static_cast<unsigned>(seed) & 7U)), 0};
+    const char low[] = {0x7f, 0};
+    if (s::strcmp(high, low) <= 0 || s::strcmp(low, high) >= 0 || s::strncmp(high, low, 0) != 0 ||
+        s::strncmp(high, low, 1) <= 0)
+        return 4;
+    // NOLINTNEXTLINE(runtime/printf)
+    if (s::strcpy(text, empty) != text || s::strlen(text) != 0 || text[1] != 'b' || text[3] != '!')
+        return 5;
+    return 0;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     // Use local arrays, since device string literals can reside in GM.
@@ -88,6 +120,8 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 6;
     if (asc::std::memset(copy, -1, 2) != copy || copy[0] != 255 || copy[1] != 255 || copy[2] != 128)
         return 7;
+    if (const int failure = empty_and_ordered(seed))
+        return 20 + failure;
     if (const int failure = bounded_copy(seed))
         return 10 + failure;
     return 0;

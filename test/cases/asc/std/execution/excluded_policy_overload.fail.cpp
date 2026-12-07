@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <asc/std/algorithm>
 #include <asc/std/execution>
 
 void rejected_policy_overload()

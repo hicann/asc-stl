@@ -55,6 +55,13 @@ CANN_ASC_STL_API int check(int seed = 7)
             asc::std::toupper(i) != static_cast<decltype(asc::std::toupper(i))>(lower ? i - 32 : i))
             return 13;
     }
+    // The end-of-file sentinel is outside all character classes.
+    if (asc::std::isalnum(-1) || asc::std::isalpha(-1) || asc::std::isblank(-1) || asc::std::iscntrl(-1) ||
+        asc::std::isdigit(-1) || asc::std::isgraph(-1) || asc::std::islower(-1) || asc::std::isprint(-1) ||
+        asc::std::ispunct(-1) || asc::std::isspace(-1) || asc::std::isupper(-1) || asc::std::isxdigit(-1))
+        return 15;
+    if (asc::std::tolower(-1) != -1 || asc::std::toupper(-1) != -1)
+        return 16;
     return 0;
 }
 

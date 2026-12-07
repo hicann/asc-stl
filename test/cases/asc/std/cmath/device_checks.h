@@ -21,6 +21,7 @@
 #include <asc/std/bit>
 
 #include "binary64_checks.h"
+#include "scalar_boundaries.h"
 
 namespace asc_stl_test_cmath {
 struct math_outputs {
@@ -161,8 +162,8 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int elementary(float one)
         s::acos(one) != 0 || s::atan2(zero, one) != 0 || s::sinh(zero) != 0 || s::cosh(zero) != 1 ||
         s::tanh(zero) != 0 || s::asinh(zero) != 0 || s::acosh(one) != 0 || s::atanh(zero) != 0)
         return 3;
-    if (s::erf(zero) != 0 || s::erfc(zero) != 1 || s::fabs(s::tgamma(3 * one) - 2.0F) > 0.00001F ||
-        s::fabs(s::lgamma(one)) > 0.00001F)
+    if (s::erf(zero) != 0 || s::erfc(zero) != 1 || !(s::fabs(s::tgamma(3 * one) - 2.0F) <= 0.00001F) ||
+        !(s::fabs(s::lgamma(one)) <= 0.00001F))
         return 4;
     return 0;
 }
@@ -255,8 +256,8 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int float_entry_points(float one,
     } else if (first == 3) {
         const float error = s::erff(one);
         const float complement = s::erfcf(one);
-        if (s::fabs(error - 0.8427008F) > 0.00002F || s::fabs(complement - 0.1572992F) > 0.00002F ||
-            s::fabs(s::erff(-one) + error) > 0.00002F || s::hypotf(3.0F, -4.0F) != 5.0F)
+        if (!(s::fabs(error - 0.8427008F) <= 0.00002F) || !(s::fabs(complement - 0.1572992F) <= 0.00002F) ||
+            !(s::fabs(s::erff(-one) + error) <= 0.00002F) || s::hypotf(3.0F, -4.0F) != 5.0F)
             return 33;
     }
     return 0;
@@ -264,7 +265,14 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int float_entry_points(float one,
 
 CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, [[maybe_unused]] unsigned stride)
 {
-    // Lane k visits k, k + stride, ... for each format. Only lane zero writes the shared math outputs.
+    static_assert(asc::std::is_same_v<asc::std::double_t, double> && !asc::std::is_same_v<asc::std::double_t, float>);
+    static_assert(asc::std::is_same_v<asc::std::float_t, float> && !asc::std::is_same_v<asc::std::float_t, double>);
+    if (first == 0 && asc::std::ilogb(0.0F) != FP_ILOGB0)
+        return 34;
+    const float nan_payload = asc::std::bit_cast<float>(0x7fc00000U | static_cast<unsigned>(seed));
+    if (first == 0 && asc::std::ilogbf(nan_payload) != FP_ILOGBNAN)
+        return 35;
+        // Lane k visits k, k + stride, ... for each format. Only lane zero writes the shared math outputs.
 #if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
     if (!fp8_classification<float8_e4m3_t, 4, 3>(seed, first, stride))
         return 10;
@@ -304,6 +312,10 @@ CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, 
 }
 CANN_ASC_STL_API int check(int seed, void* workspace)
 {
+    const float one = static_cast<float>(seed) - 6.0F;
+    for (unsigned i = 0; i < scalar_boundaries::case_count; ++i)
+        if (scalar_boundaries::check(i, one))
+            return 100 + static_cast<int>(i);
     return check_partition(seed, workspace, 0, 1);
 }
 }  // namespace asc_stl_test_cmath

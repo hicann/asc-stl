@@ -61,8 +61,73 @@ CANN_ASC_STL_API int check_inverse_hyperbolic(float two)
     return 0;
 }
 
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int axis_boundaries(float two)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
+    constexpr float pi = 0x1.921fb6p+1F;
+    const z scalar(-0.0F);
+    if (!s::signbit(scalar.real()) || scalar.imag() != 0.0F || s::signbit(scalar.imag()) ||
+        s::arg(z(-two, 0.0F)) != pi || s::arg(z(-two, -0.0F)) != -pi)
+        return 18;
+    z axis(0.0F, two);
+    const float unit = two * 0.5F;
+    axis *= z(0.0F, unit);
+    if (axis != z(-two, 0.0F))
+        return 19;
+    axis /= z(0.0F, -unit);
+    if (axis != z(0.0F, -two))
+        return 19;
+    if (&(axis += z(0.0F, two)) != &axis || axis != z{} || &(axis -= -two) != &axis || axis != z(two, 0.0F))
+        return 20;
+    axis.imag(-two);
+    axis = -0.0F;
+    if (!s::signbit(axis.real()) || axis.imag() != 0.0F || s::signbit(axis.imag()))
+        return 21;
+    return 0;
+}
+
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_special_values(float two)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
+    const float nan = s::numeric_limits<float>::quiet_NaN();
+    const z negative_zero(-0.0F, -0.0F);
+    const auto reflected = s::conj(negative_zero);
+    if (!s::signbit(reflected.real()) || s::signbit(reflected.imag()))
+        return 22;
+    if (!s::signbit(s::imag(negative_zero)) || s::imag(-two) != 0.0F)
+        return 23;
+    if (s::norm(negative_zero) != 0.0F || s::signbit(s::norm(-0.0F)))
+        return 24;
+    const z missing(nan, two);
+    if (!(missing != missing) || missing == missing)
+        return 25;
+    if (z(two, -two) * z(0.0F, 1.0F) != z(two, two))
+        return 26;
+    if (z(two, -two) + z(-two, two) != z{})
+        return 27;
+    if (two - z(two, two) != z(0.0F, -two))
+        return 28;
+    if (z(0.0F, two) / z(-two, 0.0F) != z(0.0F, -1.0F))
+        return 29;
+    if (!(negative_zero == 0.0F) || !(0.0F == negative_zero))
+        return 30;
+    const z at_origin = s::polar(0.0F, two);
+    if (at_origin != z{} || s::polar(two) != z(two, 0.0F))
+        return 31;
+    const z projected = s::proj(z(nan, -two));
+    if (!s::isnan(projected.real()) || projected.imag() != -two)
+        return 32;
+    if (!s::signbit(s::real(negative_zero)) || !s::signbit(s::real(-0.0F)))
+        return 33;
+    return 0;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    static_assert(asc::std::is_same_v<asc::std::complex<float>::value_type, float>);
+    static_assert(!asc::std::is_same_v<asc::std::complex<float>::value_type, double>);
     namespace s = ::asc::std;
     using z = s::complex<float>;
     const float two = static_cast<float>(seed - 5);
@@ -129,6 +194,10 @@ CANN_ASC_STL_API int check(int seed = 7)
     const z upper = s::sqrt(z(-4.0F, 0.0F)), lower = s::sqrt(z(-4.0F, -0.0F));
     if (upper != z(0, 2) || lower != z(0, -2))
         return 9;
+    if (const int failure = axis_boundaries(two))
+        return failure;
+    if (const int failure = check_special_values(two))
+        return failure;
     return check_inverse_hyperbolic(two);
 }
 }  // namespace asc_stl_test_complex

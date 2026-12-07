@@ -19,6 +19,33 @@
 
 #include <asc/std/cassert>
 
+// This test translation unit also checks that re-inclusion honors changes to NDEBUG.
+#pragma push_macro("NDEBUG")
+#undef NDEBUG
+#define NDEBUG
+#include <asc/std/cassert>  // NOLINT(build/include)
+namespace asc_stl_test_cassert {
+CANN_ASC_STL_API int disabled_count()
+{
+    int count = 0;
+    assert(++count == 1);
+    return count;
+}
+}  // namespace asc_stl_test_cassert
+
+#undef NDEBUG
+#include <asc/std/cassert>  // NOLINT(build/include)
+namespace asc_stl_test_cassert {
+CANN_ASC_STL_API int enabled_count()
+{
+    int count = 0;
+    assert(++count == 1);
+    return count;
+}
+}  // namespace asc_stl_test_cassert
+
+#pragma pop_macro("NDEBUG")
+#include <asc/std/cassert>  // NOLINT(build/include)
 namespace asc_stl_test_cassert {
 
 CANN_ASC_STL_API int check(int seed = 7)
@@ -26,6 +53,8 @@ CANN_ASC_STL_API int check(int seed = 7)
     int count = 0;
     assert((++count, seed >= 0));
     (void)seed;
+    if (disabled_count() != 0 || enabled_count() != 1)
+        return 2;
 #ifdef NDEBUG
     return count != 0;
 #else

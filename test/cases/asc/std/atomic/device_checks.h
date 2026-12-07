@@ -19,11 +19,14 @@
 
 #include <asc/std/atomic>
 #include <asc/std/new>
+#include "support/atomic_alias_boundaries.h"
 
 namespace asc_stl_test_atomic {
 CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     namespace s = asc::std;
+    if (const int result = check_aliases(workspace))
+        return result;
     using cell = s::atomic<int>;
     auto* c = static_cast<cell*>(workspace);
     ::new (static_cast<void*>(c)) cell(seed);
@@ -42,9 +45,15 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     expected = 3;
     if (s::atomic_compare_exchange_weak(c, &expected, 1) || expected != 5)
         return 4;
-    while (!s::atomic_compare_exchange_weak_explicit(c, &expected, 1, s::memory_order_acq_rel, s::memory_order_acquire))
+    bool changed = false;
+    for (int attempt = 0; attempt != 16 && !changed; ++attempt) {
+        changed =
+            s::atomic_compare_exchange_weak_explicit(c, &expected, 1, s::memory_order_acq_rel, s::memory_order_acquire);
         if (expected != 5)
             return 5;
+    }
+    if (!changed)
+        return 5;
     if (s::atomic_fetch_add(c, 3) != 1 || s::atomic_fetch_add_explicit(c, 5, s::memory_order_relaxed) != 4 ||
         s::atomic_fetch_sub(c, 3) != 9 || s::atomic_fetch_sub_explicit(c, 4, s::memory_order_seq_cst) != 6 ||
         s::atomic_fetch_or(c, 12) != 2 || s::atomic_fetch_or_explicit(c, 1, s::memory_order_relaxed) != 14 ||

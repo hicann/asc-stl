@@ -76,6 +76,29 @@ CANN_ASC_STL_API int check(int seed = 7)
     const l::layout_transpose<s::layout_right>::mapping<dynamic> runtime_mapping(runtime_original);
     if (!(runtime_mapping == mapping) || mapping != runtime_mapping)
         return 5;
+    int real[] = {seed};
+    s::mdspan<int, s::extents<int, 1, 1>> one(real, s::extents<int, 1, 1>{});
+    auto same_real = l::conjugated(one);
+    static_assert(s::is_same_v<decltype(same_real), decltype(one)>);
+    same_real.accessor().access(real, 0) = -seed;
+    if (one.accessor().access(real, 0) != -seed || l::conjugate_transposed(one).data_handle() != real)
+        return 7;
+    const auto plain = l::conjugated(l::conjugated(matrix));
+    static_assert(s::is_same_v<typename decltype(plain)::accessor_type, s::default_accessor<z>>);
+    if (plain.data_handle() != cells || plain.accessor().access(cells, 5) != cells[5])
+        return 8;
+    using mutable_conjugate = l::conjugated_accessor<s::default_accessor<z>>;
+    using const_conjugate = l::conjugated_accessor<s::default_accessor<const z>>;
+    static_assert(s::is_same_v<mutable_conjugate::data_handle_type, z*> &&
+        s::is_same_v<const_conjugate::data_handle_type, const z*>);
+    static_assert(s::is_same_v<mutable_conjugate::element_type, const z>);
+    static_assert(s::is_same_v<mutable_conjugate::offset_policy, mutable_conjugate>);
+    static_assert(s::is_same_v<mutable_conjugate::reference, z> && !s::is_reference_v<mutable_conjugate::reference>);
+    static_assert(!s::is_constructible_v<mutable_conjugate, const_conjugate>);
+    const mutable_conjugate nested{s::default_accessor<z>{}};
+    if (nested.offset(cells, 0) != cells || nested.offset(cells, 6) != cells + 6 ||
+        &nested.nested_accessor().access(cells, 5) != cells + 5)
+        return 9;
     return 0;
 }
 }  // namespace asc_stl_test_linalg

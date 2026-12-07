@@ -18,8 +18,17 @@
 #define ASC_STL_TEST_BIT_DEVICE_CHECKS_H
 
 #include <asc/std/bit>
+#include <asc/std/type_traits>
+#include <asc/std/utility>
 
 namespace asc_stl_test_bit {
+template <class To, class From, class = void>
+struct can_bit_cast : ::asc::std::false_type {};
+template <class To, class From>
+struct can_bit_cast<To, From, ::asc::std::void_t<decltype(::asc::std::bit_cast<To>(::asc::std::declval<From>()))>>
+    : ::asc::std::true_type {};
+static_assert(can_bit_cast<unsigned, float>::value && !can_bit_cast<unsigned char, float>::value);
+
 static_assert(::asc::std::endian::little != ::asc::std::endian::big);
 static_assert(::asc::std::endian::native == ::asc::std::endian::little);
 
@@ -67,6 +76,10 @@ CANN_ASC_STL_API int check(int seed = 7)
         ::asc::std::byteswap(0xff007f0123456789ULL) != 0x89674523017f00ffULL ||
         ::asc::std::bit_cast<unsigned>(-0.0F) != 0x80000000u)
         return 4;
+    const auto edge = static_cast<unsigned char>(0x81);
+    if (::asc::std::rotl(edge, 9) != 0x03 || ::asc::std::rotr(edge, -9) != 0x03 ||
+        ::asc::std::bit_cast<unsigned>(0.0F) != 0u || ::asc::std::byteswap(edge) != edge)
+        return 5;
     return 0;
 }
 }  // namespace asc_stl_test_bit

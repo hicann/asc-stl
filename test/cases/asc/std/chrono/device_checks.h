@@ -19,10 +19,20 @@
 
 #include <asc/std/chrono>
 
+#include "calendar_boundaries.h"
+#include "calendar_member_boundaries.h"
+#include "calendar_composite_boundaries.h"
+
 namespace asc_stl_test_chrono {
 CANN_ASC_STL_API int check(int seed = 7)
 {
     namespace c = ::asc::std::chrono;
+    using tick = c::system_clock::duration;
+    using point = c::system_clock::time_point;
+    static_assert(asc::std::is_same_v<point::clock, c::system_clock> && asc::std::is_same_v<point::duration, tick>);
+    const point epoch{};
+    if (epoch.time_since_epoch() != tick::zero() || point{tick{-1}} >= epoch || point{tick{1}} <= epoch)
+        return 35;
     const c::milliseconds tie{-500 * seed};
     if (c::floor<c::seconds>(tie).count() != -4 || c::ceil<c::seconds>(tie).count() != -3 ||
         c::round<c::seconds>(tie).count() != -4 || c::round<c::seconds>(tie + c::seconds(1)).count() != -2 ||
@@ -72,6 +82,14 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 10;
     if (c::year_month_day_last(y, c::month(13) / c::last).ok())
         return 11;
+    for (unsigned i = 0; i < boundaries::case_count; ++i)
+        if (!boundaries::check(i, seed - 7))
+            return 100 + static_cast<int>(i);
+    for (unsigned i = 0; i < member_boundaries::case_count; ++i)
+        if (!member_boundaries::check(i, seed - 7))
+            return 200 + static_cast<int>(i);
+    if (const int failure = composite_boundaries::check(seed - 7))
+        return 300 + failure;
     return 0;
 }
 }  // namespace asc_stl_test_chrono

@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Check the single termination kernel's release machine code without launching it."""
+"""Check the device fault path against an assembler reference without launching it."""
 
 import argparse
 import hashlib
@@ -36,7 +36,7 @@ def text_symbols(objdump, elf):
     return symbols
 
 
-def verify_simd_trap(objdump, output, machine_code):
+def verify_simd_trap(objdump, output, machine_code, symbol):
     reference = text_symbols(objdump, output / "reference.o")
     start, _ = reference["asc_stl_test_trap_begin"]
     end, _ = reference["asc_stl_test_trap_end"]
@@ -45,12 +45,12 @@ def verify_simd_trap(objdump, output, machine_code):
         raise SystemExit("The SIMD assembler reference must enclose one 32-bit TRAP instruction")
     for kind, code in machine_code.items():
         symbols = reference if kind == "reference" else text_symbols(objdump, output / f"{kind}.o")
-        entry, size = symbols["terminate_device_compile"]
+        entry, size = symbols[symbol]
         if not size or entry % 4 or size % 4 or entry + size > len(code):
             raise SystemExit(f"Invalid SIMD kernel extent in {kind}: offset {entry}, size {size}")
         offsets = [i for i in range(entry, entry + size, 4) if code[i:i + 4] == opcode]
         LOGGER.info("%s: SIMD TRAP %s at kernel offsets %s", kind, opcode.hex(), [i - entry for i in offsets])
-        if bool(offsets) != (kind != "loop"):
+        if bool(offsets) != (kind in {"reference", "product"}):
             raise SystemExit(f"Unexpected SIMD TRAP presence in the {kind} kernel")
 
 
@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--standard", choices=("17", "20"), required=True)
     parser.add_argument("--mode", choices=("simt", "simd"), required=True)
     parser.add_argument("--arch", required=True)
+    parser.add_argument("--assertion", action="store_true", help="Verify the debug and NDEBUG cassert paths")
     args = parser.parse_args()
     compiler = args.package / "bin/bisheng"
     objcopy = args.package / "tools/bisheng_compiler/bin/llvm-objcopy"
@@ -77,8 +78,13 @@ def main():
     if simt:
         common.append("--enable-simt")
     machine_code = {}
-    for kind, reference in (("product", None), ("reference", 1), ("loop", 0)):
-        defines = [] if reference is None else [f"-DASC_STL_TEST_TERMINATION_REFERENCE={reference}"]
+    variants = {"product": [], "reference": ["-DASC_STL_TEST_TERMINATION_REFERENCE=1"],
+                "loop": ["-DASC_STL_TEST_TERMINATION_REFERENCE=0"]}
+    if args.assertion:
+        variants["product"].append("-UNDEBUG")
+        variants["debug-true"] = ["-UNDEBUG", "-DASC_STL_TEST_ASSERT_TRUE=1"]
+        variants["disabled"] = ["-DNDEBUG"]
+    for kind, defines in variants.items():
         elf = args.output / f"{kind}.o"
         section = args.output / f"{kind}.bin"
         subprocess.run([*common, *defines, "-c", args.source, "-o", elf], check=True)
@@ -87,9 +93,12 @@ def main():
         LOGGER.info("%s: %d bytes, SHA256 %s", kind, len(code), hashlib.sha256(code).hexdigest())
         machine_code[kind] = code
 
+    if args.assertion and machine_code["debug-true"] != machine_code["disabled"]:
+        raise SystemExit("assert(true) in Debug and disabled assert(false) differ")
     # SIMD tests the fault opcode independently of scheduling and register allocation.
     if not simt:
-        verify_simd_trap(objcopy.with_name("llvm-objdump"), args.output, machine_code)
+        symbol = "assert_device_codegen" if args.assertion else "terminate_device_compile"
+        verify_simd_trap(objcopy.with_name("llvm-objdump"), args.output, machine_code, symbol)
         return
 
     # The SIMT fault is a volatile store to an invalid address. Compare its full
@@ -97,7 +106,9 @@ def main():
     if machine_code["reference"] == machine_code["loop"]:
         raise SystemExit("The assembler reference lost its fault instruction")
     if machine_code["product"] != machine_code["reference"]:
-        raise SystemExit("std::terminate machine code differs from the device fault reference")
+        raise SystemExit("The product kernel differs from the device fault reference")
+    if args.assertion and machine_code["product"] == machine_code["disabled"]:
+        raise SystemExit("The disabled assertion still emits the fault path")
 
 
 if __name__ == "__main__":

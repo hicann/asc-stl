@@ -26,7 +26,19 @@ CANN_ASC_STL_API int check(int seed = 7)
     namespace s = asc::std;
     char output[12] = {'!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!'};
 #if CANN_ASC_STL_HAS_FORMAT
-    const char expected[] = "{-7:FF}";
+    const s::basic_format_string<char, int> pattern("{:x}");
+    if (pattern.size() != 4 || pattern.data()[0] != '{' || pattern.data()[3] != '}')
+        return 6;
+    char exact[3] = {'L', '?', 'R'};
+    const auto end_digit = s::format_to(exact + 1, pattern, static_cast<int>(seed));
+    if (end_digit != exact + 2 || exact[0] != 'L' || exact[1] != '7' || exact[2] != 'R')
+        return 7;
+    static_assert(s::is_same_v<s::format_string<int>, s::basic_format_string<char, int>>);
+    const s::format_string<> blank("");
+    if (blank.size() != 0 || s::formatted_size(blank) != 0 || s::format_to(exact + 1, blank) != exact + 1 ||
+        exact[1] != '7')
+        return 8;
+    const char expected[] = {'{', '-', '7', ':', 'F', 'F', '}'};
     char* end = s::format_to(output + 1, "{{{}:{:X}}}", -seed, 255);
     if (end != output + 8 || output[0] != '!' || *end != '!' || s::formatted_size("{{{}:{:X}}}", -seed, 255) != 7)
         return 1;

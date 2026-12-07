@@ -17,6 +17,8 @@
 #pragma once
 
 #include <asc/std/cstdlib>
+#include <asc/std/limits>
+#include <asc/std/type_traits>
 
 namespace asc_stl_test_cstdlib {
 
@@ -36,6 +38,23 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (!signed_arithmetic(seed) || !signed_arithmetic(static_cast<long>(seed)) ||
         !signed_arithmetic(static_cast<long long>(seed)))
         return 1;
+    namespace s = asc::std;
+    static_assert(s::is_same_v<decltype(s::div_t::quot), int> && s::is_same_v<decltype(s::div_t::rem), int>);
+    static_assert(s::is_same_v<decltype(s::ldiv_t::quot), long> && s::is_same_v<decltype(s::ldiv_t::rem), long>);
+    static_assert(
+        s::is_same_v<decltype(s::lldiv_t::quot), long long> && s::is_same_v<decltype(s::lldiv_t::rem), long long>);
+    const auto offset = static_cast<unsigned>(seed) % 8U + 1U;
+    const auto small = s::div(s::numeric_limits<int>::min(), 1);
+    const long long_max = s::numeric_limits<long>::max();
+    const auto medium = s::ldiv(-long_max, -1L);
+    const long long wide_min = s::numeric_limits<long long>::min();
+    const auto wide = s::lldiv(wide_min + offset, -1LL);
+    if (small.quot != s::numeric_limits<int>::min() || small.rem != 0 || medium.quot != long_max || medium.rem != 0 ||
+        wide.quot != -(wide_min + offset) || wide.rem != 0)
+        return 2;
+    if (s::labs(-long_max) != long_max || s::labs(0L) != 0 ||
+        s::llabs(wide_min + 1) != s::numeric_limits<long long>::max() || s::llabs(0LL) != 0)
+        return 3;
     const long long large = (1LL << 42) + seed;
     const auto long_result = asc::std::ldiv(-static_cast<long>(seed), 3L);
     const auto wide_result = asc::std::lldiv(-large, 4LL);

@@ -19,6 +19,8 @@
 
 #include <asc/std/bitset>
 
+#include "support/bitmap_mask_semantics.h"
+
 namespace asc_stl_test_bitset {
 template <unsigned N>
 CANN_ASC_STL_API bool verify_shifts(unsigned first_shift, unsigned stride)
@@ -47,6 +49,23 @@ CANN_ASC_STL_API bool verify_shifts(unsigned first_shift, unsigned stride)
 }
 CANN_ASC_STL_API int check_partition(int seed, unsigned first_shift, unsigned stride)
 {
+    using empty = asc::std::bitset<0>;
+    using across_word = asc::std::bitset<65>;
+    static_assert(asc::std::is_base_of_v<empty::base, empty> && asc::std::is_base_of_v<across_word::base, across_word>);
+    static_assert(!asc::std::is_same_v<empty::base, across_word::base>);
+    static_assert(asc::std::is_same_v<across_word::const_reference, bool>);
+    across_word mask;
+    const across_word& read = mask;
+    mask[64] = true;
+    const across_word::const_reference saved = read[64];
+    mask[64] = false;
+    if (!saved || read[64])
+        return 32;
+    if (first_shift == 0) {
+        const auto packed = (1ULL << 63) | static_cast<unsigned>(seed);
+        if (const int failure = asc_stl_bitmap_mask_test::evaluate(packed))
+            return 10 + failure;
+    }
     asc::std::bitset<5> small(static_cast<unsigned>(seed + 15));
     small[0] = small[1];
     small[2].flip();

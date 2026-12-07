@@ -31,6 +31,7 @@
 #include <asc/__detail/execution_space.h>
 #include <asc/std/__floating_point/cast.h>
 #include <asc/std/__cmath/backend.h>
+#include <asc/std/__cmath/isinf.h>
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_extended_floating_point.h>
 #include <asc/std/__type_traits/is_integral.h>
@@ -81,13 +82,18 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float cosh(
     float value) noexcept
 {
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    if (::asc::std::isinf(value)) {
+        return __builtin_huge_valf();
+    }
+#endif
     return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(coshf, __builtin_coshf, (value));
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float coshf(
     float value) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(coshf, __builtin_coshf, (value));
+    return ::asc::std::cosh(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>

@@ -31,6 +31,14 @@ chmod +x "$FAKE_APPLICATION"
 printf '%s\n' \
     '#!/usr/bin/env bash' \
     'set -euo pipefail' \
+    'if [[ "${2:-}" == --help ]]; then' \
+    '    echo "${FAKE_RECORD_HELP:-usage: record -o OUTPUT}"' \
+    '    exit 0' \
+    'fi' \
+    'case "${FAKE_CANNSIM_MODE:?}" in' \
+    '  pv) [[ "$2" == --sim_mode && "$3" == pv ]] || exit 9 ;;' \
+    '  legacy) [[ "$2" == -o ]] || exit 9 ;;' \
+    'esac' \
     'case "${FAKE_CANNSIM_MODE:?}" in' \
     '  nonzero) exit 7 ;;' \
     '  no_marker) echo "Simulation SUCCESS" ;;' \
@@ -38,7 +46,7 @@ printf '%s\n' \
     '  no_dispatch) echo "ASC_STL_CANNSIM_SMOKE_PASS" ;;' \
     '  duplicate) echo "Simulation SUCCESS ASC_STL_CANNSIM_SMOKE_PASS ASC_STL_CANNSIM_SMOKE_PASS" ;;' \
     '  stall) for ((i=0; i<325; i++)); do echo "warning $i"; done; echo "[heartbeat] waiting for dispatch"; sleep 30 ;;' \
-    '  pass) echo "Simulation SUCCESS"; echo "ASC_STL_CANNSIM_SMOKE_PASS" ;;' \
+    '  pass|legacy|pv) echo "Simulation SUCCESS"; echo "ASC_STL_CANNSIM_SMOKE_PASS" ;;' \
     'esac' >"$FAKE_CANNSIM"
 chmod +x "$FAKE_CANNSIM"
 
@@ -66,4 +74,8 @@ if [ "$timeout_status" -ne 124 ] || ! grep -Fxq '[heartbeat] waiting for dispatc
 fi
 FAKE_CANNSIM_MODE=pass "$RUNNER" "$FAKE_CANNSIM" "$FAKE_APPLICATION" Ascend950 \
     "$TEST_ROOT/pass" "$FAKE_RUNTIME" ASC_STL_CANNSIM_SMOKE_PASS >/dev/null
+FAKE_CANNSIM_MODE=legacy "$RUNNER" "$FAKE_CANNSIM" "$FAKE_APPLICATION" Ascend950 \
+    "$TEST_ROOT/legacy" "$FAKE_RUNTIME" ASC_STL_CANNSIM_SMOKE_PASS pv >/dev/null
+FAKE_CANNSIM_MODE=pv FAKE_RECORD_HELP="record --sim_mode {ca,pv}" "$RUNNER" "$FAKE_CANNSIM" "$FAKE_APPLICATION" \
+    Ascend950 "$TEST_ROOT/pv" "$FAKE_RUNTIME" ASC_STL_CANNSIM_SMOKE_PASS pv >/dev/null
 echo "ASC_STL_CANNSIM_RUNNER_SELF_TEST_PASS"

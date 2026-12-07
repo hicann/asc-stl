@@ -22,6 +22,8 @@
 #include <asc/std/random>
 #include "support/classic_device_checks.h"
 #include "support/private_sort.h"
+#include "support/search_and_copy_boundaries.h"
+#include "support/ordering_boundaries.h"
 #include "support/v1_algorithm_semantics.h"
 
 namespace asc_stl_test_algorithm {
@@ -204,6 +206,10 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_ordering_and_ranges(int
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    if (const int failure = search_and_copy_boundaries::check(seed))
+        return 3000 + failure;
+    if (const int failure = ordering_boundaries::check(seed))
+        return 3100 + failure;
     if (const int failure = asc_stl_test_classic_algorithm::check(seed))
         return failure;
     if (const auto failure = asc_stl_private_sort_test::check(seed))

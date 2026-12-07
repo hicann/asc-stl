@@ -1,6 +1,7 @@
 {
   "common": [
     "native_overloads.h",
+    "value_boundaries.h",
     "semantics.h"
   ],
   "cannsim": [

@@ -19,6 +19,8 @@
 
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include <asc/std/limits>
+#include <asc/std/type_traits>
 
 namespace asc_stl_test_barrier {
 struct completed {
@@ -53,7 +55,24 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     participants->arrive_and_wait();
     participants->arrive_and_wait();
     participants->~gate();
-    return phases == 4 ? 0 : 4;
+    if (phases != 4)
+        return 4;
+    static_assert(gate::max() == asc::std::numeric_limits<long long>::max());
+    static_assert(!asc::std::is_copy_constructible_v<gate> && !asc::std::is_copy_assignable_v<gate>);
+    static_assert(!asc::std::is_default_constructible_v<gate::arrival_token>);
+    static_assert(!asc::std::is_constructible_v<gate::arrival_token, unsigned long long>);
+    ::new (static_cast<void*>(participants)) gate(0, completed{&phases});
+    participants->~gate();
+    if (phases != 4)
+        return 5;
+    ::new (static_cast<void*>(participants)) gate(gate::max(), completed{&phases});
+    auto pending = participants->arrive(gate::max() - 1);
+    if (phases != 4)
+        return 6;
+    participants->arrive_and_drop();
+    participants->wait(static_cast<gate::arrival_token&&>(pending));
+    participants->~gate();
+    return phases == 5 ? 0 : 7;
 }
 }  // namespace asc_stl_test_barrier
 

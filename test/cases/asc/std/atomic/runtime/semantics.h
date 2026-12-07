@@ -33,6 +33,10 @@
 #include "../../../../../support/b022_runtime_inputs.h"
 #include "../support/narrow_atomic_cas_semantics.h"
 #include "native_overloads.h"
+#include "value_boundaries.h"
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#include "../device_checks.h"
+#endif
 
 namespace asc_stl_b022_runtime {
 
@@ -41,6 +45,10 @@ template <class OutputPointer>
 CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
 {
     int failures = asc_stl_native_atomic_test::check(output + 4, output[asc_stl_b022_runtime_inputs::seed_slot] + 7);
+
+    failures += asc_stl_test_atomic::check(7, output + 4);
+    failures +=
+        asc_stl_test_atomic::value_boundaries::check(output + 4, output[asc_stl_b022_runtime_inputs::seed_slot] + 7);
 
     auto* shared = reinterpret_cast<asc::std::atomic<__INT32_TYPE__>*>(&output[0]);
     shared->store(0, asc::std::memory_order_relaxed);

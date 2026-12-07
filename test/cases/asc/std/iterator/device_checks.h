@@ -20,10 +20,105 @@
 #include <asc/std/iterator>
 
 #include "adaptors_checks.h"
+#include "support/first_boundaries.h"
+#include "support/indirect_boundaries.h"
+#include "support/move_boundaries.h"
+#include "support/reverse_boundaries.h"
 
 namespace asc_stl_test_iterator {
+template <class Category>
+struct step_cursor {
+    using iterator_category = Category;
+    using value_type = int;
+    using difference_type = asc::std::ptrdiff_t;
+    using reference = int&;
+    using pointer = int*;
+
+    int* position = nullptr;
+    CANN_ASC_STL_API bool operator==(const step_cursor& other) const
+    {
+        return position == other.position;
+    }
+    CANN_ASC_STL_API bool operator!=(const step_cursor& other) const
+    {
+        return !(*this == other);
+    }
+    CANN_ASC_STL_API pointer operator->() const
+    {
+        return position;
+    }
+    CANN_ASC_STL_API step_cursor operator++(int)
+    {
+        auto previous = *this;
+        ++*this;
+        return previous;
+    }
+    CANN_ASC_STL_API step_cursor operator--(int)
+    {
+        auto previous = *this;
+        --*this;
+        return previous;
+    }
+    CANN_ASC_STL_API reference operator*() const
+    {
+        return *position;
+    }
+    CANN_ASC_STL_API step_cursor& operator++()
+    {
+        ++position;
+        return *this;
+    }
+    CANN_ASC_STL_API step_cursor& operator--()
+    {
+        --position;
+        return *this;
+    }
+};
+
+struct append_log {
+    using value_type = int;
+    int count = 0;
+    int copied = 0;
+    int moved = 0;
+    CANN_ASC_STL_API void push_back(const int& value)
+    {
+        ++count;
+        copied = value;
+    }
+    CANN_ASC_STL_API void push_back(int&& value)
+    {
+        ++count;
+        moved = value;
+    }
+};
+
+CANN_ASC_STL_API bool insertion_boundaries(int seed)
+{
+    using adaptor = asc::std::back_insert_iterator<append_log>;
+    append_log target;
+    adaptor output(target);
+    const adaptor& read = output;
+    if (&*output != &output || &*read != &read || &(++output) != &output)
+        return false;
+    auto previous = output++;
+    if (target.count != 0)
+        return false;
+    const int left = seed;
+    if (&(*previous = left) != &previous || target.count != 1 || target.copied != left)
+        return false;
+    return &(*output = seed + 1) == &output && target.count == 2 && target.moved == seed + 1;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    if (int result = check_first_boundaries(seed))
+        return 40 + result;
+    if (int result = indirect_checks::front_boundaries(seed))
+        return 60 + result;
+    if (int result = reverse_boundaries::check(seed))
+        return 110 + result;
+    if (int result = check_move_boundaries(seed))
+        return 80 + result;
     if (int result = check_adaptors(seed))
         return 20 + result;
     int values[] = {9, -3, seed, 4};
@@ -54,6 +149,24 @@ CANN_ASC_STL_API int check(int seed = 7)
     auto moved = asc::std::make_move_iterator(values);
     if (*moved != 9 || *(moved + 2) != 7 || moved[3] != 4 || (moved + 4) - moved != 4)
         return 7;
+    if (!insertion_boundaries(seed))
+        return 12;
+    step_cursor<asc::std::forward_iterator_tag> forward{values};
+    asc::std::advance(forward, 0);
+    if (forward.position != values)
+        return 13;
+    asc::std::advance(forward, 4);
+    step_cursor<asc::std::bidirectional_iterator_tag> backward{values + 4};
+    asc::std::advance(backward, -4);
+    if (forward.position != values + 4 || backward.position != values)
+        return 14;
+    int* end = values + 4;
+    asc::std::advance(end, 0);
+    if (end != values + 4)
+        return 13;
+    asc::std::advance(end, -4);
+    if (end != values)
+        return 14;
     int* p = values;
     asc::std::advance(p, 3);
     if (asc::std::prev(p, 2) != values + 1 || asc::std::next(values + 0, 4) != values + 4 ||

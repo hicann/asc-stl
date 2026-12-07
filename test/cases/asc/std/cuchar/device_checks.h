@@ -20,6 +20,51 @@
 
 namespace asc_stl_test_cuchar {
 
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+CANN_ASC_STL_API int ascii_edges()
+{
+    namespace s = asc::std;
+    const auto error = static_cast<s::size_t>(-1);
+    const auto incomplete = static_cast<s::size_t>(-2);
+    s::mbstate_t state{};
+    char bytes[] = {'?', '!'};
+    if (s::c16rtomb(bytes, 0x7f, &state) != 1 || bytes[0] != 0x7f || s::c16rtomb(bytes, 0x80, &state) != error ||
+        bytes[0] != 0x7f || bytes[1] != '!')
+        return 4;
+    if (s::c32rtomb(bytes, 0, nullptr) != 1 || bytes[0] != 0 || s::c32rtomb(bytes, 0x80, nullptr) != error ||
+        bytes[0] != 0 || bytes[1] != '!')
+        return 5;
+#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+    if (s::c8rtomb(bytes, static_cast<char8_t>(0x7f), nullptr) != 1 || bytes[0] != 0x7f ||
+        s::c8rtomb(bytes, static_cast<char8_t>(0x80), nullptr) != error || bytes[0] != 0x7f)
+        return 6;
+#endif
+    const char high[] = {static_cast<char>(0x80)};
+    char16_t u16 = u'X';
+    char32_t u32 = U'Y';
+    if (s::mbrtoc16(&u16, high, 1, nullptr) != error || u16 != u'X' ||
+        s::mbrtoc32(&u32, high, 0, nullptr) != incomplete || u32 != U'Y' ||
+        s::mbrtoc32(&u32, high, 1, nullptr) != error || u32 != U'Y')
+        return 7;
+    state.state = 7;
+    if (s::mbrtoc32(&u32, high, 0, &state) != incomplete || state.state != 7 ||
+        s::mbrtoc32(&u32, nullptr, 1, &state) != 0 || state.state != 0 || u32 != 0)
+        return 8;
+#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+    char8_t u8 = u8'Q';
+    if (s::mbrtoc8(&u8, high, 0, &state) != incomplete || u8 != u8'Q' || s::mbrtoc8(&u8, high, 1, &state) != error ||
+        u8 != u8'Q')
+        return 9;
+    const char edge[] = {0x7f, 0};
+    if (s::mbrtoc8(&u8, edge, 1, nullptr) != 1 || u8 != static_cast<char8_t>(0x7f) ||
+        s::mbrtoc8(&u8, edge + 1, 1, nullptr) != 0 || u8 != 0)
+        return 10;
+#endif
+    const char nul[] = {0};
+    return s::mbrtoc16(&u16, nul, 1, nullptr) != 0 || u16 != 0 || s::mbrtoc32(nullptr, nul, 1, nullptr) != 0;
+}
+#endif
+
 CANN_ASC_STL_API int check()
 {
     asc::std::mbstate_t state{};
@@ -38,6 +83,10 @@ CANN_ASC_STL_API int check()
     if (asc::std::c8rtomb(bytes, u8'C', &state) != 1 || bytes[0] != 'C' ||
         asc::std::mbrtoc8(&u8, bytes, 1, &state) != 1 || u8 != u8'C')
         return 3;
+#endif
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    if (const int status = ascii_edges())
+        return status;
 #endif
     bytes[0] = 0;
     return asc::std::mbrtoc32(&u32, bytes, 1, &state) != 0 || u32 != 0;

@@ -29,23 +29,34 @@ CANN_ASC_STL_API int check(int seed = 7)
     const auto input = static_cast<byte>(n);
     for (unsigned shift = 0; shift < 8; ++shift) {
         byte value = input;
-        value <<= shift;
+        if (&(value <<= shift) != &value)
+            return 6;
         if (to_integer<unsigned>(value) != ((n << shift) & 255U) || value != (input << shift))
             return 1;
         value = input;
-        value >>= shift;
+        if (&(value >>= shift) != &value)
+            return 7;
         if (to_integer<unsigned>(value) != (n >> shift) || value != (input >> shift))
             return 2;
     }
+    int buffer[2] = {};
+    const asc::std::ptrdiff_t backward = buffer - (buffer + 1);
+    asc::std::nullptr_t empty = nullptr;
+    int* ptr = empty;
+    if (backward != -1 || ptr != nullptr || sizeof(buffer) / sizeof(buffer[0]) != 2)
+        return 5;
     const byte mask{0xa5};
     auto v = input;
-    v |= mask;
+    if (&(v |= mask) != &v)
+        return 8;
     if (v != (input | mask) || to_integer<unsigned>(v) != (n | 0xa5U))
         return 3;
-    v &= mask;
+    if (&(v &= mask) != &v)
+        return 9;
     if (v != mask || to_integer<unsigned>(input & mask) != (n & 0xa5U))
         return 4;
-    v ^= input;
+    if (&(v ^= input) != &v)
+        return 10;
     return v != (mask ^ input) || to_integer<unsigned>(~input) != ((~n) & 255U);
 }
 
