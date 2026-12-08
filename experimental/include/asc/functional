@@ -29,5 +29,6 @@
 
 #include "__functional/operations.h"
 #include "__functional/properties.h"
+#include "__functional/zip_function.h"
 
 #endif  // asc_stl_lib_experimental_functional

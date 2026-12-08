@@ -15,6 +15,7 @@
  */
 
 #include <asc/functional>
+#include <asc/std/tuple>
 
 #include <cmath>
 #include <limits>
@@ -45,6 +46,45 @@ static_assert(std::is_same_v<decltype(asc::minimum<>{}(3, 8l)), long>);
 static_assert(asc::maximum<int>{}(3, 8) == 8);
 static_assert(asc::minimum<tagged_value>{}({1, 2}, {1, 3}).tag == 2);
 static_assert(asc::maximum<tagged_value>{}({1, 2}, {1, 3}).tag == 2);
+
+struct qualified_callable {
+    constexpr int operator()(int a, int b) & noexcept
+    {
+        return a + b + 1;
+    }
+    constexpr int operator()(int a, int b) const& noexcept
+    {
+        return a + b + 2;
+    }
+    constexpr int operator()(int a, int b) && noexcept
+    {
+        return a + b + 3;
+    }
+    constexpr int operator()(int a, int b) const&& noexcept
+    {
+        return a + b + 4;
+    }
+};
+
+struct return_first {
+    constexpr int& operator()(int& a, int&) const noexcept
+    {
+        return a;
+    }
+};
+
+constexpr bool zip_call_protocol()
+{
+    auto args = asc::std::make_tuple(3, 5);
+    auto mutable_fn = asc::make_zip_function(qualified_callable{});
+    const asc::zip_function const_fn(qualified_callable{});
+    return mutable_fn(args) == 9 && const_fn(args) == 10 && asc::std::move(mutable_fn)(args) == 11 &&
+        asc::std::move(const_fn)(args) == 12;
+}
+
+static_assert(zip_call_protocol());
+static_assert(!std::is_invocable_v<asc::zip_function<qualified_callable>&, int>);
+static_assert(noexcept(asc::zip_function<qualified_callable>{}(asc::std::declval<asc::std::tuple<int, int>&>())));
 
 static_assert(asc::is_commutative_v<asc::std::plus<>, unsigned>);
 static_assert(asc::is_associative_v<asc::std::plus<>, unsigned>);
@@ -82,8 +122,15 @@ static_assert(!asc::has_identity_element_v<asc::std::plus<>, __uint128_t>);
 
 int main()
 {
+    int first = 4;
+    int second = 6;
+    const auto read_first = asc::make_zip_function(return_first{});
+    const auto refs = asc::std::tie(first, second);
+    static_assert(std::is_same_v<decltype(read_first(refs)), int&>);
+    read_first(refs) = 13;
+
     const float nan = std::numeric_limits<float>::quiet_NaN();
     const bool keeps_left = std::isnan(asc::minimum<float>{}(nan, 2.f)) && asc::minimum<float>{}(2.f, nan) == 2.f &&
         std::signbit(asc::maximum<float>{}(-0.f, 0.f));
-    return keeps_left ? 0 : 1;
+    return keeps_left && first == 13 && second == 6 ? 0 : 1;
 }
