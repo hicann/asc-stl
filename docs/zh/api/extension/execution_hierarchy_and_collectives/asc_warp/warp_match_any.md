@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_match_any`返回与当前Lane值相等的参与Lane掩码。
+找出参与线程中与当前线程取值相同的成员。
 
 ## 函数原型
 
@@ -82,98 +82,34 @@ asc::lane_mask warp_match_any(unsigned long long value, asc::lane_mask participa
 
 ## 参数说明
 
-### 原型1的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：返回掩码中置位的Lane与本Lane的该值按位相等。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型2的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：返回掩码中置位的Lane与本Lane的该值按位相等。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型3的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：返回掩码中置位的Lane与本Lane的该值按位相等。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型4的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：返回掩码中置位的Lane与本Lane的该值按位相等。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型5的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：返回掩码中置位的Lane与本Lane的该值按位相等。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型6的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：返回掩码中置位的Lane与本Lane的该值按位相等。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
+`value` 是当前线程提供的值。`participants` 的第 i 位为 1 表示选择编号为 i 的线程，默认选择全部 32 个位置。
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `asc::lane_mask` | 返回与当前Lane值相等的参与Lane掩码。 |
-| 原型2 | `asc::lane_mask` | 返回与当前Lane值相等的参与Lane掩码。 |
-| 原型3 | `asc::lane_mask` | 返回与当前Lane值相等的参与Lane掩码。 |
-| 原型4 | `asc::lane_mask` | 返回与当前Lane值相等的参与Lane掩码。 |
-| 原型5 | `asc::lane_mask` | 返回与当前Lane值相等的参与Lane掩码。 |
-| 原型6 | `asc::lane_mask` | 返回与当前Lane值相等的参与Lane掩码。 |
+返回 `lane_mask`。第 i 位为 1 表示编号为 i 的活动线程被选中且取值相同。
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 所有参与的活动线程必须以收敛控制流调用。
-- float键按对象表示进行逐位匹配。
+在 SIMT 核函数中，参与的线程须执行到同一调用点。浮点数按二进制表示比较，例如 `+0.0f` 和 `-0.0f` 的位模式不同。
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+为每个标签生成本组内相同标签的位置位图。 一维启动，每块 32 个线程，块数按输入长度向上取整。
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool value, asc::lane_mask participants = asc::lane_mask::all())
+__global__ void FindEqualLabels(const unsigned* labels, unsigned* peers, unsigned n)
 {
-    return asc::warp_match_any(value, participants);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    peers[i] = asc::warp_match_any(labels[i], asc::active_mask()).value();
 }
 ```
 
-对应完整工程使用`C++17`；请在目标工具链及设备上编译和运行。
-
-完整示例源码：
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**预期结果**　输入 {8, 2, 8} 时，输出 {5, 2, 5}。
 
 ## 关联API
 

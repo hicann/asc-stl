@@ -36,7 +36,10 @@ This interface is available in AI Core SIMT programming.
 
 ```cpp
 namespace asc {
-template<class T> struct warp_shuffle_result;
+template<class T> struct warp_shuffle_result {
+    T data;
+    bool valid;
+};
 } // namespace asc
 ```
 
@@ -46,20 +49,24 @@ template<class T> struct warp_shuffle_result;
 
 ## Example
 
-Launched with 1 block and 32 threads, all lanes execute this snippet in converged control flow. output points to 32 GM elements; after synchronization completes, each element should be 1.
+Use the validity flag to handle the right edge of each tile. Use one-dimensional blocks of 32 threads and round the block count up to cover the input.
 
 ```cpp
 #include <asc/warp>
 
-__global__ void example(unsigned int* output)
+__global__ void ForwardSlope(const float* input, float* output, unsigned n)
 {
-    const unsigned int lane = asc::lane_id();
-    const asc::warp_shuffle_result<unsigned int> result = asc::warp_shuffle_idx<32>(lane, 0, asc::lane_mask::all());
-    output[lane] = result.valid && result.data == 0;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const float value = input[i];
+    const asc::warp_shuffle_result<float> source = asc::warp_shuffle_down(value, 1, asc::active_mask());
+    output[i] = source.valid ? source.data - value : 0.0f;
 }
 ```
 
-For the complete project and run steps, see the [warp_collectives example](../../../../../../examples/extension/warp_collectives/README_en.md).
+**Expected result**　Input {2, 5, 4} produces {3, -1, 0}.
 
 ## Related APIs
 

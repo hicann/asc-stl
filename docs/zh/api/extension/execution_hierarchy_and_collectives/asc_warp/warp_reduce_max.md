@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_reduce_max`返回当前Warp各参与Lane值的最大值。
+取当前 Warp 中活动线程提供的最大值。
 
 ## 函数原型
 
@@ -58,64 +58,39 @@ unsigned int warp_reduce_max(unsigned int value) noexcept;
 
 ## 参数说明
 
-### 原型1的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与归约的输入值：返回整个warp各Lane该值中的最大值。 |
-
-### 原型2的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与归约的输入值：返回整个warp各Lane该值中的最大值。 |
-
-### 原型3的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与归约的输入值：返回整个warp各Lane该值中的最大值。 |
+`value` 是当前线程参与运算的值，支持 `int`、`unsigned int` 和 `float`。
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `float` | 返回参与线程或连续范围按接口名称归约后的结果。 |
-| 原型2 | `int` | 返回参与线程或连续范围按接口名称归约后的结果。 |
-| 原型3 | `unsigned int` | 返回参与线程或连续范围按接口名称归约后的结果。 |
+每个参与线程得到相同的最大值，返回类型与 `value` 相同。
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 所有参与的活动线程必须以收敛控制流调用。
+昇腾 950 的这个重载规约调用点全部活跃 lane，结果返回给每个活跃线程。显式参与掩码参数尚待硬件支持。
+
+在 SIMT 核函数中，参与的线程须执行到同一调用点。
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+将每个 Warp 的最大值写入部分归约缓冲区。 一维启动，每块 32 个线程，块数按输入长度向上取整。
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(float value)
+__global__ void TileMaximum(const float* input, float* partial, unsigned n)
 {
-    return asc::warp_reduce_max(value);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const float value = asc::warp_reduce_max(input[i]);
+    if (threadIdx.x == 0) {
+        partial[blockIdx.x] = value;
+    }
 }
 ```
 
-对应完整工程使用`C++17`；请在目标工具链及设备上编译和运行。
-
-完整示例源码：
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**预期结果**　输入 {2, -1, 7} 时，partial[0] 为 7。
 
 ## 关联API
 

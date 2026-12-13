@@ -2158,120 +2158,105 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_bit_and.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_bit_and_assign.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_bit_not.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_bit_or.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_bit_or_assign.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_bit_xor.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_bit_xor_assign.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_equal.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_not_equal.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_shift_left.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_shift_left_assign.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_shift_right.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_shift_right_assign.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_operator_unsigned_int.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/warp_shuffle_down.md": {
     "standards": [
@@ -3890,6 +3875,50 @@
     ],
     "mode": "simt"
   },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/groups.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "npu_arch": "dav-3510",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/mask.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "npu_arch": "dav-3510",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/match.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "npu_arch": "dav-3510",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/shuffle.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "npu_arch": "dav-3510",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
   "docs/zh/api/extension/function_objects_and_iterators/asc_functional/always_false_operator_call.md": {
     "standards": [
       17,
@@ -4834,5 +4863,125 @@
       "asc/__memory/spans.h"
     ],
     "sdk": "asc"
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/warp_match_any.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/warp_match_all.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/partition_active.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/active_group.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/partition_group.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/warp_sync.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/active_count.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/active_rank.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/warp_shuffle_idx.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/warp_shuffle_up.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/warp_shuffle_down.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/device/api/warp_shuffle_xor.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
   }
 }

@@ -54,16 +54,24 @@ No parameters.
 
 ## Example
 
-The following Host example checks bitwise operations and the returned objects with concrete masks; mask value operations themselves perform no warp synchronization.
+Each thread processes one 32-bit selection word and writes the resulting selection or comparison flag.
 
 ```cpp
 #include <asc/warp>
-bool example()
+
+__global__ void SaveSelection(const unsigned* flags, unsigned* result, unsigned n)
 {
-    asc::lane_mask left(3u);
-    return static_cast<unsigned int>(left) == 3u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    asc::lane_mask bits{flags[i]};
+    const auto first = bits & asc::lane_mask{1u};
+    result[i] = static_cast<unsigned>(first);
 }
 ```
+
+**Expected result**　For flags[i] = 3, result[i] is 1.
 
 ## Related APIs
 

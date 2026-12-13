@@ -26,11 +26,7 @@
 
 ## Description
 
-Header: `<asc/warp>`.
-
-`asc::lane_mask` represents the set of lanes participating in an operation within a warp as a 32-bit bitmap.
-
-A lane is the channel index of a thread within a warp, ranging from 0 to 31; bit i of the mask corresponds to the lane numbered i, and a 1 bit indicates that this lane is in the set. The current thread's own lane index can be obtained with [`asc::lane_id`](../asc_hierarchy/lane_id.md), and a mask containing only the current lane can be obtained with [`asc::lane_mask::this_lane`](lane_mask_this_lane.md).
+A 32-bit mask identifies a set of lanes in a warp. Bit i selects lane i. For example, 0b0101 selects lanes 0 and 2.
 
 ## Declaration
 
@@ -48,8 +44,6 @@ class lane_mask;
 
 ## Example
 
-Launched with 1 block and 32 threads, all lanes execute this snippet in converged control flow. output points to 32 GM elements; after synchronization completes, each element should be 1.
-
 ```cpp
 #include <asc/warp>
 
@@ -61,8 +55,9 @@ __global__ void example(unsigned int* output)
 }
 ```
 
-For the complete project and run steps, see the [warp_collectives example](../../../../../../examples/extension/warp_collectives/README_en.md).
+**Expected result**　With one block of 32 threads, each output element is 1.
 
 ## Related APIs
 
+- [Vote outcomes and kernel examples](device/mask.md)
 - [API list for this header](asc_warp.md)

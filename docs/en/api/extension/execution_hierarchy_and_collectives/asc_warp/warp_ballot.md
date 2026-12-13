@@ -44,41 +44,43 @@ asc::lane_mask warp_ballot(bool predicate) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `predicate` | Input | The bool voting value already evaluated by this lane or thread; the interface collectively processes this value directly and does not call a predicate function. |
+| `predicate` | Input | The boolean vote cast by this lane. |
 
 ## Return Value
 
 | Return type | Description |
 | --- | --- |
-| `asc::lane_mask` | Returns the mask of active lanes whose predicate is true in the current warp. |
+| `asc::lane_mask` | Bit i is set when lane i participates and votes true. All other bits are zero. |
 
 ## Constraints
 
-- Can only be called in AI Core SIMT programming.
-- All participating active threads must call it in converged control flow.
+Call this function from a SIMT kernel. Lanes of the same warp that execute this call vote synchronously and receive the same result. Inside a branch, only lanes that take the branch vote.
+
+The 950 primitive [asc_ballot](https://asc.gitcode.com/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.html) accepts only the predicate. CUDA’s `__ballot_sync(mask, predicate)` also accepts a participation mask. Explicit participation masks remain unsupported pending hardware support.
 
 ## Example
 
-The following snippet focuses on calling this interface; inputs, resources, and the execution context must satisfy the constraints on this page.
+Pack each sample’s threshold decision into one bit and write one 32-bit word per warp. Use a one-dimensional launch with 32 threads per block and one block per group of up to 32 elements.
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool predicate)
+__global__ void PackThresholdBits(const float* input, unsigned* hit_bits, unsigned n, float threshold)
 {
-    return asc::warp_ballot(predicate);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const auto result = asc::warp_ballot(input[i] > threshold).value();
+    if (threadIdx.x == 0) {
+        hit_bits[blockIdx.x] = result;
+    }
 }
 ```
 
-The corresponding complete project uses `C++17`; compile and run it on the target toolchain and device.
-
-Complete example source:
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**Expected result**　For {3, -1, 4, 0} and a threshold of 2, hit_bits[0] is 0x5.
 
 ## Related APIs
 
-- [`asc::lane_mask`](lane_mask.md): A bit set of lanes in a warp; bit i corresponds to the lane numbered i.
+- [Voting in a partial warp](device/mask.md)
+- [`asc::lane_mask`](lane_mask.md)

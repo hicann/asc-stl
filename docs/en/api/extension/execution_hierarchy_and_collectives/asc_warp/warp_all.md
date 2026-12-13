@@ -26,9 +26,7 @@
 
 ## Description
 
-Header: `<asc/warp>`.
-
-`asc::warp_all` determines whether the predicates of all active lanes in the current warp are true.
+Each active lane supplies its own boolean to `asc::warp_all` at the call site. Every participating lane receives the same result.
 
 ## Function Prototype
 
@@ -40,45 +38,41 @@ bool warp_all(bool predicate) noexcept;
 
 ## Parameters
 
-**Function Parameters**
-
-| Parameter | Input/Output | Description |
-| --- | --- | --- |
-| `predicate` | Input | The bool voting value already evaluated by this lane or thread; the interface collectively processes this value directly and does not call a predicate function. |
+`predicate` is the boolean supplied by this lane. For example, `lane == 0` makes only lane zero vote true.
 
 ## Return Value
 
-| Return type | Description |
-| --- | --- |
-| `bool` | Returns `true` when the condition holds, otherwise `false`. |
+True when every active lane votes true.
 
 ## Constraints
 
-- Can only be called in AI Core SIMT programming.
-- All participating active threads must call it in converged control flow.
+Call this function from a SIMT kernel. Lanes of the same warp that execute this call vote synchronously and receive the same result. Inside a branch, only lanes that take the branch vote.
+
+The 950 primitive [asc_all](https://asc.gitcode.com/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_all.html) accepts only the predicate. CUDA’s `__all_sync(mask, predicate)` also accepts a participation mask. Explicit participation masks remain unsupported pending hardware support.
 
 ## Example
 
-The following snippet focuses on calling this interface; inputs, resources, and the execution context must satisfy the constraints on this page.
+Check whether every sample in each group of up to 32 values lies within the closed interval. Use a one-dimensional launch with 32 threads per block and one block per group of up to 32 elements.
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool predicate)
+__global__ void RowWithinRange(const float* input, unsigned* range_flags, unsigned n, float low, float high)
 {
-    return asc::warp_all(predicate);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const auto result = asc::warp_all(input[i] >= low && input[i] <= high);
+    if (threadIdx.x == 0) {
+        range_flags[blockIdx.x] = result;
+    }
 }
 ```
 
-The corresponding complete project uses `C++17`; compile and run it on the target toolchain and device.
-
-Complete example source:
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**Expected result**　For {-1, 0, 2} and the interval [0, 2], range_flags[0] is 0.
 
 ## Related APIs
 
+- [Voting in a partial warp](device/mask.md)
 - [API list for this header](asc_warp.md)

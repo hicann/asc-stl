@@ -155,25 +155,22 @@ asc::lane_mask warp_match_any(unsigned long long value, asc::lane_mask participa
 
 ## Example
 
-The following snippet focuses on calling this interface; inputs, resources, and the execution context must satisfy the constraints on this page.
+Write the positions of equal labels in each tile. Use one-dimensional blocks of 32 threads and round the block count up to cover the input.
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool value, asc::lane_mask participants = asc::lane_mask::all())
+__global__ void FindEqualLabels(const unsigned* labels, unsigned* peers, unsigned n)
 {
-    return asc::warp_match_any(value, participants);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    peers[i] = asc::warp_match_any(labels[i], asc::active_mask()).value();
 }
 ```
 
-The corresponding complete project uses `C++17`; compile and run it on the target toolchain and device.
-
-Complete example source:
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**Expected result**　Labels {8, 2, 8} produce {5, 2, 5}.
 
 ## Related APIs
 

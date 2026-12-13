@@ -155,25 +155,25 @@ bool warp_match_all(unsigned long long value, asc::lane_mask participants = asc:
 
 ## Example
 
-The following snippet focuses on calling this interface; inputs, resources, and the execution context must satisfy the constraints on this page.
+Check whether a tile of labels can be represented by a single label. Use one-dimensional blocks of 32 threads and round the block count up to cover the input.
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool value, asc::lane_mask participants = asc::lane_mask::all())
+__global__ void MarkUniformLabels(const unsigned* labels, unsigned* uniform, unsigned n)
 {
-    return asc::warp_match_all(value, participants);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const bool same = asc::warp_match_all(labels[i], asc::active_mask());
+    if (threadIdx.x == 0) {
+        uniform[blockIdx.x] = same;
+    }
 }
 ```
 
-The corresponding complete project uses `C++17`; compile and run it on the target toolchain and device.
-
-Complete example source:
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**Expected result**　Labels {4, 4, 4} produce uniform[0] = 1.
 
 ## Related APIs
 

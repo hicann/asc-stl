@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_shuffle_result::valid`标记Warp Shuffle的源Lane是否有效并参与操作。
-
-该接口的可用位置为AI Core SIMT编程。
+`valid` 表示这次读取是否取得了有效源线程的值。
 
 ## 声明
 
@@ -44,8 +42,6 @@ bool asc::warp_shuffle_result<T>::valid;
 
 ## 调用示例
 
-以1个block、32个线程启动，所有lane收敛执行本片段。output指向32个GM元素；同步完成后每项应为1。
-
 ```cpp
 #include <asc/warp>
 
@@ -57,7 +53,7 @@ __global__ void example(unsigned int* output)
 }
 ```
 
-完整工程及运行步骤见[《warp_collectives示例》](../../../../../../examples/extension/warp_collectives/README.md)。
+**预期结果**　用 1 个块、32 个线程启动，输出的 32 个 unsigned 均为 1。
 
 ## 关联API
 

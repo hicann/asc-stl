@@ -92,34 +92,32 @@ unsigned int warp_reduce_add(unsigned int value) noexcept;
 
 ## Constraints
 
+On Ascend 950 this overload reduces all lanes active at the call site and returns the result to each active thread. An explicit participation-mask parameter awaits hardware support.
+
 - Can only be called in AI Core SIMT programming.
 - All participating active threads must call it in converged control flow.
 
 ## Example
 
-The following AI Core SIMT snippet has each lane participate in the addition reduction with its own lane index and checks that all participating lanes obtain the same result.
+Write the sum of each warp to the partial-reduction buffer. Use one-dimensional blocks of 32 threads and round the block count up to cover the input.
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ bool example()
+__global__ void SumTile(const float* input, float* partial, unsigned n)
 {
-    const unsigned int lane = asc::lane_id();
-    const unsigned int sum = asc::warp_reduce_add(lane);
-
-    // The lane indices of a full warp are 0 through 31, so the reduction result should be 496.
-    return sum == 496U;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const float value = asc::warp_reduce_add(input[i]);
+    if (threadIdx.x == 0) {
+        partial[blockIdx.x] = value;
+    }
 }
 ```
 
-The corresponding complete project uses `C++17`; compile and run it on the target toolchain and device.
-
-Complete example source:
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**Expected result**　For {2, -1, 7}, partial[0] is 8.
 
 ## Related APIs
 

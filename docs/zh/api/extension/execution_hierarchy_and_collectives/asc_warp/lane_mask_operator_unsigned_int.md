@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::lane_mask::operator unsigned int`返回Lane掩码的32位整数表示。
+`asc::lane_mask::operator unsigned int`返回线程掩码的32位整数表示。
 
 ## 函数原型
 
@@ -44,27 +44,33 @@ constexpr explicit asc::lane_mask::operator unsigned int() const noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `unsigned int` | 返回Lane掩码的32位整数表示。 |
+| `unsigned int` | 返回线程掩码的32位整数表示。 |
 
 ## 约束说明
 
-- 掩码值的构造、观察和位运算可用于Host、AI Core SIMD编程与AI Core SIMT编程。
-- 每一位对应Warp中编号0—31的一个Lane；1表示该Lane被选择。
-- 掩码值本身不执行同步；把它用于Warp操作时还须满足该操作的参与者会合要求。
+结果的第 i 位对应 Warp 中编号为 i 的线程。
 
 ## 调用示例
 
-以下Host示例使用具体掩码检查位运算及返回对象；掩码值操作本身不执行Warp同步。
+对输入的每组 32 个标记将当前有效选择写成紧凑的 32 位字，每个线程处理一个位图字。
 
 ```cpp
 #include <asc/warp>
-bool example()
+
+__global__ void SaveSelection(const unsigned* flags, unsigned* result, unsigned n)
 {
-    asc::lane_mask left(3u);
-    return static_cast<unsigned int>(left) == 3u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    asc::lane_mask bits{flags[i]};
+    const auto first = bits & asc::lane_mask{1u};
+    result[i] = static_cast<unsigned>(first);
 }
 ```
 
+**预期结果**　flags[i] = 3 时，result[i] 为 1。
+
 ## 关联API
 
-- [`asc::lane_mask`](lane_mask.md)：Warp内Lane的位集合；第i位对应编号为i的Lane。
+- [`asc::lane_mask`](lane_mask.md)：Warp内线程的位集合；第i位对应编号为i的线程。

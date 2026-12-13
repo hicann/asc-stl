@@ -2988,7 +2988,7 @@
       - [asc::warp_index](extension/execution_hierarchy_and_collectives/asc_hierarchy/warp_index.md)
       - [asc::warp_level](extension/execution_hierarchy_and_collectives/asc_hierarchy/warp_level.md)
       - [asc::warp_size](extension/execution_hierarchy_and_collectives/asc_hierarchy/warp_size.md)
-    - [头文件asc/warp](extension/execution_hierarchy_and_collectives/asc_warp/asc_warp.md)
+    - [头文件 asc/warp](extension/execution_hierarchy_and_collectives/asc_warp/asc_warp.md)
       - [asc::active_mask](extension/execution_hierarchy_and_collectives/asc_warp/active_mask.md)
       - [asc::lane_mask](extension/execution_hierarchy_and_collectives/asc_warp/lane_mask.md)
       - [asc::lane_mask::all](extension/execution_hierarchy_and_collectives/asc_warp/lane_mask_all.md)

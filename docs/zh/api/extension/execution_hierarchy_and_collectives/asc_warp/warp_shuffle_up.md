@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_shuffle_up`读取同一分组中Lane编号减少delta后的值。
+读取同一分组内另一个线程提供的值。源线程的组内编号等于当前编号减去 `delta`。`delta` 为非负偏移量。
 
 ## 函数原型
 
@@ -84,121 +84,38 @@ asc::warp_shuffle_result<unsigned long long> warp_shuffle_up(
 
 ## 参数说明
 
-### 原型1的参数
-
-**模板参数**
-
-| 参数名 | 描述 |
-| --- | --- |
-| `Width` | 洗牌分组宽度（编译期整数，取1/2/4/8/16/32，默认32）：Lane按Width分组，目标Lane须与调用Lane同组。 |
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane提供参与洗牌的值：返回值来自同一分组内编号为 本Lane编号 - delta的Lane。 |
-| `delta` | 输入 | 目标Lane相对本Lane编号的负向偏移量。 |
-| `participants` | 输入 | 参与本操作的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：自身或目标不在集合内时结果无效。 |
-
-### 原型2的参数
-
-**模板参数**
-
-| 参数名 | 描述 |
-| --- | --- |
-| `Width` | 洗牌分组宽度（编译期整数，取1/2/4/8/16/32，默认32）：Lane按Width分组，目标Lane须与调用Lane同组。 |
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane提供参与洗牌的值：返回值来自同一分组内编号为 本Lane编号 - delta的Lane。 |
-| `delta` | 输入 | 目标Lane相对本Lane编号的负向偏移量。 |
-| `participants` | 输入 | 参与本操作的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：自身或目标不在集合内时结果无效。 |
-
-### 原型3的参数
-
-**模板参数**
-
-| 参数名 | 描述 |
-| --- | --- |
-| `Width` | 洗牌分组宽度（编译期整数，取1/2/4/8/16/32，默认32）：Lane按Width分组，目标Lane须与调用Lane同组。 |
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane提供参与洗牌的值：返回值来自同一分组内编号为 本Lane编号 - delta的Lane。 |
-| `delta` | 输入 | 目标Lane相对本Lane编号的负向偏移量。 |
-| `participants` | 输入 | 参与本操作的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：自身或目标不在集合内时结果无效。 |
-
-### 原型4的参数
-
-**模板参数**
-
-| 参数名 | 描述 |
-| --- | --- |
-| `Width` | 洗牌分组宽度（编译期整数，取1/2/4/8/16/32，默认32）：Lane按Width分组，目标Lane须与调用Lane同组。 |
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane提供参与洗牌的值：返回值来自同一分组内编号为 本Lane编号 - delta的Lane。 |
-| `delta` | 输入 | 目标Lane相对本Lane编号的负向偏移量。 |
-| `participants` | 输入 | 参与本操作的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：自身或目标不在集合内时结果无效。 |
-
-### 原型5的参数
-
-**模板参数**
-
-| 参数名 | 描述 |
-| --- | --- |
-| `Width` | 洗牌分组宽度（编译期整数，取1/2/4/8/16/32，默认32）：Lane按Width分组，目标Lane须与调用Lane同组。 |
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane提供参与洗牌的值：返回值来自同一分组内编号为 本Lane编号 - delta的Lane。 |
-| `delta` | 输入 | 目标Lane相对本Lane编号的负向偏移量。 |
-| `participants` | 输入 | 参与本操作的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：自身或目标不在集合内时结果无效。 |
+- `Width` 为每组的线程数，可取 1、2、4、8、16 或 32，默认 32。
+- `value` 为当前线程提供的值。源线程的组内编号等于当前编号减去 `delta`。`delta` 为非负偏移量。
+- `participants` 为参与线程的掩码。第 i 位为 1 表示选择 Warp 中编号为 i 的线程。
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `asc::warp_shuffle_result<float>` | 返回按指定线程束来源位置取得的值。 |
-| 原型2 | `asc::warp_shuffle_result<int>` | 返回按指定线程束来源位置取得的值。 |
-| 原型3 | `asc::warp_shuffle_result<long long>` | 返回按指定线程束来源位置取得的值。 |
-| 原型4 | `asc::warp_shuffle_result<unsigned int>` | 返回按指定线程束来源位置取得的值。 |
-| 原型5 | `asc::warp_shuffle_result<unsigned long long>` | 返回按指定线程束来源位置取得的值。 |
+返回 `warp_shuffle_result<T>`，其中 `T` 与输入值类型相同。`valid` 为真时，`data` 是源线程提供的值。源线程越界、跨组或调用线程和源线程中有一方未参与时，`valid` 为假。
 
 ## 约束说明
 
-- 必须先检查返回的valid，再使用data；来源不属于同一Width分组、不是活动参与者或不在有效Lane范围时，data不作为有效结果使用。
-- source_lane是组内索引；delta须非负且目标仍在当前组内；xor_mask须使目标位于同组。参与者掩码和调用位置须在参与Lane间收敛一致。
-
-- 仅可在AI Core SIMT编程中调用。
-- 所有参与的活动线程必须以收敛控制流调用。
-- Width只能取1、2、4、8、16或32。
+参与的线程须在同一调用点使用相同的掩码。仅在 `valid` 为真时使用 `data` 作为源线程的值。
 
 ## 调用示例
 
-以1个Block、32个线程收敛启动，output是至少32项的GM数组。每Lane输入为lane+1，Host同步后32项均应为1；无效来源不读取data。完整启动和读回工程见[Warp集体操作示例](../../../../../../examples/extension/warp_collectives/README.md)。
+用前一个采样计算后向差分。 一维启动，每块 32 个线程，块数按输入长度向上取整。
 
 ```cpp
 #include <asc/warp>
-__global__ void example(unsigned int* output)
+
+__global__ void BackwardDifference(const float* input, float* output, unsigned n)
 {
-    const unsigned lane = asc::lane_id();
-    const float value = static_cast<float>(lane + 1u);
-    const auto result = asc::warp_shuffle_up<32>(value, 1, asc::lane_mask::all());
-    const bool expected_valid = lane > 0;
-    output[lane] =
-        result.valid == expected_valid && (!result.valid || result.data == static_cast<float>(lane)) ? 1u : 0u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const float value = input[i];
+    const auto source = asc::warp_shuffle_up(value, 1, asc::active_mask());
+    output[i] = source.valid ? value - source.data : 0.0f;
 }
 ```
+
+**预期结果**　输入 {2, 5, 4} 时，输出 {0, 3, -1}。
 
 ## 关联API
 

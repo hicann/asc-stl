@@ -35,7 +35,6 @@ Header: `<asc/warp>`.
 Member of: [`asc::lane_mask`](lane_mask.md).
 
 ```cpp
-// Excerpt of the declaration inside class asc::lane_mask; template parameters and other members are provided by the enclosing class.
 constexpr asc::lane_mask operator>>(int shift) const noexcept;
 ```
 
@@ -63,17 +62,23 @@ constexpr asc::lane_mask operator>>(int shift) const noexcept;
 
 ## Example
 
-The following Host example checks bitwise operations and the returned objects with concrete masks; mask value operations themselves perform no warp synchronization.
+Each thread processes one 32-bit selection word and writes the resulting selection or comparison flag.
 
 ```cpp
 #include <asc/warp>
-bool example()
+
+__global__ void MarkPredecessors(const unsigned* flags, unsigned* result, unsigned n)
 {
-    asc::lane_mask left(3u);
-    const auto result = left >> 1;
-    return result.value() == 1u && left.value() == 3u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    asc::lane_mask bits{flags[i]};
+    result[i] = (bits >> 1).value();
 }
 ```
+
+**Expected result**　For flags[i] = 3, result[i] is 1.
 
 ## Related APIs
 

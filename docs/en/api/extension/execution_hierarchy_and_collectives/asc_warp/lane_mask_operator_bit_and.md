@@ -35,7 +35,6 @@ Header: `<asc/warp>`.
 Member of: [`asc::lane_mask`](lane_mask.md).
 
 ```cpp
-// Excerpt of the declaration inside class asc::lane_mask; template parameters and other members are provided by the enclosing class.
 constexpr asc::lane_mask operator&(asc::lane_mask other) const noexcept;
 ```
 
@@ -61,18 +60,24 @@ constexpr asc::lane_mask operator&(asc::lane_mask other) const noexcept;
 
 ## Example
 
-The following Host example checks bitwise operations and the returned objects with concrete masks; mask value operations themselves perform no warp synchronization.
+Each thread processes one 32-bit selection word and writes the resulting selection or comparison flag.
 
 ```cpp
 #include <asc/warp>
-bool example()
+
+__global__ void IntersectFilters(const unsigned* flags, const unsigned* other, unsigned* result, unsigned n)
 {
-    asc::lane_mask left(3u);
-    asc::lane_mask right(5u);
-    const auto result = left & right;
-    return result.value() == 1u && left.value() == 3u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    asc::lane_mask bits{flags[i]};
+    const asc::lane_mask selected{other[i]};
+    result[i] = (bits & selected).value();
 }
 ```
+
+**Expected result**　For flags[i] = 3 and other[i] = 5, result[i] is 1.
 
 ## Related APIs
 

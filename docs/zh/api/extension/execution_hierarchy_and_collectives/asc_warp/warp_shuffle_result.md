@@ -26,17 +26,18 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_shuffle_result`同时保存Warp Shuffle取得的数据及源Lane是否有效。
-
-该接口的可用位置为AI Core SIMT编程。
+`warp_shuffle_result<T>` 保存跨线程读取的结果。先检查 `valid`，为真时可从 `data` 取得源线程的值。
 
 ## 声明
 
 ```cpp
 namespace asc {
-template<class T> struct warp_shuffle_result;
+template<class T> struct warp_shuffle_result {
+    T data;
+    bool valid;
+};
 } // namespace asc
 ```
 
@@ -46,20 +47,24 @@ template<class T> struct warp_shuffle_result;
 
 ## 调用示例
 
-以1个block、32个线程启动，所有lane收敛执行本片段。output指向32个GM元素；同步完成后每项应为1。
+用换位的有效标记识别当前段的右边界。 一维启动，每块 32 个线程，块数按输入长度向上取整。
 
 ```cpp
 #include <asc/warp>
 
-__global__ void example(unsigned int* output)
+__global__ void ForwardSlope(const float* input, float* output, unsigned n)
 {
-    const unsigned int lane = asc::lane_id();
-    const asc::warp_shuffle_result<unsigned int> result = asc::warp_shuffle_idx<32>(lane, 0, asc::lane_mask::all());
-    output[lane] = result.valid && result.data == 0;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const float value = input[i];
+    const asc::warp_shuffle_result<float> source = asc::warp_shuffle_down(value, 1, asc::active_mask());
+    output[i] = source.valid ? source.data - value : 0.0f;
 }
 ```
 
-完整工程及运行步骤见[《warp_collectives示例》](../../../../../../examples/extension/warp_collectives/README.md)。
+**预期结果**　输入 {2, 5, 4} 时，输出 {3, -1, 0}。
 
 ## 关联API
 

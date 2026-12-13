@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_ballot`返回当前Warp中谓词为true的活动Lane掩码。
+收集当前 Warp 中各活动线程的判断结果。第 i 位为 1 表示线程 i 的判断为真。
 
 ## 函数原型
 
@@ -44,41 +44,43 @@ asc::lane_mask warp_ballot(bool predicate) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `predicate` | 输入 | 本Lane或线程已经求得的bool投票值；接口直接集体处理此值，不调用谓词函数。 |
+| `predicate` | 输入 | 本线程投出的一票，类型为 `bool`。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `asc::lane_mask` | 返回当前Warp中谓词为true的活动Lane掩码。 |
+| `asc::lane_mask` | 第 i 位为 1 表示 lane i 参加了本次投票并传入 `true`，其余位为 0。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 所有参与的活动线程必须以收敛控制流调用。
+同一 Warp 中，执行到这次调用的线程同步投票，每个参与线程都得到相同的结果。在分支中调用时，只统计进入该分支的线程。
+
+底层 [asc_ballot](https://asc.gitcode.com/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.html) 只接收判断值。CUDA 的 `__ballot_sync(mask, predicate)` 可显式指定参与线程。当前 950 的此项能力不完整，显式参与掩码需等待后续硬件支持。
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+把每个采样点的阈值判断压缩为一位，每个 Warp 输出一个 32 位字。使用一维启动，每块 32 个线程，块数为元素数除以 32 后向上取整。
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool predicate)
+__global__ void PackThresholdBits(const float* input, unsigned* hit_bits, unsigned n, float threshold)
 {
-    return asc::warp_ballot(predicate);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const auto result = asc::warp_ballot(input[i] > threshold).value();
+    if (threadIdx.x == 0) {
+        hit_bits[blockIdx.x] = result;
+    }
 }
 ```
 
-对应完整工程使用`C++17`；请在目标工具链及设备上编译和运行。
-
-完整示例源码：
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**预期结果**　输入 {3, -1, 4, 0}、阈值 2 时，hit_bits[0] 为 0x5。
 
 ## 关联API
 
-- [`asc::lane_mask`](lane_mask.md)：Warp内Lane的位集合；第i位对应编号为i的Lane。
+- [活动线程投票与尾块示例](device/mask.md)
+- [`asc::lane_mask`](lane_mask.md)

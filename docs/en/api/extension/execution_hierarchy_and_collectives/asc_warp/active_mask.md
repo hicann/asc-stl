@@ -55,25 +55,25 @@ No parameters.
 
 ## Example
 
-The following snippet focuses on calling this interface; inputs, resources, and the execution context must satisfy the constraints on this page.
+Write one bitmap of valid input positions per warp. Use one-dimensional blocks of 32 threads and round the block count up to cover the input.
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example()
+__global__ void StoreTileMask(unsigned* active_bits, unsigned n)
 {
-    return asc::active_mask();
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const auto active = asc::active_mask();
+    if (threadIdx.x == 0) {
+        active_bits[blockIdx.x] = active.value();
+    }
 }
 ```
 
-The corresponding complete project uses `C++17`; compile and run it on the target toolchain and device.
-
-Complete example source:
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**Expected result**　For n = 35, the two blocks write 0xffffffff and 0x7.
 
 ## Related APIs
 

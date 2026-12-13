@@ -1,6 +1,10 @@
 # Header asc/warp
 
+[Browse declarations, parameters and examples by API name](api_reference.md)
+
 Provides voting, value matching, data exchange (shuffle), and reduction within a warp
+
+[Warp operations and kernel examples](device_apis.md)
 
 ## Usage
 

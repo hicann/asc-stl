@@ -26,16 +26,15 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::lane_mask::operator<<=`把当前Lane掩码左移指定位置。
+`asc::lane_mask::operator<<=`把当前线程掩码左移指定位置。
 
 ## 函数原型
 
 所属类型：[`asc::lane_mask`](lane_mask.md)。
 
 ```cpp
-// asc::lane_mask 类内的声明节选；模板形参和其他成员由所属类提供。
 constexpr asc::lane_mask& operator<<=(int shift) noexcept;
 ```
 
@@ -45,7 +44,7 @@ constexpr asc::lane_mask& operator<<=(int shift) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `shift` | 输入 | 左移位数（0~31）：本对象的掩码按位左移（低位补0）后写回自身。 |
+| `shift` | 输入 | 左移位数（0 到 31）：本对象的掩码按位左移（低位补0）后写回自身。 |
 
 ## 返回值说明
 
@@ -55,26 +54,29 @@ constexpr asc::lane_mask& operator<<=(int shift) noexcept;
 
 ## 约束说明
 
-- shift须在[0, 31]内；负值或不小于32的移位不属于有效调用。
-
-- 掩码值的构造、观察和位运算可用于Host、AI Core SIMD编程与AI Core SIMT编程。
-- 每一位对应Warp中编号0—31的一个Lane；1表示该Lane被选择。
-- shift必须在[0, 31] 内；本值运算不执行Warp会合或内存同步。
+移位数 `shift` 须在 0 到 31 之间。
 
 ## 调用示例
 
-以下Host示例使用具体掩码检查位运算及返回对象；掩码值操作本身不执行Warp同步。
+对输入的每组 32 个标记向后一位传递标记，每个线程处理一个位图字。
 
 ```cpp
 #include <asc/warp>
-bool example()
+
+__global__ void ShiftToSuccessors(const unsigned* flags, unsigned* result, unsigned n)
 {
-    asc::lane_mask left(3u);
-    auto& result = (left <<= 1);
-    return &result == &left && left.value() == 6u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    asc::lane_mask bits{flags[i]};
+    bits <<= 1;
+    result[i] = bits.value();
 }
 ```
 
+**预期结果**　flags[i] = 3 时，result[i] 为 6。
+
 ## 关联API
 
-- [`asc::lane_mask`](lane_mask.md)：Warp内Lane的位集合；第i位对应编号为i的Lane。
+- [`asc::lane_mask`](lane_mask.md)：Warp内线程的位集合；第i位对应编号为i的线程。

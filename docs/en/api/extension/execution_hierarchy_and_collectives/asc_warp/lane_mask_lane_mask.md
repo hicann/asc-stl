@@ -35,7 +35,6 @@ Header: `<asc/warp>`.
 Member of: [`asc::lane_mask`](lane_mask.md).
 
 ```cpp
-// Excerpt of the declaration inside class asc::lane_mask; template parameters and other members are provided by the enclosing class.
 constexpr explicit lane_mask(unsigned int value = 0) noexcept;
 ```
 
@@ -59,17 +58,23 @@ No return value.
 
 ## Example
 
-The following Host example checks bitwise operations and the returned objects with concrete masks; mask value operations themselves perform no warp synchronization.
+Each thread processes one 32-bit selection word and writes the resulting selection or comparison flag.
 
 ```cpp
 #include <asc/warp>
-bool example()
+
+__global__ void KeepLowLanes(const unsigned* flags, unsigned* result, unsigned n)
 {
-    asc::lane_mask empty;
-    asc::lane_mask selected(5u);
-    return empty.value() == 0u && selected.value() == 5u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    asc::lane_mask bits{flags[i]};
+    result[i] = (bits & asc::lane_mask{15u}).value();
 }
 ```
+
+**Expected result**　For flags[i] = 3, result[i] is 3.
 
 ## Related APIs
 

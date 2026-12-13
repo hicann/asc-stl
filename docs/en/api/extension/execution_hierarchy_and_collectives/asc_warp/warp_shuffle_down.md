@@ -185,20 +185,24 @@ asc::warp_shuffle_result<unsigned long long> warp_shuffle_down(
 
 ## Example
 
-Launched converged with 1 block and 32 threads; output is a GM array of at least 32 elements. Each lane's input is lane+1; after Host synchronization all 32 elements should be 1; data is not read for invalid sources. For the complete launch and read-back project, see the [warp collectives example](../../../../../../examples/extension/warp_collectives/README_en.md).
+Use the next sample to compute a forward difference. Use one-dimensional blocks of 32 threads and round the block count up to cover the input.
 
 ```cpp
 #include <asc/warp>
-__global__ void example(unsigned int* output)
+
+__global__ void ForwardDifference(const float* input, float* output, unsigned n)
 {
-    const unsigned lane = asc::lane_id();
-    const float value = static_cast<float>(lane + 1u);
-    const auto result = asc::warp_shuffle_down<32>(value, 1, asc::lane_mask::all());
-    const bool expected_valid = lane < 31;
-    output[lane] =
-        result.valid == expected_valid && (!result.valid || result.data == static_cast<float>(lane + 2u)) ? 1u : 0u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const float value = input[i];
+    const auto source = asc::warp_shuffle_down(value, 1, asc::active_mask());
+    output[i] = source.valid ? source.data - value : 0.0f;
 }
 ```
+
+**Expected result**　Input {2, 5, 4} produces {3, -1, 0}.
 
 ## Related APIs
 

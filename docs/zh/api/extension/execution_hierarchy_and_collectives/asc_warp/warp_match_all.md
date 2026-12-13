@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_match_all`判断参与Lane提供的值是否全部相等。
+判断选中的活动线程是否都与当前线程取值相同。
 
 ## 函数原型
 
@@ -82,98 +82,37 @@ bool warp_match_all(unsigned long long value, asc::lane_mask participants = asc:
 
 ## 参数说明
 
-### 原型1的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：participants内全部Lane的该值按位相等时返回true。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型2的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：participants内全部Lane的该值按位相等时返回true。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型3的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：participants内全部Lane的该值按位相等时返回true。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型4的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：participants内全部Lane的该值按位相等时返回true。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型5的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：participants内全部Lane的该值按位相等时返回true。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
-
-### 原型6的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 本Lane参与匹配的输入值：participants内全部Lane的该值按位相等时返回true。 |
-| `participants` | 输入 | 参与匹配的Lane集合掩码（lane_mask，bit i对应Lane i，默认lane_mask::all()）：仅集合内的Lane参与比较。 |
+`value` 是当前线程提供的值。`participants` 的第 i 位为 1 表示选择编号为 i 的线程，默认选择全部 32 个位置。
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `bool` | 条件成立时返回`true`，否则返回`false`。 |
-| 原型2 | `bool` | 条件成立时返回`true`，否则返回`false`。 |
-| 原型3 | `bool` | 条件成立时返回`true`，否则返回`false`。 |
-| 原型4 | `bool` | 条件成立时返回`true`，否则返回`false`。 |
-| 原型5 | `bool` | 条件成立时返回`true`，否则返回`false`。 |
-| 原型6 | `bool` | 条件成立时返回`true`，否则返回`false`。 |
+返回 `bool`。选中的活动线程都与当前线程取值相同时为 `true`。
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 所有参与的活动线程必须以收敛控制流调用。
-- float键按对象表示进行逐位匹配。
+在 SIMT 核函数中，参与的线程须执行到同一调用点。浮点数按二进制表示比较，例如 `+0.0f` 和 `-0.0f` 的位模式不同。
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+检查每组标签是否可以用单一标签编码。 一维启动，每块 32 个线程，块数按输入长度向上取整。
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool value, asc::lane_mask participants = asc::lane_mask::all())
+__global__ void MarkUniformLabels(const unsigned* labels, unsigned* uniform, unsigned n)
 {
-    return asc::warp_match_all(value, participants);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const bool same = asc::warp_match_all(labels[i], asc::active_mask());
+    if (threadIdx.x == 0) {
+        uniform[blockIdx.x] = same;
+    }
 }
 ```
 
-对应完整工程使用`C++17`；请在目标工具链及设备上编译和运行。
-
-完整示例源码：
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**预期结果**　输入 {4, 4, 4} 时，uniform[0] 为 1。
 
 ## 关联API
 

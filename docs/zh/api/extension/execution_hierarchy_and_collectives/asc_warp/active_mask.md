@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::active_mask`返回当前Warp中处于活动状态的Lane掩码。
+返回当前调用点的活动线程掩码。
 
 ## 函数原型
 
@@ -46,35 +46,34 @@ asc::lane_mask active_mask() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `asc::lane_mask` | 返回当前Warp中处于活动状态的Lane掩码。 |
+| `asc::lane_mask` | 返回当前 Warp中处于活动状态的线程掩码。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 所有参与的活动线程必须以收敛控制流调用。
+在 SIMT 核函数中，参与的线程须执行到同一调用点。
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+把每个 Warp 的有效元素位置写为位图。 一维启动，每块 32 个线程，块数按输入长度向上取整。
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example()
+__global__ void StoreTileMask(unsigned* active_bits, unsigned n)
 {
-    return asc::active_mask();
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const auto active = asc::active_mask();
+    if (threadIdx.x == 0) {
+        active_bits[blockIdx.x] = active.value();
+    }
 }
 ```
 
-对应完整工程使用`C++17`；请在目标工具链及设备上编译和运行。
-
-完整示例源码：
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**预期结果**　n 为 35 时，两个块分别写出 0xffffffff 和 0x7。
 
 ## 关联API
 
-- [`asc::lane_mask`](lane_mask.md)：Warp内Lane的位集合；第i位对应编号为i的Lane。
+- [`asc::lane_mask`](lane_mask.md)：Warp内线程的位集合；第i位对应编号为i的线程。

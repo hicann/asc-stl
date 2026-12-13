@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::warp_any`判断当前Warp是否至少有一个活动Lane谓词为true。
+判断当前 Warp 中是否至少有一个活动线程传入 `true`。
 
 ## 函数原型
 
@@ -44,41 +44,44 @@ bool warp_any(bool predicate) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `predicate` | 输入 | 本Lane或线程已经求得的bool投票值；接口直接集体处理此值，不调用谓词函数。 |
+| `predicate` | 输入 | 本线程投出的一票，类型为 `bool`。例如 `lane == 0` 只让 0 号线程投真票。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `bool` | 条件成立时返回`true`，否则返回`false`。 |
+| `bool` | 至少有一个活动线程传入 `true` 时为 `true`。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 所有参与的活动线程必须以收敛控制流调用。
+同一 Warp 中，执行到这次调用的线程同步投票，每个参与线程都得到相同的结果。在分支中调用时，只统计进入该分支的线程。
+
+底层 [asc_any](https://asc.gitcode.com/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_any.html) 只接收判断值。CUDA 的 `__any_sync(mask, predicate)` 可显式指定参与线程。当前 950 的此项能力不完整，显式参与掩码需等待后续硬件支持。
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+标记包含超阈值采样点的 Warp，每个 Warp 写一个标志。使用一维启动，每块 32 个线程，块数为元素数除以 32 后向上取整。
 
 ```cpp
 #include <asc/warp>
 
-__aicore__ decltype(auto) example(bool predicate)
+__global__ void MarkThresholdHits(const float* input, unsigned* hit_flags, unsigned n, float threshold)
 {
-    return asc::warp_any(predicate);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const auto result = asc::warp_any(input[i] > threshold);
+    if (threadIdx.x == 0) {
+        hit_flags[blockIdx.x] = result;
+    }
 }
 ```
 
-对应完整工程使用`C++17`；请在目标工具链及设备上编译和运行。
-
-完整示例源码：
-
-- [CMakeLists.txt](../../../../../../examples/extension/warp_collectives/CMakeLists.txt)
-- [warp_example.h](../../../../../../examples/extension/warp_collectives/warp_example.h)
-- [kernel.asc](../../../../../../examples/extension/warp_collectives/kernel.asc)
-- [main.cpp](../../../../../../examples/extension/warp_collectives/main.cpp)
+**预期结果**　输入 {-1, 4, 1}、阈值 2 时，hit_flags[0] 为 1。
 
 ## 关联API
 
+- [活动线程投票与尾块示例](device/mask.md)
+- [asc::warp_all](warp_all.md)
 - [本头文件的接口列表](asc_warp.md)

@@ -26,16 +26,15 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/warp>`。
+头文件为 `<asc/warp>`。
 
-`asc::lane_mask::this_lane`返回只包含当前Lane的掩码。
+`asc::lane_mask::this_lane`返回只包含当前线程的掩码。
 
 ## 函数原型
 
 所属类型：[`asc::lane_mask`](lane_mask.md)。
 
 ```cpp
-// asc::lane_mask 类内的声明节选；模板形参和其他成员由所属类提供。
 static asc::lane_mask this_lane() noexcept;
 ```
 
@@ -47,18 +46,13 @@ static asc::lane_mask this_lane() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `asc::lane_mask` | 返回只包含当前Lane的掩码。 |
+| `asc::lane_mask` | 返回只包含当前线程的掩码。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 每一位对应Warp中编号0—31的一个Lane；1表示该Lane被选择。
-- 仅在AI Core SIMT编程中查询当前Warp；活跃位集合以本次调用位置为准。
-- 掩码值本身不执行同步；把它用于Warp操作时还须满足该操作的参与者会合要求。
+在 SIMT 核函数中调用，返回值反映当前调用点。
 
 ## 调用示例
-
-以1个block、32个线程启动，所有lane收敛执行本片段。output指向32个GM元素；同步完成后每项应为1。
 
 ```cpp
 #include <asc/warp>
@@ -71,8 +65,8 @@ __global__ void example(unsigned int* output)
 }
 ```
 
-完整工程及运行步骤见[《warp_collectives示例》](../../../../../../examples/extension/warp_collectives/README.md)。
+**预期结果**　用 1 个块、32 个线程启动，输出的 32 个 unsigned 均为 1。
 
 ## 关联API
 
-- [`asc::lane_mask`](lane_mask.md)：Warp内Lane的位集合；第i位对应编号为i的Lane。
+- [`asc::lane_mask`](lane_mask.md)：Warp内线程的位集合；第i位对应编号为i的线程。

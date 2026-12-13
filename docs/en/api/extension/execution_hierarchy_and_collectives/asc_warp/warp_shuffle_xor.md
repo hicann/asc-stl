@@ -185,21 +185,24 @@ asc::warp_shuffle_result<unsigned long long> warp_shuffle_xor(
 
 ## Example
 
-Launched converged with 1 block and 32 threads; output is a GM array of at least 32 elements. Each lane's input is lane+1; after Host synchronization all 32 elements should be 1; data is not read for invalid sources. For the complete launch and read-back project, see the [warp collectives example](../../../../../../examples/extension/warp_collectives/README_en.md).
+Compute the difference to the paired adjacent sample, writing zero for an unmatched sample. Use one-dimensional blocks of 32 threads and round the block count up to cover the input.
 
 ```cpp
 #include <asc/warp>
-__global__ void example(unsigned int* output)
+
+__global__ void PairDifference(const float* input, float* output, unsigned n)
 {
-    const unsigned lane = asc::lane_id();
-    const float value = static_cast<float>(lane + 1u);
-    const auto result = asc::warp_shuffle_xor<32>(value, 1, asc::lane_mask::all());
-    const bool expected_valid = true;
-    output[lane] =
-        result.valid == expected_valid && (!result.valid || result.data == static_cast<float>((lane ^ 1u) + 1u)) ? 1u :
-                                                                                                                   0u;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) {
+        return;
+    }
+    const float value = input[i];
+    const auto source = asc::warp_shuffle_xor(value, 1, asc::active_mask());
+    output[i] = source.valid ? source.data - value : 0.0f;
 }
 ```
+
+**Expected result**　Input {2, 5, 4} produces {3, -3, 0}.
 
 ## Related APIs
 
