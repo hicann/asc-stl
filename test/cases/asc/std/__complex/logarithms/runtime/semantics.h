@@ -48,6 +48,14 @@ CANN_ASC_STL_API void evaluate(__INT32_TYPE__* output)
     const auto round_trip = asc::std::exp(asc::std::log(value));
     failures += __builtin_fabsf(round_trip.real() - value.real()) > 0.001F;
     failures += __builtin_fabsf(round_trip.imag() - value.imag()) > 0.001F;
+    // The divisor ratio rounds to zero, but neither quotient component does.
+    using C = asc::std::complex<float>;
+    volatile float input = 0x1p125F;
+    const float numerator = input;
+    const auto real_dominant = C(0, numerator) / C(0x1p60F, 0x1p-90F);
+    failures += real_dominant.real() != 0x1p-85F || real_dominant.imag() != 0x1p65F;
+    const auto imag_dominant = C(numerator, 0) / C(-0x1p-90F, 0x1p60F);
+    failures += imag_dominant.real() != -0x1p-85F || imag_dominant.imag() != -0x1p65F;
     const auto square = asc::std::sqrt(value * value);
     failures += __builtin_fabsf(square.real() - value.real()) > 0.001F;
     failures += asc::std::sin(value).real() != asc::std::sin(value).real();

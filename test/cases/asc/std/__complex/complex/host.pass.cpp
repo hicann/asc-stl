@@ -35,6 +35,10 @@ int evaluate_frequency_response()
     const float tiny = std::numeric_limits<float>::min();
     const Bin bins[] = {
         {1, 2, 2, 1},
+        {0, 0x1p125f, 0x1p60f, 0x1p-90f},
+        {0x1p125f, 0, 0x1p60f, -0x1p-90f},
+        {0, -0x1p125f, 0x1p-90f, 0x1p60f},
+        {0x1p125f, 0, -0x1p-90f, 0x1p60f},
         {large, large, 1, 1},
         {large, -large, 1, 1},
         {large, large, 0.5f, 0.5f},

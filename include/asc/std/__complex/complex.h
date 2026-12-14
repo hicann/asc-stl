@@ -342,6 +342,19 @@ CANN_ASC_STL_API constexpr T __complex_divide_component(
     return (half_sum / divisor) * (T(2) / denominator);
 }
 
+// A tiny minor/major ratio can round to zero even when the cross term
+// is normal. For |major| >= 1 the intermediate product is at least as
+// large as the result and bounded by max() * min() for a subnormal ratio.
+template <class T>
+CANN_ASC_STL_API constexpr T __complex_ratio_product(T scaled, T ratio, T minor, T major) noexcept
+{
+    if (minor != T(0) && ::asc::std::fabs(major) >= T(1) &&
+        ::asc::std::fabs(ratio) < numeric_limits<T>::min()) {  // NOLINT(build/include_what_you_use)
+        return (scaled * minor) / major;
+    }
+    return scaled * ratio;
+}
+
 // Smith's ratio scaling: dividing by the larger-magnitude component first
 // avoids forming c*c + d*d (which overflows for finite large operands) and
 // keeps the infinite/zero divisor special values exact. BiSheng 9.3 cannot
@@ -368,15 +381,15 @@ CANN_ASC_STL_DETAIL_FORCE_INLINE
         const T ac = a / c;
         const T bc = b / c;
         const T den = T(1) + r * r;
-        return {__complex_divide_component((ac + bc * r) / den, a, b, r, c, den),
-            __complex_divide_component((bc - ac * r) / den, b, -a, r, c, den)};
+        return {__complex_divide_component((ac + __complex_ratio_product(bc, r, d, c)) / den, a, b, r, c, den),
+            __complex_divide_component((bc - __complex_ratio_product(ac, r, d, c)) / den, b, -a, r, c, den)};
     }
     const T r = c / d;
     const T ad = a / d;
     const T bd = b / d;
     const T den = T(1) + r * r;
-    return {__complex_divide_component((ad * r + bd) / den, b, a, r, d, den),
-        __complex_divide_component((bd * r - ad) / den, -a, b, r, d, den)};
+    return {__complex_divide_component((__complex_ratio_product(ad, r, c, d) + bd) / den, b, a, r, d, den),
+        __complex_divide_component((__complex_ratio_product(bd, r, c, d) - ad) / den, -a, b, r, d, den)};
 }
 
 template <class T>
