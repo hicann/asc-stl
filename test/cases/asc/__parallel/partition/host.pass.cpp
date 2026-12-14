@@ -60,11 +60,41 @@ bool check_stable_partition(int count, unsigned mask, bool buffered)
     }
     return true;
 }
+struct write_only_output {
+    struct slot {
+        int* value;
+        void operator=(int input) const
+        {
+            *value = input;
+        }
+    };
+
+    int* values;
+    slot operator[](__SIZE_TYPE__ index) const
+    {
+        return {values + index};
+    }
+};
+
+bool check_unique_copy_local_cursor()
+{
+    int input[] = {1, 2, 2, 4};
+    int output[] = {-1, -1, -1, -1};
+    __SIZE_TYPE__ copied = 99;
+    auto equal = [](int left, int right) { return left == right; };
+    asc::detail::unique_copy_operation<int*, write_only_output, decltype(equal)> op{
+        input, input + 4, {output}, &copied, equal};
+
+    op();
+    return op.first == input && copied == 3 && output[0] == 1 && output[1] == 2 && output[2] == 4 && output[3] == -1;
+}
 }  // namespace
 
 int main()
 {
     static_assert(__is_trivially_copyable(asc::device_policy));
+    if (!check_unique_copy_local_cursor())
+        return 1;
     for (int count = 0; count <= 6; ++count) {
         for (unsigned mask = 0; mask < (1U << count); ++mask) {
             if (!check_stable_partition(count, mask, true) || !check_stable_partition(count, mask, false))

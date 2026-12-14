@@ -97,10 +97,12 @@ struct unique_copy_operation {
         __SIZE_TYPE__ count = 1;
         auto previous = *first;
         result[0] = previous;
-        ++first;
-        for (; first != last; ++first)
-            if (!predicate(previous, *first)) {
-                previous = *first;
+        // Advance a local cursor instead of modifying the captured input.
+        Input current = first;
+        ++current;
+        for (; current != last; ++current)
+            if (!predicate(previous, *current)) {
+                previous = *current;
                 result[count] = previous;
                 ++count;
             }
