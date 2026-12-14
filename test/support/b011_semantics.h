@@ -163,7 +163,10 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
         asc::std::tanhf(0.0F) == 0.0F && asc::std::asinh(0.0F) == 0.0F && asc::std::asinhf(0.0F) == 0.0F &&
         asc::std::acosh(1.0F) == 0.0F && asc::std::acoshf(1.0F) == 0.0F && asc::std::atanh(0.0F) == 0.0F &&
         asc::std::atanhf(0.0F) == 0.0F;
-    const bool roots_gamma_ok = asc::std::sqrt(9.0F) == 3.0F && asc::std::sqrtf(9.0F) == 3.0F &&
+    volatile unsigned tiny_bits = 2U;
+    const float tiny = asc::std::__fp_from_storage<float>(static_cast<unsigned>(tiny_bits));
+    const bool tiny_ok = asc::std::sqrt(tiny) == 0x1p-74F && asc::std::sqrtf(tiny) == 0x1p-74F;
+    const bool roots_gamma_ok = tiny_ok && asc::std::sqrt(9.0F) == 3.0F && asc::std::sqrtf(9.0F) == 3.0F &&
         asc::std::cbrt(8.0F) == 2.0F && asc::std::cbrtf(8.0F) == 2.0F && asc::std::tgamma(1.0F) == 1.0F &&
         asc::std::tgammaf(1.0F) == 1.0F && asc::std::lgamma(1.0F) == 0.0F && asc::std::lgammaf(1.0F) == 0.0F;
     const bool remainder_ok = asc::std::remainder(5.0F, 2.0F) == 1.0F && asc::std::remainderf(5.0F, 2.0F) == 1.0F &&

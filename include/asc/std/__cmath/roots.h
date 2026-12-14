@@ -31,6 +31,7 @@
 #include <asc/__detail/execution_space.h>
 #include <asc/std/__floating_point/cast.h>
 #include <asc/std/__cmath/backend.h>
+#include <asc/std/__floating_point/storage.h>
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_extended_floating_point.h>
 #include <asc/std/__type_traits/is_integral.h>
@@ -63,13 +64,21 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float sqrt(
     float value) noexcept
 {
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    // Avoid flushing a positive subnormal to zero. For x = m * 2^-149,
+    // sqrt(x) = sqrt(2*m) * 2^-75 and 2*m is exactly representable.
+    const unsigned bits = ::asc::std::__fp_get_storage(value);
+    if (bits != 0U && bits < 0x00800000U) {
+        return ::sqrtf(static_cast<float>(bits << 1U)) * 0x1p-75F;
+    }
+#endif
     return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(sqrtf, __builtin_sqrtf, (value));
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float sqrtf(
     float value) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(sqrtf, __builtin_sqrtf, (value));
+    return ::asc::std::sqrt(value);
 }
 
 //! @brief Extended floating point (half/bfloat16/fp8 family) sqrt: transits
