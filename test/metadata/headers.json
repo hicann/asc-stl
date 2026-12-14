@@ -4834,6 +4834,7 @@
         "asc/__detail/attributes.h",
         "asc/__detail/execution_space.h",
         "asc/std/__cmath/backend.h",
+        "asc/std/__cmath/copysign.h",
         "asc/std/__floating_point/cast.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/is_extended_floating_point.h",

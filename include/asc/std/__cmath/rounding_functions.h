@@ -31,6 +31,7 @@
 #include <asc/__detail/execution_space.h>
 #include <asc/std/__floating_point/cast.h>
 #include <asc/std/__cmath/backend.h>
+#include <asc/std/__cmath/copysign.h>
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_extended_floating_point.h>
 #include <asc/std/__type_traits/is_integral.h>
@@ -58,6 +59,19 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // rounding returns the input format; lrint/lround and llrint/llround retain
 // their long and long-long integer result types.
 
+// SIMT rounding can return +0 for negative fractions. Keep the backend's
+// rounding decision and restore the input sign only for a zero result.
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API constexpr float __restore_rounded_zero(
+    float value, float rounded) noexcept
+{
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    return rounded == 0.0F ? ::asc::std::copysign(rounded, value) : rounded;
+#else
+    (void)value;
+    return rounded;
+#endif
+}
+
 //! @brief Smallest integer value not less than @p value. Zero returns
 //! directly with its sign preserved (-0.0 -> -0.0).
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float ceil(
@@ -65,15 +79,14 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 {
     if (value == 0.0F)
         return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(ceilf, __builtin_ceilf, (value));
+    const float rounded = CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(ceilf, __builtin_ceilf, (value));
+    return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float ceilf(
     float value) noexcept
 {
-    if (value == 0.0F)
-        return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(ceilf, __builtin_ceilf, (value));
+    return ::asc::std::ceil(value);
 }
 
 //! @brief Extended floating point (half/bfloat16/fp8 family) ceil: transits
@@ -116,15 +129,14 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 {
     if (value == 0.0F)
         return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(truncf, __builtin_truncf, (value));
+    const float rounded = CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(truncf, __builtin_truncf, (value));
+    return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float truncf(
     float value) noexcept
 {
-    if (value == 0.0F)
-        return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(truncf, __builtin_truncf, (value));
+    return ::asc::std::trunc(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
@@ -141,15 +153,14 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 {
     if (value == 0.0F)
         return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(roundf, __builtin_roundf, (value));
+    const float rounded = CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(roundf, __builtin_roundf, (value));
+    return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float roundf(
     float value) noexcept
 {
-    if (value == 0.0F)
-        return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(roundf, __builtin_roundf, (value));
+    return ::asc::std::round(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
@@ -166,15 +177,14 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 {
     if (value == 0.0F)
         return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(rintf, __builtin_rintf, (value));
+    const float rounded = CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(rintf, __builtin_rintf, (value));
+    return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float rintf(
     float value) noexcept
 {
-    if (value == 0.0F)
-        return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(rintf, __builtin_rintf, (value));
+    return ::asc::std::rint(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
@@ -190,15 +200,14 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 {
     if (value == 0.0F)
         return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(nearbyintf, __builtin_nearbyintf, (value));
+    const float rounded = CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(nearbyintf, __builtin_nearbyintf, (value));
+    return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float nearbyintf(
     float value) noexcept
 {
-    if (value == 0.0F)
-        return value;
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(nearbyintf, __builtin_nearbyintf, (value));
+    return ::asc::std::nearbyint(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>

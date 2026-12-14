@@ -179,7 +179,21 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
     const bool sin_nan_ok = sin_nan != sin_nan;
     const bool sqrt_nan_ok = sqrt_nan != sqrt_nan;
     const bool sqrt_infinity_ok = asc::std::sqrt(infinity) == infinity;
-    const bool round_signed_zero_ok = asc::std::__fp_get_storage(asc::std::round(-0.0F)) == 0x80000000U;
+    // Exercise nonzero inputs that round to zero, including the SIMT backend.
+    volatile float runtime_fraction = -0.25F;
+    const float fraction = runtime_fraction;
+    constexpr unsigned negative_zero = 0x80000000U;
+    const bool round_signed_zero_ok = asc::std::__fp_get_storage(asc::std::round(-0.0F)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::round(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::roundf(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::ceil(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::ceilf(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::trunc(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::truncf(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::rint(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::rintf(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::nearbyint(fraction)) == negative_zero &&
+        asc::std::__fp_get_storage(asc::std::nearbyintf(fraction)) == negative_zero;
     const bool floor_signed_zero_ok = asc::std::__fp_get_storage(asc::std::floor(-0.0F)) == 0x80000000U;
     const bool precision_ok = asc::std::fma(2.0F, 3.0F, 1.0F) == 7.0F && asc::std::fmaf(2.0F, 3.0F, 1.0F) == 7.0F;
 #else
