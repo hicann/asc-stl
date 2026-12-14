@@ -242,32 +242,14 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> cosh(const complex<
     return complex<T>{ans_re, ans_im};
 }
 
-// tanh
-
+// Reduce the real argument in place and return the scale for the imaginary part.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> tanh(const complex<T>& value) noexcept
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API T __tanh_reduce(T& real_x_reduced) noexcept
 {
-    const T real_x_abs = ::asc::std::fabs(value.real());
-    T imag_x = value.imag();
-
-    // real_x_abs == inf overrides imag_x == nan:
-    if (real_x_abs == numeric_limits<T>::infinity()) {  // NOLINT(build/include_what_you_use)
-        imag_x = ::asc::std::copysign(T(0), imag_x);
-    }
-
-    // A somewhat strange special-within-special case (C11 DR471):
-    if ((real_x_abs == T(0)) && !::asc::std::isfinite(imag_x)) {
-        return complex<T>{::asc::std::copysign(T(0), value.real()),
-            numeric_limits<T>::quiet_NaN()};  // NOLINT(build/include_what_you_use)
-    }
-
-    const auto [sin_imag, cos_imag] = ::asc::std::__sincos(imag_x);
-
     // We can avoid under/overflow issues by scaling large real values
     // appropriately and correcting afterwards. floor(log(MAX_FLOAT) / 4):
     constexpr T reduction_needed_bound = is_same_v<T, double> ? T{177.0} : T{22.0f};
 
-    T real_x_reduced = real_x_abs;
     T imag_x_mul_factor = T{1};
 
     if (real_x_reduced >= reduction_needed_bound) {
@@ -315,6 +297,38 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> tanh(const complex<
             real_x_reduced = real_x_reduced + (small_interval_subtract_factor * T{0.5});
         }
     }
+    return imag_x_mul_factor;
+}
+
+// tanh
+
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> tanh(const complex<T>& value) noexcept
+{
+    const T real_x_abs = ::asc::std::fabs(value.real());
+    const T imag_x = value.imag();
+
+    // Infinite real part overrides a non-finite imaginary part.
+    const bool infinite_real = ::asc::std::isinf(real_x_abs);
+    if (infinite_real && !::asc::std::isfinite(imag_x)) {
+        return complex<T>{::asc::std::copysign(T(1), value.real()), ::asc::std::copysign(T(0), imag_x)};
+    }
+
+    // A somewhat strange special-within-special case (C11 DR471):
+    if ((real_x_abs == T(0)) && !::asc::std::isfinite(imag_x)) {
+        return complex<T>{::asc::std::copysign(T(0), value.real()),
+            numeric_limits<T>::quiet_NaN()};  // NOLINT(build/include_what_you_use)
+    }
+
+    const auto [sin_imag, cos_imag] = ::asc::std::__sincos(imag_x);
+
+    // Use the sign of sin(2y) without overflowing 2y.
+    if (infinite_real) {
+        return complex<T>{::asc::std::copysign(T(1), value.real()), ::asc::std::copysign(T(0), sin_imag * cos_imag)};
+    }
+
+    T real_x_reduced = real_x_abs;
+    const T imag_x_mul_factor = ::asc::std::__tanh_reduce(real_x_reduced);
 
     const T expm1_2x = ::asc::std::expm1(T{2} * real_x_reduced);
     const T cos_sq_4 = T{4} * cos_imag * cos_imag;

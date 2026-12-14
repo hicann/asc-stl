@@ -60,6 +60,14 @@ CANN_ASC_STL_API void evaluate(__INT32_TYPE__* output)
     failures += __builtin_fabsf(square.real() - value.real()) > 0.001F;
     failures += asc::std::sin(value).real() != asc::std::sin(value).real();
     failures += asc::std::asinh(value).real() != asc::std::asinh(value).real();
+    // sin(4) is negative, so both limiting zero components must be negative.
+    volatile float runtime_angle = 2.0F;
+    const float angle = runtime_angle;
+    const float infinity = asc::std::numeric_limits<float>::infinity();
+    const auto hyperbolic = asc::std::tanh(asc::std::complex<float>(infinity, angle));
+    failures += hyperbolic.real() != 1.0F || hyperbolic.imag() != 0.0F || !asc::std::signbit(hyperbolic.imag());
+    const auto tangent = asc::std::tan(asc::std::complex<float>(angle, -infinity));
+    failures += tangent.imag() != -1.0F || tangent.real() != 0.0F || !asc::std::signbit(tangent.real());
     failures += asc::std::asin(value).real() != asc::std::asin(value).real();
 #endif
     output[0] = failures;
