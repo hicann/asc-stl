@@ -62,53 +62,57 @@ void wait(arrival_token&& token) const;
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 4 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。wait 是 const 成员，其参数类型为 arrival_token&&。当前阶段尚缺一次时立刻等待，会让这个唯一线程无法完成后续到达。因此先完成第二次 arrive，再等待刚结束阶段的令牌；等待不会额外增加到达数。预期写入 `[0, 1, 1, 2]`。
+### SIMT 编程：等待相邻分块的峰值
+
+线程 1 先发布右半块峰值并到达。线程 0 获取自己的令牌，计算左半块峰值，再通过同一屏障的常量引用等待后合并二者。输入 [5,3,2,8] 输出 8。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::barrier<>)` 与 `alignof(asc::std::barrier<>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_wait(int* out, void* storage)
+__global__ void wait_for_neighbor_peak(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    const gate& observer = *b;
-    auto pending = b->arrive();
-    out[0] = *completed;
-    auto last = b->arrive();
-    observer.wait(s::move(pending));
-    out[1] = *completed;
-    observer.wait(s::move(last));
-    out[2] = *completed;
-    auto next = b->arrive(2);
-    observer.wait(s::move(next));
-    out[3] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane == 1) {
+        partials[0] = input[2] > input[3] ? input[2] : input[3];
+        gate->arrive();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        auto token = gate->arrive();
+        const int peak = input[0] > input[1] ? input[0] : input[1];
+        const Gate& phase = *gate;
+        phase.wait(asc::std::move(token));
+        output[0] = peak > partials[0] ? peak : partials[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 
-独立反例预期编译失败。命名变量 token 作为表达式是左值，无法直接绑定 wait 的右值引用参数。
+wait 需要右值令牌，以下传入左值的示例应编译失败。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
 extern "C" __global__ void rejected_example_barrier_barrier_wait(int* out, void* storage)
 {
-    using gate = s::barrier<>;
+    using gate = asc::std::barrier<>;
     auto* b = ::new (storage) gate(1);
     auto token = b->arrive();
     b->wait(token);

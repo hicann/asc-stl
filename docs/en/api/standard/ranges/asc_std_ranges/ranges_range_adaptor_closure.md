@@ -48,25 +48,48 @@ class range_adaptor_closure;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Compose a valid sampling window
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -8.
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/utility>
 
-struct first_two : asc::std::ranges::range_adaptor_closure<first_two> {
+namespace row_range_adaptor_closure {
+struct FirstTwo : asc::std::ranges::range_adaptor_closure<FirstTwo> {
     template<class R>
-    auto operator()(R&& range) const
+    CANN_ASC_STL_API auto operator()(R&& range) const
     {
         return asc::std::ranges::views::take(asc::std::forward<R>(range), 2);
     }
 };
 
-bool example()
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[3] = {1, 2, 3};
-    auto result = values | first_two{};
-    return result.size() == 2 && *result.begin() == 1;
+    auto row = asc::std::ranges::subrange<int*>(data, data + length);
+    auto view = row | asc::std::ranges::views::drop(1) | FirstTwo{};
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_range_adaptor_closure(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_range_adaptor_closure::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

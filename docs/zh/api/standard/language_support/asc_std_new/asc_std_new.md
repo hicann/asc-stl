@@ -8,9 +8,9 @@
 #include <asc/std/new>
 ```
 
-Kernel 调用与输出见 [operator_new](operator_new.md)。第一个参数是字节数，第二个是满足 record 对齐和容量要求的 void*。直接调用只返回地址。placement new 表达式在该处开始对象生命周期。结束第一个对象后可复用相同存储构造第二个对象，launder 后读到 −4。
+[placement new](operator_new.md) 和 [placement new[]](operator_new_array.md) 在调用方提供的局部存储中构造分块记录和元素。[launder](launder.md) 取回替换后记录的指针，[nothrow](nothrow.md) 用标签选择可失败的通道查找。
 
-两个定位分配函数位于全局命名空间。Host 采用系统 <new>。SIMD 提供相应的设备实现，SIMT 使用运行时的定位分配支持。align_val_t、两个标签类型、标签常量和 launder 位于 asc::std。
+在 SIMD 示例中，每个矢量核一次将最多八对分块元数据搬入 UB，完成本页的对象或标签操作后，将有效结果批量写回。SIMT 示例中每个线程独立处理一个分块。
 
 ## API列表
 

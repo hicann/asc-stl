@@ -66,18 +66,23 @@ template<class T> constexpr int countl_one(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。从最高位起连续数 1。11110000 的前四位为 1，00000001 的最高位为 0。预期依次写入 `[8, 4, 0]`。
+### SIMT 编程：读取从高位开始的有效像素段
+
+一行含 8 个像素，位 7 对应最左像素，1 表示有效。每个线程读取一行的掩码，输出从左端起连续有效的像素数。输入 `[0xff, 0xf2, 0x7f]`，得到 `[8, 4, 0]`；中间出现 0 后，其后的置位不会计入。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countl_one(__gm__ int* out)
+__global__ void valid_prefix_length(const unsigned char* row_masks, int* prefix, unsigned count)
 {
-    out[0] = s::countl_one(static_cast<unsigned char>(255));
-    out[1] = s::countl_one(static_cast<unsigned char>(240));
-    out[2] = s::countl_one(static_cast<unsigned char>(1));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    prefix[i] = asc::std::countl_one(row_masks[i]);
 }
 ```
 

@@ -83,18 +83,24 @@ Returns the position of the first element satisfying the predicate; returns the 
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Locate the first large activation
+
+Return the first activation above two. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `0, 1`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_find_if(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto first = asc::std::ranges::find_if(values, values + 4, predicate);
-    auto second = asc::std::ranges::find_if(values, predicate);
-    return first == values + 1 && second == first;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const auto match = asc::std::ranges::find_if(values, [](int x) { return x > 2; });
+    output[i] = static_cast<int>(match - values);
 }
 ```
 

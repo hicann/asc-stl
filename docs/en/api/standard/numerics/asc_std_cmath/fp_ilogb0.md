@@ -47,15 +47,25 @@ Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Compute exponent status masks for exceptional magnitudes
+
+Each SIMT thread processes one record. Example input [0, 0.5, 8] yields approximately [-32, -1, 3].
 
 ```cpp
 #include <asc/std/cmath>
 
-#ifndef FP_ILOGB0
-#error "FP_ILOGB0 is required by this public Header"
-#endif
-static_assert(FP_ILOGB0 == (-2147483647 - 1));
+__global__ void calculate_fp_ilogb0(const float* input, float* output, unsigned count)
+{
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const bool exceptional = x == T(0);
+    const int exponent_code = exceptional ? FP_ILOGB0 : asc::std::ilogb(x);
+    output[i] = static_cast<T>(exponent_code == FP_ILOGB0 ? T(-32) : static_cast<T>(exponent_code));
+}
 ```
 
 ## Related APIs

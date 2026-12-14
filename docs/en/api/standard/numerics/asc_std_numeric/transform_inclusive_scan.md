@@ -118,32 +118,31 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-For a single-core launch, `out` must hold at least 10 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. Negate each input and include it in the running sum before writing. The first value is −2 without an initial value, or 8 when starting at 10. With one element in place, negating −4 yields 4. Including the initial 7 gives 11. The overload without an initial value returns the output start when the range is empty. Expected output in order: `[3, -2, -5, -9, 3, 8, 5, 1, 11, 1]`.
+### SIMT · Compute accumulated signal energy by chunk
+
+Each record holds the previous energy and three signed samples. One thread squares the samples and forms their inclusive sum. Omit the initial value when starting at zero, or carry the previous energy into the scan. [0, 2, -3, 1] produces [4, 13, 14], and [5, 2, -3, 1] produces [9, 18, 19]. Squares and accumulated energy must fit in int.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_transform_inclusive_scan(__gm__ int* out)
+__global__ void cumulative_energy(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::transform_inclusive_scan(data, data + 3, result, s::plus<int>{}, s::negate<int>{});
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::transform_inclusive_scan(data, data + 3, result, s::plus<int>{}, s::negate<int>{}, 10);
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int single[] = {-4};
-    s::transform_inclusive_scan(single, single + 1, single, s::plus<int>{}, s::negate<int>{}, 7);
-    out[8] = single[0];
-    out[9] = s::transform_inclusive_scan(single, single, single, s::plus<int>{}, s::negate<int>{}) == single;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 4 * i;
+    const int* samples = record + 1;
+    int* result = output + 3 * i;
+    auto add = [](int a, int b) { return a + b; };
+    auto energy = [](int x) { return x * x; };
+    if (record[0] == 0) {
+        asc::std::transform_inclusive_scan(samples, samples + 3, result, add, energy);
+    } else {
+        asc::std::transform_inclusive_scan(samples, samples + 3, result, add, energy, record[0]);
+    }
 }
 ```
 

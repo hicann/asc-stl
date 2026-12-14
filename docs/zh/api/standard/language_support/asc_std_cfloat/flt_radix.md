@@ -40,16 +40,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。依次写入基数，以及它与 float 的 numeric_limits::radix 是否一致。950PR 上预期依次写入 `[2, 1]`。
+### SIMT 编程：核验量化倍率的基数
+
+每个通道的描述符给出指数倍率使用的基数。筛选与目标浮点基数一致的通道，供后续直接按基数指数解码。 在本次 950PR 配置下，输入 `[1, 2, 10, 16]` 得到 `[0, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_radix(__gm__ int* out)
+__global__ void check_flt_radix(const int* radices, int* result, unsigned count)
 {
-    out[0] = FLT_RADIX;
-    out[1] = FLT_RADIX == asc::std::numeric_limits<float>::radix;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = radices[i] == FLT_RADIX;
 }
 ```
 

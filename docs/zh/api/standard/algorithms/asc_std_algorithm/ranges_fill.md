@@ -63,14 +63,25 @@ fill(range, value);
 
 ## 调用示例
 
+### SIMT · 按分块零点初始化量化通道
+
+取第一个通道的值，广播到四个工作槽。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 4, 4, 4], [1, 1, 1, 1]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_fill(const int* input, int* output, unsigned count)
 {
-    int values[3]{};
-    auto result = asc::std::ranges::fill(values, 7);
-    return result == values + 3 && values[0] == 7 && values[2] == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const int zero_point = values[0];
+    asc::std::ranges::fill(values, zero_point);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

@@ -92,13 +92,27 @@ template <class T1, class T2>
 
 ## Example
 
-The following Host example checks the concrete results of the specified-type and transparent forms respectively.
+### SIMT programming: Compute offsets in a circular buffer
+
+Apply the function object independently to each sample. Emit the reserved invalid value zero for a zero divisor. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-static_assert(asc::std::modulus<int>{}(4, 2) == (0));
-static_assert(asc::std::modulus<>{}(4L, 2) == (0));
+namespace functional_modulus_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    return y == 0 ? 0 : asc::std::modulus<int>{}(x, y);
+}
+}
+
+__global__ void apply_modulus_operator_call(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_modulus_operator_call::apply(input[i], parameter[i]);
+    }
+}
 ```
 
 ## Related APIs

@@ -54,27 +54,28 @@ No return value.
 
 ## Example
 
-The following snippet assumes that object points to a constructed object; after explicit destruction the object must not be accessed again, and releasing the storage is the caller's responsibility.
+Each schedule record supplies year, month, weekday, index in that order. Construct the rule in a fixed staging slot, emit its dispatch field and end its lifetime explicitly before reusing the slot. Inputs [2024, 2, 4, 5, 2025, 2, 5, 2, 2025, 11, 0, 1] produce [4, 5, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <new>
-#include <type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/new>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_destructor_year_month_weekday(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    using value_type = chrono::year_month_weekday;
-    static_assert(::std::is_trivially_destructible_v<value_type>);
-    alignas(value_type) unsigned char storage[sizeof(value_type)];
-    auto* value = ::new (static_cast<void*>(storage))
-        value_type(chrono::year_month_weekday{chrono::year{2024}, chrono::month{5}, chrono::weekday{3}[2]});
-    value->~value_type();
-    value = ::new (static_cast<void*>(storage))
-        value_type(chrono::year_month_weekday{chrono::year{2024}, chrono::month{5}, chrono::weekday{3}[2]});
-    const bool restored = static_cast<int>((*value).year()) == 2024 && static_cast<unsigned>((*value).month()) == 5;
-    value->~value_type();
-    return restored;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[4 * row];
+    const unsigned month = static_cast<unsigned>(input[4 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[4 * row + 2]);
+    const unsigned index = static_cast<unsigned>(input[4 * row + 3]);
+    using Rule = asc::std::chrono::year_month_weekday;
+    alignas(Rule) unsigned char slot[sizeof(Rule)];
+    auto* rule = ::new (static_cast<void*>(slot)) Rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[index]};
+    output[row] = static_cast<int>(rule->weekday().c_encoding());
+    rule->~Rule();
 }
 ```
 

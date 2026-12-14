@@ -69,20 +69,49 @@ template<class T, class U> constexpr common_type_t<T, U> lcm(T left, U right);
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。两个 int 的最小正公倍数为 12。任一参数为零时返回 0。选择输入时，应保证绝对值和结果能由公共整数类型表示。int 与 unsigned int 的公共结果类型为 unsigned int；9 与 6 的最小公倍数是 18。另验证相同正数返回自身、双零返回零。预期依次写入 `[12, 0, 18, 13, 0]`。
+### SIMT · 求两个循环采样器的共同周期
+
+两个采样器从同一时刻启动，分别每 a、b 步更新一次。一线程读取两个正周期，将它们的最小公倍数写成第一次再次同时更新的步数。输入 (6, 8)、(4, 12) 时输出 [24, 12]。最小公倍数须能用 unsigned 表示。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_lcm(__gm__ int* out)
+__global__ void common_period(const unsigned* input, unsigned* output, unsigned count)
 {
-    out[0] = s::lcm(-6, 4);
-    out[1] = s::lcm(0, 4);
-    out[2] = static_cast<int>(s::lcm(-9, 6U));
-    out[3] = s::lcm(13, 13);
-    out[4] = s::lcm(0, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::lcm(input[2 * i], input[2 * i + 1]);
+}
+```
+
+### SIMD · 从交错 RGB 数据中搬出对齐分块
+
+RGB 像素占 3 个 unsigned，搬运以 32 字节（8 个 unsigned）为单位。控制段用 lcm 在编译期求出最小整块长度 24 个元素，即 8 个完整像素。每核跳过一块再搬一块，使用 32 字节对齐且独立的 GM 缓冲区，输入需要 2 × count 块，输出需要 count 块。输入元素从 0 开始递增、count 为 2 时，输出为 24…47、72…95。
+
+启动 `count` 个向量核，输入与输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/numeric>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void extract_rgb_tile(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    constexpr unsigned elements = asc::std::lcm(3u, 32u / sizeof(unsigned));
+    __ubuf__ unsigned staging[elements];
+    asc_copy_gm2ub(staging, input + (2 * row + 1) * elements, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * elements, staging, sizeof(staging));
+    asc_sync();
 }
 ```
 

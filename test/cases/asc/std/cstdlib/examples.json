@@ -6,119 +6,120 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "host",
+      "expression": "check_tile_buffer()"
     },
     "div.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "div_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "div_t_quot.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "div_t_rem.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "labs.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "ldiv.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "ldiv_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "ldiv_t_quot.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "ldiv_t_rem.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "llabs.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "lldiv.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "lldiv_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "lldiv_t_quot.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "lldiv_t_rem.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "abs.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "fabs.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     }
   }
 }

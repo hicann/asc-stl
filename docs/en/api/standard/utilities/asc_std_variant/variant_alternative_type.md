@@ -47,15 +47,26 @@ using Alternative = asc::std::variant_alternative<1, Variant>::type; // const fl
 
 ## Example
 
-The following Host example defines the required aliases independently and checks the alternative type at index 0.
+### SIMT · Compute a half scale using its declared alternative type
+
+Use alternative one’s type for the floating conversion before emitting an integer scale. One thread handles each record. Input `[[2],[8]]` gives `[[1],[4]]`.
 
 ```cpp
 #include <asc/std/variant>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using Variant = asc::std::variant<int, float>;
-using First = typename asc::std::variant_alternative<0, Variant>::type;
-static_assert(asc::std::is_same_v<First, int>);
+__global__ void tile_variant_alternative_type(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Parameter = asc::std::variant<int, float>;
+    using Scale = typename asc::std::variant_alternative<1, Parameter>::type;
+    const Scale scale = static_cast<Scale>(raw) * 0.5f;
+    output[i] = static_cast<int>(scale);
+}
 ```
 
 ## Related APIs

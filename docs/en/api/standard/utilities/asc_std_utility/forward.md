@@ -94,19 +94,36 @@ template<typename T> [[nodiscard]] constexpr T&& forward(typename std::remove_re
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Read stride from a forwarded record
+
+A generic helper preserves the caller’s value category when retrieving a stride. One thread handles each record. Input `[[2],[8]]` gives `[[2,3],[8,9]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+struct TileLayout {
+    int stride;
+    CANN_ASC_STL_API int get_stride() const & { return stride; }
+    CANN_ASC_STL_API int get_stride() && { return stride; }
+};
+
+template<class Layout>
+CANN_ASC_STL_API int read_stride(Layout&& layout)
 {
-    int value = 3;
-    auto&& reference = asc::std::forward<int&>(value);
-    static_assert(asc::std::is_same_v<decltype(reference), int&>);
-    // Check the reference while value is still alive; the function only returns a boolean value.
-    return &reference == &value && reference == 3;
+    return asc::std::forward<Layout>(layout).get_stride();
+}
+
+__global__ void tile_utility_forward(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    TileLayout layout{raw};
+    output[2 * i] = read_stride(layout);
+    output[2 * i + 1] = read_stride(TileLayout{raw + 1});
 }
 ```
 

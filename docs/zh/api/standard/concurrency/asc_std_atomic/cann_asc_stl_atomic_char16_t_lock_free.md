@@ -45,12 +45,41 @@
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：归并最高分类标签
+
+编译期检查本实现的无锁能力常量。线程 0 和 1 提交各自分块的非负分类标签。比较交换循环只在新标签更高时更新当前值，失败时用读回值重新判断。输入 [4,9] 输出 [9]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-static_assert(CANN_ASC_STL_ATOMIC_CHAR16_T_LOCK_FREE == 2);
+__global__ void cann_asc_stl_atomic_char16_t_lock_free_kernel(const int* input, int* output, void* storage)
+{
+    using Cell = asc::std::atomic_char16_t;
+    static_assert(CANN_ASC_STL_ATOMIC_CHAR16_T_LOCK_FREE == 2);
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        const auto code = static_cast<typename Cell::value_type>(input[lane]);
+        auto seen = cell->load(asc::std::memory_order_relaxed);
+        while (seen < code && !cell->compare_exchange_weak(seen, code, asc::std::memory_order_relaxed)) {}
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
+}
 ```
 
 ## 关联API

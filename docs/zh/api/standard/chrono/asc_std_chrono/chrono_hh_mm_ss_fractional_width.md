@@ -48,13 +48,23 @@ inline constexpr unsigned fractional_width_of =
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每条记录读取一个已知毫秒数。确认毫秒精度有三位小数，然后输出秒内余量。 输入 [3661234, -2500, 0]，按行输出 [234, 500, 0]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-static_assert(asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>::fractional_width == 3);
-static_assert(asc::std::chrono::hh_mm_ss<asc::std::chrono::seconds>::fractional_width == 0);
+__global__ void schedule_chrono_hh_mm_ss_fractional_width(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Parts = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
+    const Parts parts{asc::std::chrono::milliseconds{input[row]}};
+    static_assert(Parts::fractional_width == 3);
+    output[row] = static_cast<int>(parts.subseconds().count());
+}
 ```
 
 ## 关联API

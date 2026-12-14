@@ -147,26 +147,32 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。前两次读取两段 int 输入。默认用乘法配对、加法合并，结果为 24。显式交换这两个运算的作用，得到 (2+4)×(3+5) = 48。单区间重载先对每个元素取负再加到 10 上，得到 5。双区间两个重载和单区间重载分别传入空输入。它们都直接返回初值，此时无元素可供转换。预期依次写入 `[24, 48, 5, -7, -5, 6]`。
+### SIMT · 计算短向量的相似度和平方距离
+
+每条记录存放两个长度为 3 的向量，分量为 [-255, 255] 的整数。每个线程为一对向量写出三个量。默认双区间重载求点积，单区间重载先平方再相加得到第一个向量的能量，自定义双区间重载先取差的平方再相加得到平方距离。向量 (1, 2, 3)、(1, 4, 2) 对应输出 (15, 14, 5)。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_transform_reduce(__gm__ int* out)
+__global__ void score_embeddings(const int* input, int* output, unsigned count)
 {
-    int a[] = {2, 3};
-    int b[] = {4, 5};
-    out[0] = s::transform_reduce(a, a + 2, b, 1);
-    out[1] = s::transform_reduce(a, a + 2, b, 1,
-        s::multiplies<int>{}, s::plus<int>{});
-    out[2] = s::transform_reduce(a, a + 2, 10,
-        s::plus<int>{}, s::negate<int>{});
-    out[3] = s::transform_reduce(a, a, b, -7);
-    out[4] = s::transform_reduce(a, a, b, -5, s::plus<int>{}, s::multiplies<int>{});
-    out[5] = s::transform_reduce(a, a, 6, s::plus<int>{}, s::negate<int>{});
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* a = input + 6 * i;
+    const int* b = a + 3;
+    auto add = [](int x, int y) { return x + y; };
+    auto square = [](int x) { return x * x; };
+    auto squared_distance = [](int x, int y) {
+        const int delta = x - y;
+        return delta * delta;
+    };
+    output[3 * i] = asc::std::transform_reduce(a, a + 3, b, 0);
+    output[3 * i + 1] = asc::std::transform_reduce(a, a + 3, 0, add, square);
+    output[3 * i + 2] = asc::std::transform_reduce(a, a + 3, b, 0, add, squared_distance);
 }
 ```
 

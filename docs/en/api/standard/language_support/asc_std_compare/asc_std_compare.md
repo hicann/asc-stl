@@ -8,7 +8,7 @@ Provides three-way comparison result categories and comparison helpers
 #include <asc/std/compare>
 ```
 
-See [is_eq](is_eq.md) for a kernel call and its output. The parameter is a partial_ordering. The first four calls ask whether less, equivalent, greater and unordered mean “equivalent”. For unordered the result is 0. The last two calls implicitly convert a strong equal and a weak greater result to partial_ordering.
+[Sparse index merging](strong_ordering.md) uses the comparison result to emit the left item, emit the right item or combine matching columns. [Confidence masking](is_gteq.md) covers per-detection selection and a vector tile fill, including unordered NaN scores.
 
 In C++17, the header exposes the three comparison classes, their operators and conversions, six predicates and three fallback comparator types. C++20 also exposes compare_three_way, and the fallback comparators can use a user-defined three-way operator. The named outcomes such as less and unordered are static objects of their category class.
 

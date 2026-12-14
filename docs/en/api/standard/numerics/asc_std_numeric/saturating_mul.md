@@ -69,20 +69,22 @@ template<class T> constexpr T saturating_mul(T left, T right) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The signed 8-bit product −200 falls below the minimum and becomes −128. Two negatives give a positive 200 that clamps to signed char maximum 127. Unsigned char 128×2 clamps to 255, and multiplication by zero gives zero. Expected output in order: `[-128, -60, 127, 255, 0]`.
+### SIMT · Apply gain to signed quantized samples
+
+Each input pair contains an 8-bit signed sample and a gain of the same type. Each thread writes one signed-char product, saturating below -128 or above 127. Pairs (-100, 2), (60, 2), (-80, -2) and (7, 0) yield [-128, 120, 127, 0].
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_mul(__gm__ int* out)
+__global__ void scale_int8(const signed char* input, signed char* output, unsigned count)
 {
-    out[0] = s::saturating_mul<signed char>(-100, 2);
-    out[1] = s::saturating_mul<signed char>(-20, 3);
-    out[2] = s::saturating_mul<signed char>(-100, -2);
-    out[3] = s::saturating_mul<unsigned char>(128, 2);
-    out[4] = s::saturating_mul<signed char>(-128, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::saturating_mul(input[2 * i], input[2 * i + 1]);
 }
 ```
 

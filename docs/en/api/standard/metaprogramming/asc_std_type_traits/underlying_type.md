@@ -47,19 +47,31 @@ template<class T> struct underlying_type;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Encode a fused operator mode
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_underlying_type {
+enum class Blend : unsigned { add, subtract };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    enum class sample_enum : unsigned int { value };
-    // Positive example: an enumeration with the underlying type fixed to unsigned int
-    static_assert(asc::std::is_same_v<asc::std::underlying_type_t<sample_enum>, unsigned int>);
-    static_assert(asc::std::is_same_v<typename asc::std::underlying_type<sample_enum>::type, unsigned int>);
-    // Counterexample: the underlying type is not int
-    static_assert(!asc::std::is_same_v<asc::std::underlying_type_t<sample_enum>, int>);
+    using Code = typename asc::std::underlying_type<Blend>::type;
+    const Code code = static_cast<Code>(x < 0 ? Blend::subtract : Blend::add);
+    return code == 0 ? x + y : x - y;
+}
+}
+
+__global__ void run_underlying_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_underlying_type::evaluate(left[i], right[i]);
+    }
 }
 ```
 

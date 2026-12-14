@@ -8,7 +8,7 @@ Provides narrow character classification, case determination, and case conversio
 #include <asc/std/cctype>
 ```
 
-See [isalnum](isalnum.md) for a kernel call and its output. The function takes an int code representable by unsigned char. Digits and letters both count as alphanumeric. The colon immediately after '9' is punctuation.
+Device code processes ASCII bytes. The [two-digit class ID](isdigit.md) example parses labels, [word starts](isspace.md) marks tokens in contiguous input, and [case conversion](toupper.md) also selects a color plane in vector-core control code.
 
 ## API List
 

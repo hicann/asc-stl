@@ -46,21 +46,23 @@ int quot;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。函数接收两个 int，返回 div_t 对象，成员 quot 与 rem 都是 int。商向零取整。被除数与除数异号时商为负，两者同为负时商为正。被除数为零时商为零。预期写入 `[-2, 2, 0]`。
+### SIMT · 为三行池化窗口编号
+
+每三个相邻输入行共用一个输出窗口。读取 `quot` 作为各行的窗口编号。一维网格每线程处理一项。对输入 `[0, 2, 3, 8]`，连续输出 `[0, 0, 1, 2]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_div_t_quot(__gm__ int* out)
+__global__ void row_groups(const int* input, int* output, unsigned count)
 {
-    const s::div_t r0 = s::div(7, -3);
-    const s::div_t r1 = s::div(-7, -3);
-    const s::div_t r2 = s::div(0, 3);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r1.quot);
-    out[2] = static_cast<int>(r2.quot);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int position = input[i];
+    const asc::std::div_t location = asc::std::div(position, 3);
+    output[i] = static_cast<int>(location.quot);
 }
 ```
 

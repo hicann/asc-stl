@@ -58,20 +58,69 @@ static constexpr UIntType max() noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体数值类型演示调用；状态与参数须满足本页约束。
+### SIMT 编程：按引擎输出范围生成掩码
+
+取引擎可达范围的中点，将上半区映射到 1，其余映射到 0。先减下界，再用差值求中点，避免上下界相加溢出。 每个线程读取一条记录的 token 和输入值，将处理结果写到同一位置。
 
 ```cpp
 #include <asc/std/random>
 
-decltype(auto) example()
+__global__ void process_philox_engine_max(const unsigned* tokens, const float* input,
+                               float* output, unsigned count)
 {
-    asc::std::philox4x32 generator{};
-    return asc::std::philox4x32::max();
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned token = tokens[i];
+    const float value = input[i];
+    using Engine = asc::std::philox4x32;
+    Engine engine(token);
+    const auto low = Engine::min();
+    const auto span = Engine::max() - low;
+    const float gain = (engine() - low) > span / 2 ? 1.0f : 0.0f;
+    output[i] = value * gain;
+}
+```
+
+### SIMD 编程：按引擎输出范围生成掩码并应用于整块
+
+取引擎可达范围的中点，将上半区映射到 1，其余映射到 0。先减下界，再用差值求中点，避免上下界相加溢出。 每个向量核使用一个通道 token 生成共享增益，向量乘法处理该通道连续 8 个 float。
+
+```cpp
+#include <asc/std/random>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_philox_engine_max_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-bool verify_example()
+__global__ __vector__ void augment_philox_engine_max_tile(__gm__ float* input, __gm__ unsigned* tokens,
+                                           __gm__ float* output)
 {
-    return example() == 0xffffffffu;
+    asc_init();
+    const unsigned tile = block_idx;
+    const unsigned token = tokens[tile];
+    using Engine = asc::std::philox4x32;
+    Engine engine(token);
+    const auto low = Engine::min();
+    const auto span = Engine::max() - low;
+    const float gain = (engine() - low) > span / 2 ? 1.0f : 0.0f;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_philox_engine_max_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

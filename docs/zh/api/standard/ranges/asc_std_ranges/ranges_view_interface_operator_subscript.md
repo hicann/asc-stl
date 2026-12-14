@@ -99,22 +99,39 @@ constexpr decltype(auto) operator[](range_difference_t<RARange> index) const;
 
 ## 调用示例
 
-以下Host片段在底层存储存活期内完成访问，返回元素值的副本，不把局部数组元素引用传出函数。
+### SIMT 编程：为借用的采样窗口提供视图接口
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 取所选视图的首样本，视图为空时写 0。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
 #include <asc/std/ranges>
 
-int read_first_element()
+namespace row_view_interface_operator_subscript {
+struct Row : asc::std::ranges::view_interface<Row> {
+    int* start;
+    int* finish;
+    CANN_ASC_STL_API Row(int* a, int* b) : start(a), finish(b) {}
+    CANN_ASC_STL_API int* begin() const { return start; }
+    CANN_ASC_STL_API int* end() const { return finish; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::ranges::ref_view<int[4]> view(values);
-    // 前置条件：index < size()；operator[] 不执行边界检查
-    return view[0];
+    Row view(data, data + length);
+    return view.empty() ? 0 : view[0];
+}
 }
 
-bool verify_example()
+__global__ void process_view_interface_operator_subscript(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
 {
-    return read_first_element() == 1;
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_view_interface_operator_subscript::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

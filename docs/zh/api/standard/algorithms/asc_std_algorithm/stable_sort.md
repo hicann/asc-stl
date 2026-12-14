@@ -99,21 +99,36 @@ constexpr void stable_sort(RandomAccessIterator first, RandomAccessIterator last
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMD · 按优先级稳定排序任务
+
+用输入下标作为通道号。优先级相等时保持输入顺序，输出排序后的通道号。每个向量核在控制段处理一条记录，以一次 DMA 写出八字结果，前 4 个整数为有效载荷，剩余补零。输出首地址按 32 字节对齐，启动 `count` 个核。首个示例输入 `[2,1,2,1]` 写出 `[1,3,0,2,0,0,0,0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-bool example()
+__global__ __vector__ void emit_stable_sort(__gm__ int* input, __gm__ int* output, unsigned count)
 {
-    struct record { int key; int order; };
-    record values[] = {{2, 0}, {1, 1}, {2, 2}, {1, 3}};
-    asc::std::stable_sort(values, values + 4, [](const record& a, const record& b) { return a.key < b.key; });
-    const int expected_order[] = {1, 3, 0, 2};
-    for (int index = 0; index < 4; ++index) {
-        if (values[index].key != (index < 2 ? 1 : 2) || values[index].order != expected_order[index]) return false;
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
     }
-    return true;
+    struct Job { int priority; int channel; };
+    Job jobs[4];
+    for (int j = 0; j < 4; ++j) {
+        jobs[j] = {input[4 * tile + j], j};
+    }
+    asc::std::stable_sort(jobs, jobs + 4, [](const Job& a, const Job& b) { return a.priority < b.priority; });
+    __ubuf__ int record[8];
+    for (unsigned j = 0; j < 8; ++j) {
+        record[j] = j < 4 ? jobs[j].channel : 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, record, sizeof(record));
+    asc_sync();
 }
 ```
 

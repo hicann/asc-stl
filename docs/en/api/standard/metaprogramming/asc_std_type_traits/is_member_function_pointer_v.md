@@ -49,12 +49,33 @@ inline constexpr bool is_member_function_pointer_v = is_member_function_pointer<
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Select calibration data through a member pointer
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_member_function_pointer_v<int>) == false);
+namespace traits_is_member_function_pointer_v {
+struct Channel { int bias; CANN_ASC_STL_API int center(int v) const { return v - bias; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    constexpr auto field = &Channel::center;
+    static_assert(asc::std::is_member_function_pointer_v<decltype(field)>);
+    const Channel ch{y};
+    return (ch.*field)(x);
+}
+}
+
+__global__ void run_is_member_function_pointer_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_member_function_pointer_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

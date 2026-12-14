@@ -50,7 +50,6 @@ constexpr const_reference operator[](size_t position) const;
 constexpr reference operator[](size_t position);
 ```
 
-
 ## 参数说明
 
 ### 原型1的参数
@@ -82,20 +81,27 @@ constexpr reference operator[](size_t position);
 
 ## 调用示例
 
-以下Host片段以8位bitset演示具体调用；索引须在有效范围内。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。用通道 0 的实际可用位更新请求中的对应位，再通过只读位集回读。 输入 (15,6)、(255,255)、(0,1) 得到 [0, 1, 1]。
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const asc::std::bitset<8>& bits)
+__global__ void channels_bitset_operator_subscript(const unsigned* input, unsigned* output, unsigned count)
 {
-    return bits[0];
-}
-
-bool verify_example()
-{
-    const asc::std::bitset<8> bits(3u);
-    return example(bits);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    Channels::reference first = selected[0];
+    first = available[0];
+    const Channels& committed = selected;
+    Channels::const_reference bit = committed[0];
+    output[row] = bit ? 1 : 0;
 }
 ```
 

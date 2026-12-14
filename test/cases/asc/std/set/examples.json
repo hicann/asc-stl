@@ -6,109 +6,98 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_begin.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_clear.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_count.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_empty.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_end.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_find.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_insert.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_iterator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "set_operator_assign.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_set.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_size.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "set_size_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "set_value_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     }
   }
 }

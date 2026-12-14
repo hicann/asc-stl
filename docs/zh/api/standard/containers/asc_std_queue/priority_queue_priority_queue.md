@@ -85,20 +85,36 @@ constexpr priority_queue(const Compare& compare, const Container& container);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每线程调度最多 4 个分块。忽略编号 0；负编号取绝对值。本页按大编号优先派发。先装载底层定长序列，再从该序列构造派发器并读取首项。 三行 [2,5,0,3]、[0,0,0,0]、[-4,1,0,0] 的输出为 [5, 0, 4]。
 
 ```cpp
-#include <vector>
-#include <functional>
 #include <asc/std/queue>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::priority_queue<int, TileBuffer>;
+
+__global__ void dispatch_priority_queue_priority_queue(const int* input, int* output, unsigned count)
 {
-    asc::std::priority_queue<int, ::std::vector<int>, ::std::less<int>> values;
-    values.push(1);
-    values.push(3);
-    values.push(2);
-    return values.size() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks::container_type staged;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            staged.push_back(tile);
+        } else if (tile < 0) {
+            staged.push_back(-tile);
+        }
+    }
+    Tasks ready(Tasks::value_compare{}, staged);
+    output[row] = ready.empty() ? 0 : ready.top();
 }
 ```
 

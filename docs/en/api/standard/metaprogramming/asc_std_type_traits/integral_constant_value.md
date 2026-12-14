@@ -45,12 +45,30 @@ static constexpr T value = V;
 
 ## Example
 
-The following Host snippet instantiates the type trait on this page with concrete type arguments.
+### SIMT programming: Flatten fixed-width descriptor indices
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::integral_constant<int, 3>::value) == 3);
+namespace traits_integral_constant_value {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Width = asc::std::integral_constant<unsigned, 4>;
+    return x * static_cast<T>(Width::value) + y;
+}
+}
+
+__global__ void run_integral_constant_value(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_integral_constant_value::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

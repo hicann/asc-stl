@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the natural
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute log normalization terms for Gamma densities
+
+Generate the operator reference on the Host. Example input [1, 2, 5] yields approximately [0, 0, 3.1781].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_lgammal(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::lgammal(1.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::lgammal(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(1), T(2), T(5)};
+    const T expected[] = {T(0), T(0), T(3.1780538303479)};
+    T output[3];
+    calculate_lgammal(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

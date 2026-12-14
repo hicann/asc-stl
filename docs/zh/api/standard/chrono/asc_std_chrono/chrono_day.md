@@ -46,16 +46,22 @@ class day;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取日。取排程的月内日期作为路由字段。 输入 [29, 14, 2]，按行输出 [29, 14, 2]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_day(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::day value{29};
-    return static_cast<unsigned int>(value) == 29;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned day = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::day;
+    Rule rule{asc::std::chrono::day{day}};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule));
 }
 ```
 

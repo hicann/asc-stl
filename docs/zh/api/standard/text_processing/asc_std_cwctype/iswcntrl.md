@@ -60,23 +60,23 @@ int iswcntrl(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。0x1f 是空格之前的控制码，空格可打印。0x7f 是删除控制码。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+0085。设备的固定 C 分类返回 0。预期写入 `[1, 0, 1, 0, 0]`。
+### SIMT · 标记禁止写入日志的控制字符
+
+结果 1 标记控制字符。输入是每项 1 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[0, 32, 127, 9216]` 对应输出 `[1, 0, 1, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswcntrl(__gm__ int* out)
+__global__ void wide_mark_invalid_label_bytes(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswcntrl(0x1f) != 0;
-    out[1] = s::iswcntrl(L' ') != 0;
-    out[2] = s::iswcntrl(0x7f) != 0;
-    out[3] = s::iswcntrl(WEOF) != 0;
-    out[4] = s::iswcntrl(0x85u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::iswcntrl(input[i]) != 0;
 }
 ```
-
 
 ## 关联API
 

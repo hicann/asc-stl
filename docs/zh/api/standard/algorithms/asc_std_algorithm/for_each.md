@@ -78,18 +78,25 @@ constexpr Function for_each(InputIterator first, InputIterator last, Function f)
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 增加局部通道的零点
+
+每个暂存值加一，再写回独立输出区域。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[10, 3, 7, 2], [1, 4, 1, 5]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_for_each(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::for_each(values, values + 8, [](int& value) { ++value; });
-    const int expected[8] = {9, 4, 7, 2, 8, 3, 6, 5};
-    for (int index = 0; index < 8; ++index) { if (values[index] != expected[index]) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::for_each(values, values + 4, [](int& x) { ++x; });
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

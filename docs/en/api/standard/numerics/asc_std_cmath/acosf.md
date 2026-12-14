@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the arc cosine; r
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute angles from direction cosines
+
+Each SIMT thread processes one record. Example input [-1, 0, 1] yields approximately [3.1416, 1.5708, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_acosf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::acosf(1.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::acosf(x));
 }
 ```
 

@@ -54,23 +54,25 @@ No parameters.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Select labels that fit a short slot
+
+The output format reserves two decimal characters per label. Each thread attempts a conversion and tests the result in a Boolean context. It writes the length on success and 0 on failure, without reading failed output. Inputs `[0, 42, 100, -1, -12]` give lengths `[1, 2, 0, 2, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-template <class Object, class... Args>
-decltype(auto) example(Object& object, Args&&... args)
+__global__ void select_short_labels(const int* labels, int* lengths, unsigned count)
 {
-    return object.operator bool(static_cast<Args&&>(args)...);
-}
-
-bool verify_example()
-{
-    char storage[2] = {};
-    asc::std::to_chars_result success{storage, asc::std::errc{}};
-    asc::std::to_chars_result failure{storage, asc::std::errc::invalid_argument};
-    return example(success) && !example(failure);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char slot[2];
+    const auto converted = asc::std::to_chars(slot, slot + 2, labels[i]);
+    lengths[i] = converted ? static_cast<int>(converted.ptr - slot) : 0;
 }
 ```
 

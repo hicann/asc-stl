@@ -45,32 +45,98 @@ inline constexpr destroying_delete_t destroying_delete{};
 
 ## 调用示例
 
-`out` 指向可容纳 2 个 `int` 的全局内存。destroying_delete 是普通标签常量。该示例由调用方提供存储，finish 根据标签显式调用析构函数。计数从 0 变为 1，存储仍属于 Kernel 局部缓冲区。预期写入 `[0, 1]`。
+### SIMD 编程：显式结束分块计数器的生命周期
+
+完成函数接收 destroying_delete 标签并调用调用方存储中的计数器析构函数。析构函数将最后一个有效元素数写回局部槽位。输入 [4,3,2,1] 输出 [7,3]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
 
 ```cpp
 #include <asc/std/new>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-struct record {
-    int* destroyed;
-    CANN_ASC_STL_API ~record() { ++*destroyed; }
+namespace destroying_delete_tiles_simd_detail {
+struct Counter {
+    int valid;
+    int* committed;
+    __aicore__ ~Counter() { *committed = valid; }
 };
-CANN_ASC_STL_API void finish(record* value, s::destroying_delete_t) noexcept
+__aicore__ void finish(Counter* record, asc::std::destroying_delete_t)
 {
-    value->~record();
+    record->~Counter();
 }
 
-extern "C" __global__ __vector__ void example_new_destroying_delete(__gm__ int* out)
+__aicore__ int process(int a, int b)
 {
-    static_assert(s::is_same_v<decltype(s::destroying_delete), const s::destroying_delete_t>);
-    int destroyed = 0;
-    alignas(record) unsigned char storage[sizeof(record)];
-    auto* p = ::new (static_cast<void*>(storage)) record{&destroyed};
-    out[0] = destroyed;
-    finish(p, s::destroying_delete);
-    out[1] = destroyed;
+    int committed = 0;
+    alignas(Counter) unsigned char storage[sizeof(Counter)];
+    auto* counter = ::new (static_cast<void*>(storage)) Counter{a, &committed};
+    counter->valid += b;
+    finish(counter, asc::std::destroying_delete);
+    return committed;
+}
+}
+
+__global__ __vector__ void destroying_delete_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = destroying_delete_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT 编程：显式结束分块计数器的生命周期
+
+完成函数接收 destroying_delete 标签并调用调用方存储中的计数器析构函数。析构函数将最后一个有效元素数写回局部槽位。输入 [4,3,2,1] 输出 [7,3]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
+
+```cpp
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+namespace destroying_delete_tiles_simt_detail {
+struct Counter {
+    int valid;
+    int* committed;
+    CANN_ASC_STL_SIMT_API ~Counter() { *committed = valid; }
+};
+CANN_ASC_STL_SIMT_API void finish(Counter* record, asc::std::destroying_delete_t)
+{
+    record->~Counter();
+}
+
+CANN_ASC_STL_SIMT_API int process(int a, int b)
+{
+    int committed = 0;
+    alignas(Counter) unsigned char storage[sizeof(Counter)];
+    auto* counter = ::new (static_cast<void*>(storage)) Counter{a, &committed};
+    counter->valid += b;
+    finish(counter, asc::std::destroying_delete);
+    return committed;
+}
+}
+
+__global__ void destroying_delete_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = destroying_delete_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

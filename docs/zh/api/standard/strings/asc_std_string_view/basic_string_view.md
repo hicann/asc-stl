@@ -50,16 +50,65 @@ template<class CharT, class Traits = char_traits<CharT>> class basic_string_view
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMD 根据行头选择待搬运的数据片段
+
+每个输入行固定 96 字节。头部 32 字节中的前 4 字节标记 LEFT 或 RGHT，随后两段各有 32 字节。每核把 4 个标签字节读入局部字符数组，在控制段构造普通指针视图；匹配 RGHT 时用小写搬运接口复制右段，其余标签复制左段。输入输出分别占 96 × count、32 × count 字节，均按 32 字节对齐。若两行的左右段分别填 A/B、C/D，标签依次为 RGHT、LEFT，则输出两段 B、C。
+
+```cpp
+#include <asc/std/string_view>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void pack_tagged_half(__gm__ unsigned char* input, __gm__ unsigned char* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const auto base = 96 * row;
+    char header[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        header[j] = static_cast<char>(input[base + j]);
+    }
+    const asc::std::basic_string_view<char> tag(header, 4);
+    const char right[] = {'R', 'G', 'H', 'T'};
+    const unsigned offset = tag == asc::std::basic_string_view<char>(right, 4) ? 64 : 32;
+    __ubuf__ unsigned char staging[32];
+    asc_copy_gm2ub(staging, input + base + offset, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 32 * row, staging, sizeof(staging));
+    asc_sync();
+}
+```
+
+### SIMT 定位填充标签的有效区间
+
+输入以每条 6 个 char 存储标签，不含额外终止符。每线程构造指针加长度的视图，去掉首尾 ASCII 空格，输出有效区间的起始下标和长度。内嵌零字节属于数据。输入字节 [32, 65, 0, 66, 32, 32] 得到 [1, 3]，全为空格时得到 [6, 0]。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void trimmed_token_bounds(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view text("hello");
-    text.remove_prefix(1);
-    return text.size() == 4 && text[0] == 'e' && text.back() == 'o';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Tag = asc::std::basic_string_view<char>;
+    const char* first = input + 6 * i;
+    Tag tag(first, 6);
+    const auto start = tag.find_first_not_of(' ');
+    if (start == Tag::npos) {
+        output[2 * i] = 6;
+        output[2 * i + 1] = 0;
+        return;
+    }
+    tag.remove_prefix(start);
+    const auto end = tag.find_last_not_of(' ');
+    tag.remove_suffix(tag.size() - 1 - end);
+    output[2 * i] = static_cast<unsigned>(tag.data() - first);
+    output[2 * i + 1] = static_cast<unsigned>(tag.size());
 }
 ```
 

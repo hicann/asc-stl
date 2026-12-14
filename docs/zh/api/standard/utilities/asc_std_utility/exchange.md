@@ -71,16 +71,25 @@ constexpr T exchange(T& object, U&& new_value)
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+### SIMT · 重置计数器并保留旧值
+
+把已暂存的工作计数重置为 0，旧值与新值分别写入两个槽。 一维网格每线程处理一条。输入 `[[0],[5]]` 得到 `[[0,0],[5,0]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_exchange(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    const int previous = asc::std::exchange(value, 4);
-    return previous == 3 && value == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int remaining = raw;
+    const int consumed = asc::std::exchange(remaining, 0);
+    output[2 * i] = consumed;
+    output[2 * i + 1] = remaining;
 }
 ```
 

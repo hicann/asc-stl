@@ -46,18 +46,29 @@ template<class T> struct negation;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：约束残差处理的数值类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_negation {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：int 不是 const 类型，谓词取反结果为 true
-    static_assert(asc::std::negation<asc::std::is_const<int>>::value);
-    static_assert(asc::std::negation_v<asc::std::is_const<int>>);
-    // 反例：int 是整数类型，取反结果为 false
-    static_assert(!asc::std::negation_v<asc::std::is_integral<int>>);
+    static_assert(asc::std::negation<asc::std::is_unsigned<T>>::value);
+    return x - y;
+}
+}
+
+__global__ void run_negation(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_negation::evaluate(left[i], right[i]);
+    }
 }
 ```
 

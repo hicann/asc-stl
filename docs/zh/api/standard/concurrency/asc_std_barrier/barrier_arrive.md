@@ -64,36 +64,42 @@ arrival_token arrive(long long update = 1);
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 3 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。未给参数时 update 为 1。首阶段先扣 1、再扣 2，第二阶段一次扣 3。update 是 long long，须大于 0 且不得超过当前剩余计数；最后一次到达调用回调，剩余名额重置后才公布新阶段。预期写入 `[0, 1, 2]`。
+### SIMT 编程：按已处理分片数报告到达
+
+线程 0 负责两个分片，调用 arrive(2)。线程 1 负责最后一个分片，使用默认增量。三个逻辑分片全部到达后，线程 1 写出总和。输入 [2,6,5] 输出 13。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::barrier<>)` 与 `alignof(asc::std::barrier<>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_arrive(int* out, void* storage)
+__global__ void merge_three_stripes(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(3, count_phase{completed});
-    auto first = b->arrive();
-    out[0] = *completed;
-    auto rest = b->arrive(2);
-    out[1] = *completed;
-    b->wait(s::move(first));
-    b->wait(s::move(rest));
-    auto all = b->arrive(3);
-    b->wait(s::move(all));
-    out[2] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(3);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0] + input[1];
+        gate->arrive(2);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        auto done = gate->arrive();
+        gate->wait(asc::std::move(done));
+        output[0] = partials[0] + input[2];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

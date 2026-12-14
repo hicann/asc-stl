@@ -66,18 +66,23 @@ template<class T> constexpr int countl_zero(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。从最高位起连续数 0。全零的 8 位值返回 8，00010000 返回 3。预期依次写入 `[8, 3, 0]`。
+### SIMT 编程：测量首个活动采样点前的空白
+
+每行 8 个时间点按从高位到低位的顺序打包，1 表示有活动。每个线程返回该行第一个活动点的序号。全零行返回 8，表示整行没有活动。输入 `[0x00, 0x10, 0x80]`，输出 `[8, 3, 0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countl_zero(__gm__ int* out)
+__global__ void leading_quiescent_samples(const unsigned char* activity, int* first_active, unsigned count)
 {
-    out[0] = s::countl_zero(static_cast<unsigned char>(0));
-    out[1] = s::countl_zero(static_cast<unsigned char>(16));
-    out[2] = s::countl_zero(static_cast<unsigned char>(128));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    first_active[i] = asc::std::countl_zero(activity[i]);
 }
 ```
 

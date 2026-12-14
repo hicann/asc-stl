@@ -47,16 +47,24 @@ using value_type = T;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT · 按索引类型保存最后一个通道
+
+用序列的 value_type 保存通道编号，访问定宽记录的末项。 一维网格每线程处理一条。输入 `[[2,3,5],[1,4,7]]` 得到 `[[5],[7]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_utility_integer_sequence_value_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::integer_sequence<int, 1, 2, 3>::value_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    using Channels = asc::std::integer_sequence<unsigned, 0, 1, 2>;
+    constexpr Channels::value_type last = 2;
+    output[i] = row[last];
 }
 ```
 

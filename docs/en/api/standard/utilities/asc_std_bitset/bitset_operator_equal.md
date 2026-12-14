@@ -41,7 +41,6 @@ Member of: [`asc::std::bitset`](bitset.md).
 constexpr bool operator==(const bitset<Size>& other) const noexcept;
 ```
 
-
 ## Parameters
 
 **Function Parameters**
@@ -62,20 +61,22 @@ constexpr bool operator==(const bitset<Size>& other) const noexcept;
 
 ## Example
 
-The following Host snippet demonstrates a concrete call with an 8-bit bitset; indices must be within the valid range.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Compare requested and available channel masks. Rows (15,6), (255,255), (0,1) yield [0, 1, 0].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::bitset<8>& left, const asc::std::bitset<8>& right)
+__global__ void channels_bitset_operator_equal(const unsigned* input, unsigned* output, unsigned count)
 {
-    return (left == right);
-}
-
-bool verify_example()
-{
-    asc::std::bitset<8> left(3u), right(3u);
-    return example(left, right);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    output[row] = requested == available;
 }
 ```
 

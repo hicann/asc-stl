@@ -8,7 +8,7 @@ Provides reusable synchronization barriers so that multiple threads continue exe
 #include <asc/std/barrier>
 ```
 
-See [barrier](barrier.md) for a kernel call and its output. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. An expected count of 2 requires two arrivals per phase. One arrive leaves one outstanding and the callback count at zero. Arrive_and_wait supplies the missing arrival. In the second phase arrive(2) supplies both. Each wait uses a token immediately after its phase completed.
+[barrier](barrier.md) runs a completion function after two threads publish partial sums. [arrive](barrier_arrive.md) counts logical stripes, and [arrive_and_drop](barrier_arrive_and_drop.md) handles an input stream that ends early.
 
 ## API List
 

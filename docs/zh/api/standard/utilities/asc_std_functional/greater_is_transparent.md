@@ -47,16 +47,32 @@ using is_transparent = void;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT 编程：生成严格高阈值掩码
+
+通过透明标记约束泛型调用入口。 将 int 输入与 short 配置直接组合。 每个样本分别应用该函数对象。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-void use_type()
+namespace functional_greater_is_transparent {
+template<class Op, class = typename Op::is_transparent>
+CANN_ASC_STL_API int apply_mixed(Op op, int value, short parameter)
 {
-    using alias_type = typename asc::std::greater<void>::is_transparent;
-    static_assert(asc::std::is_same_v<alias_type, void>);
+    return static_cast<int>(op(value, parameter));
+}
+
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    return apply_mixed(asc::std::greater<void>{}, x, static_cast<short>(y));
+}
+}
+
+__global__ void apply_greater_is_transparent(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_greater_is_transparent::apply(input[i], parameter[i]);
+    }
 }
 ```
 

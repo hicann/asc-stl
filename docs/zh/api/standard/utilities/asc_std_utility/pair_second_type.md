@@ -48,16 +48,24 @@ using second_type = T2;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT · 由布局描述符推导步长类型
+
+输入提供非负步长。按 second_type 保存步长，计算下两行的位移。 一维网格每线程处理一条。输入 `[[0],[5]]` 得到 `[[0],[10]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_utility_pair_second_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::pair<int, int>::second_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Layout = asc::std::pair<int, unsigned>;
+    const Layout::second_type stride = static_cast<unsigned>(raw);
+    output[i] = static_cast<int>(2 * stride);
 }
 ```
 

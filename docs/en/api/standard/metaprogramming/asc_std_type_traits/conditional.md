@@ -57,18 +57,29 @@ template<class If, class Then> struct conditional<false, If, Then>;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Select an accumulator width
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_conditional {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // A true condition selects the first argument; a false condition selects the second
-    static_assert(asc::std::is_same_v<asc::std::conditional<true, int, long>::type, int>);
-    static_assert(asc::std::is_same_v<asc::std::conditional_t<false, int, long>, long>);
-    // Counterexample: a true condition does not select the second argument
-    static_assert(!asc::std::is_same_v<asc::std::conditional_t<true, int, long>, long>);
+    using Acc = typename asc::std::conditional<(sizeof(T) < sizeof(int)), int, T>::type;
+    return static_cast<Acc>(x) + static_cast<Acc>(y);
+}
+}
+
+__global__ void run_conditional(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_conditional::evaluate(left[i], right[i]);
+    }
 }
 ```
 

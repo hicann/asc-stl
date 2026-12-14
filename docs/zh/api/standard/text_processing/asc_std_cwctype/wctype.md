@@ -60,27 +60,26 @@ wctype_t wctype(const char* property) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。参数是以零结尾的 char 数组。名称 digit 对应有效分类标识。多一个 s 变成 digits，设备无法识别，返回零。另检查有效的 xdigit、空字符串与空指针。后两项只演示设备实现对无效名称返回 0 的行为。预期写入 `[1, 0, 1, 0, 0]`。
+### SIMT · 选择字段的字符分类策略
+
+策略 0 选择数字，1 选择空白，其他策略使用未知名称并返回 -1。每线程处理一条记录，输入 `[0,52,1,9,1,65,2,65]` 时输出 `[1,1,0,-1]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctype(__gm__ int* out)
+__global__ void select_tag_property(const int* input, int* output, unsigned count)
 {
-    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
-    const char unknown[] = {'d', 'i', 'g', 'i', 't', 's', '\0'};
-    out[0] = s::wctype(digit) != 0;
-    out[1] = s::wctype(unknown) != 0;
-    const char empty[] = {'\0'};
-    const char alternate[] = {'x', 'd', 'i', 'g', 'i', 't', '\0'};
-    out[2] = s::wctype(alternate) != 0;
-    out[3] = s::wctype(empty) != 0;
-    out[4] = s::wctype(nullptr) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int policy = input[2 * i];
+    const char* name = policy == 0 ? "digit" : (policy == 1 ? "space" : "missing");
+    const auto property = asc::std::wctype(name);
+    output[i] = property ? (asc::std::iswctype(input[2 * i + 1], property) != 0) : -1;
 }
 ```
-
 
 ## 关联API
 

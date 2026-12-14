@@ -45,12 +45,39 @@ Standard semantics reference: [cppreference `atomic`](https://en.cppreference.co
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Count compacted output elements
+
+The capability constant is 0. The example uses atomic_uintptr_t for integer element offsets. A compile-time assertion checks the implementation’s lock-free capability constant. Two tiles contribute their valid element counts. The accumulated count becomes the element offset for the next tile. Input [5,7] gives [12].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-static_assert(CANN_ASC_STL_ATOMIC_POINTER_LOCK_FREE == 0);
+__global__ void cann_asc_stl_atomic_pointer_lock_free_kernel(const int* input, int* output, void* storage)
+{
+    using Cell = asc::std::atomic_uintptr_t;
+    static_assert(CANN_ASC_STL_ATOMIC_POINTER_LOCK_FREE == 0);
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        cell->fetch_add(static_cast<typename Cell::value_type>(input[lane]), asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
+}
 ```
 
 ## Related APIs

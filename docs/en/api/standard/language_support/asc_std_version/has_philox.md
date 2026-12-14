@@ -38,23 +38,27 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. The flag is 1 for the counter-based Philox engine. Its two predefined types use 32-bit and 64-bit words. The round_count of philox4x32 is ten rounds per transformation. Expected output: `[32, 64, 10]`.
+Generate a deterministic sampling byte from each row seed. Use the low eight bits of the first Philox word, or return -1 to request externally supplied samples when the engine is absent. Inputs [0, 1, 2] produce [213, 112, 197].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_PHILOX
 #include <asc/std/random>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_philox(__gm__ int* out)
+__global__ void select_has_philox(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_PHILOX
-    out[0] = s::philox4x32::word_size;
-    out[1] = s::philox4x64::word_size;
-    out[2] = s::philox4x32::round_count;
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_PHILOX
+    asc::std::philox4x32 generator(static_cast<unsigned>(input[row]));
+    output[row] = static_cast<int>(generator() & 255u);
+#else
+    output[row] = -1;
+#endif
 }
 ```
 

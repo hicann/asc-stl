@@ -119,15 +119,22 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute exponents of finite nonzero magnitudes
+
+Each SIMT thread processes one record. Example input [0.5, 1, 8] yields approximately [-1, 0, 3].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_logb(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::logb(8.0F);
-    return result == 3.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::logb(x));
 }
 ```
 

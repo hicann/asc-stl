@@ -77,15 +77,38 @@ The return type is determined per prototype (`long double`). Returns the square 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute two-dimensional gradient magnitudes
+
+Generate the operator reference on the Host. Example input [0, 3, 4] with second inputs [−1, 2, 1] yields approximately [1, 3.6056, 4.1231].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_hypotl(const long double* input, const long double* reference, long double* output, unsigned count)
 {
-    const auto result = asc::std::hypotl(3.0L, 4.0L);
-    return result == 5.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const T y = reference[i];
+        output[i] = static_cast<T>(asc::std::hypotl(x,y));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0), T(3), T(4)};
+    const T reference[] = {T(-1), T(2), T(1)};
+    const T expected[] = {T(1), T(3.605551275464), T(4.1231056256177)};
+    T output[3];
+    calculate_hypotl(input, reference, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

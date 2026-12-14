@@ -71,16 +71,29 @@ constexpr bool operator<(nullopt_t left, const optional<T>& right) noexcept;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 比较两个可选优先级
+
+-1 表示未指定优先级，其余值非负。比较两份可选配置并写入 0 或 1。 一维网格每线程处理一条。输入 `[[-1,-1],[-1,3],[5,3],[4,4]]` 得到 `[[0],[1],[0],[0]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_operator_less(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> left(2);
-    asc::std::optional<int> right(3);
-    return (left < right) && (left < 3) && (2 < right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::optional<int> left, right;
+    if (row[0] >= 0) {
+        left.emplace(row[0]);
+    }
+    if (row[1] >= 0) {
+        right.emplace(row[1]);
+    }
+    output[i] = left < right;
 }
 ```
 

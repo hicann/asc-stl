@@ -82,18 +82,28 @@ constexpr pair<OutputIterator1, OutputIterator2> partition_copy(
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 统计通过和未通过的候选
+
+正工作量和等待项写入两个互不重叠的 GM 输出段，每段四槽。未占用槽填 -1，最后两项由返回的结束位置计算各段实际数量。一维网格每线程处理一行。输入行 `[1, 0, 0, 2], [4, 3, 2, 1]` 的结果为 `[1, 2, -1, -1, 0, 0, -1, -1, 2, 2], [4, 3, 2, 1, -1, -1, -1, -1, 4, 0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_partition_copy(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::partition_copy(values, values + 8, output, output + 8, predicate);
-    return result.first == output + 4 && result.second == output + 12 && output[0] == 2 && output[8] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* yes = output + 10 * i;
+    int* no = yes + 4;
+    asc::std::fill_n(yes, 8, -1);
+    const auto ends =
+        asc::std::partition_copy(row, row + 4, yes, no, [](int x) { return x > 0; });
+    yes[8] = static_cast<int>(ends.first - yes);
+    yes[9] = static_cast<int>(ends.second - no);
 }
 ```
 

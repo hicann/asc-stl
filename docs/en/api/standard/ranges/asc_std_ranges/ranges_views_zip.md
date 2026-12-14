@@ -66,14 +66,55 @@ Returns a view that traverses the two input ranges in lockstep, with the length 
 
 ## Example
 
-This Host example calibrates candidate scores: lazily scale each score, pair it with its correction, and write calibrated scores for subsequent threshold filtering. Unequal lengths stop at the shorter input, without reading absent corrections or overwriting the output tail.
+### SIMT programming: Accumulate filter taps up to the shorter input
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Pair up to three taps with weights 1, −1 and 2 and return their dot product. Input [2,0,−4,3] with valid length three yields -6.
+
+```cpp
+#include <asc/std/ranges>
+#include <asc/std/tuple>
+
+namespace row_views_zip {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    using Row = asc::std::ranges::subrange<int*>;
+    Row samples(data, data + length);
+    int weights[] = {1, -1, 2};
+    Row taps(weights, weights + 3);
+    auto view = asc::std::ranges::views::zip(samples, taps);
+    int result = 0;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += asc::std::get<0>(*it) * asc::std::get<1>(*it);
+    }
+    return result;
+}
+}
+
+__global__ void process_views_zip(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_zip::reduce(data, requested < 4 ? requested : 4);
+}
+```
+
+### Host programming: Cross-check unequal calibration arrays
+
+Pair transformed Host scores with corrections and verify that the output tail remains intact after the shorter input ends.
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/algorithm>
 #include <asc/std/tuple>
 
-bool example()
+bool verify_example()
 {
     int scores[] = {1, 6, -4, 3, 8};
     int correction[] = {0, -2, 7, 0};

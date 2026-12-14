@@ -65,21 +65,24 @@ wchar_t* wmemcpy(wchar_t* destination, const wchar_t* source, size_t count) noex
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Unpack a pair from a fixed-width frame
+
+A frame contains a flag and two payload units with no terminator. Copy both payload units into separate local storage before emitting them. Use a one-dimensional grid with one thread per row. `[1,0,90,0,20013,77]` gives `[0,90,20013,77]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void extract_pair(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemcpy(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[4] = {};
-    return example(output, L"abc", 3) == output && output[0] == L'a' && output[1] == L'b' && output[2] == L'c';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t pair[2];
+    asc::std::wmemcpy(pair, input + 3 * i + 1, 2);
+    output[2 * i] = static_cast<int>(pair[0]);
+    output[2 * i + 1] = static_cast<int>(pair[1]);
 }
 ```
 

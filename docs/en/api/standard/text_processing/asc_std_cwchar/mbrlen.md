@@ -66,21 +66,30 @@ size_t mbrlen(const char* input, size_t count, mbstate_t* state) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Inspect the first readable byte of a token
+
+Each row holds a byte value and its readable length (0 or 1). Output bytes consumed, encoding invalid input and insufficient input as -1 and -2. Use a one-dimensional grid, one thread per record. `[65,1,0,1,128,1,65,0]` gives `[1,0,-1,-2]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const char * input, asc::std::size_t count, asc::std::mbstate_t * state)
+__global__ void inspect_token_width(const int* input, int* output, unsigned count)
 {
-    return asc::std::mbrlen(input, count, state);
-}
-
-bool verify_example()
-{
-    asc::std::mbstate_t state{};
-    return example("A", 1, &state) == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char first = static_cast<char>(input[2 * i]);
+    const unsigned length = static_cast<unsigned>(input[2 * i + 1]);
+    const auto used = asc::std::mbrlen(&first, length, nullptr);
+    if (used == static_cast<asc::std::size_t>(-1)) {
+        output[i] = -1;
+    } else if (used == static_cast<asc::std::size_t>(-2)) {
+        output[i] = -2;
+    } else {
+        output[i] = static_cast<int>(used);
+    }
 }
 ```
 

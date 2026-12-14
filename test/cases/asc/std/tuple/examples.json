@@ -6,168 +6,147 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_as_tuple.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ignore.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "make_from_tuple.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "make_tuple.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tie.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_cat_function.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_cat_function_template.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_element_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simt"
     },
     "tuple_element_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_operator_assign.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_operator_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_operator_greater.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "tuple_operator_greater_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "tuple_operator_less.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "tuple_operator_less_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "tuple_operator_not_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "tuple_size_v.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_swap.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tuple_tuple.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     }
   }
 }

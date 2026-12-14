@@ -55,16 +55,29 @@ constexpr float asc::std::uniform_real_distribution<float>::min() const noexcept
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：按分布边界筛选增强样本
+
+按记录种子在 [0.5,1.5) 内抽取连续幅值因子。 只对输入达到下端点的记录启用扰动，其余保持原幅值。 每个线程读取一条记录的 token 和输入值，将处理结果写到同一位置。
 
 ```cpp
 #include <asc/std/random>
-#include <asc/std/limits>
 
-bool example()
+__global__ void process_uniform_real_distribution_min(const unsigned* tokens, const float* input,
+                               float* output, unsigned count)
 {
-    asc::std::uniform_real_distribution<float> distribution(2.0f, 5.0f);
-    return distribution.min() == 2.0f;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned token = tokens[i];
+    const float value = input[i];
+    using Engine = asc::std::minstd_rand;
+    using Distribution = asc::std::uniform_real_distribution<float>;
+    Engine engine(token);
+    Distribution distribution(0.5f, 1.5f);
+    const auto bound = distribution.min();
+    const float gain = value >= bound ? static_cast<float>(distribution(engine)) : 1.0f;
+    output[i] = value * gain;
 }
 ```
 

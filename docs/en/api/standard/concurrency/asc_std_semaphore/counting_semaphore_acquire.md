@@ -56,24 +56,39 @@ If the operation can wait, the threads responsible for the remaining arrivals or
 
 ## Example
 
-Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The initial nonblocking attempt returns false because there are no permits. acquire() takes no arguments and returns void. Release two permits before calling it so there is no blocking. Exactly one permit remains available afterwards. Expected output: `[0, 1, 0]`.
+### SIMT programming: Acquire a published tile scale
+
+Thread 0 publishes a scale shared by two channels and releases two permits. Threads 1 and 2 each acquire one before reading the scale. With scale 3 and channel values 5 and 7, the output is [15,21].
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::counting_semaphore<2>)` bytes aligned to `alignof(asc::std::counting_semaphore<2>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore_acquire(int* out, void* storage)
+__global__ void acquire_tile_scale(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::counting_semaphore<2>;
-    auto* gate = ::new (storage) Counter(0);
-    out[0] = gate->try_acquire();
-    gate->release(2);
-    gate->acquire();
-    out[1] = gate->try_acquire();
-    out[2] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::counting_semaphore<2>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0];
+        slots->release(2);
+    }
+    asc_syncthreads();
+    if (lane == 1 || lane == 2) {
+        slots->acquire();
+        output[lane - 1] = partials[0] * input[lane];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

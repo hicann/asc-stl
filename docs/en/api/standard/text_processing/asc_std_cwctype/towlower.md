@@ -60,24 +60,23 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. Both the input and result are wint_t. A and Z convert to a and z. An existing lowercase a is unchanged. The digit 7 keeps its code 55. WEOF is returned unchanged, so the last comparison is true. The extra input is the valid non-ASCII wide character U+00C9. The device leaves that wide character unchanged. Expected output: `[97, 122, 97, 55, 1, 1]`.
+### SIMT · normalize case-insensitive keys
+
+Lowercase ASCII capitals and preserve other code units. Each item contains 1 wide character value of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[71, 80, 85, 937]` yield `[103, 112, 117, 937]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_towlower(__gm__ int* out)
+__global__ void wide_normalize_ascii_keys(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::towlower(L'A'));
-    out[1] = static_cast<int>(s::towlower(L'Z'));
-    out[2] = static_cast<int>(s::towlower(L'a'));
-    out[3] = static_cast<int>(s::towlower(L'7'));
-    out[4] = s::towlower(WEOF) == WEOF;
-    out[5] = s::towlower(0xc9u) == 0xc9u;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<int>(asc::std::towlower(input[i]));
 }
 ```
-
 
 ## Related APIs
 

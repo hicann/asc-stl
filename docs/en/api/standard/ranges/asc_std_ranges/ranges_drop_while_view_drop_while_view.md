@@ -71,22 +71,45 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Skip leading zero padding
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_drop_while_view_drop_while_view {
+struct Operation {
+    CANN_ASC_STL_API bool operator()(int value) const { return value == 0; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    auto predicate = [](int value) { return value < 3; };
-    asc::std::ranges::drop_while_view<Base, decltype(predicate)> view(base, predicate);
-    return *view.begin() == 3;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    Operation operation{};
+    asc::std::ranges::drop_while_view<Row, Operation> view(row, operation);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_drop_while_view_drop_while_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_drop_while_view_drop_while_view::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

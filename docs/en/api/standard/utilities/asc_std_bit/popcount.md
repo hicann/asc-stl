@@ -66,18 +66,24 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count all set bits. Decimal 165 is binary 10100101, with four set bits. Expected output in order: `[0, 1, 4]`.
+### SIMT programming: Compute Hamming distance between binary descriptors
+
+Each thread reads a pair of adjacent 32-bit binary descriptors. XOR marks mismatches, and `popcount` counts them. Pairs `(0xa5, 0xa1)` and `(0x00, 0xff)` have distances 1 and 8. The input contains `2 × count` words.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_popcount(__gm__ int* out)
+__global__ void hamming_distance(const unsigned* descriptors, int* distances, unsigned count)
 {
-    out[0] = s::popcount(static_cast<unsigned char>(0));
-    out[1] = s::popcount(static_cast<unsigned char>(128));
-    out[2] = s::popcount(static_cast<unsigned char>(165));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned changed = descriptors[2 * i] ^ descriptors[2 * i + 1];
+    distances[i] = asc::std::popcount(changed);
 }
 ```
 

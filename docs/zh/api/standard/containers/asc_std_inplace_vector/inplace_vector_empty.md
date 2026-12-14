@@ -59,17 +59,27 @@ constexpr bool empty() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个线程处理一行 4 个候选路由分数，负数表示无效。输出此行是否需要调度。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [1, 0, 1]。
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_empty(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(1)) return false;
-    if (!values.try_push_back(3)) return false;
-    return !values.empty();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    output[row] = scores.empty() ? 0 : 1;
 }
 ```
 

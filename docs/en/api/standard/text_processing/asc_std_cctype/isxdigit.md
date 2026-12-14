@@ -60,26 +60,31 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The function takes an int code representable by unsigned char. A hexadecimal digit is in 0–9, A–F, or a–f. G lies beyond the alphabetic limit. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 1, 0, 0, 0]`.
+### SIMT programming · decode a hexadecimal feature digit
+
+Validate each byte, then map digits and uppercase or lowercase A through F to 0 through 15. Use 255 as the invalid marker. Cover `count` items with a one-dimensional grid. The input has `count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isxdigit(__gm__ int* out)
+__global__ void decode_hex_feature(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isxdigit('9') != 0;
-    out[1] = s::isxdigit('F') != 0;
-    out[2] = s::isxdigit('f') != 0;
-    out[3] = s::isxdigit('G') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::isxdigit(high_byte) != 0;
-    out[5] = s::isxdigit(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int byte = input[i];
+    if (!asc::std::isxdigit(byte)) {
+        output[i] = 255;
+        return;
+    }
+    output[i] = static_cast<unsigned char>(
+        asc::std::isdigit(byte) ? byte - '0' : asc::std::tolower(byte) - 'a' + 10);
 }
 ```
 
+`"0aF-G"` → `[0, 10, 15, 255, 255]`.
 
 ## Related APIs
 

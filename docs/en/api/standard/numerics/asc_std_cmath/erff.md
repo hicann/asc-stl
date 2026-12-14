@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the error functio
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute GELU activations
+
+Each SIMT thread processes one record. Example input [-1, 0, 2] yields approximately [-0.15866, 0, 1.9545].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_erff(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::erff(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(T(0.5)*x*(T(1)+asc::std::erff(x*T(0.7071067811865475244))));
 }
 ```
 

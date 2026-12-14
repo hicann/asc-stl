@@ -44,20 +44,34 @@ template<class T> struct is_null_pointer;
 
 - 提供特征类及其对应的 _v辅助形式。
 
+已有反例中，`asc::std::is_null_pointer_v<void*>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：管理局部校准值的访问方式
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_null_pointer {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：nullptr_t 及其 cv 限定形式是空指针类型
-    static_assert(asc::std::is_null_pointer<asc::std::nullptr_t>::value);
-    static_assert(asc::std::is_null_pointer_v<const asc::std::nullptr_t>);
-    // 反例：void* 是普通指针，不是空指针类型
-    static_assert(!asc::std::is_null_pointer_v<void*>);
+    static_assert(asc::std::is_null_pointer<decltype(nullptr)>::value);
+    const T* bias = x == 0 ? nullptr : &y;
+    return bias ? x - *bias : x;
+}
+}
+
+__global__ void run_is_null_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_null_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

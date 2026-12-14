@@ -46,18 +46,30 @@ template<class T> struct remove_const;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Derive the local sample value type
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_remove_const {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: remove_const removes only the top-level const, and the volatile qualification is preserved
-    static_assert(asc::std::is_same_v<asc::std::remove_const_t<const int>, int>);
-    static_assert(asc::std::is_same_v<typename asc::std::remove_const<const volatile int>::type, volatile int>);
-    // Counterexample: the non-const type int stays unchanged
-    static_assert(asc::std::is_same_v<asc::std::remove_const_t<int>, int>);
+    using Sample = typename asc::std::remove_const<const T>::type;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_remove_const(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_remove_const::evaluate(left[i], right[i]);
+    }
 }
 ```
 

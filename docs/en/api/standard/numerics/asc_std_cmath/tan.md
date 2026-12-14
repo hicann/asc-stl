@@ -133,15 +133,43 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute slopes from orientation angles
+
+Each SIMT thread processes one record. Example input [-0.5, 0, 0.5] yields approximately [-0.5463, 0, 0.5463].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_tan(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::tan(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::tan(x));
+}
+```
+
+### SIMT programming: Apply tan to complex frequency responses
+
+Inputs store alternating real and imaginary components. Each thread transforms one bin and writes both components of the result.
+
+```cpp
+#include <asc/std/cmath>
+#include <asc/std/complex>
+
+__global__ void transform_iq_tan(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> z(input[2 * i], input[2 * i + 1]);
+    const auto result = asc::std::tan(z);
+    output[2 * i] = result.real();
+    output[2 * i + 1] = result.imag();
 }
 ```
 

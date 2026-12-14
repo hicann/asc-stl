@@ -47,16 +47,23 @@ static constexpr bool is_steady = false;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Inputs are system timestamps already captured on the Host, in nanoseconds. Represent each tick count as a device-side time point and export its epoch offset. This clock does not guarantee monotonicity. Inputs [0, 1709164800000000345, -1] produce [0, 1709164800000000345, -1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_system_clock_is_steady(const long long* input, long long* output, unsigned count)
 {
-    static_assert(!asc::std::chrono::system_clock::is_steady);
-    asc::std::chrono::system_clock::time_point epoch{};
-    return epoch.time_since_epoch().count() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Clock = asc::std::chrono::system_clock;
+    const Clock::rep raw = input[row];
+    const Clock::time_point report{Clock::duration{raw}};
+    static_assert(!Clock::is_steady);
+    output[row] = static_cast<long long>(report.time_since_epoch().count());
 }
 ```
 

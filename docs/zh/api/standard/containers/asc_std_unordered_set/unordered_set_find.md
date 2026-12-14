@@ -69,37 +69,42 @@ iterator find(const Key& key) noexcept;
 
 ## 调用示例
 
-以下Host片段使用显式提供的分配器；设备端须使用在目标执行位置可调用的分配器。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。查找标签 2；命中时返回该标签，未命中返回 0。 每行最后附加一个待查询标签，示例中为 2。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 0]。
 
 ```cpp
 #include <asc/std/unordered_set>
-#include <memory>
-#include <functional>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_set<int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
+    alignas(Table) unsigned char table[sizeof(Table)];
 };
 
-bool example()
+__global__ void group_unordered_set_find(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::unordered_set<int, ::std::hash<int>, ::std::equal_to<int>, example_allocator<int>>;
-    sequence values(example_allocator<int>{});
-    values.insert(7);
-    const auto found = values.find(7);
-    return found != values.end() && *found == 7 && values.find(8) == values.end();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    auto& bins = *::new (storage->table) Table{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[5 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            bins.insert(id);
+        }
+    }
+    auto hit = bins.find(input[5 * row + 4]);
+    output[row] = hit == bins.end() ? 0 : *hit;
+    bins.~Table();
 }
 ```
 

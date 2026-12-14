@@ -60,26 +60,26 @@ int ispunct(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。感叹号和波浪号是标点。数字 9 和空格均不属于标点。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 1, 0, 0, 0, 0]`。
+### SIMT 编程 · 标记标点分隔符
+
+标识符允许下划线。扫描文本时在其他 ASCII 标点处写 1，用于后续切分 token；空格由单独的空白规则处理。使用一维网格覆盖 `count` 项。输入有 `count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_ispunct(__gm__ int* out)
+__global__ void mark_token_delimiters(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::ispunct('!') != 0;
-    out[1] = s::ispunct('~') != 0;
-    out[2] = s::ispunct('9') != 0;
-    out[3] = s::ispunct(' ') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::ispunct(high_byte) != 0;
-    out[5] = s::ispunct(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned char byte = input[i];
+    output[i] = byte != '_' && asc::std::ispunct(byte);
 }
 ```
 
+`"a_b,c!"` → `[0, 0, 0, 1, 0, 1]`。
 
 ## 关联API
 

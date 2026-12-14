@@ -48,22 +48,21 @@ The platform must provide an integer type exactly 64 bits wide. The minimum-widt
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. int64_t is an exactly 64-bit signed integer type. Multiply the size in bytes by CHAR_BIT to recover the width in bits. The minimum is negative, and adding the maximum to it gives −1. Expected output: `[64, 1, 1]`.
+### SIMT programming: Compute timestamp deltas
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. For each pair of unsigned 32-bit timestamps, subtract the reference time from the observation time. Widen first so negative deltas and positive deltas larger than a signed 32-bit value are representable. Pairs `[4294967295,0]`, `[0,4294967295]`, `[5,5]` produce `[-4294967295,4294967295,0]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_int64_t(__gm__ int* out)
+__global__ void timestamp_deltas(const asc::std::uint32_t* timestamp_pairs, asc::std::int64_t* delta, unsigned count)
 {
-    using T = s::int64_t;
-    constexpr T low = INT64_MIN;
-    constexpr T high = INT64_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low < 0;
-    out[2] = low + high == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto pair = timestamp_pairs + 2 * i;
+    delta[i] = static_cast<asc::std::int64_t>(pair[1]) - pair[0];
 }
 ```
 

@@ -87,23 +87,62 @@ constexpr from_chars_result from_chars(const char* first, const char* last, unsi
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming: Parse one quantization record per row
+
+Each seven-character ASCII record has a three-digit decimal channel ID, a two-character signed offset and two hexadecimal flag digits. Parse these into `unsigned`, `signed char` and `unsigned char`. The three-int output row is published only after complete consumption of all fields. Errors produce `[-1, 0, 0]`. Rows `"007-180"` and `"128+27f"` produce `[7, -1, 128]` and `[-1, 0, 0]`; the leading plus in the second offset is invalid.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void parse_quantization_records(const char* records, int* values, unsigned count)
 {
-    const char input[] = "42";
-    int value = 0;
-    const auto result = asc::std::from_chars(input, input + 2, value);
-    if (result.ptr != input + 2 || result.ec != asc::std::errc{} || value != 42) {
-        return false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    const char partial[] = "42x";
-    const auto prefix = asc::std::from_chars(partial, partial + 3, value);
-    const bool whole_field = prefix.ec == asc::std::errc{} && prefix.ptr == partial + 3;
-    return prefix.ec == asc::std::errc{} && prefix.ptr == partial + 2 && !whole_field;
+    const char* row = records + 7 * i;
+    unsigned channel = 0;
+    signed char offset = 0;
+    unsigned char flags = 0;
+    const auto a = asc::std::from_chars(row, row + 3, channel);
+    const auto b = asc::std::from_chars(row + 3, row + 5, offset);
+    const auto c = asc::std::from_chars(row + 5, row + 7, flags, 16);
+    const bool valid = a && b && c && a.ptr == row + 3 && b.ptr == row + 5 && c.ptr == row + 7;
+    values[3 * i] = valid ? static_cast<int>(channel) : -1;
+    values[3 * i + 1] = valid ? offset : 0;
+    values[3 * i + 2] = valid ? flags : 0;
+}
+```
+
+### SIMD programming: Gather feature tiles selected by two-character IDs
+
+Each vector core handles one output tile. It loads its two decimal ASCII characters from `order` into an ordinary local array, parses the tile ID with `from_chars` and then copies eight unsigned values for a valid ID. Use separate, 32-byte-aligned tile input and output buffers. With three cores, three input tiles and fields `["02", "00", "99"]`, the first two outputs receive input tiles 2 and 0. The invalid third field leaves the last output tile at its initial value.
+
+```cpp
+#include <asc/std/charconv>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_named_tiles(__gm__ const char* order, __gm__ unsigned* input,
+                                              __gm__ unsigned* output, unsigned input_tiles)
+{
+    asc_init();
+    const asc::std::size_t row = block_idx;
+    const char digits[2] = {order[2 * row], order[2 * row + 1]};
+    unsigned id = 0;
+    const auto parsed = asc::std::from_chars(digits, digits + 2, id);
+    if (!parsed || parsed.ptr != digits + 2 || id >= input_tiles) {
+        return;
+    }
+    __ubuf__ unsigned tile[8];
+    asc_copy_gm2ub(tile, input + static_cast<asc::std::size_t>(id) * 8, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

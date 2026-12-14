@@ -10,6 +10,8 @@ Provides standard mathematical constants such as pi and the natural constant e
 
 Each of the 13 mathematical constants has three declarations. A named double object holds an independently rounded binary64 value. Two variable templates, one in asc::std and one in asc::std::numbers, provide the binary32 value and accept only float. All three forms are available in C++17 and C++20. A 950 AI Core can use the named double during constant evaluation to produce integer outputs. The device compiler restricts runtime FP64 multiplication. [Header declarations](../../../../../../include/asc/std/numbers) · [Precision checks](../../../../../../test/cases/asc/std/numbers/constants.pass.cpp)
 
+Use [pi_v](pi_v.md) to convert phase units, [ln2](numbers_ln2.md) to convert entropy from bits to nats and [inv_sqrt3](numbers_inv_sqrt3.md) to calculate the standard deviation of uniform noise. Each page shows indexed samples and contiguous vector tiles.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

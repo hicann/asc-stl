@@ -65,16 +65,23 @@ constexpr bool operator<(type_identity_t<basic_string_view<C, T>> left, basic_st
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 检查严格有序的键区间
+
+一条记录包含两个两字符 ASCII 键。合法区间须满足 A0 < 起点 < 终点 < Z9。比较按字典序，端点相等时返回 0。输入 (B2,C1)、(C1,C1)、(A0,C1)、(C1,Z9) 得到 [1, 0, 0, 0]。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void check_key_interval(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("3");
-    return (left < right) && (left < "3") && ("2" < right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view start(row, 2);
+    const asc::std::string_view end(row + 2, 2);
+    output[i] = "A0" < start && start < end && end < "Z9";
 }
 ```
 

@@ -81,18 +81,26 @@ constexpr weekday& operator=(weekday&& other) noexcept;
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+Each schedule record supplies weekday in that order. Copy the rule snapshot, move-assign the dispatch object and read the resulting weekday. Inputs [4, 5, 0] produce [4, 5, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::weekday value = chrono::weekday{1};
-    const auto source = chrono::weekday{3};
-    value = source;
-    return value.c_encoding() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    Rule dispatch = rule;
+    dispatch = rule;
+    Rule snapshot = rule;
+    dispatch = static_cast<Rule&&>(snapshot);
+    output[row] = static_cast<int>(dispatch.c_encoding());
 }
 ```
 

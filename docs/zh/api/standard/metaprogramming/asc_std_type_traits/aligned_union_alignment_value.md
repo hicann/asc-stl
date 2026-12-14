@@ -49,12 +49,35 @@ static_assert(storage::alignment_value == (alignof(int) > alignof(float) ? align
 
 ## 调用示例
 
-以下Host片段用具体类型实参实例化本页类型特征。
+### SIMT 编程：暂存定宽描述符的字节表示
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回按位与的结果。
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-static_assert((asc::std::aligned_union<16, int, float>::alignment_value) == (alignof(int) > alignof(float) ? alignof(int) : alignof(float)));
+namespace traits_aligned_union_alignment_value {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Storage = asc::std::aligned_union<sizeof(T), T, float>;
+    alignas(Storage::alignment_value) unsigned char bytes[sizeof(T)];
+    asc::std::memcpy(&bytes, &x, sizeof(T));
+    T restored{};
+    asc::std::memcpy(&restored, &bytes, sizeof(T));
+    return restored & y;
+}
+}
+
+__global__ void run_aligned_union_alignment_value(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_aligned_union_alignment_value::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

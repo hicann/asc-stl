@@ -42,20 +42,25 @@
 
 ## 调用示例
 
-`out` 指向能容纳 6 个 `int` 的全局内存。在 950PR 上， sig_atomic_t 边界为 −2147483648 和 2147483647，wint_t 的边界为 0 和 4294967295。中间两项使用 wchar_t 自身的 numeric_limits。六个比较均为真。预期输出 `[1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：检查诊断记录的字段范围
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。为目标端诊断记录转换 64 位整数字段。每个线程根据目标的三对上下界输出可表示性位掩码，位 0、1、2 分别对应 `sig_atomic_t`、`wchar_t`、`wint_t`。950PR 上三组边界都能放进 `int64_t`。输入 `[-1,0,2147483647,4294967295,4294967296]` 时输出 `[3,7,7,4,0]`。示例仅检查字段范围；字符编码、输入结束标记和信号处理各有独立语义。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cstdint_signal_wide_limits(__gm__ int* out)
+__global__ void mark_exportable_fields(const asc::std::int64_t* values, asc::std::uint8_t* fields, unsigned count)
 {
-    out[0] = SIG_ATOMIC_MIN == (-2147483647 - 1);
-    out[1] = SIG_ATOMIC_MAX == 2147483647;
-    out[2] = WCHAR_MIN == asc::std::numeric_limits<wchar_t>::lowest();
-    out[3] = WCHAR_MAX == asc::std::numeric_limits<wchar_t>::max();
-    out[4] = WINT_MIN == 0;
-    out[5] = WINT_MAX == 4294967295U;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto value = values[i];
+    const bool status = value >= SIG_ATOMIC_MIN && value <= SIG_ATOMIC_MAX;
+    const bool wide_char = value >= WCHAR_MIN && value <= WCHAR_MAX;
+    const bool wide_io = value >= static_cast<asc::std::int64_t>(WINT_MIN)
+                      && value <= static_cast<asc::std::int64_t>(WINT_MAX);
+    fields[i] = static_cast<asc::std::uint8_t>(status | (wide_char << 1) | (wide_io << 2));
 }
 ```
 

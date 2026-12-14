@@ -38,31 +38,42 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1，可使用分配器适配函数。LocalAllocator 从调用者预留的 3 个 int 中借出空间，只提供 allocate(size_t)。请求 2 个元素时，库调用它并返回原指针和请求数量 2。预期写入 `[1, 2]`。
+为行宽和填充量申请两个槽。调用者为单次申请准备两个 int，分配器使用这块存储；备用分支直接写入相同的两个槽。 输入 [3, 0, 9]，输出 [7, 4, 13]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
 #include <asc/std/memory>
+#endif
 
-namespace s = asc::std;
-
-struct LocalAllocator {
+struct RowSlots {
     using value_type = int;
-    int* storage;
-    CANN_ASC_STL_API int* allocate(s::size_t) { return storage; }
+    int* slots;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        return n == 2 ? slots : nullptr;
+    }
 };
 
-extern "C" __global__ __vector__ void example_version_has_allocate_at_least(__gm__ int* out)
+__global__ void select_has_allocate_at_least(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
-    int buffer[3] = {};
-    LocalAllocator alloc{buffer};
-    const auto result = s::allocate_at_least(alloc, 2);
-    out[0] = result.ptr == buffer;
-    out[1] = static_cast<int>(result.count);
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int slots[2];
+#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+    RowSlots allocator{slots};
+    const auto pair = asc::std::allocate_at_least(allocator, 2);
+    pair.ptr[0] = input[row];
+    pair.ptr[1] = 4;
+    output[row] = pair.ptr[0] + pair.ptr[1];
+#else
+    slots[0] = input[row];
+    slots[1] = 4;
+    output[row] = slots[0] + slots[1];
+#endif
 }
 ```
 

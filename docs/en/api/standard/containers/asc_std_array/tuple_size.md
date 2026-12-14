@@ -127,34 +127,63 @@ struct tuple_size<ranges::subrange<Iter, Sent, Kind>>;
 
 ## Example
 
-The kernel writes 10 integers to `out` in global memory. The type alone determines the count. Const and volatile qualifications preserve the three-element array’s count. The empty array and empty tuple have count 0. The integer sequence contains three constants. A pair, a complex number and a subrange each expose two components. For subrange these are its iterator and sentinel. Expected output: `[3, 3, 3, 0, 0, 3, 2, 3, 2, 2]`.
+### SIMD programming
+
+The input has three channel planes containing two tiles each. Interleave the channels by spatial position. tuple_size obtains the channel count from the descriptor type at compile time. Six cores write input tiles 0, 2, 4, 1, 3, 5.
+
+Each tile contains eight consecutive unsigned values. Use separate 32-byte-aligned buffers and launch one core per output tile. MTE3 writes the tile after the input transfer completes.
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/tuple>
-#include <asc/std/utility>
-#include <asc/std/complex>
-#include <asc/std/ranges>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_tuple_size(__gm__ int* out)
+__global__ __vector__ void transpose_three_channels(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    using A = s::array<int, 3>;
-    using R = s::ranges::subrange<int*>;
-    out[0] = s::tuple_size<const A>::value;
-    out[1] = s::tuple_size<volatile A>::value;
-    out[2] = s::tuple_size<const volatile A>::value;
-    out[3] = s::tuple_size<s::array<int, 0>>::value;
-    out[4] = s::tuple_size<s::tuple<>>::value;
-    out[5] = s::tuple_size<s::tuple<short, int, char>>::value;
-    out[6] = s::tuple_size<s::pair<int, int>>::value;
-    out[7] = s::tuple_size<s::integer_sequence<int, 8, 13, 21>>::value;
-    out[8] = s::tuple_size<s::complex<float>>::value;
-    out[9] = s::tuple_size<R>::value;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    using Channels = asc::std::array<unsigned, 3>;
+    constexpr unsigned channels = asc::std::tuple_size<Channels>::value;
+    const unsigned channel = tile % channels;
+    const unsigned position = tile / channels;
+    const unsigned source = channel * 2 + position;
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
 }
 ```
+
+### SIMT programming
+
+Group the signal into adjacent pairs of unsigned components. Each thread sums the squares of one pair, using tuple_size for both the input stride and the loop bound. Components range from 0 to 255. Pairs (3, 4) and (5, 12) produce [25, 169].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
+
+```cpp
+#include <asc/std/array>
+
+__global__ void pair_energy(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Pair = asc::std::array<unsigned, 2>;
+    constexpr auto width = asc::std::tuple_size<const Pair>::value;
+    Pair samples{};
+    unsigned energy = 0;
+    for (unsigned c = 0; c < width; ++c) {
+        samples[c] = input[width * i + c];
+        energy += samples[c] * samples[c];
+    }
+    output[i] = energy;
+}
+```
+
+The same trait gives the number of components of other descriptors. `asc::std::tuple_size<asc::std::pair<unsigned, short>>::value` is 2. A `complex<float>` and a `ranges::subrange<int*>` also have two components, the real and imaginary parts or the beginning and end. An `integer_sequence<int, 2, 4, 8>` has three elements, while a `tuple<>` and an `array<int, 0>` have zero. These types belong to `asc::std`.
 
 ## Related APIs
 

@@ -77,17 +77,25 @@ No parameters.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+Each schedule record supplies year in that order. Advance or rewind the schedule in years. Use postfix followed by prefix and emit the original and final fields. Inputs [2024, 2025, 2025] produce [2024, 2022, 2025, 2023, 2025, 2023] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_operator_decrement(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2};
-    const auto previous = value--;
-    auto& current = --value;
-    return static_cast<int>(previous) == 2 && static_cast<int>(value) == 0 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    const auto first = rule--;
+    --rule;
+    output[2 * row + 1] = static_cast<int>(static_cast<int>(rule));
+    output[2 * row] = static_cast<int>(static_cast<int>(first));
 }
 ```
 

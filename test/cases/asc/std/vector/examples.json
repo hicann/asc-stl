@@ -6,223 +6,203 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_allocator_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_begin.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_capacity.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_clear.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_const_iterator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_const_pointer.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_const_reference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_data.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_destructor_vector.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_difference_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_emplace_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_empty.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_end.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_get_allocator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_iterator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_operator_assign.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_operator_subscript.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_pointer.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_pop_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_push_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_reference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_reserve.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_size.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_size_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "vector_value_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "vector_vector.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     }
   }
 }

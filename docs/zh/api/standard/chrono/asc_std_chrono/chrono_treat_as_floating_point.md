@@ -54,16 +54,22 @@ template<class Rep> struct treat_as_floating_point;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+排程以半秒单位给出，检查浮点计数类型能够表示分数秒，再转换为整毫秒。 输入 [1, 2, 5]，按行输出 [500, 1000, 2500]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_treat_as_floating_point(const int* input, int* output, unsigned count)
 {
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Interval = asc::std::chrono::duration<float>;
     static_assert(asc::std::chrono::treat_as_floating_point<float>::value);
-    static_assert(!asc::std::chrono::treat_as_floating_point<int>::value);
-    return true;
+    const Interval half{0.5f * input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::duration_cast<asc::std::chrono::milliseconds>(half).count());
 }
 ```
 

@@ -80,17 +80,29 @@ constexpr asc::std::optional<T&>& operator=(const asc::std::optional<T&>&) noexc
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; the object must be confirmed to be in the engaged state before accessing the value.
+### SIMT · Rebind a writable target according to a flag
+
+Input 1 binds the reference to a local work slot and 0 leaves it unbound. The referenced object outlives use of the optional. One thread handles each record. Input `[[1],[0]]` gives `[[5],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_t_operator_assign(const int* input, int* output, unsigned count)
 {
-    int value = 7;
-    asc::std::optional<int&> reference(value);
-    reference = asc::std::nullopt;
-    return !reference.has_value() && value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int scratch = 4;
+    asc::std::optional<int&> slot = raw ? asc::std::optional<int&>(scratch) : asc::std::optional<int&>{};
+    int backup = 7;
+    if (!slot) {
+        slot = asc::std::optional<int&>(backup);
+    }
+    *slot += 1;
+    output[i] = *slot;
 }
 ```
 

@@ -46,20 +46,30 @@ template<class T> struct is_copy_constructible;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Construct local accumulator or candidate state
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_copy_constructible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_copy {};
-    struct no_copy { no_copy(const no_copy&) = delete; };
-    // Positive example: both int and sample_copy are copy constructible
-    static_assert(asc::std::is_copy_constructible<int>::value);
-    static_assert(asc::std::is_copy_constructible_v<sample_copy>);
-    // Counterexample: no_copy with a deleted copy constructor is not copy constructible
-    static_assert(!asc::std::is_copy_constructible_v<no_copy>);
+    static_assert(asc::std::is_copy_constructible<T>::value);
+    T candidate(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_copy_constructible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_copy_constructible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

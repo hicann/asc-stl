@@ -66,23 +66,87 @@ template<class CharT, class Traits, class Allocator> class basic_string;
 
 ## 调用示例
 
-以下Host示例使用显式分配器，并在字符串存活期间观察自身来源操作。
+### SIMT
+
+每线程读取一个 4 字节 ASCII 标签，遇到零就结束。每线程使用独立的 64 字节 GM 工作区，调用者须提供至少 64 × count 字节。为非空标签追加斜杠，再追加其自身内容作为双段路径。输出路径长度。 输入 “ab”、填满字段的 “xyzz”、全零字段，得到 [6, 10, 0]。
 
 ```cpp
-#include <memory>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__global__ void labels_basic_string(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    ::std::allocator<char> allocator;
-    using S = asc::std::basic_string<char, asc::std::char_traits<char>, ::std::allocator<char>>;
-    S value("abcdefghijklmnopqrstuvwx", allocator);
-    value.append(value.data());
-    if (value.size() != 48) return false;
-    value = value.c_str();
-    if (value.size() != 48) return false;
-    value = value.data() + 1;
-    return value.size() == 47 && value.front() == 'b' && value.back() == 'x';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    Label tag{alloc};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    if (!tag.empty()) {
+        tag.push_back('/');
+        tag.append(tag.c_str());
+    }
+    output[row] = static_cast<int>(tag.size());
+}
+```
+
+### SIMD
+
+每核读取 4 个字节，将非零前缀追加到本核的标签，向 8 个下游分片广播其长度。输入 “ab”、填满字段的 “xyzz”、全零字段，分别得到 8 个 2、4、0。输出按 32 字节对齐。
+
+```cpp
+#include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include "c_api/asc_simd.h"
+
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__simd_vf__ inline void fill_widths(__ubuf__ int* dst, int width)
+{
+    unsigned lanes = 8;
+    vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, width, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void broadcast_label_width(__gm__ char* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    alignas(16) unsigned char bytes[64];
+    asc::monotonic_arena arena(bytes, sizeof(bytes));
+    Label tag{Alloc{arena}};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    __ubuf__ int widths[8];
+    fill_widths(widths, static_cast<int>(tag.size()));
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, widths, sizeof(widths));
+    asc_sync();
 }
 ```
 

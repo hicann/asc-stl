@@ -40,18 +40,21 @@ The range of plain `char` depends on the compilation target and options. Use `si
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<char>::max()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Check compact class IDs
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Before compacting nonnegative class IDs to a plain `char` field, use `CHAR_MAX` to mark representable IDs. `ids` and `fits` each hold `count` entries. For `[0,127,128,255,256]` the result is `[1,1,0,0,0]` with signed eight-bit `char` and `[1,1,1,1,0]` with unsigned eight-bit `char`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_char_max(__gm__ int* out)
+__global__ void mark_compact_ids(const unsigned* ids, unsigned* fits, unsigned count)
 {
-    using T = char;
-    const T edge = CHAR_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    fits[i] = ids[i] <= static_cast<unsigned>(CHAR_MAX);
 }
 ```
 

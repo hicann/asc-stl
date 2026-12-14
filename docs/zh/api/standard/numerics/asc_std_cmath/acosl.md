@@ -68,15 +68,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：从方向余弦恢复夹角
+
+Host 侧为算子生成参考输出。 输入示例 [-1, 0, 1]，输出约为 [3.1416, 1.5708, 0]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_acosl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::acosl(1.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::acosl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1), T(0), T(1)};
+    const T expected[] = {T(3.1415926535898), T(1.5707963267949), T(0)};
+    T output[3];
+    calculate_acosl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

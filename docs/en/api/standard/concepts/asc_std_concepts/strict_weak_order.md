@@ -60,26 +60,84 @@ R is the binary predicate type. T and U are the element types. Calls with (T,T),
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Less takes two ints, and short arguments convert to int. An int* cannot convert to int, making the mixed pointer case fail. Integer less-than never puts a value before itself, and the ordering is transitive. The compiler checks call expressions. The implementer also needs to ensure the ordering laws hold. LessEqual passes the type check, yet it orders 2 before itself. This violates the irreflexivity required of a strict weak order. Expected output: `[1, 0, 1, 1, 1]`.
+### SIMT programming: Select candidates using a strict weak order
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
+namespace concept_strict_weak_order {
 struct Less {
-    CANN_ASC_STL_API bool operator()(int a, int b) const { return a < b; }
+    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
-struct LessEqual { CANN_ASC_STL_API bool operator()(int a, int b) const { return a <= b; } };
-
-extern "C" __global__ __vector__ void example_concepts_strict_weak_order(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::strict_weak_order<Less, int, short>;
-    out[1] = s::strict_weak_order<Less, int, int*>;
-    out[2] = s::strict_weak_order<Less, int, int>;
-    out[3] = s::strict_weak_order<LessEqual, int, int>;
-    out[4] = LessEqual{}(2, 2);
+    static_assert(asc::std::strict_weak_order<Less, T, T>);
+    return Less{}(x, y) ? x : y;
+}
+}
+
+__global__ void apply_strict_weak_order(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_strict_weak_order::select(left[i], right[i]);
+    }
+}
+```
+
+### SIMD programming: Derive a shared vector gain from channel metadata
+
+Control code selects a gain from two metadata fields per channel. Scale eight contiguous float features with the selected value. The helper enforces the type requirement on the metadata operation.
+
+```cpp
+#include <asc/std/concepts>
+
+namespace concept_strict_weak_order {
+struct Less {
+    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
+};
+
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
+{
+    static_assert(asc::std::strict_weak_order<Less, T, T>);
+    return Less{}(x, y) ? x : y;
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_strict_weak_order_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gate_strict_weak_order_tile(__gm__ float* input, __gm__ int* metadata,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int first = metadata[2 * tile];
+    const int second = metadata[2 * tile + 1];
+    const float gain = static_cast<float>(concept_strict_weak_order::select(first, second));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_strict_weak_order_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

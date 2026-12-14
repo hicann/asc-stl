@@ -50,13 +50,24 @@ inline constexpr size_t dynamic_extent = static_cast<size_t>(-1);
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每个线程处理一个分块。每行输入是一块张量的实际高度，宽度为 3。构造形状并计算该块元素数，高度为 0 时跳过。 输入 [2,0,3] 时输出 [6, 0, 9]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <cstddef>
+#include <asc/std/cstddef>
 
-static_assert(asc::std::dynamic_extent == static_cast<::std::size_t>(-1));
+__global__ void tensor_dynamic_extent(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const int height = input[row];
+    Shape shape(height);
+    static_assert(Shape::static_extent(0) == asc::std::dynamic_extent);
+    output[row] = shape.extent(0) * Shape::static_extent(1);
+}
 ```
 
 ## 关联API

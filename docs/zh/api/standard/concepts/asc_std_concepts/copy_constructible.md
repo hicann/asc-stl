@@ -62,26 +62,30 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。int 与 const int 都可从已有对象构造副本。Handle 只允许移动，复制构造函数已删除。预期写入 `[1, 0, 1]`。
+### SIMT 编程：复制候选值以选取下界
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Handle {
-    Handle() = default;
-    Handle(Handle&&) = default;
-    Handle& operator=(Handle&&) = default;
-    Handle(const Handle&) = delete;
-    Handle& operator=(const Handle&) = delete;
-};
-
-extern "C" __global__ __vector__ void example_concepts_copy_constructible(__gm__ int* out)
+namespace concept_copy_constructible {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::copy_constructible<int>;
-    out[1] = s::copy_constructible<Handle>;
-    out[2] = s::copy_constructible<const int>;
+    static_assert(asc::std::copy_constructible<T>);
+    T candidate(x);
+    return candidate < y ? candidate : y;
+}
+}
+
+__global__ void apply_copy_constructible(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_copy_constructible::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -46,30 +46,59 @@ The denominator must be nonzero. This implementation takes the absolute value of
 
 ## Example
 
-For a single-core launch, `out` must hold at least 8 `int` values. The arguments are compile-time integers. Supplying only 5 selects the default denominator 1. The fraction 6/−8 reduces to −3/4, and a zero numerator normalizes to 0/1. The denominator must be nonzero. Both num and den are const intmax_t. The normalized type is ratio<-3,4>, while the original specialization still retains its template arguments 6 and −8. Expected output: `[5, 1, -3, 4, 0, 1, 1, 0]`.
+### SIMT programming: Scale feature-map coordinates
+
+The input contains image x coordinates. Resolve the ratio at compile time, then scale the data by 3/4. Launch a one-dimensional grid over the actual element count. Extra threads return before accessing either buffer.
 
 ```cpp
 #include <asc/std/ratio>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio(__gm__ int* out)
+__global__ void apply_ratio(const float* input, float* output, unsigned count)
 {
-    using whole = s::ratio<5>;
-    using fraction = s::ratio<6, -8>;
-    using zero = s::ratio<0, -8>;
-    out[0] = whole::num;
-    out[1] = whole::den;
-    out[2] = fraction::num;
-    out[3] = fraction::den;
-    out[4] = zero::num;
-    out[5] = zero::den;
-    using same_fraction = s::ratio<-3, 4>;
-    static_assert(s::is_same_v<decltype(fraction::num), const s::intmax_t>);
-    static_assert(s::is_same_v<decltype(fraction::den), const s::intmax_t>);
-    out[6] = s::is_same_v<fraction::type, same_fraction>;
-    out[7] = s::is_same_v<fraction, same_fraction>;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio<6, 8>;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD programming: Scale feature-map coordinates for tiled input
+
+The input contains image x coordinates. Resolve the ratio at compile time, then scale the data by 3/4. Each core loads eight floats into local memory and multiplies the vector by one shared factor.
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ratio_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_ratio_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio<6, 8>;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ratio_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

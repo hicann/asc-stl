@@ -93,27 +93,91 @@ template<class T> constexpr T* to_address(T* pointer) noexcept;
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+### SIMD 编程：解析分块句柄
+
+自定义 Handle 保留分块数据指针，pointer_traits 可从其首个模板参数推导元素类型。两个元素位于同一数组。由此得到该行需要从输入发布到输出的有效元素数。
+
+每个矢量核处理一行。输入和输出行均占 8 个 int（32 字节），首地址按 32 字节对齐且缓冲区独立。lengths 中每行两个非负长度，和不超过 8。例如 [5,3] 搬运完整的 32 字节，[1,2] 只搬运前 12 字节，[0,0] 跳过该行。输出行中其余元素保留调用前的值。
 
 ```cpp
 #include <asc/std/memory>
+#include "c_api/asc_simd.h"
 
-template <class Pointer>
-decltype(auto) example(const Pointer & pointer)
+namespace to_address_record_simd_detail {
+template<class T>
+struct Handle {
+    T* raw;
+    __aicore__ T* operator->() const noexcept { return raw; }
+    __aicore__ static Handle pointer_to(T& value) noexcept { return {asc::std::addressof(value)}; }
+};
+
+__aicore__ int valid_length(int a, int b)
 {
-    return asc::std::to_address(pointer);
+    using Traits = asc::std::pointer_traits<Handle<int>>;
+    int lengths[2] = {a, b};
+    auto handle = Traits::pointer_to(lengths[0]);
+    auto* base = asc::std::to_address(handle);
+    auto* second = asc::std::pointer_traits<int*>::pointer_to(lengths[1]);
+    return base == asc::std::to_address(lengths) ? base[0] + *second : -1;
+}
 }
 
-bool verify_example()
+__global__ __vector__ void to_address_record_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
 {
-    int value = 19;
-    return example(&value) == &value;
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = to_address_record_simd_detail::valid_length(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
 }
 ```
 
-对应完整工程使用`C++17`，并通过Host编译与运行验证。
+### SIMT 编程：解析分块句柄
 
-完整示例源码：[pointer_alignment.cpp](../../../../../../examples/standard/pointer_alignment/main.cpp)。
+自定义 Handle 保留分块数据指针，pointer_traits 可从其首个模板参数推导元素类型。两个元素位于同一数组。每个线程写出自身分块的有效长度。输入 [4,3,5,1] 输出 [7,6]。
+
+网格至少覆盖 tiles 个线程，每个线程独立管理自身局部存储。 每块输入为相邻的两个非负长度，输出与输入分开存放。
+
+```cpp
+#include <asc/std/memory>
+#include "simt_api/asc_simt.h"
+
+namespace to_address_record_simt_detail {
+template<class T>
+struct Handle {
+    T* raw;
+    CANN_ASC_STL_SIMT_API T* operator->() const noexcept { return raw; }
+    CANN_ASC_STL_SIMT_API static Handle pointer_to(T& value) noexcept { return {asc::std::addressof(value)}; }
+};
+
+CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+{
+    using Traits = asc::std::pointer_traits<Handle<int>>;
+    int lengths[2] = {a, b};
+    auto handle = Traits::pointer_to(lengths[0]);
+    auto* base = asc::std::to_address(handle);
+    auto* second = asc::std::pointer_traits<int*>::pointer_to(lengths[1]);
+    return base == asc::std::to_address(lengths) ? base[0] + *second : -1;
+}
+}
+
+__global__ void to_address_record_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = to_address_record_simt_detail::valid_length(input[2 * tile], input[2 * tile + 1]);
+    }
+}
+```
 
 ## 关联API
 

@@ -67,14 +67,68 @@ template<class T> constexpr T kill_dependency(T value) noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体整数原子对象；设备端对象须位于可访问的全局内存。
+### SIMT 编程：发布或汇总分块状态
+
+线程 0 写入部分和后发布就绪位，线程 1 检查就绪状态后读取并合并数据。输入 [6,3] 输出 [9]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。payload 另有两个全局 int 槽位。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void kill_dependency_kernel(const int* input, int* output, void* storage, int* payload)
 {
-    return asc::std::kill_dependency(7) == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        payload[0] = input[0];
+        cell->store(1, asc::std::memory_order_release);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const int tile = asc::std::kill_dependency(cell->load(asc::std::memory_order_acquire));
+        output[0] = tile == 1 ? payload[0] + input[1] : -1;
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
+}
+```
+
+### SIMD 编程：按已发布的编号搬运诊断块
+
+此前阶段已完成数据发布，每组输入为 24 个 `int`。首个八元素块的第一个值是诊断块编号，后面两个八元素块存放候选诊断数据。每个向量核处理一组，用 `kill_dependency` 取得编号，按编号将选中的 32 字节从 GM 搬入 UB 再写回 GM。编号 `0` 选择第一块，编号 `1` 选择第二块。其他编号保留该组原输出。输入、输出首地址均按 32 字节对齐。
+
+```cpp
+#include <asc/std/atomic>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_diagnostic_tile(__gm__ int* input, __gm__ int* output, unsigned groups)
+{
+    asc_init();
+    const unsigned group = block_idx;
+    if (group >= groups) {
+        return;
+    }
+    __gm__ int* record = input + 24 * static_cast<unsigned long long>(group);
+    const int tile = asc::std::kill_dependency(record[0]);
+    if (tile < 0 || tile > 1) {
+        return;
+    }
+    __ubuf__ int values[8];
+    asc_copy_gm2ub(values, record + 8 * (tile + 1), sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * static_cast<unsigned long long>(group), values, sizeof(values));
+    asc_sync();
 }
 ```
 

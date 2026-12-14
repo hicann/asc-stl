@@ -74,16 +74,39 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the atomic operation; device-side objects must be placed in a valid memory space as specified on this page.
+### SIMT programming: Track the valid tile-element count
+
+First observe a default-constructed zero counter. Reconstruct it in place with the input count before another thread adds the new batch size. Input [2,3] gives [0,5].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_atomic_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> zero{};
-    asc::std::atomic<int> seven{7};
-    return zero.load() == 0 && seven.load() == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = cell->load();
+        cell->~Cell();
+        ::new (storage) Cell(input[0]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = cell->load() + input[1];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

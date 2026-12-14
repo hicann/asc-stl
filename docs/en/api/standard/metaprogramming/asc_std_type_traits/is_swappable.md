@@ -46,23 +46,33 @@ template<class T> struct is_swappable;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Exchange interval endpoints
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the smaller candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/utility>
 
-void use_trait()
+namespace traits_is_swappable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct point {};
-    struct locked {
-        locked(const locked&) = delete;
-        locked& operator=(const locked&) = delete;
-    };
-    // Positive example: int and class types that are movable-swappable can both be swapped with the generic swap
-    static_assert(asc::std::is_swappable<int>::value);
-    static_assert(asc::std::is_swappable_v<point>);
-    // Counterexample: a type with deleted copy operations and no move operations cannot be swapped
-    static_assert(!asc::std::is_swappable_v<locked>);
+    static_assert(asc::std::is_swappable<T>::value);
+    if (y < x) {
+        asc::std::swap(x, y);
+    }
+    return x;
+}
+}
+
+__global__ void run_is_swappable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_swappable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

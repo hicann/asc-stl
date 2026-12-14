@@ -46,27 +46,49 @@ template<class R1, class R2> inline constexpr bool ratio_equal_v = ratio_equal<R
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。传入两个比例类型，用布尔变量模板判断左侧数值 == 右侧数值。先比较两个相等的表示 1/2 与 −2/−4，再依次比较 −1/2 与 1/2、1/2 与 −1/2。最后用 const bool 变量模板比较两个接近 1 的大分数：L=1−1/M 比 R=1−1/(M−1) 更大，直接相乘求交叉积会超出 64 位。预期写入 `[1, 0, 0, 0]`。
+### SIMT 编程：按采样周期选择校准表
+
+两个输入表分别采用常规和备选校准方案。策略要求采样周期满足 source == threshold 时选择备选表。这里的采样周期是 3/40 秒，阈值是 1/10 秒，故选择常规表。 一维网格覆盖实际元素数，尾部线程直接返回。
 
 ```cpp
 #include <asc/std/ratio>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio_equal_v(__gm__ int* out)
+__global__ void apply_ratio_equal_v(const float* standard, const float* alternative, float* output, unsigned count)
 {
-    using half = s::ratio<1, 2>;
-    using same = s::ratio<-2, -4>;
-    using negative = s::ratio<1, -2>;
-    out[0] = s::ratio_equal_v<half, same>;
-    out[1] = s::ratio_equal_v<negative, half>;
-    out[2] = s::ratio_equal_v<half, negative>;
-    constexpr s::intmax_t M = 9223372036854775807LL;
-    using L = s::ratio<M - 1, M>;
-    using R = s::ratio<M - 2, M - 1>;
-    static_assert(s::is_same_v<decltype(s::ratio_equal_v<L, R>), const bool>);
-    out[3] = s::ratio_equal_v<L, R>;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using source = asc::std::ratio<3, 40>;
+    using threshold = asc::std::ratio<1, 10>;
+    constexpr bool use_alternative = asc::std::ratio_equal_v<source, threshold>;
+    output[i] = use_alternative ? alternative[i] : standard[i];
+}
+```
+
+### SIMD 编程：按采样周期选择校准表的连续块处理
+
+两个输入表分别采用常规和备选校准方案。策略要求采样周期满足 source == threshold 时选择备选表。这里的采样周期是 3/40 秒，阈值是 1/10 秒，故选择常规表。 每核只搬运所选表的一个 32 字节块。
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void apply_ratio_equal_v_tile(__gm__ float* standard, __gm__ float* alternative,
+                                               __gm__ float* output)
+{
+    asc_init();
+    using source = asc::std::ratio<3, 40>;
+    using threshold = asc::std::ratio<1, 10>;
+    constexpr bool use_alternative = asc::std::ratio_equal_v<source, threshold>;
+    const unsigned offset = 8 * block_idx;
+    __gm__ float* input = use_alternative ? alternative : standard;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + offset, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, values, sizeof(values));
+    asc_sync();
 }
 ```
 

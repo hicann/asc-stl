@@ -46,16 +46,30 @@ template<class T> using unwrap_ref_decay_t = typename unwrap_ref_decay<T>::type;
 
 ## Example
 
-The following Host example checks the alias or marker result with concrete types and an independent expectation.
+### SIMT programming: Borrow local calibration state
+
+The wrapper borrows data local to the current thread. The referent lives for every use of the wrapper.
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-void use_type()
+namespace functional_unwrap_ref_decay_t {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    using selected = asc::std::unwrap_ref_decay_t<int>;
-    static_assert(asc::std::is_same_v<selected, int>);
+    auto state = asc::std::ref(x);
+    using Access = asc::std::unwrap_ref_decay_t<const asc::std::reference_wrapper<int>&>;
+    Access accumulator = state.get();
+    accumulator += y;
+    return x;
+}
+}
+
+__global__ void apply_unwrap_ref_decay_t(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_unwrap_ref_decay_t::apply(input[i], parameter[i]);
+    }
 }
 ```
 

@@ -48,13 +48,41 @@ inline constexpr bool is_enabled_view = asc::std::ranges::enable_view<T>;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Select a row operation supported by its range
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
 
-static_assert(asc::std::ranges::enable_view<asc::std::ranges::single_view<int>>);
-static_assert(!asc::std::ranges::enable_view<int[3]>);
+namespace row_enable_view {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    static_assert(asc::std::ranges::enable_view<Row>);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_enable_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_enable_view::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## Related APIs

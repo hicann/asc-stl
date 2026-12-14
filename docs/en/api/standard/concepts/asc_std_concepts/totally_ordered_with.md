@@ -63,20 +63,30 @@ T and U are the two types being checked together. Each may carry const, volatile
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Int and short can be compared through a common numeric type. Record and int lack ordering comparisons in both directions. The final pair can be compared as long values. Expected output: `[1, 0, 1]`.
+### SIMT programming: Compare indices of mixed widths
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record. All compact values in the example fit in short.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-
-extern "C" __global__ __vector__ void example_concepts_totally_ordered_with(__gm__ int* out)
+namespace concept_totally_ordered_with {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::totally_ordered_with<int, short>;
-    out[1] = s::totally_ordered_with<int, Record>;
-    out[2] = s::totally_ordered_with<const long&, long>;
+    static_assert(asc::std::totally_ordered_with<T, short>);
+    const short compact = static_cast<short>(y);
+    return x < compact ? x : compact;
+}
+}
+
+__global__ void apply_totally_ordered_with(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_totally_ordered_with::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -83,23 +83,33 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。搜索的长度按字节计，零字节也能匹配。只读输入返回 const void*，可写输入返回 void*。最后一个字节是 0xff，缩短搜索范围或将长度设为零时找不到它或任何字节。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：识别帧标记并规范化载荷
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。输入记录长 8 字节，`0xFF` 表示载荷起点。只读重载搜索所有 8 字节，包括零字节。最多复制标记之后的 4 字节到独立输出，再用可写重载找到第一个回车并将其及后续位置清零。缺标记时输出 4 个零。输入 `[7,0,255,5,13,13,9,3]` 得到 `[5,0,0,0]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memchr(__gm__ int* out)
+__global__ void canonicalize_packets(const unsigned char* packets, unsigned char* payloads, unsigned count)
 {
-    unsigned char bytes[] = {0, 0x80, 0, 0xff};
-    const void* input = bytes;
-    const void* first = s::memchr(input, 0, 4);
-    void* high = s::memchr(bytes, 0xff, 4);
-    out[0] = first == bytes;
-    out[1] = high == bytes + 3;
-    out[2] = s::memchr(input, 0xff, 3) == nullptr;
-    out[3] = s::memchr(input, 0, 0) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto packet = packets + 8 * i;
+    auto payload = payloads + 4 * i;
+    asc::std::memset(payload, 0, 4);
+    const auto marker = static_cast<const unsigned char*>(asc::std::memchr(packet, 0xff, 8));
+    if (marker == nullptr) {
+        return;
+    }
+    const auto available = static_cast<asc::std::size_t>((packet + 8) - (marker + 1));
+    const auto copied = available < 4 ? available : 4;
+    asc::std::memcpy(payload, marker + 1, copied);
+    auto end = static_cast<unsigned char*>(asc::std::memchr(payload, 0x0d, copied));
+    if (end != nullptr) {
+        asc::std::memset(end, 0, static_cast<asc::std::size_t>(payload + 4 - end));
+    }
 }
 ```
 

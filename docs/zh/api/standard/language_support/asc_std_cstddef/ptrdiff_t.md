@@ -46,18 +46,30 @@ using ::ptrdiff_t;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。对同一数组的两个 int 指针做减法。ptrdiff_t 保存带符号的元素距离，从下标 3 到下标 1 是 −2。预期依次写入 `[-2]`。
+### SIMT 编程：计算局部峰值相对中心的位置
+
+输入的每行含三个整数采样点，一个线程处理一行。找出第一个最大值后，以两个指针相减得到它相对中间采样点的元素距离。左移一格得到 −1，右移一格得到 1。输入三行 `[8, 4, 3]`、`[1, 2, 5]`、`[1, 9, 3]`，输出 `[-1, 1, 0]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `3 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ptrdiff_t(__gm__ int* out)
+__global__ void peak_displacement(const int* input, int* output, unsigned count)
 {
-    int data[4] = {};
-    s::ptrdiff_t distance = (data + 1) - (data + 3);
-    out[0] = static_cast<int>(distance);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    const int* peak = row;
+    for (unsigned col = 1; col < 3; ++col) {
+        if (row[col] > *peak) {
+            peak = row + col;
+        }
+    }
+    const asc::std::ptrdiff_t displacement = peak - (row + 1);
+    output[i] = static_cast<int>(displacement);
 }
 ```
 

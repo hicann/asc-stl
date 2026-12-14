@@ -64,19 +64,21 @@ size_t wcsspn(const wchar_t* input, const wchar_t* accepted) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 跳过特征键前导的数字
+
+记录在四个宽字符内终止，输出首个非数字的位置。 一维网格每线程处理一行。输入 `[49,50,65,0,65,50,0,0]` 得到 `[2,0]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * accepted)
+__global__ void skip_digits(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsspn(input, accepted);
-}
-
-bool verify_example()
-{
-    return example(L"abcde", L"abc") == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<int>(asc::std::wcsspn(input + 4 * i, L"0123456789"));
 }
 ```
 

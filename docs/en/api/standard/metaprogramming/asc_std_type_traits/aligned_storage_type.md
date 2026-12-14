@@ -56,14 +56,35 @@ union type;
 
 ## Example
 
-The following Host example checks the interface result against an independent expected type or value.
+### SIMT programming: Stage a fixed-width descriptor by its byte representation
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the intersected masks.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-using storage_type = typename asc::std::aligned_storage<sizeof(double), alignof(double)>::type;
-static_assert(sizeof(storage_type) >= sizeof(double));
-static_assert(alignof(storage_type) >= alignof(double));
+namespace traits_aligned_storage_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Storage = typename asc::std::aligned_storage<sizeof(T), alignof(T)>::type;
+    Storage bytes;
+    asc::std::memcpy(&bytes, &x, sizeof(T));
+    T restored{};
+    asc::std::memcpy(&restored, &bytes, sizeof(T));
+    return restored & y;
+}
+}
+
+__global__ void run_aligned_storage_type(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_aligned_storage_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

@@ -51,13 +51,38 @@ inline constexpr bool satisfies_output_range = asc::std::ranges::output_range<T,
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 编程：按范围能力选择行处理方式
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 若行非空，给第一个局部样本加一再读回。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 3。
 
 ```cpp
 #include <asc/std/ranges>
 
-static_assert(asc::std::ranges::output_range<int[3], int>);
-static_assert(!asc::std::ranges::output_range<const int[3], int>);
+namespace row_output_range {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    static_assert(asc::std::ranges::output_range<Row, int>);
+    if (view.empty()) {
+        return 0;
+    }
+    *view.begin() += 1;
+    return data[0];
+}
+}
+
+__global__ void process_output_range(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_output_range::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## 关联API

@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the arc tan
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute angles from slopes
+
+Generate the operator reference on the Host. Example input [-1, 0, 1] yields approximately [-0.7854, 0, 0.7854].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_atanl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::atanl(0.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::atanl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1), T(0), T(1)};
+    const T expected[] = {T(-0.78539816339745), T(0), T(0.78539816339745)};
+    T output[3];
+    calculate_atanl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

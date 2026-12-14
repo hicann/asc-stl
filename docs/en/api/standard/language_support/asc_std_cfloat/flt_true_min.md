@@ -36,23 +36,27 @@ Use `FLT_TRUE_MIN` without parentheses. On 950PR the expression has type `float`
 
 ## Constraints
 
-The example compares `float` constants at compile time. The kernel stores the results as `int` values.
+The comparison threshold comes from the target floating-point format. The example specifies the layout of the encoded input.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. Two compile-time comparisons check equality with `numeric_limits<float>::denorm_min()` and confirm that the value is positive and smaller than the minimum positive normal. The kernel writes both results as integers. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Tag minimum-step entries in a quantization table
+
+A lookup table stores unsigned IEEE 754 magnitude encodings. Flag entries exactly one smallest positive step above zero so calibration can count values at the resolution limit. Integer comparison preserves the subnormal payload. On the tested 950PR configuration, input `[0x0, 0x1, 0x2, 0x800000]` produces `[0, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
+#include <asc/std/bit>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_true_min(__gm__ int* out)
+__global__ void check_flt_true_min(const unsigned* magnitude_bits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    constexpr bool matches = FLT_TRUE_MIN == limits::denorm_min();
-    constexpr bool in_range = FLT_TRUE_MIN > 0 && FLT_TRUE_MIN < FLT_MIN;
-    out[0] = matches;
-    out[1] = in_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float boundary = static_cast<float>(FLT_TRUE_MIN);
+    constexpr auto encoding = asc::std::bit_cast<unsigned>(boundary);
+    result[i] = magnitude_bits[i] == encoding;
 }
 ```
 

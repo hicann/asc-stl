@@ -42,19 +42,23 @@ Pointer subtraction counts array elements. Even for pointers into the same array
 
 ## Example
 
-The kernel writes 2 integers to `out` in global memory. The macro PTRDIFF_MAX supplies the upper bound for ptrdiff_t. The maximum is positive. Adding the minimum gives −1, within the representable range. Expected output: `[1, 1]`.
+### SIMT programming: Check element distances
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Convert nonnegative element-distance metadata to `ptrdiff_t` for a subsequent range algorithm. Distances above `PTRDIFF_MAX` produce −1. On 950PR, `[0,PTRDIFF_MAX,UINT64_MAX]` produces `[0,PTRDIFF_MAX,-1]` without subtracting any pointers.
 
 ```cpp
 #include <asc/std/cstdint>
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_ptrdiff_max(__gm__ int* out)
+__global__ void check_element_distances(const asc::std::uint64_t* distances, asc::std::ptrdiff_t* signed_distances, unsigned count)
 {
-    constexpr s::ptrdiff_t high = PTRDIFF_MAX;
-    out[0] = high > 0;
-    out[1] = high + PTRDIFF_MIN == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto distance = distances[i];
+    signed_distances[i] = distance <= static_cast<asc::std::uintmax_t>(PTRDIFF_MAX)
+                        ? static_cast<asc::std::ptrdiff_t>(distance) : -1;
 }
 ```
 

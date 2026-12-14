@@ -63,25 +63,55 @@ size_t c32rtomb(char* output, char32_t value, mbstate_t* state) noexcept;
 
 ## 调用示例
 
-`out` 指向能容纳 7 个 `int` 的全局内存。char32_t 保存一个 UTF-32 码元，char* 指向一个可写字节，mbstate_t 保存转换状态。Device 使用固定 C 区域设置。0x7f 是可转换的最后一个值，写入一个字节；0x80 返回 size_t(-1)，先前的 127 保留。只查询 ASCII 字母 A 的长度时，输出指针可以为空，返回 1。另检查编码空字符时写一个零字节；设备即使省略输出与状态指针也仍检查 0x80 的取值范围。预期写入 `[1, 127, 1, 127, 1, 1, 1]`。
+### SIMT · 导出码点并生成有效掩码
+
+每个码点产生一个字节和一个标志。输入 `[0, 0x7f, 0x80]` 得到字节 `[0, 127, 63]` 和掩码 `[1, 1, 0]`。编码空字符也写入一个字节。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_c32rtomb(__gm__ int* out)
+__global__ void export_label_bytes(const char32_t* units, char* labels, unsigned char* valid, unsigned count)
 {
-    s::mbstate_t state{};
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
     char byte = '?';
-    out[0] = static_cast<int>(s::c32rtomb(&byte, static_cast<char32_t>(0x7f), &state));
-    out[1] = static_cast<unsigned char>(byte);
-    const auto rejected = s::c32rtomb(&byte, static_cast<char32_t>(0x80), &state);
-    out[2] = rejected == static_cast<s::size_t>(-1);
-    out[3] = static_cast<unsigned char>(byte);
-    out[4] = static_cast<int>(s::c32rtomb(nullptr, U'A', &state));
-    out[5] = s::c32rtomb(&byte, static_cast<char32_t>(0), nullptr) == 1 && byte == 0;
-    out[6] = s::c32rtomb(nullptr, static_cast<char32_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
+    const auto length = asc::std::c32rtomb(&byte, units[i], nullptr);
+    labels[i] = byte;
+    valid[i] = length == 1;
+}
+```
+
+### SIMD · 为分块描述符生成定长字符字段
+
+每个向量核负责一行 8 个 32 位码点，在控制段逐个转为字节，用问号替代非 ASCII 值，再把 32 字节的标记字段从 UB 搬到 GM。输入按行连续，输出首地址按 32 字节对齐，容量为 `32 × count` 字节。启动 `count` 个向量核。首行码点 `[65, 66, 128, 67, 68, 69, 70, 71]` 生成 `AB?CDEFG`，其后 24 字节填零。
+
+```cpp
+#include <asc/std/cuchar>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void pack_symbol_tile(__gm__ char32_t* codes, __gm__ unsigned char* fields, unsigned count)
+{
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    __ubuf__ unsigned char field[32];
+    for (unsigned j = 0; j < sizeof(field); ++j) {
+        char byte = 0;
+        if (j < 8) {
+            byte = '?';
+            asc::std::c32rtomb(&byte, codes[8 * tile + j], nullptr);
+        }
+        field[j] = static_cast<unsigned char>(byte);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(fields + 32 * tile, field, sizeof(field));
+    asc_sync();
 }
 ```
 

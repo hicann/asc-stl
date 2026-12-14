@@ -60,23 +60,27 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The device uses the C locale and takes a wint_t value. Space and horizontal tab provide horizontal spacing. Newline is whitespace but fails this particular check. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+00A0. The fixed device C locale returns zero for it. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT · skip horizontal field padding
+
+Return the first nonblank offset or four for an all-blank field. Each item contains 4 wide character values of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[32, 32, 52, 50, 9, 88, 32, 32, 12288, 49, 50, 51]` yield `[2, 1, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswblank(__gm__ int* out)
+__global__ void wide_skip_field_padding(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswblank(L' ') != 0;
-    out[1] = s::iswblank(L'\t') != 0;
-    out[2] = s::iswblank(L'\n') != 0;
-    out[3] = s::iswblank(WEOF) != 0;
-    out[4] = s::iswblank(0xa0u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    unsigned offset = 0;
+    while (offset < 4 && asc::std::iswblank(input[4 * i + offset])) {
+        ++offset;
+    }
+    output[i] = static_cast<int>(offset);
 }
 ```
-
 
 ## Related APIs
 

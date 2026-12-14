@@ -8,6 +8,8 @@
 #include <asc/std/string_view>
 ```
 
+固定宽度的字符字段可用指针和码元数构造视图，无需额外的终止符。SIMT 示例按线程解析标签、键值字段或字符编码。SIMD 示例先把 GM 行头读入局部字符数组，再根据标签选择搬运的数据段或展开整块掩码。视图不拥有这些字符，底层存储应在访问期间保持有效。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
@@ -15,8 +17,8 @@
 | [asc::std::basic_string_view](basic_string_view.md) | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::char_traits](char_traits.md) | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::literals::string_view_literals](literals_string_view_literals.md) | 命名空间 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::ranges::enable_borrowed_range](ranges_enable_borrowed_range.md) | 函数模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::ranges::enable_view](ranges_enable_view.md) | 函数模板 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::ranges::enable_borrowed_range](ranges_enable_borrowed_range.md) | 变量模板特化 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::ranges::enable_view](ranges_enable_view.md) | 变量模板特化 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::string_view](string_view.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::u16string_view](u16string_view.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::u32string_view](u32string_view.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

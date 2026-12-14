@@ -61,20 +61,24 @@ Use asc::std::byte operands and call to_integer to read the result as an integer
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Both operands are bytes. The result 0xc3 contains bits set in exactly one input. The operator returns a new byte and leaves the original value at 240. Expected output in order: `[195, 240]`.
+### SIMT programming: Identify pixels that changed between frames
+
+Consecutive segmentation masks are stored in pairs of bytes covering the same eight pixels. A thread compares one pair. Set output bits mark changed classifications. Input `[0xa0, 0xa4, 0x33, 0x33]` gives `[0x04, 0x00]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `2 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_xor(__gm__ int* out)
+__global__ void detect_mask_changes(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    const s::byte result = (value ^ mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte previous{input[2 * i]};
+    const asc::std::byte current{input[2 * i + 1]};
+    output[i] = asc::std::to_integer<unsigned char>(previous ^ current);
 }
 ```
 

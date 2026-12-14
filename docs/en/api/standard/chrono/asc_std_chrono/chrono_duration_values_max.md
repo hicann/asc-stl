@@ -57,16 +57,21 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each record supplies a known millisecond count. Advance one tick when the representation has room. Inputs [-20, 0, 30] produce [-19, 1, 31] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_values_max(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration_values<int> value{};
-    return value.max() == asc::std::numeric_limits<int>::max();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Bounds = asc::std::chrono::duration_values<int>;
+    const int lag = input[row];
+    output[row] = lag < Bounds::max() ? lag + 1 : lag;
 }
 ```
 

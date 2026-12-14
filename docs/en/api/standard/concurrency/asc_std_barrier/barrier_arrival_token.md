@@ -59,47 +59,38 @@ A copied or moved token still identifies its original phase. Transferring it nei
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. A token returned by arrive identifies a phase of this barrier. First and second belong to phase one. Waiting on each leaves its completion count at 1. Next belongs to phase two. Pass tokens to wait as rvalues and use them only for the current phase or the immediately preceding phase. Expected output: `[1, 1, 2]`.
+### SIMT programming: Exchange neighbors using arrival tokens
+
+Two threads publish one slot each and retain the token from their own arrival. After both have arrived, each waits on its token before reading its neighbor. Input [9,4] gives the neighbor differences [5,-5].
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::barrier<>)` bytes aligned to `alignof(asc::std::barrier<>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_arrival_token(int* out, void* storage)
+__global__ void stage_row_difference(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    using token = gate::arrival_token;
-    static_assert(!s::is_default_constructible_v<token>);
-    static_assert(!s::is_constructible_v<token, unsigned long long>);
-    static_assert(s::is_copy_constructible_v<token> && s::is_copy_assignable_v<token>);
-    static_assert(s::is_move_constructible_v<token> && s::is_move_assignable_v<token>);
-    token first = b->arrive();
-    token second = b->arrive();
-    out[0] = *completed;
-    token copied(first);
-    token moved(s::move(second));
-    copied = first;
-    token forwarded(copied);
-    forwarded = s::move(moved);
-    b->wait(s::move(copied));
-    b->wait(s::move(forwarded));
-    out[1] = *completed;
-    token next = b->arrive(2);
-    b->wait(s::move(next));
-    out[2] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane < 2) {
+        partials[lane] = input[lane];
+        Gate::arrival_token token = gate->arrive();
+        gate->wait(asc::std::move(token));
+        output[lane] = input[lane] - partials[1 - lane];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

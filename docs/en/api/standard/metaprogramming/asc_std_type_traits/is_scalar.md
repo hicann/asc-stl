@@ -49,22 +49,29 @@ template<class T> struct is_scalar;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Compute channel residuals
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_scalar {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    enum color { red };
-    struct sample {};
-    // Positive example: arithmetic types, pointers, and enums are all scalar types
-    static_assert(asc::std::is_scalar<int>::value);
-    static_assert(asc::std::is_scalar_v<void*>);
-    static_assert(asc::std::is_scalar_v<color>);
-    // Counterexample: class types and references are not scalar types
-    static_assert(!asc::std::is_scalar_v<sample>);
-    static_assert(!asc::std::is_scalar_v<int&>);
+    static_assert(asc::std::is_scalar<T>::value);
+    return x - y;
+}
+}
+
+__global__ void run_is_scalar(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_scalar::evaluate(left[i], right[i]);
+    }
 }
 ```
 

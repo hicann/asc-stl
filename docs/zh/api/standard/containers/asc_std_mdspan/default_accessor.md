@@ -46,17 +46,22 @@ template<class Element> struct default_accessor;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+每个线程处理一个分块。输入的每行有 4 个 int 特征，提取第 3 个通道写入稀疏特征流。 输入 [10,20,30,40], [50,60,70,80] 时输出 [30, 70]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_default_accessor(const int* input, int* output, unsigned count)
 {
-    int values[2] = {1, 2};
-    asc::std::default_accessor<int> accessor;
-    accessor.access(values, 1) = 7;
-    return values[1] == 7 && accessor.offset(values, 1) == values + 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::default_accessor<const int>;
+    Features access;
+    const int* first = input + 4 * row;
+    output[row] = access.access(first, 2);
 }
 ```
 

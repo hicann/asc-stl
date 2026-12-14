@@ -64,19 +64,22 @@ int wcscoll(const wchar_t* left, const wchar_t* right) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 按固定区域规则排列过滤器名
+
+比较两个终止的宽字符串以决定稳定排序方向，等价时保留左项。 一维网格每线程处理一行。输入 `[65,0,0,66,0,0,90,0,0,65,0,0,65,0,0,65,0,0]` 得到 `[0,1,0]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right)
+__global__ void order_filter_names(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscoll(left, right);
-}
-
-bool verify_example()
-{
-    return example(L"abc", L"abc") == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* pair = input + 6 * i;
+    output[i] = asc::std::wcscoll(pair, pair + 3) <= 0 ? 0 : 1;
 }
 ```
 

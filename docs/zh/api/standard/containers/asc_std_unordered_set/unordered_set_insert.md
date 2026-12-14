@@ -83,32 +83,42 @@ auto insert(Key&& key);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。正标签直接插入，负标签用其绝对值构造插入值。通过插入结果统计重复次数。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [1, 0, 2]。
 
 ```cpp
 #include <asc/std/unordered_set>
-#include <functional>
-#include <memory>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U> struct rebind { using other = example_allocator<U>; };
-    example_allocator() = default;
-    template <class U> example_allocator(const example_allocator<U>&) noexcept {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_set<int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
 
-bool example()
+__global__ void group_unordered_set_insert(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using set_type = asc::std::unordered_set<int, ::std::hash<int>, ::std::equal_to<int>, example_allocator<int>>;
-    set_type values{example_allocator<int>{}};
-    const auto inserted = values.insert(7);
-    const auto duplicate = values.insert(7);
-    return inserted.second && !duplicate.second && *inserted.first == 7 && values.size() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    int duplicates = 0;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            auto hit = label > 0 ? bins.insert(label) : bins.insert(-label);
+            if (!hit.second) {
+                ++duplicates;
+            }
+        }
+    }
+    output[row] = duplicates;
 }
 ```
 

@@ -6,154 +6,154 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswalpha.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswblank.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswcntrl.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswctype.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswdigit.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswgraph.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswlower.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswprint.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswpunct.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswspace.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswupper.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "iswxdigit.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "towctrans.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "towlower.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "towupper.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "wctrans.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "wctrans_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "wctype.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "wctype_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "weof.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "wint_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     }
   }
 }

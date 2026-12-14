@@ -46,18 +46,30 @@ Pointers may refer to elements or the one-past-the-end position of the same arra
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 1 `int`. Subtract two int pointers into the same array. ptrdiff_t stores a signed distance in elements, so index 1 minus index 3 is −2. Expected output in order: `[-2]`.
+### SIMT programming: Find the signed displacement of a local peak
+
+Each thread processes a row of three integer samples. It finds the first maximum, then subtracts the pointer to the center sample from the peak pointer. The signed distance in elements is −1 to the left or 1 to the right. Rows `[8, 4, 3]`, `[1, 2, 5]` and `[1, 9, 3]` give `[-1, 1, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `3 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ptrdiff_t(__gm__ int* out)
+__global__ void peak_displacement(const int* input, int* output, unsigned count)
 {
-    int data[4] = {};
-    s::ptrdiff_t distance = (data + 1) - (data + 3);
-    out[0] = static_cast<int>(distance);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    const int* peak = row;
+    for (unsigned col = 1; col < 3; ++col) {
+        if (row[col] > *peak) {
+            peak = row + col;
+        }
+    }
+    const asc::std::ptrdiff_t displacement = peak - (row + 1);
+    output[i] = static_cast<int>(displacement);
 }
 ```
 

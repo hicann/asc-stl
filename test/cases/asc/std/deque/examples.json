@@ -6,186 +6,168 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_allocator_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "deque_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_begin.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_clear.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_const_reference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "deque_deque.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_destructor_deque.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_difference_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "deque_emplace_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_emplace_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_empty.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_end.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_iterator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_operator_subscript.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_pop_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_pop_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_push_back.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_push_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_reference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "deque_size.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "deque_size_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "deque_value_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     }
   }
 }

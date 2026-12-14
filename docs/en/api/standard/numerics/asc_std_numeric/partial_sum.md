@@ -103,34 +103,44 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 ## Example
 
-For a single-core launch, `out` must hold at least 12 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. The default writes each running sum. Multiplication makes the third value 2×3×4. The in-place prefix sums for −2, 3 and −5 are −2, 1 and −4. On an empty range the output pointer stays at the start. Expected output in order: `[3, 2, 5, 9, 3, 2, 6, 24, -2, 1, -4, 1]`.
+### SIMT · Decode delta-coded sample rows
+
+Each row contains a first sample followed by three adjacent differences. One thread accumulates them to reconstruct the four samples. [10, 2, -1, 4] gives [10, 12, 11, 15]. All intermediate sums must fit in int.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_partial_sum(__gm__ int* out)
+__global__ void decode_deltas(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::partial_sum(data, data + 3, result);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::partial_sum(data, data + 3, result, s::multiplies<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int same[] = {-2, 3, -5};
-    s::partial_sum(same, same + 3, same);
-    out[8] = same[0];
-    out[9] = same[1];
-    out[10] = same[2];
-    out[11] = s::partial_sum(same, same, same) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* deltas = input + 4 * i;
+    asc::std::partial_sum(deltas, deltas + 4, output + 4 * i);
+}
+```
+
+### SIMT · Accumulate enabled channel masks across stages
+
+Each group holds three bitmaps of channels enabled at successive stages. Per thread, a custom bitwise OR accumulates the active channels through each stage. [1, 4, 2] produces [1, 5, 7].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void active_channels(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* masks = input + 3 * i;
+    auto merge = [](unsigned a, unsigned b) { return a | b; };
+    asc::std::partial_sum(masks, masks + 3, output + 3 * i, merge);
 }
 ```
 

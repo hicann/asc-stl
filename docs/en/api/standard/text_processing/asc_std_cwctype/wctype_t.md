@@ -56,25 +56,28 @@ Store the descriptor returned by `wctype`. Check for a successful lookup before 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. A wctype_t stores the descriptor for a named category. The digit descriptor accepts the final decimal digit '9' and rejects the adjacent colon. The unknown name gives zero. Check the result before applying it. Expected output: `[1, 1, 0, 1]`.
+### SIMT · Reuse a property descriptor across a row
+
+Count alphanumeric units in each three-unit row using a single descriptor. One thread per record maps `[65,49,95,97,50,51]` to `[2,3]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctype_t(__gm__ int* out)
+__global__ void valid_name_row(const int* input, int* output, unsigned count)
 {
-    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
-    s::wctype_t category = s::wctype(digit);
-    out[0] = category != 0;
-    out[1] = s::iswctype(L'9', category) != 0;
-    out[2] = s::iswctype(L':', category) != 0;
-    const char missing[] = {'?', '\0'};
-    out[3] = s::wctype(missing) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wctype_t key_unit = asc::std::wctype("alnum");
+    int accepted = 0;
+    for (unsigned j = 0; j < 3; ++j) {
+        accepted += asc::std::iswctype(input[3 * i + j], key_unit) != 0;
+    }
+    output[i] = accepted;
 }
 ```
-
 
 ## Related APIs
 

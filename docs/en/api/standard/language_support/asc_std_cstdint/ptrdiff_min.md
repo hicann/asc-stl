@@ -42,19 +42,22 @@ Pointer subtraction counts array elements. Even for pointers into the same array
 
 ## Example
 
-The kernel writes 2 integers to `out` in global memory. The macro PTRDIFF_MIN supplies the lower bound for ptrdiff_t. The minimum is negative. Adding the maximum gives −1 without negating the minimum. Expected output: `[1, 1]`.
+### SIMT programming: Reverse signed strides
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Reverse signed strides measured in elements. This layout reserves zero for an invalid stride. Recognizing `PTRDIFF_MIN` before negation prevents overflow. `[PTRDIFF_MIN,-3,0,5]` produces `[0,3,0,-5]`. The kernel builds metadata only.
 
 ```cpp
 #include <asc/std/cstdint>
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_ptrdiff_min(__gm__ int* out)
+__global__ void reverse_strides(const asc::std::ptrdiff_t* strides, asc::std::ptrdiff_t* reversed, unsigned count)
 {
-    constexpr s::ptrdiff_t low = PTRDIFF_MIN;
-    out[0] = low < 0;
-    out[1] = low + PTRDIFF_MAX == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto stride = strides[i];
+    reversed[i] = stride == PTRDIFF_MIN ? 0 : -stride;
 }
 ```
 

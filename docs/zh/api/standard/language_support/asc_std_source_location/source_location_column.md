@@ -56,19 +56,24 @@
 
 ## 调用示例
 
-`out` 指向可容纳 2 个 `int` 的全局内存。相同的行号 17 配上两个不同的无符号列号。column() 无参数，分别读回首列 1 和表示未知列的 0。显式设置列号时结果与代码缩进无关。预期写入 `[1, 0]`。
+### SIMT · 将规则错误映射到模型描述的列
+
+生成的算子保留规则文件第 18 行两项约束的原始列。状态 `[0, 2, 1]` 得到列 `[0, 19, 7]`，0 表示没有错误。这里显式传入列号，默认捕获的列号取决于编译器。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_column(__gm__ int* out)
+__global__ void map_rule_columns(const int* values, unsigned* audit, unsigned count)
 {
-    constexpr auto at_start = s::source_location::current(nullptr, nullptr, 17, 1);
-    constexpr auto unknown = s::source_location::current(nullptr, nullptr, 17, 0);
-    out[0] = at_start.column();
-    out[1] = unknown.column();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto pad_rule = asc::std::source_location::current("tile.rules", "pad", 18, 7);
+    constexpr auto stride_rule = asc::std::source_location::current("tile.rules", "stride", 18, 19);
+    const int code = values[i];
+    audit[i] = code == 1 ? pad_rule.column() : (code == 2 ? stride_rule.column() : 0);
 }
 ```
 

@@ -40,17 +40,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。第一个输出是 float 的位数，第二个输出检查它与 `numeric_limits<float>::max_digits10` 是否相等。950PR 上预期依次写入 `[9, 1]`。
+### SIMT 编程：检查校准值的导出精度
+
+需要从十进制记录恢复原始校准系数。每个线程检查一个导出配置的有效位数是否至少为 FLT_DECIMAL_DIG。在正确舍入的文本转换中，这是往返保留所有float 值所需的充分精度。 在本次 950PR 配置下，输入 `[-1, 8, 9, 11]` 得到 `[0, 0, 1, 1]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_decimal_dig(__gm__ int* out)
+__global__ void check_flt_decimal_dig(const int* export_precision, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    out[0] = FLT_DECIMAL_DIG;
-    out[1] = FLT_DECIMAL_DIG == limits::max_digits10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = export_precision[i] >= FLT_DECIMAL_DIG;
 }
 ```
 

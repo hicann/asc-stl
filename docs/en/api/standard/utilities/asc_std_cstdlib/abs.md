@@ -57,22 +57,21 @@ The integral magnitude must fit the original type. The long double overload is d
 
 ## Example
 
-`out` points to global memory with room for 5 `int` values. The first three calls select int, long, and long long. The last two check float and a double magnitude evaluated at compile time. Expected output: `[3, 1, 1, 1, 1]`.
+### SIMT · Measure signed pixel residuals
+
+Input contains integer residuals between two 8-bit images in the range -255 to 255. One thread per entry maps `[-255,-2,0,17]` to `[255,2,0,17]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-constexpr bool double_abs_ok = s::abs(-2.5) == 2.5;
-
-extern "C" __global__ __vector__ void example_cstdlib_abs(__gm__ int* out)
+__global__ void pixel_errors(const int* input, int* output, unsigned count)
 {
-    out[0] = s::abs(-3);
-    out[1] = s::abs(-4L) == 4L;
-    out[2] = s::abs(-5LL) == 5LL;
-    out[3] = s::abs(-1.5f) == 1.5f;
-    out[4] = double_abs_ok;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::abs(input[i]);
 }
 ```
 

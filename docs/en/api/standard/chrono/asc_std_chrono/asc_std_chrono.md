@@ -8,6 +8,8 @@ Provides clocks, time points, durations, and their operations
 #include <asc/std/chrono>
 ```
 
+The SIMT examples turn supplied durations and calendar fields into window IDs, routing flags or scheduled dates. system_clock describes time-point types and tick units here. The Host supplies observed timestamps. The SIMD example broadcasts one window descriptor to several shards.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

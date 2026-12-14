@@ -49,12 +49,34 @@ inline constexpr bool is_nothrow_swappable_with_v = is_nothrow_swappable_with<T,
 
 ## Example
 
-The following Host snippet instantiates the type trait on this page with concrete type arguments.
+### SIMT programming: Exchange interval endpoints
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the smaller candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/utility>
 
-static_assert((asc::std::is_nothrow_swappable_with_v<int&, int&>) == true);
+namespace traits_is_nothrow_swappable_with_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_nothrow_swappable_with_v<T&, T&>);
+    if (y < x) {
+        asc::std::swap(x, y);
+    }
+    return x;
+}
+}
+
+__global__ void run_is_nothrow_swappable_with_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_nothrow_swappable_with_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

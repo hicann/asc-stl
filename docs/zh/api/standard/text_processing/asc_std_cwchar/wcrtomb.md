@@ -66,21 +66,23 @@ size_t wcrtomb(char* output, wchar_t input, mbstate_t* state) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 对无法编码的宽标签生成替代字节
+
+每个标签尝试输出单个字节，若转换失败，发布预置的问号替代字符。 一维网格每线程处理一条。`[90,9733,0]` 对应 `[90,63,0]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(char * output, wchar_t input, asc::std::mbstate_t * state)
+__global__ void encode_one_tag(const int* input, int* output, unsigned count)
 {
-    return asc::std::wcrtomb(output, input, state);
-}
-
-bool verify_example()
-{
-    asc::std::mbstate_t state{};
-    char output[8] = {};
-    return example(output, L'A', &state) == 1 && output[0] == 'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char byte = '?';
+    asc::std::wcrtomb(&byte, static_cast<wchar_t>(input[i]), nullptr);
+    output[i] = static_cast<unsigned char>(byte);
 }
 ```
 

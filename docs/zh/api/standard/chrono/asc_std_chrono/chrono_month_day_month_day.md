@@ -99,16 +99,23 @@ constexpr month_day(month_day&& month_value);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取月、日。取排程的月内日期作为路由字段。 输入 [2, 29, 2, 14, 11, 2]，按行输出 [29, 14, 2]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_day_month_day(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::month_day value{asc::std::chrono::month{2}, asc::std::chrono::day{29}};
-    return static_cast<unsigned int>(value.day()) == 29;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[2 * row]);
+    const unsigned day = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::month_day;
+    Rule rule{asc::std::chrono::month{month} / asc::std::chrono::day{day}};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule.day()));
 }
 ```
 

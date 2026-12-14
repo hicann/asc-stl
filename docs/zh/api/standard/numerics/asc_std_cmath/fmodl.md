@@ -65,15 +65,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：求保留方向符号的周期偏移
+
+Host 侧为算子生成参考输出。 输入示例 [-3.5, 0, 3.5]，输出约为 [-1.5, 0, 1.5]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_fmodl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::fmodl(5.0L, 2.0L);
-    return result == 1.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::fmodl(x,T(2)));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-3.5), T(0), T(3.5)};
+    const T expected[] = {T(-1.5), T(0), T(1.5)};
+    T output[3];
+    calculate_fmodl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

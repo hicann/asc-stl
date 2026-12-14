@@ -40,16 +40,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。用该宏分配容纳单个多字节字符的缓冲区。第一个元素写入缓冲区的字节数，第二个检查缓冲区至少容纳一个字节。若还需字符串终止符，应另留一个字节。950PR 上预期依次写入 `[16, 1]`。
+### SIMT 编程：检查变长字符的存储长度
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。文本预处理把上游编码器输出的单个字符写入固定 `MB_LEN_MAX` 字节的槽位。先逐项判断运行时字节长度是否能放入槽位，长度 0 表示没有字符。该掩码只判断容量，编码合法性由上游负责。以 950PR 的 16 字节上限为例，长度 `[0,1,4,16,17]` 得到 `[0,1,1,1,0]`。
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_mb_len_max(__gm__ int* out)
+__global__ void mark_storable_symbols(const unsigned* encoded_lengths, unsigned* fits, unsigned count)
 {
-    char character[MB_LEN_MAX];
-    out[0] = static_cast<int>(sizeof(character));
-    out[1] = sizeof(character) >= 1;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned length = encoded_lengths[i];
+    fits[i] = length != 0 && length <= MB_LEN_MAX;
 }
 ```
 

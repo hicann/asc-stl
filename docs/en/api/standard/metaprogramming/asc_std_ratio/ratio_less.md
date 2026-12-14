@@ -46,29 +46,49 @@ Supply two `ratio` types. Comparison uses the reduced numerator and denominator,
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Pass two ratio types. The class template’s value member tests left < right. The first pair represents the same value (1/2 and −2/−4). The next pairs compare −1/2 with 1/2 in both orders. The last two entries read the class object through operator() and its bool conversion for two large fractions close to 1. L=1−1/M is greater than R=1−1/(M−1), although directly multiplying the cross products would exceed 64 bits. Expected output: `[0, 1, 0, 0, 0]`.
+### SIMT programming: Select a calibration table by sampling period
+
+The two input tables hold standard and alternative calibration values. Select the alternative table when the sampling periods satisfy source < threshold. A source period of 3/40 seconds and a threshold of 1/10 seconds select the alternative table. Launch a one-dimensional grid over the actual element count. Extra threads return before accessing either buffer.
 
 ```cpp
 #include <asc/std/ratio>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio_less(__gm__ int* out)
+__global__ void apply_ratio_less(const float* standard, const float* alternative, float* output, unsigned count)
 {
-    using half = s::ratio<1, 2>;
-    using same = s::ratio<-2, -4>;
-    using negative = s::ratio<1, -2>;
-    out[0] = s::ratio_less<half, same>::value;
-    out[1] = s::ratio_less<negative, half>::value;
-    out[2] = s::ratio_less<half, negative>::value;
-    constexpr s::intmax_t M = 9223372036854775807LL;
-    using L = s::ratio<M - 1, M>;
-    using R = s::ratio<M - 2, M - 1>;
-    using relation = s::ratio_less<L, R>;
-    static_assert(s::is_same_v<typename relation::value_type, bool>);
-    out[3] = relation{}();
-    out[4] = static_cast<bool>(relation{});
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using source = asc::std::ratio<3, 40>;
+    using threshold = asc::std::ratio<1, 10>;
+    constexpr bool use_alternative = asc::std::ratio_less<source, threshold>::value;
+    output[i] = use_alternative ? alternative[i] : standard[i];
+}
+```
+
+### SIMD programming: Select a calibration table by sampling period for tiled input
+
+The two input tables hold standard and alternative calibration values. Select the alternative table when the sampling periods satisfy source < threshold. A source period of 3/40 seconds and a threshold of 1/10 seconds select the alternative table. Each core transfers one 32-byte tile from the selected table.
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void apply_ratio_less_tile(__gm__ float* standard, __gm__ float* alternative,
+                                               __gm__ float* output)
+{
+    asc_init();
+    using source = asc::std::ratio<3, 40>;
+    using threshold = asc::std::ratio<1, 10>;
+    constexpr bool use_alternative = asc::std::ratio_less<source, threshold>::value;
+    const unsigned offset = 8 * block_idx;
+    __gm__ float* input = use_alternative ? alternative : standard;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + offset, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, values, sizeof(values));
+    asc_sync();
 }
 ```
 

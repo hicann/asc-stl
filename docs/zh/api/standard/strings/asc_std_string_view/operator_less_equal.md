@@ -65,16 +65,23 @@ constexpr bool operator<=(type_identity_t<basic_string_view<C, T>> left, basic_s
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 按闭区间筛选分组键
+
+每条记录先给出一个两字符 ASCII 分组键，再给出该组的上界。全局允许区间为 [A0, Z9]。每线程检查下界、记录上界以及上界是否有效。等于任一边界均允许。输入 (A0,A0)、(H2,H1)、(M0,Z9)、(00,Z9) 得到 [1, 0, 1, 0]。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void select_key_in_bounds(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("2");
-    return (left <= right) && (left <= "2") && ("2" <= right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view key(row, 2);
+    const asc::std::string_view limit(row + 2, 2);
+    output[i] = "A0" <= key && key <= limit && limit <= "Z9";
 }
 ```
 

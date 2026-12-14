@@ -72,34 +72,98 @@ template<class T> constexpr T* launder(T* pointer) noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 4 个 `int` 的全局内存。在同一地址依次构造值为 3 和 7 的 record；构造第二个对象后，将原地址以 record* 和 const record* 分别传入。返回值保留所指类型的 const 属性，都可以读取新对象的 7。同时检查 volatile 和 const volatile 指针仍指向同一对象。预期写入 `[3, 1, 7, 7]`。
+### SIMD 编程：在同一存储中更新量化参数
+
+先结束旧系数记录的生命周期，再在原存储构造替换记录。通过保存的指针调用 launder，在读取替换系数时保留 cv 限定。输入 [2,9,11,3] 输出 [9,3]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
+
+```cpp
+#include <asc/std/new>
+#include "c_api/asc_simd.h"
+#include <asc/std/type_traits>
+
+namespace launder_tiles_simd_detail {
+struct Coefficient { const int value; };
+
+__aicore__ int process(int a, int b)
+{
+    alignas(Coefficient) unsigned char bytes[sizeof(Coefficient)];
+    auto* previous = ::new (static_cast<void*>(bytes)) Coefficient{a};
+    const Coefficient* read_only = previous;
+    volatile Coefficient* observed = previous;
+    const volatile Coefficient* inspected = previous;
+    previous->~Coefficient();
+    auto* current = ::new (static_cast<void*>(bytes)) Coefficient{b};
+    static_assert(asc::std::is_same_v<decltype(asc::std::launder(read_only)), const Coefficient*>);
+    const bool same = asc::std::launder(previous) == current &&
+                      asc::std::launder(observed) == current && asc::std::launder(inspected) == current;
+    const int result = same ? asc::std::launder(read_only)->value : 0;
+    current->~Coefficient();
+    return result;
+}
+}
+
+__global__ __vector__ void launder_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = launder_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT 编程：在同一存储中更新量化参数
+
+先结束旧系数记录的生命周期，再在原存储构造替换记录。通过保存的指针调用 launder，在读取替换系数时保留 cv 限定。输入 [2,9,11,3] 输出 [9,3]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-struct record { const int value; };
+namespace launder_tiles_simt_detail {
+struct Coefficient { const int value; };
 
-extern "C" __global__ __vector__ void example_new_launder(__gm__ int* out)
+CANN_ASC_STL_SIMT_API int process(int a, int b)
 {
-    alignas(record) unsigned char storage[sizeof(record)];
-    void* address = static_cast<void*>(storage);
-    record* old = ::new (address) record{3};
-    const record* read = old;
-    out[0] = old->value;
-    old->~record();
-    record* live = ::new (address) record{7};
-    record* updated = s::launder(old);
-    const record* updated_read = s::launder(read);
-    static_assert(s::is_same_v<decltype(s::launder(read)), const record*>);
-    volatile record* observed = old;
-    const volatile record* observed_read = old;
-    out[1] = updated == live && updated_read == live
-        && s::launder(observed) == live && s::launder(observed_read) == live;
-    out[2] = updated->value;
-    out[3] = updated_read->value;
-    live->~record();
+    alignas(Coefficient) unsigned char bytes[sizeof(Coefficient)];
+    auto* previous = ::new (static_cast<void*>(bytes)) Coefficient{a};
+    const Coefficient* read_only = previous;
+    volatile Coefficient* observed = previous;
+    const volatile Coefficient* inspected = previous;
+    previous->~Coefficient();
+    auto* current = ::new (static_cast<void*>(bytes)) Coefficient{b};
+    static_assert(asc::std::is_same_v<decltype(asc::std::launder(read_only)), const Coefficient*>);
+    const bool same = asc::std::launder(previous) == current &&
+                      asc::std::launder(observed) == current && asc::std::launder(inspected) == current;
+    const int result = same ? asc::std::launder(read_only)->value : 0;
+    current->~Coefficient();
+    return result;
+}
+}
+
+__global__ void launder_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = launder_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

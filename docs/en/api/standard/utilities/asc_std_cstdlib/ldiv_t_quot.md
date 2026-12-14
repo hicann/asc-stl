@@ -46,21 +46,23 @@ Access the field by name. The quotient truncates toward zero.
 
 ## Example
 
-`out` points to global memory with room for 3 `int` values. The function takes two long values and returns a ldiv_t object. Both quot and rem have type long. The quotient truncates toward zero. Opposite signs give a negative quotient here, two negative operands give a positive quotient, and a zero numerator gives zero. Expected output: `[-2, 2, 0]`.
+### SIMT · Map frames to cache pages
+
+A cache page holds 64 frames. Use `quot` to find the page for each frame. Each thread handles one record in a one-dimensional grid. Input `[0, 63, 64, 193]` produces consecutive output words `[0, 0, 1, 3]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_ldiv_t_quot(__gm__ int* out)
+__global__ void frame_pages(const int* input, int* output, unsigned count)
 {
-    const s::ldiv_t r0 = s::ldiv(7L, -3L);
-    const s::ldiv_t r1 = s::ldiv(-7L, -3L);
-    const s::ldiv_t r2 = s::ldiv(0L, 3L);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r1.quot);
-    out[2] = static_cast<int>(r2.quot);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long position = input[i];
+    const asc::std::ldiv_t location = asc::std::ldiv(position, 64L);
+    output[i] = static_cast<int>(location.quot);
 }
 ```
 

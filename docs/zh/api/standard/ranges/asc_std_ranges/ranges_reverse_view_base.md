@@ -83,21 +83,41 @@ constexpr View base() && noexcept(::asc::std::is_nothrow_move_constructible_v<Vi
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：反向归约时序采样的原始输入
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_reverse_view_base {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    asc::std::ranges::reverse_view<Base> view(base);
-    return *asc::std::ranges::begin(view.base()) == 1;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    asc::std::ranges::reverse_view<Row> view(row);
+    auto original = view.base();
+    int result = 0;
+    int weight = 1;
+    auto it = original.begin();
+    const auto stop = original.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_reverse_view_base(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_reverse_view_base::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

@@ -47,19 +47,37 @@ using value_compare = Compare;
 
 ## Example
 
-The following Host snippet explicitly provides a standard container as the underlying storage; on the device side, a container callable at the target location must be provided.
+Each thread schedules up to four tiles, ignoring zero and normalizing negative IDs by magnitude. Dispatch order is highest ID first. Construct the max-heap from its declared comparator and report the next priority. Input rows [2,5,0,3], [0,0,0,0], [-4,1,0,0] yield [5, 0, 4].
 
 ```cpp
 #include <asc/std/queue>
-#include <deque>
-#include <functional>
-#include <vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-using alias_type = typename asc::std::priority_queue<int, ::std::vector<int>, ::std::less<int>>::value_compare;
-static_assert(::std::is_same_v<alias_type, ::std::less<int>>);
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::priority_queue<int, TileBuffer>;
+
+__global__ void dispatch_priority_queue_value_compare(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks::value_compare lower_priority;
+    Tasks tasks(lower_priority);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.top();
+}
 ```
 
 ## Related APIs

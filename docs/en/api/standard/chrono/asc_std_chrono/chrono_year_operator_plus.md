@@ -57,16 +57,23 @@ No parameters.
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+Each schedule record supplies year in that order. Export the year with the sign required by the output field. Inputs [2024, 2025, 2025] produce [2024, 2025, 2025] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_operator_plus(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::year value{2024};
-    return static_cast<int>(+value) == 2024;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    const auto offset = +rule;
+    output[row] = static_cast<int>(offset);
 }
 ```
 

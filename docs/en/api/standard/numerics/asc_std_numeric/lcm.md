@@ -69,20 +69,49 @@ template<class T, class U> constexpr common_type_t<T, U> lcm(T left, U right);
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The least positive common multiple of these ints is 12. A zero operand gives 0. Choose inputs whose magnitudes and result fit the common integer type. The int/unsigned int call returns unsigned int. The least common multiple of magnitudes 9 and 6 is 18. Equal positive operands yield that operand, and two zeros yield zero. Expected output in order: `[12, 0, 18, 13, 0]`.
+### SIMT · Find a common period for cycling samplers
+
+Two samplers start together and update every a and b steps respectively. Each thread finds the first positive step at which both update again. Periods (6, 8) and (4, 12) yield [24, 12]. Both periods are positive and their least common multiple must fit in unsigned.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_lcm(__gm__ int* out)
+__global__ void common_period(const unsigned* input, unsigned* output, unsigned count)
 {
-    out[0] = s::lcm(-6, 4);
-    out[1] = s::lcm(0, 4);
-    out[2] = static_cast<int>(s::lcm(-9, 6U));
-    out[3] = s::lcm(13, 13);
-    out[4] = s::lcm(0, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::lcm(input[2 * i], input[2 * i + 1]);
+}
+```
+
+### SIMD · Copy aligned tiles from interleaved RGB data
+
+Each RGB pixel occupies three unsigned values. Transfers use 32-byte units of eight unsigned values. The control code uses lcm at compile time to find the smallest aligned tile containing whole pixels: 24 elements or eight pixels. Each core skips one input tile then copies the next. Use separate 32-byte-aligned GM buffers holding 2 × count input tiles and count output tiles. With increasing inputs starting at zero and count = 2, the output contains 24…47 and 72…95.
+
+Launch `count` vector cores and use separate input and output buffers.
+
+```cpp
+#include <asc/std/numeric>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void extract_rgb_tile(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    constexpr unsigned elements = asc::std::lcm(3u, 32u / sizeof(unsigned));
+    __ubuf__ unsigned staging[elements];
+    asc_copy_gm2ub(staging, input + (2 * row + 1) * elements, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * elements, staging, sizeof(staging));
+    asc_sync();
 }
 ```
 

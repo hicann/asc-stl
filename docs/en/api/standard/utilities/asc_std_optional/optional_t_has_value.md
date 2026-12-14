@@ -56,16 +56,24 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Check whether a work slot is bound
+
+Input 1 binds the reference to a local work slot and 0 leaves it unbound. The referenced object outlives use of the optional. One thread handles each record. Input `[[1],[0]]` gives `[[1],[0]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_t_has_value(const int* input, int* output, unsigned count)
 {
-    int number = 7;
-    asc::std::optional<int&> value(number);
-    return value.has_value() && &*value == &number;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int scratch = 4;
+    asc::std::optional<int&> slot = raw ? asc::std::optional<int&>(scratch) : asc::std::optional<int&>{};
+    output[i] = slot.has_value();
 }
 ```
 

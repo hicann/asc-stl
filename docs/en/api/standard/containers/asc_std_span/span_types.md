@@ -50,30 +50,71 @@ using const_reference = const T&;
 
 ## Constraints
 
-Use span<const T> to make elements read-only. A const view object over mutable int still permits writing through an element reference. This implementation’s value_type removes const and retains volatile.
+Use `span<const T>` to make elements read-only. A const view object over mutable int still permits writing through an element reference. This implementation’s value_type removes const and retains volatile.
 
 ## Example
 
-Run on one AI Core with room for 8 int values at out in global memory. The checks cover element types, value_type qualifiers, size and difference types, pointers, references, the fixed-only aliases, and both iterator directions. Each true type comparison writes 1. Expected output: `[1, 1, 1, 1, 1, 1, 1, 1]`.
+### SIMD programming
+
+Each input row has eight valid entries followed by eight padding entries. Each core copies one valid row to a packed output. The helper uses the size_type and pointer from the same View, preserving the GM address space in its result. Input 0…31 produces 0…7 and 16…23.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_span_types(__gm__ int* out)
+template <class View>
+CANN_ASC_STL_API typename View::pointer row_start(View rows, typename View::size_type row)
 {
-    using F = s::span<int, 2>;
-    using D = s::span<const int>;
-    out[0] = s::is_same_v<F::element_type, int> && s::is_same_v<D::element_type, const int>;
-    out[1] = s::is_same_v<D::value_type, int> && s::is_same_v<s::span<volatile int>::value_type, volatile int>;
-    out[2] = s::is_same_v<F::size_type, s::size_t> && s::is_same_v<D::difference_type, s::ptrdiff_t>;
-    out[3] = s::is_same_v<F::pointer, int*> && s::is_same_v<D::pointer, const int*>;
-    out[4] = s::is_same_v<F::reference, int&> && s::is_same_v<D::reference, const int&>;
-    out[5] = s::is_same_v<F::const_pointer, const int*> && s::is_same_v<F::const_reference, const int&>;
-    out[6] = s::is_same_v<F::iterator, int*> && s::is_same_v<D::iterator, const int*>;
-    out[7] = s::is_same_v<F::reverse_iterator, s::reverse_iterator<int*>>;
+    return rows.data() + 16 * row;
+}
+
+__global__ __vector__ void pack_strided_rows(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    using Input = asc::std::span<__gm__ unsigned>;
+    Input rows(input, static_cast<Input::size_type>(count) * 16);
+    const auto src = Input(row_start(rows, row), 8);
+    __ubuf__ unsigned staging[8];
+    asc::std::span<__ubuf__ unsigned, 8> buffer(staging, 8);
+    asc_copy_gm2ub(buffer.data(), src.data(), buffer.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buffer.data(), buffer.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread computes the difference between the maximum and minimum channels of one RGB pixel. The const-element span’s value_type supplies writable local values; its iterator and reference read the channels. Pixels (8, 3, 12) and (5, 5, 5) produce [9, 0].
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+__global__ void range_of_channels(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Pixel = asc::std::span<const unsigned, 3>;
+    const Pixel channels(input + 3 * i, 3);
+    Pixel::value_type low = channels.front();
+    Pixel::value_type high = low;
+    for (Pixel::iterator it = channels.begin(); it != channels.end(); ++it) {
+        Pixel::reference v = *it;
+        low = v < low ? v : low;
+        high = v > high ? v : high;
+    }
+    output[i] = high - low;
 }
 ```
 

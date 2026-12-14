@@ -47,18 +47,29 @@ struct common_type;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Promote mixed inputs for accumulation
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_common_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Both ::type and _t yield the common type of the conditional expression
-    static_assert(asc::std::is_same_v<asc::std::common_type<int, long>::type, long>);
-    static_assert(asc::std::is_same_v<asc::std::common_type_t<int, double>, double>);
-    // Counterexample: the common type is not the first argument
-    static_assert(!asc::std::is_same_v<asc::std::common_type_t<int, long>, int>);
+    using Acc = typename asc::std::common_type<short, T>::type;
+    return static_cast<Acc>(static_cast<short>(x)) + y;
+}
+}
+
+__global__ void run_common_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_common_type::evaluate(left[i], right[i]);
+    }
 }
 ```
 

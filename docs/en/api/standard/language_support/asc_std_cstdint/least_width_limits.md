@@ -42,28 +42,22 @@ Each group provides the signed minimum, signed maximum and unsigned maximum. The
 
 ## Example
 
-The kernel writes 12 integers to `out` in global memory. Outputs are grouped by widths 8, 16, 32 and 64. Each triple compares the signed lower bound, signed upper bound and unsigned upper bound with numeric_limits of the matching type. Expected output is `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`.
+### SIMT programming: Merge compact counters
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Merge nonzero counts from two shards into a `uint_least16_t` result. Check the actual upper limit `UINT_LEAST16_MAX` before adding; saturation works even if the type is wider than 16 bits. Each input pair produces one output. With `M = UINT_LEAST16_MAX`, `[(1,2),(M,0),(M−1,2)]` produces `[3,M,M]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_least_width_limits(__gm__ int* out)
+__global__ void merge_sparse_counts(const asc::std::uint_least16_t* count_pairs, asc::std::uint_least16_t* totals, unsigned count)
 {
-    out[0] = INT_LEAST8_MIN == s::numeric_limits<s::int_least8_t>::lowest();
-    out[1] = INT_LEAST8_MAX == s::numeric_limits<s::int_least8_t>::max();
-    out[2] = UINT_LEAST8_MAX == s::numeric_limits<s::uint_least8_t>::max();
-    out[3] = INT_LEAST16_MIN == s::numeric_limits<s::int_least16_t>::lowest();
-    out[4] = INT_LEAST16_MAX == s::numeric_limits<s::int_least16_t>::max();
-    out[5] = UINT_LEAST16_MAX == s::numeric_limits<s::uint_least16_t>::max();
-    out[6] = INT_LEAST32_MIN == s::numeric_limits<s::int_least32_t>::lowest();
-    out[7] = INT_LEAST32_MAX == s::numeric_limits<s::int_least32_t>::max();
-    out[8] = UINT_LEAST32_MAX == s::numeric_limits<s::uint_least32_t>::max();
-    out[9] = INT_LEAST64_MIN == s::numeric_limits<s::int_least64_t>::lowest();
-    out[10] = INT_LEAST64_MAX == s::numeric_limits<s::int_least64_t>::max();
-    out[11] = UINT_LEAST64_MAX == s::numeric_limits<s::uint_least64_t>::max();
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto pair = count_pairs + 2 * i;
+    const auto limit = UINT_LEAST16_MAX;
+    totals[i] = pair[1] > limit - pair[0] ? limit : pair[0] + pair[1];
 }
 ```
 

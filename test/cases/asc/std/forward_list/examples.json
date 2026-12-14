@@ -6,139 +6,126 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_allocator_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "forward_list_begin.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_clear.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_const_reference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "forward_list_destructor_forward_list.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_emplace_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_empty.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_end.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_forward_list.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_iterator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_operator_assign.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_pop_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_push_front.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "forward_list_reference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "forward_list_size_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "forward_list_value_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     }
   }
 }

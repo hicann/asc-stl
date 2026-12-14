@@ -20,29 +20,24 @@ C++17 和 C++20 均可包含此兼容头文件。下列 11 种运算符拼写是
 
 ## 调用示例
 
-使用一个 AI Core。`out` 指向全局内存，可写入 8 个 `int`。前两项用 bool 判断条件，将真、假分别写为 1、0。整数 5 和 3 不相等，对它们逐位求与、或、异或得到 1、7、6。取反后仅保留低三位得到 2。最后三次复合赋值将 mask 依次从 5 改为 1、5、4。预期写入 `[1, 0, 1, 1, 7, 6, 2, 4]`。
+### SIMT · 筛选已就绪且有效的分块
+
+每线程检查一条任务状态，位 0 表示就绪，位 1 表示取消。保留高位作为其他状态位。输入 `[0, 1, 3, 5]` 生成调度掩码 `[0, 1, 0, 1]`。一维网格覆盖 `count` 项，每个输出为一个整数。`bitand`、`and` 和 `not` 是 C++ 的运算符拼写。
 
 ```cpp
 #include <asc/std/ciso646>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_ciso646_asc_std_ciso646(__gm__ int* out)
+__global__ void select_ready_tiles(const int* input, int* output, unsigned count)
 {
-    const bool ready = true;
-    const bool empty = false;
-    out[0] = ready and not empty;
-    out[1] = empty or not ready;
-    const unsigned a = 5u;
-    const unsigned b = 3u;
-    out[2] = a not_eq b;
-    out[3] = static_cast<int>(a bitand b);
-    out[4] = static_cast<int>(a bitor b);
-    out[5] = static_cast<int>(a xor b);
-    out[6] = static_cast<int>((compl a) bitand 7u);
-    unsigned mask = a;
-    mask and_eq b;
-    mask or_eq 4u;
-    mask xor_eq 1u;
-    out[7] = static_cast<int>(mask);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned flags = static_cast<unsigned>(input[i]);
+    const bool ready = (flags bitand 1u) not_eq 0;
+    const bool cancelled = (flags bitand 2u) not_eq 0;
+    output[i] = ready and not cancelled;
 }
 ```
 

@@ -8,6 +8,8 @@ Provides a compile-time fixed-length bitset
 #include <asc/std/bitset>
 ```
 
+The SIMT examples encode eight channel requests and availability flags in compact row masks. The SIMD example filters channels in control code and then fills downstream shard descriptors with a vector function.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

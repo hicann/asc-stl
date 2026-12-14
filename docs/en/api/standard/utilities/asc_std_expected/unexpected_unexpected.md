@@ -97,16 +97,27 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Construct a tile diagnostic from an error code
+
+Nonnegative inputs are usable tile IDs. Negative input indicates an invalid ID. Emit the selected value or diagnostic record. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[0],[5]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_unexpected_unexpected(const int* input, int* output, unsigned count)
 {
-    asc::std::unexpected<int> error(7);
-    asc::std::unexpected<int> placed(asc::std::in_place, 9);
-    return error.error() == 7 && placed.error() == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    if (raw >= 0) {
+        output[i] = 0;
+        return;
+    }
+    const asc::std::unexpected<int> failure(5);
+    output[i] = failure.error();
 }
 ```
 

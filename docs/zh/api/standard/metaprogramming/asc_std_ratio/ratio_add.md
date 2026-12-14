@@ -47,27 +47,59 @@ using ratio_add = typename __ratio_add<R1, R2>::type;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。两个实参都是比例类型。第一组计算 (−1/2) + (1/3)，读取结果的分子和正分母，得到 -1/6。第二次用相反数相加，结果约分为 0/1。再取 64 位 intmax_t 最大值 M。相反的大分子相加为零，结果的分母归约为 1。预期写入 `[-1, 6, 0, 1, 0, 1]`。
+### SIMT 编程：合并共享输入的分支权重
+
+输入是并联分支的公共输入幅值。编译期得到比例，然后按 3/4 换算。 一维网格覆盖实际元素数，尾部线程直接返回。
 
 ```cpp
 #include <asc/std/ratio>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio_add(__gm__ int* out)
+__global__ void apply_ratio_add(const float* input, float* output, unsigned count)
 {
-    using left = s::ratio<1, -2>;
-    using right = s::ratio<1, 3>;
-    using result = s::ratio_add<left, right>;
-    using boundary = s::ratio_add<left, s::ratio<1, 2>>;
-    out[0] = result::num;
-    out[1] = result::den;
-    out[2] = boundary::num;
-    out[3] = boundary::den;
-    constexpr s::intmax_t M = 9223372036854775807LL;
-    using wide = s::ratio_add<s::ratio<M, 3>, s::ratio<-M, 3>>;
-    out[4] = wide::num;
-    out[5] = wide::den;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio_add<asc::std::ratio<1, 2>, asc::std::ratio<1, 4>>;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD 编程：合并共享输入的分支权重的连续块处理
+
+输入是并联分支的公共输入幅值。编译期得到比例，然后按 3/4 换算。 每核一次将 8 个 float 搬入本地缓冲区，在向量寄存器内乘以同一系数。
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ratio_add_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_ratio_add_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio_add<asc::std::ratio<1, 2>, asc::std::ratio<1, 4>>;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ratio_add_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

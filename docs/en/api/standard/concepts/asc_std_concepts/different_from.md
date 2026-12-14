@@ -60,18 +60,29 @@ T and U are the types to compare. This ASC-STL extension removes references and 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. The comparison strips references and top-level const and volatile. Both types in the second pair become int. In the final pair const qualifies the pointee, so the pointer types remain different. Expected output: `[1, 0, 1]`.
+### SIMT programming: Instantiate a narrow-format unpack path
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record. All compact values in the example fit in short.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_different_from(__gm__ int* out)
+namespace concept_different_from {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::different_from<int, long>;
-    out[1] = s::different_from<const int&, int&&>;
-    out[2] = s::different_from<int*, const int*>;
+    static_assert(asc::std::different_from<short, T>);
+    return static_cast<T>(static_cast<short>(x));
+}
+}
+
+__global__ void apply_different_from(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_different_from::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -42,17 +42,25 @@ Converting an integer to an unsigned type reduces it modulo the number of values
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. UINT_MAX is the maximum of unsigned int. Converting −1 to that unsigned type gives the same value. Adding one and converting back gives zero, so both checks write 1. Expected output in order: `[1, 1]`.
+### SIMT programming: Find the first active position
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Each thread finds the first nonzero entry in a group of four flags and outputs its local index from 0 through 3. It writes `UINT_MAX` for an empty match. The input holds `4 × count` flags and the output holds `count` indices. Groups `[0,0,0,0]`, `[0,2,0,1]`, `[1,0,0,0]` produce `[UINT_MAX,1,0]`.
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_uint_max(__gm__ int* out)
+__global__ void first_active_lane(const unsigned* flags, unsigned* lanes, unsigned count)
 {
-    using T = unsigned int;
-    const T largest = UINT_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto group = flags + 4 * i;
+    const auto end = group + 4;
+    const auto first = asc::std::find_if(group, end, [](unsigned flag) { return flag != 0; });
+    lanes[i] = first == end ? UINT_MAX : static_cast<unsigned>(first - group);
 }
 ```
 

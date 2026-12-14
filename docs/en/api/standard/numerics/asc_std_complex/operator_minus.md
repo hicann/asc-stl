@@ -143,22 +143,69 @@ template<class T> constexpr complex<T> operator-(const complex<T>& lhs, const co
 
 ## Example
 
-The following Host snippet demonstrates the interface call with concrete objects.
+### SIMT programming: Compute complex residuals
+
+Each SIMT thread reads one two-float record and writes adjacent real and imaginary components. The reference value is 1+i.
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example()
+__global__ void operator_minus_per_sample(const float* iq, float* output, unsigned count)
 {
-    asc::std::complex<float> left{1.0f, 2.0f};
-    asc::std::complex<float> right{2.0f, 1.0f};
-    return asc::std::operator-(left, right);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const Complex reference(1.0f, 1.0f);
+    const auto adjusted = x - reference;
+    output[2 * i] = adjusted.real();
+    output[2 * i + 1] = adjusted.imag();
+}
+```
+
+### SIMD programming: Compute complex residuals and scale a channel
+
+Each channel has an I/Q calibration descriptor. Compute a real in-phase gain using the reference 1+i, then scale eight contiguous real samples with one vector multiply.
+
+```cpp
+#include <asc/std/complex>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_operator_minus_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-bool verify_example()
+__global__ __vector__ void operator_minus_channel(__gm__ float* input, __gm__ float* iq,
+                                           __gm__ float* output)
 {
-    const auto result = example();
-    return result.real() == -1.0f && result.imag() == 1.0f;
+    asc_init();
+    const unsigned tile = block_idx;
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * tile];
+    const float quadrature = iq[2 * tile + 1];
+    Complex x(in_phase, quadrature);
+    const Complex reference(1.0f, 1.0f);
+    const auto adjusted = x - reference;
+    const float gain = adjusted.real();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_operator_minus_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

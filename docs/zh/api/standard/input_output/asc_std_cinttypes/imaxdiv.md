@@ -59,29 +59,29 @@ constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 6 个 `int`。两个参数都是 intmax_t。−17÷5 与 17÷(−5) 的商都向零截成 −3，余数分别为 −2 和 2。本实现将零除数替换成 1，所以 (7, 0) 返回商 7、余数 0。这是 ASC-STL 对零除数的处理。预期写入 `[-3, -2, -3, 2, 7, 0]`。
+### SIMT 编程：将像素编号转成行列坐标
+
+在按行连续存储的图像中，用非负像素编号除以图像宽度，商是行号，余数是列号。每个线程从 `indices` 读一个有效编号，调用一次 `imaxdiv`，然后分别写入 `rows` 和 `columns`。三个缓冲区各容纳 `count` 个元素，一维网格覆盖全部编号。
+
+宽度 `width` 为正数。输入编号 `[0, 4, 5, 13]`、宽度 5 时，输出行号 `[0, 0, 1, 2]`、列号 `[0, 4, 0, 3]`。若误传零宽度，线程直接返回，输出缓冲区保持原值。
 
 ```cpp
 #include <asc/std/cinttypes>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_imaxdiv(__gm__ int* out)
+__global__ void locate_pixels(const asc::std::intmax_t* indices, asc::std::intmax_t* rows,
+                              asc::std::intmax_t* columns, unsigned count, unsigned width)
 {
-    using T = s::intmax_t;
-    const auto negative = s::imaxdiv(T{-17}, T{5});
-    const auto reversed = s::imaxdiv(T{17}, T{-5});
-    const auto guarded = s::imaxdiv(T{7}, T{0});
-    out[0] = static_cast<int>(negative.quot);
-    out[1] = static_cast<int>(negative.rem);
-    out[2] = static_cast<int>(reversed.quot);
-    out[3] = static_cast<int>(reversed.rem);
-    out[4] = static_cast<int>(guarded.quot);
-    out[5] = static_cast<int>(guarded.rem);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count || width == 0) {
+        return;
+    }
+    const auto position = asc::std::imaxdiv(indices[i], width);
+    rows[i] = position.quot;
+    columns[i] = position.rem;
 }
 ```
 
-
 ## 关联API
 
+- [SIMD 控制段使用同一函数取得块坐标，再搬运整块数据。](imaxdiv_t.md)
 - [本头文件的接口列表](asc_std_cinttypes.md)

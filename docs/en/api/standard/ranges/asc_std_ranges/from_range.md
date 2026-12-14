@@ -48,15 +48,44 @@ inline constexpr const from_range_t from_range;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Construct a first moment from a valid input range
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/ranges>
 
-auto value = asc::std::from_range;
+namespace row_from_range {
+struct RowMoment {
+    int result = 0;
+    template<class R>
+    CANN_ASC_STL_API RowMoment(asc::std::from_range_t, R&& row)
+    {
+        int weight = 1;
+        for (int value : row) {
+            result += weight++ * value;
+        }
+    }
+};
 
-static_assert(asc::std::is_same_v<decltype(value), asc::std::from_range_t>);
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    asc::std::ranges::subrange<int*> view(data, data + length);
+    return RowMoment(asc::std::from_range, view).result;
+}
+}
+
+__global__ void process_from_range(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_from_range::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## Related APIs

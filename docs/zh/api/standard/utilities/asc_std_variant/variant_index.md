@@ -59,15 +59,26 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 为分支统计生成类型编号
+
+标志为 0 时使用整数分支，否则使用浮点分支，输出当前索引。 一维网格每线程处理一条。输入 `[[0],[1],[2]]` 得到 `[[0],[1],[1]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_index(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value(7);
-    return value.index() == 0 && !value.valueless_by_exception() && asc::std::get<0>(value) == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<int, float> value(0);
+    if (raw != 0) {
+        value.emplace<1>(0.5f);
+    }
+    output[i] = static_cast<int>(value.index());
 }
 ```
 

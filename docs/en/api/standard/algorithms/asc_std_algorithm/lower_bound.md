@@ -111,16 +111,23 @@ For example, querying `4` in `{2, 2, 5}` returns the position of `5`. Use
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Locate the lower edge of a bucket
+
+Each row is sorted. Return the first position whose boundary is at least 5. Use one thread per row in a one-dimensional grid. Input rows `[1, 5, 5, 8], [1, 2, 3, 4]` produce `1, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_lower_bound(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::lower_bound(values, values + 8, 5);
-    return result == values + 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::lower_bound(row, row + 4, 5);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

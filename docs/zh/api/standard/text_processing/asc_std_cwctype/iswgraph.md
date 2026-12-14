@@ -60,23 +60,27 @@ int iswgraph(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。空格可打印但没有可见图形。'!' 和 '~' 分别是 C 字符集可见图形的两端。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+00E9。设备的固定 C 分类返回 0。预期写入 `[0, 1, 1, 0, 0]`。
+### SIMT · 统计可见的标签字符
+
+空格和固定字符集以外的码元不贡献计数。输入是每项 4 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[65, 32, 43, 32, 9, 33, 9733, 32]` 对应输出 `[2, 1]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswgraph(__gm__ int* out)
+__global__ void wide_count_visible_symbols(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswgraph(L' ') != 0;
-    out[1] = s::iswgraph(L'!') != 0;
-    out[2] = s::iswgraph(L'~') != 0;
-    out[3] = s::iswgraph(WEOF) != 0;
-    out[4] = s::iswgraph(0xe9u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    unsigned visible = 0;
+    for (unsigned j = 0; j < 4; ++j) {
+        visible += asc::std::iswgraph(input[4 * i + j]) != 0;
+    }
+    output[i] = static_cast<int>(visible);
 }
 ```
-
 
 ## 关联API
 

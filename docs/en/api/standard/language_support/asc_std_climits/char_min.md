@@ -40,18 +40,23 @@ The range of plain `char` depends on the compilation target and options. Use `si
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<char>::lowest()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Compact neighborhood offsets
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Clip signed neighborhood offsets to the range of plain `char` before narrowing. Both buffers have `count` elements. For `[-300,-1,0,300]`, signed eight-bit `char` produces `[-128,-1,0,127]`; unsigned eight-bit `char` produces `[0,0,0,255]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_climits_char_min(__gm__ int* out)
+__global__ void clip_char_offsets(const int* offsets, char* compact, unsigned count)
 {
-    using T = char;
-    const T edge = CHAR_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int bounded = asc::std::clamp(offsets[i], int(CHAR_MIN), int(CHAR_MAX));
+    compact[i] = static_cast<char>(bounded);
 }
 ```
 

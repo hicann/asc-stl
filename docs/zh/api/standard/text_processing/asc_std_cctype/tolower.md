@@ -60,26 +60,25 @@ int tolower(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数与返回值的类型均为 int。将 A、Z 转为 a、z，已经是小写的 a 保持原值。数字字符 7 保持编码 55。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。255 保持原值；EOF 仍返回 EOF。预期写入 `[97, 122, 97, 55, 255, 1]`。
+### SIMT 编程 · 规范化大小写无关的键
+
+为了让大小写不同的标识符进入同一查找表，逐字节转成小写。数字、下划线等非大写字母保持原值。使用一维网格覆盖 `count` 项。输入有 `count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_tolower(__gm__ int* out)
+__global__ void normalize_ascii_keys(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::tolower('A'));
-    out[1] = static_cast<int>(s::tolower('Z'));
-    out[2] = static_cast<int>(s::tolower('a'));
-    out[3] = static_cast<int>(s::tolower('7'));
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::tolower(high_byte);
-    out[5] = s::tolower(EOF) == EOF;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<unsigned char>(asc::std::tolower(input[i]));
 }
 ```
 
+`"GPU_2"` → `"gpu_2"`。
 
 ## 关联API
 

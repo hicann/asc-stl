@@ -49,15 +49,23 @@ using u32string_view = basic_string_view<char32_t>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 截取 UTF-32 最后一个分隔符后的字段
+
+每线程处理一条四码元记录，U+1F4CD 作为字段分隔符，在 UTF-32 中占一个 char32_t。返回最后一个分隔符后的字段长度。输入 [65, 0x1F4CD, 66, 67] 得到 2；分隔符在尾部时得到 0；没有分隔符时得到 4。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void utf32_suffix(const char32_t* input, unsigned* output, unsigned count)
 {
-    asc::std::u32string_view text(U"abc");
-    return text.size() == 3 && text[1] == U'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::u32string_view row(input + 4 * i, 4);
+    const auto pos = row.rfind(U'\U0001F4CD');
+    const auto length = pos == asc::std::u32string_view::npos ? row.size() : row.size() - pos - 1;
+    output[i] = static_cast<unsigned>(length);
 }
 ```
 

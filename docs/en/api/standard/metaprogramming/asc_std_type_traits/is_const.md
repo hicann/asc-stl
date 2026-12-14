@@ -44,21 +44,34 @@ template<class T> struct is_const;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_const_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Control access to a local calibration value
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_const {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: const int is a const-qualified type
-    static_assert(asc::std::is_const<const int>::value);
-    static_assert(asc::std::is_const_v<const char>);
-    // Counterexample: neither int itself nor a pointer to const is a const-qualified type
-    static_assert(!asc::std::is_const_v<int>);
-    static_assert(!asc::std::is_const_v<const int*>);
+    static_assert(asc::std::is_const<const T>::value);
+    const T& baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_is_const(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_const::evaluate(left[i], right[i]);
+    }
 }
 ```
 

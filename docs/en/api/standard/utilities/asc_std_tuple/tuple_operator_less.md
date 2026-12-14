@@ -65,20 +65,24 @@ template<class... Left, class... Right> constexpr bool asc::std::operator<(const
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete numeric types; the state and parameters must satisfy the constraints on this page.
+### SIMT · Compare two-dimensional sparse coordinates
+
+The first and second pairs encode two coordinates. Compare the tuples and publish a mask. One thread handles each record. Input `[[1,8,2,0],[1,8,1,8],[2,1,1,8]]` gives `[[1],[0],[0]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_tuple_operator_less(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, int> left(1, 2), right(3, 4);
-    return (left < right);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto a = asc::std::make_tuple(row[0], row[1]);
+    const auto b = asc::std::make_tuple(row[2], row[3]);
+    output[i] = a < b;
 }
 ```
 

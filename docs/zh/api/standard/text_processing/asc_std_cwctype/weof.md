@@ -44,19 +44,29 @@ WEOF 是宽字符输入的结束或错误标记。调用宽字符分类或转换
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。宽字符输入结束标记 WEOF 与空字符不同。它不属于字母类，进行大小写转换时保留原值。预期写入 `[1, 0, 1]`。
+### SIMT · 遇到流结束标记时停止计数
+
+每条记录有三个有符号字段，-1 表示宽字符流结束。普通的零码元仍占一项。输出第一个结束标记前的有效项数。每线程处理一条记录，输入 `[65,0,-1,-1,65,66,65,66,67]` 时输出 `[2,0,3]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_weof(__gm__ int* out)
+__global__ void wide_field_length(const int* input, int* output, unsigned count)
 {
-    const s::wint_t marker = WEOF;
-    out[0] = marker != static_cast<s::wint_t>(L'\0');
-    out[1] = s::iswalpha(marker) != 0;
-    out[2] = s::towupper(marker) == marker;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    int length = 0;
+    while (length < 3) {
+        const auto unit = static_cast<asc::std::wint_t>(input[3 * i + length]);
+        if (unit == WEOF) {
+            break;
+        }
+        ++length;
+    }
+    output[i] = length;
 }
 ```
 

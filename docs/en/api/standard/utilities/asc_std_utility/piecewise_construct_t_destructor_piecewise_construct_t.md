@@ -53,28 +53,30 @@ No return value.
 
 ## Example
 
-The following snippet assumes object points to a constructed object; the object must not be accessed again after explicit destruction, and releasing the storage is the caller's responsibility.
+### SIMT · Construct the two tile fields independently
+
+Construct the start and extent from separate argument tuples. Publish the computed endpoint after leaving the local scope. One thread handles each record. Input `[[1,8],[3,4]]` gives `[[9],[7]]`.
 
 ```cpp
-#include <asc/std/new>
 #include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/std/tuple>
 
-using example_object = asc::std::piecewise_construct_t;
-void example(example_object* object)
+__global__ void tile_utility_piecewise_construct_t_destructor_piecewise_construct_t(const int* input, int* output, unsigned count)
 {
-    // object 指向已构造对象；析构后不得再访问该对象。
-    object->~example_object();
-}
-
-bool verify_example()
-{
-    alignas(example_object) unsigned char storage[sizeof(example_object)];
-    auto* first = ::new (static_cast<void*>(storage)) example_object();
-    example(first);
-    auto* second = ::new (static_cast<void*>(storage)) example_object();
-    const bool reused = static_cast<void*>(second) == static_cast<void*>(storage);
-    example(second);
-    return reused;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int end = 0;
+    {
+        const asc::std::piecewise_construct_t tag{};
+        const asc::std::pair<int, int> interval(tag,
+            asc::std::make_tuple(row[0]), asc::std::make_tuple(row[1]));
+        end = interval.first + interval.second;
+    }
+    output[i] = end;
 }
 ```
 

@@ -46,16 +46,25 @@ using Storage = asc::std::bitset<8>::base;
 
 ## Example
 
-The following Host example uses concrete types and an independent expectation to check an alias or marker result.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Check the bitset base relationship at compile time, then count dispatchable channels. Rows (15,6), (255,255), (0,1) yield [2, 8, 0].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 #include <asc/std/type_traits>
 
-void use_type()
+__global__ void channels_bitset_base(const unsigned* input, unsigned* output, unsigned count)
 {
-    using alias_type = typename asc::std::bitset<8>::base;
-    static_assert(asc::std::is_base_of_v<alias_type, asc::std::bitset<8>>);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested & available;
+    static_assert(asc::std::is_base_of_v<Channels::base, Channels>);
+    output[row] = static_cast<unsigned>(selected.count());
 }
 ```
 

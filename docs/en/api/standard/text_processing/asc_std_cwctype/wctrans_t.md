@@ -56,25 +56,26 @@ Store the descriptor returned by `wctrans`. Check for a successful lookup before
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. A wctrans_t holds the operation descriptor accepted by towctrans. The toupper operation converts z to Z and preserves the question mark. The unknown name gives zero. Check the result before applying it. Expected output: `[1, 1, 1, 1]`.
+### SIMT · Reuse a transform for two-unit prefixes
+
+Share a single uppercase transform between the two code units of each output prefix. One thread per record maps `[97,122,946,98]` to `[65,90,946,66]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctrans_t(__gm__ int* out)
+__global__ void uppercase_prefix(const int* input, int* output, unsigned count)
 {
-    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
-    s::wctrans_t operation = s::wctrans(upper);
-    out[0] = operation != 0;
-    out[1] = s::towctrans(L'z', operation) == L'Z';
-    out[2] = s::towctrans(L'?', operation) == L'?';
-    const char missing[] = {'?', '\0'};
-    out[3] = s::wctrans(missing) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wctrans_t upper = asc::std::wctrans("toupper");
+    for (unsigned j = 0; j < 2; ++j) {
+        output[2 * i + j] = static_cast<int>(asc::std::towctrans(input[2 * i + j], upper));
+    }
 }
 ```
-
 
 ## Related APIs
 

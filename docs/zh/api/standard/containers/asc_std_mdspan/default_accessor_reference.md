@@ -47,16 +47,24 @@ using reference = Element&;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每个线程处理一个分块。输入的每行有 4 个 int 特征，提取第 3 个通道写入稀疏特征流。 输入 [10,20,30,40], [50,60,70,80] 时输出 [30, 70]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::default_accessor<int>::reference;
-static_assert(::std::is_same_v<alias_type, int&>);
+__global__ void tensor_default_accessor_reference(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::default_accessor<const int>;
+    Features access;
+    const int* first = input + 4 * row;
+    Features::reference feature = access.access(first, 2);
+    output[row] = feature;
+}
 ```
 
 ## 关联API

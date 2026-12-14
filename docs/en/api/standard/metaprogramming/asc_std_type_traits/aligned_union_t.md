@@ -48,14 +48,35 @@ template<size_t Len, class ...Types> using aligned_union_t = typename aligned_un
 
 ## Example
 
-The following Host example checks the interface result against an independent expected type or value.
+### SIMT programming: Stage a fixed-width descriptor by its byte representation
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the intersected masks.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-using storage_type = asc::std::aligned_union_t<0, int, double>;
-static_assert(sizeof(storage_type) >= sizeof(double));
-static_assert(alignof(storage_type) >= alignof(double));
+namespace traits_aligned_union_t {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Storage = asc::std::aligned_union_t<sizeof(T), T, float>;
+    Storage bytes;
+    asc::std::memcpy(&bytes, &x, sizeof(T));
+    T restored{};
+    asc::std::memcpy(&restored, &bytes, sizeof(T));
+    return restored & y;
+}
+}
+
+__global__ void run_aligned_union_t(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_aligned_union_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

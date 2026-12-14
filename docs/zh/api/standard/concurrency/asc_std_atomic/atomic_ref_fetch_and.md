@@ -62,20 +62,33 @@ T asc::std::atomic_ref::fetch_and(T value, asc::std::memory_order order = asc::s
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：合并通道过滤条件
+
+线程 0 和 1 分别通过自己的 atomic_ref 操作同一全局状态字。前两项记录两次调用的返回值，最后一项记录状态字的终值。输入 [15,13,7] 输出 [15,13,5]。
+
+使用一个含 32 个线程的一维线程块，state 为独立、自然对齐的全局 int。初始化完毕后所有并发访问都经过 atomic_ref。
 
 ```cpp
 #include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_ref_fetch_and_kernel(const int* input, int* output, int* state)
 {
-    alignas(int) int storage = 5;
-    int before = 0;
-    {
-        asc::std::atomic_ref<int> value(storage);
-        before = value.fetch_and(3, asc::std::memory_order_relaxed);
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        *state = input[0];
     }
-    return before == 5 && storage == 1;
+    asc_syncthreads();
+    if (lane == 0) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[0] = word.fetch_and(input[1]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[1] = word.fetch_and(input[2], asc::std::memory_order_relaxed);
+        output[2] = word.load();
+    }
 }
 ```
 

@@ -64,19 +64,21 @@ int wctob(wint_t value) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Export ASCII wide keys
+
+Try to encode each wide field as a single byte. Return that byte or -1 for non-ASCII input. Use a one-dimensional grid, one thread per record. `[0,65,127,128]` gives `[0,65,127,-1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::wint_t value)
+__global__ void ascii_export(const int* input, int* output, unsigned count)
 {
-    return asc::std::wctob(value);
-}
-
-bool verify_example()
-{
-    return example(L'A') == 'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::wctob(static_cast<asc::std::wint_t>(input[i]));
 }
 ```
 

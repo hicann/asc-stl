@@ -46,14 +46,27 @@ struct greater;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Generate strict high-threshold masks
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_ranges_greater {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::ranges::greater{}(2, 3) == false;
+    const asc::std::ranges::greater operation{};
+    return operation(x, y);
+}
+}
+
+__global__ void apply_ranges_greater(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_ranges_greater::apply(input[i], parameter[i]);
+    }
 }
 ```
 

@@ -57,16 +57,28 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例要求工具链提供常量求值检测能力，分别检查常量求值与普通运行期调用。
+### SIMT 编程：复用编译期和运行期步长计算
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert(asc::std::is_constant_evaluated());
-
-bool example()
+namespace traits_is_constant_evaluated {
+template<class T>
+CANN_ASC_STL_API constexpr T evaluate(T x, T y)
 {
-    return !asc::std::is_constant_evaluated();
+    return asc::std::is_constant_evaluated() ? x * T(2) : x + x;
+}
+}
+
+__global__ void run_is_constant_evaluated(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_constant_evaluated::evaluate(left[i], right[i]);
+    }
 }
 ```
 

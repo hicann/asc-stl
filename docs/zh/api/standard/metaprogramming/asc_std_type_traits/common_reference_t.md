@@ -46,13 +46,31 @@ template<class ...Types> using common_reference_t = typename common_reference<Ty
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：读取混合引用的下边界
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较小候选值。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = asc::std::common_reference_t<int&, const int&>;
-static_assert(asc::std::is_same_v<result_type, const int&>);
+namespace traits_common_reference_t {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Ref = asc::std::common_reference_t<T&, const T&>;
+    Ref lo = x < y ? x : y;
+    return lo;
+}
+}
+
+__global__ void run_common_reference_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_common_reference_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

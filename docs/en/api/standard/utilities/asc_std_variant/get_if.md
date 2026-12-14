@@ -146,16 +146,27 @@ template<size_t Index, class ...Types> [[nodiscard]] constexpr add_pointer_t<var
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT · Probe for a floating scale
+
+Read the scale only when the floating alternative is active. Otherwise use a default of one. One thread handles each record. Input `[[0],[4]]` gives `[[1],[4]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_get_if(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, long> value(asc::std::in_place_index<0>, 7);
-    int* selected = asc::std::get_if<0>(&value);
-    return selected != nullptr && *selected == 7 && asc::std::get_if<1>(&value) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<int, float> scale(0);
+    if (raw > 0) {
+        scale.emplace<1>(static_cast<float>(raw));
+    }
+    const float* active = asc::std::get_if<float>(&scale);
+    output[i] = active ? static_cast<int>(*active) : 1;
 }
 ```
 

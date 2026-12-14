@@ -60,17 +60,23 @@ constexpr byte operator~(byte value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。取反将八位 00001111 变为 11110000，转换为 int 得到 240。预期依次写入 `[240]`。
+### SIMT 编程：从前景掩码生成背景掩码
+
+每个线程读取一个前景掩码字节，8 位均对应有效像素。掩码位取反后，原来的背景像素变为 1。输入 `[0x00, 0x35, 0xff]`，输出 `[0xff, 0xca, 0x00]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_not(__gm__ int* out)
+__global__ void invert_binary_mask(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    const s::byte value{0x0f};
-    out[0] = s::to_integer<int>(~value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte foreground{input[i]};
+    output[i] = asc::std::to_integer<unsigned char>(~foreground);
 }
 ```
 

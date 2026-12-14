@@ -60,16 +60,24 @@ Returns `bool`: `true` when the comparison relation holds, `false` otherwise.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Order sparse coordinate pairs lexicographically
+
+Compare row first, then column for tied rows. One thread handles each record. Input `[[1,8,2,0],[2,1,2,0]]` gives `[[1],[0]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair_operator_less(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, int> left{1, 2};
-    asc::std::pair<int, int> right{1, 3};
-    return left < right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto lhs = asc::std::make_pair(row[0], row[1]);
+    const auto rhs = asc::std::make_pair(row[2], row[3]);
+    output[i] = lhs < rhs;
 }
 ```
 

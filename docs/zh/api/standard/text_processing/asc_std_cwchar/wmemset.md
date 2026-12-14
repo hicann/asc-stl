@@ -65,21 +65,26 @@ wchar_t* wmemset(wchar_t* destination, wchar_t value, size_t count) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 补齐三列标签张量
+
+输入是每行有效码元数（0 到 3），有效位置写 X，其余位置用下划线补齐。 一维网格每线程处理一行。输入 `[0,2,3]` 得到 `[95,95,95,88,88,95,88,88,88]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, wchar_t value, asc::std::size_t count)
+__global__ void pad_wide_rows(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemset(destination, value, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[4] = {};
-    return example(output, L'x', 3) == output && output[0] == L'x' && output[1] == L'x' && output[2] == L'x' && output[3] == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned used = static_cast<unsigned>(input[i]);
+    wchar_t row[3] = {L'X', L'X', L'X'};
+    asc::std::wmemset(row + used, L'_', 3 - used);
+    for (unsigned j = 0; j < 3; ++j) {
+        output[3 * i + j] = static_cast<int>(row[j]);
+    }
 }
 ```
 

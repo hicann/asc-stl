@@ -59,57 +59,66 @@
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+每线程根据 4 个有符号分块编号安排一行工作。0 为空位，负编号取绝对值并优先插在队首，正编号排在队尾。调用者提供至少 count × sizeof(RowArena) 字节、按 RowArena 对齐的 GM 工作区。在作用域结束前保存首个编号，析构后确认分配器已收回本行所有活动分配。 输入 [-3,5,0,2]、[0,0,0,0]、[1,-4,-2,0] 得到 [3, 0, 2]。
 
 ```cpp
 #include <asc/std/list>
-#include <memory>
-#include <new>
+#include <asc/std/cstddef>
 
-struct allocation_counts {
-    int allocated = 0;
-    int released = 0;
+struct RowArena {
+    alignas(16) unsigned char bytes[512];
+    asc::std::size_t next;
+    unsigned live;
 };
 
 template <class T>
-struct counted_allocator {
+struct RowAllocator {
     using value_type = T;
     using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
+    using size_type = asc::std::size_t;
     template <class U>
-    struct rebind {
-        using other = counted_allocator<U>;
-    };
-    allocation_counts* counts;
-    explicit counted_allocator(allocation_counts& value) : counts(&value)
-    {}
-    template <class U>
-    counted_allocator(const counted_allocator<U>& other) : counts(other.counts)
-    {}
-    T* allocate(::std::size_t count)
-    {
-        T* result = ::std::allocator<T>{}.allocate(count);
-        ++counts->allocated;
-        return result;
-    }
-    void deallocate(T* pointer, ::std::size_t count)
-    {
-        ::std::allocator<T>{}.deallocate(pointer, count);
-        ++counts->released;
-    }
-};
+    struct rebind { using other = RowAllocator<U>; };
 
-bool example()
+    RowArena* row;
+    CANN_ASC_STL_API explicit RowAllocator(RowArena* r) : row(r) {}
+    template <class U>
+    CANN_ASC_STL_API RowAllocator(const RowAllocator<U>& other) : row(other.row) {}
+    CANN_ASC_STL_API T* allocate(size_type n) noexcept
+    {
+        static_assert(alignof(T) <= alignof(RowArena));
+        const auto start = (row->next + alignof(T) - 1) & ~(alignof(T) - 1);
+        if (start > sizeof(row->bytes) || n > (sizeof(row->bytes) - start) / sizeof(T)) {
+            return nullptr;
+        }
+        row->next = start + n * sizeof(T);
+        ++row->live;
+        return reinterpret_cast<T*>(row->bytes + start);
+    }
+    CANN_ASC_STL_API void deallocate(T*, size_type) noexcept { --row->live; }
+};
+using Queue = asc::std::list<int, RowAllocator<int>>;
+
+__global__ void tiles_destructor_list(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    allocation_counts counts;
-    using sequence = asc::std::list<int, counted_allocator<int>>;
-    alignas(sequence) unsigned char storage[sizeof(sequence)];
-    auto* values = ::new (static_cast<void*>(storage)) sequence(counted_allocator<int>(counts));
-    values->push_back(7);
-    const bool constructed = !values->empty() && values->front() == 7 && counts.allocated > 0;
-    values->~sequence();
-    return constructed && counts.allocated == counts.released;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* arena = ::new (workspace + row * sizeof(RowArena)) RowArena{};
+    int id = 0;
+    {
+        Queue tasks{RowAllocator<int>{arena}};
+        for (unsigned col = 0; col < 4; ++col) {
+            const int tile = input[4 * row + col];
+            if (tile < 0) {
+                tasks.push_front(-tile);
+            } else if (tile > 0) {
+                tasks.push_back(tile);
+            }
+        }
+        id = tasks.empty() ? 0 : tasks.front();
+    }
+    output[row] = arena->live == 0 ? id : -1;
 }
 ```
 

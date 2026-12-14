@@ -47,15 +47,27 @@ using size_type = make_unsigned_t<index_type>;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+One thread handles each tile. Each input is the actual height of a tensor tile of width three. Construct the shape and report its element count, including zero-height tiles. Inputs [2,0,3] yield [6, 0, 9].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using shape_type = asc::std::extents<int, 2, 3>;
-static_assert(asc::std::is_same_v<shape_type::size_type, unsigned int>);
-static_assert(asc::std::is_unsigned_v<shape_type::size_type>);
+__global__ void tensor_extents_size_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const int height = input[row];
+    Shape shape(height);
+    Shape::size_type elements = 1;
+    for (Shape::rank_type axis = 0; axis < Shape::rank(); ++axis) {
+        elements *= shape.extent(axis);
+    }
+    output[row] = static_cast<int>(elements);
+}
 ```
 
 ## Related APIs

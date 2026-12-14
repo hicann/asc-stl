@@ -64,15 +64,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：从非负方差恢复标准差
+
+Host 侧为算子生成参考输出。 输入示例 [0, 1, 9]，输出约为 [0, 1, 3]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_sqrtl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::sqrtl(4.0L);
-    return result == 2.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::sqrtl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0), T(1), T(9)};
+    const T expected[] = {T(0), T(1), T(3)};
+    T output[3];
+    calculate_sqrtl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

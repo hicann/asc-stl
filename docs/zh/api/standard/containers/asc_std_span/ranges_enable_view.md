@@ -47,26 +47,71 @@ inline constexpr bool enable_view<asc::std::span<T, Extent>> = true;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。固定长度与动态长度的 span 均登记为视图，拥有元素的 array 未登记。复制 span 只复制视图的描述信息；从副本写入 9，原视图与数组同时读到 9。预期写入 `[1, 1, 0, 9, 9]`。
+### SIMD 编程
+
+两个输入缓冲区在同一段 GM 中依次排列，每组有 count 行，每行 8 项。一个核复制第二组中的一行。取子行的辅助函数通过 enable_view 约束参数，将视图按值传递并返回其连续子视图。示例输入四行 0…31，count 为 2，输出两行 16…31。
+
+一行启动一个向量核，count 为输出行数。输入、输出使用独立且 32 字节对齐的 GM 缓冲区。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/array>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_ranges_enable_view(__gm__ int* out)
+template <class View>
+CANN_ASC_STL_API auto row_view(View input, asc::std::size_t row)
 {
-    using s::ranges::enable_view;
-    out[0] = enable_view<s::span<int, 0>>;
-    out[1] = enable_view<s::span<const int>>;
-    out[2] = enable_view<s::array<int, 2>>;
-    int data[] = {1, 2};
-    s::span<int> view(data);
-    auto copy = view;
-    copy.back() = 9;
-    out[3] = view.back();
-    out[4] = data[1];
+    static_assert(asc::std::ranges::enable_view<View>);
+    return input.subspan(row * 8, 8);
+}
+
+__global__ __vector__ void gather_second_bank(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    using GlobalView = asc::std::span<__gm__ unsigned>;
+    GlobalView banks(input, static_cast<asc::std::size_t>(count) * 16);
+    auto src = row_view(banks, row + count);
+    __ubuf__ unsigned staging[8];
+    asc::std::span<__ubuf__ unsigned, 8> buffer(staging, 8);
+    asc_copy_gm2ub(buffer.data(), src.data(), buffer.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buffer.data(), buffer.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+输入记录由三个采样值和一个保留位组成。每线程复制一条记录，再把输出中的保留位置零。清理函数按值接收可写视图，用 enable_view 约束视图型实参，改动直接反映在输出缓冲区。输入两条 [1, 2, 3, 9]、[4, 5, 6, 7] 得到 [1, 2, 3, 0]、[4, 5, 6, 0]。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
+
+```cpp
+#include <asc/std/span>
+
+template <class View>
+CANN_ASC_STL_API void clear_reserved(View row)
+{
+    static_assert(asc::std::ranges::enable_view<View>);
+    row.back() = 0;
+}
+
+__global__ void zero_separator(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::span<const unsigned, 4> src(input + 4 * i, 4);
+    asc::std::span<unsigned, 4> dst(output + 4 * i, 4);
+    for (unsigned j = 0; j < src.size(); ++j) {
+        dst[j] = src[j];
+    }
+    clear_reserved(dst);
 }
 ```
 

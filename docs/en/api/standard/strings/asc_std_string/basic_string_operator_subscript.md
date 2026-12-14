@@ -86,19 +86,39 @@ reference operator[](size_type index) noexcept;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Each thread reads a four-byte ASCII tag, stopping at zero. Supply at least 64 × count bytes of GM workspace, with an independent 64-byte arena per row. Uppercase and read the ASCII code of the first character. Empty tags yield zero and the input contains only lowercase ASCII. For “ab”, a full-width “xyzz”, and an all-zero field, the outputs are [65, 88, 0].
 
 ```cpp
-#include <memory>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__global__ void labels_basic_string_operator_subscript(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    ::std::allocator<char> allocator;
-    asc::std::basic_string<char, asc::std::char_traits<char>, ::std::allocator<char>> value("abc", allocator);
-    char& first = value[0];
-    first = 'A';
-    return value.size() == 3 && value[0] == 'A';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    Label tag{alloc};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    if (tag.empty()) {
+        output[row] = 0;
+    } else {
+        const Label& ready = tag;
+        tag[0] = static_cast<char>(tag[0] - 'a' + 'A');
+        output[row] = static_cast<unsigned char>(ready[0]);
+    }
 }
 ```
 

@@ -51,16 +51,25 @@ constexpr auto nan_exponent = FP_ILOGBNAN;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Compute exponent status masks for exceptional magnitudes
+
+Each SIMT thread processes one record. Example input [NaN, 0.5, 8] yields approximately [-32, -1, 3].
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/climits>
 
-#ifndef FP_ILOGBNAN
-#error "FP_ILOGBNAN is required by this public Header"
-#endif
-static_assert(FP_ILOGBNAN == INT_MIN || FP_ILOGBNAN == INT_MAX);
+__global__ void calculate_fp_ilogbnan(const float* input, float* output, unsigned count)
+{
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const bool exceptional = asc::std::isnan(x);
+    const int exponent_code = exceptional ? FP_ILOGBNAN : asc::std::ilogb(x);
+    output[i] = static_cast<T>(exponent_code == FP_ILOGBNAN ? T(-32) : static_cast<T>(exponent_code));
+}
 ```
 
 ## Related APIs

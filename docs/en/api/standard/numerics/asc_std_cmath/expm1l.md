@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns e raised to
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute relative gains from small log increments
+
+Generate the operator reference on the Host. Example input [-0.125, 0, 0.25] yields approximately [-0.1175, 0, 0.28403].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_expm1l(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::expm1l(0.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::expm1l(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-0.125), T(0), T(0.25)};
+    const T expected[] = {T(-0.1175030974154), T(0), T(0.28402541668774)};
+    T output[3];
+    calculate_expm1l(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

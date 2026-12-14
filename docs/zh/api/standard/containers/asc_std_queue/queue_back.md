@@ -75,18 +75,43 @@ constexpr reference back();
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每线程调度最多 4 个分块。忽略编号 0；负编号取绝对值。本页按先入先出派发。把边界任务重映射到编号加 10 的后处理阶段，再通过只读容器回读。 三行 [2,5,0,3]、[0,0,0,0]、[-4,1,0,0] 的输出为 [13, 0, 11]。
 
 ```cpp
-#include <deque>
 #include <asc/std/queue>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    CANN_ASC_STL_API void pop_front() { erase(begin()); }
+};
+using Tasks = asc::std::queue<int, TileBuffer>;
+
+__global__ void dispatch_queue_back(const int* input, int* output, unsigned count)
 {
-    asc::std::queue<int, ::std::deque<int>> values;
-    values.push(1);
-    values.push(3);
-    return values.back() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    if (tasks.empty()) {
+        output[row] = 0;
+        return;
+    }
+    Tasks::reference id = tasks.back();
+    id += 10;
+    const Tasks& ready = tasks;
+    output[row] = ready.back();
 }
 ```
 

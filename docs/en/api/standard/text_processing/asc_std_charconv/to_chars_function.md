@@ -72,16 +72,27 @@ constexpr to_chars_result to_chars(char* first, char* last, char value, int base
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming: Write numeric channel IDs into fixed-width text
+
+Each input char holds a numeric channel ID from 0 to 99. A thread writes its decimal representation into a separate two-character field and pads a single digit on the right with a space. Input `[7, 42, 0]` gives fields `"7 "`, `"42"` and `"0 "`. Each field is exactly two bytes with no null terminator.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void format_decimal_channels(const char* channels, char* fields, unsigned count)
 {
-    char output[4]{};
-    const auto result = asc::std::to_chars(output, output + 4, char(42));
-    return result.ptr == output + 2 && result.ec == asc::std::errc{} && output[0] == '4' && output[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char* first = fields + 2 * i;
+    const auto result = asc::std::to_chars(first, first + 2, channels[i]);
+    if (result && result.ptr != first + 2) {
+        *result.ptr = ' ';
+    }
 }
 ```
 

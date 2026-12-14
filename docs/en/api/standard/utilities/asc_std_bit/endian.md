@@ -54,17 +54,28 @@ enum class endian;
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. The enumeration takes no arguments. On this little-endian target the least significant byte has the lowest address. Native equals little, and little differs from big. Expected output in order: `[1, 0]`.
+### SIMT programming: Decode big-endian samples
+
+The aligned input buffer holds 16-bit words whose bytes were copied unchanged from a big-endian file. One thread decodes one sample. A little-endian target swaps the bytes; a big-endian target keeps the value. The bytes `[0x12, 0x34, 0x00, 0xff]` decode to values `[4660, 255]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_endian(__gm__ int* out)
+__global__ void decode_big_endian_samples(const unsigned short* words, unsigned short* samples, unsigned count)
 {
-    out[0] = s::endian::native == s::endian::little;
-    out[1] = s::endian::little == s::endian::big;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned short stored = words[i];
+    if constexpr (asc::std::endian::native == asc::std::endian::little) {
+        samples[i] = asc::std::byteswap(stored);
+    } else {
+        samples[i] = stored;
+    }
 }
 ```
 

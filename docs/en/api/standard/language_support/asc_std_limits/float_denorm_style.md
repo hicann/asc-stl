@@ -49,24 +49,29 @@ enum float_denorm_style {
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. has_denorm describes whether float represents nonzero magnitudes smaller than its smallest positive normal value. The kernel checks the reported mode and compares the two type constants. The next three entries are the codes for indeterminate, absent and present. The last entry confirms that integers report no subnormal representation. Expected output: `[1, 1, -1, 0, 1, 1]`.
+### SIMT programming · flag subnormal weights in storage
+
+The input contains IEEE 754 binary32 weight encodings read in native byte order, one 32-bit word per weight. Each thread checks one word. It uses `has_denorm` to verify the format supports subnormals, then checks for a zero exponent and a nonzero fraction. Both buffers have `count` entries. Launch a one-dimensional grid covering all entries.
 
 ```cpp
+#include <asc/std/cstddef>
+#include <asc/std/cstdint>
 #include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_limits_float_denorm_style(__gm__ int* out)
+__global__ void flag_subnormal_weights(const asc::std::uint32_t* bits, unsigned* flags, unsigned count)
 {
-    const s::float_denorm_style mode = s::numeric_limits<float>::has_denorm;
-    out[0] = mode == s::denorm_present;
-    out[1] = s::numeric_limits<float>::denorm_min() < s::numeric_limits<float>::min();
-    out[2] = static_cast<int>(s::denorm_indeterminate);
-    out[3] = static_cast<int>(s::denorm_absent);
-    out[4] = static_cast<int>(s::denorm_present);
-    out[5] = s::numeric_limits<int>::has_denorm == s::denorm_absent;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::float_denorm_style style = asc::std::numeric_limits<float>::has_denorm;
+    static_assert(style == asc::std::denorm_present, "this kernel expects binary32 with subnormals");
+    const auto magnitude = bits[i] & 0x7fffffffu;
+    flags[i] = magnitude != 0 && magnitude < 0x00800000u;
 }
 ```
+
+The flags for `[0x00000000, 0x00000001, 0x807fffff, 0x00800000]` are `[0, 1, 1, 0]`. Removing the sign bit also recognizes negative subnormals. The check describes storage. Arithmetic instructions have their own rules for subnormal operands.
 
 ## Related APIs
 

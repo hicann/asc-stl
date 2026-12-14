@@ -54,25 +54,25 @@ No return value.
 
 ## Example
 
-The following snippet assumes that object points to a constructed object; after explicit destruction the object must not be accessed again, and storage release is the caller's responsibility.
+Each schedule record supplies month in that order. Construct the rule in a fixed staging slot, emit its dispatch field and end its lifetime explicitly before reusing the slot. Inputs [2, 2, 11] produce [2, 2, 11] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <new>
-#include <type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/new>
 
-bool example()
+__global__ void schedule_chrono_month_day_last_destructor_month_day_last(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    using value_type = chrono::month_day_last;
-    static_assert(::std::is_trivially_destructible_v<value_type>);
-    alignas(value_type) unsigned char storage[sizeof(value_type)];
-    auto* value = ::new (static_cast<void*>(storage)) value_type(chrono::month_day_last{chrono::month{5}});
-    value->~value_type();
-    value = ::new (static_cast<void*>(storage)) value_type(chrono::month_day_last{chrono::month{5}});
-    const bool restored = static_cast<unsigned>((*value).month()) == 5;
-    value->~value_type();
-    return restored;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month_day_last;
+    alignas(Rule) unsigned char slot[sizeof(Rule)];
+    auto* rule = ::new (static_cast<void*>(slot)) Rule{asc::std::chrono::month{month} / asc::std::chrono::last};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule->month()));
+    rule->~Rule();
 }
 ```
 

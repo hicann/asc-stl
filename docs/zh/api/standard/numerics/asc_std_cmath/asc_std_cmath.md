@@ -8,6 +8,8 @@
 #include <asc/std/cmath>
 ```
 
+[atan2](atan2.md) 从 I/Q 分量恢复相位，[erf](erf.md) 计算 GELU 激活，[frexp](frexp.md) 提取块浮点尾数。每个接口的可用位置见相应重载。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
@@ -15,16 +17,16 @@
 | [FP_ILOGB0](fp_ilogb0.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [FP_ILOGBNAN](fp_ilogbnan.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [FP_INFINITE](fp_infinite.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [FP_LLOGB0](fp_llogb0.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [FP_LLOGBNAN](fp_llogbnan.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [FP_LLOGB0](fp_llogb0.md) | 宏 | C++17+ | Host | Ascend 950 |
+| [FP_LLOGBNAN](fp_llogbnan.md) | 宏 | C++17+ | Host | Ascend 950 |
 | [FP_NAN](fp_nan.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [FP_NORMAL](fp_normal.md) | 宏 | C++17+ | Host | Ascend 950 |
-| [FP_SUBNORMAL](fp_subnormal.md) | 宏 | C++17+ | Host | Ascend 950 |
+| [FP_NORMAL](fp_normal.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [FP_SUBNORMAL](fp_subnormal.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [FP_ZERO](fp_zero.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [INFINITY](infinity.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [NAN](nan.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::abs](abs.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::acos（函数）](acos.md) | 函数 | C++17+ | 见各成员或重载说明 | Ascend 950 |
+| [asc::std::acos（函数）](acos.md) | 函数 | C++17+ | 见各重载说明 | Ascend 950 |
 | [asc::std::acos（函数模板）](acos_function_template.md) | 函数模板 | C++17+ | Host | Ascend 950 |
 | [asc::std::acosf](acosf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::acosh](acosh.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -49,7 +51,7 @@
 | [asc::std::cbrt](cbrt.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::cbrtf](cbrtf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::cbrtl](cbrtl.md) | 函数 | `C++17+` | Host | Ascend 950 |
-| [asc::std::ceil](ceil.md) | 函数 | C++17+ | Host | Ascend 950 |
+| [asc::std::ceil](ceil.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ceilf](ceilf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ceill](ceill.md) | 函数 | `C++17+` | Host | Ascend 950 |
 | [asc::std::copysign](copysign.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -77,8 +79,8 @@
 | [asc::std::expm1](expm1.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expm1f](expm1f.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expm1l](expm1l.md) | 函数 | `C++17+` | Host | Ascend 950 |
-| [asc::std::fabs](fabs.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::fabsf](fabsf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::fabs](fabs.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::fabsf](fabsf.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::fabsl](fabsl.md) | 函数 | `C++17+` | Host | Ascend 950 |
 | [asc::std::fdim](fdim.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::fdimf](fdimf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -99,7 +101,7 @@
 | [asc::std::fmod](fmod.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::fmodf](fmodf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::fmodl](fmodl.md) | 函数 | `C++17+` | Host | Ascend 950 |
-| [asc::std::fpclassify](fpclassify.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::fpclassify](fpclassify.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::frexp](frexp.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::frexpf](frexpf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::frexpl](frexpl.md) | 函数 | `C++17+` | Host | Ascend 950 |
@@ -109,15 +111,15 @@
 | [asc::std::ilogb](ilogb.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ilogbf](ilogbf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ilogbl](ilogbl.md) | 函数 | `C++17+` | Host | Ascend 950 |
-| [asc::std::isfinite](isfinite.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::isfinite](isfinite.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::isgreater](isgreater.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::isgreaterequal](isgreaterequal.md) | 函数 | C++17+ | Host | Ascend 950 |
-| [asc::std::isinf](isinf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::isgreaterequal](isgreaterequal.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::isinf](isinf.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::isless](isless.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::islessequal](islessequal.md) | 函数 | C++17+ | Host | Ascend 950 |
+| [asc::std::islessequal](islessequal.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::islessgreater](islessgreater.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::isnan](isnan.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::isnormal](isnormal.md) | 函数 | C++17+ | Host | Ascend 950 |
+| [asc::std::isnan](isnan.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::isnormal](isnormal.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::isunordered](isunordered.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ldexp](ldexp.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ldexpf](ldexpf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -162,8 +164,8 @@
 | [asc::std::nextafter](nextafter.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::nextafterf](nextafterf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::nextafterl](nextafterl.md) | 函数 | `C++17+` | Host | Ascend 950 |
-| [asc::std::nexttoward](nexttoward.md) | 函数 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [asc::std::nexttowardf](nexttowardf.md) | 函数 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::nexttoward](nexttoward.md) | 函数 | `C++17+` | Host | Ascend 950 |
+| [asc::std::nexttowardf](nexttowardf.md) | 函数 | `C++17+` | Host | Ascend 950 |
 | [asc::std::nexttowardl](nexttowardl.md) | 函数 | `C++17+` | Host | Ascend 950 |
 | [asc::std::pow](pow.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::powf](powf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -185,7 +187,7 @@
 | [asc::std::scalbn](scalbn.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::scalbnf](scalbnf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::scalbnl](scalbnl.md) | 函数 | `C++17+` | Host | Ascend 950 |
-| [asc::std::signbit](signbit.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::signbit](signbit.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::sin](sin.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::sinf](sinf.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::sinh](sinh.md) | 函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |

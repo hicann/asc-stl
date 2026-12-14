@@ -42,19 +42,33 @@ On the device, `EDOM` is the positive int constant 33. A conflicting predefined 
 
 ## Example
 
-`out` points to global memory with room for 3 `int` values. Check three ints as arguments for a real square root. Both 4 and the domain boundary 0 receive status zero. The kernel explicitly records EDOM for −1, which is outside the domain. Expected output: `[0, 0, 33]`.
+### SIMT programming · compute square roots of finite inputs
+
+The input contains `count` finite floats. Provide separate output and status buffers of the same length. Launch at least `count` threads in one dimension. Each thread processes one value. For a negative value it writes zero and reports `EDOM`.
 
 ```cpp
 #include <asc/std/cerrno>
+#include <asc/std/cstddef>
+#include "simt_api/asc_simt.h"
 
-extern "C" __global__ __vector__ void example_cerrno_edom(__gm__ int* out)
+__global__ void sqrt_with_status(const float* input, float* output, int* status, unsigned count)
 {
-    int radicand[] = {4, 0, -1};
-    for (int i = 0; i < 3; ++i) {
-        out[i] = radicand[i] < 0 ? EDOM : 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const float x = input[i];
+    if (x < 0.0f) {
+        output[i] = 0.0f;
+        status[i] = EDOM;
+        return;
+    }
+    output[i] = sqrtf(x);
+    status[i] = 0;
 }
 ```
+
+Input `[4, 0, -1]` gives values `[2, 0, 0]` and status codes `[0, 0, 33]`. The status distinguishes a valid zero from a domain error.
 
 ## Related APIs
 

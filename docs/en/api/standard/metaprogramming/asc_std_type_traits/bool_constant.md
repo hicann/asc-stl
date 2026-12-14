@@ -47,13 +47,33 @@ using bool_constant = integral_constant<bool, B>;
 
 ## Example
 
-The following Host example checks the interface result against an independent expected type or value.
+### SIMT programming: Select bias fusion at compile time
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert(asc::std::bool_constant<true>::value);
-static_assert(!asc::std::bool_constant<false>::value);
+namespace traits_bool_constant {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using UseBias = asc::std::bool_constant<true>;
+    if constexpr (UseBias::value) {
+        return x + y;
+    }
+    return x;
+}
+}
+
+__global__ void run_bool_constant(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_bool_constant::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

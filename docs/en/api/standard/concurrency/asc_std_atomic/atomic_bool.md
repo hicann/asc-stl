@@ -49,16 +49,37 @@ using atomic_bool = atomic<bool>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Publish an out-of-range flag
+
+Threads 0 and 1 inspect their channel indices. A negative index raises the shared error flag. Input [1,-1] gives [1].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_bool_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic_bool cell{};
-    cell.store(1, asc::std::memory_order_relaxed);
-    return cell.load(asc::std::memory_order_relaxed) == 1;
+    using Cell = asc::std::atomic_bool;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{false};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2 && input[lane] < 0) {
+        cell->store(true, asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

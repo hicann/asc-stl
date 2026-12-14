@@ -10,6 +10,8 @@ Provides string types that own character sequences
 
 When combining long strings, local arenas, and aliasing operations in AI Core SIMT programming, follow the [toolchain verification boundaries of basic_string](basic_string.md#toolchain-verification-boundaries-in-ai-core-simt-programming).
 
+Construct each row’s label with an explicit allocator and append characters up to the actual field length. SIMT examples combine character traits, iteration and path assembly. The SIMD example publishes label lengths to shard descriptors.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

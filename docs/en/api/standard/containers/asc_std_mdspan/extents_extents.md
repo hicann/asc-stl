@@ -230,20 +230,25 @@ No return value.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+One thread handles each tile. Each input is the actual height of a tensor tile of width three. Construct the shape and report its element count, including zero-height tiles. Inputs [2,0,3] yield [6, 0, 9].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_extents_extents(const int* input, int* output, unsigned count)
 {
-    using dynamic_shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
-    const asc::std::array<int, 1> dynamic_counts{{2}};
-    const dynamic_shape from_array(dynamic_counts);
-    const asc::std::extents<int, 2, 3> fixed(from_array);
-    return from_array.extent(0) == 2 && from_array.extent(1) == 3
-        && fixed.extent(0) == 2 && fixed.extent(1) == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const asc::std::array<int, 1> heights{{input[row]}};
+    Shape shape(heights);
+    asc::std::dextents<int, 2> expanded(shape);
+    output[row] = static_cast<int>(expanded.extent(0) * expanded.extent(1));
 }
 ```
 

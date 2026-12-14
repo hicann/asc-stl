@@ -46,19 +46,23 @@ When computing a buffer size, `count * sizeof(T)` exceeds the range of `size_t` 
 
 ## Example
 
-The kernel writes 2 integers to `out` in global memory. The macro SIZE_MAX supplies the upper bound for size_t. This is the largest unsigned size_t value. Converting −1 to size_t gives the same value, and adding one to the maximum wraps to zero. Expected output: `[1, 1]`.
+### SIMT programming: Compute record sizes with headers
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Each record has an eight-byte header followed by a variable-length payload. Check the payload against `SIZE_MAX - 8` before adding. Zero marks overflow because every valid total is at least eight. `[0,1,SIZE_MAX-8,SIZE_MAX-7,SIZE_MAX]` produces `[8,9,SIZE_MAX,0,0]` without allocating those records.
 
 ```cpp
 #include <asc/std/cstdint>
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_size_max(__gm__ int* out)
+__global__ void record_byte_sizes(const asc::std::size_t* payload_sizes, asc::std::size_t* bytes, unsigned count)
 {
-    constexpr s::size_t high = SIZE_MAX;
-    out[0] = high == static_cast<s::size_t>(-1);
-    out[1] = static_cast<s::size_t>(high + 1u) == 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::size_t header = 8;
+    const auto payload = payload_sizes[i];
+    bytes[i] = payload > SIZE_MAX - header ? 0 : payload + header;
 }
 ```
 

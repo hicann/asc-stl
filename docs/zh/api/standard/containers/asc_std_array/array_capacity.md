@@ -42,23 +42,58 @@ constexpr size_type max_size() const noexcept;
 
 ## 调用示例
 
-单个 AI Core 执行，out 指向全局内存中 6 个可写 int。前三项对应长度为 3 的数组，后三项对应零长度数组。布尔值 true 写为整数 1。预期输出为 `[0, 3, 3, 1, 0, 0]`。
+### SIMD 编程
+
+把两个输入通道各复制两次。四个核分别负责输出 A、A、B、B；映射表的 empty() 表示是否配置了通道，size() 给出映射长度。本例 max_size() 在编译期保证表长为 2。
+
+每个块有 8 个连续的 `unsigned`。输入和输出是独立的 32 字节对齐缓冲区，每个输出块启动一个核。搬入完成后才由 MTE3 写回该块。
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void repeat_channels(__gm__ unsigned* input, __gm__ unsigned* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    constexpr asc::std::array<unsigned, 2> channels{{0, 1}};
+    static_assert(channels.max_size() == 2);
+    if (channels.empty() || tile / 2 >= channels.size()) {
+        return;
+    }
+    const unsigned source = channels[tile / 2];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每个线程读取一个 RGB 像素并计算三通道的整数均值。size() 同时确定输入步长和均值的除数。两个像素 (2, 4, 6)、(5, 8, 11) 得到 [4, 8]。通道值取 0 到 255。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_capacity(__gm__ int* out)
+__global__ void mean_rgb(const unsigned* input, unsigned* output, unsigned count)
 {
-    const s::array<int, 3> a{{0, 0, 0}};
-    const s::array<int, 0> e{};
-    out[0] = a.empty();
-    out[1] = a.size();
-    out[2] = a.max_size();
-    out[3] = e.empty();
-    out[4] = e.size();
-    out[5] = e.max_size();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 3> rgb{};
+    unsigned sum = 0;
+    for (unsigned c = 0; c < rgb.size(); ++c) {
+        rgb[c] = input[i * rgb.size() + c];
+        sum += rgb[c];
+    }
+    output[i] = sum / rgb.size();
 }
 ```
 

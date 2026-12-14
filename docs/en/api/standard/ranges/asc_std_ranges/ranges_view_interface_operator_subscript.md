@@ -99,22 +99,39 @@ constexpr decltype(auto) operator[](range_difference_t<RARange> index) const;
 
 ## Example
 
-The following Host snippet completes the access while the underlying storage is alive and returns a copy of the element value, without returning a reference to a local array element out of the function.
+### SIMT programming: Provide a view interface for borrowed sample windows
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
 
-int read_first_element()
+namespace row_view_interface_operator_subscript {
+struct Row : asc::std::ranges::view_interface<Row> {
+    int* start;
+    int* finish;
+    CANN_ASC_STL_API Row(int* a, int* b) : start(a), finish(b) {}
+    CANN_ASC_STL_API int* begin() const { return start; }
+    CANN_ASC_STL_API int* end() const { return finish; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::ranges::ref_view<int[4]> view(values);
-    // 前置条件：index < size()；operator[] 不执行边界检查
-    return view[0];
+    Row view(data, data + length);
+    return view.empty() ? 0 : view[0];
+}
 }
 
-bool verify_example()
+__global__ void process_view_interface_operator_subscript(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
 {
-    return read_first_element() == 1;
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_view_interface_operator_subscript::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

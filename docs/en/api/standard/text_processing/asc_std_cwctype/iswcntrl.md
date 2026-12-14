@@ -60,23 +60,23 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The device uses the C locale and takes a wint_t value. 0x1f is the control code just below space. Space is printable, and 0x7f is the delete control code. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+0085. The fixed device C locale returns zero for it. Expected output: `[1, 0, 1, 0, 0]`.
+### SIMT · flag control bytes in labels
+
+Set the flag for control characters. Each item contains 1 wide character value of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[0, 32, 127, 9216]` yield `[1, 0, 1, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswcntrl(__gm__ int* out)
+__global__ void wide_mark_invalid_label_bytes(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswcntrl(0x1f) != 0;
-    out[1] = s::iswcntrl(L' ') != 0;
-    out[2] = s::iswcntrl(0x7f) != 0;
-    out[3] = s::iswcntrl(WEOF) != 0;
-    out[4] = s::iswcntrl(0x85u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::iswcntrl(input[i]) != 0;
 }
 ```
-
 
 ## Related APIs
 

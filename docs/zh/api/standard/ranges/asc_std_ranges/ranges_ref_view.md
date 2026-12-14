@@ -46,22 +46,68 @@ template<class Range> class ref_view;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：借用行的有效区间
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_ref_view {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    asc::std::ranges::ref_view<int[4]> view(values);
-    *view.begin() = 9;
-    return values[0] == 9 && view.size() == 4;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    asc::std::ranges::ref_view<Row> view(row);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_ref_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_ref_view::reduce(data, requested < 4 ? requested : 4);
+}
+```
+
+### SIMD 编程：按候选行索引搬运向量块
+
+每个向量核有两个非负且有效的候选行号，均可用 int 表示。选择第二个候选，将源张量对应行的 8 个连续 float 搬到当前输出行。
+
+```cpp
+#include <asc/std/ranges>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_ref_view_tiles(__gm__ float* input, __gm__ unsigned* indices, __gm__ float* output)
+{
+    asc_init();
+    constexpr asc::std::size_t width = 8;
+    const asc::std::size_t row = block_idx;
+    int order[] = {static_cast<int>(indices[2 * row]), static_cast<int>(indices[2 * row + 1])};
+    using Row = asc::std::ranges::subrange<int*>;
+    Row choices(order, order + 2);
+    asc::std::ranges::ref_view<Row> table(choices);
+    const int selected = table[1];
+    const auto first = static_cast<asc::std::size_t>(selected) * width;
+    __ubuf__ float values[width];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * width, values, sizeof(values));
+    asc_sync();
 }
 ```
 

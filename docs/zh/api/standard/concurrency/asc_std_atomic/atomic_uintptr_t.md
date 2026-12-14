@@ -49,16 +49,37 @@ using atomic_uintptr_t = atomic<uintptr_t>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：累计紧凑输出长度
+
+两个分块各提交有效元素数，最终累加值作为下一块输出的元素偏移。输入 [5,7] 输出 [12]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_uintptr_t_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic_uintptr_t cell{};
-    cell.store(1, asc::std::memory_order_relaxed);
-    return cell.load(asc::std::memory_order_relaxed) == 1;
+    using Cell = asc::std::atomic_uintptr_t;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        cell->fetch_add(static_cast<typename Cell::value_type>(input[lane]), asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

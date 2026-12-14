@@ -66,18 +66,40 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+Each thread reads a four-byte ASCII tag, stopping at zero. String objects, allocator state and the 64-byte payload all reside in GM. Supply RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes. Reserve capacity for a future path component, write the current tag, and report its length. For “ab”, a full-width “xyzz”, and an all-zero field, the outputs are [2, 4, 0].
 
 ```cpp
-#include <memory>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+struct RowStorage {
+    alignas(16) unsigned char bytes[64];
+    asc::monotonic_arena arena;
+    alignas(Label) unsigned char object[sizeof(Label)];
+};
+
+__global__ void labels_basic_string_reserve(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    ::std::allocator<char> allocator;
-    asc::std::basic_string<char, asc::std::char_traits<char>, ::std::allocator<char>> value("abc", allocator);
-    value.reserve(32);
-    return value.capacity() >= 32 && value.size() == 3 && value[0] == 'a' && value.c_str()[3] == '\0';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    auto& tag = *::new (storage->object) Label{Alloc{storage->arena}};
+    tag.reserve(32);
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    output[row] = static_cast<int>(tag.size());
+    tag.~Label();
 }
 ```
 

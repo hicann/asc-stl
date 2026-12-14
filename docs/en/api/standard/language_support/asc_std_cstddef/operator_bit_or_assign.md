@@ -61,20 +61,28 @@ Compound assignment requires a modifiable byte lvalue on the left and returns a 
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Both operands are bytes. The result 0xf3 contains bits set in either input. Compound assignment modifies value and returns a reference to that object. Expected output in order: `[243, 1]`.
+### SIMT programming: Pack eight threshold decisions into one byte
+
+Each thread processes one row of eight unsigned-byte pixels. It sets a bit with `|=` whenever the pixel is at least 128. Column 0 maps to bit 0. The row `[128, 127, 255, 0, 128, 0, 0, 128]` gives `0x95`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `8 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_or_assign(__gm__ int* out)
+__global__ void pack_binary_row(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    s::byte& result = (value |= mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte mask{};
+    for (unsigned col = 0; col < 8; ++col) {
+        if (input[8 * i + col] >= 128) {
+            mask |= asc::std::byte{1} << col;
+        }
+    }
+    output[i] = asc::std::to_integer<unsigned char>(mask);
 }
 ```
 

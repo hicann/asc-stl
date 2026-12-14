@@ -128,23 +128,26 @@ The default entry computes the common type of the invocation results over all po
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Consume two parameter encodings with one visitor
+
+Store the parameter as an integer or a float. The visitor emits a doubled gain with one return type. One thread handles each record. Input `[[0,3],[1,3]]` gives `[[6],[3]]`.
 
 ```cpp
 #include <asc/std/variant>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-struct value_reference {
-    int& operator()(int& value) const { return value; }
-};
-
-bool example()
+__global__ void tile_variant_visit(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int> value(7);
-    static_assert(asc::std::is_same_v<decltype(asc::std::visit(value_reference{}, value)), int>);
-    const auto result = asc::std::visit(value_reference{}, value);
-    const long converted = asc::std::visit<long>(value_reference{}, value);
-    return result == 7 && converted == 7L;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::variant<int, float> parameter(row[1]);
+    if (row[0]) {
+        parameter.emplace<1>(static_cast<float>(row[1]) * 0.5f);
+    }
+    output[i] = asc::std::visit([](auto x) { return static_cast<int>(x * 2); }, parameter);
 }
 ```
 

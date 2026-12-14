@@ -6,175 +6,154 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expected_and_then.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_destructor_expected.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_error.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expected_error_or.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_error_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simt"
     },
     "expected_expected.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expected_has_value.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expected_operator_arrow.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expected_operator_bool.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_operator_dereference.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expected_or_else.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_transform.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_transform_error.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_value_or.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "expected_value_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simt"
     },
     "unexpect.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simt"
     },
     "unexpect_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "unexpect_t_unexpect_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "unexpected.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "unexpected_error.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "unexpected_unexpected.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     }
   }
 }

@@ -6,16 +6,14 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "acos.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "acos_function_template.md": {
       "standards": [
@@ -23,31 +21,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "acosf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "acosh.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "acoshf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "acoshl.md": {
       "standards": [
@@ -55,7 +50,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "acosl.md": {
       "standards": [
@@ -63,39 +58,35 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "asin.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "asinf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "asinh.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "asinhf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "asinhl.md": {
       "standards": [
@@ -103,7 +94,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "asinl.md": {
       "standards": [
@@ -111,31 +102,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "atan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "atan2.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "atan2f.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "atan2l.md": {
       "standards": [
@@ -143,31 +131,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "atanf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "atanh.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "atanhf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "atanhl.md": {
       "standards": [
@@ -175,7 +160,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "atanl.md": {
       "standards": [
@@ -183,23 +168,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "cbrt.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "cbrtf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "cbrtl.md": {
       "standards": [
@@ -207,23 +190,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "ceil.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ceilf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ceill.md": {
       "standards": [
@@ -231,23 +212,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "copysign.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "copysignf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "copysignl.md": {
       "standards": [
@@ -255,39 +234,35 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "cos.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "cosf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "cosh.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "coshf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "coshl.md": {
       "standards": [
@@ -295,7 +270,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "cosl.md": {
       "standards": [
@@ -303,39 +278,35 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "double_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "erf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "erfc.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "erfcf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "erfcl.md": {
       "standards": [
@@ -343,15 +314,14 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "erff.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "erfl.md": {
       "standards": [
@@ -359,31 +329,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "exp.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "exp2.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "exp2f.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "exp2l.md": {
       "standards": [
@@ -391,15 +358,14 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "expf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expl.md": {
       "standards": [
@@ -407,23 +373,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "expm1.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expm1f.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "expm1l.md": {
       "standards": [
@@ -431,23 +395,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "fabs.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fabsf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fabsl.md": {
       "standards": [
@@ -455,23 +417,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "fdim.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fdimf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fdiml.md": {
       "standards": [
@@ -479,31 +439,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "float_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "floor.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "floorf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "floorl.md": {
       "standards": [
@@ -511,23 +468,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "fma.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fmaf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fmal.md": {
       "standards": [
@@ -535,23 +490,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "fmax.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fmaxf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fmaxl.md": {
       "standards": [
@@ -559,23 +512,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "fmin.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fminf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fminl.md": {
       "standards": [
@@ -583,23 +534,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "fmod.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fmodf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "fmodl.md": {
       "standards": [
@@ -607,31 +556,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "fp_ilogb0.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simt"
     },
     "fp_ilogbnan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": null
+      "mode": "simt"
     },
     "fp_infinite.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "fp_llogb0.md": {
       "standards": [
@@ -639,7 +585,7 @@
         20
       ],
       "mode": "host",
-      "expression": null
+      "expression": "verify_example()"
     },
     "fp_llogbnan.md": {
       "standards": [
@@ -647,63 +593,56 @@
         20
       ],
       "mode": "host",
-      "expression": null
+      "expression": "verify_example()"
     },
     "fp_nan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "fp_normal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "fp_subnormal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "fp_zero.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "fpclassify.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "frexp.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "frexpf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "frexpl.md": {
       "standards": [
@@ -711,23 +650,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "hypot.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "hypotf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "hypotl.md": {
       "standards": [
@@ -735,23 +672,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "ilogb.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ilogbf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ilogbl.md": {
       "standards": [
@@ -759,111 +694,98 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "infinity.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "isfinite.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "isgreater.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "isgreaterequal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "isinf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "isless.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "islessequal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "islessgreater.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "isnan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "isnormal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "isunordered.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ldexp.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ldexpf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "ldexpl.md": {
       "standards": [
@@ -871,31 +793,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "lerp.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "lgamma.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "lgammaf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "lgammal.md": {
       "standards": [
@@ -903,23 +822,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "llrint.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "llrintf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "llrintl.md": {
       "standards": [
@@ -927,23 +844,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "llround.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "llroundf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "llroundl.md": {
       "standards": [
@@ -951,31 +866,28 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "log.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "log10.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "log10f.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "log10l.md": {
       "standards": [
@@ -983,23 +895,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "log1p.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "log1pf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "log1pl.md": {
       "standards": [
@@ -1007,23 +917,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "log2.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "log2f.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "log2l.md": {
       "standards": [
@@ -1031,23 +939,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "logb.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "logbf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "logbl.md": {
       "standards": [
@@ -1055,15 +961,14 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "logf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "logl.md": {
       "standards": [
@@ -1071,23 +976,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "lrint.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "lrintf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "lrintl.md": {
       "standards": [
@@ -1095,23 +998,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "lround.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "lroundf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "lroundl.md": {
       "standards": [
@@ -1119,55 +1020,49 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "modf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "modff.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "nan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simt"
     },
     "nanf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "nearbyint.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "nearbyintf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "nearbyintl.md": {
       "standards": [
@@ -1175,23 +1070,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "nextafter.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "nextafterf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "nextafterl.md": {
       "standards": [
@@ -1199,7 +1092,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "nexttoward.md": {
       "standards": [
@@ -1207,7 +1100,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "nexttowardf.md": {
       "standards": [
@@ -1215,7 +1108,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "nexttowardl.md": {
       "standards": [
@@ -1223,23 +1116,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "pow.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "powf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "powl.md": {
       "standards": [
@@ -1247,23 +1138,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "remainder.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "remainderf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "remainderl.md": {
       "standards": [
@@ -1271,39 +1160,35 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "remquo.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "remquof.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "rint.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "rintf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "rintl.md": {
       "standards": [
@@ -1311,23 +1196,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "round.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "roundf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "roundl.md": {
       "standards": [
@@ -1335,23 +1218,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "scalbln.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "scalblnf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "scalblnl.md": {
       "standards": [
@@ -1359,23 +1240,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "scalbn.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "scalbnf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "scalbnl.md": {
       "standards": [
@@ -1383,47 +1262,42 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "signbit.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "sin.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "sinf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "sinh.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "sinhf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "sinhl.md": {
       "standards": [
@@ -1431,7 +1305,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "sinl.md": {
       "standards": [
@@ -1439,23 +1313,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "sqrt.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "sqrtf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "sqrtl.md": {
       "standards": [
@@ -1463,39 +1335,35 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "tan.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tanf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tanh.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tanhf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tanhl.md": {
       "standards": [
@@ -1503,7 +1371,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "tanl.md": {
       "standards": [
@@ -1511,23 +1379,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "tgamma.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tgammaf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "tgammal.md": {
       "standards": [
@@ -1535,23 +1401,21 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     },
     "trunc.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "truncf.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "truncl.md": {
       "standards": [
@@ -1559,7 +1423,7 @@
         20
       ],
       "mode": "host",
-      "expression": "example()"
+      "expression": "verify_example()"
     }
   }
 }

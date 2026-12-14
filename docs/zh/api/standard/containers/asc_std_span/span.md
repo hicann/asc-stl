@@ -71,71 +71,76 @@ C++17和C++20均提供类模板实参推导。内建数组和`asc::std::array`�
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 18 个 `int`。四个 int 的原生数组可通过数组引用、首指针与个数、首尾指针、首指针与自定义终点或连续范围构造视图。array 的可写和常量形式保留元素访问权限。固定长度和动态长度的 span 可查看同一存储，写入 6 后，readonly[1] 也读到 6。first、last、subspan 可用模板参数或运行时长度；偏移为 4 时只可取空尾段。视图与原始数组须在访问时均有效。 第 13 个输出也验证了从内建数组构造动态视图，以及由固定视图得到同样长度的只读视图。预期写入 `[6, 1, 1, 12, 30, 30, 1, 12, 14, 13, 4, 1, 1, 12, 1, 1, 1, 13]`。
+### SIMD 编程
+
+从 2 × count 行中提取编号为 1、3、5… 的行，每行 8 个 unsigned。每个核用首尾指针构造一个固定长度的 GM 视图，并在自己的 UB 中用首指针和元素数构造目标视图。span 描述地址与长度，数据搬运由两次 asc_copy 调用完成。输入行依次为 0…7、8…15、16…23、24…31 时，两个核输出 8…15、24…31。
+
+一行启动一个向量核，count 为输出行数。输入、输出使用独立且 32 字节对齐的 GM 缓冲区。
+
+```cpp
+#include <asc/std/span>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_odd_rows(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    __gm__ unsigned* first = input + (2 * row + 1) * 8;
+    asc::std::span<__gm__ unsigned, 8> src(first, first + 8);
+    __ubuf__ unsigned staging[8];
+    asc::std::span<__ubuf__ unsigned, 8> buffer(staging, 8);
+    asc_copy_gm2ub(buffer.data(), src.data(), buffer.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buffer.data(), buffer.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每个线程处理一对区间端点。两个值从输入读入线程私有的 array，用 span 推导出可写的固定长度视图。通过该视图交换逆序端点，再从指向相同存储的只读动态视图写回结果。输入 (8, 2)、(3, 5) 输出 (2, 8)、(3, 5)。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
 
 ```cpp
 #include <asc/std/span>
 #include <asc/std/array>
-#include <asc/std/ranges>
+#include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct stop {
-    int* p;
-    friend CANN_ASC_STL_API bool operator==(int* it, stop s) { return it == s.p; }
-    friend CANN_ASC_STL_API bool operator==(stop s, int* it) { return it == s.p; }
-    friend CANN_ASC_STL_API bool operator!=(int* it, stop s) { return !(it == s); }
-    friend CANN_ASC_STL_API bool operator!=(stop s, int* it) { return !(s == it); }
-    friend CANN_ASC_STL_API s::ptrdiff_t operator-(stop s, int* it) { return s.p - it; }
-    friend CANN_ASC_STL_API s::ptrdiff_t operator-(int* it, stop s) { return it - s.p; }
-};
-
-extern "C" __global__ __vector__ void example_span_span(__gm__ int* out)
+__global__ void normalize_intervals(const unsigned* input, unsigned* output, unsigned count)
 {
-    int raw[] = {3, 5, 7, 9};
-    s::array<int, 4> box{{11, 13, 17, 19}};
-    const auto& read = box;
-    s::span fixed(raw);
-    s::span<int> dynamic_array(raw);
-    s::span<const int, 4> const_fixed(fixed);
-    s::span<int> dynamic = fixed;
-    s::span<const int, 4> readonly(dynamic);
-    s::span counted(raw + 0, s::integral_constant<s::size_t, 4>{});
-    s::span<int> from_count(raw + 0, 4);
-    s::span<int, 4> fixed_pair(raw + 0, raw + 4);
-    s::span pair(raw + 0, raw + 4);
-    s::span from_box(box);
-    s::span from_const_box(read);
-    s::span<int> dyn_box(box);
-    s::span<const int> dyn_const_box(read);
-    s::ranges::subrange<int*> range(raw + 0, raw + 4);
-    s::span range_view(range);
-    s::span<int, 4> fixed_range(range);
-    s::span<int, 4> fixed_stop(raw + 0, stop{raw + 4});
-    s::span<int> dynamic_stop(raw + 0, stop{raw + 4});
-    s::span<int, 0> zero;
-    s::span<int> empty;
-    fixed[1] = 6;
-    out[0] = readonly[1];
-    out[1] = decltype(fixed)::extent == 4 && decltype(counted)::extent == 4;
-    out[2] = decltype(pair)::extent == s::dynamic_extent && range_view.size() == 4;
-    out[3] = fixed_pair.front() + from_count.back();
-    out[4] = from_box.front() + from_const_box.back();
-    out[5] = dyn_box.front() + dyn_const_box.back();
-    out[6] = fixed_range.data() == raw && fixed_stop.end() == raw + 4 && dynamic_stop.size() == 4;
-    out[7] = fixed.first<2>().back() + dynamic.first(2).back();
-    out[8] = dynamic.last<2>().front() + fixed.last(2).front();
-    out[9] = fixed.subspan<1, 2>().back() + dynamic.subspan(1, 2).front();
-    out[10] = dynamic.subspan<2>().size() + fixed.subspan(2).size();
-    out[11] = fixed.subspan<4>().empty() && dynamic.subspan(4, 0).empty();
-    out[12] = zero.empty() && empty.empty() && dynamic_array.size() == 4 && const_fixed.data() == raw;
-    out[13] = *fixed.rbegin() + *dynamic.begin();
-    out[14] = fixed.rend().base() == raw && dynamic.size_bytes() == sizeof(raw);
-    out[15] = dynamic.first<0>().empty() && fixed.first(0).empty();
-    out[16] = fixed.last<0>().empty() && dynamic.last(0).empty();
-    out[17] = dynamic.subspan<1, 2>()[0] + fixed.subspan(1, 2)[1];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 2> endpoints{{input[2 * i], input[2 * i + 1]}};
+    asc::std::span bounds(endpoints);
+    asc::std::span<const unsigned> read(bounds);
+    if (bounds.front() > bounds.back()) {
+        asc::std::swap(bounds.front(), bounds.back());
+    }
+    output[2 * i] = read.front();
+    output[2 * i + 1] = read.back();
 }
 ```
+
+### 构造方式与长度
+
+以下示意调用中的类型位于 `asc::std`。设 `raw` 为 `int[4]`，`p` 为指向首元素的 `int*`，`a` 为 `array<int, 4>`。
+
+| 数据来源 | 构造方式 | 结果 |
+| --- | --- | --- |
+| 内建数组 | `asc::std::span fixed(raw)` | 推导为 `span<int, 4>`。 |
+| array 或其只读引用 | `asc::std::span view(a)` | 从可写 array 构造可写视图，从只读 array 构造只读视图。 |
+| 首指针与长度 | `asc::std::span view(p, 4)` | 普通计数推导出动态长度。计数为 `asc::std::integral_constant<asc::std::size_t, 4>{}` 时推导为固定长度。 |
+| 迭代器与终点 | `asc::std::span view(p, p + 4)` | 可以改用支持距离计算的兼容哨兵。显式固定长度构造时，距离必须等于该长度。 |
+| 连续范围 | `asc::std::span view(range)` | 使用满足本页约束的范围，推导为动态视图。 |
+| 其他 span | `asc::std::span<const int> read(fixed)` | 保留底层存储，允许增加 const。动态视图转为固定长度时，实际长度须匹配。 |
+| 默认构造 | `asc::std::span<int> empty;`、`asc::std::span<int, 0> zero;` | 长度均为 0。 |
 
 ## 关联API
 

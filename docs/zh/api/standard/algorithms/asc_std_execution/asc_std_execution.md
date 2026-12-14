@@ -8,7 +8,7 @@
 #include <asc/std/execution>
 ```
 
-这四个常量分别是 `seq`、`par`、`par_unseq`、`unseq`。Kernel 可以根据参数类型区分它们。查看 [par](execution_par.md) 了解按值传递策略时如何选择重载，或查看 [is_execution_policy](is_execution_policy.md) 了解常量和引用的判断结果。
+示例中的执行策略是调用方内核的调度参数。[seq](execution_seq.md) 按时间行保存前缀状态，[par](execution_par.md) 跨核处理独立行，[par_unseq](execution_par_unseq.md) 在独立行内执行掩码向量计算。[is_execution_policy](is_execution_policy.md) 展示如何检查去除限定符后的策略类型。
 
 ## API列表
 

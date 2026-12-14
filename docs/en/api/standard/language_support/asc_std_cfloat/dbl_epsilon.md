@@ -36,22 +36,27 @@ Use `DBL_EPSILON` without parentheses. On 950PR the expression has type `double`
 
 ## Constraints
 
-The example compares `double` constants at compile time. The kernel stores the results as `int` values.
+The comparison threshold comes from the target floating-point format. The example specifies the layout of the encoded input.
 
 ## Example
 
-Run on one AI Core with space for two int values at out in global memory. The 950PR device compiler uses binary64 for double. At namespace scope the first check compares the macro with its exact hexadecimal value, `0x1p-52`. The second confirms that it is positive and below one. The kernel writes the two precomputed results. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Test calibration residuals at unit scale
+
+The input contains finite nonnegative, normalized residuals encoded as IEEE 754 words. Compare them with the gap from one to the next representable value and emit a convergence mask. The comparison is specific to unit scale. On the tested 950PR configuration, input `[0x0, 0x3cafffffffffffff, 0x3cb0000000000000, 0x3cb0000000000001, 0x10000000000000]` produces `[1, 1, 1, 0, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool dbl_epsilon_exact = DBL_EPSILON == 0x1p-52;
-constexpr bool dbl_epsilon_range = DBL_EPSILON > 0 && DBL_EPSILON < 1;
-
-extern "C" __global__ __vector__ void example_cfloat_dbl_epsilon(__gm__ int* out)
+__global__ void check_dbl_epsilon(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = dbl_epsilon_exact;
-    out[1] = dbl_epsilon_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr double boundary = static_cast<double>(DBL_EPSILON);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] <= encoding;
 }
 ```
 

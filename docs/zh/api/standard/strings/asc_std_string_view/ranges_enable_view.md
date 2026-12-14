@@ -49,16 +49,34 @@ inline constexpr bool enable_view<asc::std::basic_string_view<CharT, Traits>> = 
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+### SIMT 按值传递视图并去掉字段前缀
+
+每条输入标签包含 6 个字符。处理函数接受登记为 view 的类型并按值接收副本。找到冒号时移除前缀并返回剩余视图。原视图仍给出整条标签的起点。输入 "op:add"、"nospec" 时，字段偏移依次为 3、0，长度分别为 3 和 6。
 
 ```cpp
 #include <asc/std/string_view>
-#include <asc/std/ranges>
 
-bool example()
+template <class View>
+CANN_ASC_STL_API View after_colon(View tag)
 {
-    static_assert(asc::std::ranges::enable_view<asc::std::string_view>);
-    return true;
+    static_assert(asc::std::ranges::enable_view<View>);
+    const auto pos = tag.find(':');
+    if (pos != View::npos) {
+        tag.remove_prefix(pos + 1);
+    }
+    return tag;
+}
+
+__global__ void value_suffix(const char* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::string_view record(input + 6 * i, 6);
+    const auto field = after_colon(record);
+    output[2 * i] = static_cast<unsigned>(field.data() - record.data());
+    output[2 * i + 1] = static_cast<unsigned>(field.size());
 }
 ```
 

@@ -40,17 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the exponent for long double. The second checks agreement with `numeric_limits<long double>::min_exponent10`. The expected 950PR output is `[-307, 1]`.
+### SIMT programming: Check the lower normal scaling exponent
+
+Each channel descriptor encodes the power of ten as an integer exponent. Each thread sets one validity mask element for the lower normal exponent. The descriptor producer validates the opposite end of the range. On the tested 950PR configuration, input `[-308, -307, -306]` produces `[0, 1, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_ldbl_min_10_exp(__gm__ int* out)
+__global__ void check_ldbl_min_10_exp(const int* scale_exponent, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<long double>;
-    out[0] = LDBL_MIN_10_EXP;
-    out[1] = LDBL_MIN_10_EXP == limits::min_exponent10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = scale_exponent[i] >= LDBL_MIN_10_EXP;
 }
 ```
 

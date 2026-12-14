@@ -78,20 +78,74 @@ scaled(ScalingFactor scaling_factor, mdspan<Element, Extents, Layout, Accessor> 
 
 ## Example
 
-The following Host example provides concrete inputs and checks the results.
+### SIMT programming: Read calibrated channel gains per record
+
+Read (1,0) through a scaled view of a 2×2 weight matrix. The coefficient is twice the stored weight, leaving the original matrix available to other channels. Each thread scales one record using its descriptor.
 
 ```cpp
 #include <asc/std/linalg>
-#include <asc/std/cstddef>
 
-bool example()
+__global__ void mix_scaled(const float* tables, const float* samples,
+                              float* output, unsigned count)
 {
-    int values[6] = {1, 2, 3, 4, 5, 6};
-    using Extents = asc::std::extents<asc::std::size_t, 2, 3>;
-    asc::std::mdspan<int, Extents> view(values);
-    const auto scaled = asc::std::linalg::scaled(2, view);
-    // Read the borrowing view while values is still valid; do not return the view beyond the array's lifetime.
-    return scaled(1, 2) == 12 && values[5] == 6;
+    const auto chan = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (chan >= count) {
+        return;
+    }
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    float matrix[] = {a, b, c, d};
+    using Shape = asc::std::extents<unsigned, 2, 2>;
+    asc::std::mdspan<float, Shape> weights(matrix);
+    const auto calibrated = asc::std::linalg::scaled(2.0f, weights);
+    const float coefficient = calibrated(1, 0);
+    output[chan] = samples[chan] * coefficient;
+}
+```
+
+### SIMD programming: Reuse calibrated channel gains across a tile
+
+Read (1,0) through a scaled view of a 2×2 weight matrix. The coefficient is twice the stored weight, leaving the original matrix available to other channels. Each core reads one channel descriptor and scales eight contiguous samples by that coefficient in vector registers.
+
+```cpp
+#include <asc/std/linalg>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_scaled_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void mix_scaled_tile(__gm__ float* input, __gm__ float* tables,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned chan = block_idx;
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    float matrix[] = {a, b, c, d};
+    using Shape = asc::std::extents<unsigned, 2, 2>;
+    asc::std::mdspan<float, Shape> weights(matrix);
+    const auto calibrated = asc::std::linalg::scaled(2.0f, weights);
+    const float coefficient = calibrated(1, 0);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * chan, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_scaled_tile(values, coefficient);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * chan, values, sizeof(values));
+    asc_sync();
 }
 ```
 

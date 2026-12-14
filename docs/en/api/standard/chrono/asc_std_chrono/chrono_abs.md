@@ -69,15 +69,20 @@ template<class Rep, class Period> [[nodiscard]] constexpr duration<Rep, Period> 
 
 ## Example
 
-The following snippet demonstrates the call on this page with concrete objects.
+Inputs are signed millisecond offsets. Report their magnitude in milliseconds. Inputs [1500, 2500, -1500] produce [1500, 2500, 1500] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_abs(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::abs(chrono::seconds{-3}).count() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::milliseconds tick{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::abs(tick).count());
 }
 ```
 

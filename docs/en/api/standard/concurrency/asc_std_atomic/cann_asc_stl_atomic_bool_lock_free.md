@@ -45,12 +45,39 @@ Standard semantics reference: [cppreference `atomic`](https://en.cppreference.co
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Publish an out-of-range flag
+
+A compile-time assertion checks the implementation’s lock-free capability constant. Threads 0 and 1 inspect their channel indices. A negative index raises the shared error flag. Input [1,-1] gives [1].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-static_assert(CANN_ASC_STL_ATOMIC_BOOL_LOCK_FREE == 2);
+__global__ void cann_asc_stl_atomic_bool_lock_free_kernel(const int* input, int* output, void* storage)
+{
+    using Cell = asc::std::atomic_bool;
+    static_assert(CANN_ASC_STL_ATOMIC_BOOL_LOCK_FREE == 2);
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{false};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2 && input[lane] < 0) {
+        cell->store(true, asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
+}
 ```
 
 ## Related APIs

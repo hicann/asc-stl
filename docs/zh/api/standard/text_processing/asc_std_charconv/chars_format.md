@@ -44,19 +44,26 @@ enum class chars_format { scientific = 0x1, fixed = 0x2, hex = 0x4, general = fi
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：筛选十进制字段的格式标签
+
+每行的 32 位整数是字段声明的格式标签。导出十进制特征时，允许 `fixed`、`scientific` 及二者的组合 `general`。每线程保留非空且仅含允许位的标签，写 1 表示接受。输入 `[1, 2, 3, 4, 5, 0]`，输出 `[1, 1, 1, 0, 0, 0]`。此处使用的是格式枚举的位运算。当前公开头仅提供整数文本转换。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void accept_decimal_formats(const unsigned* tags, unsigned char* accepted, unsigned count)
 {
-    return asc::std::chars_format();
-}
-
-bool verify_example()
-{
-    return static_cast<int>(example()) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto format = static_cast<asc::std::chars_format>(tags[i]);
+    constexpr auto allowed = asc::std::chars_format::fixed | asc::std::chars_format::scientific;
+    const auto empty = asc::std::chars_format{};
+    accepted[i] = format != empty && (format & ~allowed) == empty;
 }
 ```
 

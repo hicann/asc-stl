@@ -60,24 +60,23 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The device uses the C locale and takes a wint_t value. The control codes from tab through carriage return and the space character count as whitespace. The exclamation mark is graphical. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+00A0. The fixed device C locale returns zero for it. Expected output: `[1, 1, 1, 0, 0, 0]`.
+### SIMT · mark word starts after whitespace
+
+Mark a nonblank character at the start or following whitespace. Each item contains 1 wide character value of type `wint_t`. Each thread examines its position and predecessor when present under the fixed device C locale. Input code units `[97, 32, 9, 98, 10, 99]` yield `[1, 0, 0, 1, 0, 1]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswspace(__gm__ int* out)
+__global__ void wide_mark_word_starts(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswspace(L'\t') != 0;
-    out[1] = s::iswspace(L'\r') != 0;
-    out[2] = s::iswspace(L' ') != 0;
-    out[3] = s::iswspace(L'!') != 0;
-    out[4] = s::iswspace(WEOF) != 0;
-    out[5] = s::iswspace(0xa0u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = !asc::std::iswspace(input[i]) && (i == 0 || asc::std::iswspace(input[i - 1]));
 }
 ```
-
 
 ## Related APIs
 

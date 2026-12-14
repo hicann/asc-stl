@@ -50,17 +50,27 @@ template<class ...Types> class variant;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 装载整型或浮点增益
+
+模式 0 取整数，模式 1 取输入的一半作为浮点增益。按当前分支读取后以两倍定点值输出。 一维网格每线程处理一条。输入 `[[0,3],[1,3]]` 得到 `[[6],[3]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value(7);
-    const bool integer = value.index() == 0 && *asc::std::get_if<0>(&value) == 7;
-    value.emplace<1>(2.0F);
-    return integer && value.index() == 1 && *asc::std::get_if<1>(&value) == 2.0F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Gain = asc::std::variant<int, float>;
+    Gain gain(row[1]);
+    if (row[0] == 1) {
+        gain.emplace<1>(static_cast<float>(row[1]) * 0.5f);
+    }
+    output[i] = gain.index() == 0 ? 2 * asc::std::get<0>(gain) : static_cast<int>(2 * asc::std::get<1>(gain));
 }
 ```
 

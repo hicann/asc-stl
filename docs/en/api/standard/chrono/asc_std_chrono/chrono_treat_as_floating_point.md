@@ -54,16 +54,22 @@ template<class Rep> struct treat_as_floating_point;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+The schedule uses half-second increments. Verify that its representation admits a fractional count before exporting whole milliseconds. Inputs [1, 2, 5] produce [500, 1000, 2500] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_treat_as_floating_point(const int* input, int* output, unsigned count)
 {
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Interval = asc::std::chrono::duration<float>;
     static_assert(asc::std::chrono::treat_as_floating_point<float>::value);
-    static_assert(!asc::std::chrono::treat_as_floating_point<int>::value);
-    return true;
+    const Interval half{0.5f * input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::duration_cast<asc::std::chrono::milliseconds>(half).count());
 }
 ```
 

@@ -68,33 +68,29 @@ unordered 表示两个输入之间无法确定方向或等价关系，例如 NaN
 
 ## 调用示例
 
-末项用 signed char 的 0 构造等价结果并读回其值。单核调用时，`out` 至少容纳 12 个 `int`。与字面量 0 比较表示检查比较结果的方向；左右交换后，相应地反转关系符。示例还调用本实现公开的 signed char 构造函数与 value()，以 −1 表示 less。unordered 和自身是同一种比较结果。它和 0 不相等，也没有方向。预期写入 `[1, 1, 1, 1, 1, 1, 1, 0, -1, 1, 1, 0, 1]`。
+### SIMT 编程：区分升高、持平、降低与无序
+
+每线程比较同一位置的当前分数和参考分数。输出 −1、0、1 分别表示当前分数较小、等价、较大，2 表示任一分数为 NaN 导致无序。输入 `[(1,2), (-0,+0), (3,2), (NaN,2)]`，输出 `[-1,0,1,2]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_partial_ordering(__gm__ int* out)
+__global__ void label_score_relation(const float* scores, int* labels, unsigned count)
 {
-    using O = s::partial_ordering;
-    const O less = O::less, middle = O::equivalent, greater = O::greater;
-    out[0] = less < 0 && 0 > less;
-    out[1] = less <= 0 && 0 >= less;
-    out[2] = greater > 0 && 0 < greater;
-    out[3] = greater >= 0 && 0 <= greater;
-    out[4] = middle == 0 && 0 == middle;
-    out[5] = less != 0 && 0 != greater;
-    out[6] = O::equivalent == middle && less != greater;
-    out[7] = greater < 0;
-    const O explicit_less{static_cast<signed char>(-1)};
-    out[8] = explicit_less.value();
-    const O u = O::unordered;
-    out[9] = u == u;
-    out[10] = u != 0;
-    out[11] = u < 0 || u <= 0 || u > 0 || u >= 0 ||
-              0 < u || 0 <= u || 0 > u || 0 >= u;
-    out[12] = O{static_cast<signed char>(0)}.value() == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::partial_ordering order =
+        asc::std::compare_partial_order_fallback{}(scores[2 * i], scores[2 * i + 1]);
+    if (order == asc::std::partial_ordering::unordered) {
+        labels[i] = 2;
+    } else {
+        labels[i] = order < 0 ? -1 : order > 0 ? 1 : 0;
+    }
 }
 ```
 

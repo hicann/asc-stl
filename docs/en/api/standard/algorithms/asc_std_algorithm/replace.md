@@ -76,18 +76,25 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer of sufficient capacity.
+### SIMT · Remap a reserved class ID
+
+Replace reserved zero IDs with seven in the staged label table. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[9, 2, 6, 1], [7, 3, 7, 4]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_replace(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::replace(values, values + 8, 3, 9);
-    const int expected[8] = {8, 9, 6, 1, 7, 2, 5, 4};
-    for (int index = 0; index < 8; ++index) { if (values[index] != expected[index]) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::replace(values, values + 4, 0, 7);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

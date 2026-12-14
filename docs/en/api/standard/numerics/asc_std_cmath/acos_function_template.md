@@ -75,18 +75,36 @@ The return type is determined per prototype (`double`). Returns the arc cosine; 
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### Host programming: Compute angles from direction cosines
+
+Generate the operator reference on the Host. Example input [-1, 0, 1] yields approximately [3.1416, 1.5708, 0].
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/type_traits>
-#include <cmath>
+#include <limits>
 
-bool example()
+void calculate_acos_function_template(const double* input, double* output, unsigned count)
 {
-    static_assert(asc::std::is_same_v<decltype(asc::std::acos(0)), double>);
-    const double value = asc::std::acos(0);
-    return ::std::abs(value - ::std::acos(0.0)) < 1e-14;
+    using T = double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::acos(static_cast<int>(x)));
+    }
+}
+
+bool verify_example()
+{
+    using T = double;
+    const T input[] = {T(-1), T(0), T(1)};
+    const T expected[] = {T(3.1415926535898), T(1.5707963267949), T(0)};
+    T output[3];
+    calculate_acos_function_template(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

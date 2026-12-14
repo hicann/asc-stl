@@ -60,18 +60,27 @@ constexpr size_type size() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个线程处理一个分块。每个分块为 2×3，物理行跨度为 4 个 int，末尾的 99 或 88 是填充，不能进入计算。输出逻辑元素数，不计行间填充。 输入 [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] 时输出 [6, 6]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_mdspan_size(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4, 5, 6};
-    using Extents = asc::std::extents<asc::std::size_t, 2, 3>;
-    asc::std::mdspan<int, Extents> view(values);
-    return view.size() == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    const View::size_type n = tile.size();
+    output[row] = static_cast<int>(n);
 }
 ```
 

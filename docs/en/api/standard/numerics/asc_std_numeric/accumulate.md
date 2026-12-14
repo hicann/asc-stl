@@ -103,22 +103,29 @@ template<class InputIterator, class T> [[nodiscard]] constexpr T accumulate(Inpu
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. Fold three int values in order. Addition starting at 10 gives 19. Multiplication starting at 1 gives 24. Equal pointers describe an empty range, so the result is the initial value 10. A short input range and a long initial value of 20 produce a long result of 22. Expected output in order: `[19, 24, 10, 22]`.
+### SIMT · Measure the sum and absolute deviation of a window
+
+Each thread processes four integer grayscale samples in [0, 255]. Default addition produces the window sum. Dividing by four gives the integer mean. A second call with a custom operation accumulates each sample’s absolute distance from that mean. The output pair contains the sum and total absolute deviation. Windows (2, 4, 6, 8) and (3, 3, 3, 3) produce (20, 8) and (12, 0).
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_accumulate(__gm__ int* out)
+__global__ void window_contrast(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    out[0] = s::accumulate(data, data + 3, 10);
-    out[1] = s::accumulate(data, data + 3, 1, s::multiplies<int>{});
-    out[2] = s::accumulate(data, data, 10);
-    const short samples[] = {-4, 6};
-    out[3] = s::accumulate(samples, samples + 2, 20L);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* first = input + 4 * i;
+    const int total = asc::std::accumulate(first, first + 4, 0);
+    const int mean = total / 4;
+    const auto add_deviation = [mean](int sum, int pixel) {
+        return sum + (pixel >= mean ? pixel - mean : mean - pixel);
+    };
+    output[2 * i] = total;
+    output[2 * i + 1] = asc::std::accumulate(first, first + 4, 0, add_deviation);
 }
 ```
 

@@ -60,26 +60,31 @@ int isxdigit(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。十六进制数字包括 0–9、A–F 和 a–f。G 超过了字母部分的上限。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 1, 1, 0, 0, 0]`。
+### SIMT 编程 · 将单个十六进制字符转成特征值
+
+先验证每个字节，再把数字或大小写 A 至 F 映射到 0 至 15。保留值 255 标记无法解码的字节。使用一维网格覆盖 `count` 项。输入有 `count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isxdigit(__gm__ int* out)
+__global__ void decode_hex_feature(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isxdigit('9') != 0;
-    out[1] = s::isxdigit('F') != 0;
-    out[2] = s::isxdigit('f') != 0;
-    out[3] = s::isxdigit('G') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::isxdigit(high_byte) != 0;
-    out[5] = s::isxdigit(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int byte = input[i];
+    if (!asc::std::isxdigit(byte)) {
+        output[i] = 255;
+        return;
+    }
+    output[i] = static_cast<unsigned char>(
+        asc::std::isdigit(byte) ? byte - '0' : asc::std::tolower(byte) - 'a' + 10);
 }
 ```
 
+`"0aF-G"` → `[0, 10, 15, 255, 255]`。
 
 ## 关联API
 

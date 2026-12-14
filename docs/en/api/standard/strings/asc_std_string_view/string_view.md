@@ -49,15 +49,25 @@ using string_view = basic_string_view<char>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT Locate the value field in key-value records
+
+Records have a fixed width of eight bytes. Each thread constructs a string_view with its explicit length, locates the first equals sign and writes the value offset and length as two unsigned values. A missing separator denotes an empty field. The eight bytes "id=2=3  " produce [3, 5], and "no_sep  " produces [8, 0]. Trailing spaces are retained.
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void parse_field_offsets(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view text("abc");
-    return text.size() == 3 && text[1] == 'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::string_view record(input + 8 * i, 8);
+    const auto separator = record.find('=');
+    const auto offset = separator == asc::std::string_view::npos
+                      ? record.size() : separator + 1;
+    output[2 * i] = static_cast<unsigned>(offset);
+    output[2 * i + 1] = static_cast<unsigned>(record.size() - offset);
 }
 ```
 

@@ -83,18 +83,41 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread schedules up to four tiles, ignoring zero and normalizing negative IDs by magnitude. Dispatch order is LIFO. Copy the staging buffer for a snapshot and move the original into the dispatcher. Report the first snapshot ID and the next ID after one dispatch. Input rows [2,5,0,3], [0,0,0,0], [-4,1,0,0] yield [3, 5, 0, 0, 1, 4].
 
 ```cpp
-#include <deque>
 #include <asc/std/stack>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::stack<int, TileBuffer>;
+
+__global__ void dispatch_stack_stack(const int* input, int* output, unsigned count)
 {
-    asc::std::stack<int, ::std::deque<int>> values;
-    values.push(1);
-    values.push(3);
-    return values.size() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks::container_type staged;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            staged.push_back(tile);
+        } else if (tile < 0) {
+            staged.push_back(-tile);
+        }
+    }
+    Tasks snapshot(staged);
+    Tasks ready(static_cast<TileBuffer&&>(staged));
+    if (!ready.empty()) {
+        ready.pop();
+    }
+    output[2 * row] = snapshot.empty() ? 0 : snapshot.top();
+    output[2 * row + 1] = ready.empty() ? 0 : ready.top();
 }
 ```
 

@@ -46,7 +46,6 @@ constexpr bitset() noexcept;
 constexpr bitset(unsigned long long value) noexcept;
 ```
 
-
 ## 参数说明
 
 ### 原型1的参数
@@ -73,16 +72,24 @@ constexpr bitset(unsigned long long value) noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。默认构造全零调度掩码，并用整数构造的两个掩码累加有效位。 输入 (15,6)、(255,255)、(0,1) 得到 [2, 8, 0]。
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void channels_bitset_bitset(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> bits(5);
-    asc::std::bitset<0> empty(~0ULL);
-    return bits.size() == 8 && bits.count() == 2 && empty.none() && empty.to_ullong() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected;
+    selected |= requested & available;
+    output[row] = static_cast<unsigned>(selected.count());
 }
 ```
 

@@ -77,17 +77,25 @@ constexpr weekday operator--(int unused) noexcept;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+每条排程按顺序读取星期（周日为 0）。按一个日单位移动排程。先后置再前置，输出原值和两次移动后的值。 输入 [4, 5, 0]，按行输出 [4, 2, 5, 3, 0, 5]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_decrement(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday value{2};
-    const auto previous = value--;
-    auto& current = --value;
-    return previous.c_encoding() == 2 && value.c_encoding() == 0 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    const auto first = rule--;
+    --rule;
+    output[2 * row + 1] = static_cast<int>(rule.c_encoding());
+    output[2 * row] = static_cast<int>(first.c_encoding());
 }
 ```
 

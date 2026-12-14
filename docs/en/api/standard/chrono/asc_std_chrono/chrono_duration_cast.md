@@ -68,15 +68,21 @@ template<class ToDuration, class Rep, class Period> [[nodiscard]] constexpr ToDu
 
 ## Example
 
-The following snippet uses concrete objects to show the call on this page.
+Each record supplies a known millisecond count. Use whole seconds, truncating fractional seconds toward zero. Inputs [1500, 2500, -1500] produce [1, 2, -1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_cast(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::duration_cast<chrono::seconds>(chrono::milliseconds{1500}).count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::duration_cast<asc::std::chrono::seconds>(ticks).count());
 }
 ```
 

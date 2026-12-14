@@ -49,12 +49,32 @@ inline constexpr bool is_final_v = is_final<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Read a channel-bias descriptor
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_final_v<int>) == false);
+namespace traits_is_final_v {
+struct Channel final { int bias; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_final_v<Channel>);
+    const Channel channel{y};
+    return x + channel.bias;
+}
+}
+
+__global__ void run_is_final_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_final_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

@@ -68,33 +68,29 @@ Equality between two instances of this category compares their stored codes. For
 
 ## Example
 
-The final check constructs an equivalent result from a zero signed char. For a single-core launch, `out` must hold at least 12 `int` values. Comparisons against the literal 0 test the direction of the comparison. Reversing the operands reverses the relation. The signed-char constructor and value() supplied by this implementation demonstrate the −1 code for less. The unordered constant equals itself as a category value. Compared with zero it is unequal and has no ordering direction. Expected output: `[1, 1, 1, 1, 1, 1, 1, 0, -1, 1, 1, 0, 1]`.
+### SIMT programming: Distinguish rises, ties, falls and unordered scores
+
+A thread compares a score with its reference. The output is −1 for a smaller score, 0 for equivalent and 1 for greater. It uses 2 for unordered inputs such as NaN. Pairs `[(1,2), (-0,+0), (3,2), (NaN,2)]` give `[-1,0,1,2]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_partial_ordering(__gm__ int* out)
+__global__ void label_score_relation(const float* scores, int* labels, unsigned count)
 {
-    using O = s::partial_ordering;
-    const O less = O::less, middle = O::equivalent, greater = O::greater;
-    out[0] = less < 0 && 0 > less;
-    out[1] = less <= 0 && 0 >= less;
-    out[2] = greater > 0 && 0 < greater;
-    out[3] = greater >= 0 && 0 <= greater;
-    out[4] = middle == 0 && 0 == middle;
-    out[5] = less != 0 && 0 != greater;
-    out[6] = O::equivalent == middle && less != greater;
-    out[7] = greater < 0;
-    const O explicit_less{static_cast<signed char>(-1)};
-    out[8] = explicit_less.value();
-    const O u = O::unordered;
-    out[9] = u == u;
-    out[10] = u != 0;
-    out[11] = u < 0 || u <= 0 || u > 0 || u >= 0 ||
-              0 < u || 0 <= u || 0 > u || 0 >= u;
-    out[12] = O{static_cast<signed char>(0)}.value() == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::partial_ordering order =
+        asc::std::compare_partial_order_fallback{}(scores[2 * i], scores[2 * i + 1]);
+    if (order == asc::std::partial_ordering::unordered) {
+        labels[i] = 2;
+    } else {
+        labels[i] = order < 0 ? -1 : order > 0 ? 1 : 0;
+    }
 }
 ```
 

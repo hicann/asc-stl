@@ -57,20 +57,23 @@ On device the type holds ticks. Compare values from the same counter and establi
 
 ## Example
 
-The kernel writes 2 integers to `out` in global memory. On device, clock_t is long long. The supplied readings 80 and 95 differ by 15 ticks. Converting the difference to time requires the time base of the counter in use. Expected output: `[1, 15]`.
+### SIMT · Flag work that exceeds a local tick budget
+
+Inputs are nonnegative durations previously sampled on the same device counter. Convert to `clock_t` and compare against a budget of eight ticks. `[0,8,9]` gives `[0,0,1]`.
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_clock_t(__gm__ int* out)
+__global__ void mark_slow_groups(const int* input, int* output, unsigned count)
 {
-    const s::clock_t start = 80;
-    const s::clock_t finish = 95;
-    out[0] = s::is_same_v<s::clock_t, long long>;
-    out[1] = static_cast<int>(finish - start);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::clock_t elapsed = input[i];
+    constexpr asc::std::clock_t budget = 8;
+    output[i] = elapsed > budget;
 }
 ```
 

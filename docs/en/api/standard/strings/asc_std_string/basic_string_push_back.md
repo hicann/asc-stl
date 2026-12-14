@@ -62,36 +62,33 @@ No return value.
 
 ## Example
 
-The following Host snippet uses an explicitly provided allocator; the device side must use an allocator callable at the target execution location.
+Each thread reads a four-byte ASCII tag, stopping at zero. Supply at least 64 × count bytes of GM workspace, with an independent 64-byte arena per row. Append valid bytes one by one and report the resulting output width. For “ab”, a full-width “xyzz”, and an all-zero field, the outputs are [2, 4, 0].
 
 ```cpp
 #include <asc/std/string>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U> struct rebind { using other = example_allocator<U>; };
-    example_allocator() = default;
-    template <class U> example_allocator(const example_allocator<U>&) noexcept {}
-};
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
 
-void example(asc::std::basic_string<char, ::std::char_traits<char>, example_allocator<char>>& value)
+__global__ void labels_basic_string_push_back(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    value.push_back('a');
-}
-
-bool verify_example()
-{
-    asc::std::basic_string<char, ::std::char_traits<char>, example_allocator<char>> value(example_allocator<char>{});
-    example(value);
-    return value.size() == 1 && value[0] == 'a';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    Label tag{alloc};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    output[row] = static_cast<int>(tag.length());
 }
 ```
 

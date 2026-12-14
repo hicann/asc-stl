@@ -60,15 +60,20 @@ namespace asc::std::chrono {
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+输入 24 小时制的小时，标记下午调度窗口。 输入 [0, 12, 13, 23]，按行输出 [0, 1, 1, 1]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_is_pm(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::is_pm(chrono::hours{13}) && !chrono::is_pm(chrono::hours{7});
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::hours tick{input[row]};
+    output[row] = asc::std::chrono::is_pm(tick);
 }
 ```
 

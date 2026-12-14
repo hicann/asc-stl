@@ -99,17 +99,26 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer of sufficient capacity.
+### SIMT · Build a top-two candidate list
+
+Read only the two lowest costs in sorted order and mark unused slots with -1. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[1, 2, -1, -1], [0, 0, -1, -1]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_partial_sort(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::partial_sort(values, values + 4, values + 8);
-    for (int index = 0; index < 4; ++index) { if (values[index] != index + 1) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::partial_sort(values, values + 2, values + 4);
+    values[2] = values[3] = -1;
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

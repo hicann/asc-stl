@@ -46,21 +46,42 @@ template<class T> class empty_view;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Handle an absent channel as an empty row
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_empty_view {
+template<class It, class End>
+CANN_ASC_STL_API int moment(It first, End last)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
+    int total = 0;
+    int weight = 1;
+    for (; first != last; ++first) {
+        total += weight++ * *first;
+    }
+    return total;
+}
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
     asc::std::ranges::empty_view<int> view;
-    return view.empty() && view.begin() == view.end();
+    return length == 0 ? moment(view.begin(), view.end()) : moment(data, data + length);
+}
+}
+
+__global__ void process_empty_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_empty_view::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

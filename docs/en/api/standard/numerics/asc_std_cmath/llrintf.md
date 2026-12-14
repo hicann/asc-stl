@@ -69,15 +69,22 @@ The return type is determined per prototype (`long long`). Converts to long long
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute sample clock ticks under the current rounding direction
+
+Each SIMT thread processes one record. Example input [-1.25, 0, 2.75] yields approximately [-1, 0, 3]. The example uses round-to-nearest.
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_llrintf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::llrintf(2.0F);
-    return result == 2LL;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::llrintf(x));
 }
 ```
 

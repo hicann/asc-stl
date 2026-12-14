@@ -44,16 +44,20 @@ inline constexpr const last_spec last;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+按输入年份取二月最后一天作为账期截止日。 输入 [2024, 2025]，按行输出 [29, 28]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_last(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::month_day_last value = chrono::month{5} / chrono::last;
-    return static_cast<unsigned>(value.month()) == 5;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto close = asc::std::chrono::year{input[row]} / asc::std::chrono::February / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(close.day());
 }
 ```
 

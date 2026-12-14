@@ -6,21 +6,21 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_error_code_enum.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_error_condition_enum.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     }
   }
 }

@@ -60,25 +60,26 @@ int isupper(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。大写字母从 A 到 Z。左方括号的编码比 Z 大一。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 1, 0, 0, 0]`。
+### SIMT 编程 · 检查大写算子标签
+
+每个标签规定为三个大写英文字母。一个线程检查一个标签，生成是否接受该标签的掩码。使用一维网格覆盖 `count` 项。输入有 `3 × count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isupper(__gm__ int* out)
+__global__ void validate_op_tags(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isupper('A') != 0;
-    out[1] = s::isupper('Z') != 0;
-    out[2] = s::isupper('[') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::isupper(high_byte) != 0;
-    out[4] = s::isupper(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned char* tag = input + 3 * i;
+    output[i] = asc::std::isupper(tag[0]) && asc::std::isupper(tag[1]) && asc::std::isupper(tag[2]);
 }
 ```
 
+`"ADD"`、`"aDD"`、`"R2D"` → `[1, 0, 0]`。
 
 ## 关联API
 

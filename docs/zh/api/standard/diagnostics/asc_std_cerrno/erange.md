@@ -42,19 +42,29 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 4 个 `int`。转换为 8 位无符号数前分别检查上下界。−1 和 256 超界，0 和 255 正好位于允许范围的两端。示例通过状态槽显式报告 ERANGE。预期写入 `[34, 0, 0, 34]`。
+### SIMT 编程 · 将像素值压入 8 位输出
+
+输入包含 `count` 个 `int` 像素值。为输出分配 `count` 个 `unsigned char`，为每个像素分配一个 `int` 状态槽。使用至少 `count` 个一维线程。每个线程调用 `asc::std::clamp` 将一个值限制到 `[0, 255]`，发生截断时记录 `ERANGE`。
 
 ```cpp
+#include <asc/std/algorithm>
 #include <asc/std/cerrno>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cerrno_erange(__gm__ int* out)
+__global__ void pack_u8(const int* input, unsigned char* output, int* status, unsigned count)
 {
-    int samples[] = {-1, 0, 255, 256};
-    for (int i = 0; i < 4; ++i) {
-        out[i] = (samples[i] < 0 || samples[i] > 255) ? ERANGE : 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const int x = input[i];
+    const int clipped = asc::std::clamp(x, 0, 255);
+    output[i] = static_cast<unsigned char>(clipped);
+    status[i] = x == clipped ? 0 : ERANGE;
 }
 ```
+
+输入 `[-1, 0, 255, 256]` 得到像素 `[0, 0, 255, 255]` 和状态 `[34, 0, 0, 34]`。上下界本身都可以精确表示。
 
 ## 关联API
 

@@ -68,27 +68,23 @@ template<class ForwardIterator, class T> constexpr void iota(ForwardIterator fir
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。两个 int 指针给出三个可写位置。第一项收到初值 −1，之后每写一项加 1。函数返回 void，结果保存在数组里。空区间保留原值 7。初始值也可以是 short，它每次递增后赋给输出区间的 int 元素。预期依次写入 `[-1, 0, 1, 7, -3, -2]`。
+### SIMT · 生成分段序列的位置编号
+
+输入每项是一个序列片段的起始位置，每个片段包含 4 个 token。一个线程在独立的四元素输出区间内生成连续编号。起始位置 [0, 9] 得到 [0, 1, 2, 3, 9, 10, 11, 12]。起始值和其后四次递增均须能用 int 表示。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_iota(__gm__ int* out)
+__global__ void build_position_ids(const int* input, int* output, unsigned count)
 {
-    int values[3] = {};
-    s::iota(values, values + 3, -1);
-    for (int i = 0; i < 3; ++i) {
-        out[i] = values[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    int untouched = 7;
-    s::iota(&untouched, &untouched, 100);
-    out[3] = untouched;
-    int values2[2]{};
-    s::iota(values2, values2 + 2, static_cast<short>(-3));
-    out[4] = values2[0];
-    out[5] = values2[1];
+    int* first = output + 4 * i;
+    asc::std::iota(first, first + 4, input[i]);
 }
 ```
 

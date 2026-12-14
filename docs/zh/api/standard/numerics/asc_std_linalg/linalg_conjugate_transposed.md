@@ -71,18 +71,93 @@ template<class ElementType, class Extents, class Layout, class Accessor> constex
 
 ## 调用示例
 
-以下Host示例计算两个传感器、两个采样时刻的复数协方差 `R = AᴴA / 2`。`scaled`与`conjugate_transposed`组合消除了显式共轭转置临时矩阵；矩阵乘法的归约循环仍由调用方实现。输入未中心化，因此此处为零均值信号的协方差（一般信号的二阶矩）。
+### SIMT 编程：按记录读取正交滤波系数
+
+两个复数抽头构成 1×2 响应矩阵。取其共轭转置的 (1,0)，用该系数的虚部混合同相输入。 每个线程用一个描述符的结果缩放该条记录的值。
 
 ```cpp
 #include <asc/std/linalg>
 
-bool example()
+__global__ void mix_conjugate_transposed(const float* tables, const float* samples,
+                              float* output, unsigned count)
+{
+    const auto chan = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (chan >= count) {
+        return;
+    }
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Shape = asc::std::extents<unsigned, 1, 2>;
+    asc::std::mdspan<Complex, Shape> response(taps);
+    const auto adjoint = asc::std::linalg::conjugate_transposed(response);
+    const float coefficient = adjoint(1, 0).imag();
+    output[chan] = samples[chan] * coefficient;
+}
+```
+
+### SIMD 编程：为连续块复用正交滤波系数
+
+两个复数抽头构成 1×2 响应矩阵。取其共轭转置的 (1,0)，用该系数的虚部混合同相输入。 一核读取一个通道的描述符，用相同系数在向量寄存器中缩放连续 8 个样本。
+
+```cpp
+#include <asc/std/linalg>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_conjugate_transposed_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void mix_conjugate_transposed_tile(__gm__ float* input, __gm__ float* tables,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned chan = block_idx;
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Shape = asc::std::extents<unsigned, 1, 2>;
+    asc::std::mdspan<Complex, Shape> response(taps);
+    const auto adjoint = asc::std::linalg::conjugate_transposed(response);
+    const float coefficient = adjoint(1, 0).imag();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * chan, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_conjugate_transposed_tile(values, coefficient);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * chan, values, sizeof(values));
+    asc_sync();
+}
+```
+
+### Host 编程：计算两传感器的复二阶矩
+
+对两个时刻的信号计算 AᴴA / 2。零均值输入下，该结果也是协方差。底层存储在整个归约期间有效。
+
+```cpp
+#include <asc/std/linalg>
+
+bool verify_example()
 {
     using Complex = asc::std::complex<float>;
     Complex values[4] = {{1.0f, 1.0f}, {2.0f, 0.0f}, {0.0f, 0.0f}, {1.0f, -1.0f}};
     using E = asc::std::extents<int, 2, 2>;
     asc::std::mdspan<Complex, E> samples(values);
-    // 归一化共轭转置是借用视图，values须在整个归约期间有效。
+    // The normalized adjoint borrows values, which must remain alive during the reduction.
     const auto adjoint = asc::std::linalg::scaled(
         0.5f, asc::std::linalg::conjugate_transposed(samples));
     Complex covariance[4]{};
@@ -99,8 +174,6 @@ bool example()
         covariance[3] == Complex(3.0f, 0.0f) && values[0] == Complex(1.0f, 1.0f);
 }
 ```
-
-本例使用`complex<float>`及只读视图访问。返回的视图不会复制输入，也不会修改底层元素；同时修改输入会影响后续读取。此Host示例不承诺任意复数类型或访问器的设备支持。
 
 ## 关联API
 

@@ -80,19 +80,30 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread reads a four-byte ASCII tag, stopping at zero. Supply at least 64 × count bytes of GM workspace, with an independent 64-byte arena per row. Append a local terminator after the four-byte field, construct a string with the explicit allocator and report its length. For “ab”, a full-width “xyzz”, and an all-zero field, the outputs are [2, 4, 0].
 
 ```cpp
-#include <memory>
-#include <string>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__global__ void labels_basic_string_basic_string(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using string_type = asc::std::basic_string<char, ::std::char_traits<char>, ::std::allocator<char>>;
-    string_type text(::std::allocator<char>{});
-    text += "hi";
-    return text.size() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    char field[5]{};
+    for (unsigned k = 0; k < 4; ++k) {
+        field[k] = input[4 * row + k];
+    }
+    Label tag(field, alloc);
+    output[row] = static_cast<int>(tag.length());
 }
 ```
 

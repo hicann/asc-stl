@@ -72,23 +72,61 @@ Device code uses the function template shown above and can call `asc::std::memcp
 
 ## Example
 
-The kernel writes 5 integers to `out` in global memory. Copy three bytes from a const void* source into a separate writable buffer, including the embedded zero. The result is the start of the destination. Calling the same template with explicit <> and a count of zero leaves the final destination byte at 4. Expected output: `[1, 6, 0, 9, 4]`.
+### SIMT programming: Read an unaligned feature ID
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. A record contains one flag byte followed by a 32-bit unsigned feature ID in device byte order. Copy the potentially unaligned field into a distinct local `unsigned` object before reading its value. On little-endian 950PR, `[1,0x34,0x12,0,0]` yields ID 4660. Input and output buffers are separate.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memcpy(__gm__ int* out)
+__global__ void extract_feature_id(const unsigned char* packets, unsigned* feature_ids, unsigned count)
 {
-    const unsigned char src[] = {6, 0, 9};
-    unsigned char dst[] = {1, 2, 3, 4};
-    void* result = s::memcpy(dst, src, 3);
-    s::memcpy<>(dst + 3, src, 0);
-    out[0] = result == dst;
-    for (int i = 0; i < 4; ++i) {
-        out[i + 1] = dst[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const auto field = packets + 5 * i + 1;
+    unsigned feature_id = 0;
+    asc::std::memcpy(&feature_id, field, sizeof(feature_id));
+    feature_ids[i] = feature_id;
+}
+```
+
+### SIMD programming: decode a tile gain
+
+Tile metadata stores each gain as a 32-bit IEEE 754 bit pattern. In control code, copy its four bytes from a local integer into a distinct local float before multiplying eight samples with vector instructions. Use separate, 32-byte-aligned input and output buffers, eight floats per core. If the inputs are all 3 and two tiles have gain bits `0x3F800000` and `0x40000000`, their output tiles contain 3 and 6, respectively.
+
+```cpp
+#include <asc/std/cstring>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void decode_tile_gain(__gm__ float* input, __gm__ unsigned* gain_bits,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const unsigned bits = gain_bits[tile];
+    float gain;
+    asc::std::memcpy(&gain, &bits, sizeof(gain));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

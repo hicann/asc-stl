@@ -81,23 +81,27 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. The character to find is passed as an int. Writable and read-only strings yield char* and const char* respectively. The last a is at index 2. Searching for the terminator succeeds, and the missing x returns a null pointer. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Extract tensor stems from hierarchical labels
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each 12-byte slot contains a terminated hierarchical label. The const overload locates the last slash; copy the suffix to a separate output slot. The mutable overload locates the last dot so the extension can be removed from the result string. `["a/b/c.x","idx.bin","name"]` produces `["c","idx","name"]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strrchr(__gm__ int* out)
+__global__ void extract_tensor_stems(const char* paths, char* stems, unsigned count)
 {
-    char text[] = {'a', 'b', 'a', '\0'};
-    const char* read = text;
-    char* writable = s::strrchr(text, 'a');
-    const char* readonly = s::strrchr(read, 'a');
-    out[0] = writable == text + 2;
-    out[1] = readonly == read + 2;
-    out[2] = s::strrchr(read, '\0') == read + 3;
-    out[3] = s::strrchr(read, 'x') == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto path = paths + 12 * i;
+    const char* slash = asc::std::strrchr(path, '/');
+    auto stem = stems + 12 * i;
+    asc::std::strcpy(stem, slash == nullptr ? path : slash + 1);
+    char* dot = asc::std::strrchr(stem, '.');
+    if (dot != nullptr) {
+        *dot = '\0';
+    }
 }
 ```
 

@@ -48,15 +48,23 @@ using time_point = ::asc::std::chrono::time_point<system_clock>;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Inputs are system timestamps already captured on the Host, in nanoseconds. Represent each tick count as a device-side time point and export its epoch offset. Inputs [0, 1709164800000000345, -1] produce [0, 1709164800000000345, -1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using actual_type = asc::std::chrono::system_clock::time_point;
-using expected_type = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::nanoseconds>;
-static_assert(asc::std::is_same_v<actual_type, expected_type>);
+__global__ void schedule_chrono_system_clock_time_point(const long long* input, long long* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Clock = asc::std::chrono::system_clock;
+    const Clock::rep raw = input[row];
+    const Clock::time_point report{Clock::duration{raw}};
+    output[row] = static_cast<long long>(report.time_since_epoch().count());
+}
 ```
 
 ## Related APIs

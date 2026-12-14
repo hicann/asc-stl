@@ -52,32 +52,30 @@ No return value.
 
 ## Example
 
-The following snippet assumes object points to a constructed object; the object must not be accessed again after the explicit destruction, and releasing the storage is the caller's responsibility.
+### SIMT · Finish a scoped validation result
+
+Nonnegative inputs are usable tile IDs. Negative input indicates an invalid ID. Emit the selected value or diagnostic record. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[-1]]`.
 
 ```cpp
-#include <asc/std/new>
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-struct example_value {
-    static inline int alive = 0;
-    example_value() { ++alive; }
-    ~example_value() { --alive; }
-};
-
-using example_object = asc::std::expected<example_value, int>;
-void example(example_object* object)
+__global__ void tile_expected_destructor_expected(const int* input, int* output, unsigned count)
 {
-    // object 指向已构造对象；析构后不得再访问该对象。
-    object->~example_object();
-}
-
-bool verify_example()
-{
-    alignas(example_object) unsigned char storage[sizeof(example_object)];
-    auto* object = ::new (static_cast<void*>(storage)) example_object();
-    const bool constructed = example_value::alive == 1;
-    example(object);
-    return constructed && example_value::alive == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int length = -1;
+    {
+        using Result = asc::std::expected<int, int>;
+        Result result = raw >= 0 ? Result(raw) : Result(asc::std::unexpect, 1);
+        if (result) {
+            length = *result;
+        }
+    }
+    output[i] = length;
 }
 ```
 

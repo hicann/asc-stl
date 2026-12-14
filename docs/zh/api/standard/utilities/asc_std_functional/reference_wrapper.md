@@ -46,17 +46,29 @@ template<class T> class reference_wrapper;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：借用局部校准状态
+
+包装器引用当前线程的局部数据，使用期间原对象一直有效。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_reference_wrapper {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int value = 3;
-    asc::std::reference_wrapper<int> reference(value);
-    reference.get() = 7;
-    return value == 7 && &reference.get() == &value;
+    int value = x;
+    asc::std::reference_wrapper<int> state(value);
+    state.get() += y;
+    return value;
+}
+}
+
+__global__ void apply_reference_wrapper(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_reference_wrapper::apply(input[i], parameter[i]);
+    }
 }
 ```
 

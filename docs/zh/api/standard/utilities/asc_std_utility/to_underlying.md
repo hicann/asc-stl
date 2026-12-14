@@ -67,20 +67,24 @@ template<class T> [[nodiscard]] constexpr underlying_type_t<T> to_underlying(T v
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+### SIMT · 写出枚举的存储编码
+
+以显式编码保存二值调度模式，写出枚举的底层整数。 一维网格每线程处理一条。输入 `[[-1],[0],[1]]` 得到 `[[3],[3],[7]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_utility_to_underlying(const int* input, int* output, unsigned count)
 {
-    enum class code { value = 3 };
-    return asc::std::to_underlying(code::value);
-}
-
-bool verify_example()
-{
-    return example() == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    enum class Mode : unsigned { skip = 3, run = 7 };
+    const auto mode = raw > 0 ? Mode::run : Mode::skip;
+    output[i] = static_cast<int>(asc::std::to_underlying(mode));
 }
 ```
 

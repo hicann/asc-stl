@@ -54,17 +54,28 @@ enum class endian;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。枚举没有函数参数。在 950 小端设备上，多字节整数的低位字节存放在较小地址。native 与 little 相等，little 与 big 不同。预期依次写入 `[1, 0]`。
+### SIMT 编程：读取大端格式的采样值
+
+输入缓冲区按 16 位对齐，已将文件中的大端字节原样复制到 `unsigned short` 元素中。一个线程解码一个样本。小端设备交换两字节，大端设备直接使用原值。字节序列 `[0x12, 0x34, 0x00, 0xff]` 表示两个样本，解码后数值为 `[4660, 255]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_endian(__gm__ int* out)
+__global__ void decode_big_endian_samples(const unsigned short* words, unsigned short* samples, unsigned count)
 {
-    out[0] = s::endian::native == s::endian::little;
-    out[1] = s::endian::little == s::endian::big;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned short stored = words[i];
+    if constexpr (asc::std::endian::native == asc::std::endian::little) {
+        samples[i] = asc::std::byteswap(stored);
+    } else {
+        samples[i] = stored;
+    }
 }
 ```
 

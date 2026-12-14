@@ -60,18 +60,32 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Two writable ints can exchange values, whereas two const ints cannot. Equal-length int arrays can be swapped element by element. Expected output: `[1, 0, 1]`.
+### SIMT programming: Swap paired indices to retain the lower endpoint
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_swappable(__gm__ int* out)
+namespace concept_swappable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::swappable<int>;
-    out[1] = s::swappable<const int>;
-    out[2] = s::swappable<int[2]>;
+    static_assert(asc::std::swappable<T>);
+    if (x > y) {
+        asc::std::ranges::swap(x, y);
+    }
+    return x;
+}
+}
+
+__global__ void apply_swappable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_swappable::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -67,19 +67,39 @@ template<class Closure, class OtherClosure> constexpr auto operator|(Closure&& c
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：组合有效窗口的截取步骤
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -8。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_operator_bit_or {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    auto view = values | asc::std::ranges::views::drop(1) | asc::std::ranges::views::take(2);
-    return *view.begin() == 2 && view.size() == 2;
+    auto row = asc::std::ranges::subrange<int*>(data, data + length);
+    auto view = row | asc::std::ranges::views::drop(1) | asc::std::ranges::views::take(2);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_operator_bit_or(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_operator_bit_or::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

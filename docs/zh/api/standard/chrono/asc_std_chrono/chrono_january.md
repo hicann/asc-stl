@@ -48,12 +48,21 @@ inline constexpr month January{1};
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+输入年份，使用月份常量求该月排程的截止日。 输入 [2024, 2025]，按行输出 [31, 31]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-static_assert(static_cast<unsigned>(asc::std::chrono::January) == 1);
+__global__ void schedule_chrono_january(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto close = asc::std::chrono::year{input[row]} / asc::std::chrono::January / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(close.day());
+}
 ```
 
 ## 关联API

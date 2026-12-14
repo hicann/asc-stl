@@ -49,21 +49,24 @@ struct div_t {
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 4 个 `int`。函数接收两个 int，返回 div_t 对象，成员 quot 与 rem 都是 int。int 的 −7 除以 3 得到商 −2、余数 −1。被除数为 0 时两项都为 0。预期写入 `[-2, -1, 0, 0]`。
+### SIMT · 将工作项拆成分块号和块内编号
+
+每个分块处理四项。将返回的 `div_t` 保存为一条调度记录，依次写分块号和块内位置。一维网格每线程处理一项。对输入 `[0, 3, 4, 11]`，连续输出 `[0, 0, 0, 3, 1, 0, 2, 3]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_div_t(__gm__ int* out)
+__global__ void tile_and_lane(const int* input, int* output, unsigned count)
 {
-    const s::div_t r0 = s::div(-7, 3);
-    const s::div_t r1 = s::div(0, 3);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r0.rem);
-    out[2] = static_cast<int>(r1.quot);
-    out[3] = static_cast<int>(r1.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int position = input[i];
+    const asc::std::div_t location = asc::std::div(position, 4);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
 }
 ```
 

@@ -47,13 +47,31 @@ using type = T;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：推导局部样本值类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = typename asc::std::remove_reference<int&&>::type;
-static_assert(asc::std::is_same_v<result_type, int>);
+namespace traits_remove_reference_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Sample = typename asc::std::remove_reference<T&>::type;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_remove_reference_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_remove_reference_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

@@ -46,23 +46,59 @@ Use this predefined type directly as a template argument. Its `num` and `den` me
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. centi is a ratio type. One prefixed unit equals 1/100 of a base unit. Compare its intmax_t numerator and denominator directly. Dividing one by the ratio gives the reverse conversion factor 100/1. Comparing two named prefixes, one centi unit equals 10 milli units. The last two entries are the numerator and denominator of that conversion. Expected output: `[1, 1, 1, 10, 1]`.
+### SIMT programming: Convert centi units to deci units
+
+Each measurement uses the centi prefix. Dividing the two ratio types at compile time yields the rational conversion factor 1/10 for the deci prefix. Launch a one-dimensional grid over the actual element count. Extra threads return before accessing either buffer.
 
 ```cpp
 #include <asc/std/ratio>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_centi(__gm__ int* out)
+__global__ void apply_centi(const float* input, float* output, unsigned count)
 {
-    using scale = s::centi;
-    using reciprocal = s::ratio_divide<s::ratio<1>, scale>;
-    out[0] = scale::num == 1LL;
-    out[1] = scale::den == 100LL;
-    out[2] = reciprocal::num == 100LL && reciprocal::den == 1LL;
-    using between = s::ratio_divide<s::centi, s::milli>;
-    out[3] = between::num;
-    out[4] = between::den;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio_divide<asc::std::centi, asc::std::deci>;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD programming: Convert centi units to deci units for tiled input
+
+Each measurement uses the centi prefix. Dividing the two ratio types at compile time yields the rational conversion factor 1/10 for the deci prefix. Each core loads eight floats into local memory and multiplies the vector by one shared factor.
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_centi_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_centi_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio_divide<asc::std::centi, asc::std::deci>;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_centi_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

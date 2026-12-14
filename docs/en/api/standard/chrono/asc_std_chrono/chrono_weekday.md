@@ -46,16 +46,22 @@ class weekday;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies weekday in that order. Extract the weekday field for dispatch. Inputs [4, 5, 0] produce [4, 5, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday value{4};
-    return value.c_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    output[row] = static_cast<int>(rule.c_encoding());
 }
 ```
 

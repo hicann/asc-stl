@@ -50,31 +50,61 @@ For positive extents the dedicated free swap overload participates when T is not
 
 ## Example
 
-The kernel writes 7 integers to `out` in global memory. Filling a gives two 7s. After member swap the saved pointer into a sees 8 and b holds two 7s. The free array overload restores the values. Filling and swapping the zero-length arrays leaves both empty. Expected output `[7, 7, 8, 14, 7, 9, 1]`.
+### SIMD programming
+
+Four input planes form two pairs. The first pair keeps its order. The last two cores use member swap to select the reversed map for their pair. Output planes come from input planes 0, 1, 3 and 2.
+
+Each tile contains eight consecutive unsigned values. Use separate 32-byte-aligned buffers and launch one core per output tile. MTE3 writes the tile after the input transfer completes.
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void select_plane_layout(__gm__ unsigned* input, __gm__ unsigned* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    asc::std::array<unsigned, 2> order{{0, 1}};
+    asc::std::array<unsigned, 2> reverse{{1, 0}};
+    const unsigned pair = tile / 2;
+    if (pair == 1) {
+        order.swap(reverse);
+    }
+    const unsigned source = pair * 2 + order[tile % 2];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread paints one RGB pixel according to a binary flag. fill initializes the background to black. For a set flag, the free swap moves the foreground color into the output pixel. Flags [1, 0] produce [8, 16, 32, 0, 0, 0].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_modifiers(__gm__ int* out)
+__global__ void paint_masked_rgb(const unsigned* input, unsigned* output, unsigned count)
 {
-    s::array<int, 2> a{{1, 2}}, b{{8, 9}};
-    int* first = a.data();
-    a.fill(7);
-    out[0] = a[0];
-    out[1] = a[1];
-    a.swap(b);
-    out[2] = *first;
-    out[3] = b[0] + b[1];
-    s::swap<int, 2>(a, b);
-    out[4] = *first;
-    out[5] = b.back();
-    s::array<int, 0> e{}, f{};
-    e.fill(4);
-    e.swap(f);
-    s::swap<int, 0>(e, f);
-    out[6] = e.empty() && f.empty();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 3> pixel{};
+    pixel.fill(0);
+    if (input[i] != 0) {
+        asc::std::array<unsigned, 3> foreground{{8, 16, 32}};
+        asc::std::swap(pixel, foreground);
+    }
+    for (unsigned c = 0; c < pixel.size(); ++c) {
+        output[i * pixel.size() + c] = pixel[c];
+    }
 }
 ```
 

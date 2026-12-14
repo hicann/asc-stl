@@ -72,17 +72,26 @@ constexpr from_chars_result from_chars(const char* first, const char* last, char
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming: Parse ASCII channel codes
+
+Each thread reads two decimal ASCII characters and parses a channel number from 00 to 99 into a plain `char`. These channel values fit either signed or unsigned char. It writes the number after complete consumption, or −1 for an invalid or partial field. Inputs `["07", "42", "4x"]` give `[7, 42, -1]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void parse_channel_codes(const char* fields, int* channels, unsigned count)
 {
-    const char input[] = "42";
-    char value = 0;
-    const auto result = asc::std::from_chars(input, input + 2, value);
-    return result.ptr == input + 2 && result.ec == asc::std::errc{} && value == 42;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = fields + 2 * i;
+    char channel = 0;
+    const auto result = asc::std::from_chars(first, first + 2, channel);
+    channels[i] = first[0] >= '0' && first[0] <= '9' && result && result.ptr == first + 2 ? channel : -1;
 }
 ```
 

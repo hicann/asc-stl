@@ -59,15 +59,20 @@ constexpr chrono::day operator""d(unsigned long long value) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Use a day literal to schedule March 15 for each input year and export its epoch-day ordinal. Inputs [2024, 2025] produce [19797, 20162] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_literals_chrono_literals_operator_literal_d(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return static_cast<unsigned>(asc::std::literals::chrono_literals::operator""d(15)) == 15;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto due = asc::std::chrono::year{input[row]} / asc::std::chrono::March / asc::std::literals::chrono_literals::operator"" d(15ULL);
+    output[row] = static_cast<int>(static_cast<asc::std::chrono::sys_days>(due).time_since_epoch().count());
 }
 ```
 

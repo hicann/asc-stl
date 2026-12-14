@@ -38,22 +38,28 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1，公开 endian 枚举。little 和 big 分别表示低位字节在前、高位字节在前。第二个值表明本例的 950PR 使用小端顺序。预期写入 `[1, 1]`。
+将 16 位标签的最低有效字节写入协议头。根据 native 端序选择对象表示中的位置，后备路径使用掩码。 输入 [4660, 8961]，输出 [52, 1]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_ENDIAN
 #include <asc/std/bit>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_endian(__gm__ int* out)
+__global__ void select_has_endian(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_ENDIAN
-    out[0] = s::endian::little != s::endian::big;
-    out[1] = s::endian::native == s::endian::little;
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned short tag = static_cast<unsigned short>(input[row]);
+#if CANN_ASC_STL_HAS_ENDIAN
+    const auto* bytes = reinterpret_cast<const unsigned char*>(&tag);
+    output[row] = asc::std::endian::native == asc::std::endian::little ? bytes[0] : bytes[1];
+#else
+    output[row] = tag & 255u;
+#endif
 }
 ```
 

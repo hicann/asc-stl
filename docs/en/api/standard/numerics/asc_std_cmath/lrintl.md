@@ -66,15 +66,36 @@ The return type is determined per prototype (`long`). Converts to long according
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute indices under the current rounding direction
+
+Generate the operator reference on the Host. Example input [-1.25, 0, 2.75] yields approximately [-1, 0, 3]. The example uses round-to-nearest.
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_lrintl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::lrintl(2.0L);
-    return result == 2L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::lrintl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1.25), T(0), T(2.75)};
+    const T expected[] = {T(-1), T(0), T(3)};
+    T output[3];
+    calculate_lrintl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

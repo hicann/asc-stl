@@ -47,18 +47,30 @@ template<class T> struct make_signed;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：扩大有符号偏移的表示
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_make_signed {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：unsigned int 的对应有符号类型是 int，顶层 const 保持不变
-    static_assert(asc::std::is_same_v<asc::std::make_signed_t<unsigned int>, int>);
-    static_assert(asc::std::is_same_v<typename asc::std::make_signed<const unsigned long>::type, const long>);
-    // 反例：make_signed_t<unsigned int> 不是 unsigned int 自身
-    static_assert(!asc::std::is_same_v<asc::std::make_signed_t<unsigned int>, unsigned int>);
+    using Code = typename asc::std::make_signed<unsigned>::type;
+    const Code delta = static_cast<Code>(x) - static_cast<Code>(y);
+    return delta;
+}
+}
+
+__global__ void run_make_signed(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_make_signed::evaluate(left[i], right[i]);
+    }
 }
 ```
 

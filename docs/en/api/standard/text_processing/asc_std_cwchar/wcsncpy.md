@@ -65,24 +65,24 @@ wchar_t* wcsncpy(wchar_t* destination, const wchar_t* source, size_t count) noex
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Pack a short tag into two units
+
+A full slot may have no terminator. Shorter inputs are zero padded. Consume both output units by length. Use a one-dimensional grid with one thread per row. `[65,0,0,90,89,0]` gives `[65,0,90,89]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void pack_short_tag(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsncpy(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = {};
-    const bool same = example(output, L"cd", 2) == output;
-    const wchar_t expected[] = L"cd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t packed[2];
+    asc::std::wcsncpy(packed, input + 3 * i, 2);
+    output[2 * i] = static_cast<int>(packed[0]);
+    output[2 * i + 1] = static_cast<int>(packed[1]);
 }
 ```
 

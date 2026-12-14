@@ -67,15 +67,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：朝宽精度目标移动区间端点并标记是否移动
+
+Host 侧为算子生成参考输出。 输入示例 [-2, 0, 4]，输出约为 [1, 0, 1]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_nexttowardf(const float* input, float* output, unsigned count)
 {
-    const auto value = asc::std::nexttowardf(1.0F, 2.0L);
-    return value > 1.0F && value < 2.0F;
+    using T = float;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>((asc::std::nexttowardf(x,0.0L) == x ? T(0) : T(1)));
+    }
+}
+
+bool verify_example()
+{
+    using T = float;
+    const T input[] = {T(-2), T(0), T(4)};
+    const T expected[] = {T(1), T(0), T(1)};
+    T output[3];
+    calculate_nexttowardf(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

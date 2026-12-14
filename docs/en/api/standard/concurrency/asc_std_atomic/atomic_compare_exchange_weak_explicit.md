@@ -74,18 +74,37 @@ template<class T> bool atomic_compare_exchange_weak_explicit(atomic<T>* object, 
 
 ## Example
 
-The following Host snippet uses a concrete integer atomic object; device-side objects must be located in accessible global memory.
+### SIMT programming: Claim a pending tile
+
+The first input is the current tile state. An initial mismatched expectation records failure and the observed state. The corrected expectation then claims the tile. Input [2,7] gives [0,2,7].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_compare_exchange_weak_explicit_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{1};
-    int expected = 1;
-    const bool changed = asc::std::atomic_compare_exchange_weak_explicit(
-        &value, &expected, 2, asc::std::memory_order_acq_rel, asc::std::memory_order_acquire);
-    return (changed && value.load() == 2 && expected == 1) || (!changed && value.load() == 1 && expected == 1);
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        int expected = -1;
+        output[0] = asc::std::atomic_compare_exchange_weak_explicit(cell, &expected, input[1], asc::std::memory_order_acq_rel, asc::std::memory_order_acquire);
+        output[1] = expected;
+        while (!asc::std::atomic_compare_exchange_weak_explicit(cell, &expected, input[1], asc::std::memory_order_acq_rel, asc::std::memory_order_acquire)) {}
+        output[2] = cell->load();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

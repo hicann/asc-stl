@@ -61,24 +61,24 @@ ASC-STL substitutes 1 for a zero denominator. The quotient then equals the numer
 
 ## Example
 
-`out` points to global memory with room for 6 `int` values. The function takes two long long values and returns a lldiv_t object. Both quot and rem have type long long. For long long values, −7 divided by 3 has quotient −2 and remainder −1. A zero numerator yields zero in both fields. The last pair checks ASC-STL’s zero-denominator handling. Dividing −9 by the substituted value 1 gives −9 and 0. Expected output: `[-2, -1, 0, 0, -9, 0]`.
+### SIMT · Split long sequence positions into window and offset
+
+Add a sequence base of `2^32` to each nonnegative position in this batch. Output the absolute window index and position in the window. Each thread handles one record in a one-dimensional grid. Input `[0, 15, 16, 35]` produces consecutive output words `[268435456, 0, 268435456, 15, 268435457, 0, 268435458, 3]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_lldiv(__gm__ int* out)
+__global__ void sequence_windows(const int* input, int* output, unsigned count)
 {
-    const s::lldiv_t r0 = s::lldiv(-7LL, 3LL);
-    const s::lldiv_t r1 = s::lldiv(0LL, 3LL);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r0.rem);
-    out[2] = static_cast<int>(r1.quot);
-    out[3] = static_cast<int>(r1.rem);
-    const auto zero = s::lldiv(-9LL, 0LL);
-    out[4] = static_cast<int>(zero.quot);
-    out[5] = static_cast<int>(zero.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long long position = (1LL << 32) + input[i];
+    const asc::std::lldiv_t location = asc::std::lldiv(position, 16LL);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
 }
 ```
 

@@ -64,26 +64,21 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 
 ## Example
 
-The kernel writes 6 integers to `out` in global memory. The destination has room for five chars. A limit of one copies only x without a terminator. A limit of four copies xy and pads the rest of those four positions with zeros. The fifth position is untouched. A zero-count copy preserves the first and last destination characters. Expected output: `[1, 1, 1, 1, 1, 1]`.
+### SIMT programming: Encode four-byte label fields
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Inputs are terminated eight-byte slots, and outputs are separate fixed four-byte fields. Short names are zero-padded. Longer names fill the field with their first four bytes and may leave it unterminated. `"AB"`, `"depth"` and `""` yield `{A,B,0,0}`, `{d,e,p,t}` and `{0,0,0,0}`. Consumers read four bytes.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strncpy(__gm__ int* out)
+__global__ void pack_fixed_labels(const char* names, char* fields, unsigned count)
 {
-    const char src[] = {'x', 'y', '\0'};
-    char dst[] = {'?', '?', '?', '?', '?'};
-    char* result = s::strncpy(dst, src, 1);
-    out[0] = result == dst;
-    out[1] = dst[0] == 'x' && dst[1] == '?';
-    s::strncpy(dst, src, 4);
-    out[2] = dst[0] == 'x' && dst[1] == 'y';
-    out[3] = dst[2] == '\0' && dst[3] == '\0';
-    out[4] = dst[4] == '?';
-    s::strncpy(dst, src, 0);
-    out[5] = dst[0] == 'x' && dst[4] == '?';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto name = names + 8 * i;
+    asc::std::strncpy(fields + 4 * i, name, 4);
 }
 ```
 

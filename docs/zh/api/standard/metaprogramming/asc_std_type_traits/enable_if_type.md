@@ -47,13 +47,29 @@ using type = T;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：约束整数掩码内核
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回按位与的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = typename asc::std::enable_if<true, int>::type;
-static_assert(asc::std::is_same_v<result_type, int>);
+namespace traits_enable_if_type {
+template<class T, typename asc::std::enable_if<asc::std::is_integral_v<T>, int>::type = 0>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    return x & y;
+}
+}
+
+__global__ void run_enable_if_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_enable_if_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

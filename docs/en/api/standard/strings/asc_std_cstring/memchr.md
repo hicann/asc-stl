@@ -83,23 +83,33 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. The length is measured in bytes and a zero byte can match. A read-only input returns const void*, and a writable input returns void*. The last byte is 0xff. Limiting the search to three bytes excludes it, and a zero-length search examines nothing. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Find a frame marker and normalize the payload
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. A record is eight bytes and `0xFF` introduces its payload. The const overload scans all eight bytes, including zeros. Copy up to four following bytes to a separate output, then use the mutable overload to clear the first carriage return and everything after it. A missing marker produces four zeros. `[7,0,255,5,13,13,9,3]` produces `[5,0,0,0]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memchr(__gm__ int* out)
+__global__ void canonicalize_packets(const unsigned char* packets, unsigned char* payloads, unsigned count)
 {
-    unsigned char bytes[] = {0, 0x80, 0, 0xff};
-    const void* input = bytes;
-    const void* first = s::memchr(input, 0, 4);
-    void* high = s::memchr(bytes, 0xff, 4);
-    out[0] = first == bytes;
-    out[1] = high == bytes + 3;
-    out[2] = s::memchr(input, 0xff, 3) == nullptr;
-    out[3] = s::memchr(input, 0, 0) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto packet = packets + 8 * i;
+    auto payload = payloads + 4 * i;
+    asc::std::memset(payload, 0, 4);
+    const auto marker = static_cast<const unsigned char*>(asc::std::memchr(packet, 0xff, 8));
+    if (marker == nullptr) {
+        return;
+    }
+    const auto available = static_cast<asc::std::size_t>((packet + 8) - (marker + 1));
+    const auto copied = available < 4 ? available : 4;
+    asc::std::memcpy(payload, marker + 1, copied);
+    auto end = static_cast<unsigned char*>(asc::std::memchr(payload, 0x0d, copied));
+    if (end != nullptr) {
+        asc::std::memset(end, 0, static_cast<asc::std::size_t>(payload + 4 - end));
+    }
 }
 ```
 

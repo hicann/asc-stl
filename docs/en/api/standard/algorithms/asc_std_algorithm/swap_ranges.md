@@ -77,17 +77,25 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Exchange channel pairs
+
+Exchange two nonoverlapping channel pairs in the same record. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[6, 1, 9, 2], [0, 4, 0, 3]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_swap_ranges(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {8, 7, 6, 5, 4, 3, 2, 1};
-    auto result = asc::std::swap_ranges(values, values + 8, other);
-    return result == other + 8 && values[0] == 8 && other[0] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::swap_ranges(values, values + 2, values + 2);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

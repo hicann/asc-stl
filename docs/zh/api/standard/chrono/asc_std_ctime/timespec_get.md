@@ -61,49 +61,34 @@ namespace asc::std {
 
 - Host 调用成功后，时间保存在可写的 timespec 对象中，返回值表示采用的时间基准。
 
-## Host 调用示例
-
-读取当前 UTC 时间。成功时返回 `TIME_UTC`，纳秒字段位于 0 至 999999999 之间。
-
-```cpp
-#include <asc/std/ctime>
-
-bool example()
-{
-    asc::std::timespec value{};
-    const int status = asc::std::timespec_get(&value, TIME_UTC);
-    return status == TIME_UTC && value.tv_nsec >= 0 && value.tv_nsec < 1000000000L;
-}
-```
-
 ## 调用示例
 
-单核调用时，`out` 至少容纳 2 个 `int`。Kernel 可以处理由调用方提供的 timespec。示例把 3 秒、250000000 纳秒拆成整秒和剩余毫秒，得到 3、250。通过 TIME_UTC 向系统查询日历时间需要在 Host 调用 timespec_get。预期写入 `[3, 250]`。
+### Host · 读取批次提交时刻的秒和纳秒
+
+Host 用 `TIME_UTC` 取得批次提交时刻。返回值确认所用基准，纳秒字段必须在 `[0, 1000000000)` 内，成功后可把这两个字段作为元数据传给 Kernel。
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_timespec_get(__gm__ int* out)
+bool timestamp_batch()
 {
-    const s::timespec supplied{3, 250000000L};
-    out[0] = static_cast<int>(supplied.tv_sec);
-    out[1] = static_cast<int>(supplied.tv_nsec / 1000000L);
+    asc::std::timespec submitted{};
+    const int base = asc::std::timespec_get(&submitted, TIME_UTC);
+    return base == TIME_UTC && submitted.tv_nsec >= 0 && submitted.tv_nsec < 1000000000L;
 }
 ```
 
-此编译反例使用可写 timespec 指针和 TIME_UTC 参数。设备头文件没有 timespec_get 声明，不能发起该查询。
+### 拒编 · 设备端日历时间接口的边界
+
+设备端使用调用方传入的日历时间。直接查询 Host 日历时钟的调用在设备编译时会报告缺少成员。
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void rejected_example_ctime_timespec_get(__gm__ int* out)
+__global__ __vector__ void rejected_device_timespec_get(__gm__ int* output)
 {
-    s::timespec stamp{};
-    out[0] = s::timespec_get(&stamp, TIME_UTC);
+    asc::std::timespec stamp{};
+    output[0] = asc::std::timespec_get(&stamp, TIME_UTC);
 }
 ```
 

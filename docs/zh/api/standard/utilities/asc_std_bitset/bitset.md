@@ -48,16 +48,63 @@ template<size_t Size> class bitset;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT
+
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。计数得到本行可调度的通道数。 输入 (15,6)、(255,255)、(0,1) 得到 [2, 8, 0]。
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void channels_bitset(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> bits(5ULL);
-    bits[1] = true;
-    return bits.count() == 3 && bits[0] && bits[1] && bits[2] && !bits[3];
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested & available;
+    output[row] = static_cast<unsigned>(selected.count());
+}
+```
+
+### SIMD
+
+每核合并八通道的请求和可用掩码，将有效通道数广播到 8 个消费分片。输入 (15,6)、(255,255)、(0,1) 分别输出 8 个 2、8、0。输出按 32 字节对齐。
+
+```cpp
+#include <asc/std/bitset>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void write_counts(__ubuf__ unsigned* dst, unsigned active)
+{
+    unsigned lanes = 8;
+    vector_bool mask = asc_update_mask_b32(lanes);
+    vector_uint32_t value;
+    asc_duplicate_scalar(value, active, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void broadcast_channel_count(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested & available;
+    __ubuf__ unsigned counts[8];
+    write_counts(counts, static_cast<unsigned>(selected.count()));
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, counts, sizeof(counts));
+    asc_sync();
 }
 ```
 

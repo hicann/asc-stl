@@ -42,17 +42,25 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。UINT_MAX 是 unsigned int 的最大值。把 −1 转为该无符号类型得到同一值。把最大值加 1 再存回该类型，结果为 0，因此两个比较均写入 1。预期依次写入 `[1, 1]`。
+### SIMT 编程：查找组内首个有效位置
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。每个线程在 4 个标志中查找第一项非零值，写入局部下标 0～3，全部为零时写 `UINT_MAX`。输入有 `4 × count` 项，输出有 `count` 项。三组标志 `[0,0,0,0]`、`[0,2,0,1]`、`[1,0,0,0]` 得到 `[UINT_MAX,1,0]`。
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_uint_max(__gm__ int* out)
+__global__ void first_active_lane(const unsigned* flags, unsigned* lanes, unsigned count)
 {
-    using T = unsigned int;
-    const T largest = UINT_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto group = flags + 4 * i;
+    const auto end = group + 4;
+    const auto first = asc::std::find_if(group, end, [](unsigned flag) { return flag != 0; });
+    lanes[i] = first == end ? UINT_MAX : static_cast<unsigned>(first - group);
 }
 ```
 

@@ -74,18 +74,27 @@ template<class... Args> constexpr format_to_n_result<char*> format_to_n(char* ou
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程 · 限制错误标签的写入长度
+
+为每条诊断记录预留 5 个字节。一个线程最多写入 4 个正文字符，最后一个可用字节留给结尾空字符。`result.out` 是实际写入结束的位置，即使截断也可在这里补零。
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void bounded_labels(const unsigned char* input, char* output, unsigned count)
 {
-    char output[4]{};
-    const auto result = asc::std::format_to_n(output, 2, "{}", 123);
-    return result.out == output + 2 && result.size == 3 && output[0] == '1' && output[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char* slot = output + 5 * i;
+    auto result = asc::std::format_to_n(slot, 4, "E={}", static_cast<unsigned>(input[i]));
+    *result.out = '\0';
 }
 ```
+
+一维网格覆盖 `count` 项。输入 `[5, 42, 255]` 对应 `E=5`、`E=42`、`E=25`；最后一项的完整长度为 5 个字符，实际写入 4 个。
 
 ## 关联API
 

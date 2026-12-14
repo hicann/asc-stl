@@ -6,467 +6,427 @@
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "align.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocate_at_least.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocation_result.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocation_result_count.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocation_result_ptr.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocator_arg.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_arg_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocator_arg_t_allocator_arg_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocator_arg_t_destructor_allocator_arg_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "allocator_traits.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocator_traits_allocate.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "allocator_traits_allocate_at_least.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "allocator_traits_allocator_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_const_pointer.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_const_void_pointer.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_construct.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "allocator_traits_deallocate.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "allocator_traits_destroy.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "allocator_traits_difference_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_is_always_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_max_size.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "allocator_traits_pointer.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_propagate_on_container_copy_assignment.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_propagate_on_container_move_assignment.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_propagate_on_container_swap.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_rebind_alloc.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_rebind_traits.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_select_on_container_copy_construction.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_size_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_value_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "allocator_traits_void_pointer.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "assume_aligned.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "construct_at.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "destroy.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "destroy_at.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "destroy_n.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "is_sufficiently_aligned.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "launder.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "make_obj_using_allocator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "pointer_traits.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "pointer_traits_difference_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "pointer_traits_element_type.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "pointer_traits_pointer.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "pointer_traits_pointer_to.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "pointer_traits_rebind.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     },
     "to_address.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "uninitialized_construct_using_allocator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uninitialized_copy.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "copy_elements()"
+      "mode": "simd"
     },
     "uninitialized_copy_n.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "copy_elements()"
+      "mode": "simd"
     },
     "uninitialized_default_construct.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "verify_example()"
+      "mode": "simd"
     },
     "uninitialized_default_construct_n.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uninitialized_fill.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uninitialized_fill_n.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uninitialized_move.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uninitialized_move_n.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uninitialized_value_construct.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uninitialized_value_construct_n.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uses_allocator.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uses_allocator_construction_args.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simd"
     },
     "uses_allocator_v.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host"
+      "mode": "simd"
     }
   }
 }

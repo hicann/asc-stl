@@ -111,18 +111,24 @@ constexpr OutputIterator set_intersection(
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Retain common candidate keys
+
+Each row holds two sorted three-key multisets. Write the result in order, padding unused output slots with -1. Use one thread per row in a one-dimensional grid. Input rows `[1, 3, 4, 2, 3, 5], [1, 1, 2, 1, 3, 3]` produce `[3, -1, -1, -1, -1, -1], [1, -1, -1, -1, -1, -1]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void merge_set_intersection(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::set_intersection(values, values + 8, other, other + 8, output);
-    return result == output + 8 && output[0] == 1 && output[7] == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 6 * i;
+    int* dest = output + 6 * i;
+    auto end = asc::std::set_intersection(row, row + 3, row + 3, row + 6, dest);
+    asc::std::fill(end, dest + 6, -1);
 }
 ```
 

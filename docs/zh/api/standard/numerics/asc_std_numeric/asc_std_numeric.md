@@ -8,7 +8,7 @@
 #include <asc/std/numeric>
 ```
 
-Kernel 示例见 [midpoint](midpoint.md)。两个 int 的中点为 3.5，整数结果向第一个参数取整，因此交换顺序得到 3 和 4。两个 float 返回 3.5f，比较结果写入 1。同一数组的两个 int 指针返回中间元素的地址，距起点 2 个元素。
+每个 SIMT 线程可以独立计算一条记录的统计量。例如，[reduce](reduce.md) 对一组直方图桶计数求和或取最大值，[exclusive_scan](exclusive_scan.md) 为变长字段计算起始位置。在向量核中，[midpoint](midpoint.md) 也可用于定位需要搬运的半行数据。
 
 本头文件中的 `asc::std` 数值算法可在 C++17 和 C++20 的 Kernel 中直接调用。七项异步并行接口另由 `<asc/algorithm>` 提供，属于 `asc::parallel`。在定义 `CANN_ASC_STL_USE_SIMT_LAUNCH` 的 Clang 构建中，Host 可用 `asc::device_policy` 提交任务，获取 `execution_status`，结果写入调用方指定的设备全局内存。各对应页面给出独立的并行入口链接。
 

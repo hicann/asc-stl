@@ -59,44 +59,29 @@ struct compare_partial_order_fallback {
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。构造比较对象后传两个值。ticket 只提供 == 和 <，两者按 key 判断，label 不参与，因此 key 同为 2 时得到 equivalent。C++20 中 ranked 提供返回 partial_ordering 的 <=>；C++17 使用普通关系运算。NaN 与 1 的比较得到 unordered。预期写入 `[1, 1, 1, 1, 1]`。
+### SIMT 编程：按分数选择候选并标出无序输入
+
+每线程处理两个分数。候选分数更大时选右项，否则保留左项，包括相等时。出现 NaN 时后备比较器返回 `unordered`，该对单独标记为 2。输出 0、1 分别表示取左、取右。输入 `[(0.2,0.8), (0.9,0.1), (1,1), (1,NaN)]`，输出 `[1,0,0,2]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-struct ticket {
-    int key;
-    int label;
-    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
-    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
-};
-#if __cplusplus >= 202002L
-struct ranked {
-    int key;
-    friend CANN_ASC_STL_API s::partial_ordering operator<=>(ranked a, ranked b)
-    {
-        using O = s::partial_ordering;
-        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equivalent;
-    }
-};
-#endif
-
-extern "C" __global__ __vector__ void example_compare_compare_partial_order_fallback(__gm__ int* out)
+__global__ void prefer_valid_score(const float* scores, unsigned char* selected, unsigned count)
 {
-    const s::compare_partial_order_fallback cmp{};
-    ticket left{2, 7}, same{2, 8};
-    out[0] = cmp(left, ticket{4, 1}) == s::partial_ordering::less;
-    out[1] = cmp(left, same) == s::partial_ordering::equivalent;
-    out[2] = cmp(ticket{5, 0}, left) == s::partial_ordering::greater;
-#if __cplusplus >= 202002L
-    out[3] = cmp(ranked{5}, ranked{2}) == s::partial_ordering::greater;
-#else
-    out[3] = cmp(ticket{5, 0}, left) == s::partial_ordering::greater;
-#endif
-    const float nan = __builtin_nanf("");
-    out[4] = cmp(nan, 1.0F) == s::partial_ordering::unordered;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto compare = asc::std::compare_partial_order_fallback{};
+    const auto order = compare(scores[2 * i], scores[2 * i + 1]);
+    if (order == asc::std::partial_ordering::unordered) {
+        selected[i] = 2;
+    } else {
+        selected[i] = order < 0 ? 1 : 0;
+    }
 }
 ```
 

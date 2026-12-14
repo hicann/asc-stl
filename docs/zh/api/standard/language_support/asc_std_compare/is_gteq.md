@@ -60,22 +60,57 @@ constexpr bool is_gteq(partial_ordering value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数类型是 partial_ordering。依次检查 less、equivalent、greater、unordered 是否表示“大于或等价”。unordered 的结果是 0。最后两个参数分别由 strong_ordering 和 weak_ordering 转换为 partial_ordering。预期写入 `[0, 1, 1, 0, 1, 1]`。
+### SIMT 编程：保留达到置信度阈值的检测框
+
+每线程检查一个检测框的分数。分数大于或等于阈值时写 1，分数为 NaN 时比较无序，写 0。阈值取 0.5，输入 `[0.25,0.5,0.75,NaN]`，输出 `[0,1,1,0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_gteq(__gm__ int* out)
+__global__ void keep_detection_scores(const float* scores, unsigned char* keep, unsigned count, float threshold)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_gteq(P::less);
-    out[1] = s::is_gteq(P::equivalent);
-    out[2] = s::is_gteq(P::greater);
-    out[3] = s::is_gteq(P::unordered);
-    out[4] = s::is_gteq(s::strong_ordering::equal);
-    out[5] = s::is_gteq(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(scores[i], threshold);
+    keep[i] = asc::std::is_gteq(order);
+}
+```
+
+### SIMD 编程：按块生成置信度掩码
+
+每个向量核读取一个块的置信度摘要，与阈值比较。标量判断结果决定本块八个位置统一填 1 或 0，向量函数负责填充。启动核数等于块数，输出独立、按 32 字节对齐，每块有 8 个 `float`。阈值为 0.5，输入摘要 `[0.5,0.25,NaN]` 时，三个输出块分别全为 1、0、0。
+
+```cpp
+#include <asc/std/compare>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_confidence_tile(__ubuf__ float* tile, float flag)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values;
+    asc_duplicate_scalar(values, flag, active);
+    asc_storealign(tile, values, active);
+}
+
+__global__ __vector__ void make_confident_tiles(__gm__ const float* scores, __gm__ float* mask,
+                                                float threshold)
+{
+    asc_init();
+    const asc::std::size_t row = block_idx;
+    const auto order = asc::std::compare_partial_order_fallback{}(scores[row], threshold);
+    __ubuf__ float tile[8];
+    fill_confidence_tile(tile, asc::std::is_gteq(order) ? 1.0f : 0.0f);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(mask + 8 * row, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

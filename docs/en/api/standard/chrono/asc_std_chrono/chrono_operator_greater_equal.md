@@ -246,18 +246,43 @@ Member of: [`year_month_day_last`](chrono_year_month_day_last.md). The following
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT time windows
+
+Compare each input in seconds against a 2000 ms cutoff and dispatch according to >=. Inputs [2, 7, -2] produce [1, 1, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_greater_equal(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::seconds left{1};
-    const asc::std::chrono::milliseconds right{1000};
-    const auto earlier = asc::std::chrono::year{2024} / asc::std::chrono::month{2};
-    const auto later = asc::std::chrono::year{2024} / asc::std::chrono::month{3};
-    return (left >= right) == true && (earlier >= later) == false;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const asc::std::chrono::milliseconds cutoff{2000};
+    output[row] = lag >= cutoff;
+}
+```
+
+### SIMT calendar scheduling
+
+Each record contains a year and month. Compare its calendar partition to January 2025 with >= to select dispatch partitions. (2024,12), (2025,1), (2025,2) yield [0, 1, 1].
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void calendar_greater_equal(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto planned = asc::std::chrono::year{input[2 * row]} / asc::std::chrono::month{static_cast<unsigned>(input[2 * row + 1])};
+    const auto cutoff = asc::std::chrono::year{2025} / asc::std::chrono::January;
+    output[row] = planned >= cutoff;
 }
 ```
 

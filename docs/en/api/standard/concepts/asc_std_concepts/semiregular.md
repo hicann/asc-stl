@@ -60,21 +60,32 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Record and int both support default initialization and copying. Count requires an int constructor argument and fails default initialization. Record needs no equality operation for this check. Expected output: `[1, 0, 1]`.
+### SIMT programming: Save a copyable candidate state
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-struct Count { CANN_ASC_STL_API explicit Count(int); };
-
-extern "C" __global__ __vector__ void example_concepts_semiregular(__gm__ int* out)
+namespace concept_semiregular {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::semiregular<Record>;
-    out[1] = s::semiregular<Count>;
-    out[2] = s::semiregular<int>;
+    static_assert(asc::std::semiregular<T>);
+    T candidate{};
+    candidate = x;
+    T snapshot(candidate);
+    return snapshot < y ? y : snapshot;
+}
+}
+
+__global__ void apply_semiregular(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_semiregular::select(left[i], right[i]);
+    }
 }
 ```
 

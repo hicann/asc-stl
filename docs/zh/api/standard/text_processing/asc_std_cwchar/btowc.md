@@ -64,19 +64,22 @@ wint_t btowc(int value) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 将单字节标签解码为宽字符
+
+输入取自原始无符号字节或 -1 流结束标记。设备中无法转换的值和流结束均输出 -1。 一维网格每线程处理一条。`[-1,0,65,128]` 对应 `[-1,0,65,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(int value)
+__global__ void decode_field_byte(const int* input, int* output, unsigned count)
 {
-    return asc::std::btowc(value);
-}
-
-bool verify_example()
-{
-    return example('A') == L'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = asc::std::btowc(input[i]);
+    output[i] = unit == WEOF ? -1 : static_cast<int>(unit);
 }
 ```
 

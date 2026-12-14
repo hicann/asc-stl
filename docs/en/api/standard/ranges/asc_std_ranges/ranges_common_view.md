@@ -46,25 +46,42 @@ template<class View> class common_view;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Reduce a counted row using common endpoints
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
 #include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_common_view {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {2, 4, 6};
-    using Iterator = asc::std::counted_iterator<int*>;
-    using Sentinel = asc::std::default_sentinel_t;
-    using Base = asc::std::ranges::subrange<Iterator, Sentinel>;
-    Base base(Iterator(values, 3), Sentinel{});
-    asc::std::ranges::common_view<Base> view(base);
-    int sum = 0;
-    for (auto it = view.begin(); it != view.end(); ++it) sum += *it;
-    return sum == 12;
+    using Counted = asc::std::counted_iterator<int*>;
+    using CountedRow = asc::std::ranges::subrange<Counted, asc::std::default_sentinel_t>;
+    CountedRow row(Counted(data, length), asc::std::default_sentinel_t{});
+    asc::std::ranges::common_view<CountedRow> view(row);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_common_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_common_view::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

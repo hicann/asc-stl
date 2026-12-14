@@ -77,18 +77,24 @@ No parameters.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+The Host supplies millisecond offsets from the epoch. Apply postfix and prefix adjustments, emitting the saved and final edges. Inputs [1500, 2500, -1500] produce [1500, 1498, 2500, 2498, -1500, -1502] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_operator_decrement(const long long* input, long long* output, unsigned count)
 {
-    using Duration = asc::std::chrono::duration<int>;
-    asc::std::chrono::time_point<asc::std::chrono::system_clock, Duration> value{Duration{2}};
-    const auto previous = value--;
-    auto& current = --value;
-    return previous.time_since_epoch().count() == 2 && value.time_since_epoch().count() == 0 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    const auto saved = edge--;
+    --edge;
+    output[2 * row] = static_cast<long long>(saved.time_since_epoch().count());
+    output[2 * row + 1] = static_cast<long long>(edge.time_since_epoch().count());
 }
 ```
 

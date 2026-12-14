@@ -51,14 +51,28 @@ template<class ...Args> using format_string = basic_format_string<char, type_ide
 
 ## Example
 
-The following snippet shows the alias type with concrete template arguments.
+### SIMT programming · write channel masks as hexadecimal labels
+
+Each thread renders one eight-bit mask into its own eight-byte slot. The alias `format_string<unsigned>` matches the unsigned argument supplied at the call site. `{:X}` selects uppercase hexadecimal.
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-constexpr asc::std::format_string<int> example("{}");
-static_assert(example.size() == 2 && example.data()[0] == '{' && example.data()[1] == '}');
+__global__ void label_channel_masks(const unsigned char* input, char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::format_string<unsigned> pattern("M:{:X}");
+    char* first = output + 8 * i;
+    char* end = asc::std::format_to(first, pattern, static_cast<unsigned>(input[i]));
+    *end = '\0';
+}
 ```
+
+Launch enough one-dimensional threads for `count` masks. Input `[10, 240]` produces `M:A` and `M:F0`, each followed by a null terminator.
 
 ## Related APIs
 

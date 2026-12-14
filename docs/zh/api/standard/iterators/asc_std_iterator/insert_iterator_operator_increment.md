@@ -76,22 +76,136 @@ constexpr insert_iterator<Container>& operator++(int unused) noexcept;
 
 ## 调用示例
 
-以下Host示例在对象有效期间检查调用结果。
+### SIMD 编程：收集有效分块
+
+调用方 Packet 的 insert 是设备可调用成员。筛选值至少为 4 的分块，最多写四项，按结果位置加权求和。适配器保留筛选顺序。先后使用后置和前置自增，按各自的返回位置继续处理。矢量核控制端累加各分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [31]。
+
+启动一个矢量核，输入的 GM 首地址按 32 字节对齐。MTE2 每次搬运两条记录（8 个 int）到 UB，等待搬运结束后处理各记录。若最后只剩一条，直接读取它的四个元素。输出缓冲区至少有一个 int。
 
 ```cpp
 #include <asc/std/iterator>
-#include <vector>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace insert_iterator_operator_increment_tile_simd_detail {
+struct Packet {
+    using value_type = int;
+    using iterator = int*;
+    int values[4]{};
+    int used = 0;
+    __aicore__ int* begin() { return values; }
+    __aicore__ int* end() { return values + used; }
+    __aicore__ iterator insert(iterator pos, int value)
+    {
+        const auto index = pos - values;
+        for (int i = used; i > index; --i) { values[i] = values[i - 1]; }
+        values[index] = value;
+        ++used;
+        return values + index;
+    }
+};
+
+__aicore__ int tile_score(int (&row)[4])
 {
-    ::std::vector<int> values;
-    asc::std::insert_iterator<::std::vector<int>> output(values, values.begin());
-    auto& prefix = ++output;
-    auto& postfix = output++;
-    bool unchanged = &prefix == &output && &postfix == &output && values.empty();
-    *output++ = 7;
-    *output++ = 3;
-    return unchanged && values.size() == 2 && values.front() == 7 && values.back() == 3;
+    using Writer = asc::std::insert_iterator<Packet>;
+    Packet packet{};
+    Writer out(packet, packet.begin());
+    for (unsigned i = 0; i < 4; ++i) {
+        if (row[i] >= 4) {
+            if (i % 2 == 0) { *++out = row[i]; }
+            else { *out++ = row[i]; }
+        }
+    }
+    int checksum = 0;
+    for (int i = 0; i < packet.used; ++i) {
+        checksum += (i + 1) * packet.values[i];
+    }
+    return checksum;
+}
+}
+
+__global__ __vector__ void insert_iterator_operator_increment_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += insert_iterator_operator_increment_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += insert_iterator_operator_increment_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT 编程：收集有效分块
+
+调用方 Packet 的 insert 是设备可调用成员。筛选值至少为 4 的分块，最多写四项，按结果位置加权求和。适配器保留筛选顺序。先后使用后置和前置自增，按各自的返回位置继续处理。每个线程写出自己分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [16,15]。
+
+网格覆盖 tiles 个分块，每个线程使用私有的四元素数组。 迭代器及其所引用的对象只在这次分块处理期间使用。
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace insert_iterator_operator_increment_tile_simt_detail {
+struct Packet {
+    using value_type = int;
+    using iterator = int*;
+    int values[4]{};
+    int used = 0;
+    CANN_ASC_STL_SIMT_API int* begin() { return values; }
+    CANN_ASC_STL_SIMT_API int* end() { return values + used; }
+    CANN_ASC_STL_SIMT_API iterator insert(iterator pos, int value)
+    {
+        const auto index = pos - values;
+        for (int i = used; i > index; --i) { values[i] = values[i - 1]; }
+        values[index] = value;
+        ++used;
+        return values + index;
+    }
+};
+
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    using Writer = asc::std::insert_iterator<Packet>;
+    Packet packet{};
+    Writer out(packet, packet.begin());
+    for (unsigned i = 0; i < 4; ++i) {
+        if (row[i] >= 4) {
+            if (i % 2 == 0) { *++out = row[i]; }
+            else { *out++ = row[i]; }
+        }
+    }
+    int checksum = 0;
+    for (int i = 0; i < packet.used; ++i) {
+        checksum += (i + 1) * packet.values[i];
+    }
+    return checksum;
+}
+}
+
+__global__ void insert_iterator_operator_increment_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = insert_iterator_operator_increment_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

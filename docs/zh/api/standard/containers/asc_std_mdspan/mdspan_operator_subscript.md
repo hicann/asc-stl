@@ -153,21 +153,28 @@ template<class OtherIndexType> constexpr reference operator[](span<OtherIndexTyp
 
 ## 调用示例
 
-以下Host片段以具体容量或维度演示调用；对象和索引须满足本页约束。
+每个线程处理一个分块。每个分块为 2×3，物理行跨度为 4 个 int，末尾的 99 或 88 是填充，不能进入计算。取末列两项的和。 输入 [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] 时输出 [9, 90]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
-#include <cstddef>
-#include <type_traits>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_mdspan_operator_subscript(const int* input, int* output, unsigned count)
 {
-    int data[4] = {1, 2, 3, 4};
-    asc::std::mdspan<int, asc::std::extents<::std::size_t, 4>> value(data);
-    value[1] = 9;
-    const auto& observed = value;
-    return data[1] == 9 && observed[0] == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    auto column = asc::std::submdspan(tile, asc::std::full_extent, 2);
+    const asc::std::array<int, 2> last{{1, 2}};
+    output[row] = column[0] + tile[last];
 }
 ```
 

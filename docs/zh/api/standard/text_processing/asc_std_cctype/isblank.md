@@ -60,25 +60,29 @@ int isblank(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。空格和水平制表符可在同一行留出空白。换行符属于空白字符，但不会通过此项检查。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 1, 0, 0, 0]`。
+### SIMT 编程 · 跳过定宽字段的水平填充
+
+每个字段占四个字节。线程寻找开头连续空格或制表符之后的首个数据字节，并输出其字段内偏移；全是填充时返回 4。换行是记录分隔符，不计作水平填充。使用一维网格覆盖 `count` 项。输入有 `4 × count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isblank(__gm__ int* out)
+__global__ void skip_field_padding(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isblank(' ') != 0;
-    out[1] = s::isblank('\t') != 0;
-    out[2] = s::isblank('\n') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::isblank(high_byte) != 0;
-    out[4] = s::isblank(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    unsigned offset = 0;
+    while (offset < 4 && asc::std::isblank(input[4 * i + offset])) {
+        ++offset;
+    }
+    output[i] = static_cast<unsigned char>(offset);
 }
 ```
 
+`"  42"`、`"\tX  "`、`"    "`、`"\n123"` → `[2, 1, 4, 0]`。
 
 ## 关联API
 

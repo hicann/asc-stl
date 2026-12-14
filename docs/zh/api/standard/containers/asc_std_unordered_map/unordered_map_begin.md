@@ -64,24 +64,43 @@ iterator begin() noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。遍历哈希表，用与迭代次序无关的求和得到频次加权标签和。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [9, 0, 10]。
 
 ```cpp
-#include <asc/memory>
-#include <functional>
 #include <asc/std/unordered_map>
-#include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-bool example()
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
+};
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_map<int, int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
+
+__global__ void group_unordered_map_begin(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    alignas(64) unsigned char storage[16384] = {};
-    asc::monotonic_arena arena(storage, sizeof(storage));
-    using allocator = asc::arena_allocator<asc::std::pair<const int, int>>;
-    asc::std::unordered_map<int, int, ::std::hash<int>, ::std::equal_to<int>, allocator> values(allocator{arena});
-    values[1] = 7;
-    values[3] = 9;
-    auto first = values.begin();
-    return first != values.end() && values.find(first->first)->second == first->second;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    int result = 0;
+    for (auto it = bins.begin(); it != bins.end(); ++it) {
+        result += it->first * it->second;
+    }
+    output[row] = result;
 }
 ```
 

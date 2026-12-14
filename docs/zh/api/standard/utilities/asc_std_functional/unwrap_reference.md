@@ -46,17 +46,30 @@ template<class T> struct unwrap_reference;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：借用局部校准状态
+
+包装器引用当前线程的局部数据，使用期间原对象一直有效。
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-bool example()
+namespace functional_unwrap_reference {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    static_assert(asc::std::is_same_v<typename asc::std::unwrap_reference<asc::std::reference_wrapper<int>>::type, int&>);
-    static_assert(asc::std::is_same_v<typename asc::std::unwrap_reference<int>::type, int>);
-    return true;
+    auto state = asc::std::ref(x);
+    using Access = typename asc::std::unwrap_reference<asc::std::reference_wrapper<int>>::type;
+    Access accumulator = state.get();
+    accumulator += y;
+    return x;
+}
+}
+
+__global__ void apply_unwrap_reference(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_unwrap_reference::apply(input[i], parameter[i]);
+    }
 }
 ```
 

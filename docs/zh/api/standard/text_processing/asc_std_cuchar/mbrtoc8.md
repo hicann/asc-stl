@@ -66,27 +66,27 @@ size_t mbrtoc8(char8_t* output, const char* input, size_t count, mbstate_t* stat
 
 ## 调用示例
 
-`out` 指向能容纳 9 个 `int` 的全局内存。输入指针指向 char 数组，count 是可读字节数，输出指针指向 char8_t。在设备固定 C 区域设置下，读取 A 消耗 1 个字节，码元值为 65。count 为 0 表示输入不足，返回 size_t(-2)；读到 0x80 表示无效输入，返回 size_t(-1)。这两次都保留原来的 65。读取结尾的零字节则返回 0，并把码元写成 0。最后两项检查空输出指针仅计算消耗量，以及空输入指针即使 count 为 4 仍走复位路径。两种设备调用均允许状态指针为空。预期写入 `[1, 65, 1, 1, 65, 0, 0, 1, 1]`。
+### SIMT · 计算四字节键的可解码前缀长度
+
+C++20。每行恰好 4 字节，遇到空字符或非 ASCII 字节即结束。三行 `ABCD`、`[65, 0, 66, 67]`、`[65, 66, 128, 67]` 分别写出 `4、1、2`。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_mbrtoc8(__gm__ int* out)
+__global__ void copy_valid_prefix(const char* rows, unsigned char* prefix, unsigned count)
 {
-    s::mbstate_t state{};
-    const char input[] = {'A', static_cast<char>(0x80), '\0'};
-    char8_t unit = u8'?';
-    out[0] = static_cast<int>(s::mbrtoc8(&unit, input, 1, &state));
-    out[1] = static_cast<int>(unit);
-    out[2] = s::mbrtoc8(&unit, input, 0, &state) == static_cast<s::size_t>(-2);
-    out[3] = s::mbrtoc8(&unit, input + 1, 1, &state) == static_cast<s::size_t>(-1);
-    out[4] = static_cast<int>(unit);
-    out[5] = static_cast<int>(s::mbrtoc8(&unit, input + 2, 1, &state));
-    out[6] = static_cast<int>(unit);
-    out[7] = s::mbrtoc8(nullptr, input, 1, nullptr) == 1;
-    out[8] = s::mbrtoc8(&unit, nullptr, 4, nullptr) == 0 && unit == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = rows + 4 * i;
+    unsigned char length = 0;
+    char8_t unit{};
+    while (length < 4 && asc::std::mbrtoc8(&unit, row + length, 1, nullptr) == 1) {
+        ++length;
+    }
+    prefix[i] = length;
 }
 ```
 

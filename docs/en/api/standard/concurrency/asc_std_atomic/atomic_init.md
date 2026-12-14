@@ -69,16 +69,38 @@ No return value.
 
 ## Example
 
-The following Host snippet uses a concrete integer atomic object; device-side objects must be located in accessible global memory.
+### SIMT programming: Track the valid tile-element count
+
+The initializing thread calls atomic_init before the other participant accesses the counter. Two tiles contribute their valid element counts to the same initialized counter. Input [2,3] gives [2,5].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_init_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{1};
-    asc::std::atomic_init(&value, 2);
-    return value.load() == 2;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        asc::std::atomic_init(cell, input[0]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[0] = cell->fetch_add(input[1]);
+        output[1] = cell->load();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

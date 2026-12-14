@@ -65,20 +65,22 @@ int wmemcmp(const wchar_t* left, const wchar_t* right, size_t count) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Compare bin codes containing zeros
+
+Each row holds two two-unit keys. Embedded zeros participate in the comparison. Use a one-dimensional grid with one thread per row. `[0,65,0,66,0,65,0,65]` gives `[0,1]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right, asc::std::size_t count)
+__global__ void equal_bin_codes(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemcmp(left, right, count);
-}
-
-bool verify_example()
-{
-    return example(L"abc", L"abc", 3) == 0 && example(L"abc", L"abd", 3) < 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    output[i] = asc::std::wmemcmp(row, row + 2, 2) == 0;
 }
 ```
 

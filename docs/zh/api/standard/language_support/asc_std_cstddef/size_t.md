@@ -48,18 +48,50 @@ using ::size_t;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。sizeof 返回以字节为单位的无符号大小。数组总大小除以一个 int 的大小，得到三个元素，存入 size_t。预期依次写入 `[3]`。
+### SIMT 编程：计算二维张量的行偏移
+
+输入为连续的 `count × 3` 整数张量。每个线程读取一行的最后一列，行偏移按元素计。`i` 在乘以行宽之前已转换为 `asc::std::size_t`，从而以地址大小的整数计算偏移。输入两行 `[1, 3, 5]`、`[2, 4, 8]`，输出 `[5, 8]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `3 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_size_t(__gm__ int* out)
+__global__ void read_last_column(const int* input, int* output, unsigned count)
 {
-    int data[3] = {};
-    s::size_t count = sizeof(data) / sizeof(data[0]);
-    out[0] = static_cast<int>(count);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::size_t width = 3;
+    const asc::std::size_t base = i * width;
+    output[i] = input[base + width - 1];
+}
+```
+
+### SIMD 编程：按行搬运固定宽度的特征
+
+启动一核对应一行，每行是 8 个连续的 `unsigned`。输入、输出各有 `rows × 8` 个元素，起始地址 32 字节对齐且互不重叠。控制段用 `size_t` 算出行首元素偏移；搬运接口需要字节数，因此传入 `sizeof(tile)`。若输入两行为 `10…17`、`18…25`，输出依次保留这两行。
+
+```cpp
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_feature_rows(__gm__ unsigned* input, __gm__ unsigned* output, unsigned rows)
+{
+    asc_init();
+    const asc::std::size_t row = block_idx;
+    if (row >= rows) {
+        return;
+    }
+    constexpr asc::std::size_t width = 8;
+    const asc::std::size_t offset = row * width;
+    __ubuf__ unsigned tile[width];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

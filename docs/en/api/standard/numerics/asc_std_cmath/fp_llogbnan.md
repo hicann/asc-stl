@@ -53,16 +53,39 @@ constexpr auto nan_exponent = FP_LLOGBNAN;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host programming: Compute exponent status masks for exceptional magnitudes
+
+Generate the operator reference on the Host. Example input [NaN, 0.5, 8] yields approximately [-32, -1, 3].
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/climits>
+#include <limits>
 
-#ifndef FP_LLOGBNAN
-#error "FP_LLOGBNAN is required by this public Header"
-#endif
-static_assert(FP_LLOGBNAN == LONG_MIN || FP_LLOGBNAN == LONG_MAX);
+void calculate_fp_llogbnan(const float* input, float* output, unsigned count)
+{
+    using T = float;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const bool exceptional = asc::std::isnan(x);
+        const long exponent_code = exceptional ? FP_LLOGBNAN : asc::std::ilogb(x);
+        output[i] = static_cast<T>(exponent_code == FP_LLOGBNAN ? T(-32) : static_cast<T>(exponent_code));
+    }
+}
+
+bool verify_example()
+{
+    using T = float;
+    const T input[] = {std::numeric_limits<T>::quiet_NaN(), T(0.5), T(8)};
+    const T expected[] = {T(-32), T(-1), T(3)};
+    T output[3];
+    calculate_fp_llogbnan(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
+}
 ```
 
 ## Related APIs

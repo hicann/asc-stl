@@ -75,17 +75,23 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Broadcast a tile zero point
+
+Each row supplies one initialization value for four output slots. Use one thread per row in a one-dimensional grid. Input rows `3, 9` produce `[3, 3, 3, 3], [9, 9, 9, 9]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void init_fill(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::fill(values, values + 8, 7);
-    for (int value : values) { if (value != 7) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 1 * i;
+    int* dest = output + 4 * i;
+    asc::std::fill(dest, dest + 4, row[0]);
 }
 ```
 

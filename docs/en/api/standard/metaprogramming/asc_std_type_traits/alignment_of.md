@@ -47,19 +47,56 @@ template<class T> struct alignment_of;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Select aligned buffer offsets
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_alignment_of {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Both ::value and _v return the alignof result
-    static_assert(asc::std::alignment_of<int>::value == alignof(int));
-    static_assert(asc::std::alignment_of_v<double> == alignof(double));
-    static_assert(asc::std::alignment_of<char>::value == 1); // the alignment of char is always 1
-    // Counterexample: char and int have different alignment values
-    static_assert(asc::std::alignment_of_v<char> != asc::std::alignment_of_v<int>);
+    constexpr auto alignment = asc::std::alignment_of<T>::value;
+    return static_cast<T>(x % alignment == 0);
+}
+}
+
+__global__ void run_alignment_of(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_alignment_of::evaluate(left[i], right[i]);
+    }
+}
+```
+
+### SIMD programming: Select aligned tiles by byte offset
+
+Each vector core selects a row from an index table and transfers 32 contiguous bytes. The input must cover every referenced tile.
+
+```cpp
+#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void transfer_alignment_of(__gm__ float* input, __gm__ unsigned* offsets, __gm__ float* output)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    constexpr auto alignment = asc::std::alignment_of<float[8]>::value;
+    const unsigned delta = offsets[row];
+    if ((delta % alignment) != 0 || (delta % 32) != 0) {
+        return;
+    }
+    const unsigned first = delta / sizeof(float);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * 8, values, sizeof(values));
+    asc_sync();
 }
 ```
 

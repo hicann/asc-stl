@@ -47,25 +47,58 @@ template<class Tp> inline constexpr Tp ln10_v = __numbers<Tp>::__ln10();
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。10 的自然对数约为 2.3025851。100 的自然对数等于 2 倍 ln(10)，约为 4.605。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 把这个 `float` 的 32 个二进制位按整数读出，结果是 `0x40135d8e`。`out[3]` 比较两种写法，值相等时写入 1。预期写入 `[2302, 4605, 1075010958, 1]`。
+### SIMT 编程：将常用对数转换为自然对数并按索引取样
+
+输入保存以 10 为底的对数。每个线程按一个有效索引选取输入并转换为同一数据的自然对数，输出顺序与索引顺序一致。例如 1 对应约 2.302585。
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
-#include <asc/std/bit>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_numbers_ln10_v(__gm__ int* out)
+__global__ void decades_to_nepers_fp32(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
 {
-    static_assert(s::is_same_v<decltype(s::ln10_v<float>), const float>);
-    constexpr float value = s::ln10_v<float>;
-    constexpr float result = 2 * value;
-    out[0] = static_cast<int>(1000 * value);
-    out[1] = static_cast<int>(1000 * result);
-    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
-    out[2] = static_cast<int>(binary32_bits);
-    out[3] = s::ln10_v<float> == s::numbers::ln10_v<float>;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = asc::std::ln10_v<float>;
+    output[i] = input[indices[i]] * factor;
+}
+```
+
+### SIMD 编程：将常用对数转换为自然对数的连续块处理
+
+每个向量核处理连续 8 个 float，输入为以 10 为底的对数，输出为同一数据的自然对数。把统一换算系数传给向量标量乘法，一次写回 32 字节。例如输入 1 对应约 2.302585。
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ln10_v_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void natural_logs_fp32(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = asc::std::ln10_v<float>;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ln10_v_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

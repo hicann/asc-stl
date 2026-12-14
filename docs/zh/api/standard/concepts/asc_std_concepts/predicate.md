@@ -60,23 +60,84 @@ Fn 是待检查的可调用对象类型，Args... 是传给它的参数类型。
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。IsPositive 对 int 返回 bool。Sink 接受 int 却返回 void，无法当成真假值。传入 int* 时连 IsPositive 的调用表达式也不成立。预期写入 `[1, 0, 0]`。
+### SIMT 编程：建立正特征掩码
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct IsPositive {
-    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+namespace concept_predicate {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
 };
-struct Sink { CANN_ASC_STL_API void operator()(int) const; };
 
-extern "C" __global__ __vector__ void example_concepts_predicate(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::predicate<IsPositive, int>;
-    out[1] = s::predicate<Sink, int>;
-    out[2] = s::predicate<IsPositive, int*>;
+    static_assert(asc::std::predicate<Positive, T>);
+    return Positive{}(x) ? 1 : 0;
+}
+}
+
+__global__ void apply_predicate(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_predicate::select(left[i], right[i]);
+    }
+}
+```
+
+### SIMD 编程：根据通道描述符设置向量增益
+
+控制代码从每个通道的两个元数据字段计算增益，将同一增益应用到连续的 8 个 float。上面的泛型类型条件同时约束描述符的计算。
+
+```cpp
+#include <asc/std/concepts>
+
+namespace concept_predicate {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+};
+
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
+{
+    static_assert(asc::std::predicate<Positive, T>);
+    return Positive{}(x) ? 1 : 0;
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_predicate_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gate_predicate_tile(__gm__ float* input, __gm__ int* metadata,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int first = metadata[2 * tile];
+    const int second = metadata[2 * tile + 1];
+    const float gain = static_cast<float>(concept_predicate::select(first, second));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_predicate_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

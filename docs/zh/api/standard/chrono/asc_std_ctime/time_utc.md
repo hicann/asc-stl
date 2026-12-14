@@ -43,21 +43,23 @@ Host 沿用系统 <time.h> 的定义。设备在宏尚未定义时将其设为 1
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。将 4 秒、125000000 纳秒与 UTC 基准配对。核对基准后以秒和毫秒输出该时间。预期写入 `[1, 4, 125]`。
+### SIMT · 筛选带 UTC 基准的追踪记录
+
+每项有基准标签和秒内纳秒数两个整数字段。只将 `TIME_UTC` 记录转换为毫秒，其他记录输出 -1。设备默认配置下 `TIME_UTC` 为 1，`[(1,250000000),(0,250000000)]` 得到 `[250,-1]`。
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_time_utc(__gm__ int* out)
+__global__ void decode_trace_time(const int* input, int* output, unsigned count)
 {
-    constexpr int requested = TIME_UTC;
-    const s::timespec supplied{4, 125000000L};
-    const int base = TIME_UTC;
-    out[0] = requested > 0;
-    out[1] = base == requested ? static_cast<int>(supplied.tv_sec) : -1;
-    out[2] = base == requested ? static_cast<int>(supplied.tv_nsec / 1000000L) : -1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int base = input[2 * i];
+    const int nanos = input[2 * i + 1];
+    output[i] = base == TIME_UTC ? nanos / 1000000 : -1;
 }
 ```
 

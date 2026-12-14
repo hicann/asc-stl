@@ -46,19 +46,31 @@ template<class Fp, class ...Args> struct invoke_result;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Preserve a calibration callback result type
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_invoke_result {
+struct Center { CANN_ASC_STL_API int operator()(int a, int b) const { return a - b; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct Functor { double operator()(int) const { return 0.5; } }; // local functor
-    // Result type of calling a function pointer with int
-    static_assert(asc::std::is_same_v<asc::std::invoke_result<int (*)(int), int>::type, int>);
-    static_assert(asc::std::is_same_v<asc::std::invoke_result_t<Functor, int>, double>);
-    // Counterexample: calling Functor with int does not return int
-    static_assert(!asc::std::is_same_v<asc::std::invoke_result_t<Functor, int>, int>);
+    using Result = typename asc::std::invoke_result<Center, T, T>::type;
+    Result residual = Center{}(x, y);
+    return residual;
+}
+}
+
+__global__ void run_invoke_result(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_invoke_result::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -66,18 +66,57 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. The predicate is true only for exactly one set bit. Zero has none, 8 has one, and 9 has two. Expected output in order: `[0, 1, 0]`.
+### SIMT programming: Select write slots in circular windows
+
+Each thread reads a pair of 32-bit unsigned values: ring capacity and logical write index. A power-of-two capacity allows masking the index. Other positive capacities use modulo. With zero capacity the thread returns `0xffffffffu` to mark the unavailable slot. Input `[(8, 11), (6, 11), (0, 11)]` gives `[3, 5, 0xffffffff]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_has_single_bit(__gm__ int* out)
+__global__ void select_ring_slots(const unsigned* rings, unsigned* slots, unsigned count)
 {
-    out[0] = s::has_single_bit(static_cast<unsigned char>(0));
-    out[1] = s::has_single_bit(static_cast<unsigned char>(8));
-    out[2] = s::has_single_bit(static_cast<unsigned char>(9));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned capacity = rings[2 * i];
+    const unsigned position = rings[2 * i + 1];
+    if (capacity == 0) {
+        slots[i] = 0xffffffffu;
+        return;
+    }
+    slots[i] = asc::std::has_single_bit(capacity) ? position & (capacity - 1) : position % capacity;
+}
+```
+
+### SIMD programming: Copy feature tiles from a circular buffer
+
+Each ring slot holds eight consecutive unsigned values. Allocate `capacity × 8` input elements and eight output elements per launched core in separate 32-byte-aligned buffers. Each core handles one tile starting at logical index `first`. The control code selects the wrapping calculation before the DMA transfer. With capacity 4, `first = 3` and two cores, the output receives slots 3 and 0 in order. Zero capacity leaves both buffers untouched.
+
+```cpp
+#include <asc/std/bit>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void read_ring_tiles(__gm__ unsigned* ring, __gm__ unsigned* output,
+                                           unsigned capacity, unsigned first)
+{
+    asc_init();
+    if (capacity == 0) {
+        return;
+    }
+    const asc::std::size_t i = block_idx;
+    const auto logical = i + first;
+    const auto slot = asc::std::has_single_bit(capacity) ? logical & (capacity - 1) : logical % capacity;
+    __ubuf__ unsigned tile[8];
+    asc_copy_gm2ub(tile, ring + 8 * slot, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * i, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

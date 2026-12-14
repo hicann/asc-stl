@@ -63,25 +63,55 @@ size_t c32rtomb(char* output, char32_t value, mbstate_t* state) noexcept;
 
 ## Example
 
-The kernel writes 7 integers to `out` in global memory. The char32_t argument is one UTF-32 code unit. The char* points to a writable byte, and mbstate_t holds the conversion state. With the device’s fixed C locale, 0x7f is the last accepted value and writes one byte. The next value, 0x80, returns size_t(-1) and leaves the previous byte at 127. A null destination for ASCII A returns the length 1. Encoding the null character writes a single zero byte. On the device the range check still rejects 0x80 when both the output and state pointers are null. Expected output: `[1, 127, 1, 127, 1, 1, 1]`.
+### SIMT · Export code points with a validity mask
+
+Each code point produces one byte and one flag. Input `[0, 0x7f, 0x80]` yields bytes `[0, 127, 63]` and flags `[1, 1, 0]`. Encoding the null character also writes one byte. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_c32rtomb(__gm__ int* out)
+__global__ void export_label_bytes(const char32_t* units, char* labels, unsigned char* valid, unsigned count)
 {
-    s::mbstate_t state{};
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
     char byte = '?';
-    out[0] = static_cast<int>(s::c32rtomb(&byte, static_cast<char32_t>(0x7f), &state));
-    out[1] = static_cast<unsigned char>(byte);
-    const auto rejected = s::c32rtomb(&byte, static_cast<char32_t>(0x80), &state);
-    out[2] = rejected == static_cast<s::size_t>(-1);
-    out[3] = static_cast<unsigned char>(byte);
-    out[4] = static_cast<int>(s::c32rtomb(nullptr, U'A', &state));
-    out[5] = s::c32rtomb(&byte, static_cast<char32_t>(0), nullptr) == 1 && byte == 0;
-    out[6] = s::c32rtomb(nullptr, static_cast<char32_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
+    const auto length = asc::std::c32rtomb(&byte, units[i], nullptr);
+    labels[i] = byte;
+    valid[i] = length == 1;
+}
+```
+
+### SIMD · Build a fixed-width symbol field for a tile descriptor
+
+Each vector core handles a row of eight 32-bit code points. The control section encodes each as a byte, replacing non-ASCII values with a question mark. It transfers a 32-byte descriptor field from UB to GM. Use contiguous input rows, a 32-byte-aligned destination of `32 × count` bytes, and launch `count` vector cores. A first row of `[65, 66, 128, 67, 68, 69, 70, 71]` produces `AB?CDEFG` followed by 24 zero bytes.
+
+```cpp
+#include <asc/std/cuchar>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void pack_symbol_tile(__gm__ char32_t* codes, __gm__ unsigned char* fields, unsigned count)
+{
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    __ubuf__ unsigned char field[32];
+    for (unsigned j = 0; j < sizeof(field); ++j) {
+        char byte = 0;
+        if (j < 8) {
+            byte = '?';
+            asc::std::c32rtomb(&byte, codes[8 * tile + j], nullptr);
+        }
+        field[j] = static_cast<unsigned char>(byte);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(fields + 32 * tile, field, sizeof(field));
+    asc_sync();
 }
 ```
 

@@ -82,18 +82,23 @@ constexpr OutputIterator replace_copy_if(
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 阈值化低置信度
+
+将低于 3 的置信度写成 0，其余原样保留。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[9, 0, 6, 0], [0, 3, 0, 4]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_replace_copy_if(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::replace_copy_if(values, values + 8, output, predicate, 9);
-    return result == output + 8 && output[1] == 9 && output[0] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::replace_copy_if(row, row + 4, dest, [](int x) { return x < 3; }, 0);
 }
 ```
 

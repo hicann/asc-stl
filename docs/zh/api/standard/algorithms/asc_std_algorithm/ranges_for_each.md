@@ -83,18 +83,24 @@ for_each(range, function, projection);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 逐项修正量化零点
+
+每个值加 1，写出完整行。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[5, 1, 3, 5], [2, 4, 3, 2]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_for_each(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto action = [](int& value) { ++value; };
-    auto first = asc::std::ranges::for_each(values, values + 4, action);
-    auto second = asc::std::ranges::for_each(values, action);
-    return first.in == values + 4 && second.in == values + 4 && values[0] == 3 && values[3] == 6;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::ranges::for_each(values, [](int& x) { ++x; });
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

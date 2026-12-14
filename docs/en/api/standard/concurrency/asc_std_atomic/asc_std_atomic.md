@@ -8,6 +8,8 @@ Provides atomic reads and writes, exchange, compare-exchange, and standard memor
 #include <asc/std/atomic>
 ```
 
+[atomic](atomic.md) combines tile state across SIMT threads. [atomic_ref](atomic_ref.md) operates on an existing GM integer. [compare_exchange_strong](atomic_compare_exchange_strong_member_function.md) shows the updated expectation after failure, and [atomic_thread_fence](atomic_thread_fence.md) publishes a partial result with a supported device fence.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

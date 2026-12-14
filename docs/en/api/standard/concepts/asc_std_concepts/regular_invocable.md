@@ -60,28 +60,84 @@ Fn is the callable type and Args... gives the argument types in order. Equal inp
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. IsPositive reads its input and returns the same result for equal inputs. Int and short are accepted, but int* is not. The compiler checks the call expression. The callable must also preserve its arguments and its own state. Advance passes the compile-time call check. It changes the argument from 1 to 2, violating the semantic requirement to preserve it. Expected output: `[1, 0, 1, 1, 2]`.
+### SIMT programming: Apply a deterministic positive feature gate
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct IsPositive {
-    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+namespace concept_regular_invocable {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
 };
 
-struct Advance { CANN_ASC_STL_API int operator()(int& v) const { return ++v; } };
-
-extern "C" __global__ __vector__ void example_concepts_regular_invocable(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::regular_invocable<IsPositive, int>;
-    out[1] = s::regular_invocable<IsPositive, int*>;
-    out[2] = s::regular_invocable<IsPositive, short>;
-    int value = 1;
-    out[3] = s::regular_invocable<Advance, int&>;
-    Advance{}(value);
-    out[4] = value;
+    static_assert(asc::std::regular_invocable<Positive, T>);
+    return Positive{}(x) ? x : T(0);
+}
+}
+
+__global__ void apply_regular_invocable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_regular_invocable::select(left[i], right[i]);
+    }
+}
+```
+
+### SIMD programming: Derive a shared vector gain from channel metadata
+
+Control code selects a gain from two metadata fields per channel. Scale eight contiguous float features with the selected value. The helper enforces the type requirement on the metadata operation.
+
+```cpp
+#include <asc/std/concepts>
+
+namespace concept_regular_invocable {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+};
+
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
+{
+    static_assert(asc::std::regular_invocable<Positive, T>);
+    return Positive{}(x) ? x : T(0);
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_regular_invocable_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gate_regular_invocable_tile(__gm__ float* input, __gm__ int* metadata,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int first = metadata[2 * tile];
+    const int second = metadata[2 * tile + 1];
+    const float gain = static_cast<float>(concept_regular_invocable::select(first, second));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_regular_invocable_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

@@ -64,27 +64,29 @@ size_t mbrtoc32(char32_t* output, const char* input, size_t count, mbstate_t* st
 
 ## Example
 
-The kernel writes 9 integers to `out` in global memory. The input points into a char array, count is the number of available bytes, and the destination is a char32_t. In the fixed C locale, A consumes one byte and produces code unit 65. A zero count returns size_t(-2) for incomplete input. Byte 0x80 returns size_t(-1) for invalid input. Both leave the prior value 65 intact. Reading the final null byte returns zero and writes code unit zero. The final checks pass a null output to count the consumed byte and pass null input to reset even with count equal to 4. Both device calls accept a null state pointer. Expected output: `[1, 65, 1, 1, 65, 0, 0, 1, 1]`.
+### SIMT · Distinguish missing, invalid and terminated fields
+
+Reserve one byte per field. Each length is 0 or 1. Status 0 means valid text, 1 means no byte available, 2 means invalid input and 3 marks a null character. Bytes `[65, 65, 128, 0]` with lengths `[1, 0, 1, 1]` yield `[0, 1, 2, 3]`. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_mbrtoc32(__gm__ int* out)
+__global__ void classify_text_slots(const char* bytes, const unsigned char* lengths, unsigned char* status, unsigned count)
 {
-    s::mbstate_t state{};
-    const char input[] = {'A', static_cast<char>(0x80), '\0'};
-    char32_t unit = U'?';
-    out[0] = static_cast<int>(s::mbrtoc32(&unit, input, 1, &state));
-    out[1] = static_cast<int>(unit);
-    out[2] = s::mbrtoc32(&unit, input, 0, &state) == static_cast<s::size_t>(-2);
-    out[3] = s::mbrtoc32(&unit, input + 1, 1, &state) == static_cast<s::size_t>(-1);
-    out[4] = static_cast<int>(unit);
-    out[5] = static_cast<int>(s::mbrtoc32(&unit, input + 2, 1, &state));
-    out[6] = static_cast<int>(unit);
-    out[7] = s::mbrtoc32(nullptr, input, 1, nullptr) == 1;
-    out[8] = s::mbrtoc32(&unit, nullptr, 4, nullptr) == 0 && unit == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char32_t point{};
+    const auto used = asc::std::mbrtoc32(&point, bytes + i, lengths[i], nullptr);
+    if (used == static_cast<asc::std::size_t>(-2)) {
+        status[i] = 1;
+    } else if (used == static_cast<asc::std::size_t>(-1)) {
+        status[i] = 2;
+    } else {
+        status[i] = point == 0 ? 3 : 0;
+    }
 }
 ```
 

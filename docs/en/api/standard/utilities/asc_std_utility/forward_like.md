@@ -71,19 +71,32 @@ template<class T, class U>
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Access a payload with its descriptor’s qualifiers
+
+Propagate the owner’s reference qualifiers to its member and update a writable staged field. One thread handles each record. Input `[[0],[5]]` gives `[[2],[7]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+struct PendingTile { int width; };
+
+template<class Owner>
+CANN_ASC_STL_API decltype(auto) tile_width(Owner&& owner)
 {
-    int value = 3;
-    auto&& reference = asc::std::forward_like<int&>(value);
-    static_assert(asc::std::is_same_v<decltype(reference), int&>);
-    // Check the reference while value is still alive; the function only returns a boolean value.
-    return &reference == &value && reference == 3;
+    return asc::std::forward_like<Owner>(owner.width);
+}
+
+__global__ void tile_utility_forward_like(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    PendingTile tile{raw};
+    tile_width(tile) += 2;
+    output[i] = tile.width;
 }
 ```
 

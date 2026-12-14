@@ -64,21 +64,22 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。两个 const void* 指向按无符号字节解释的输入。开头相同，第二个字节 0x80 大于 0x7f。非相等结果只取其符号；只看首字节或比较零个字节均返回 0。预期写入 `[1, 1, 0, 0]`。
+### SIMT 编程：比较三字节排序键
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每条输入记录由两个三字节二进制键组成。比较恰好三字节，只根据返回值的符号写 −1、0 或 1。`[1,0,128]` 与 `[1,0,127]` 在零字节后仍有区别，按无符号字节比较得到 1。相同的键得到 0。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memcmp(__gm__ int* out)
+__global__ void compare_binary_keys(const unsigned char* key_pairs, int* ordering, unsigned count)
 {
-    const unsigned char a[] = {0, 0x80};
-    const unsigned char b[] = {0, 0x7f};
-    out[0] = s::memcmp(a, b, 2) > 0;
-    out[1] = s::memcmp(b, a, 2) < 0;
-    out[2] = s::memcmp(a, b, 1);
-    out[3] = s::memcmp(a, b, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto left = key_pairs + 6 * i;
+    const int order = asc::std::memcmp(left, left + 3, 3);
+    ordering[i] = (order > 0) - (order < 0);
 }
 ```
 

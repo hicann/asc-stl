@@ -147,26 +147,32 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The first two calls read pairs of int values. The default dot product with initial value 1 gives 24. Adding each pair and multiplying the sums gives (2+4)×(3+5) = 48. The single-range overload negates each element and adds it to 10, giving 5. Both two-range forms and the single-range form also receive empty input. With no elements to transform, each returns its initial value. Expected output in order: `[24, 48, 5, -7, -5, 6]`.
+### SIMT · Compute dot product, energy and squared distance for short embeddings
+
+Each record holds two three-component vectors with integer values in [-255, 255]. One thread writes three values per pair. The default two-range overload gives the dot product. The single-range overload squares and sums the first vector’s components to measure its energy. The custom two-range overload sums squared component differences. Vectors (1, 2, 3) and (1, 4, 2) produce (15, 14, 5).
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_transform_reduce(__gm__ int* out)
+__global__ void score_embeddings(const int* input, int* output, unsigned count)
 {
-    int a[] = {2, 3};
-    int b[] = {4, 5};
-    out[0] = s::transform_reduce(a, a + 2, b, 1);
-    out[1] = s::transform_reduce(a, a + 2, b, 1,
-        s::multiplies<int>{}, s::plus<int>{});
-    out[2] = s::transform_reduce(a, a + 2, 10,
-        s::plus<int>{}, s::negate<int>{});
-    out[3] = s::transform_reduce(a, a, b, -7);
-    out[4] = s::transform_reduce(a, a, b, -5, s::plus<int>{}, s::multiplies<int>{});
-    out[5] = s::transform_reduce(a, a, 6, s::plus<int>{}, s::negate<int>{});
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* a = input + 6 * i;
+    const int* b = a + 3;
+    auto add = [](int x, int y) { return x + y; };
+    auto square = [](int x) { return x * x; };
+    auto squared_distance = [](int x, int y) {
+        const int delta = x - y;
+        return delta * delta;
+    };
+    output[3 * i] = asc::std::transform_reduce(a, a + 3, b, 0);
+    output[3 * i + 1] = asc::std::transform_reduce(a, a + 3, 0, add, square);
+    output[3 * i + 2] = asc::std::transform_reduce(a, a + 3, b, 0, add, squared_distance);
 }
 ```
 

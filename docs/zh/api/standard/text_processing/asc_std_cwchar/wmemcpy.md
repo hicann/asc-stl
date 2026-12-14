@@ -65,21 +65,24 @@ wchar_t* wmemcpy(wchar_t* destination, const wchar_t* source, size_t count) noex
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 从定宽帧中拆出两个码元
+
+每帧是标志字和两个载荷码元，无终止符。将载荷复制到独立局部数组后输出。 一维网格每线程处理一行。输入 `[1,0,90,0,20013,77]` 得到 `[0,90,20013,77]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void extract_pair(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemcpy(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[4] = {};
-    return example(output, L"abc", 3) == output && output[0] == L'a' && output[1] == L'b' && output[2] == L'c';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t pair[2];
+    asc::std::wmemcpy(pair, input + 3 * i + 1, 2);
+    output[2 * i] = static_cast<int>(pair[0]);
+    output[2 * i + 1] = static_cast<int>(pair[1]);
 }
 ```
 

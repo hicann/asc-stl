@@ -59,42 +59,50 @@ struct compare_weak_order_fallback {
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。构造比较对象后传两个值。ticket 只提供 == 和 <，两者按 key 判断，label 不参与，因此 key 同为 2 时得到 equivalent。C++20 中 ranked 提供返回 weak_ordering 的 <=>；C++17 使用普通关系运算。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：优先级等价时保留左项
+
+每条记录输入两个无符号任务码，高位表示优先级，低两位是任务标识。比较只看优先级，较小优先级排在前面，等价时保留左项。C++17 调用普通关系运算，C++20 的自定义三路比较返回弱序。输入 `[(9,11), (12,5), (4,8)]`，输出来源编号 `[0,1,0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
+struct PriorityCode {
+    unsigned code;
 
-struct ticket {
-    int key;
-    int label;
-    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
-    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
-};
-#if __cplusplus >= 202002L
-struct ranked {
-    int key;
-    friend CANN_ASC_STL_API s::weak_ordering operator<=>(ranked a, ranked b)
+    friend __aicore__ bool operator==(PriorityCode a, PriorityCode b)
     {
-        using O = s::weak_ordering;
-        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equivalent;
+        return (a.code >> 2) == (b.code >> 2);
     }
-};
-#endif
 
-extern "C" __global__ __vector__ void example_compare_compare_weak_order_fallback(__gm__ int* out)
-{
-    const s::compare_weak_order_fallback cmp{};
-    ticket left{2, 7}, same{2, 8};
-    out[0] = cmp(left, ticket{4, 1}) == s::weak_ordering::less;
-    out[1] = cmp(left, same) == s::weak_ordering::equivalent;
-    out[2] = cmp(ticket{5, 0}, left) == s::weak_ordering::greater;
+    friend __aicore__ bool operator<(PriorityCode a, PriorityCode b)
+    {
+        return (a.code >> 2) < (b.code >> 2);
+    }
+
 #if __cplusplus >= 202002L
-    out[3] = cmp(ranked{5}, ranked{2}) == s::weak_ordering::greater;
-#else
-    out[3] = cmp(ticket{5, 0}, left) == s::weak_ordering::greater;
+    friend __aicore__ asc::std::weak_ordering operator<=>(PriorityCode a, PriorityCode b)
+    {
+        if (a < b) {
+            return asc::std::weak_ordering::less;
+        }
+        return b < a ? asc::std::weak_ordering::greater : asc::std::weak_ordering::equivalent;
+    }
 #endif
+};
+
+__global__ void pick_priority_sources(const unsigned* tasks, unsigned char* selected, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const PriorityCode left{tasks[2 * i]};
+    const PriorityCode right{tasks[2 * i + 1]};
+    const auto order = asc::std::compare_weak_order_fallback{}(left, right);
+    selected[i] = asc::std::is_gt(order) ? 1 : 0;
 }
 ```
 

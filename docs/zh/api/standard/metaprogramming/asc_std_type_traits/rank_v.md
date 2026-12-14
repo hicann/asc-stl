@@ -49,13 +49,54 @@ inline constexpr size_t rank_v = rank<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：按静态形状展开记录索引
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::rank_v<int>) == 0);
-static_assert(asc::std::rank_v<int[][3]> == 2);
+namespace traits_rank_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    constexpr auto axes = asc::std::rank_v<T[2][3]>;
+    return x * static_cast<T>(axes) + y;
+}
+}
+
+__global__ void run_rank_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_rank_v::evaluate(left[i], right[i]);
+    }
+}
+```
+
+### SIMD 编程：按二维块组织搬运
+
+每核从索引表选择一行，直接搬运连续的 32 字节。输入需覆盖索引指向的数据块。
+
+```cpp
+#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void transfer_rank_v(__gm__ float* input, __gm__ unsigned* offsets, __gm__ float* output)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    using Tile = float[2][8];
+    static_assert(asc::std::rank_v<Tile> == 2);
+    const unsigned first = offsets[row] * asc::std::extent_v<Tile, 1>;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * 8, values, sizeof(values));
+    asc_sync();
+}
 ```
 
 ## 关联API

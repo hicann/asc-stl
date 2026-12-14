@@ -48,17 +48,27 @@ struct nullopt_t;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 传递清除配置的标记
+
+每条记录提供一个非负的工作参数；输出保存本次配置操作后的结果。 一维网格每线程处理一条。输入 `[[0],[4],[8]]` 得到 `[[-1],[4],[8]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_nullopt_t(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    asc::std::nullopt_t empty = asc::std::nullopt;
-    value = empty;
-    return !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::nullopt_t clear = asc::std::nullopt;
+    asc::std::optional<int> configuration(raw);
+    if (raw == 0) {
+        configuration = clear;
+    }
+    output[i] = configuration.value_or(-1);
 }
 ```
 

@@ -38,26 +38,31 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1。optional<int&> 绑定已有的 int 对象。通过引用写入 9 会修改原变量；默认构造的另一个 optional 没有绑定对象。预期写入 `[9, 0]`。
+负数表示缺失的可校准通道。可选引用绑定有效值并原位加 1；缺失项保持哨兵 -1。 输入 [3, -1, 0]，输出 [4, -1, 1]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
 #include <asc/std/optional>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_optional_reference(__gm__ int* out)
+__global__ void select_has_optional_reference(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
-    int n = 3;
-    s::optional<int&> ref{n};
-    *ref = 9;
-    s::optional<int&> empty{};
-    out[0] = n;
-    out[1] = empty.has_value();
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int value = input[row];
+#if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+    auto channel = value >= 0 ? asc::std::optional<int&>{value} : asc::std::optional<int&>{};
+    if (channel) {
+        ++*channel;
+    }
+    output[row] = value;
+#else
+    output[row] = value >= 0 ? value + 1 : value;
+#endif
 }
 ```
 

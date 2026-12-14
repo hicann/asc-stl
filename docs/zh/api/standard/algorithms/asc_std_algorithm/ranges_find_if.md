@@ -83,18 +83,24 @@ find_if(range, predicate, projection);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 定位首个较大激活
+
+输出第一个超过 2 的激活位置。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `0, 1`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_find_if(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto first = asc::std::ranges::find_if(values, values + 4, predicate);
-    auto second = asc::std::ranges::find_if(values, predicate);
-    return first == values + 1 && second == first;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const auto match = asc::std::ranges::find_if(values, [](int x) { return x > 2; });
+    output[i] = static_cast<int>(match - values);
 }
 ```
 

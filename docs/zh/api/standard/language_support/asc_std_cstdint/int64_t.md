@@ -48,22 +48,21 @@ using ::int64_t;
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。int64_t 是恰好 64 位的有符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。最小值小于零，且最小值与最大值相加等于 −1。预期写入 `[64, 1, 1]`。
+### SIMT 编程：计算时间戳差
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。输入为 `count` 对 32 位无符号时间戳，每对先参考时刻、后观测时刻。先提升到 `int64_t`，使早于参考时刻的差值及大于 32 位有符号上限的正差都可表示。输入对 `[4294967295,0]`、`[0,4294967295]`、`[5,5]` 得到 `[-4294967295,4294967295,0]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_int64_t(__gm__ int* out)
+__global__ void timestamp_deltas(const asc::std::uint32_t* timestamp_pairs, asc::std::int64_t* delta, unsigned count)
 {
-    using T = s::int64_t;
-    constexpr T low = INT64_MIN;
-    constexpr T high = INT64_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low < 0;
-    out[2] = low + high == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto pair = timestamp_pairs + 2 * i;
+    delta[i] = static_cast<asc::std::int64_t>(pair[1]) - pair[0];
 }
 ```
 

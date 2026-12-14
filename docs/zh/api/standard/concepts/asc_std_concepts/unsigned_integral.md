@@ -60,18 +60,29 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。unsigned int 通过，int 不通过。这里按“整数且非有符号”判断，因此 bool 也通过。预期写入 `[1, 0, 1]`。
+### SIMT 编程：交并通道有效位
+
+一维网格逐项处理两组无符号位掩码。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_unsigned_integral(__gm__ int* out)
+namespace concept_unsigned_integral {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::unsigned_integral<unsigned int>;
-    out[1] = s::unsigned_integral<int>;
-    out[2] = s::unsigned_integral<bool>;
+    static_assert(asc::std::unsigned_integral<T>);
+    return x & y;
+}
+}
+
+__global__ void apply_unsigned_integral(const unsigned* left, const unsigned* right,
+                          unsigned* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_unsigned_integral::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -62,34 +62,29 @@
 
 ## 调用示例
 
-以一个 AI Core 执行，`out` 指向至少能放入 21 个 int 的全局内存。每个位置按表中顺序写入年月整数。Ascend 950 上，C++17 与 C++20 的预期结果均为 `[201510, 201907, 201603, 201603, 201911, 201907, 201304, 201606, 202002, 202002, 201304, 201402, 201606, 201304, 201603, 201806, 201902, 201711, 201907, 202102, 202202]`。
+将传入宽度裁剪到 [1,8]，再向上对齐到 2 的幂作为分块宽度。两个修订宏分别选择 clamp 和 bit_ceil 组合路径。其余算法修订见本页的数值表。 输入 [3, 0, 13]，输出 [4, 1, 8]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if defined(CANN_ASC_STL_LIB_clamp) && CANN_ASC_STL_LIB_clamp >= 201603L && defined(CANN_ASC_STL_LIB_int_pow2) && CANN_ASC_STL_LIB_int_pow2 >= 202002L
+#include <asc/std/algorithm>
+#include <asc/std/bit>
+#endif
 
-extern "C" __global__ __vector__ void example_version_algorithm_revision_macros(__gm__ int* out)
+__global__ void select_algorithm_revision_macros(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(CANN_ASC_STL_LIB_as_const);
-    out[1] = static_cast<int>(CANN_ASC_STL_LIB_bitops);
-    out[2] = static_cast<int>(CANN_ASC_STL_LIB_byte);
-    out[3] = static_cast<int>(CANN_ASC_STL_LIB_clamp);
-    out[4] = static_cast<int>(CANN_ASC_STL_LIB_constexpr_numeric);
-    out[5] = static_cast<int>(CANN_ASC_STL_LIB_endian);
-    out[6] = static_cast<int>(CANN_ASC_STL_LIB_exchange_function);
-    out[7] = static_cast<int>(CANN_ASC_STL_LIB_gcd_lcm);
-    out[8] = static_cast<int>(CANN_ASC_STL_LIB_int_pow2);
-    out[9] = static_cast<int>(CANN_ASC_STL_LIB_integer_comparison_functions);
-    out[10] = static_cast<int>(CANN_ASC_STL_LIB_integer_sequence);
-    out[11] = static_cast<int>(CANN_ASC_STL_LIB_make_reverse_iterator);
-    out[12] = static_cast<int>(CANN_ASC_STL_LIB_raw_memory_algorithms);
-    out[13] = static_cast<int>(CANN_ASC_STL_LIB_robust_nonmodifying_seq_ops);
-    out[14] = static_cast<int>(CANN_ASC_STL_LIB_sample);
-    out[15] = static_cast<int>(CANN_ASC_STL_LIB_shift);
-    out[16] = static_cast<int>(CANN_ASC_STL_LIB_ssize);
-    out[17] = static_cast<int>(CANN_ASC_STL_LIB_to_address);
-    out[18] = static_cast<int>(CANN_ASC_STL_LIB_to_array);
-    out[19] = static_cast<int>(CANN_ASC_STL_LIB_to_underlying);
-    out[20] = static_cast<int>(CANN_ASC_STL_LIB_unreachable);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int width = input[row];
+#if defined(CANN_ASC_STL_LIB_clamp) && CANN_ASC_STL_LIB_clamp >= 201603L && defined(CANN_ASC_STL_LIB_int_pow2) && CANN_ASC_STL_LIB_int_pow2 >= 202002L
+    const unsigned limited = static_cast<unsigned>(asc::std::clamp(width, 1, 8));
+    output[row] = static_cast<int>(asc::std::bit_ceil(limited));
+#else
+    output[row] = width <= 1 ? 1 : width <= 2 ? 2 : width <= 4 ? 4 : 8;
+#endif
 }
 ```
 

@@ -38,24 +38,28 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. A two-row, two-column mdspan views four consecutive int values without copying them. Its second dimension has extent two. Zero-based element (1, 0) holds 6. Expected output: `[2, 6]`.
+View each input and its doubled value as a 1×2 feature row. Extract the second channel, using the same row-major offset in the fallback. Inputs [3, 0, 7] produce [6, 0, 14].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_MDSPAN
 #include <asc/std/mdspan>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_mdspan(__gm__ int* out)
+__global__ void select_has_mdspan(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_MDSPAN
-    int cells[]{2, 4, 6, 8};
-    s::mdspan<int, s::extents<int, 2, 2>> grid(cells);
-    out[0] = grid.extent(1);
-    out[1] = grid(1, 0);
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int fields[] = {input[row], input[row] * 2};
+#if CANN_ASC_STL_HAS_MDSPAN
+    asc::std::mdspan<const int, asc::std::extents<int, 1, 2>> features(fields);
+    output[row] = features(0, 1);
+#else
+    output[row] = fields[1];
+#endif
 }
 ```
 

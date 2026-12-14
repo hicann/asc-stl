@@ -63,21 +63,21 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. Both parameters are null-terminated const char* sequences. The initial a and b are outside the rejected set, and 3 stops the count. An empty rejected set accepts the full prefix of length four. An empty input has prefix length zero. Expected output: `[2, 4, 0]`.
+### SIMT programming: Find the end of a label field
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each eight-byte slot contains a terminated record. A colon or comma ends the first field. Record the number of initial bytes before the first delimiter, or the entire string length when none is present. `["x:4",",a","depth",""]` produces `[1,0,5,0]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcspn(__gm__ int* out)
+__global__ void field_prefix_bytes(const char* records, unsigned* prefix_lengths, unsigned count)
 {
-    const char text[] = {'a', 'b', '3', 'a', '\0'};
-    const char set[] = {'3', '\0'};
-    const char empty[] = {'\0'};
-    out[0] = static_cast<int>(s::strcspn(text, set));
-    out[1] = static_cast<int>(s::strcspn(text, empty));
-    out[2] = static_cast<int>(s::strcspn(empty, set));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto text = records + 8 * i;
+    prefix_lengths[i] = static_cast<unsigned>(asc::std::strcspn(text, ":,"));
 }
 ```
 

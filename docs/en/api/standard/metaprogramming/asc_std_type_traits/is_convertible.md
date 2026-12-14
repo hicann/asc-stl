@@ -44,22 +44,34 @@ template<class T1, class T2> struct is_convertible;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_convertible_v<long*, int*>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Promote a compact label into an index
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_convertible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_src {};
-    struct sample_dst { sample_dst(sample_src) {} };
-    // Positive example: int is implicitly convertible to long and sample_src is implicitly convertible to sample_dst
-    static_assert(asc::std::is_convertible<int, long>::value);
-    static_assert(asc::std::is_convertible_v<sample_src, sample_dst>);
-    // Counterexample: unrelated pointer types cannot be implicitly converted to each other
-    static_assert(!asc::std::is_convertible_v<long*, int*>);
+    static_assert(asc::std::is_convertible<short, T>::value);
+    const short packed = static_cast<short>(x);
+    return static_cast<T>(packed);
+}
+}
+
+__global__ void run_is_convertible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_convertible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

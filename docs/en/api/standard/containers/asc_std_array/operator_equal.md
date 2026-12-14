@@ -58,21 +58,64 @@ The comparison uses element `==`. No elements are read from a zero-length array.
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. Both operands have the same element type and length. The first elements tie. At index 1, −1 precedes 0, so the last elements 9 and −8 do not affect the ordering. The four == comparisons use the original order, reversed order, an equal copy and two empty arrays. The empty arrays compare equal. Expected output: `[0, 0, 1, 1]`.
+### SIMD: mask a selected tile
+
+Each core compares the two tile coordinates with `operator==` in its control code. The vector function fills the mask for that tile.
+
+Arrange four tiles in two rows and two columns, with eight floats per tile. Launch four cores in row-major order. Each core stores its row and column in `position`. Both coordinates must match for `position == selected` to be true. The call to `asc_duplicate_scalar` fills the selected tile with zeros and the other tiles with ones.
+
+The 32-byte-aligned `mask` buffer holds 32 floats in tile order. Rows and columns start at zero. Selecting `(0, 1)` sets `mask[8]` through `mask[15]` to zero and every other element to one.
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+constexpr unsigned tile_size = 8;
+
+__simd_vf__ inline void fill_tile(__ubuf__ float* tile, float weight)
+{
+    unsigned count = tile_size;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values;
+    asc_duplicate_scalar(values, weight, active);
+    asc_storealign(tile, values, active);
+}
+
+__global__ __vector__ void make_tile_mask(__gm__ float* mask, unsigned selected_row, unsigned selected_col)
+{
+    asc_init();
+    constexpr unsigned tiles_per_row = 2;
+    const unsigned tile = block_idx;
+    const asc::std::array<unsigned, 2> position{{tile / tiles_per_row, tile % tiles_per_row}};
+    const asc::std::array<unsigned, 2> selected{{selected_row, selected_col}};
+    const float weight = (position == selected) ? 0.0f : 1.0f;
+
+    __ubuf__ float local_mask[tile_size];
+    fill_tile(local_mask, weight);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(mask + tile * tile_size, local_mask, sizeof(local_mask));
+    asc_sync();
+}
+```
+
+### SIMT: build a pixel mask for a color key
+
+Each thread compares the three `unsigned` channels of one pixel with the green color key `[0, 255, 0]`. It writes one only when all three channels match. The `rgb` buffer holds `3 × pixels` elements and `mask` holds `pixels` elements. Launch at least `pixels` threads. Input `[0, 255, 0, 0, 254, 0]` produces `[1, 0]`.
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_operator_equal(__gm__ int* out)
+__global__ void mark_green_pixels(const unsigned* rgb, unsigned* mask, unsigned pixels)
 {
-    const s::array<int, 3> left{{2, -1, 9}}, right{{2, 0, -8}}, copy = left;
-    const s::array<int, 0> empty_a{}, empty_b{};
-    out[0] = left == right;
-    out[1] = right == left;
-    out[2] = left == copy;
-    out[3] = empty_a == empty_b;
+    const unsigned pixel = blockIdx.x * blockDim.x + threadIdx.x;
+    if (pixel >= pixels) {
+        return;
+    }
+    const auto base = static_cast<asc::std::size_t>(pixel) * 3;
+    const asc::std::array<unsigned, 3> color{{rgb[base], rgb[base + 1], rgb[base + 2]}};
+    const asc::std::array<unsigned, 3> green{{0, 255, 0}};
+    mask[pixel] = (color == green) ? 1u : 0u;
 }
 ```
 

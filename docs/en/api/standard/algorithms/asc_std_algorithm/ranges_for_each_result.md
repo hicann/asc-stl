@@ -48,16 +48,30 @@ using for_each_result = in_fun_result<Iter, Func>;
 
 ## Example
 
-The following snippet shows the alias type with concrete template arguments.
+### SIMT · Read the consumed channel count and accumulator
+
+Accumulate the processed channels in a function object. Read both the input end and the returned accumulator. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[4, 10], [4, 7]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void consume_for_each_result(const int* input, int* output, unsigned count)
 {
-    int values[] = {2, 4};
-    asc::std::ranges::for_each_result<int*, void (*)(int)> result{values + 1, [](int) {}};
-    return *result.in == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    struct Sum {
+        int total = 0;
+        CANN_ASC_STL_API void operator()(int x) { total += x; }
+    };
+    const asc::std::ranges::for_each_result<int*, Sum> reduced =
+        asc::std::ranges::for_each(values, Sum{});
+    output[2 * i] = static_cast<int>(reduced.in - values);
+    output[2 * i + 1] = reduced.fun.total;
 }
 ```
 

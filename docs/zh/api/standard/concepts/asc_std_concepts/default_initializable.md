@@ -61,18 +61,32 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。int 可默认初始化。引用必须绑定到对象。const int 也需要初始值，仅能写 const int{} 不足以满足此约束。预期写入 `[1, 0, 0]`。
+### SIMT 编程：初始化双输入累加器
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_default_initializable(__gm__ int* out)
+namespace concept_default_initializable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::default_initializable<int>;
-    out[1] = s::default_initializable<int&>;
-    out[2] = s::default_initializable<const int>;
+    static_assert(asc::std::default_initializable<T>);
+    T sum{};
+    sum += x;
+    sum += y;
+    return sum;
+}
+}
+
+__global__ void apply_default_initializable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_default_initializable::select(left[i], right[i]);
+    }
 }
 ```
 

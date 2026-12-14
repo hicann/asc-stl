@@ -49,13 +49,30 @@ inline constexpr bool is_floating_point_v = is_floating_point<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Average two feature inputs
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_floating_point_v<int>) == false);
-static_assert(asc::std::is_floating_point_v<float>);
+namespace traits_is_floating_point_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_floating_point_v<T>);
+    return (x + y) * T(0.5);
+}
+}
+
+__global__ void run_is_floating_point_v(const float* left, const float* right,
+                          float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_floating_point_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

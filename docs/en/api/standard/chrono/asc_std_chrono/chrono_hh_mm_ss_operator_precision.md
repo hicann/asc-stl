@@ -56,16 +56,22 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each record supplies a known millisecond count. Reassemble the fields as signed milliseconds. Inputs [3661234, -2500, 0] produce [3661234, -2500, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_hh_mm_ss_operator_precision(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::hh_mm_ss<asc::std::chrono::seconds> value{asc::std::chrono::seconds{3661}};
-    return static_cast<asc::std::chrono::seconds>(value).count() == 3661;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Parts = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
+    const Parts parts{asc::std::chrono::milliseconds{input[row]}};
+    const Parts::precision interval = static_cast<Parts::precision>(parts);
+    output[row] = static_cast<int>(interval.count());
 }
 ```
 

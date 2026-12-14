@@ -50,28 +50,61 @@ using const_reverse_iterator = asc::std::reverse_iterator<const_iterator>;
 
 ## 调用示例
 
-单个 AI Core 执行，out 指向全局内存中 8 个可写 int。前六项逐组核对 int 的 11 个类型别名。最后两项说明元素本身的 volatile 限定会保留，零长度特化的只读迭代器类型也相同。预期输出为 `[1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMD 编程
+
+两个输入平面各有两块，按平面连续存放。把块交错写出。value_type 用于表中保存的源块编号，size_type 用于输出块下标，const_iterator 保证只读访问，输出块次序为 0、2、1、3。
+
+每块有 8 个相邻的 `unsigned`。启动 4 个核，输入输出均为独立的 32 字节对齐缓冲区，各容纳 32 个元素。
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_member_types(__gm__ int* out)
+__global__ __vector__ void interleave_tile_banks(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    using A = s::array<int, 3>;
-    using V = s::array<volatile int, 1>;
-    using Z = s::array<int, 0>;
-    out[0] = s::is_same_v<A::value_type, int>;
-    out[1] = s::is_same_v<A::size_type, s::size_t> && s::is_same_v<A::difference_type, s::ptrdiff_t>;
-    out[2] = s::is_same_v<A::reference, int&> && s::is_same_v<A::const_reference, const int&>;
-    out[3] = s::is_same_v<A::pointer, int*> && s::is_same_v<A::const_pointer, const int*>;
-    out[4] = s::is_same_v<A::iterator, int*> && s::is_same_v<A::const_iterator, const int*>;
-    out[5] = s::is_same_v<A::reverse_iterator, s::reverse_iterator<int*>> &&
-             s::is_same_v<A::const_reverse_iterator, s::reverse_iterator<const int*>>;
-    out[6] = s::is_same_v<V::reference, volatile int&> && s::is_same_v<V::const_pointer, const volatile int*>;
-    out[7] = s::is_same_v<Z::const_iterator, A::const_iterator>;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    using Map = asc::std::array<unsigned, 4>;
+    const Map order{{0, 2, 1, 3}};
+    const Map::size_type index = tile;
+    const Map::const_iterator first = order.cbegin();
+    const Map::value_type source = first[index];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每个线程求一个 RGB 像素的最大通道值。局部变量和输入范围都使用 Pixel 的元素与迭代器类型，const_reference 在遍历时只读引用原通道。输入 (5, 1, 9)、(2, 8, 6) 得到 [9, 8]。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/array>
+
+__global__ void pixel_peak(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Pixel = asc::std::array<unsigned, 3>;
+    const unsigned* p = input + 3 * i;
+    const Pixel pixel{{p[0], p[1], p[2]}};
+    Pixel::value_type peak = pixel.front();
+    for (Pixel::const_iterator it = pixel.cbegin(); it != pixel.cend(); ++it) {
+        Pixel::const_reference channel = *it;
+        if (peak < channel) {
+            peak = channel;
+        }
+    }
+    output[i] = peak;
 }
 ```
 

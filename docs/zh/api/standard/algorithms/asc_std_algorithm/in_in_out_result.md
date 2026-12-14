@@ -57,14 +57,27 @@ struct in_in_out_result {
 
 ## 调用示例
 
+### SIMT · 记录两路残差相加后的写入量
+
+将两路双通道残差相加，在第三槽用结果结构的输出位置记录数量。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[6, 4, 2], [3, 4, 2]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void consume_in_in_out_result(const int* input, int* output, unsigned count)
 {
-    int source[1]{}, output[1]{};
-    asc::std::ranges::in_in_out_result<int*, int*, int*> result{source, source, output};
-    return result.in1 == source && result.in2 == source && result.out == output;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int left[2] = {values[0], values[1]}, right[2] = {values[2], values[3]};
+    int* dest = output + 3 * i;
+    const asc::std::ranges::in_in_out_result<int*, int*, int*> merged =
+        asc::std::ranges::transform(left, right, dest, [](int a, int b) { return a + b; });
+    dest[2] = static_cast<int>(merged.out - dest);
 }
 ```
 

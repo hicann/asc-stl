@@ -68,7 +68,7 @@ The static members of `numeric_limits<T>` require no object or function argument
 | `radix`, `digits`, `digits10`, `max_digits10` | The base, precision in base digits, decimal input digits preserved, and decimal digits needed to print and recover the same floating-point value. |
 | `min_exponent`, `max_exponent`, `min_exponent10`, `max_exponent10` | Radix and decimal exponent limits. The least positive normal is radix to the power min_exponent−1. The largest finite value is below radix to the power max_exponent. |
 | `epsilon()`, `round_error()`, `round_style` | The gap above one, the rounding-error bound in units of the last place, and the rounding style. |
-| `has_infinity`, `has_quiet_NaN`, `has_signaling_NaN`, `infinity()`, `quiet_NaN()`, `signaling_NaN()` | Check availability before obtaining the matching infinity or NaN value. The example inspects the NaN encodings without floating-point arithmetic. |
+| `has_infinity`, `has_quiet_NaN`, `has_signaling_NaN`, `infinity()`, `quiet_NaN()`, `signaling_NaN()` | Check availability before obtaining the matching infinity or NaN value. |
 | `has_denorm`, `denorm_min()`, `has_denorm_loss`, `tinyness_before` | Subnormal support, the least positive subnormal (the least positive value for a float format without subnormals, or zero for integers), whether loss of precision is reported and whether tininess is detected before rounding. |
 | `is_iec559`, `traps` | Whether the type conforms to IEC 60559 and whether it reports that arithmetic can trap. |
 
@@ -82,86 +82,59 @@ Both C++17 and C++20 expose the standard integral types, bool, float, double, lo
 
 ## Example
 
-For a single-core launch, `out` must hold at least 27 `int` values. The template argument selects the type. For float, min() is the smallest positive normal value and lowest() is the most negative finite value. An 8-bit unsigned char ranges from 0 to 255. Epsilon is the gap from 1 to the next representable value. The bool, int, unsigned char and unspecialized sample cases distinguish integer properties from default values. Float uses radix 2 and 24 significant binary digits. Its decimal input and round-trip precisions are 6 and 9. The example reads its exponent limits, least subnormal, infinity and both NaN encodings. The double and long double bounds are evaluated at compile time, and the kernel writes only their integer checks. When the toolchain provides half, the last check reads its largest finite value and checks its 16-bit encoding 0x7bff. Other configurations check the binary32 encoding of the float maximum. Expected output: `[1, 0, 255, 1, 1, 1, 1, 0, 1, 2, 24, 6, 9, -125, 128, -37, 38, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`.
+### SIMD programming · initialize block maxima
+
+For max pooling over finite floats, initialize each channel maximum with `lowest()` so negative inputs can update it. Each vector core owns eight channels. Provide a 32-byte-aligned output with eight floats per core.
 
 ```cpp
 #include <asc/std/limits>
-#include <asc/std/type_traits>
-#include <asc/std/bit>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-namespace {
-struct sample { int member; };
-using D = s::numeric_limits<double>;
-using L = s::numeric_limits<long double>;
-constexpr bool double_bounds = D::min() > 0 && D::lowest() == -D::max() && D::epsilon() > 0;
-constexpr bool long_double_bounds = L::min() > 0 && L::lowest() == -L::max() && L::epsilon() > 0;
-
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
-static_assert(s::numeric_limits<half>::digits == 11);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
-static_assert(s::numeric_limits<bfloat16_t>::digits == 8);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
-static_assert(!s::numeric_limits<float8_e4m3_t>::has_infinity);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
-static_assert(s::numeric_limits<float8_e5m2_t>::has_infinity);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
-static_assert(!s::numeric_limits<float8_e8m0_t>::is_signed);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
-static_assert(s::numeric_limits<__float128>::digits == 113);
-#endif
+__simd_vf__ inline void fill_max_seed(__ubuf__ float* tile)
+{
+    unsigned lanes = 8;
+    vector_bool active = asc_update_mask_b32(lanes);
+    vector_float seed;
+    asc_duplicate_scalar(seed, asc::std::numeric_limits<float>::lowest(), active);
+    asc_storealign(tile, seed, active);
 }
 
-extern "C" __global__ __vector__ void example_limits_numeric_limits(__gm__ int* out)
+__global__ __vector__ void init_channel_max(__gm__ float* output)
 {
-    using F = s::numeric_limits<float>;
-    using U = s::numeric_limits<unsigned char>;
-    out[0] = F::min() > 0.0f && F::lowest() < 0.0f;
-    out[1] = U::min();
-    out[2] = U::max();
-    out[3] = F::epsilon() > 0.0f && F::has_infinity;
-    using I = s::numeric_limits<int>;
-    using B = s::numeric_limits<bool>;
-    using X = s::numeric_limits<sample>;
-    static_assert(s::is_same_v<typename s::numeric_limits<const volatile int>::type, int>);
-    out[4] = B::is_specialized && B::min() == false && B::max() == true && B::digits == 1;
-    out[5] = I::is_integer && I::is_exact && I::is_signed && I::is_bounded;
-    out[6] = U::is_modulo && !I::is_modulo;
-    out[7] = X::is_specialized;
-    out[8] = X::digits == 0 && X::max().member == 0;
-    out[9] = F::radix;
-    out[10] = F::digits;
-    out[11] = F::digits10;
-    out[12] = F::max_digits10;
-    out[13] = F::min_exponent;
-    out[14] = F::max_exponent;
-    out[15] = F::min_exponent10;
-    out[16] = F::max_exponent10;
-    out[17] = F::round_error() == 0.5F && F::round_style == s::round_to_nearest;
-    out[18] = F::has_denorm == s::denorm_present && s::bit_cast<unsigned>(F::denorm_min()) == 1U;
-    out[19] = F::is_iec559 && !F::has_denorm_loss && !F::tinyness_before && !F::traps;
-    out[20] = F::has_infinity && s::bit_cast<unsigned>(F::infinity()) == 0x7f800000U;
-    const unsigned quiet = s::bit_cast<unsigned>(F::quiet_NaN());
-    const unsigned signal = s::bit_cast<unsigned>(F::signaling_NaN());
-    out[21] = F::has_quiet_NaN && (quiet & 0x7fc00000U) == 0x7fc00000U;
-    out[22] = F::has_signaling_NaN && (signal & 0x7fc00000U) == 0x7f800000U &&
-              (signal & 0x003fffffU) != 0;
-    out[23] = s::numeric_limits<const int>::digits == 31 && s::numeric_limits<volatile int>::digits == 31;
-    out[24] = double_bounds && D::digits == 53;
-    out[25] = long_double_bounds && L::digits >= D::digits;
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
-    out[26] = s::bit_cast<unsigned short>(s::numeric_limits<half>::max()) == 0x7bffU;
-#else
-    out[26] = s::bit_cast<unsigned>(F::max()) == 0x7f7fffffU;
-#endif
+    asc_init();
+    __ubuf__ float tile[8];
+    fill_max_seed(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + block_idx * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
+
+Launching two cores writes the lowest finite float to all 16 positions. For floating-point types, `min()` gives the smallest positive normal value, which would yield an incorrect maximum for all-negative input.
+
+### SIMT programming · saturate integer pixels to bytes
+
+Each thread handles one integer pixel. The destination type supplies the inclusive conversion limits through `min()` and `max()`. Provide separate input and output buffers of `count` elements and cover all pixels with a one-dimensional grid.
+
+```cpp
+#include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include <asc/std/limits>
+
+__global__ void saturate_pixels(const int* input, unsigned char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr int lo = asc::std::numeric_limits<unsigned char>::min();
+    constexpr int hi = asc::std::numeric_limits<unsigned char>::max();
+    output[i] = static_cast<unsigned char>(asc::std::clamp(input[i], lo, hi));
+}
+```
+
+Input `[-3, 0, 128, 255, 300]` produces `[0, 0, 128, 255, 255]`.
 
 ## Related APIs
 

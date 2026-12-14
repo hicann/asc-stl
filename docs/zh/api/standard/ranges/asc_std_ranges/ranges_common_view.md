@@ -46,25 +46,42 @@ template<class View> class common_view;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：归约以计数哨兵结束的采样行
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
 #include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_common_view {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {2, 4, 6};
-    using Iterator = asc::std::counted_iterator<int*>;
-    using Sentinel = asc::std::default_sentinel_t;
-    using Base = asc::std::ranges::subrange<Iterator, Sentinel>;
-    Base base(Iterator(values, 3), Sentinel{});
-    asc::std::ranges::common_view<Base> view(base);
-    int sum = 0;
-    for (auto it = view.begin(); it != view.end(); ++it) sum += *it;
-    return sum == 12;
+    using Counted = asc::std::counted_iterator<int*>;
+    using CountedRow = asc::std::ranges::subrange<Counted, asc::std::default_sentinel_t>;
+    CountedRow row(Counted(data, length), asc::std::default_sentinel_t{});
+    asc::std::ranges::common_view<CountedRow> view(row);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_common_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_common_view::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

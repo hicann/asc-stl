@@ -10,6 +10,8 @@ Composed views apply transformations when elements are read, without allocating 
 #include <asc/std/linalg>
 ```
 
+See [scaled](linalg_scaled.md) for calibration weights read through a scaled view and [conjugate_transposed](linalg_conjugate_transposed.md) for adjoint coefficients and complex second moments.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

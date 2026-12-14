@@ -49,12 +49,33 @@ inline constexpr bool is_union_v = is_union<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Read the active index member of a descriptor
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the smaller candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_union_v<int>) == false);
+namespace traits_is_union_v {
+union Slot { int index; float gain; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_union_v<Slot>);
+    Slot slot{};
+    slot.index = x;
+    return slot.index < y ? slot.index : y;
+}
+}
+
+__global__ void run_is_union_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_union_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

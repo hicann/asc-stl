@@ -44,21 +44,35 @@ template<class T> struct is_unbounded_array;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_unbounded_array_v<int[4]>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Process a two-sample storage shape
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_unbounded_array {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: int[] is an array of unknown bound
-    static_assert(asc::std::is_unbounded_array<int[]>::value);
-    static_assert(asc::std::is_unbounded_array_v<int[]>);
-    // Counterexample: the known-bound array int[4] and the non-array int are both not arrays of unknown bound
-    static_assert(!asc::std::is_unbounded_array_v<int[4]>);
-    static_assert(!asc::std::is_unbounded_array_v<int>);
+    static_assert(asc::std::is_unbounded_array<T[]>::value);
+    T available[] = {x, y};
+    const T* start = available;
+    return start[0] + start[1];
+}
+}
+
+__global__ void run_is_unbounded_array(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_unbounded_array::evaluate(left[i], right[i]);
+    }
 }
 ```
 

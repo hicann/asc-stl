@@ -101,24 +101,51 @@ ASC-STL substitutes 1 for a zero denominator. The quotient then equals the numer
 
 ## Example
 
-`out` points to global memory with room for 8 `int` values. The literal suffixes select the int, long, and long long overloads and their corresponding result types. The quotient truncates toward zero. A nonzero remainder has the numerator’s sign. Using the effective denominator, the numerator equals quotient × denominator + remainder. The last pair checks ASC-STL’s zero-denominator handling. Dividing −9 by the substituted value 1 gives −9 and 0. Expected output: `[-2, -1, -2, 1, 2, -1, -9, 0]`.
+### SIMT · Recover pixel coordinates from flat indices
+
+Inputs are nonnegative pixel indices in an image of width eight. The quotient is the row and the remainder is the column. Each thread handles one record in a one-dimensional grid. Input `[0, 7, 8, 19]` produces consecutive output words `[0, 0, 0, 7, 1, 0, 2, 3]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_div(__gm__ int* out)
+__global__ void pixel_coordinates(const int* input, int* output, unsigned count)
 {
-    const s::div_t i = s::div(-7, 3);
-    const s::ldiv_t l = s::div(7L, -3L);
-    const s::lldiv_t ll = s::div(-7LL, -3LL);
-    out[0] = i.quot; out[1] = i.rem;
-    out[2] = static_cast<int>(l.quot); out[3] = static_cast<int>(l.rem);
-    out[4] = static_cast<int>(ll.quot); out[5] = static_cast<int>(ll.rem);
-    const auto zero = s::div(-9, 0);
-    out[6] = static_cast<int>(zero.quot);
-    out[7] = static_cast<int>(zero.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int position = input[i];
+    const asc::std::div_t location = asc::std::div(position, 8);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
+}
+```
+
+### SIMD · Gather the first channel of two-channel tiles
+
+Each record contains two consecutive channels of eight integers each. Divide the source tile index into a record and channel index and transfer channel zero. Launch two vector cores per record and use separate 32-byte-aligned input and output buffers. Two records containing `0…31` produce `0…7` and `16…23`.
+
+```cpp
+#include <asc/std/cstdlib>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_channel_zero(__gm__ int* data, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto tile = static_cast<int>(block_idx);
+    const auto location = asc::std::div(tile, 2);
+    const auto row = static_cast<asc::std::size_t>(location.quot);
+    if (row >= count || location.rem != 0) {
+        return;
+    }
+    __ubuf__ int channel[8];
+    asc_copy_gm2ub(channel, data + 16 * row, sizeof(channel));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, channel, sizeof(channel));
+    asc_sync();
 }
 ```
 

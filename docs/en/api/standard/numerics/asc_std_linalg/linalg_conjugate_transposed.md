@@ -71,12 +71,87 @@ template<class ElementType, class Extents, class Layout, class Accessor> constex
 
 ## Example
 
-The following Host example computes the complex covariance `R = AᴴA / 2` for two sensors and two sampling instants. Composing `scaled` and `conjugate_transposed` removes an explicitly materialized conjugate-transpose matrix; the caller still supplies the matrix-product reduction loops. The inputs are not centered, so this is covariance for zero-mean signals (the second moment for general signals).
+### SIMT programming: Read quadrature filter coefficients per record
+
+Two complex taps form a 1×2 response matrix. Take (1,0) of its adjoint and use its imaginary part to mix the in-phase input. Each thread scales one record using its descriptor.
 
 ```cpp
 #include <asc/std/linalg>
 
-bool example()
+__global__ void mix_conjugate_transposed(const float* tables, const float* samples,
+                              float* output, unsigned count)
+{
+    const auto chan = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (chan >= count) {
+        return;
+    }
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Shape = asc::std::extents<unsigned, 1, 2>;
+    asc::std::mdspan<Complex, Shape> response(taps);
+    const auto adjoint = asc::std::linalg::conjugate_transposed(response);
+    const float coefficient = adjoint(1, 0).imag();
+    output[chan] = samples[chan] * coefficient;
+}
+```
+
+### SIMD programming: Reuse quadrature filter coefficients across a tile
+
+Two complex taps form a 1×2 response matrix. Take (1,0) of its adjoint and use its imaginary part to mix the in-phase input. Each core reads one channel descriptor and scales eight contiguous samples by that coefficient in vector registers.
+
+```cpp
+#include <asc/std/linalg>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_conjugate_transposed_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void mix_conjugate_transposed_tile(__gm__ float* input, __gm__ float* tables,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned chan = block_idx;
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Shape = asc::std::extents<unsigned, 1, 2>;
+    asc::std::mdspan<Complex, Shape> response(taps);
+    const auto adjoint = asc::std::linalg::conjugate_transposed(response);
+    const float coefficient = adjoint(1, 0).imag();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * chan, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_conjugate_transposed_tile(values, coefficient);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * chan, values, sizeof(values));
+    asc_sync();
+}
+```
+
+### Host programming: Compute the complex second moment for two sensors
+
+Compute AᴴA / 2 across two sampling instants. This is the covariance for zero-mean input. Keep the backing storage alive for the entire reduction.
+
+```cpp
+#include <asc/std/linalg>
+
+bool verify_example()
 {
     using Complex = asc::std::complex<float>;
     Complex values[4] = {{1.0f, 1.0f}, {2.0f, 0.0f}, {0.0f, 0.0f}, {1.0f, -1.0f}};
@@ -99,8 +174,6 @@ bool example()
         covariance[3] == Complex(3.0f, 0.0f) && values[0] == Complex(1.0f, 1.0f);
 }
 ```
-
-This example uses `complex<float>` and read-only view access. The returned view neither copies the input nor modifies its elements; changing the input affects subsequent reads. This Host example does not establish Device support for arbitrary complex types or accessors.
 
 ## Related APIs
 

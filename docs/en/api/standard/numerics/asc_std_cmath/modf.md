@@ -68,16 +68,23 @@ The return type is determined per prototype (`float`). Returns the fractional pa
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute fractional offsets for interpolation
+
+Each SIMT thread processes one record. Example input [-1.25, 0.5, 2] yields approximately [-0.25, 0.5, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_modf(const float* input, float* output, unsigned count)
 {
-    float whole = 0;
-    const auto fraction = asc::std::modf(2.5F, &whole);
-    return fraction == 0.5F && whole == 2.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    T whole;
+    output[i] = static_cast<T>(asc::std::modf(x,&whole));
 }
 ```
 

@@ -8,11 +8,19 @@ Provides exact-width, least-width, and fast integer types, their limits, and mac
 #include <asc/std/cstdint>
 ```
 
-See [int8_t](int8_t.md) for a kernel call and its output. int8_t is an exactly 8-bit signed integer type. Multiply the size in bytes by CHAR_BIT to recover the width in bits. The minimum is negative, and adding the maximum to it gives −1.
+[int8_t](int8_t.md) demonstrates quantization zero-point correction and tile-wise activation clipping. [uint16_t](uint16_t.md) covers RGB565 packing and sensor-word decoding. [Fast integer types](fast_width_types.md) serve as local accumulators and [least-width integer types](least_width_types.md) as count outputs. Exact-width types define fixed tensor layouts.
 
 Choose the integer type by its width requirement. For example, `int16_t` has exactly 16 bits, `int_least16_t` is the smallest signed integer type with at least 16 bits, and `int_fast16_t` is the platform’s fast signed type with at least 16 bits. Their unsigned counterparts begin with `uint`. For the widest integer types, see [intmax_t](../../input_output/asc_std_cinttypes/intmax_t.md) and [uintmax_t](../../input_output/asc_std_cinttypes/uintmax_t.md).
 
 This header forwards the standard integer macros from the platform’s `<stdint.h>` and explicitly exposes 28 integer aliases in `asc::std`. The index lists the 61 standard limit and constant macros for C++17/20. Use their unqualified macro names.
+
+The table gives the measured sizes in bytes for these signed type families in both SIMD and SIMT builds on Ascend 950PR with CANN 9.2.2. Aliases with the same suffix can have different storage layouts. Both `intptr_t` and `uintptr_t` occupy eight bytes on this configuration.
+
+| Type family | Suffix 8 | Suffix 16 | Suffix 32 | Suffix 64 |
+| --- | --- | --- | --- | --- |
+| `intN_t` | 1 | 2 | 4 | 8 |
+| `int_leastN_t` | 1 | 2 | 4 | 8 |
+| `int_fastN_t` | 1 | 8 | 8 | 8 |
 
 ## API List
 

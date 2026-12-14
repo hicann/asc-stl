@@ -60,25 +60,29 @@ int isdigit(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。十进制数字从 '0' 到 '9'，包含两个端点。':' 在上端点之外。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 1, 0, 0, 0]`。
+### SIMT 编程 · 解析两位十进制类别编号
+
+输入按两个 ASCII 字节存放一个类别编号。两位都是数字时合成为 0 到 99 的编号，否则写入保留值 255。使用一维网格覆盖 `count` 项。输入有 `2 × count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isdigit(__gm__ int* out)
+__global__ void parse_class_ids(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isdigit('0') != 0;
-    out[1] = s::isdigit('9') != 0;
-    out[2] = s::isdigit(':') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::isdigit(high_byte) != 0;
-    out[4] = s::isdigit(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int tens = input[2 * i];
+    const int units = input[2 * i + 1];
+    output[i] = asc::std::isdigit(tens) && asc::std::isdigit(units)
+        ? static_cast<unsigned char>(10 * (tens - '0') + units - '0')
+        : 255;
 }
 ```
 
+`"09"`、`"42"`、`"4:"` → `[9, 42, 255]`。
 
 ## 关联API
 

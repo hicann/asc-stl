@@ -50,12 +50,41 @@ inline constexpr bool disable_sized_range = false;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 编程：按范围能力选择行处理方式
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
 #include <asc/std/ranges>
 
-static_assert(!asc::std::ranges::disable_sized_range<int[3]>);
+namespace row_disable_sized_range {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    static_assert(!asc::std::ranges::disable_sized_range<Row>);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_disable_sized_range(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_disable_sized_range::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## 关联API

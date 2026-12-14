@@ -8,6 +8,8 @@ Provides hash-organized associative containers with unique keys
 #include <asc/std/unordered_set>
 ```
 
+The SIMT grouping operator owns one GM arena per row. Use asc::monotonic_arena with asc::arena_allocator to store distinct labels. Hash table traversal computes order-independent statistics.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

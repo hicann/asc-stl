@@ -105,15 +105,25 @@ Returns the phase angle atan2(imaginary part, real part) in radians. A complex i
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+### SIMT programming: Extract phase angles
+
+Each SIMT thread reads one two-float record and writes a real result.
 
 ```cpp
 #include <asc/std/complex>
 
-bool example()
+__global__ void arg_per_sample(const float* iq, float* output, unsigned count)
 {
-    const asc::std::complex<float> value(1.0F, 0.0F);
-    return asc::std::arg(value) == 0.0F && asc::std::arg(2.0) == 0.0;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const Complex adjusted(asc::std::arg(x));
+    output[i] = adjusted.real();
 }
 ```
 

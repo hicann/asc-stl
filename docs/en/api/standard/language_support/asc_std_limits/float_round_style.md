@@ -50,25 +50,27 @@ enum float_round_style {
 
 ## Example
 
-For a single-core launch, `out` must hold at least 7 `int` values. Read the rounding style advertised by each type. Float reports rounding to the nearest representable value, and int reports rounding toward zero. The remaining entries are the enum codes for indeterminate, toward zero, to nearest, toward positive infinity and toward negative infinity. Expected output: `[1, 1, -1, 0, 1, 2, 3]`.
+### SIMT programming · check a single rounding step
+
+A precision checker receives `count` precomputed nonnegative absolute errors in units of the destination format's ULP, the spacing between adjacent representable values. The check applies to a single rounding to nearest in the normal range. Use `float_round_style` to check the target type's declared rounding style at compile time and `round_error()` for the threshold. Each thread writes one failure flag.
 
 ```cpp
+#include <asc/std/cstddef>
 #include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_limits_float_round_style(__gm__ int* out)
+__global__ void check_rounding_error(const float* error_ulp, unsigned* failed, unsigned count)
 {
-    const s::float_round_style mode = s::numeric_limits<float>::round_style;
-    out[0] = mode == s::round_to_nearest;
-    out[1] = s::numeric_limits<int>::round_style == s::round_toward_zero;
-    out[2] = static_cast<int>(s::round_indeterminate);
-    out[3] = static_cast<int>(s::round_toward_zero);
-    out[4] = static_cast<int>(s::round_to_nearest);
-    out[5] = static_cast<int>(s::round_toward_infinity);
-    out[6] = static_cast<int>(s::round_toward_neg_infinity);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::float_round_style style = asc::std::numeric_limits<float>::round_style;
+    static_assert(style == asc::std::round_to_nearest, "this bound assumes rounding to nearest");
+    failed[i] = error_ulp[i] > asc::std::numeric_limits<float>::round_error();
 }
 ```
+
+Use separate contiguous input and output arrays and a one-dimensional grid covering all elements. With `[0, 0.25, 0.5, 0.75]` and a threshold of `0.5` ULP, the flags are `[0, 0, 0, 1]`. The operation under test must itself use rounding to nearest.
 
 ## Related APIs
 

@@ -51,15 +51,23 @@ The Host macro definition is provided by the system `<cwchar>`. Device adopts th
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Check if a wide symbol can be incremented
+
+Before reserving the next symbol, check that a nonnegative wide ordinal has room to increment on this target. Use a one-dimensional grid, one thread per record. `[0,65,2147483647]` gives `[1,1,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef WCHAR_MAX
-#error "WCHAR_MAX is required by this public Header"
-#endif
-static_assert(WCHAR_MAX >= 32767);
+__global__ void detect_symbol_overflow(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto symbol = static_cast<wchar_t>(input[i]);
+    output[i] = symbol < WCHAR_MAX;
+}
 ```
 
 ## Related APIs

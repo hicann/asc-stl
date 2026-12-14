@@ -49,15 +49,23 @@ using u32string_view = basic_string_view<char32_t>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT Find the suffix after the last UTF-32 separator
+
+Each thread handles a four-unit record. U+1F4CD is the field separator and occupies one char32_t unit in UTF-32. Return the suffix length following the last separator. [65, 0x1F4CD, 66, 67] gives 2. A trailing separator gives 0 and a missing one gives 4.
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void utf32_suffix(const char32_t* input, unsigned* output, unsigned count)
 {
-    asc::std::u32string_view text(U"abc");
-    return text.size() == 3 && text[1] == U'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::u32string_view row(input + 4 * i, 4);
+    const auto pos = row.rfind(U'\U0001F4CD');
+    const auto length = pos == asc::std::u32string_view::npos ? row.size() : row.size() - pos - 1;
+    output[i] = static_cast<unsigned>(length);
 }
 ```
 

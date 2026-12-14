@@ -64,14 +64,25 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Discard a compacted range tail
+
+Remove zero labels. The returned subrange marks the discarded tail. Fill it and export the row. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[4, 2, 4, -1], [1, 3, 2, 1]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_remove_if(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto tail = asc::std::ranges::remove_if(values, [](int value) { return value % 2 == 0; });
-    return tail.begin() == values + 2 && tail.end() == values + 4 && values[0] == 1 && values[1] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::copy_n(row, 4, dest);
+    const auto tail = asc::std::ranges::remove_if(dest, dest + 4, [](int x) { return x == 0; });
+    asc::std::fill(tail.begin(), tail.end(), -1);
 }
 ```
 

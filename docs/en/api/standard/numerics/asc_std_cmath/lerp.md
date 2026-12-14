@@ -68,14 +68,23 @@ The return type is determined per prototype (`float`). Returns the linear interp
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute linear interpolation between sample endpoints
+
+Each SIMT thread processes one record. Example input [0, 2, 4] with second inputs [−1, 2, 1] yields approximately [-0.25, 2, 3.25].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_lerp(const float* input, const float* reference, float* output, unsigned count)
 {
-    return asc::std::lerp(-3.0e38F, 3.0e38F, 0.5F) == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T y = reference[i];
+    output[i] = static_cast<T>(asc::std::lerp(x,y,T(0.25)));
 }
 ```
 

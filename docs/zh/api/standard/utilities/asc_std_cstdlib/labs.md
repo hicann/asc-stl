@@ -56,21 +56,22 @@ constexpr long labs(long value) noexcept;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 6 个 `int`。labs 接收并返回 long。负数取反，零与正数保持原值；只应传入绝对值可由 long 表示的输入。最后三项分别选取同一头文件中 abs 的 int、long 和 long long 重载。预期写入 `[7, 0, 7, 1, 1, 1]`。
+### SIMT · 计算采样行到锚点行的距离
+
+各采样行编号在 0 到 65535 之间，锚点位于第 12 行。采用有符号差保留锚点两侧的位置。每线程处理一项，`[0,11,12,30]` 得到 `[12,1,0,18]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_labs(__gm__ int* out)
+__global__ void distance_to_anchor(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::labs(-7L));
-    out[1] = static_cast<int>(s::labs(0L));
-    out[2] = static_cast<int>(s::labs(7L));
-    out[3] = s::abs(-7) == 7;
-    out[4] = s::abs(-7L) == 7L;
-    out[5] = s::abs(-7LL) == 7LL;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long distance = asc::std::labs(static_cast<long>(input[i]) - 12L);
+    output[i] = static_cast<int>(distance);
 }
 ```
 

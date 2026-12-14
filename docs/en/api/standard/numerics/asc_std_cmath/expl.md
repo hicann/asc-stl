@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the base-e 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute exponential weights of max-shifted logits
+
+Generate the operator reference on the Host. Example input [-2, -1, 0] yields approximately [0.13534, 0.36788, 1].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_expl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::expl(0.0L);
-    return result == 1.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::expl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-2), T(-1), T(0)};
+    const T expected[] = {T(0.13533528323661), T(0.36787944117144), T(1)};
+    T output[3];
+    calculate_expl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

@@ -142,24 +142,24 @@ constexpr tuple(allocator_arg_t, const Alloc& alloc, const tuple<UTypes...>& oth
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 构造分块的起止位置
+
+由起点和长度构造半开区间的两个端点。 一维网格每线程处理一条。输入 `[[2,3],[8,0]]` 得到 `[[2,5],[8,8]]`。
 
 ```cpp
-#include <memory>
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_tuple(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, int> values(2, 3);
-    asc::std::tuple<long, long> converted = values;
-    int score = 7;
-    asc::std::tuple<int, int&> row(2, score);
-    asc::std::tuple<int, int> snapshot = asc::std::move(row);
-    score = 9;
-    ::std::allocator<int> allocator;
-    asc::std::tuple<int, int> allocated(asc::std::allocator_arg, allocator, 4, 5);
-    return asc::std::get<0>(converted) == 2 && asc::std::get<1>(allocated) == 5 &&
-        asc::std::get<1>(snapshot) == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const asc::std::tuple<int, int> interval(row[0], row[0] + row[1]);
+    output[2 * i] = asc::std::get<0>(interval);
+    output[2 * i + 1] = asc::std::get<1>(interval);
 }
 ```
 

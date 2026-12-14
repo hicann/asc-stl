@@ -43,21 +43,23 @@ The Host uses the definition from <time.h>. Device compilation supplies 1 when t
 
 ## Example
 
-Run on one AI Core with room for 3 int values at out in global memory. The supplied record pairs 4 seconds and 125000000 nanoseconds with the UTC base. After checking its base, the kernel writes the whole seconds and remaining milliseconds. Expected output: `[1, 4, 125]`.
+### SIMT · Select UTC-tagged trace records
+
+Each record contains a time base and nanoseconds within a second. Convert `TIME_UTC` records to milliseconds and mark other bases with -1. The default device configuration defines `TIME_UTC` as 1, so `[(1,250000000),(0,250000000)]` yields `[250,-1]`.
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_time_utc(__gm__ int* out)
+__global__ void decode_trace_time(const int* input, int* output, unsigned count)
 {
-    constexpr int requested = TIME_UTC;
-    const s::timespec supplied{4, 125000000L};
-    const int base = TIME_UTC;
-    out[0] = requested > 0;
-    out[1] = base == requested ? static_cast<int>(supplied.tv_sec) : -1;
-    out[2] = base == requested ? static_cast<int>(supplied.tv_nsec / 1000000L) : -1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int base = input[2 * i];
+    const int nanos = input[2 * i + 1];
+    output[i] = base == TIME_UTC ? nanos / 1000000 : -1;
 }
 ```
 

@@ -44,21 +44,37 @@ template<class T, class U> struct is_swappable_with;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_swappable_with_v<int&, long&>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Exchange interval endpoints
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the smaller candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/utility>
 
-void use_trait()
+namespace traits_is_swappable_with {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct point {};
-    // Positive example: lvalues of the same type can be swapped with the generic swap
-    static_assert(asc::std::is_swappable_with<int&, int&>::value);
-    static_assert(asc::std::is_swappable_with_v<point&, point&>);
-    // Counterexample: an int lvalue and a long lvalue cannot be swapped with each other
-    static_assert(!asc::std::is_swappable_with_v<int&, long&>);
+    static_assert(asc::std::is_swappable_with<T&, T&>::value);
+    if (y < x) {
+        asc::std::swap(x, y);
+    }
+    return x;
+}
+}
+
+__global__ void run_is_swappable_with(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_swappable_with::evaluate(left[i], right[i]);
+    }
 }
 ```
 

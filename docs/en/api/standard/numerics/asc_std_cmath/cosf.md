@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the cosine; real 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute in-phase oscillator components
+
+Each SIMT thread processes one record. Example input [0, 0.5, 1] yields approximately [1, 0.87758, 0.5403].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_cosf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::cosf(0.0F);
-    return result == 1.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::cosf(x));
 }
 ```
 

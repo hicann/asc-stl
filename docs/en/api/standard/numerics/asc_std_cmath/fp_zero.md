@@ -46,18 +46,22 @@ Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Compute classification masks for imported floating-point payloads
+
+Each SIMT thread processes one record. Example input [0, +∞, NaN, 2, 1.4013e-45] yields approximately [1, 0, 0, 0, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-#ifndef FP_ZERO
-#error "FP_ZERO is required by this public Header"
-#endif
-
-bool verify_example()
+__global__ void calculate_fp_zero(const float* input, float* output, unsigned count)
 {
-    return asc::std::fpclassify(0.0f) == FP_ZERO;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::fpclassify(x) == FP_ZERO);
 }
 ```
 

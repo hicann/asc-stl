@@ -177,17 +177,23 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Locate the first differing dimension
+
+Compare two two-dimensional shapes. Return 2 if both dimensions match. Use one thread per row in a one-dimensional grid. Input rows `[4, 8, 4, 6], [3, 2, 3, 2]` produce `1, 2`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_mismatch(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::mismatch(values, values + 8, other);
-    return result.first == values + 8 && result.second == other + 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto mismatch = asc::std::mismatch(row, row + 2, row + 2);
+    output[i] = static_cast<int>(mismatch.first - row);
 }
 ```
 

@@ -73,20 +73,23 @@
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### Host 编程：生成四分之一圈相位参考
+
+Host 侧用纯虚数字面量生成单位旋转因子。将 3+4i 左旋四分之一圈，结果为 −4+3i。
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example(long double arg)
-{
-    return asc::std::literals::complex_literals::operator""if(arg);
-}
-
 bool verify_example()
 {
-    const auto result = example(2.0L);
-    return result.real() == 0.0f && result.imag() == 2.0f;
+    using asc::std::literals::complex_literals::operator""if;
+    const asc::std::complex<float> samples[] = {{3.0f, 4.0f}, {0.0f, 2.0f}};
+    asc::std::complex<float> rotated[2];
+    for (unsigned i = 0; i < 2; ++i) {
+        rotated[i] = samples[i] * 1.0if;
+    }
+    return rotated[0] == asc::std::complex<float>(-4.0f, 3.0f)
+        && rotated[1] == asc::std::complex<float>(-2.0f);
 }
 ```
 

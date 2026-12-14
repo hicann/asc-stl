@@ -48,41 +48,102 @@ struct nothrow_t {
 
 ## 调用示例
 
-`out` 指向可容纳 4 个 `int` 的全局内存。nothrow_t 是可显式默认构造的空标签，不能由 int 构造。命名标签及临时标签可传给同一辅助函数；唯一的有效下标 0 读到 7，下标 1 返回空指针。预期写入 `[1, 0, 7, 1]`。
+### SIMD 编程：显式选择可失败的通道查找
+
+具名 nothrow_t 或临时标签都可选择查找重载。下标超出长度时返回空指针。输入 [3,1,5,2] 输出 [12,10]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
 
 ```cpp
 #include <asc/std/new>
+#include "c_api/asc_simd.h"
 #include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API int* find_slot(int* base, int count, int index, s::nothrow_t) noexcept
+namespace nothrow_t_tiles_simd_detail {
+__aicore__ const int* find_scale(const int* scales, int index, asc::std::nothrow_t)
 {
-    return index >= 0 && index < count ? base + index : nullptr;
+    return index >= 0 && index < 2 ? scales + index : nullptr;
 }
 
-extern "C" __global__ __vector__ void example_new_nothrow_t(__gm__ int* out)
+__aicore__ int process(int a, int b)
 {
-    s::nothrow_t tag{};
-    int data[] = {7};
-    out[0] = s::is_empty_v<s::nothrow_t>;
-    out[1] = s::is_constructible_v<s::nothrow_t, int>;
-    out[2] = *find_slot(data, 1, 0, tag);
-    out[3] = find_slot(data, 1, 1, s::nothrow_t{}) == nullptr;
+    static_assert(!asc::std::is_constructible_v<asc::std::nothrow_t, int>);
+    const int scales[] = {2, 4};
+    const asc::std::nothrow_t checked{};
+    const int* scale = find_scale(scales, b, checked);
+    const int* fallback = find_scale(scales, 0, asc::std::nothrow_t{});
+    return a * (scale ? *scale : *fallback);
+}
+}
+
+__global__ __vector__ void nothrow_t_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = nothrow_t_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
 }
 ```
 
-以下是预期被拒绝的 Kernel。当前头文件提供的全局 placement new 重载要求第二个参数是 void*；它未提供接受 asc::std::nothrow_t 的动态分配重载。
+### SIMT 编程：显式选择可失败的通道查找
+
+具名 nothrow_t 或临时标签都可选择查找重载。下标超出长度时返回空指针。输入 [3,1,5,2] 输出 [12,10]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
+
+```cpp
+#include <asc/std/new>
+#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
+
+namespace nothrow_t_tiles_simt_detail {
+CANN_ASC_STL_SIMT_API const int* find_scale(const int* scales, int index, asc::std::nothrow_t)
+{
+    return index >= 0 && index < 2 ? scales + index : nullptr;
+}
+
+CANN_ASC_STL_SIMT_API int process(int a, int b)
+{
+    static_assert(!asc::std::is_constructible_v<asc::std::nothrow_t, int>);
+    const int scales[] = {2, 4};
+    const asc::std::nothrow_t checked{};
+    const int* scale = find_scale(scales, b, checked);
+    const int* fallback = find_scale(scales, 0, asc::std::nothrow_t{});
+    return a * (scale ? *scale : *fallback);
+}
+}
+
+__global__ void nothrow_t_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = nothrow_t_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
+}
+```
+
+以下示例应编译失败。
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/type_traits>
 
-namespace s = asc::std;
-
 extern "C" __global__ __vector__ void rejected_example_new_nothrow_t(__gm__ int* out)
 {
-    void* ptr = ::operator new(sizeof(int), s::nothrow);
+    void* ptr = ::operator new(sizeof(int), asc::std::nothrow);
     out[0] = ptr != nullptr;
 }
 ```

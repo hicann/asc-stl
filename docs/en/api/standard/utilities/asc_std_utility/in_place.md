@@ -46,15 +46,25 @@ inline constexpr const in_place_t in_place;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Construct a workspace extent in place
+
+Use the in-place tag to construct each supplied extent directly in optional storage. One thread handles each record. Input `[[2],[8]]` gives `[[2],[8]]`.
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/std/optional>
 
-auto value = asc::std::in_place;
-
-static_assert(asc::std::is_same_v<asc::std::remove_cv_t<decltype(value)>, asc::std::in_place_t>);
+__global__ void tile_utility_in_place(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::optional<int> extent(asc::std::in_place, raw);
+    output[i] = *extent;
+}
 ```
 
 ## Related APIs

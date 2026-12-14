@@ -56,19 +56,24 @@ static constexpr long long max() noexcept;
 
 ## 调用示例
 
-以一个 SIMT 线程执行，out 指向可写 4 个 int 的全局内存。max() 返回 long long。二元信号量的容量为 1；显式模板实参 3、0 分别给出 3、0。省略模板实参使用 INT_MAX，最后将比较结果写成 1。预期写入 `[1, 3, 0, 1]`。
+### SIMT 编程：限制可同时发布的分块数
+
+每个线程处理一个非负批大小，将本次可发布的分块数限制为三个。输入 [0,1,3,8] 输出 [0,1,3,3]。
+
+按一维网格启动至少与任务数相同的线程，输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore_max(int* out)
+__global__ void limit_inflight_tiles(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::binary_semaphore::max());
-    out[1] = static_cast<int>(s::counting_semaphore<3>::max());
-    out[2] = static_cast<int>(s::counting_semaphore<0>::max());
-    out[3] = s::counting_semaphore<>::max() == INT_MAX;
+    const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < count) {
+        constexpr auto capacity = asc::std::counting_semaphore<3>::max();
+        output[i] = input[i] <= capacity ? input[i] : static_cast<int>(capacity);
+    }
 }
 ```
 

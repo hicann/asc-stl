@@ -73,16 +73,55 @@ template<class... Args> constexpr char* format_to(char* output, format_string<Ar
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程 · 拼接定界的设备诊断行
+
+每线程输出一条 ASCII 记录：先将无符号字节编号转为十进制，随后用 `format_to` 返回的结束指针补写换行。每条记录占独立的 8 字节槽，最长为 `id=255` 加换行和结尾空字符，正好 8 字节。
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void write_trace_rows(const unsigned char* input, char* output, unsigned count)
 {
-    char output[8]{};
-    char* end = asc::std::format_to(output, "{}", 42);
-    return end == output + 2 && output[0] == '4' && output[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char* first = output + 8 * i;
+    char* end = asc::std::format_to(first, "id={}", static_cast<unsigned>(input[i]));
+    *end++ = '\n';
+    *end = '\0';
+}
+```
+
+按一维网格覆盖 `count` 项。输入 `[0, 255]` 时，记录为 `"id=0\n"` 和 `"id=255\n"`。
+
+### SIMD 编程 · 写出每个分块的诊断标签
+
+每个向量核在控制段把自己的分块编号写成 ASCII 文本，再通过 UB 将 32 字节的定长记录搬到 GM。输出首地址按 32 字节对齐，分配 `32 × count` 字节。启动 `count` 个向量核，编号为 0、1 的分块分别写入 `tile=0`、`tile=1`，每条记录的剩余字节为零。
+
+```cpp
+#include <asc/std/format>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void write_tile_header(__gm__ unsigned char* headers, unsigned count)
+{
+    asc_init();
+    const unsigned tile = static_cast<unsigned>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    char label[32] = {};
+    asc::std::format_to(label, "tile={}", tile);
+    __ubuf__ unsigned char row[32];
+    for (unsigned j = 0; j < sizeof(row); ++j) {
+        row[j] = static_cast<unsigned char>(label[j]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(headers + static_cast<asc::std::size_t>(tile) * sizeof(row), row, sizeof(row));
+    asc_sync();
 }
 ```
 

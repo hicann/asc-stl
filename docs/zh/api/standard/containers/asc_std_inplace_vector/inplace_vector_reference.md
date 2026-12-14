@@ -50,16 +50,35 @@ using reference = T&;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每个线程处理一行 4 个候选路由分数，负数表示无效。加 1 校准后读取首个有效路由的分数，空行写 -1。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [9, -1, 5]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::inplace_vector<int, 8>::reference;
-static_assert(::std::is_same_v<alias_type, int&>);
+__global__ void route_reference(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    if (scores.empty()) {
+        output[row] = -1;
+        return;
+    }
+    const Candidates& result = scores;
+    Candidates::reference chosen = scores.front();
+    ++chosen;
+    output[row] = chosen;
+}
 ```
 
 ## 关联API

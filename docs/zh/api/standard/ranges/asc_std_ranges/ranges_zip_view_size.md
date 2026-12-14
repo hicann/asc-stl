@@ -66,19 +66,43 @@ constexpr asc::std::size_t size() const
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查结果。
+### SIMT 编程：按最短行长度累加滤波抽头
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 配对最多三个抽头，权重依次为 1、−1、2，输出点积。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -6。
 
 ```cpp
 #include <asc/std/ranges>
+#include <asc/std/tuple>
 
-bool example()
+namespace row_zip_view_size {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int left[4] = {1, 2, 3, 4};
-    int right[2] = {5, 6};
-    using Base = asc::std::ranges::subrange<int*>;
-    asc::std::ranges::zip_view<Base, Base> view(Base(left, left + 4), Base(right, right + 2));
-    const auto& constant = view;
-    return view.size() == 2 && constant.size() == 2;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row samples(data, data + length);
+    int weights[] = {1, -1, 2};
+    Row taps(weights, weights + 3);
+    asc::std::ranges::zip_view<Row, Row> view(samples, taps);
+    const auto count = view.size();
+    int sum = 0;
+    auto it = view.begin();
+    for (decltype(view.size()) j = 0; j < count; ++j, ++it) {
+        auto pair = *it;
+        sum += asc::std::get<0>(pair) * asc::std::get<1>(pair);
+    }
+    return sum;
+}
+}
+
+__global__ void process_zip_view_size(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_zip_view_size::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

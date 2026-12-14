@@ -60,25 +60,29 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The function takes an int code representable by unsigned char. Decimal digits run from '0' through '9', including both endpoints. The colon follows the upper endpoint. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT programming · parse two-digit class IDs
+
+Each class ID occupies two ASCII bytes. Convert two decimal digits to an ID from 0 to 99. Store the reserved value 255 for an invalid field. Cover `count` items with a one-dimensional grid. The input has `2 × count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isdigit(__gm__ int* out)
+__global__ void parse_class_ids(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isdigit('0') != 0;
-    out[1] = s::isdigit('9') != 0;
-    out[2] = s::isdigit(':') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::isdigit(high_byte) != 0;
-    out[4] = s::isdigit(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int tens = input[2 * i];
+    const int units = input[2 * i + 1];
+    output[i] = asc::std::isdigit(tens) && asc::std::isdigit(units)
+        ? static_cast<unsigned char>(10 * (tens - '0') + units - '0')
+        : 255;
 }
 ```
 
+`"09"`, `"42"`, `"4:"` → `[9, 42, 255]`.
 
 ## Related APIs
 

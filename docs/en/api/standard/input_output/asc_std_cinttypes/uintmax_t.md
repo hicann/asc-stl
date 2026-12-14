@@ -46,22 +46,27 @@ uintmax_t is unsigned and its arithmetic wraps modulo one more than its maximum 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. Unsigned uintmax_t wraps from zero to its maximum when one is subtracted, then back to zero when one is added. Expected output: `[1, 1]`.
+### SIMT programming: build byte offsets for a pitched tensor
+
+During index preprocessing, each thread multiplies one unsigned 32-bit row index by the row pitch to obtain a byte offset from the tensor start. Widening the row index to `asc::std::uintmax_t` before multiplication preserves offsets greater than 32 bits. The product of two unsigned 32-bit values fits the 64-bit `uintmax_t` on 950PR.
+
+`rows` and `offsets` each hold `count` elements. Launch a one-dimensional grid covering the row indices. With `rows = [0, 65536, 65537]` and `row_stride_bytes = 65536`, the output is `[0, 4294967296, 4295032832]`. The kernel builds the offset table without allocating the tensor described by those offsets.
 
 ```cpp
 #include <asc/std/cinttypes>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_uintmax_t(__gm__ int* out)
+__global__ void row_byte_offsets(const unsigned* rows, asc::std::uintmax_t* offsets,
+                                 unsigned count, unsigned row_stride_bytes)
 {
-    using T = s::uintmax_t;
-    const T v = static_cast<T>(0) - static_cast<T>(1);
-    out[0] = (v > 0);
-    out[1] = (v + 1 == 0);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    offsets[i] = static_cast<asc::std::uintmax_t>(rows[i]) * row_stride_bytes;
 }
 ```
 
 ## Related APIs
 
+- [Compute and print a row offset wider than 32 bits in vector-core control code.](priumax.md)
 - [API list for this header](asc_std_cinttypes.md)

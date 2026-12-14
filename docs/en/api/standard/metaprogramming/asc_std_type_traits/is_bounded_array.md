@@ -44,21 +44,34 @@ template<class T> struct is_bounded_array;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_bounded_array_v<int[]>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Process a two-sample storage shape
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_bounded_array {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: int[4] is an array of known bound
-    static_assert(asc::std::is_bounded_array<int[4]>::value);
-    static_assert(asc::std::is_bounded_array_v<char[2]>);
-    // Counterexample: neither an array of unknown bound nor a pointer is an array of known bound
-    static_assert(!asc::std::is_bounded_array_v<int[]>);
-    static_assert(!asc::std::is_bounded_array_v<int*>);
+    static_assert(asc::std::is_bounded_array<T[2]>::value);
+    T pair[2] = {x, y};
+    return pair[0] + pair[1];
+}
+}
+
+__global__ void run_is_bounded_array(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_bounded_array::evaluate(left[i], right[i]);
+    }
 }
 ```
 

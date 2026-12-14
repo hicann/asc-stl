@@ -129,14 +129,79 @@ constexpr long long abs(long long value) noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：绝对残差
+
+每个 SIMT 线程处理一项记录。 输入示例 [-2, 0, 3]，输出约为 [2, 0, 3]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_abs(const float* input, float* output, unsigned count)
 {
-    return asc::std::abs(-2.0F) == 2.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::abs(x));
+}
+```
+
+### SIMD 编程：校准连续通道块
+
+每个向量核读取一个通道系数，在控制代码中取其幅值，将得到的实数增益应用到 8 个连续 float。
+
+```cpp
+#include <asc/std/cmath>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_abs_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_abs_gain(__gm__ float* input, __gm__ float* scales,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const float scale = scales[tile];
+    const float gain = asc::std::abs(scale);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_abs_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
+}
+```
+
+### SIMT 编程：提取包络
+
+输入按实部、虚部交错存储。每个线程处理一个频点，写出以 float 表示的模。
+
+```cpp
+#include <asc/std/cmath>
+#include <asc/std/complex>
+
+__global__ void transform_iq_abs(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> z(input[2 * i], input[2 * i + 1]);
+    const auto result = asc::std::abs(z);
+    output[i] = result;
 }
 ```
 

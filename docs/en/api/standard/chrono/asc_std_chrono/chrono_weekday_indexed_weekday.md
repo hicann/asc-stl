@@ -57,16 +57,23 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies weekday, index in that order. Extract the weekday field for dispatch. Inputs [4, 5, 5, 2, 0, 1] produce [4, 5, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_indexed_weekday(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday_indexed value{asc::std::chrono::weekday{4}, 4};
-    return value.weekday().c_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[2 * row]);
+    const unsigned index = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::weekday_indexed;
+    Rule rule{asc::std::chrono::weekday{weekday}[index]};
+    output[row] = static_cast<int>(rule.weekday().c_encoding());
 }
 ```
 

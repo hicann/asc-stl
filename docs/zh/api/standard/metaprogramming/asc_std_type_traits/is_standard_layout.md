@@ -46,25 +46,31 @@ template<class T> struct is_standard_layout;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：读取通道偏置描述符
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_standard_layout {
+struct Channel final { int bias; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct mixed {
-        int a;
+    static_assert(asc::std::is_standard_layout<Channel>::value);
+    const Channel channel{y};
+    return x + channel.bias;
+}
+}
 
-    private:
-        int b;
-    };
-    struct plain {};
-    // 正例：标量类型与成员访问权限一致的类是标准布局类型
-    static_assert(asc::std::is_standard_layout<int>::value);
-    static_assert(asc::std::is_standard_layout_v<plain>);
-    // 反例：公有与私有数据成员混布的类不是标准布局类型
-    static_assert(!asc::std::is_standard_layout_v<mixed>);
+__global__ void run_is_standard_layout(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_standard_layout::evaluate(left[i], right[i]);
+    }
 }
 ```
 

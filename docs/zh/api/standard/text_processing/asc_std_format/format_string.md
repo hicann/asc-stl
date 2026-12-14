@@ -51,14 +51,28 @@ template<class ...Args> using format_string = basic_format_string<char, type_ide
 
 ## 调用示例
 
-以下片段选用具体模板实参展示别名类型。
+### SIMT 编程 · 将通道掩码写成十六进制标签
+
+每个线程将一个 8 位掩码写入独立的 8 字节槽，格式类型 `format_string<unsigned>` 与调用时的无符号实参一致。`{:X}` 使用大写十六进制。
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-constexpr asc::std::format_string<int> example("{}");
-static_assert(example.size() == 2 && example.data()[0] == '{' && example.data()[1] == '}');
+__global__ void label_channel_masks(const unsigned char* input, char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::format_string<unsigned> pattern("M:{:X}");
+    char* first = output + 8 * i;
+    char* end = asc::std::format_to(first, pattern, static_cast<unsigned>(input[i]));
+    *end = '\0';
+}
 ```
+
+一维网格覆盖 `count` 个掩码。输入 `[10, 240]` 时，输出槽依次保存 `M:A`、`M:F0` 和各自的结尾空字符。
 
 ## 关联API
 

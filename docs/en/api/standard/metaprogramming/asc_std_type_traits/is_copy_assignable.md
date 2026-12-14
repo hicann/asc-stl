@@ -44,23 +44,35 @@ template<class T> struct is_copy_assignable;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_copy_assignable_v<const int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Update a local reduction candidate
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_copy_assignable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_copy {};
-    struct no_copy { no_copy& operator=(const no_copy&) = delete; };
-    // Positive example: both int and sample_copy are copy assignable
-    static_assert(asc::std::is_copy_assignable<int>::value);
-    static_assert(asc::std::is_copy_assignable_v<sample_copy>);
-    // Counterexample: const int and no_copy with a deleted copy assignment operator are not copy assignable
-    static_assert(!asc::std::is_copy_assignable_v<const int>);
-    static_assert(!asc::std::is_copy_assignable_v<no_copy>);
+    static_assert(asc::std::is_copy_assignable<T>::value);
+    T candidate{};
+    candidate = x;
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_copy_assignable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_copy_assignable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -49,13 +49,32 @@ inline constexpr bool is_unbounded_array_v = is_unbounded_array<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：处理成对采样的存储形状
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_unbounded_array_v<int>) == false);
-static_assert(asc::std::is_unbounded_array_v<int[]>);
+namespace traits_is_unbounded_array_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_unbounded_array_v<T[]>);
+    T available[] = {x, y};
+    const T* start = available;
+    return start[0] + start[1];
+}
+}
+
+__global__ void run_is_unbounded_array_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_unbounded_array_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

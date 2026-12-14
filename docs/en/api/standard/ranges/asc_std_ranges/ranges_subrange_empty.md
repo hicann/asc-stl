@@ -57,21 +57,31 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Read a subrange bounded by the valid length
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_subrange_empty {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    Base view(values, values + 4);
-    return !view.empty();
+    asc::std::ranges::subrange<int*> view(data, data + length);
+    return view.empty() ? 0 : *view.begin();
+}
+}
+
+__global__ void process_subrange_empty(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_subrange_empty::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

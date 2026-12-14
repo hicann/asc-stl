@@ -58,18 +58,62 @@ Host 转发到系统 ::clock()，返回进程消耗的处理器时间；系统�
 
 ## 调用示例
 
-`out` 指向可容纳 1 个 `int` 的全局内存。连续两次读取同一执行单元的本地计数。示例在计数器未回绕的两次读取间检查次序，允许两个读数相同。读数是 tick，不能用来获取当前日期。预期写入 `[1]`。
+### SIMT · 记录窗口累加的本地 tick 数
+
+每个线程对一行 4 个字节值（以整数保存）求和。相邻两个输出分别是和及同一线程两次 `clock()` 的 tick 差；计数饱和到 `INT_MAX`。输入 `[1,2,3,4]` 的和为 10，实际 tick 数由硬件执行决定。
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_clock(__gm__ int* out)
+__global__ void measure_window_sum(const int* input, int* output, unsigned count)
 {
-    const s::clock_t begin = s::clock();
-    const s::clock_t end = s::clock();
-    out[0] = end >= begin;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto begin = static_cast<unsigned long long>(asc::std::clock());
+    int sum = 0;
+    for (unsigned j = 0; j < 4; ++j) {
+        sum += input[4 * i + j];
+    }
+    const auto ticks = static_cast<unsigned long long>(asc::std::clock()) - begin;
+    output[2 * i] = sum;
+    output[2 * i + 1] = ticks > 2147483647ULL ? 2147483647 : static_cast<int>(ticks);
+}
+```
+
+### SIMD · 记录向量核搬运一行特征所用的 tick
+
+每核搬运 8 个整数，在同一核内读取两次 `clock()`，第二次读取前等待搬运结束。为每行分配 16 个输出整数，前 8 个存数据，第 9 个存饱和到 `INT_MAX` 的本地 tick 差，余下清零。输入、输出首地址均按 32 字节对齐，启动 `count` 个向量核。
+
+```cpp
+#include <asc/std/ctime>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void time_feature_copy(__gm__ int* data, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    __ubuf__ int tile[8], report[8];
+    const auto begin = static_cast<unsigned long long>(asc::std::clock());
+    asc_copy_gm2ub(tile, data + 8 * row, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 16 * row, tile, sizeof(tile));
+    asc_sync();
+    const auto ticks = static_cast<unsigned long long>(asc::std::clock()) - begin;
+    report[0] = ticks > 2147483647ULL ? 2147483647 : static_cast<int>(ticks);
+    for (unsigned j = 1; j < 8; ++j) {
+        report[j] = 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 16 * row + 8, report, sizeof(report));
+    asc_sync();
 }
 ```
 

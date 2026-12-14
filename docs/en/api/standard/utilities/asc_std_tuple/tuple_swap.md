@@ -58,16 +58,26 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the objects are still valid.
+### SIMT · Exchange candidate coordinates
+
+Swap a pair of coordinate descriptors and publish the current selection. One thread handles each record. Input `[[2,8,4,3],[1,2,3,4]]` gives `[[4,3],[3,4]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_swap(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, int> left(1, 2), right(3, 4);
-    left.swap(right);
-    return asc::std::get<0>(left) == 3 && asc::std::get<1>(right) == 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    auto active = asc::std::make_tuple(row[0], row[1]);
+    auto pending = asc::std::make_tuple(row[2], row[3]);
+    active.swap(pending);
+    output[2 * i] = asc::std::get<0>(active);
+    output[2 * i + 1] = asc::std::get<1>(active);
 }
 ```
 

@@ -47,23 +47,59 @@ using type = ratio<num, den>;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。嵌套类型 type 使用约分后的两个整数重新组成 ratio。6/−8 与 −3/4 数值相同，但原始模板实参不同，原始类型和约分类型也不同。零值的约分类型是 ratio<0,1>。重复归约不再改变类型。ratio_equal 比较分数的数值，因此对原始和归约类型返回真。预期写入 `[1, 0, 1, 1, 1]`。
+### SIMT 编程：复用约分后的坐标比例
+
+输入是压缩特征图的连续坐标。编译期得到比例，然后按 3/4 换算。 一维网格覆盖实际元素数，尾部线程直接返回。
 
 ```cpp
 #include <asc/std/ratio>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio_type(__gm__ int* out)
+__global__ void apply_ratio_type(const float* input, float* output, unsigned count)
 {
-    using input = s::ratio<6, -8>;
-    using reduced = input::type;
-    out[0] = s::is_same_v<reduced, s::ratio<-3, 4>>;
-    out[1] = s::is_same_v<input, reduced>;
-    out[2] = s::is_same_v<s::ratio<0, -8>::type, s::ratio<0>>;
-    out[3] = s::is_same_v<reduced::type, reduced>;
-    out[4] = s::ratio_equal<input, reduced>::value;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio<9, 12>::type;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD 编程：复用约分后的坐标比例的连续块处理
+
+输入是压缩特征图的连续坐标。编译期得到比例，然后按 3/4 换算。 每核一次将 8 个 float 搬入本地缓冲区，在向量寄存器内乘以同一系数。
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ratio_type_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_ratio_type_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio<9, 12>::type;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ratio_type_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

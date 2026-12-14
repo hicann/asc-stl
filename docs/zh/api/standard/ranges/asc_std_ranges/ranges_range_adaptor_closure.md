@@ -48,25 +48,48 @@ class range_adaptor_closure;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 编程：组合有效窗口的截取步骤
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -8。
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/utility>
 
-struct first_two : asc::std::ranges::range_adaptor_closure<first_two> {
+namespace row_range_adaptor_closure {
+struct FirstTwo : asc::std::ranges::range_adaptor_closure<FirstTwo> {
     template<class R>
-    auto operator()(R&& range) const
+    CANN_ASC_STL_API auto operator()(R&& range) const
     {
         return asc::std::ranges::views::take(asc::std::forward<R>(range), 2);
     }
 };
 
-bool example()
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[3] = {1, 2, 3};
-    auto result = values | first_two{};
-    return result.size() == 2 && *result.begin() == 1;
+    auto row = asc::std::ranges::subrange<int*>(data, data + length);
+    auto view = row | asc::std::ranges::views::drop(1) | FirstTwo{};
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_range_adaptor_closure(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_range_adaptor_closure::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

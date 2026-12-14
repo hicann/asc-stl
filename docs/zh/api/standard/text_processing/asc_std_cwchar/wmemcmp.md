@@ -65,20 +65,22 @@ int wmemcmp(const wchar_t* left, const wchar_t* right, size_t count) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 比较可能含零的分箱标识
+
+每行由两个双码元键组成，内嵌的零参与比较。 一维网格每线程处理一行。输入 `[0,65,0,66,0,65,0,65]` 得到 `[0,1]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right, asc::std::size_t count)
+__global__ void equal_bin_codes(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemcmp(left, right, count);
-}
-
-bool verify_example()
-{
-    return example(L"abc", L"abc", 3) == 0 && example(L"abc", L"abd", 3) < 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    output[i] = asc::std::wmemcmp(row, row + 2, 2) == 0;
 }
 ```
 

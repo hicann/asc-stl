@@ -46,22 +46,30 @@ template<typename Fm, typename To> struct is_nothrow_convertible;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Promote a compact label into an index
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_nothrow_convertible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct target {};
-    struct source {
-        operator target() { throw 0; }
-    };
-    // Positive example: the built-in conversion from int to long does not throw
-    static_assert(asc::std::is_nothrow_convertible<int, long>::value);
-    static_assert(asc::std::is_nothrow_convertible_v<int, long>);
-    // Counterexample: the conversion operator may throw
-    static_assert(!asc::std::is_nothrow_convertible_v<source, target>);
+    static_assert(asc::std::is_nothrow_convertible<short, T>::value);
+    const short packed = static_cast<short>(x);
+    return static_cast<T>(packed);
+}
+}
+
+__global__ void run_is_nothrow_convertible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_nothrow_convertible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

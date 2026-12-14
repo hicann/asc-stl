@@ -41,7 +41,6 @@ Member of: [`asc::std::bitset`](bitset.md).
 constexpr bitset<Size> operator~() const noexcept;
 ```
 
-
 ## Parameters
 
 No parameters.
@@ -58,20 +57,24 @@ No parameters.
 
 ## Example
 
-The following Host snippet demonstrates a concrete call with an 8-bit bitset; indices must be within the valid range.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Invert selected channels to produce the skip mask. Rows (15,6), (255,255), (0,1) yield [249, 0, 255].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const asc::std::bitset<8>& bits)
+__global__ void channels_bitset_operator_bit_not(const unsigned* input, unsigned* output, unsigned count)
 {
-    return (~bits);
-}
-
-bool verify_example()
-{
-    const asc::std::bitset<8> bits(3u);
-    return example(bits).to_ulong() == 252u;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested & available;
+    selected = ~selected;
+    output[row] = selected.to_ulong();
 }
 ```
 

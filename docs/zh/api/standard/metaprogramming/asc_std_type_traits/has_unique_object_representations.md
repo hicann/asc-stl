@@ -46,19 +46,30 @@ template<class T> struct has_unique_object_representations;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：按字节去重定宽标签
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-void use_trait()
+namespace traits_has_unique_object_representations {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct Padded { char c; int i; }; // 含填充字节的局部类型
-    // 无填充的类型对象表示唯一
-    static_assert(asc::std::has_unique_object_representations<int>::value);
-    static_assert(asc::std::has_unique_object_representations_v<unsigned char>);
-    // 反例：填充字节使对象表示不唯一
-    static_assert(!asc::std::has_unique_object_representations_v<Padded>);
+    static_assert(asc::std::has_unique_object_representations<T>::value);
+    return asc::std::memcmp(&x, &y, sizeof(T)) == 0;
+}
+}
+
+__global__ void run_has_unique_object_representations(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_has_unique_object_representations::evaluate(left[i], right[i]);
+    }
 }
 ```
 

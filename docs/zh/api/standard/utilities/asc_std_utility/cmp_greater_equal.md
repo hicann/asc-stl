@@ -70,19 +70,24 @@ template<class T, class U> constexpr bool cmp_greater_equal(T left, U right) noe
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+### SIMT · 比较带符号的坐标与无符号边界
+
+按数学关系 `>=` 比较。负坐标不会因转换为无符号数而改变次序，边界字段须为非负数。 一维网格每线程处理一条。输入 `[[-1,2],[2,2],[4,2]]` 得到 `[[0],[1],[1]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_utility_cmp_greater_equal(const int* input, int* output, unsigned count)
 {
-    return asc::std::cmp_greater_equal(2u, 1);
-}
-
-bool verify_example()
-{
-    return example();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const int coordinate = row[0];
+    const auto boundary = static_cast<unsigned>(row[1]);
+    output[i] = asc::std::cmp_greater_equal(coordinate, boundary);
 }
 ```
 

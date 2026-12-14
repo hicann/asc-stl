@@ -47,16 +47,24 @@ using value_type = T;
 
 ## Example
 
-The following Host example checks the alias or tag result with concrete types and an independent expectation.
+### SIMT · Use the declared index type for the final channel
+
+Use the sequence value_type for a channel index and load the final entry of a fixed-width row. One thread handles each record. Input `[[2,3,5],[1,4,7]]` gives `[[5],[7]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_utility_integer_sequence_value_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::integer_sequence<int, 1, 2, 3>::value_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    using Channels = asc::std::integer_sequence<unsigned, 0, 1, 2>;
+    constexpr Channels::value_type last = 2;
+    output[i] = row[last];
 }
 ```
 

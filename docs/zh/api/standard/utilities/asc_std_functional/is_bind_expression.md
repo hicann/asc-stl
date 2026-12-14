@@ -46,19 +46,28 @@ template<class T> struct is_bind_expression;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：预绑定通道校准参数
+
+把当前通道的偏置绑定到加法，实际数据在调用时传入。
 
 ```cpp
 #include <asc/std/functional>
 
-int add(int left, int right) { return left + right; }
-
-bool example()
+namespace functional_is_bind_expression {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    auto bound = asc::std::bind(add, asc::std::placeholders::_1, 2);
-    static_assert(asc::std::is_bind_expression<decltype(bound)>::value);
-    static_assert(!asc::std::is_bind_expression<int>::value);
-    return bound(3) == 5;
+    auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
+    static_assert(asc::std::is_bind_expression<decltype(add_bias)>::value);
+    return add_bias(x);
+}
+}
+
+__global__ void apply_is_bind_expression(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_is_bind_expression::apply(input[i], parameter[i]);
+    }
 }
 ```
 

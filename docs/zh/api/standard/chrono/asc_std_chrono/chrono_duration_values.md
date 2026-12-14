@@ -54,16 +54,21 @@ template<class Rep> struct duration_values;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+每条记录读取一个已知毫秒数。将负的观测延迟裁剪为零。 输入 [-20, 0, 30]，按行输出 [0, 0, 30]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_values(const int* input, int* output, unsigned count)
 {
-    return asc::std::chrono::duration_values<int>::zero() == 0 &&
-        asc::std::chrono::duration_values<int>::min() < 0 &&
-        asc::std::chrono::duration_values<int>::max() > 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Bounds = asc::std::chrono::duration_values<int>;
+    const int lag = input[row];
+    output[row] = lag < Bounds::zero() ? Bounds::zero() : lag;
 }
 ```
 

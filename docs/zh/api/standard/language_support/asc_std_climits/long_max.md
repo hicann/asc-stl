@@ -40,18 +40,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<long>::max()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过上界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：转换有符号字节偏移
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。某些索引接口接受 `long` 并保留 −1 表示无效。转换无符号字节偏移前，与 `LONG_MAX` 比较。输入 `[0,LONG_MAX,ULONG_MAX]` 得到 `[0,LONG_MAX,-1]`。950PR 的 LP64 环境中 `long` 为 64 位。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_long_max(__gm__ int* out)
+__global__ void fit_signed_offsets(const unsigned long* byte_offsets, long* signed_offsets, unsigned count)
 {
-    using T = long;
-    const T edge = LONG_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto byte = byte_offsets[i];
+    signed_offsets[i] = byte <= static_cast<unsigned long>(LONG_MAX) ? static_cast<long>(byte) : -1L;
 }
 ```
 

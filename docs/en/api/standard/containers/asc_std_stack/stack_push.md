@@ -79,22 +79,35 @@ No return value.
 
 ## Example
 
-The following Host snippet explicitly provides a standard container as the underlying storage; on the device side, a container callable at the target location must be provided.
+Each thread schedules up to four tiles, ignoring zero and normalizing negative IDs by magnitude. Dispatch order is LIFO. Report the first ID to dispatch, or zero for an empty row. Input rows [2,5,0,3], [0,0,0,0], [-4,1,0,0] yield [3, 0, 1].
 
 ```cpp
 #include <asc/std/stack>
-#include <memory>
-#include <deque>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::stack<int, TileBuffer>;
+
+__global__ void dispatch_stack_push(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::stack<int, ::std::deque<int>>;
-    sequence values;
-    values.push(3);
-    values.push(7);
-    const bool first = values.size() == 2 && values.top() == 7;
-    values.pop();
-    return first && values.size() == 1 && values.top() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.top();
 }
 ```
 

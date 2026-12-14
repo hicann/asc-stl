@@ -63,18 +63,29 @@ T 和 U 是要一起检查的两个类型，可分别带 const、volatile 或引
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。int 和 short 可以跨类型比较。普通 int 和指针无法互相比较。增加所指对象的 const 限定不妨碍两个地址做相等比较。预期写入 `[1, 0, 1]`。
+### SIMT 编程：比对宽标签与紧凑标签
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。 示例中所有窄格式值均位于 short 的表示范围内。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_equality_comparable_with(__gm__ int* out)
+namespace concept_equality_comparable_with {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::equality_comparable_with<int, short>;
-    out[1] = s::equality_comparable_with<int*, int>;
-    out[2] = s::equality_comparable_with<int*, const int*>;
+    static_assert(asc::std::equality_comparable_with<T, short>);
+    return x == static_cast<short>(y) ? 1 : 0;
+}
+}
+
+__global__ void apply_equality_comparable_with(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_equality_comparable_with::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -70,19 +70,32 @@ template<class Ret, class Fn, class ...Args> constexpr Ret invoke_r(Fn&& functio
 
 ## Example
 
-The following Host snippet demonstrates the interface call with concrete objects.
+### SIMT programming: Invoke a zero-point correction member
+
+The descriptor stores the quantization zero point. Invoke its correction member through a pointer and subtract the zero point from the sample.
 
 ```cpp
 #include <asc/std/functional>
 
-decltype(auto) example()
+namespace functional_invoke_r {
+struct Calibration {
+    int zero;
+    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+};
+
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::invoke_r<int>([](int value) { return value + 1; }, 3);
+    const Calibration channel{y};
+    return asc::std::invoke_r<int>(&Calibration::center, channel, x);
+}
 }
 
-bool verify_example()
+__global__ void apply_invoke_r(const int* input, const int* parameter, int* output, unsigned count)
 {
-    return example() == 4;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_invoke_r::apply(input[i], parameter[i]);
+    }
 }
 ```
 

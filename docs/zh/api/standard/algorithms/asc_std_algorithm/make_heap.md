@@ -96,20 +96,25 @@ constexpr void make_heap(RandomAccessIterator first, RandomAccessIterator last);
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 取得分块任务的最高优先级
+
+每个线程独立处理四项局部候选并输出一个统计值。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `9, 4`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_make_heap(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::make_heap(values, values + 8);
-    for (int index = 1; index < 8; ++index) { if (values[(index - 1) / 2] < values[index]) return false; }
-    int counts[9] = {};
-    for (int value : values) { if (value < 1 || value > 8) return false; ++counts[value]; }
-    for (int value = 1; value <= 8; ++value) { if (counts[value] != 1) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::make_heap(values, values + 4);
+    output[i] = values[0];
 }
 ```
 

@@ -46,14 +46,27 @@ template<class T = void> struct negate;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Reverse residual directions
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_negate {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::negate<int>{}(3) == -3;
+    const asc::std::negate<int> operation{};
+    return operation(x);
+}
+}
+
+__global__ void apply_negate(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_negate::apply(input[i], parameter[i]);
+    }
 }
 ```
 

@@ -79,20 +79,26 @@ friend constexpr bool operator!=(const OtherMapping& left, const mapping& right)
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一个分块。缓存的张量有两行三列。判断新分块高度变化时映射是否必须更新。 输入 [2,1] 时输出 [0, 1]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_layout_stride_mapping_operator_not_equal(const int* input, int* output, unsigned count)
 {
-    using shape_type = asc::std::extents<asc::std::size_t, 2, 3>;
-    using mapping_type = asc::std::layout_stride::mapping<shape_type>;
-    const asc::std::array<asc::std::size_t, 2> strides{{3, 1}};
-    const mapping_type first(shape_type{}, strides);
-    const mapping_type second(shape_type{}, strides);
-    return !(first != second);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_stride::mapping<Shape>;
+    const Shape original(2), incoming(input[row]);
+    const asc::std::array<int, 2> pitch{{4, 1}};
+    const Mapping first(original, pitch), second(incoming, pitch);
+    output[row] = first != second;
 }
 ```
 

@@ -80,19 +80,30 @@ basic_string(const CharT* pointer, const Allocator& allocator);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每线程读取一个 4 字节 ASCII 标签，遇到零就结束。每线程使用独立的 64 字节 GM 工作区，调用者须提供至少 64 × count 字节。在四字节字段后补零，将终止字符串传给带显式分配器的构造函数，输出长度。 输入 “ab”、填满字段的 “xyzz”、全零字段，得到 [2, 4, 0]。
 
 ```cpp
-#include <memory>
-#include <string>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__global__ void labels_basic_string_basic_string(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using string_type = asc::std::basic_string<char, ::std::char_traits<char>, ::std::allocator<char>>;
-    string_type text(::std::allocator<char>{});
-    text += "hi";
-    return text.size() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    char field[5]{};
+    for (unsigned k = 0; k < 4; ++k) {
+        field[k] = input[4 * row + k];
+    }
+    Label tag(field, alloc);
+    output[row] = static_cast<int>(tag.length());
 }
 ```
 

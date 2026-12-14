@@ -141,39 +141,50 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-For a single-core launch, `out` must hold at least 16 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. Each prefix includes the current element. The calls compute running sums, running products, and running products starting from 10. The in-place scan starts at 4 and includes each new input before writing the sum. Its last value is 0. An empty input returns the original output pointer. Expected output in order: `[3, 2, 5, 9, 3, 2, 6, 24, 3, 20, 60, 240, 2, 5, 0, 1]`.
+### SIMT · Build cumulative histogram counts
+
+Each thread reads four nonnegative bin counts. The default inclusive sum includes the current bin, so the last output is the group sample count. [2, 0, 3, 1] yields [2, 2, 5, 6]. The total must fit in int.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_inclusive_scan(__gm__ int* out)
+__global__ void histogram_cdf(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::inclusive_scan(data, data + 3, result);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::inclusive_scan(data, data + 3, result, s::multiplies<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    end = s::inclusive_scan(data, data + 3, result, s::multiplies<int>{}, 10);
-    out[8] = end - result;
-    out[9] = result[0];
-    out[10] = result[1];
-    out[11] = result[2];
-    int same[] = {-2, 3, -5};
-    s::inclusive_scan(same, same + 3, same, s::plus<int>{}, 4);
-    out[12] = same[0];
-    out[13] = same[1];
-    out[14] = same[2];
-    out[15] = s::inclusive_scan(same, same, same) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* bins = input + 4 * i;
+    asc::std::inclusive_scan(bins, bins + 4, output + 4 * i);
+}
+```
+
+### SIMT · Track running peaks across chunks
+
+Each record holds a history flag (0 or 1), a previous peak and three samples. One thread scans a chunk with the maximum operation. A fresh sequence uses the overload without an initial value. A continuing chunk starts with the previous peak. [0, 0, 3, 1, 5] yields [3, 3, 5] and [1, 6, 3, 1, 5] yields [6, 6, 6].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void running_peak(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 5 * i;
+    const int* samples = record + 2;
+    int* result = output + 3 * i;
+    auto maximum = [](int a, int b) { return a < b ? b : a; };
+    if (record[0] != 0) {
+        asc::std::inclusive_scan(samples, samples + 3, result, maximum, record[1]);
+    } else {
+        asc::std::inclusive_scan(samples, samples + 3, result, maximum);
+    }
 }
 ```
 

@@ -8,7 +8,7 @@
 #include <asc/std/limits>
 ```
 
-按查询类型阅读 [numeric_limits](numeric_limits.md) 的成员表与 Kernel 示例；它同时说明整数、浮点数、未特化类型以及有条件启用的低精度格式。舍入方式和次正规数相关枚举列在下表。
+[numeric_limits](numeric_limits.md) 的成员表列出各项数值特征，示例用类型的边界值初始化最大池化结果并将像素值转换为字节。另见[权重存储中的次正规数](float_denorm_style.md)和[舍入误差检查](float_round_style.md)。
 
 ## API列表
 

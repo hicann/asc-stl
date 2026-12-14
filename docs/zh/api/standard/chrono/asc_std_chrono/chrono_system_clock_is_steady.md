@@ -47,16 +47,23 @@ static constexpr bool is_steady = false;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+输入为 Host 已采集的系统时间戳（纳秒）。在设备上将刻度封装为时间点，记录距纪元的刻度数。此时钟未承诺单调。 输入 [0, 1709164800000000345, -1]，按行输出 [0, 1709164800000000345, -1]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_system_clock_is_steady(const long long* input, long long* output, unsigned count)
 {
-    static_assert(!asc::std::chrono::system_clock::is_steady);
-    asc::std::chrono::system_clock::time_point epoch{};
-    return epoch.time_since_epoch().count() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Clock = asc::std::chrono::system_clock;
+    const Clock::rep raw = input[row];
+    const Clock::time_point report{Clock::duration{raw}};
+    static_assert(!Clock::is_steady);
+    output[row] = static_cast<long long>(report.time_since_epoch().count());
 }
 ```
 

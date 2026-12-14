@@ -66,17 +66,25 @@ template<class ...T> [[nodiscard]] constexpr tuple<T&&...> forward_as_tuple(T&&.
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT · Update scratch capacity through a tuple of references
+
+Bind only the live local extent to the forwarding tuple and emit the updated capacity. One thread handles each record. Input `[[0],[4],[8]]` gives `[[2],[6],[10]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_forward_as_tuple(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    auto selected = asc::std::forward_as_tuple(value);
-    asc::std::get<0>(selected) = 7;
-    return value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int extent = raw;
+    auto fields = asc::std::forward_as_tuple(extent);
+    asc::std::get<0>(fields) += 2;
+    output[i] = extent;
 }
 ```
 

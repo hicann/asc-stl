@@ -64,14 +64,24 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Locate the background tag
+
+Return the position of the first background tag, or four if absent. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `1, 4`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_find(const int* input, int* output, unsigned count)
 {
-    int values[] = {3, 1, 4};
-    auto result = asc::std::ranges::find(values, 1);
-    return result == values + 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const auto match = asc::std::ranges::find(values, 0);
+    output[i] = static_cast<int>(match - values);
 }
 ```
 

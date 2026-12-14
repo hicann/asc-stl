@@ -49,12 +49,28 @@ inline constexpr bool is_abstract_v = is_abstract<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host programming: Manage Host calibration policies
+
+Check the policy interface before building the operator on the Host, then invoke a concrete calibration policy through its base.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_abstract_v<int>) == false);
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
+{
+    struct Bias final : Policy {
+        int apply(int x) const override { return x + 2; }
+    };
+    static_assert(asc::std::is_abstract_v<Policy>);
+    const Bias policy{};
+    const Policy& active = policy;
+    return active.apply(3) == 5 && active.apply(-2) == 0;
+}
 ```
 
 ## Related APIs

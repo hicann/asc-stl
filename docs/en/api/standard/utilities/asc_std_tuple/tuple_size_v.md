@@ -46,15 +46,23 @@ template<class T> inline constexpr size_t tuple_size_v = tuple_size<T>::value;
 
 ## Example
 
-The following Host example shows this interface with concrete inputs and a checkable result.
+### SIMT · Index packed records using their tuple arity
+
+Use the descriptor arity for packed row addressing and emit the second field. One thread handles each record. Input `[[2,8],[4,3]]` gives `[[8],[3]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_size_v(const int* input, int* output, unsigned count)
 {
-    static_assert(asc::std::tuple_size_v<asc::std::tuple<int, char>> == 2);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Fields = asc::std::tuple<int, unsigned>;
+    constexpr auto width = asc::std::tuple_size_v<Fields>;
+    output[i] = input[width * i + 1];
 }
 ```
 

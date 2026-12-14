@@ -49,12 +49,32 @@ inline constexpr bool is_final_v = is_final<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：读取通道偏置描述符
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_final_v<int>) == false);
+namespace traits_is_final_v {
+struct Channel final { int bias; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_final_v<Channel>);
+    const Channel channel{y};
+    return x + channel.bias;
+}
+}
+
+__global__ void run_is_final_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_final_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

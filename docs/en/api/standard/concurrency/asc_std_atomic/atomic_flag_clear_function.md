@@ -62,17 +62,42 @@ No return value.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Release a tile reservation
+
+Two threads use the same reservation flag in successive phases. Boolean outputs encode clear as 0 and set as 1. The last output is the tile identifier available to the next stage. Input [8] gives [1,0,8].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_flag_clear_function_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic_flag flag{};
-    flag.test_and_set();
-    asc::std::atomic_flag_clear(&flag);
-    return !flag.test_and_set();
+    using Cell = asc::std::atomic_flag;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        cell->test_and_set();
+        output[0] = cell->test();
+        asc::std::atomic_flag_clear(cell);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = cell->test();
+        cell->test_and_set();
+        asc::std::atomic_flag_clear(cell);
+        output[2] = cell->test() ? -1 : input[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

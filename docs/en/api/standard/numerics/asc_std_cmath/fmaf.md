@@ -69,14 +69,23 @@ The return type is determined per prototype (`float`). Returns the product plus 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute single-rounding affine calibrations
+
+Each SIMT thread processes one record. Example input [-2, 0, 3] with second inputs [−1, 2, 1] yields approximately [2.25, 0.25, 3.25].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_fmaf(const float* input, const float* reference, float* output, unsigned count)
 {
-    return asc::std::fmaf(2.0F, 3.0F, 1.0F) == 7.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T y = reference[i];
+    output[i] = static_cast<T>(asc::std::fmaf(x,y,T(0.25)));
 }
 ```
 

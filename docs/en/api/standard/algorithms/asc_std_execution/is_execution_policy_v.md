@@ -47,25 +47,100 @@ When inspecting a policy constant or reference, decide whether to remove top-lev
 
 ## Example
 
-`out` points to global memory with room for 7 `int` values. The template argument is the type to inspect. It recognizes all four unqualified policy types. An integer, the const-qualified type of `seq`, and a reference each give false. The variable template directly supplies a bool. The last two checks use the same named constant. Its lvalue reference type is rejected. Removing the reference and then the top-level const recovers the policy type. Expected output: `[1, 1, 0, 0, 0, 0, 1]`.
+### SIMD programming: Constrain scheduling for peak merging
+
+Launch two vector cores. The caller-defined process function interprets the parallel tag by striping independent rows across cores. The vector operation computes the elementwise maximum of two feature branches. Remove references and cv-qualifiers before checking the policy. Scheduling is implemented by this kernel. The data path uses Ascend C vector instructions.
+
+GM buffers start on at least 32-byte boundaries. Each has rows physical records of 64 floats (256 bytes) each. For columns from 1 to 64 the mask updates the leading columns and copies the rest from the first input. DMA transfers the full final physical row. Zero rows, zero columns or more than 64 columns cause no stores. MTE2 precedes vector processing, V precedes MTE3, and the next DMA load waits for the preceding writeback before reusing UB. With columns = 2, let the first input rows start with [2,−3] and [1,4], and the second input rows with [5,1] and [2,−6]. The two output prefixes are [5,1], [2,4]. Scalar control only issues transfers and advances the loop. MTE and V exchange the UB data. The final asc_sync waits for outstanding work before returning.
 
 ```cpp
 #include <asc/std/execution>
 #include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_execution_is_execution_policy_v(__gm__ int* out)
+namespace is_execution_policy_v_simd_detail {
+__simd_vf__ inline void transform(__ubuf__ float* values, __ubuf__ float* rhs, unsigned valid)
 {
-    out[0] = s::is_execution_policy_v<s::execution::sequenced_policy> && s::is_execution_policy_v<s::execution::parallel_policy>;
-    out[1] = s::is_execution_policy_v<s::execution::unsequenced_policy> && s::is_execution_policy_v<s::execution::parallel_unsequenced_policy>;
-    out[2] = s::is_execution_policy_v<int>;
-    out[3] = s::is_execution_policy_v<decltype(s::execution::seq)>;
-    out[4] = s::is_execution_policy_v<s::execution::sequenced_policy&>;
-    using argument = decltype((s::execution::seq));
-    using bare = s::remove_cv_t<s::remove_reference_t<argument>>;
-    out[5] = s::is_execution_policy_v<argument>;
-    out[6] = s::is_execution_policy_v<bare>;
+    vector_bool active = asc_update_mask_b32(valid);
+    vector_float current, result;
+    asc_loadalign(current, values);
+    vector_float other;
+    asc_loadalign(other, rhs);
+    asc_max(result, current, other, active);
+    asc_storealign(values, result, active);
+}
+
+template<class Policy>
+__aicore__ void process(Policy&&, __gm__ float* input, __gm__ float* rhs,
+    __gm__ float* output, unsigned rows, unsigned columns)
+{
+    using Tag = asc::std::remove_cv_t<asc::std::remove_reference_t<Policy>>;
+    static_assert(asc::std::is_execution_policy_v<Tag>);
+    static_assert(!asc::std::is_execution_policy_v<int>);
+    constexpr bool split_rows = asc::std::is_same_v<Tag, asc::std::execution::parallel_policy> ||
+        asc::std::is_same_v<Tag, asc::std::execution::parallel_unsequenced_policy>;
+    if ((!split_rows && block_idx != 0) || columns == 0 || columns > 64) {
+        return;
+    }
+    const unsigned first = split_rows ? static_cast<unsigned>(block_idx) : 0;
+    const unsigned stride = split_rows ? static_cast<unsigned>(block_num) : 1;
+    asc_init();
+    __ubuf__ float values[64];
+    __ubuf__ float other[64];
+    for (unsigned long long row = first; row < rows; row += stride) {
+        const auto offset = 64 * row;
+        asc_copy_gm2ub(values, input + offset, sizeof(values));
+        asc_copy_gm2ub(other, rhs + offset, sizeof(other));
+        asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+        transform(values, other, columns);
+        asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_copy_ub2gm(output + offset, values, sizeof(values));
+        asc_sync_notify(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);
+    }
+    asc_sync();
+}
+}
+
+__global__ __vector__ void is_execution_policy_v_tiles_simd(__gm__ float* input, __gm__ float* rhs,
+    __gm__ float* output, unsigned rows, unsigned columns)
+{
+    is_execution_policy_v_simd_detail::process(asc::std::execution::par, input, rhs, output, rows, columns);
+}
+```
+
+### SIMT programming: Constrain the parallel row-sum entry point
+
+The variable template checks the normalized policy argument, rejecting a plain index and a policy constant whose const qualification is retained. Input [2,5,4,3,1,8] gives [11,12].
+
+Launch one block of 32 threads. The kernel distributes rows by thread index and stride. The example supplies process as the policy-taking entry point. The kernel implements this work assignment explicitly.
+
+```cpp
+#include <asc/std/execution>
+#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
+
+namespace is_execution_policy_v_rows_simt_detail {
+template<class Policy>
+CANN_ASC_STL_SIMT_API void process(Policy&&, const int* row, int* dst)
+{
+    using Bare = asc::std::remove_cv_t<asc::std::remove_reference_t<Policy>>;
+    static_assert(asc::std::is_execution_policy_v<Bare>);
+    static_assert(!asc::std::is_execution_policy_v<int>);
+    static_assert(!asc::std::is_execution_policy_v<decltype(asc::std::execution::par)>);
+    dst[0] = row[0] + row[1] + row[2];
+}
+}
+
+__global__ void is_execution_policy_v_rows_simt(const int* input, int* output, unsigned rows)
+{
+    const unsigned first = blockIdx.x * blockDim.x + threadIdx.x;
+    const unsigned stride = blockDim.x * gridDim.x;
+    for (unsigned row = first; row < rows; row += stride) {
+        is_execution_policy_v_rows_simt_detail::process(asc::std::execution::par, input + 3 * row, output + 1 * row);
+    }
 }
 ```
 

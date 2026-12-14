@@ -54,17 +54,20 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Obtain the final February day for settlement in each supplied year. Inputs [2024, 2025] produce [29, 28] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_last_spec_last_spec(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::last_spec last{};
-    auto date = asc::std::chrono::month{2} / last;
-    return static_cast<unsigned int>(date.month()) == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto close = asc::std::chrono::year{input[row]} / asc::std::chrono::February / asc::std::chrono::last_spec{};
+    output[row] = static_cast<unsigned>(close.day());
 }
 ```
 

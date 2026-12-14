@@ -61,20 +61,24 @@ Use asc::std::byte operands and call to_integer to read the result as an integer
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Both operands are bytes. The result 0x30 contains bits set in both inputs. The operator returns a new byte and leaves the original value at 240. Expected output in order: `[48, 240]`.
+### SIMT programming: Intersect two region masks
+
+Two regions use one bit per pixel, with lower indices in lower bits. Interleaved pairs of bytes describe the same group of eight pixels. A thread intersects each pair to keep pixels belonging to both regions. Input `[0x36, 0x0f, 0xf0, 0x33]` gives `[0x06, 0x30]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `2 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_and(__gm__ int* out)
+__global__ void intersect_roi_masks(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    const s::byte result = (value & mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte left{input[2 * i]};
+    const asc::std::byte right{input[2 * i + 1]};
+    output[i] = asc::std::to_integer<unsigned char>(left & right);
 }
 ```
 

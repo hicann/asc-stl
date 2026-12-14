@@ -109,24 +109,27 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。两段 int 数组各有两个元素。默认先逐对相乘再相加，得到 1 + 2×4 + 3×5 = 24。自定义重载先将每对相加，再把两个和乘入初值，得到 1×6×8 = 48。空区间保留初值 −8。最后一次只读一对元素，先求 2+4，再乘初值 2，结果为 12。预期依次写入 `[24, 48, -8, 12]`。
+### SIMT · 计算两个图像块的匹配分数
+
+每条记录先存一组三个灰度值，再存另一组三个灰度值，取值为 0 到 255。一个线程给出两个匹配分数。默认重载逐对相乘并求和。自定义重载逐对取绝对差，再用加法合并。对 (1, 2, 3) 与 (1, 4, 2)，点积为 15，绝对差之和为 3。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_inner_product(__gm__ int* out)
+__global__ void compare_patches(const int* input, int* output, unsigned count)
 {
-    int left[] = {2, 3};
-    int right[] = {4, 5};
-    out[0] = s::inner_product(left, left + 2, right, 1);
-    out[1] = s::inner_product(left, left + 2, right, 1,
-        s::multiplies<int>{}, s::plus<int>{});
-    out[2] = s::inner_product(left, left, right, -8);
-    out[3] = s::inner_product(left, left + 1, right, 2,
-        s::multiplies<int>{}, s::plus<int>{});
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* left = input + 6 * i;
+    const int* right = left + 3;
+    auto add = [](int a, int b) { return a + b; };
+    auto distance = [](int a, int b) { return a < b ? b - a : a - b; };
+    output[2 * i] = asc::std::inner_product(left, left + 3, right, 0);
+    output[2 * i + 1] = asc::std::inner_product(left, left + 3, right, 0, add, distance);
 }
 ```
 

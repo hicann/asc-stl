@@ -49,17 +49,86 @@ using reference = iter_rvalue_reference_t<Iter>;
 
 ## Example
 
-The following Host example checks the result of the call while the object is valid.
+### SIMD programming: Read tile samples through a move iterator
+
+Read two logical positions in the tile and combine them with weights one and two. The vector-core controller sums the tile results. Input [6,2,5,3,1,7,4,2] gives [25].
+
+Launch one vector core with a 32-byte aligned GM input address. MTE2 transfers two records (eight integers) into UB, and the scalar controller waits before consuming them. If one record remains, read its four elements directly. Provide one output integer.
+
+```cpp
+#include <asc/std/iterator>
+#include "c_api/asc_simd.h"
+#include <asc/std/type_traits>
+
+namespace move_iterator_reference_tile_simd_detail {
+__aicore__ int tile_score(int (&row)[4])
+{
+    using Cursor = asc::std::move_iterator<int*>;
+    Cursor first = asc::std::move_iterator<int*>(row + 0);
+    using Selected = Cursor::reference;
+    static_assert(asc::std::is_same_v<Selected, int&&>);
+    return first[0] + 2 * first[1];
+}
+}
+
+__global__ __vector__ void move_iterator_reference_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += move_iterator_reference_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += move_iterator_reference_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT programming: Read tile samples through a move iterator
+
+Read two logical positions in the tile and combine them with weights one and two. Each thread writes its own tile result. Input [6,2,5,3,1,7,4,2] gives [10,15].
+
+Launch enough threads to cover tiles; each owns a private four-element array. Use the iterators only during the lifetime of that tile’s local data.
 
 ```cpp
 #include <asc/std/iterator>
 #include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-bool example()
+namespace move_iterator_reference_tile_simt_detail {
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
 {
-    using selected = typename asc::std::move_iterator<int*>::reference;
-    static_assert(asc::std::is_same_v<selected, int&&>);
-    return true;
+    using Cursor = asc::std::move_iterator<int*>;
+    Cursor first = asc::std::move_iterator<int*>(row + 0);
+    using Selected = Cursor::reference;
+    static_assert(asc::std::is_same_v<Selected, int&&>);
+    return first[0] + 2 * first[1];
+}
+}
+
+__global__ void move_iterator_reference_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = move_iterator_reference_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

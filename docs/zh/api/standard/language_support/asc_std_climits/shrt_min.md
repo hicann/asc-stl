@@ -40,18 +40,21 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<short>::lowest()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过下界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：标记缺失深度
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。深度残差格式约定 `SHRT_MIN` 表示缺测，其余短整数为有效观测。逐项生成有效性掩码以便后续统计忽略缺测值。输入 `[-32768,-1,0,300]` 得到 `[0,1,1,1]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_shrt_min(__gm__ int* out)
+__global__ void mark_available_depths(const short* depths, unsigned* valid, unsigned count)
 {
-    using T = short;
-    const T edge = SHRT_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    valid[i] = depths[i] != SHRT_MIN;
 }
 ```
 

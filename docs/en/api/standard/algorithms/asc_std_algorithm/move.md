@@ -101,23 +101,24 @@ This prototype corresponds to the header `<asc/std/algorithm>`.
 
 ## Example
 
-The following Host snippet separately checks the observable results of the rvalue reference conversion and the range move.
+### SIMT · Move a staged sample row
+
+Move the staged local records to this row’s output using the range overload. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[9, 2, 6, 1], [0, 3, 0, 4]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-#include <asc/std/utility>
-
-bool example()
+__global__ void stage_move(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    int&& reference = asc::std::move(value);
-    reference = 4;
-
-    int input[] = {1, 2, 3};
-    int output[3] = {};
-    const auto end = asc::std::move(input, input + 3, output);
-    return value == 4 && end == output + 3 && output[2] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    int staged[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::move(staged, staged + 4, dest);
 }
 ```
 

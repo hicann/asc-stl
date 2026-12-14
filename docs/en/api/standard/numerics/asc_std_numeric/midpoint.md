@@ -123,24 +123,71 @@ The unnamed template constraint parameters in the declarations are used to selec
 
 ## Example
 
-For a single-core launch, `out` must hold at least 8 `int` values. The integer midpoint rounds 3.5 toward its first argument, giving 3 or 4 when reversed. The float overload returns 3.5f, so the comparison writes 1. Two int pointers into the same array yield a pointer two elements past the start. Reversing the pointers over an odd distance of five chooses index 3, closer to the first pointer. A one-past-end pointer is valid for this same array. For the endpoints of a 32-bit device int, reversing the inputs changes the result from −1 to 0. Expected output in order: `[3, 4, 1, 2, 3, 3, -1, 0]`.
+### SIMT · Locate integer sampling centers
+
+Each thread computes a center pixel from a pair of integer coordinates. A halfway value rounds toward the first argument, selecting the center in the scan direction. Pairs (2, 5) and (5, 2) give [3, 4]. Passing the minimum int followed by the maximum int produces -1 on the target.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_midpoint(__gm__ int* out)
+__global__ void integer_centers(const int* input, int* output, unsigned count)
 {
-    int data[6] = {};
-    out[0] = s::midpoint(2, 5);
-    out[1] = s::midpoint(5, 2);
-    out[2] = s::midpoint(2.0f, 5.0f) == 3.5f;
-    out[3] = s::midpoint(data, data + 5) - data;
-    out[4] = s::midpoint(data + 5, data) - data;
-    out[5] = s::midpoint(data + 6, data) - data;
-    out[6] = s::midpoint(-2147483647 - 1, 2147483647);
-    out[7] = s::midpoint(2147483647, -2147483647 - 1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::midpoint(input[2 * i], input[2 * i + 1]);
+}
+```
+
+### SIMT · Compute normalized box centers
+
+Each thread reads one contiguous box (left, top, right, bottom). The floating-point overload produces horizontal and vertical float centers. Box (0, 0.25, 1, 0.75) gives (0.5, 0.5), preserving fractional coordinates.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void box_centers(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const float* box = input + 4 * i;
+    output[2 * i] = asc::std::midpoint(box[0], box[2]);
+    output[2 * i + 1] = asc::std::midpoint(box[1], box[3]);
+}
+```
+
+### SIMD · Copy the second half of each row
+
+Each core copies the second half of a 16-int row. The pointer overload takes the beginning and one-past-the-end of the same row and returns the address at zero-based index 8. Use separate 32-byte-aligned GM buffers. For two rows holding 0…31, the output contains 8…15 and 24…31.
+
+Launch `count` vector cores and use separate input and output buffers.
+
+```cpp
+#include <asc/std/numeric>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void extract_right_half(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    __gm__ int* first = input + 16 * row;
+    __gm__ int* middle = asc::std::midpoint(first, first + 16);
+    __ubuf__ int staging[8];
+    asc_copy_gm2ub(staging, middle, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, staging, sizeof(staging));
+    asc_sync();
 }
 ```
 

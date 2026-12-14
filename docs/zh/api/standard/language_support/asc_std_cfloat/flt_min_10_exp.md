@@ -40,17 +40,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。第一个输出是 float 的指数，第二个输出检查它与 `numeric_limits<float>::min_exponent10` 是否相等。950PR 上预期依次写入 `[-37, 1]`。
+### SIMT 编程：检查缩放倍率的正规指数下界
+
+每条通道描述符用整数 e 编码缩放倍率 10 的 e 次幂。每个线程生成一个下界筛选掩码，1 表示指数至少达到正规数的下界。另一端的指数范围由描述符生产端保证。 在本次 950PR 配置下，输入 `[-38, -37, -36]` 得到 `[0, 1, 1]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_min_10_exp(__gm__ int* out)
+__global__ void check_flt_min_10_exp(const int* scale_exponent, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    out[0] = FLT_MIN_10_EXP;
-    out[1] = FLT_MIN_10_EXP == limits::min_exponent10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = scale_exponent[i] >= FLT_MIN_10_EXP;
 }
 ```
 

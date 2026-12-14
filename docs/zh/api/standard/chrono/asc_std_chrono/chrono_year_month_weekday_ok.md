@@ -59,18 +59,25 @@
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+每条排程按顺序读取年、月、星期（周日为 0）、月内周次。在进入日历调度表前验证规则，合法写 1，非法写 0。 输入 [2024, 2, 4, 5, 2025, 2, 5, 2, 2025, 13, 8, 1]，按行输出 [1, 1, 0]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_ok(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::year_month_weekday valid{
-        asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::Thursday[5]};
-    const asc::std::chrono::year_month_weekday invalid{
-        asc::std::chrono::year{2023}, asc::std::chrono::month{2}, asc::std::chrono::Thursday[5]};
-    return valid.ok() && !invalid.ok();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[4 * row];
+    const unsigned month = static_cast<unsigned>(input[4 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[4 * row + 2]);
+    const unsigned index = static_cast<unsigned>(input[4 * row + 3]);
+    using Rule = asc::std::chrono::year_month_weekday;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[index]};
+    output[row] = rule.ok() ? 1 : 0;
 }
 ```
 

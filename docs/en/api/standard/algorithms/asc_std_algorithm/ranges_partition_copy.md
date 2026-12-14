@@ -66,14 +66,28 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Size the two task workspaces
+
+Store positive workloads and waiting entries in two independent four-word GM segments. Fill unused slots with -1 and record the two counts from the returned output positions. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[4, 2, 4, -1, 0, -1, -1, -1, 3, 1], [1, 3, 2, 1, -1, -1, -1, -1, 4, 0]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_partition_copy(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4}, yes[4]{}, no[4]{};
-    auto result = asc::std::ranges::partition_copy(values, yes, no, [](int value) { return value % 2 == 0; });
-    return result.out1 == yes + 2 && result.out2 == no + 2 && yes[0] == 2 && no[1] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* yes = output + 10 * i;
+    int* no = yes + 4;
+    asc::std::fill_n(yes, 8, -1);
+    const auto ends =
+        asc::std::ranges::partition_copy(row, row + 4, yes, no, [](int x) { return x > 0; });
+    yes[8] = static_cast<int>(ends.out1 - yes);
+    yes[9] = static_cast<int>(ends.out2 - no);
 }
 ```
 

@@ -179,18 +179,26 @@ template<class PairLike> constexpr pair<T1, T2>& operator=(PairLike&& other);
 
 ## 调用示例
 
-pair-like重载先检查tuple-like要求，再检查元素可赋值性。非tuple-like来源不参与该重载，因此`is_assignable_v<pair<int, int>&, int>`为false，不会对无效来源实例化`get`。普通pair的复制和移动赋值仍可使用。
+### SIMT · 覆盖当前矩形起点
 
-以下Host片段使用具体类型演示调用；输入范围和对象须在使用期间有效。
+把解码得到的坐标对赋给当前布局并写出两个字段。 一维网格每线程处理一条。输入 `[[2,7],[3,9]]` 得到 `[[2,7],[3,9]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, int> left(1, 2), right(3, 4);
-    left = right;
-    return left.first == 3 && left.second == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::pair<int, int> active{};
+    const auto decoded = asc::std::make_pair(row[0], row[1]);
+    active = decoded;
+    output[2 * i] = active.first;
+    output[2 * i + 1] = active.second;
 }
 ```
 

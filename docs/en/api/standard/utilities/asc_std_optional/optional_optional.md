@@ -120,17 +120,23 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Construct a workspace extent in place
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[0],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_optional(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> empty;
-    asc::std::optional<int> value = 7;
-    asc::std::optional<int> placed(asc::std::in_place, 9);
-    return !empty && value && *value == 7 && placed && *placed == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::optional<int> capacity(asc::std::in_place, raw);
+    output[i] = capacity.value_or(0);
 }
 ```
 

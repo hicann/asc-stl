@@ -80,17 +80,23 @@ constexpr InputIterator find_if_not(InputIterator first, InputIterator last, Pre
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 定位首个非法量化值
+
+4 位无符号量化值的范围是 0 至 15，定位第一个越界元素。一维网格每线程处理一行。输入行 `[1, 15, 16, 3], [0, 1, 2, 3]` 的结果为 `2, 4`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_find_if_not(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::find_if_not(values, values + 8, predicate);
-    return result == values;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::find_if_not(row, row + 4, [](int x) { return x >= 0 && x <= 15; });
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

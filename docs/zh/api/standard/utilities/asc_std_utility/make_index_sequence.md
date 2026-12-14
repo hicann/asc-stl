@@ -46,16 +46,29 @@ template<size_t N> using make_index_sequence = make_integer_sequence<size_t, N>;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT · 按编译期通道索引汇总采样
+
+根据字段数生成 0、1、2 的索引序列，累加三个通道。 一维网格每线程处理一条。输入 `[[2,3,5],[1,4,7]]` 得到 `[[10],[12]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+template<asc::std::size_t... J>
+CANN_ASC_STL_API int sum_make_index_sequence(const int* row, asc::std::index_sequence<J...>)
 {
-    using selected = asc::std::make_index_sequence<3>;
-    static_assert(asc::std::is_same_v<selected, asc::std::index_sequence<0, 1, 2>>);
+    return (0 + ... + row[J]);
+}
+
+__global__ void tile_utility_make_index_sequence(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    const auto selection = asc::std::make_index_sequence<3>{};
+    output[i] = sum_make_index_sequence(row, selection);
 }
 ```
 

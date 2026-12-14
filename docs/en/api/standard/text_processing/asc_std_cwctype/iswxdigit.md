@@ -60,24 +60,29 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The device uses the C locale and takes a wint_t value. A hexadecimal digit is in 0–9, A–F, or a–f. G lies beyond the alphabetic limit. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+FF11. The fixed device C locale returns zero for it. Expected output: `[1, 1, 1, 0, 0, 0]`.
+### SIMT · decode a hexadecimal feature digit
+
+Map valid digits to 0 through 15 and invalid ones to 255. Each item contains 1 wide character value of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[48, 97, 70, 65318, 71]` yield `[0, 10, 15, 255, 255]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswxdigit(__gm__ int* out)
+__global__ void wide_decode_hex_feature(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswxdigit(L'9') != 0;
-    out[1] = s::iswxdigit(L'F') != 0;
-    out[2] = s::iswxdigit(L'f') != 0;
-    out[3] = s::iswxdigit(L'G') != 0;
-    out[4] = s::iswxdigit(WEOF) != 0;
-    out[5] = s::iswxdigit(0xff11u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = input[i];
+    if (!asc::std::iswxdigit(unit)) {
+        output[i] = 255;
+        return;
+    }
+    output[i] = static_cast<int>(
+        asc::std::iswdigit(unit) ? unit - '0' : asc::std::towlower(unit) - 'a' + 10);
 }
 ```
-
 
 ## Related APIs
 

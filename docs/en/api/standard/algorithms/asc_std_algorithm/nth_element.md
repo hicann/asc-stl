@@ -100,19 +100,25 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer of sufficient capacity.
+### SIMT · Select the third smallest sample
+
+Stage four local candidates in each thread and emit the selected value or count. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `6, 3`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_nth_element(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::nth_element(values, values + 4, values + 8);
-    if (values[4] != 5) return false;
-    for (int index = 0; index < 4; ++index) { if (values[index] > 5) return false; }
-    for (int index = 5; index < 8; ++index) { if (values[index] < 5) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::nth_element(values, values + 2, values + 4);
+    output[i] = values[2];
 }
 ```
 

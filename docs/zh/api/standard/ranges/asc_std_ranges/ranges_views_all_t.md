@@ -45,18 +45,41 @@ template<class Range> using all_t = decltype(::asc::std::ranges::views::all(decl
 
 ## 调用示例
 
-以下片段选用具体模板实参展示别名类型。
+### SIMT 编程：统一借用行的有效区间
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/ranges>
 
-void use_type()
+namespace row_views_all_t {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    using selected = asc::std::ranges::views::all_t<int (&)[4]>;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    asc::std::ranges::views::all_t<Row&> view = asc::std::ranges::views::all(row);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
 }
 
-static_assert(asc::std::is_same_v<asc::std::ranges::views::all_t<int (&)[4]>, asc::std::ranges::ref_view<int[4]>>);
+__global__ void process_views_all_t(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_all_t::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## 关联API

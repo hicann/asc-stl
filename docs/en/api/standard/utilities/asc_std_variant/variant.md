@@ -50,17 +50,27 @@ template<class ...Types> class variant;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Load an integer or fractional gain
+
+Mode zero uses an integer gain, mode one half the input as a floating gain. Return twice the selected gain. One thread handles each record. Input `[[0,3],[1,3]]` gives `[[6],[3]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value(7);
-    const bool integer = value.index() == 0 && *asc::std::get_if<0>(&value) == 7;
-    value.emplace<1>(2.0F);
-    return integer && value.index() == 1 && *asc::std::get_if<1>(&value) == 2.0F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Gain = asc::std::variant<int, float>;
+    Gain gain(row[1]);
+    if (row[0] == 1) {
+        gain.emplace<1>(static_cast<float>(row[1]) * 0.5f);
+    }
+    output[i] = gain.index() == 0 ? 2 * asc::std::get<0>(gain) : static_cast<int>(2 * asc::std::get<1>(gain));
 }
 ```
 

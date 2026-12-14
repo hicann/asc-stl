@@ -49,26 +49,28 @@ constexpr source_location& operator=(source_location&&) noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 6 个 `int` 的全局内存。先从具名 const 来源复制，再从记录另一组坐标的临时位置移动赋值。两次操作都返回目标对象的引用。预期写入 `[1, 27, 3, 1, 41, 2]`。
+### SIMT · 按优先级保留形状校验的错误位置
+
+位 0 表示秩非法，位 1 表示轴非法。秩错误从已命名的规则位置复制赋值，轴错误从临时位置移动赋值，保留优先级较高的错误。标志 `[0, 2, 3]` 得到规则行号 `[0, 31, 12]`。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_operator_assign(__gm__ int* out)
+__global__ void select_issue_site(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    const Location source = Location::current(nullptr, nullptr, 27, 3);
-    Location target{};
-    Location& first = (target = source);
-    out[0] = &first == &target;
-    out[1] = target.line();
-    out[2] = target.column();
-    Location& second = (target = Location::current(nullptr, nullptr, 41, 2));
-    out[3] = &second == &target;
-    out[4] = target.line();
-    out[5] = target.column();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto bad_rank = asc::std::source_location::current("shape.rules", "rank", 12, 4);
+    asc::std::source_location selected{};
+    if (values[i] & 1) {
+        selected = bad_rank;
+    } else if (values[i] & 2) {
+        selected = asc::std::source_location::current("shape.rules", "axis", 31, 6);
+    }
+    audit[i] = selected.line();
 }
 ```
 

@@ -40,17 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the exponent for double. The second checks agreement with `numeric_limits<double>::min_exponent`. The expected 950PR output is `[-1021, 1]`.
+### SIMT programming: Check the lower normal scaling exponent
+
+Each channel descriptor encodes the power of two as an integer exponent. Each thread sets one validity mask element for the lower normal exponent. The exponent convention of DBL_MIN_EXP uses a significand in [0.5, 1), so subtract one for powers of two. On the tested 950PR configuration, input `[-1023, -1022, -1021]` produces `[0, 1, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_dbl_min_exp(__gm__ int* out)
+__global__ void check_dbl_min_exp(const int* scale_exponent, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<double>;
-    out[0] = DBL_MIN_EXP;
-    out[1] = DBL_MIN_EXP == limits::min_exponent;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = scale_exponent[i] >= DBL_MIN_EXP - 1;
 }
 ```
 

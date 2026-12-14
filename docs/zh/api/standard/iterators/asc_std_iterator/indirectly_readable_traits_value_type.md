@@ -59,22 +59,90 @@ using array_value = asc::std::indirectly_readable_traits<const int[3]>::value_ty
 
 ## 调用示例
 
-以下Host示例在对象有效期间检查调用结果。
+### SIMD 编程：按迭代器能力处理分块
+
+使用对应的关联类型或间接读取操作取得首尾样本之和。矢量核控制端累加各分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [12]。
+
+启动一个矢量核，输入的 GM 首地址按 32 字节对齐。MTE2 每次搬运两条记录（8 个 int）到 UB，等待搬运结束后处理各记录。若最后只剩一条，直接读取它的四个元素。输出缓冲区至少有一个 int。
+
+```cpp
+#include <asc/std/iterator>
+#include "c_api/asc_simd.h"
+#include <asc/std/type_traits>
+
+namespace indirectly_readable_traits_value_type_tile_simd_detail {
+__aicore__ int tile_score(int (&row)[4])
+{
+    using FromArray = asc::std::indirectly_readable_traits<const int[4]>::value_type;
+    using FromPointer = asc::std::indirectly_readable_traits<const int*>::value_type;
+    struct Channel { using element_type = const int; };
+    using FromChannel = asc::std::indirectly_readable_traits<Channel>::value_type;
+    static_assert(asc::std::is_same_v<FromArray, FromChannel>);
+    const FromPointer first = row[0];
+    return first + row[3];
+}
+}
+
+__global__ __vector__ void indirectly_readable_traits_value_type_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += indirectly_readable_traits_value_type_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += indirectly_readable_traits_value_type_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT 编程：按迭代器能力处理分块
+
+使用对应的关联类型或间接读取操作取得首尾样本之和。每个线程写出自己分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [9,3]。
+
+网格覆盖 tiles 个分块，每个线程使用私有的四元素数组。 迭代器及其所引用的对象只在这次分块处理期间使用。
 
 ```cpp
 #include <asc/std/iterator>
 #include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-bool example()
+namespace indirectly_readable_traits_value_type_tile_simt_detail {
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
 {
-    struct element_holder { using element_type = const long; };
-    using pointer_value = asc::std::indirectly_readable_traits<int*>::value_type;
-    using array_value = asc::std::indirectly_readable_traits<const int[3]>::value_type;
-    using member_value = asc::std::indirectly_readable_traits<element_holder>::value_type;
-    static_assert(asc::std::is_same_v<pointer_value, int>);
-    static_assert(asc::std::is_same_v<array_value, int>);
-    static_assert(asc::std::is_same_v<member_value, long>);
-    return true;
+    using FromArray = asc::std::indirectly_readable_traits<const int[4]>::value_type;
+    using FromPointer = asc::std::indirectly_readable_traits<const int*>::value_type;
+    struct Channel { using element_type = const int; };
+    using FromChannel = asc::std::indirectly_readable_traits<Channel>::value_type;
+    static_assert(asc::std::is_same_v<FromArray, FromChannel>);
+    const FromPointer first = row[0];
+    return first + row[3];
+}
+}
+
+__global__ void indirectly_readable_traits_value_type_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = indirectly_readable_traits_value_type_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

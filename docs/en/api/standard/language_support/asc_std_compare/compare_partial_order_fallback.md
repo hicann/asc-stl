@@ -59,44 +59,29 @@ In C++17, the comparator uses the element operators. In C++20 it first tries the
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. First construct the comparator and pass it two values. The ticket type supplies only == and <, both of which inspect key and ignore label, so two tickets with key 2 compare equivalent. In C++20, ranked supplies <=> returning partial_ordering. C++17 uses ordinary comparisons. NaN compared with 1 yields unordered. Expected output: `[1, 1, 1, 1, 1]`.
+### SIMT programming: Select a candidate and mark unordered inputs
+
+Each thread chooses between two scores, selecting the right candidate only when strictly larger. A tie keeps the left candidate. With NaN the fallback returns unordered and the output is 2. Values 0 and 1 select left and right. Pairs `[(0.2,0.8), (0.9,0.1), (1,1), (1,NaN)]` give `[1,0,0,2]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-struct ticket {
-    int key;
-    int label;
-    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
-    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
-};
-#if __cplusplus >= 202002L
-struct ranked {
-    int key;
-    friend CANN_ASC_STL_API s::partial_ordering operator<=>(ranked a, ranked b)
-    {
-        using O = s::partial_ordering;
-        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equivalent;
-    }
-};
-#endif
-
-extern "C" __global__ __vector__ void example_compare_compare_partial_order_fallback(__gm__ int* out)
+__global__ void prefer_valid_score(const float* scores, unsigned char* selected, unsigned count)
 {
-    const s::compare_partial_order_fallback cmp{};
-    ticket left{2, 7}, same{2, 8};
-    out[0] = cmp(left, ticket{4, 1}) == s::partial_ordering::less;
-    out[1] = cmp(left, same) == s::partial_ordering::equivalent;
-    out[2] = cmp(ticket{5, 0}, left) == s::partial_ordering::greater;
-#if __cplusplus >= 202002L
-    out[3] = cmp(ranked{5}, ranked{2}) == s::partial_ordering::greater;
-#else
-    out[3] = cmp(ticket{5, 0}, left) == s::partial_ordering::greater;
-#endif
-    const float nan = __builtin_nanf("");
-    out[4] = cmp(nan, 1.0F) == s::partial_ordering::unordered;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto compare = asc::std::compare_partial_order_fallback{};
+    const auto order = compare(scores[2 * i], scores[2 * i + 1]);
+    if (order == asc::std::partial_ordering::unordered) {
+        selected[i] = 2;
+    } else {
+        selected[i] = order < 0 ? 1 : 0;
+    }
 }
 ```
 

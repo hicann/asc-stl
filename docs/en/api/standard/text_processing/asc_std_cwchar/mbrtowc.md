@@ -67,22 +67,24 @@ size_t mbrtowc(wchar_t* output, const char* input, size_t count, mbstate_t* stat
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Widen a byte token
+
+Each entry is a byte. Initialize the destination to a question mark, which the device retains for an invalid byte. Use a one-dimensional grid, one thread per record. `[65,0,128]` gives `[65,0,63]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * output, const char * input, asc::std::size_t count, asc::std::mbstate_t * state)
+__global__ void decode_token_unit(const int* input, int* output, unsigned count)
 {
-    return asc::std::mbrtowc(output, input, count, state);
-}
-
-bool verify_example()
-{
-    asc::std::mbstate_t state{};
-    wchar_t output = 0;
-    return example(&output, "A", 1, &state) == 1 && output == L'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char byte = static_cast<char>(input[i]);
+    wchar_t unit = L'?';
+    asc::std::mbrtowc(&unit, &byte, 1, nullptr);
+    output[i] = static_cast<int>(unit);
 }
 ```
 

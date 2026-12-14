@@ -67,22 +67,23 @@ The count must be integral, at least zero, and smaller than the width of unsigne
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 4 `int`. The left operand is a byte and the shift count is an int. The result 0x3c contains the value shifted right twice. The operator returns a new byte and leaves the original value at 240. Unsigned shift counts 0 and 8 show the boundaries of one byte. Zero leaves 129 unchanged. Eight is within the width of unsigned int, and converting the result back to an eight-bit byte gives zero. Expected output in order: `[60, 240, 129, 0]`.
+### SIMT programming: Extract the upper quantized value from a packed byte
+
+Each input byte contains two unsigned four-bit quantized channels. A thread shifts one byte right by four and writes the upper channel as an unpacked byte. Input `[0xa3, 0x0f, 0xf0]` gives `[10, 0, 15]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_shift_right(__gm__ int* out)
+__global__ void decode_uint4_high(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte result = (value >> 2);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
-    s::byte edge{0x81};
-    out[2] = s::to_integer<int>(edge >> 0u);
-    out[3] = s::to_integer<int>(edge >> 8u);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte packed{input[i]};
+    output[i] = asc::std::to_integer<unsigned char>(packed >> 4);
 }
 ```
 

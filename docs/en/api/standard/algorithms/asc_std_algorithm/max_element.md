@@ -106,16 +106,23 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Find the peak response channel
+
+Use the earliest channel in a tie between peak responses. Use one thread per row in a one-dimensional grid. Input rows `[1, 8, 8, 3], [-3, -5, -1, -2]` produce `1, 2`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_max_element(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::max_element(values, values + 8);
-    return result == values + 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::max_element(row, row + 4);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

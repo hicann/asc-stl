@@ -108,17 +108,24 @@ template <class ForwardIterator1, class ForwardIterator2>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 定位最后一个标记对
+
+在四项窗口中查找最后一次出现的序列 [1, 2]，未找到时写 4。一维网格每线程处理一行。输入行 `[1, 2, 1, 2], [2, 3, 4, 5]` 的结果为 `2, 4`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_find_end(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::find_end(values, values + 8, other, other + 3);
-    return result == values;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const int marker[] = {1, 2};
+    const auto found = asc::std::find_end(row, row + 4, marker, marker + 2);
+    output[i] = static_cast<int>(found - row);
 }
 ```
 

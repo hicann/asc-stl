@@ -48,16 +48,24 @@ inline constexpr __ignore_t ignore{};
 
 ## Example
 
-The following Host example shows this interface with concrete inputs and a checkable result.
+### SIMT · Skip an unneeded descriptor field
+
+Unpack the descriptor and keep only its channel field. One thread handles each record. Input `[[4,28],[7,13]]` gives `[[4],[7]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_ignore(const int* input, int* output, unsigned count)
 {
-    int first = 0;
-    asc::std::tie(first, asc::std::ignore) = asc::std::make_tuple(3, 4);
-    return first == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int channel{};
+    asc::std::tie(channel, asc::std::ignore) = asc::std::make_tuple(row[0], row[1]);
+    output[i] = channel;
 }
 ```
 

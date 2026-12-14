@@ -49,19 +49,88 @@ struct projected;
 
 ## 调用示例
 
-以下Host片段用具体迭代器或容器类型实例化本页接口。
+### SIMD 编程：按迭代器能力处理分块
+
+推导增益变换的结果类型，用它保存首个样本的双倍值。矢量核控制端累加各分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [14]。
+
+启动一个矢量核，输入的 GM 首地址按 32 字节对齐。MTE2 每次搬运两条记录（8 个 int）到 UB，等待搬运结束后处理各记录。若最后只剩一条，直接读取它的四个元素。输出缓冲区至少有一个 int。
 
 ```cpp
 #include <asc/std/iterator>
+#include "c_api/asc_simd.h"
 
-#include <asc/std/type_traits>
+namespace projected_tile_simd_detail {
+struct Gain {
+    __aicore__ int operator()(int sample) const { return 2 * sample; }
+};
 
-struct example_identity { int& operator()(int& value) const { return value; } };
-
-void example()
+__aicore__ int tile_score(int (&row)[4])
 {
-    using selected = asc::std::projected<int*, example_identity>;
-    static_assert(asc::std::is_same_v<typename selected::value_type, int>);
+    using Weighted = typename asc::std::projected<int*, Gain>::value_type;
+    Weighted value = Gain{}(*row);
+    return value;
+}
+}
+
+__global__ __vector__ void projected_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += projected_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += projected_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT 编程：按迭代器能力处理分块
+
+推导增益变换的结果类型，用它保存首个样本的双倍值。每个线程写出自己分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [12,2]。
+
+网格覆盖 tiles 个分块，每个线程使用私有的四元素数组。 迭代器及其所引用的对象只在这次分块处理期间使用。
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace projected_tile_simt_detail {
+struct Gain {
+    CANN_ASC_STL_SIMT_API int operator()(int sample) const { return 2 * sample; }
+};
+
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    using Weighted = typename asc::std::projected<int*, Gain>::value_type;
+    Weighted value = Gain{}(*row);
+    return value;
+}
+}
+
+__global__ void projected_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = projected_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

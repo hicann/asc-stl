@@ -91,13 +91,27 @@ template <class T1, class T2>
 
 ## 调用示例
 
-以下Host示例分别检查指定类型和透明形式的具体结果。
+### SIMT 编程：检测标签变化
+
+ 每个样本分别应用该函数对象。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
 
-static_assert(asc::std::not_equal_to<int>{}(4, 2) == (true));
-static_assert(asc::std::not_equal_to<>{}(4L, 2) == (true));
+namespace functional_not_equal_to_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    return asc::std::not_equal_to<int>{}(x, y);
+}
+}
+
+__global__ void apply_not_equal_to_operator_call(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_not_equal_to_operator_call::apply(input[i], parameter[i]);
+    }
+}
 ```
 
 ## 关联API

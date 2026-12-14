@@ -173,15 +173,44 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute power-law correction of nonnegative amplitudes
+
+Each SIMT thread processes one record. Example input [0, 0.5, 2] yields approximately [0, 0.25, 4].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_pow(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::pow(2.0F, 3.0F);
-    return result == 8.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::pow(x,T(2)));
+}
+```
+
+### Host programming: Check the squared complex spectrum
+
+The Host reference computes a principal power at two complex bins and compares it with their analytical squares.
+
+```cpp
+#include <asc/std/complex>
+
+bool verify_example()
+{
+    using Complex = asc::std::complex<float>;
+    const Complex bins[] = {Complex(0.0f, 1.0f), Complex(1.0f, 1.0f)};
+    const Complex expected[] = {Complex(-1.0f, 0.0f), Complex(0.0f, 2.0f)};
+    for (unsigned i = 0; i < 2; ++i) {
+        const auto result = asc::std::pow(bins[i], 2.0f);
+        if (asc::std::abs(result - expected[i]) > 1e-5f) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

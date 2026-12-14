@@ -89,22 +89,38 @@ No function parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Apply a quantization gain lazily
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 4.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_transform_view_size {
+struct Operation {
+    CANN_ASC_STL_API int operator()(int value) const { return 2 * value; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    auto operation = [](int value) { return value * 3; };
-    asc::std::ranges::transform_view<Base, decltype(operation)> view(base, operation);
-    return view.size() == 4;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    Operation operation{};
+    asc::std::ranges::transform_view<Row, Operation> view(row, operation);
+    return view.size() == 0 ? 0 : *view.begin();
+}
+}
+
+__global__ void process_transform_view_size(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_transform_view_size::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

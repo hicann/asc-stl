@@ -60,27 +60,43 @@ public:
 
 ## 调用示例
 
-用一个 SIMT 线程执行。`out` 指向可写入 3 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。模板实参 3 指定所需的最大许可数，构造参数 1 是初始可用数。取走第一个许可后批量放回两个。acquire() 取走一个，随后只剩一个可被 try_acquire() 取走。预期写入 `[1, 1, 0]`。
+### SIMT 编程：分发两个已就绪的分块
+
+线程 0 计算两个分块各自的绝对值之和，并发布两份许可。线程 1 和 2 各取一份并写出各自分块的结果。输入 [-2,5,3,-1] 输出 [7,4]。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::counting_semaphore<2>)` 与 `alignof(asc::std::counting_semaphore<2>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
-#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore(int* out, void* storage)
+__global__ void consume_tile_pairs(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::counting_semaphore<3>;
-    static_assert(!s::is_copy_constructible_v<Counter>);
-    static_assert(!s::is_copy_assignable_v<Counter>);
-    auto* gate = ::new (storage) Counter(1);
-    out[0] = gate->try_acquire();
-    gate->release(2);
-    gate->acquire();
-    out[1] = gate->try_acquire();
-    out[2] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::counting_semaphore<2>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        for (unsigned i = 0; i < 2; ++i) {
+            const int a = input[2 * i];
+            const int b = input[2 * i + 1];
+            partials[i] = (a < 0 ? -a : a) + (b < 0 ? -b : b);
+        }
+        slots->release(2);
+    }
+    asc_syncthreads();
+    if (lane == 1 || lane == 2) {
+        slots->acquire();
+        output[lane - 1] = partials[lane - 1];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

@@ -139,18 +139,25 @@ No return value.
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+### SIMT · Select a quantization parameter by index
+
+Explicitly construct a signed zero point or an unsigned scale, then emit its value. One thread handles each record. Input `[[0,-2],[1,8]]` gives `[[-2],[8]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_variant(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> zero;
-    asc::std::variant<int, float> selected(asc::std::in_place_index<1>, 2.5F);
-    const auto copied = selected;
-    return zero.index() == 0 && asc::std::get<0>(zero) == 0 &&
-        copied.index() == 1 && asc::std::get<1>(copied) == 2.5F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Parameter = asc::std::variant<int, unsigned>;
+    const Parameter parameter = row[0] == 0 ? Parameter(asc::std::in_place_index<0>, row[1])
+        : Parameter(asc::std::in_place_index<1>, static_cast<unsigned>(row[1]));
+    output[i] = parameter.index() == 0 ? asc::std::get<0>(parameter) : static_cast<int>(asc::std::get<1>(parameter));
 }
 ```
 

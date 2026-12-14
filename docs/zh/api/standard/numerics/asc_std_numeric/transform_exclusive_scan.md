@@ -85,27 +85,25 @@ template<class InputIterator, class OutputIterator, class T, class BinaryO, clas
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。每个输入先取负。当前位置收到加入该输入前的和，所以输出以 10 开头，最后一项为 10−2−3。仅有一项且原地扫描时只写初值 7，因为该项不包含在自己的输出中。空区间则不写任何元素。预期依次写入 `[3, 10, 8, 5, 7, 1]`。
+### SIMT · 为保留元素分配局部下标
+
+一个线程处理四个候选分数，正分数需要保留。一元运算把正数转为 1，其余转为 0。独占扫描为每个位置给出此前已保留的元素数。后续散写只对正数使用该下标。输入 [-1, 4, 2, 0] 时输出 [0, 0, 1, 2]，两个正数的目标位置是 0 和 1。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_transform_exclusive_scan(__gm__ int* out)
+__global__ void positive_slots(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::transform_exclusive_scan(data, data + 3, result, 10, s::plus<int>{}, s::negate<int>{});
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    int single[] = {-4};
-    s::transform_exclusive_scan(single, single + 1, single, 7, s::plus<int>{}, s::negate<int>{});
-    out[4] = single[0];
-    out[5] = s::transform_exclusive_scan(single, single, single, 7, s::plus<int>{}, s::negate<int>{}) == single;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* scores = input + 4 * i;
+    auto add = [](int a, int b) { return a + b; };
+    auto keep = [](int score) { return score > 0 ? 1 : 0; };
+    asc::std::transform_exclusive_scan(scores, scores + 4, output + 4 * i, 0, add, keep);
 }
 ```
 

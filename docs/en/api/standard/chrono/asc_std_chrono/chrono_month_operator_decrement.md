@@ -77,17 +77,25 @@ No parameters.
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+Each schedule record supplies month in that order. Advance or rewind the schedule in months. Use postfix followed by prefix and emit the original and final fields. Inputs [2, 2, 11] produce [2, 12, 2, 12, 11, 9] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_operator_decrement(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::month value = chrono::month{5};
-    --value;
-    return static_cast<unsigned>(value) == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month;
+    Rule rule{asc::std::chrono::month{month}};
+    const auto first = rule--;
+    --rule;
+    output[2 * row + 1] = static_cast<int>(static_cast<unsigned>(rule));
+    output[2 * row] = static_cast<int>(static_cast<unsigned>(first));
 }
 ```
 

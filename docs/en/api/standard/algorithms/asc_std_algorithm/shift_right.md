@@ -77,16 +77,26 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Make room for a context sample
+
+Shift right and zero the prefix preceding the new beginning. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[0, 9, 2, 6], [0, 0, 3, 0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_shift_right(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::shift_right(values, values + 8, 2);
-    return result == values + 2 && values[2] == 1 && values[7] == 6;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    auto first = asc::std::shift_right(values, values + 4, 1);
+    asc::std::fill(values, first, 0);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

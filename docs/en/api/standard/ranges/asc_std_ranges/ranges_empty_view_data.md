@@ -56,12 +56,38 @@ No parameters.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Handle an absent channel as an empty row
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
 
-static_assert(asc::std::ranges::empty_view<int>::data() == nullptr);
+namespace row_empty_view_data {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    asc::std::ranges::empty_view<int> view;
+    const int* samples = length == 0 ? view.data() : data;
+    const unsigned valid = length == 0 ? static_cast<unsigned>(view.size()) : length;
+    int sum = 0;
+    for (unsigned i = 0; i < valid; ++i) {
+        sum += static_cast<int>(i + 1) * samples[i];
+    }
+    return sum;
+}
+}
+
+__global__ void process_empty_view_data(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_empty_view_data::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## Related APIs

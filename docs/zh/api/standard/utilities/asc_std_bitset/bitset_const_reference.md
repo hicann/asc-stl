@@ -47,16 +47,27 @@ using const_reference = typename base::const_reference;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。用通道 0 的实际可用位更新请求中的对应位，再通过只读位集回读。 输入 (15,6)、(255,255)、(0,1) 得到 [0, 1, 1]。
 
 ```cpp
 #include <asc/std/bitset>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void channels_bitset_const_reference(const unsigned* input, unsigned* output, unsigned count)
 {
-    using alias_type = typename asc::std::bitset<8>::const_reference;
-    static_assert(asc::std::is_same_v<alias_type, bool>);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    Channels::reference first = selected[0];
+    first = available[0];
+    const Channels& committed = selected;
+    Channels::const_reference bit = committed[0];
+    output[row] = bit ? 1 : 0;
 }
 ```
 

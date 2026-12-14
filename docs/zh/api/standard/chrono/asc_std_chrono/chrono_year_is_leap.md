@@ -57,16 +57,22 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取年。计算年度时间分桶的天数。 输入 [2024, 2025, 2025]，按行输出 [366, 365, 365]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_is_leap(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2024};
-    return value.is_leap();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    output[row] = rule.is_leap() ? 366 : 365;
 }
 ```
 

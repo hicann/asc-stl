@@ -104,20 +104,22 @@ template <class ForwardIterator, class T>
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 查询有序标签字典
+
+每行字典已排序，查询标签 5 是否存在。一维网格每线程处理一行。输入行 `[1, 3, 5, 5], [1, 2, 4, 6]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_binary_search(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::binary_search(values, values + 8, 5);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::binary_search(row, row + 4, 5);
 }
 ```
 

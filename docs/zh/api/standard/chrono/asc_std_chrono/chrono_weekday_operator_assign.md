@@ -81,18 +81,26 @@ constexpr weekday& operator=(weekday&& other) noexcept;
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+每条排程按顺序读取星期（周日为 0）。复制规则快照后移动赋给派发对象，读取最终星期编号。 输入 [4, 5, 0]，按行输出 [4, 5, 0]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::weekday value = chrono::weekday{1};
-    const auto source = chrono::weekday{3};
-    value = source;
-    return value.c_encoding() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    Rule dispatch = rule;
+    dispatch = rule;
+    Rule snapshot = rule;
+    dispatch = static_cast<Rule&&>(snapshot);
+    output[row] = static_cast<int>(dispatch.c_encoding());
 }
 ```
 

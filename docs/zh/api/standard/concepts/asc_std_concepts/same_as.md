@@ -60,18 +60,29 @@ T 和 U 是要一起检查的两个类型，可分别带 const、volatile 或引
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。比较完整类型。增加 const、或将左值引用改成右值引用，都会改变类型。预期写入 `[1, 0, 0]`。
+### SIMT 编程：使用一致的标签类型归并
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_same_as(__gm__ int* out)
+namespace concept_same_as {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::same_as<int, int>;
-    out[1] = s::same_as<const int, int>;
-    out[2] = s::same_as<int&, int&&>;
+    static_assert(asc::std::same_as<T, int>);
+    return x < y ? x : y;
+}
+}
+
+__global__ void apply_same_as(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_same_as::select(left[i], right[i]);
+    }
 }
 ```
 

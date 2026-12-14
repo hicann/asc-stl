@@ -8,6 +8,8 @@
 #include <asc/std/utility>
 ```
 
+[cmp_less](cmp_less.md) 比较符号不同的索引和边界，[integer_sequence](integer_sequence.md) 描述固定的采样通道，[make_pair](make_pair.md) 在控制段组织搬运地址。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

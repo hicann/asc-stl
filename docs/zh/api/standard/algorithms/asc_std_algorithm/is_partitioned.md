@@ -77,21 +77,22 @@ template <class InputIterator, class Predicate>
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 确认有效采样已移到行首
+
+正值表示有效采样，检查正值是否全在其他值之前。一维网格每线程处理一行。输入行 `[3, 1, 0, -1], [1, 0, 1, 0]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_is_partitioned(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    return asc::std::is_partitioned(values, values + 8, predicate);
-}
-
-bool verify_example()
-{
-    return example() == false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::is_partitioned(row, row + 4, [](int x) { return x > 0; });
 }
 ```
 

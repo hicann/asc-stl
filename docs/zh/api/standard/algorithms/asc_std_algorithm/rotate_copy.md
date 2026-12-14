@@ -79,17 +79,23 @@ constexpr OutputIterator rotate_copy(
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 重排交错通道
+
+将首通道移至末尾，输入供其他消费者继续使用。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[2, 6, 1, 9], [3, 0, 4, 0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_rotate_copy(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::rotate_copy(values, values + 3, values + 8, output);
-    return result == output + 8 && output[0] == 4 && output[4] == 8 && output[5] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::rotate_copy(row, row + 1, row + 4, dest);
 }
 ```
 

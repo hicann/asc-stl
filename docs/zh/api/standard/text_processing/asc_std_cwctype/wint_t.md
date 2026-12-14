@@ -54,21 +54,22 @@ using wint_t = unsigned int;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。用 wint_t 分别保存普通数字、非 ASCII 字符 U+00E9 和 WEOF。设备将 9 归为数字，固定 C 字符规则不把 U+00E9 归为字母。WEOF 能独立保存，转换后保持不变。预期写入 `[1, 0, 1]`。
+### SIMT · 保留宽字符结束标记
+
+负值代表记录末尾，其他输入表示宽字符值。先存入 wint_t 并判定 WEOF，再编码为 0（结束）、1（ASCII）、2（其他）。每线程处理一条记录，输入 `[-1,0,65,946]` 时输出 `[0,1,1,2]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wint_t(__gm__ int* out)
+__global__ void read_padded_labels(const int* input, int* output, unsigned count)
 {
-    const s::wint_t digit = L'9';
-    const s::wint_t accented = 0x00e9u;
-    const s::wint_t end = WEOF;
-    out[0] = s::iswdigit(digit) != 0;
-    out[1] = s::iswalpha(accented) != 0;
-    out[2] = s::towlower(end) == end;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wint_t unit = input[i] < 0 ? WEOF : static_cast<asc::std::wint_t>(input[i]);
+    output[i] = unit == WEOF ? 0 : (unit <= 127 ? 1 : 2);
 }
 ```
 

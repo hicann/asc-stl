@@ -77,16 +77,26 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Drop the warm-up sample
+
+Shift left by one and fill the space beyond the returned logical end with -1. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[2, 6, 1, -1], [3, 0, 4, -1]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_shift_left(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::shift_left(values, values + 8, 2);
-    return result == values + 6 && values[0] == 3 && values[5] == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    auto end = asc::std::shift_left(values, values + 4, 1);
+    asc::std::fill(end, values + 4, -1);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

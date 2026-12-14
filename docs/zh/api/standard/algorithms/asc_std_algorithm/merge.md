@@ -116,18 +116,22 @@ constexpr OutputIterator merge(
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 合并两条稀疏索引流
+
+每行有两段分别升序的三项键，合并到独立输出段并保留重复项。一维网格每线程处理一行。输入行 `[1, 3, 4, 2, 3, 5], [1, 1, 2, 1, 3, 3]` 的结果为 `[1, 2, 3, 3, 4, 5], [1, 1, 1, 2, 3, 3]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_merge(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::merge(values, values + 8, other, other + 8, output);
-    return result == output + 16 && output[0] == 1 && output[1] == 1 && output[15] == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 6 * i;
+    asc::std::merge(row, row + 3, row + 3, row + 6, output + 6 * i);
 }
 ```
 

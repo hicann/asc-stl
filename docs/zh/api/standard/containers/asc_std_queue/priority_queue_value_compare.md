@@ -47,19 +47,37 @@ using value_compare = Compare;
 
 ## 调用示例
 
-以下Host片段显式提供标准容器作为底层存储；设备端须提供可在目标位置调用的容器。
+每线程调度最多 4 个分块。忽略编号 0；负编号取绝对值。本页按大编号优先派发。用适配器声明的比较器构造最大堆，输出下一项的优先级。 三行 [2,5,0,3]、[0,0,0,0]、[-4,1,0,0] 的输出为 [5, 0, 4]。
 
 ```cpp
 #include <asc/std/queue>
-#include <deque>
-#include <functional>
-#include <vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-using alias_type = typename asc::std::priority_queue<int, ::std::vector<int>, ::std::less<int>>::value_compare;
-static_assert(::std::is_same_v<alias_type, ::std::less<int>>);
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::priority_queue<int, TileBuffer>;
+
+__global__ void dispatch_priority_queue_value_compare(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks::value_compare lower_priority;
+    Tasks tasks(lower_priority);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.top();
+}
 ```
 
 ## 关联API

@@ -56,24 +56,40 @@ A Host object uses ordinary memory. On Ascend 950, construct the object in align
 
 ## Example
 
-Run one SIMT thread. Reserve space for 4 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The no-argument try_wait() returns bool. Checking twice at count one yields false twice because querying leaves the count unchanged. Both checks after the decrement to zero return true. Expected output: `[0, 0, 1, 1]`.
+### SIMT programming: Probe whether a row is ready to publish
+
+Two nonnegative inputs contribute to a row sum. After the first arrival the count is still one, so thread 0 writes −1 to defer publication. After the second arrival it checks again and publishes the sum. Neither probe consumes an arrival. Input `[7,9]` gives `[-1,16]`.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::latch)` bytes aligned to `alignof(asc::std::latch)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_try_wait(int* out, void* storage)
+__global__ void preview_completed_row(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(1);
-    out[0] = gate->try_wait();
-    out[1] = gate->try_wait();
-    gate->count_down();
-    out[2] = gate->try_wait();
-    out[3] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0];
+        gate->count_down();
+        output[0] = gate->try_wait() ? partials[0] : -1;
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        partials[1] = input[1];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[1] = gate->try_wait() ? partials[0] + partials[1] : -1;
+        gate->~latch();
+    }
 }
 ```
 

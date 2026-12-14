@@ -56,20 +56,56 @@ A default-constructed location returns zero. The third argument to `current` set
 
 ## Example
 
-The kernel writes 2 integer values to `out` in global memory. line() takes no arguments and returns an unsigned line number with at least 32 value bits. The first comparison tracks the call even if the example moves. The second checks that an explicit zero line is preserved. Expected output: `[1, 0]`.
+### SIMT · Identify the source line for a histogram clipping rule
+
+Input counts are nonnegative. Each row produces a count and a diagnostic line. `[4, 255, 300]` gives counts `[4, 255, 255]` and lines `[0, 0, L]`, where `L` is the line defining `upper_limit`. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_line(__gm__ int* out)
+__global__ void trace_clipped_bins(const int* values, unsigned* bins, unsigned* lines, unsigned count)
 {
-    constexpr unsigned expected = __LINE__ + 1;
-    constexpr auto captured = s::source_location::current();
-    constexpr auto zero = s::source_location::current(nullptr, nullptr, 0);
-    out[0] = captured.line() == expected;
-    out[1] = zero.line();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto upper_limit = asc::std::source_location::current();
+    const bool clipped = values[i] > 255;
+    bins[i] = static_cast<unsigned>(clipped ? 255 : values[i]);
+    lines[i] = clipped ? upper_limit.line() : 0;
+}
+```
+
+### SIMD · Write diagnostics for a tile outside its input range
+
+Each vector core validates one eight-element tile and transfers a 32-byte record containing the tile index, width, total input length and diagnostic line. The final four words are zero. Allocate `32 × count` bytes at a 32-byte-aligned address and launch `count` cores. For 12 elements in two scheduled tiles the first four words are `[0, 8, 12, 0]` and `[1, 8, 12, L]`, where `L` identifies the range-check marker.
+
+```cpp
+#include <asc/std/source_location>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void emit_tile_range(__gm__ unsigned* records, unsigned elements, unsigned count)
+{
+    asc_init();
+    const auto tile = static_cast<unsigned>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    constexpr auto range_check = asc::std::source_location::current();
+    __ubuf__ unsigned entry[8];
+    entry[0] = tile;
+    entry[1] = 8;
+    entry[2] = elements;
+    entry[3] = tile >= elements / 8 ? range_check.line() : 0;
+    for (unsigned j = 4; j < 8; ++j) {
+        entry[j] = 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(records + 8 * static_cast<asc::std::size_t>(tile), entry, sizeof(entry));
+    asc_sync();
 }
 ```
 

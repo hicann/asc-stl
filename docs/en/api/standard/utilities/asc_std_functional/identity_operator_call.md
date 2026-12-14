@@ -62,20 +62,26 @@ template<class T> [[nodiscard]] constexpr T&& operator()(T&& value) const noexce
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT programming: Preserve an uncalibrated reference channel
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-bool example()
+namespace functional_identity_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int value = 7;
-    auto&& selected = asc::std::identity{}(value);
-    static_assert(asc::std::is_same_v<decltype(selected), int&>);
-    selected = 9;
-    const int copied = asc::std::identity{}(7);
-    return value == 9 && copied == 7;
+    return asc::std::identity{}(x);
+}
+}
+
+__global__ void apply_identity_operator_call(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_identity_operator_call::apply(input[i], parameter[i]);
+    }
 }
 ```
 

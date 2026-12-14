@@ -42,19 +42,29 @@ On the device, `ERANGE` is the positive int constant 34. A conflicting predefine
 
 ## Example
 
-Run on one AI Core with room for four ints in global memory at out. Check both bounds before converting to an 8-bit unsigned value. −1 and 256 are out of range; 0 and 255 are valid endpoints. The example explicitly reports ERANGE through its status slots. Expected output: `[34, 0, 0, 34]`.
+### SIMT programming · pack pixel values into eight bits
+
+The input holds `count` integer pixel values. Allocate one output byte and one integer status slot per pixel. Launch at least `count` threads in one dimension. Each thread uses `asc::std::clamp` to limit one pixel to `[0, 255]` and records `ERANGE` when the value changes.
 
 ```cpp
+#include <asc/std/algorithm>
 #include <asc/std/cerrno>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cerrno_erange(__gm__ int* out)
+__global__ void pack_u8(const int* input, unsigned char* output, int* status, unsigned count)
 {
-    int samples[] = {-1, 0, 255, 256};
-    for (int i = 0; i < 4; ++i) {
-        out[i] = (samples[i] < 0 || samples[i] > 255) ? ERANGE : 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const int x = input[i];
+    const int clipped = asc::std::clamp(x, 0, 255);
+    output[i] = static_cast<unsigned char>(clipped);
+    status[i] = x == clipped ? 0 : ERANGE;
 }
 ```
+
+Input `[-1, 0, 255, 256]` gives pixels `[0, 0, 255, 255]` and status codes `[34, 0, 0, 34]`. Both endpoints are exactly representable.
 
 ## Related APIs
 

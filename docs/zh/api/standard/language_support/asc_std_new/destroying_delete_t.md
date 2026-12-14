@@ -49,33 +49,102 @@ struct destroying_delete_t {
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。destroying_delete_t 是可显式默认构造的空类型，不能由 int 构造。示例用命名标签调用普通的 finish 函数，析构计数为 1。标签本身不触发语言级的 delete 表达式。预期写入 `[1, 0, 1]`。
+### SIMD 编程：按标签提交行峰值
+
+显式构造标签选择结束操作。归并两个峰值后，调用方提供的完成函数负责析构并回写行峰值。输入 [2,8,9,4] 输出 [8,9]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
+
+```cpp
+#include <asc/std/new>
+#include "c_api/asc_simd.h"
+#include <asc/std/type_traits>
+
+namespace destroying_delete_t_tiles_simd_detail {
+struct Peak {
+    int value;
+    int* result;
+    __aicore__ ~Peak() { *result = value; }
+};
+__aicore__ void finish(Peak* peak, asc::std::destroying_delete_t)
+{
+    peak->~Peak();
+}
+
+__aicore__ int process(int a, int b)
+{
+    static_assert(!asc::std::is_constructible_v<asc::std::destroying_delete_t, int>);
+    int committed = 0;
+    alignas(Peak) unsigned char bytes[sizeof(Peak)];
+    auto* peak = ::new (static_cast<void*>(bytes)) Peak{a > b ? a : b, &committed};
+    const asc::std::destroying_delete_t tag{};
+    finish(peak, tag);
+    return committed;
+}
+}
+
+__global__ __vector__ void destroying_delete_t_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = destroying_delete_t_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT 编程：按标签提交行峰值
+
+显式构造标签选择结束操作。归并两个峰值后，调用方提供的完成函数负责析构并回写行峰值。输入 [2,8,9,4] 输出 [8,9]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
 
 ```cpp
 #include <asc/std/new>
 #include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-struct record {
-    int* destroyed;
-    CANN_ASC_STL_API ~record() { ++*destroyed; }
+namespace destroying_delete_t_tiles_simt_detail {
+struct Peak {
+    int value;
+    int* result;
+    CANN_ASC_STL_SIMT_API ~Peak() { *result = value; }
 };
-CANN_ASC_STL_API void finish(record* value, s::destroying_delete_t) noexcept
+CANN_ASC_STL_SIMT_API void finish(Peak* peak, asc::std::destroying_delete_t)
 {
-    value->~record();
+    peak->~Peak();
 }
 
-extern "C" __global__ __vector__ void example_new_destroying_delete_t(__gm__ int* out)
+CANN_ASC_STL_SIMT_API int process(int a, int b)
 {
-    s::destroying_delete_t tag{};
-    int destroyed = 0;
-    alignas(record) unsigned char storage[sizeof(record)];
-    auto* p = ::new (static_cast<void*>(storage)) record{&destroyed};
-    out[0] = s::is_empty_v<s::destroying_delete_t>;
-    out[1] = s::is_constructible_v<s::destroying_delete_t, int>;
-    finish(p, tag);
-    out[2] = destroyed;
+    static_assert(!asc::std::is_constructible_v<asc::std::destroying_delete_t, int>);
+    int committed = 0;
+    alignas(Peak) unsigned char bytes[sizeof(Peak)];
+    auto* peak = ::new (static_cast<void*>(bytes)) Peak{a > b ? a : b, &committed};
+    const asc::std::destroying_delete_t tag{};
+    finish(peak, tag);
+    return committed;
+}
+}
+
+__global__ void destroying_delete_t_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = destroying_delete_t_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

@@ -66,14 +66,28 @@ partition_copy(range, yes, no, pred, projection = {});
 
 ## 调用示例
 
+### SIMT · 为两类任务估算工作区
+
+正工作量和等待项写入两个互不重叠的 GM 输出段，每段四槽。未占用槽填 -1，最后两项由返回的结束位置计算各段实际数量。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 2, 4, -1, 0, -1, -1, -1, 3, 1], [1, 3, 2, 1, -1, -1, -1, -1, 4, 0]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_partition_copy(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4}, yes[4]{}, no[4]{};
-    auto result = asc::std::ranges::partition_copy(values, yes, no, [](int value) { return value % 2 == 0; });
-    return result.out1 == yes + 2 && result.out2 == no + 2 && yes[0] == 2 && no[1] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* yes = output + 10 * i;
+    int* no = yes + 4;
+    asc::std::fill_n(yes, 8, -1);
+    const auto ends =
+        asc::std::ranges::partition_copy(row, row + 4, yes, no, [](int x) { return x > 0; });
+    yes[8] = static_cast<int>(ends.out1 - yes);
+    yes[9] = static_cast<int>(ends.out2 - no);
 }
 ```
 

@@ -62,17 +62,43 @@ owning_view<Rp>& operator=(owning_view<Rp>&& other);
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；指针、范围和索引须满足本页约束。
+### SIMT 编程：持有固定宽度的采样窗口
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 固定宽度的偏置/拥有视图读取已初始化的物理槽。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
 #include <asc/std/ranges>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+namespace row_owning_view_operator_assign {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    using view_type = asc::std::ranges::owning_view<asc::std::ranges::single_view<int>>;
-    view_type target(asc::std::ranges::single_view<int>(1)), source(asc::std::ranges::single_view<int>(7));
-    target = static_cast<view_type&&>(source);
-    return target.size() == 1 && *target.begin() == 7;
+    using Block = asc::std::array<int, 4>;
+    asc::std::ranges::owning_view<Block> view(Block{data[0], data[1], data[2], data[3]});
+    asc::std::ranges::owning_view<Block> pending(Block{});
+    pending = asc::std::move(view);
+    int result = 0;
+    int weight = 1;
+    auto it = pending.begin();
+    const auto stop = pending.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_owning_view_operator_assign(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_owning_view_operator_assign::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

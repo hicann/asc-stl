@@ -54,23 +54,26 @@ No parameters.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Mark complete numeric fields
+
+A thread checks one three-character integer feature. Converting the parse result to bool tests for a successful numeric prefix. Checking its end pointer enforces complete consumption. Fields `["042", "42x", "x42"]` yield the mask `[1, 0, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-template <class Object, class... Args>
-decltype(auto) example(Object& object, Args&&... args)
+__global__ void mark_complete_fields(const char* fields, unsigned char* complete, unsigned count)
 {
-    return object.operator bool(static_cast<Args&&>(args)...);
-}
-
-bool verify_example()
-{
-    char storage[2] = {};
-    asc::std::from_chars_result success{storage, asc::std::errc{}};
-    asc::std::from_chars_result failure{storage, asc::std::errc::invalid_argument};
-    return example(success) && !example(failure);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = fields + 3 * i;
+    int feature = 0;
+    const auto parsed = asc::std::from_chars(first, first + 3, feature);
+    complete[i] = parsed && parsed.ptr == first + 3;
 }
 ```
 

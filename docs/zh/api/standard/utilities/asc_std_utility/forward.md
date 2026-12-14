@@ -94,19 +94,36 @@ template<typename T> [[nodiscard]] constexpr T&& forward(typename std::remove_re
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 从转发的记录中读取跨度
+
+通用辅助函数保留调用方实参的值类别，再读取布局步长。 一维网格每线程处理一条。输入 `[[2],[8]]` 得到 `[[2,3],[8,9]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+struct TileLayout {
+    int stride;
+    CANN_ASC_STL_API int get_stride() const & { return stride; }
+    CANN_ASC_STL_API int get_stride() && { return stride; }
+};
+
+template<class Layout>
+CANN_ASC_STL_API int read_stride(Layout&& layout)
 {
-    int value = 3;
-    auto&& reference = asc::std::forward<int&>(value);
-    static_assert(asc::std::is_same_v<decltype(reference), int&>);
-    // 在value仍存活时检查引用；函数只返回布尔值。
-    return &reference == &value && reference == 3;
+    return asc::std::forward<Layout>(layout).get_stride();
+}
+
+__global__ void tile_utility_forward(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    TileLayout layout{raw};
+    output[2 * i] = read_stride(layout);
+    output[2 * i + 1] = read_stride(TileLayout{raw + 1});
 }
 ```
 

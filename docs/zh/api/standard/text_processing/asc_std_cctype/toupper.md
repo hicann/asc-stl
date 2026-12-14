@@ -60,26 +60,52 @@ int toupper(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数与返回值的类型均为 int。将 a、z 转为 A、Z，已经是大写的 Z 保持原值。数字字符 7 保持编码 55。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。255 保持原值；EOF 仍返回 EOF。预期写入 `[65, 90, 90, 55, 255, 1]`。
+### SIMT 编程 · 规范化轴标签
+
+张量描述符用大写字节存储轴标签。对输入标记逐字节转大写，分隔符原样写出。使用一维网格覆盖 `count` 项。输入有 `count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_toupper(__gm__ int* out)
+__global__ void canonicalize_axis_names(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::toupper('a'));
-    out[1] = static_cast<int>(s::toupper('z'));
-    out[2] = static_cast<int>(s::toupper('Z'));
-    out[3] = static_cast<int>(s::toupper('7'));
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::toupper(high_byte);
-    out[5] = s::toupper(EOF) == EOF;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<unsigned char>(asc::std::toupper(input[i]));
 }
 ```
 
+`"nCh,w"` → `"NCH,W"`。
+
+### SIMD 编程 · 按通道标签提取平面
+
+一行图像按 R、G、B 三个平面存储，各有 8 个 float。启动一个向量核，在控制段将请求的 ASCII 标签转为大写并选中平面，再搬运该平面的 32 字节。输入、输出分别为 32 字节对齐的 24 个和 8 个 float，使用独立缓冲区。
+
+```cpp
+#include <asc/std/cctype>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void select_color_plane(__gm__ float* rgb, __gm__ float* out, unsigned char label)
+{
+    const int channel = asc::std::toupper(label);
+    if (channel != 'R' && channel != 'G' && channel != 'B') {
+        return;
+    }
+    asc_init();
+    const unsigned plane = channel == 'R' ? 0 : (channel == 'G' ? 1 : 2);
+    __ubuf__ float local[8];
+    asc_copy_gm2ub(local, rgb + 8 * plane, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(out, local, sizeof(local));
+    asc_sync();
+}
+```
+
+标签 `'g'` 选中 G 平面。若输入依次为 `0…23`，输出为 `[8, 9, 10, 11, 12, 13, 14, 15]`。其他非 RGB 标签直接返回。
 
 ## 关联API
 

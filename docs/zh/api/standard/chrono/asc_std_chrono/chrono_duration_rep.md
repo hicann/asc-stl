@@ -47,17 +47,22 @@ using rep = Rep;
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+每条记录读取一个已知毫秒数。写入当前时间窗的毫秒计数。 输入 [1500, 2500, -1500]，按行输出 [1500, 2500, -1500]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_rep(const int* input, int* output, unsigned count)
 {
-    using Duration = asc::std::chrono::duration<int>;
-    static_assert(asc::std::is_same_v<Duration::rep, int>);
-    return Duration{3}.count() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    const Window::rep delta = input[row];
+    Window ticks{delta};
+    output[row] = static_cast<int>(ticks.count());
 }
 ```
 

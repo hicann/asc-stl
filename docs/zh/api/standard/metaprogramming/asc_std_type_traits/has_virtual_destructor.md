@@ -44,20 +44,36 @@ template<class T> struct has_virtual_destructor;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::has_virtual_destructor_v<int>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### Host 编程：管理 Host 侧校准策略
+
+在 Host 建立算子前检查多态策略接口，然后通过基类调用具体校准策略。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
 {
-    struct Base { virtual ~Base() = default; }; // 带虚析构的局部类型
-    static_assert(asc::std::has_virtual_destructor<Base>::value);
-    static_assert(asc::std::has_virtual_destructor_v<Base>);
-    // 反例：int 没有虚析构函数
-    static_assert(!asc::std::has_virtual_destructor_v<int>);
+    struct Cache final : Policy {
+        explicit Cache(int& count) : destroyed(&count) {}
+        ~Cache() override { ++*destroyed; }
+        int apply(int x) const override { return x; }
+        int* destroyed;
+    };
+    static_assert(asc::std::has_virtual_destructor<Policy>::value);
+    int destroyed = 0;
+    Policy* cached = new Cache(destroyed);
+    const int output = cached->apply(7);
+    delete cached;
+    return output == 7 && destroyed == 1;
 }
 ```
 

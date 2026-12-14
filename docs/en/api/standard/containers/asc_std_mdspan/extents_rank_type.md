@@ -47,16 +47,27 @@ using rank_type = size_t;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One thread handles each tile. Each input is the actual height of a tensor tile of width three. Construct the shape and report its element count, including zero-height tiles. Inputs [2,0,3] yield [6, 0, 9].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::extents<int, 2, 3>::rank_type;
-static_assert(::std::is_same_v<alias_type, ::std::size_t>);
+__global__ void tensor_extents_rank_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const int height = input[row];
+    Shape shape(height);
+    Shape::rank_type elements = 1;
+    for (Shape::rank_type axis = 0; axis < Shape::rank(); ++axis) {
+        elements *= shape.extent(axis);
+    }
+    output[row] = static_cast<int>(elements);
+}
 ```
 
 ## Related APIs

@@ -6,7 +6,8 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     }
   }
 }

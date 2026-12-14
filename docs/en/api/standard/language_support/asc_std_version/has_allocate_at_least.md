@@ -38,31 +38,42 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. LocalAllocator borrows space for three int values and only provides allocate(size_t). For a request of two elements the adapter calls that member and returns the original pointer and a count of two. Expected output: `[1, 2]`.
+Request two slots for the width and padding. The single-request allocator borrows two preallocated ints. The fallback uses those same slots directly. Inputs [3, 0, 9] produce [7, 4, 13].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
 #include <asc/std/memory>
+#endif
 
-namespace s = asc::std;
-
-struct LocalAllocator {
+struct RowSlots {
     using value_type = int;
-    int* storage;
-    CANN_ASC_STL_API int* allocate(s::size_t) { return storage; }
+    int* slots;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        return n == 2 ? slots : nullptr;
+    }
 };
 
-extern "C" __global__ __vector__ void example_version_has_allocate_at_least(__gm__ int* out)
+__global__ void select_has_allocate_at_least(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
-    int buffer[3] = {};
-    LocalAllocator alloc{buffer};
-    const auto result = s::allocate_at_least(alloc, 2);
-    out[0] = result.ptr == buffer;
-    out[1] = static_cast<int>(result.count);
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int slots[2];
+#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+    RowSlots allocator{slots};
+    const auto pair = asc::std::allocate_at_least(allocator, 2);
+    pair.ptr[0] = input[row];
+    pair.ptr[1] = 4;
+    output[row] = pair.ptr[0] + pair.ptr[1];
+#else
+    slots[0] = input[row];
+    slots[1] = 4;
+    output[row] = slots[0] + slots[1];
+#endif
 }
 ```
 

@@ -40,18 +40,23 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<signed char>::max()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过上界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：量化正向峰值
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。为 int8 激活值量化整数峰值。输入 `peaks` 已完成缩放和取整，只需把负数置零并将正数限幅到 `SCHAR_MAX`，每项写入一个 `signed char`。输入 `[-3,0,127,140]` 得到 `[0,0,127,127]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_climits_schar_max(__gm__ int* out)
+__global__ void quantize_positive_peaks(const int* peaks, signed char* quantized, unsigned count)
 {
-    using T = signed char;
-    const T edge = SCHAR_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int clipped = asc::std::clamp(peaks[i], 0, int(SCHAR_MAX));
+    quantized[i] = static_cast<signed char>(clipped);
 }
 ```
 

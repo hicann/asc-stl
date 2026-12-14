@@ -69,15 +69,22 @@ The return type is determined per prototype (`long`). Converts to long using the
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute nearest grid locations for subpixel positions
+
+Each SIMT thread processes one record. Example input [-1.5, 0, 2.5] yields approximately [-2, 0, 3].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_lroundf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::lroundf(2.5F);
-    return result == 3L;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::lroundf(x));
 }
 ```
 

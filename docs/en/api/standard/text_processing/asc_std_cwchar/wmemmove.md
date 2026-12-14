@@ -65,21 +65,25 @@ wchar_t* wmemmove(wchar_t* destination, const wchar_t* source, size_t count) noe
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Strip a wide prefix in place
+
+Shift a staged three-unit field left by one unit, using overlapping source and destination ranges. Emit both remaining units. Use a one-dimensional grid with one thread per row. `[35,65,66,35,0,90]` gives `[65,66,0,90]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void strip_field_prefix(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemmove(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[] = L"abcd";
-    return example(output + 1, output, 3) == output + 1 && output[1] == L'a' && output[2] == L'b' && output[3] == L'c';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t row[3];
+    asc::std::wmemcpy(row, input + 3 * i, 3);
+    asc::std::wmemmove(row, row + 1, 2);
+    output[2 * i] = static_cast<int>(row[0]);
+    output[2 * i + 1] = static_cast<int>(row[1]);
 }
 ```
 

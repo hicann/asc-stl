@@ -61,17 +61,23 @@ constexpr month& operator-=(const months& value) noexcept;
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+Each schedule record supplies month in that order. Advance or rewind the schedule in months. Report the field after the adjustment. Inputs [2, 2, 11] produce [1, 1, 10] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_operator_minus_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::month value = chrono::month{5};
-    value -= chrono::months{1};
-    return static_cast<unsigned>(value) == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month;
+    Rule rule{asc::std::chrono::month{month}};
+    rule -= asc::std::chrono::months{1};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule));
 }
 ```
 

@@ -51,15 +51,23 @@ Host的宏定义由系统`<cwchar>`提供。Device仅在工具链未预先定义
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 检查宽字符序号能否递增
+
+输入为目标上的非负宽字符序号。预留下一个符号前先判断是否已到 WCHAR_MAX。 一维网格每线程处理一条。`[0,65,2147483647]` 对应 `[1,1,0]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef WCHAR_MAX
-#error "WCHAR_MAX is required by this public Header"
-#endif
-static_assert(WCHAR_MAX >= 32767);
+__global__ void detect_symbol_overflow(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto symbol = static_cast<wchar_t>(input[i]);
+    output[i] = symbol < WCHAR_MAX;
+}
 ```
 
 ## 关联API

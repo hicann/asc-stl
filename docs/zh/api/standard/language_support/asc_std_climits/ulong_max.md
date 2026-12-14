@@ -42,17 +42,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。ULONG_MAX 是 unsigned long 的最大值。把 −1 转为该无符号类型得到同一值。把最大值加 1 再存回该类型，结果为 0，因此两个比较均写入 1。预期依次写入 `[1, 1]`。
+### SIMT 编程：计算分片分配大小
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。每块占 32 字节，计算各个张量分片所需字节数。先用 `ULONG_MAX / 32` 检查乘法，超出范围时写错误标记 `ULONG_MAX`。合法结果都是 32 的倍数，因此与该标记可区分。输入 `[0,2,ULONG_MAX/32,ULONG_MAX/32+1]` 的第二项得到 64，最后一项得到错误标记。
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_ulong_max(__gm__ int* out)
+__global__ void checked_tile_bytes(const unsigned long* tile_counts, unsigned long* bytes, unsigned count)
 {
-    using T = unsigned long;
-    const T largest = ULONG_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto tiles = tile_counts[i];
+    bytes[i] = tiles > ULONG_MAX / 32 ? ULONG_MAX : tiles * 32;
 }
 ```
 

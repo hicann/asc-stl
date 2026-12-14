@@ -46,13 +46,31 @@ template<class T> using add_cv_t = const volatile T;
 
 ## Example
 
-The following Host example checks the interface result against an independent expected type or value.
+### SIMT programming: Build an access type for a calibration sample
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = asc::std::add_cv_t<int>;
-static_assert(asc::std::is_same_v<result_type, const volatile int>);
+namespace traits_add_cv_t {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using View = asc::std::add_cv_t<T>;
+    View value = x;
+    return value - y;
+}
+}
+
+__global__ void run_add_cv_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_add_cv_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

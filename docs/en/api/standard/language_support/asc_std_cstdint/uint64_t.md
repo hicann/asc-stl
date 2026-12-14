@@ -48,22 +48,21 @@ The platform must provide an integer type exactly 64 bits wide. The minimum-widt
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. uint64_t is an exactly 64-bit unsigned integer type. Multiply the size in bytes by CHAR_BIT to recover the width in bits. Its minimum is zero. Adding one to the maximum and converting back to this width yields zero. Expected output: `[64, 1, 1]`.
+### SIMT programming: Pack feature keys
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Read `2 × count` unsigned 32-bit values as `[batch,feature]` pairs. Widen the batch to `uint64_t` before shifting it into the high half of the sortable key. `[1,0]`, `[0,9]` and `[UINT32_MAX,UINT32_MAX]` produce `4294967296`, `9` and `UINT64_MAX`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_uint64_t(__gm__ int* out)
+__global__ void pack_feature_keys(const asc::std::uint32_t* id_pairs, asc::std::uint64_t* keys, unsigned count)
 {
-    using T = s::uint64_t;
-    constexpr T low = 0;
-    constexpr T high = UINT64_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low == 0;
-    out[2] = static_cast<T>(high + 1u) == 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto pair = id_pairs + 2 * i;
+    keys[i] = (static_cast<asc::std::uint64_t>(pair[0]) << 32) | pair[1];
 }
 ```
 

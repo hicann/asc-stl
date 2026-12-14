@@ -46,21 +46,32 @@ template<class T> struct is_member_function_pointer;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：按选定成员读取校准参数
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_member_function_pointer {
+struct Channel { int bias; CANN_ASC_STL_API int center(int v) const { return v - bias; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample {};
-    using mem_fn = int (sample::*)(double);
-    // 正例：成员函数指针
-    static_assert(asc::std::is_member_function_pointer<mem_fn>::value);
-    static_assert(asc::std::is_member_function_pointer_v<void (sample::*)()>);
-    // 反例：成员对象指针与普通指针都不是成员函数指针
-    static_assert(!asc::std::is_member_function_pointer_v<int sample::*>);
-    static_assert(!asc::std::is_member_function_pointer_v<int*>);
+    constexpr auto field = &Channel::center;
+    static_assert(asc::std::is_member_function_pointer<decltype(field)>::value);
+    const Channel ch{y};
+    return (ch.*field)(x);
+}
+}
+
+__global__ void run_is_member_function_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_member_function_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

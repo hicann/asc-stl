@@ -46,18 +46,30 @@ template<class T> struct remove_cvref;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：推导局部样本值类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_remove_cvref {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：remove_cvref 同时移除引用与顶层 cv 限定
-    static_assert(asc::std::is_same_v<asc::std::remove_cvref_t<const int&>, int>);
-    static_assert(asc::std::is_same_v<typename asc::std::remove_cvref<volatile double&&>::type, double>);
-    // 反例：remove_cvref_t<const int&> 不是 const int
-    static_assert(!asc::std::is_same_v<asc::std::remove_cvref_t<const int&>, const int>);
+    using Sample = typename asc::std::remove_cvref<const T&>::type;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_remove_cvref(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_remove_cvref::evaluate(left[i], right[i]);
+    }
 }
 ```
 

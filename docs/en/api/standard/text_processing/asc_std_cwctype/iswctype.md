@@ -61,25 +61,24 @@ Obtain the class descriptor from `wctype`. For portable use, check that it is no
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. Pass a wint_t character code and a wctype_t descriptor. The digit category accepts '0' and rejects both A and the WEOF end marker. With the zero descriptor for an unknown name, device code returns zero. Portable code checks the descriptor before use. Expected output: `[1, 0, 0, 0]`.
+### SIMT · Build a hexadecimal class mask
+
+Use an xdigit descriptor to mark code units accepted by a hexadecimal decoder. One thread per record maps `[48,102,103,65318]` to `[1,1,0,0]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswctype(__gm__ int* out)
+__global__ void wide_hex_mask(const int* input, int* output, unsigned count)
 {
-    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
-    const s::wctype_t category = s::wctype(digit);
-    out[0] = s::iswctype(L'0', category) != 0;
-    out[1] = s::iswctype(L'A', category) != 0;
-    out[2] = s::iswctype(WEOF, category) != 0;
-    const char missing[] = {'?', '\0'};
-    out[3] = s::iswctype(L'9', s::wctype(missing)) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto hex = asc::std::wctype("xdigit");
+    output[i] = asc::std::iswctype(input[i], hex) != 0;
 }
 ```
-
 
 ## Related APIs
 

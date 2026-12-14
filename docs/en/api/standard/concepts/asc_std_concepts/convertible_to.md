@@ -60,20 +60,30 @@ From is the source expression type. To is the destination type. Their order dete
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. A short converts implicitly to int. Constructing Count requires an explicit conversion, so the second check is false. Adding const to the pointed-to type is a valid conversion. Expected output: `[1, 0, 1]`.
+### SIMT programming: Promote unpacked narrow samples
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record. All compact values in the example fit in short.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Count { CANN_ASC_STL_API explicit Count(int); };
-
-extern "C" __global__ __vector__ void example_concepts_convertible_to(__gm__ int* out)
+namespace concept_convertible_to {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::convertible_to<short, int>;
-    out[1] = s::convertible_to<int, Count>;
-    out[2] = s::convertible_to<int*, const int*>;
+    static_assert(asc::std::convertible_to<short, T>);
+    const short unpacked = static_cast<short>(x);
+    return static_cast<T>(unpacked);
+}
+}
+
+__global__ void apply_convertible_to(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_convertible_to::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -61,15 +61,21 @@ namespace asc::std::chrono {
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每行包含 12 小时制的小时和下午标记，转换为 24 小时制的时间窗编号。 输入 [12, 0, 12, 1, 1, 1, 11, 1]，按行输出 [0, 12, 13, 23]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_make24(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::make24(chrono::hours{1}, true).count() == 13 && chrono::make24(chrono::hours{1}, false).count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::hours tick{input[2 * row]};
+    const bool pm = input[2 * row + 1] != 0;
+    output[row] = static_cast<int>(asc::std::chrono::make24(tick, pm).count());
 }
 ```
 

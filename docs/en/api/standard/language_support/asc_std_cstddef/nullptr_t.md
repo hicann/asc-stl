@@ -46,18 +46,32 @@ The type itself is distinct from a pointer type. A conversion yields the null va
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 1 `int`. A nullptr_t object holds nullptr and converts to a null int pointer. The comparison is true and writes 1. Expected output in order: `[1]`.
+### SIMT programming: Specialize the missing-mask path
+
+A masked threshold operator can restrict work to selected elements or process the whole input. The pointer overload reads the element’s mask; the `asc::std::nullptr_t` overload enables the element unconditionally. The literal `nullptr` selects the latter path here. One thread thresholds one integer at 5. Input `[4, 5, 9]` gives `[0, 1, 1]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_nullptr_t(__gm__ int* out)
+__aicore__ inline bool enabled_at(const unsigned char* mask, asc::std::size_t i)
 {
-    s::nullptr_t empty = nullptr;
-    int* ptr = empty;
-    out[0] = ptr == nullptr;
+    return mask[i] != 0;
+}
+
+__aicore__ inline bool enabled_at(asc::std::nullptr_t, asc::std::size_t)
+{
+    return true;
+}
+
+__global__ void threshold_without_mask(const int* input, unsigned char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = enabled_at(nullptr, i) && input[i] >= 5 ? 1 : 0;
 }
 ```
 

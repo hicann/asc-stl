@@ -88,18 +88,37 @@ bool compare_exchange_weak(T& expected, T desired, memory_order success, memory_
 
 ## 调用示例
 
-以下Host片段演示原子操作；设备端对象须放在本页规定的有效内存空间。
+### SIMT 编程：认领待处理的分块
+
+输入首项是当前分块状态。先用一个错误的预期值尝试认领，记录失败及实际状态，再用正确预期值改为已认领。输入 [2,7] 输出 [0,2,7]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_compare_exchange_weak_member_function_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{1};
-    int expected = 1;
-    const bool changed =
-        value.compare_exchange_weak(expected, 2, asc::std::memory_order_acq_rel, asc::std::memory_order_acquire);
-    return (changed && value.load() == 2 && expected == 1) || (!changed && value.load() == 1 && expected == 1);
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        int expected = -1;
+        output[0] = cell->compare_exchange_weak(expected, input[1], asc::std::memory_order_acq_rel, asc::std::memory_order_acquire);
+        output[1] = expected;
+        while (!cell->compare_exchange_weak(expected, input[1], asc::std::memory_order_acq_rel)) {}
+        output[2] = cell->load();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

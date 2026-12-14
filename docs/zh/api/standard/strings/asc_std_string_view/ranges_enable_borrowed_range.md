@@ -51,16 +51,33 @@ inline constexpr bool enable_borrowed_range<asc::std::basic_string_view<CharT, T
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+### SIMT 取回临时标签视图的分隔符位置
+
+辅助函数只对已登记的可借用范围返回迭代器。每线程传入一条 4 字节记录的临时视图，随后用返回指针计算首个斜杠的位置；原始输入缓冲区保持存活。未找到时返回尾后位置 4。输入 "a/bc"、"node" 得到 [1, 4]。
 
 ```cpp
 #include <asc/std/string_view>
-#include <asc/std/ranges>
 
-bool example()
+template <class Range>
+CANN_ASC_STL_API auto delimiter(Range tag)
 {
-    static_assert(asc::std::ranges::enable_borrowed_range<asc::std::string_view>);
-    return true;
+    static_assert(asc::std::ranges::enable_borrowed_range<Range>);
+    auto it = tag.begin();
+    while (it != tag.end() && *it != '/') {
+        ++it;
+    }
+    return it;
+}
+
+__global__ void find_tag_delimiter(const char* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = input + 4 * i;
+    const char* slash = delimiter(asc::std::string_view(first, 4));
+    output[i] = static_cast<unsigned>(slash - first);
 }
 ```
 

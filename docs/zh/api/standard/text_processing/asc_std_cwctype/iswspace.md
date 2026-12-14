@@ -60,24 +60,23 @@ int iswspace(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。水平制表符到回车的连续控制码以及空格都算空白。感叹号是可见字符。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+00A0。设备的固定 C 分类返回 0。预期写入 `[1, 1, 1, 0, 0, 0]`。
+### SIMT · 标记宽字符序列的词首
+
+非空白字符位于起始处或前接空白时写 1。输入是每项 1 个 `wint_t` 的连续字符序列，按设备固定 C 区域设置处理。每线程检查当前位置及其前一项（若有）。码元数值 `[97, 32, 9, 98, 10, 99]` 对应输出 `[1, 0, 0, 1, 0, 1]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswspace(__gm__ int* out)
+__global__ void wide_mark_word_starts(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswspace(L'\t') != 0;
-    out[1] = s::iswspace(L'\r') != 0;
-    out[2] = s::iswspace(L' ') != 0;
-    out[3] = s::iswspace(L'!') != 0;
-    out[4] = s::iswspace(WEOF) != 0;
-    out[5] = s::iswspace(0xa0u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = !asc::std::iswspace(input[i]) && (i == 0 || asc::std::iswspace(input[i - 1]));
 }
 ```
-
 
 ## 关联API
 

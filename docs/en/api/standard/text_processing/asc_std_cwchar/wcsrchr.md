@@ -86,20 +86,23 @@ wchar_t* wcsrchr(wchar_t* input, wchar_t value) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Locate the innermost scope name
+
+Split each terminated four-unit slot at its last dot. The suffix starts at zero when no dot occurs. Use a one-dimensional grid with one thread per row. `[46,65,46,0,65,66,0,0]` gives `[3,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, wchar_t value)
+__global__ void last_scope(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsrchr(input, value);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"aba";
-    return example(input, L'a') == input + 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const auto* last = asc::std::wcsrchr(row, L'.');
+    output[i] = last ? static_cast<int>(last - row + 1) : 0;
 }
 ```
 

@@ -47,17 +47,29 @@ template<class Mapping> struct submdspan_mapping_result;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+每个线程处理一个分块。每个分块为 2×3，物理行跨度为 4 个 int，末尾的 99 或 88 是填充，不能进入计算。取末列两项的和。 输入 [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] 时输出 [9, 90]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_submdspan_mapping_result(const int* input, int* output, unsigned count)
 {
-    using shape = asc::std::extents<int, 2, 3>;
-    asc::std::layout_right::mapping<shape> mapping(shape{});
-    const auto row = asc::std::submdspan_mapping(mapping, 1, asc::std::full_extent);
-    return row.offset == 3 && row.mapping.extents().extent(0) == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    using Result = decltype(asc::std::submdspan_mapping(pitch, asc::std::full_extent, 2));
+    const Result column = asc::std::submdspan_mapping(pitch, asc::std::full_extent, 2);
+    const int* first = tile.data_handle() + column.offset;
+    output[row] = first[column.mapping(0)] + first[column.mapping(1)];
 }
 ```
 

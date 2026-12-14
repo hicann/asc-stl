@@ -57,15 +57,23 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Derive a descriptor stride from its channel count
+
+Use the static size of the index sequence to address the final field of each three-channel record. One thread handles each record. Input `[[2,3,5],[1,4,7]]` gives `[[5],[7]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_integer_sequence_size(const int* input, int* output, unsigned count)
 {
-    static_assert(asc::std::integer_sequence<int, 1, 2, 3>::size() == 3);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Channels = asc::std::integer_sequence<int, 0, 1, 2>;
+    constexpr auto width = Channels::size();
+    output[i] = input[width * i + width - 1];
 }
 ```
 

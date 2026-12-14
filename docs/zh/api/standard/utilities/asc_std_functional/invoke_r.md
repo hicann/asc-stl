@@ -70,19 +70,32 @@ template<class Ret, class Fn, class ...Args> constexpr Ret invoke_r(Fn&& functio
 
 ## 调用示例
 
-以下Host片段使用具体对象展示接口调用。
+### SIMT 编程：通过成员函数做零点校正
+
+描述符保存量化零点。通过成员指针调用校正函数，将当前记录的零点从采样值中扣除。
 
 ```cpp
 #include <asc/std/functional>
 
-decltype(auto) example()
+namespace functional_invoke_r {
+struct Calibration {
+    int zero;
+    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+};
+
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::invoke_r<int>([](int value) { return value + 1; }, 3);
+    const Calibration channel{y};
+    return asc::std::invoke_r<int>(&Calibration::center, channel, x);
+}
 }
 
-bool verify_example()
+__global__ void apply_invoke_r(const int* input, const int* parameter, int* output, unsigned count)
 {
-    return example() == 4;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_invoke_r::apply(input[i], parameter[i]);
+    }
 }
 ```
 

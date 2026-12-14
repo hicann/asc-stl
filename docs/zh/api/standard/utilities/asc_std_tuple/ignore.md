@@ -48,16 +48,24 @@ inline constexpr __ignore_t ignore{};
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT · 跳过描述符中未消费的字段
+
+将二元组解包，只保留第一项作为输出通道号。 一维网格每线程处理一条。输入 `[[4,28],[7,13]]` 得到 `[[4],[7]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_ignore(const int* input, int* output, unsigned count)
 {
-    int first = 0;
-    asc::std::tie(first, asc::std::ignore) = asc::std::make_tuple(3, 4);
-    return first == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int channel{};
+    asc::std::tie(channel, asc::std::ignore) = asc::std::make_tuple(row[0], row[1]);
+    output[i] = channel;
 }
 ```
 

@@ -47,25 +47,58 @@ template<class Tp> inline constexpr Tp sqrt2_v = __numbers<Tp>::__sqrt2();
 
 ## Example
 
-The kernel writes four integers to `out` in global memory. The constant is the square root of two, approximately 1.4142136. In this example, a square of side three has a diagonal about 4.243 units long. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x3fb504f3`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[1414, 4242, 1068827891, 1]`.
+### SIMT programming: Recover sinusoidal peak amplitudes for indexed samples
+
+The input holds RMS values of zero-DC sinusoids. One thread gathers one valid index and converts the value into peak amplitudes. The output follows the index order. For example, 1 produces approximately 1.414214.
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
-#include <asc/std/bit>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_numbers_numbers_sqrt2_v(__gm__ int* out)
+__global__ void rms_to_peak_named_fp32(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
 {
-    static_assert(s::is_same_v<decltype(s::numbers::sqrt2_v<float>), const float>);
-    constexpr float value = s::numbers::sqrt2_v<float>;
-    constexpr float result = 3 * value;
-    out[0] = static_cast<int>(1000 * value);
-    out[1] = static_cast<int>(1000 * result);
-    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
-    out[2] = static_cast<int>(binary32_bits);
-    out[3] = s::sqrt2_v<float> == s::numbers::sqrt2_v<float>;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = asc::std::numbers::sqrt2_v<float>;
+    output[i] = input[indices[i]] * factor;
+}
+```
+
+### SIMD programming: Recover sinusoidal peak amplitudes for contiguous tiles
+
+Each vector core processes eight contiguous floats containing RMS values of zero-DC sinusoids and produces peak amplitudes. Pass one conversion factor to the vector-by-scalar multiply and store 32 bytes. For example, 1 yields approximately 1.414214.
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_numbers_sqrt2_v_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void sine_peak_named_fp32(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = asc::std::numbers::sqrt2_v<float>;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_numbers_sqrt2_v_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

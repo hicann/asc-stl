@@ -67,16 +67,78 @@ template<class InputIter> constexpr InputIter prev(InputIter value, typename ite
 
 ## Example
 
-The following Host example checks the result of the call while the object is valid.
+### SIMD programming: Move a cursor within its tile
+
+Step back once from the end and then retreat two more positions to read index 1. The vector-core controller sums the tile results. Input [6,2,5,3,1,7,4,2] gives [9].
+
+Launch one vector core with a 32-byte aligned GM input address. MTE2 transfers two records (eight integers) into UB, and the scalar controller waits before consuming them. If one record remains, read its four elements directly. Provide one output integer.
 
 ```cpp
 #include <asc/std/iterator>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace prev_tile_simd_detail {
+__aicore__ int tile_score(int (&row)[4])
 {
-    int values[] = {1, 2, 3, 4};
-    auto result = asc::std::prev(values + 4, 2);
-    return result == values + 2 && *result == 3;
+    auto* tail = asc::std::prev(row + 4);
+    return *asc::std::prev(tail, 2);
+}
+}
+
+__global__ __vector__ void prev_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += prev_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += prev_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT programming: Move a cursor within its tile
+
+Step back once from the end and then retreat two more positions to read index 1. Each thread writes its own tile result. Input [6,2,5,3,1,7,4,2] gives [2,7].
+
+Launch enough threads to cover tiles; each owns a private four-element array. Use the iterators only during the lifetime of that tile’s local data.
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace prev_tile_simt_detail {
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    auto* tail = asc::std::prev(row + 4);
+    return *asc::std::prev(tail, 2);
+}
+}
+
+__global__ void prev_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = prev_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

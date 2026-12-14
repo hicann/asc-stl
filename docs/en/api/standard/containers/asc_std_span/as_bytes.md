@@ -69,30 +69,70 @@ The input `value` may have fixed or dynamic extent. In the return type, `N` is `
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The input can view const or writable elements. Its result always views const bytes. Three unsigned chars expose three bytes regardless of byte order. After changing the original array, the byte view reads 126. Two ints occupy 2×sizeof(int) bytes, and an empty input yields zero bytes. Expected output: `[0, 255, 126, 1, 1]`.
+### SIMD programming
+
+Each input row contains a 32-bit descriptor word and an expected XOR checksum. Each core reads the descriptor into a local array and uses as_bytes to XOR its four representation bytes. A vector function fills eight unsigned mask entries with 1 for a match or 0 otherwise. Word 0x04030201 has checksum 4 in either byte order. For rows [0x04030201, 4] and [0x04030201, 0], the first eight outputs are 1 and the following eight are 0.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_as_bytes(__gm__ int* out)
+__simd_vf__ inline void fill_checksum_mask(__ubuf__ unsigned* dst, unsigned value)
 {
-    unsigned char input[] = {0x00, 0x5a, 0xff};
-    s::span<const unsigned char, 3> fixed(input);
-    s::span<unsigned char> dynamic(input);
-    auto bytes = s::as_bytes(fixed);
-    auto runtime_bytes = s::as_bytes(dynamic);
-    static_assert(s::is_same_v<decltype(bytes), s::span<const s::byte, 3>>);
-    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<const s::byte>>);
-    out[0] = s::to_integer<int>(bytes.front());
-    out[1] = s::to_integer<int>(bytes.back());
-    input[1] = 0x7e;
-    out[2] = s::to_integer<int>(runtime_bytes[1]);
-    int words[2]{};
-    out[3] = s::as_bytes(s::span<int, 2>(words)).size() == 2 * sizeof(int);
-    out[4] = s::as_bytes(dynamic.first(0)).empty();
+    unsigned active_count = 8;
+    vector_bool mask = asc_update_mask_b32(active_count);
+    vector_uint32_t v;
+    asc_duplicate_scalar(v, value, mask);
+    asc_storealign(dst, v, mask);
+}
+
+__global__ __vector__ void verify_tile_headers(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const unsigned descriptor[] = {input[2 * row]};
+    const auto bytes = asc::std::as_bytes(asc::std::span(descriptor));
+    unsigned checksum = 0;
+    for (auto b : bytes) {
+        checksum ^= asc::std::to_integer<unsigned>(b);
+    }
+    __ubuf__ unsigned mask[8];
+    fill_checksum_mask(mask, checksum == input[2 * row + 1] ? 1u : 0u);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, mask, sizeof(mask));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread counts nonzero bytes in a packed 32-bit flag word through the byte view of a read-only dynamic span. Words 0x0000ff00 and 0x12003456 yield 1 and 3 respectively, independent of byte order.
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+__global__ void count_set_bytes(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::span<const unsigned> word(input + i, 1);
+    const auto bytes = asc::std::as_bytes(word);
+    unsigned nonzero = 0;
+    for (auto b : bytes) {
+        nonzero += b != asc::std::byte{0};
+    }
+    output[i] = nonzero;
 }
 ```
 

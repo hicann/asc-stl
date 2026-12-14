@@ -60,23 +60,27 @@ int iswdigit(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。十进制数字从 '0' 到 '9'，包含两个端点。':' 在上端点之外。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+0665。设备的固定 C 分类返回 0。预期写入 `[1, 1, 0, 0, 0]`。
+### SIMT · 从宽字符字段读取类别编号
+
+两个十进制数字组成一个编号，非法字段写 255。输入是每项 2 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[48, 57, 52, 50, 65300, 48]` 对应输出 `[9, 42, 255]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswdigit(__gm__ int* out)
+__global__ void wide_parse_class_ids(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswdigit(L'0') != 0;
-    out[1] = s::iswdigit(L'9') != 0;
-    out[2] = s::iswdigit(L':') != 0;
-    out[3] = s::iswdigit(WEOF) != 0;
-    out[4] = s::iswdigit(0x665u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int tens = input[2 * i];
+    const int units = input[2 * i + 1];
+    output[i] = asc::std::iswdigit(tens) && asc::std::iswdigit(units)
+        ? static_cast<int>(10 * (tens - '0') + units - '0')
+        : 255;
 }
 ```
-
 
 ## 关联API
 

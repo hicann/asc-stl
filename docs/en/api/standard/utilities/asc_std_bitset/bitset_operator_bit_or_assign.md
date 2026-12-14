@@ -41,7 +41,6 @@ Member of: [`asc::std::bitset`](bitset.md).
 constexpr bitset<Size>& operator|=(const bitset<Size>& other) noexcept;
 ```
 
-
 ## Parameters
 
 **Function Parameters**
@@ -62,21 +61,24 @@ constexpr bitset<Size>& operator|=(const bitset<Size>& other) noexcept;
 
 ## Example
 
-The following Host snippet demonstrates a concrete call with an 8-bit bitset; indices must be within the valid range.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Combine channel requests from both sources into one dispatch mask. Rows (15,6), (255,255), (0,1) yield [15, 255, 1].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::bitset<8>& left, const asc::std::bitset<8>& right)
+__global__ void channels_bitset_operator_bit_or_assign(const unsigned* input, unsigned* output, unsigned count)
 {
-    return (left |= right);
-}
-
-bool verify_example()
-{
-    asc::std::bitset<8> left(3u), right(5u);
-    auto& result = example(left, right);
-    return &result == &left && left.to_ulong() == 7u;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    selected |= available;
+    output[row] = selected.to_ulong();
 }
 ```
 

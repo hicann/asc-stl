@@ -49,12 +49,32 @@ inline constexpr bool is_trivially_move_assignable_v = is_trivially_move_assigna
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Update a local reduction candidate
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_trivially_move_assignable_v<int>) == true);
+namespace traits_is_trivially_move_assignable_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_trivially_move_assignable_v<T>);
+    T candidate{};
+    candidate = static_cast<T&&>(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_trivially_move_assignable_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_trivially_move_assignable_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

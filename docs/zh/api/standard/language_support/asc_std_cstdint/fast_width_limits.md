@@ -42,28 +42,21 @@
 
 ## 调用示例
 
-`out` 指向能容纳 12 个 `int` 的全局内存。输出按 8、16、32、64 位排列。每三项用对应类型的 numeric_limits 核对有符号下界、有符号上界和无符号上界。预期输出 `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：标记可倍增的得分
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。标记 `int_fast16_t` 得分能否安全乘 2，供后续增益算子选择普通或饱和路径。直接检查目标别名的实际边界，无需先乘。令 `L = INT_FAST16_MIN`、`H = INT_FAST16_MAX`，输入 `[L,L+1,0,H/2,H/2+1]` 得到 `[0,0,1,1,0]`。950PR 实测工具链中该 fast 类型为 64 位，而 `int_least16_t` 为 16 位。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_fast_width_limits(__gm__ int* out)
+__global__ void can_shift_scores(const asc::std::int_fast16_t* scores, asc::std::uint8_t* safe, unsigned count)
 {
-    out[0] = INT_FAST8_MIN == s::numeric_limits<s::int_fast8_t>::lowest();
-    out[1] = INT_FAST8_MAX == s::numeric_limits<s::int_fast8_t>::max();
-    out[2] = UINT_FAST8_MAX == s::numeric_limits<s::uint_fast8_t>::max();
-    out[3] = INT_FAST16_MIN == s::numeric_limits<s::int_fast16_t>::lowest();
-    out[4] = INT_FAST16_MAX == s::numeric_limits<s::int_fast16_t>::max();
-    out[5] = UINT_FAST16_MAX == s::numeric_limits<s::uint_fast16_t>::max();
-    out[6] = INT_FAST32_MIN == s::numeric_limits<s::int_fast32_t>::lowest();
-    out[7] = INT_FAST32_MAX == s::numeric_limits<s::int_fast32_t>::max();
-    out[8] = UINT_FAST32_MAX == s::numeric_limits<s::uint_fast32_t>::max();
-    out[9] = INT_FAST64_MIN == s::numeric_limits<s::int_fast64_t>::lowest();
-    out[10] = INT_FAST64_MAX == s::numeric_limits<s::int_fast64_t>::max();
-    out[11] = UINT_FAST64_MAX == s::numeric_limits<s::uint_fast64_t>::max();
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto score = scores[i];
+    safe[i] = score >= INT_FAST16_MIN / 2 && score <= INT_FAST16_MAX / 2;
 }
 ```
 

@@ -165,16 +165,26 @@ template<class U> constexpr asc::std::optional& operator=(const asc::std::option
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; the object must be confirmed to be in the engaged state before accessing the value.
+### SIMT · Override a default channel limit
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[3],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    value = asc::std::nullopt;
-    return !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> limit(3);
+    if (raw > 0) {
+        limit = raw;
+    }
+    output[i] = *limit;
 }
 ```
 

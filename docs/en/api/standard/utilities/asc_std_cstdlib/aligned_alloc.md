@@ -61,53 +61,47 @@ namespace asc::std {
 - `alignment` must be a nonzero power of two, and `nbytes` must be an integer multiple of `alignment`; `nullptr` is returned when these are not satisfied.
 - The alignment requirements supported by the Host C library must also be satisfied; a successful allocation must be released by calling ::std::free.
 
-## Host Example
+## Example
 
-Allocate 64 bytes with 32-byte alignment. On success, check the address and release the allocation with `std::free`.
+### Host · Allocate an aligned tile packing buffer
+
+The host allocates 64 bytes for 16 weights with 32-byte alignment. Check the allocation before writing the first and last weights and releasing the storage. This interface takes the byte count before the alignment.
 
 ```cpp
 #include <asc/std/cstdlib>
 #include <asc/std/cstdint>
 #include <cstdlib>
+#include <new>
 
-bool example()
+bool check_tile_buffer()
 {
-    void* pointer = asc::std::aligned_alloc(64, 32);
-    if (pointer == nullptr) return false;
-    const bool aligned = reinterpret_cast<asc::std::uintptr_t>(pointer) % 32 == 0;
-    ::std::free(pointer);
-    return aligned;
+    constexpr unsigned weights = 16;
+    void* storage = asc::std::aligned_alloc(weights * sizeof(float), 32);
+    if (storage == nullptr) {
+        return false;
+    }
+    struct WeightTile { float values[weights]; };
+    auto* tile = ::new (storage) WeightTile{};
+    tile->values[0] = 0.5f;
+    tile->values[weights - 1] = 1.0f;
+    const bool ready = reinterpret_cast<asc::std::uintptr_t>(storage) % 32 == 0
+                       && tile->values[0] + tile->values[weights - 1] == 1.5f;
+    tile->~WeightTile();
+    ::std::free(storage);
+    return ready;
 }
 ```
 
-## Example
+### 拒编 · Device compilation boundary
 
-`out` points to global memory with room for 2 `int` values. aligned_alloc is available only on the host. For a fixed-size temporary buffer in a kernel, alignas(32) gives the local type 32-byte alignment. The object's lifetime ends at scope exit. The output records its alignment and the stored byte. Expected output: `[32, 7]`.
+The name is declared only on the host. Compiling this device call diagnoses the missing member.
 
 ```cpp
 #include <asc/std/cstdlib>
 
-extern "C" __global__ __vector__ void example_cstdlib_aligned_alloc(__gm__ int* out)
+__global__ __vector__ void device_allocation_rejected(__gm__ int* output)
 {
-    struct alignas(32) Block { unsigned char bytes[32]; };
-    Block local{};
-    local.bytes[0] = 7;
-    out[0] = alignof(Block);
-    out[1] = local.bytes[0];
-}
-```
-
-Although 64 bytes is a multiple of the alignment 32, asc::std has no aligned_alloc declaration during device compilation, so this kernel fails to compile.
-
-```cpp
-#include <asc/std/cstdlib>
-
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void rejected_example_cstdlib_aligned_alloc(__gm__ int* out)
-{
-    void* storage = s::aligned_alloc(64, 32);
-    out[0] = storage != nullptr;
+    output[0] = asc::std::aligned_alloc(64, 32) != nullptr;
 }
 ```
 

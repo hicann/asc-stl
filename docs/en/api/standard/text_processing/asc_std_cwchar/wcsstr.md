@@ -86,20 +86,23 @@ wchar_t* wcsstr(wchar_t* input, const wchar_t* needle) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Locate the operator substring
+
+Return the position of the substring op in each terminated field, or -1 when absent. Use a one-dimensional grid with one thread per row. `[65,111,112,0,111,113,0,0]` gives `[1,-1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * needle)
+__global__ void locate_op_tag(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsstr(input, needle);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"abcde";
-    return example(input, L"cd") == input + 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const auto* found = asc::std::wcsstr(row, L"op");
+    output[i] = found ? static_cast<int>(found - row) : -1;
 }
 ```
 

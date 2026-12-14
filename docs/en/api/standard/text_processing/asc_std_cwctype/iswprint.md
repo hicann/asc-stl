@@ -60,24 +60,24 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The device uses the C locale and takes a wint_t value. Space and tilde mark the endpoints of printable ASCII. Their outside neighbors, 0x1f and 0x7f, are control codes. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+00E9. The fixed device C locale returns zero for it. Expected output: `[0, 1, 1, 0, 0, 0]`.
+### SIMT · render a printable byte preview
+
+Replace unprintable values with a period. Each item contains 1 wide character value of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[65, 0, 32, 9733]` yield `[65, 46, 32, 46]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswprint(__gm__ int* out)
+__global__ void wide_render_debug_preview(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswprint(0x1f) != 0;
-    out[1] = s::iswprint(L' ') != 0;
-    out[2] = s::iswprint(L'~') != 0;
-    out[3] = s::iswprint(0x7f) != 0;
-    out[4] = s::iswprint(WEOF) != 0;
-    out[5] = s::iswprint(0xe9u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = input[i];
+    output[i] = asc::std::iswprint(unit) ? unit : '.';
 }
 ```
-
 
 ## Related APIs
 

@@ -48,22 +48,59 @@ using ::uint32_t;
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。uint32_t 是恰好 32 位的无符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。下限为 0。最大值加 1 后显式转回该宽度，结果回到 0。预期写入 `[32, 1, 1]`。
+### SIMT 编程：拆分稀疏坐标
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。稀疏坐标键的高、低 16 位分别保存行号和列号。每个线程拆开一个 `uint32_t`，按 `[行,列]` 写两项，因此输出有 `2 × count` 项。键 `[0,0x00010002,0xFFFF0003]` 解出 `[(0,0),(1,2),(65535,3)]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_uint32_t(__gm__ int* out)
+__global__ void decode_tensor_coords(const asc::std::uint32_t* keys, asc::std::uint16_t* coords, unsigned count)
 {
-    using T = s::uint32_t;
-    constexpr T low = 0;
-    constexpr T high = UINT32_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low == 0;
-    out[2] = static_cast<T>(high + 1u) == 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::uint32_t key = keys[i];
+    coords[2 * i] = static_cast<asc::std::uint16_t>(key >> 16);
+    coords[2 * i + 1] = static_cast<asc::std::uint16_t>(key & 0xffffu);
+}
+```
+
+### SIMD 编程：生成无符号排序键
+
+输入是 32 位有符号整数的补码位型，用 `uint32_t` 保存。逐项翻转符号位后，无符号排序即得到原整数的有符号顺序。以 −2、−1、0、1 的位型为输入，输出依次为 `0x7FFFFFFE`、`0x7FFFFFFF`、`0x80000000`、`0x80000001`。 启动核数等于完整块数，每个核处理 8 个连续元素。输入和输出各占每块 32 字节，使用独立、32 字节对齐的 GM 缓冲区。
+
+```cpp
+#include <asc/std/cstdint>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void encode_sort_keys_vf(__ubuf__ asc::std::uint32_t* tile)
+{
+    unsigned lanes = 8;
+    const auto active = asc_update_mask_b32(lanes);
+    vector_uint32_t values, result;
+    asc_loadalign(values, tile);
+    vector_uint32_t constant;
+    asc_duplicate_scalar(constant, UINT32_C(0x80000000), active);
+    asc_xor(result, values, constant, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void encode_sort_keys(__gm__ asc::std::uint32_t* input, __gm__ asc::std::uint32_t* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const auto offset = static_cast<asc::std::uint64_t>(block_idx) * tile_size;
+    __ubuf__ asc::std::uint32_t tile[tile_size];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    encode_sort_keys_vf(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

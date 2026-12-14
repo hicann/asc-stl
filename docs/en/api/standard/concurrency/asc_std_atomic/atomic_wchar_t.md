@@ -49,16 +49,39 @@ using atomic_wchar_t = atomic<wchar_t>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Merge the highest category tag
+
+Threads 0 and 1 publish nonnegative category codes from their tiles. The compare-exchange loop promotes the current code only when the new one is greater and retries using the observed code. Input [4,9] gives [9].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_wchar_t_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic_wchar_t cell{};
-    cell.store(1, asc::std::memory_order_relaxed);
-    return cell.load(asc::std::memory_order_relaxed) == 1;
+    using Cell = asc::std::atomic_wchar_t;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        const auto code = static_cast<typename Cell::value_type>(input[lane]);
+        auto seen = cell->load(asc::std::memory_order_relaxed);
+        while (seen < code && !cell->compare_exchange_weak(seen, code, asc::std::memory_order_relaxed)) {}
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

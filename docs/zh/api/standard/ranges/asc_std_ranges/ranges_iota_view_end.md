@@ -63,24 +63,37 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：生成行内索引以计算一阶矩
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_iota_view_end {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    asc::std::ranges::iota_view<int, int> view(3, 6);
-    auto last = view.end();
-    unsigned int count = 0;
-    for (auto it = view.begin(); it != last; ++it) ++count;
-    return count == 3;
+    asc::std::ranges::iota_view<int, int> view(0, static_cast<int>(length));
+    int result = 0;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += (*it + 1) * data[*it];
+    }
+    return result;
+}
+}
+
+__global__ void process_iota_view_end(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_iota_view_end::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

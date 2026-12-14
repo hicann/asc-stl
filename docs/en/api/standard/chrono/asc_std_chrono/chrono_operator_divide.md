@@ -742,17 +742,45 @@ Located in the `asc::std::chrono` namespace.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT time windows
+
+Report half the interval in seconds and the number of complete three-second windows, truncating toward zero. Inputs [2, 7, -2] produce [1, 0, 3, 2, -1, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_divide(const int* input, int* output, unsigned count)
 {
-    const auto last_day = asc::std::chrono::year{2024} / asc::std::chrono::month{2}
-        / asc::std::chrono::last;
-    const auto ratio = asc::std::chrono::seconds{7} / asc::std::chrono::seconds{2};
-    return ratio == 3 && static_cast<unsigned>(last_day.day()) == 29;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto half = lag / 2;
+    const auto windows = lag / asc::std::chrono::seconds{3};
+    output[2 * row] = static_cast<int>(half.count());
+    output[2 * row + 1] = static_cast<int>(windows);
+}
+```
+
+### SIMT calendar scheduling
+
+Each record is a year/month pair. Use calendar composition to obtain each monthly closing day. (2024,12), (2024,2), (2025,2) yield [31, 29, 28].
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void calendar_divide(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto month = asc::std::chrono::year{input[2 * row]} / asc::std::chrono::month{static_cast<unsigned>(input[2 * row + 1])};
+    const auto closing = month / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(closing.day());
 }
 ```
 

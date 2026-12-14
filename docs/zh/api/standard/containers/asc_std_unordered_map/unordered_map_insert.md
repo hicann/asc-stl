@@ -89,37 +89,43 @@ pair<iterator, bool> insert(value_type&& value);
 
 ## 调用示例
 
-以下Host片段使用显式提供的分配器；设备端须使用在目标执行位置可调用的分配器。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。正标签直接插入，负标签用其绝对值构造插入值。重复键更新已有频次，输出不同标签数。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 2]。
 
 ```cpp
 #include <asc/std/unordered_map>
-#include <memory>
-#include <functional>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_map<int, int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
 
-bool example()
+__global__ void group_unordered_map_insert(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::unordered_map<int, int, ::std::hash<int>, ::std::equal_to<int>,
-        example_allocator<::std::pair<const int, int>>>;
-    sequence values(example_allocator<::std::pair<const int, int>>{});
-    values.insert(typename sequence::value_type(7, 9));
-    return values.size() == 1 && values.count(7) == 1 && values.find(7)->second == 9;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            Table::value_type original(label, 1);
+            auto hit = label > 0 ? bins.insert(original) : bins.insert(Table::value_type(id, 1));
+            if (!hit.second) {
+                ++hit.first->second;
+            }
+        }
+    }
+    output[row] = static_cast<int>(bins.size());
 }
 ```
 

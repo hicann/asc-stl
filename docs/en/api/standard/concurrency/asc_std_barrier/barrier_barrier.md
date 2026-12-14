@@ -62,45 +62,53 @@ Construct the object before other threads access it. A barrier shared by SIMT th
 
 The count and phase preconditions are specified in the [C++ draft barrier preconditions](https://eel.is/c++draft/thread.barrier.class).
 
-With an explicit callback, the stored member is constructed from the by-value parameter as an rvalue. The example’s count_phase requires a counter address and supports moving only, so it must be passed as the second argument. The stored callback is called without arguments, its return value is ignored, and it must not throw. The next phase starts after the callback returns. Copy construction is deleted and the class has no move constructor.
+With an explicit callback, the stored member is constructed from the by-value parameter as an rvalue. Passing `AddBias{output}` as the second argument stores the output address in the completion object. The stored callback is called without arguments, its return value is ignored, and it must not throw. The next phase starts after the callback returns. Copy construction is deleted and the class has no move constructor.
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. The two-argument form starts at 2 and stores a custom callback. Construction does not invoke it. After destruction, reuse the storage with a single argument of 1 to select the default empty callback. Finally construct a zero-count object and only destroy it. Expected output: `[0, 1, 1]`.
+### SIMT programming: Configure a tile completion function
+
+Thread 0 constructs a barrier with an initial count of two, stores the original value in `output[1]`, and arrives. Thread 1 writes the bias to `output[0]`. Its arrival triggers `AddBias`, which adds the original value to the bias. For input `[8, 3]`, the output `[11, 8]` holds the adjusted and original values.
+
+Launch one one-dimensional block of 32 threads. Use separate input and output buffers of two integers each. Allocate separate global storage of at least `sizeof(asc::std::barrier<AddBias>)` bytes aligned to `alignof(asc::std::barrier<AddBias>)`. All threads participate in block synchronization. Only threads 0 and 1 arrive at the barrier.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
-#include <asc/std/utility>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
+struct AddBias {
+    int* output;
 
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API explicit count_phase(int* count) noexcept : completed(count) {}
-    count_phase(const count_phase&) = delete;
-    CANN_ASC_STL_HOST_SIMT_API count_phase(count_phase&&) noexcept = default;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    {
+        output[0] += output[1];
+    }
 };
 
-extern "C" __global__ void example_barrier_barrier_barrier(int* out, void* storage)
+__global__ void configure_tile_completion(const int* input, int* output, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    out[0] = *completed;
-    auto first = b->arrive(2);
-    b->wait(s::move(first));
-    out[1] = *completed;
-    b->~gate();
-    using empty_gate = s::barrier<>;
-    auto* one = ::new (storage) empty_gate(1);
-    one->arrive_and_wait();
-    out[2] = *completed;
-    one->~empty_gate();
-    auto* zero = ::new (storage) empty_gate(0);
-    zero->~empty_gate();
+    using Gate = asc::std::barrier<AddBias>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2, AddBias{output});
+    }
+    asc_syncthreads();
+
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane == 0) {
+        output[1] = input[0];
+        gate->arrive();
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[0] = input[1];
+        gate->arrive_and_wait();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

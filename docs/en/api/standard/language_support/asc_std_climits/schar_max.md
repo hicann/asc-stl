@@ -40,18 +40,23 @@ Compare directly with `SCHAR_MAX` when checking this bound. Keep signed arithmet
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<signed char>::max()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Quantize positive peaks
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Quantize integer peaks to nonnegative int8 activations. The `peaks` input has already been scaled and rounded. Clamp it between zero and `SCHAR_MAX` before writing a `signed char` per element. `[-3,0,127,140]` produces `[0,0,127,127]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_climits_schar_max(__gm__ int* out)
+__global__ void quantize_positive_peaks(const int* peaks, signed char* quantized, unsigned count)
 {
-    using T = signed char;
-    const T edge = SCHAR_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int clipped = asc::std::clamp(peaks[i], 0, int(SCHAR_MAX));
+    quantized[i] = static_cast<signed char>(clipped);
 }
 ```
 

@@ -66,15 +66,36 @@ The return type is determined per prototype (`long`). Converts to long using the
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute nearest grid locations for subpixel positions
+
+Generate the operator reference on the Host. Example input [-1.5, 0, 2.5] yields approximately [-2, 0, 3].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_lroundl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::lroundl(2.5L);
-    return result == 3L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::lroundl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1.5), T(0), T(2.5)};
+    const T expected[] = {T(-2), T(0), T(3)};
+    T output[3];
+    calculate_lroundl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

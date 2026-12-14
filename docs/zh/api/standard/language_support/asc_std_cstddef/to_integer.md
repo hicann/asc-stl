@@ -66,18 +66,24 @@ template<class Integer> constexpr Integer to_integer(byte value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。模板参数选择返回的整数类型。相同的 8 位 byte 转成 unsigned char 和 int 都得到 255。预期依次写入 `[255, 255]`。
+### SIMT 编程：将像素字节转换为整数强度
+
+每个线程读取一个无符号灰度字节，以 `unsigned` 接收 `to_integer` 的结果，再把强度从 0～255 映射到 0～65535。转换后再乘 257 可保留结果的高位。输入 `[0, 128, 255]`，输出 `[0, 32896, 65535]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_to_integer(__gm__ int* out)
+__global__ void scale_byte_intensity(const unsigned char* input, unsigned* output, unsigned count)
 {
-    s::byte value{0xff};
-    out[0] = s::to_integer<unsigned char>(value);
-    out[1] = s::to_integer<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte sample{input[i]};
+    const unsigned intensity = asc::std::to_integer<unsigned>(sample);
+    output[i] = 257u * intensity;
 }
 ```
 

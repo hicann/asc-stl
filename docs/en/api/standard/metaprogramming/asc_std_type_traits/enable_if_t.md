@@ -47,13 +47,29 @@ using enable_if_t = typename enable_if<Value, T>::type;
 
 ## Example
 
-The following Host example checks the interface result against an independent expected type or value.
+### SIMT programming: Constrain an integer mask kernel
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the intersected masks.
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = asc::std::enable_if_t<true, int>;
-static_assert(asc::std::is_same_v<result_type, int>);
+namespace traits_enable_if_t {
+template<class T, asc::std::enable_if_t<asc::std::is_integral_v<T>, int> = 0>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    return x & y;
+}
+}
+
+__global__ void run_enable_if_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_enable_if_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

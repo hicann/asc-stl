@@ -65,21 +65,26 @@ wchar_t* wmemset(wchar_t* destination, wchar_t value, size_t count) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Pad a three-column tag tensor
+
+Input is the number of valid units from 0 to 3. Write X in valid positions and fill the remainder with underscores. Use a one-dimensional grid with one thread per row. `[0,2,3]` gives `[95,95,95,88,88,95,88,88,88]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, wchar_t value, asc::std::size_t count)
+__global__ void pad_wide_rows(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemset(destination, value, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[4] = {};
-    return example(output, L'x', 3) == output && output[0] == L'x' && output[1] == L'x' && output[2] == L'x' && output[3] == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned used = static_cast<unsigned>(input[i]);
+    wchar_t row[3] = {L'X', L'X', L'X'};
+    asc::std::wmemset(row + used, L'_', 3 - used);
+    for (unsigned j = 0; j < 3; ++j) {
+        output[3 * i + j] = static_cast<int>(row[j]);
+    }
 }
 ```
 

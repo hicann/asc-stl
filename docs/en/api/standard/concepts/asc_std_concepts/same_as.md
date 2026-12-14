@@ -60,18 +60,29 @@ T and U are the two types being checked together. Each may carry const, volatile
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. The complete types must match. Adding const or changing an lvalue reference to an rvalue reference makes the types different. Expected output: `[1, 0, 0]`.
+### SIMT programming: Merge labels with an identical representation
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_same_as(__gm__ int* out)
+namespace concept_same_as {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::same_as<int, int>;
-    out[1] = s::same_as<const int, int>;
-    out[2] = s::same_as<int&, int&&>;
+    static_assert(asc::std::same_as<T, int>);
+    return x < y ? x : y;
+}
+}
+
+__global__ void apply_same_as(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_same_as::select(left[i], right[i]);
+    }
 }
 ```
 

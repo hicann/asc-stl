@@ -64,23 +64,40 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Report the load factor in fixed point with 256 denoting 1.0. There are initially eight buckets and these four inputs do not trigger growth. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [64, 0, 64].
 
 ```cpp
-#include <asc/memory>
-#include <functional>
 #include <asc/std/unordered_map>
-#include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-bool example()
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
+};
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_map<int, int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
+
+__global__ void group_unordered_map_bucket_count(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    alignas(64) unsigned char storage[16384] = {};
-    asc::monotonic_arena arena(storage, sizeof(storage));
-    using allocator = asc::arena_allocator<asc::std::pair<const int, int>>;
-    asc::std::unordered_map<int, int, ::std::hash<int>, ::std::equal_to<int>, allocator> values(allocator{arena});
-    values[1] = 7;
-    values[3] = 9;
-    return values.bucket_count() > 0 && values.find(1) != values.end();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    const auto buckets = bins.bucket_count();
+    output[row] = buckets == 0 ? 0 : static_cast<int>(256 * bins.size() / buckets);
 }
 ```
 

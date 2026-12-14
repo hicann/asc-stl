@@ -40,7 +40,6 @@ template<size_t Size> bitset<Size> operator^(const bitset<Size>& lhs, const bits
 } // namespace asc::std
 ```
 
-
 ## Parameters
 
 **Template Parameters**
@@ -68,21 +67,23 @@ template<size_t Size> bitset<Size> operator^(const bitset<Size>& lhs, const bits
 
 ## Example
 
-The following snippet shows the call with concrete types; declval is used only in unevaluated type expressions.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Report channels whose enable state differs between stages. Rows (15,6), (255,255), (0,1) yield [9, 0, 1].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void channels_operator_bit_xor(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> left(3u);
-    asc::std::bitset<8> right(5u);
-    return asc::std::operator^(left, right);
-}
-
-bool verify_example()
-{
-    return example().to_ulong() == 6u;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    const Channels selected = requested ^ available;
+    output[row] = selected.to_ulong();
 }
 ```
 

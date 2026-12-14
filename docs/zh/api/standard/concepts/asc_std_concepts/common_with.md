@@ -66,18 +66,31 @@ T 和 U 是两个待转换的类型。检查二者能否共享一个公共类型
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。short 和 int 的公共类型是 int。指针与普通整数没有公共类型；int* 与 const int* 则可共用指向只读 int 的指针。预期写入 `[1, 0, 1]`。
+### SIMT 编程：为双输入特征选择累加类型
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。 示例中所有窄格式值均位于 short 的表示范围内。
 
 ```cpp
 #include <asc/std/concepts>
+#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_common_with(__gm__ int* out)
+namespace concept_common_with {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::common_with<short, int>;
-    out[1] = s::common_with<int*, int>;
-    out[2] = s::common_with<int*, const int*>;
+    static_assert(asc::std::common_with<T, short>);
+    using Acc = asc::std::common_type_t<T, short>;
+    return static_cast<Acc>(x) + static_cast<short>(y);
+}
+}
+
+__global__ void apply_common_with(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_common_with::select(left[i], right[i]);
+    }
 }
 ```
 

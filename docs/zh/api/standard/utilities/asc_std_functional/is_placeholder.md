@@ -48,18 +48,30 @@ template<class T> struct is_placeholder;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：预绑定通道校准参数
+
+把当前通道的偏置绑定到加法，实际数据在调用时传入。
 
 ```cpp
 #include <asc/std/functional>
 #include <asc/std/type_traits>
 
-bool example()
+namespace functional_is_placeholder {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    using first = asc::std::remove_cv_t<decltype(asc::std::placeholders::_1)>;
-    static_assert(asc::std::is_placeholder<first>::value == 1);
-    static_assert(asc::std::is_placeholder<int>::value == 0);
-    return true;
+    auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
+    using Slot = asc::std::remove_cv_t<decltype(asc::std::placeholders::_1)>;
+    static_assert(asc::std::is_placeholder<Slot>::value == 1);
+    return add_bias(x);
+}
+}
+
+__global__ void apply_is_placeholder(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_is_placeholder::apply(input[i], parameter[i]);
+    }
 }
 ```
 

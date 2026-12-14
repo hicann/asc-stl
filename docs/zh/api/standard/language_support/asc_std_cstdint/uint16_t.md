@@ -48,22 +48,61 @@ using ::uint16_t;
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。uint16_t 是恰好 16 位的无符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。下限为 0。最大值加 1 后显式转回该宽度，结果回到 0。预期写入 `[16, 1, 1]`。
+### SIMT 编程：打包 RGB565
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。把交错的 RGB888 压缩为 RGB565 像素。输入有 `3 × count` 个字节，每个输出 `uint16_t` 的高 5 位为红色、中间 6 位为绿色、低 5 位为蓝色。纯红、纯绿、纯蓝和白色依次得到 `0xF800`、`0x07E0`、`0x001F` 和 `0xFFFF`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_uint16_t(__gm__ int* out)
+__global__ void pack_rgb565(const asc::std::uint8_t* rgb, asc::std::uint16_t* packed, unsigned count)
 {
-    using T = s::uint16_t;
-    constexpr T low = 0;
-    constexpr T high = UINT16_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low == 0;
-    out[2] = static_cast<T>(high + 1u) == 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto pixel = rgb + 3 * i;
+    const unsigned r = pixel[0] >> 3;
+    const unsigned g = pixel[1] >> 2;
+    const unsigned b = pixel[2] >> 3;
+    packed[i] = static_cast<asc::std::uint16_t>((r << 11) | (g << 5) | b);
+}
+```
+
+### SIMD 编程：提取 12 位传感器数据
+
+每个 16 位采样字的低 12 位是原始强度，高 4 位是状态。按位与 `0x0FFF`，可一次清除一块采样中的状态位。若输入以 `[0xF012,0x0FFF,0x3000,0x1234]` 开头，输出以 `[18,4095,0,564]` 开头。 启动核数等于完整块数，每个核处理 16 个连续元素。输入和输出各占每块 32 字节，使用独立、32 字节对齐的 GM 缓冲区。
+
+```cpp
+#include <asc/std/cstdint>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void unpack_sensor12_vf(__ubuf__ asc::std::uint16_t* tile)
+{
+    unsigned lanes = 16;
+    const auto active = asc_update_mask_b16(lanes);
+    vector_uint16_t values, result;
+    asc_loadalign(values, tile);
+    vector_uint16_t constant;
+    asc_duplicate_scalar(constant, asc::std::uint16_t{0x0fff}, active);
+    asc_and(result, values, constant, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void unpack_sensor12(__gm__ asc::std::uint16_t* input, __gm__ asc::std::uint16_t* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 16;
+    const auto offset = static_cast<asc::std::uint64_t>(block_idx) * tile_size;
+    __ubuf__ asc::std::uint16_t tile[tile_size];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    unpack_sensor12_vf(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

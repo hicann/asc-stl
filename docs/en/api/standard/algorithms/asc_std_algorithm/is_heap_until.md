@@ -105,16 +105,23 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Locate the first invalid priority-heap node
+
+The input stores a max-heap in level order. Return the length of the valid prefix. Use one thread per row in a one-dimensional grid. Input rows `[7, 3, 8, 1], [8, 4, 6, 2]` produce `2, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_is_heap_until(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::is_heap_until(values, values + 8);
-    return result == values + 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::is_heap_until(row, row + 4);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

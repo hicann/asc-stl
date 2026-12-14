@@ -64,22 +64,55 @@ void* memset(void* destination, int value, size_t count) noexcept;
 
 ## Example
 
-The kernel writes 5 integers to `out` in global memory. The fill value is an int. Conversion to an 8-bit unsigned byte turns 0x105 into 5. Only the two middle bytes are written. The second call has length zero and writes nothing. Expected output: `[1, 7, 5, 5, 10]`.
+### SIMT programming: Expand valid lengths to byte masks
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each input length produces one eight-byte attention mask. Fill the valid prefix with `0xFF` and all remaining bytes with zero. Cap the length at eight to stay in the current row. Lengths `[0,3,8]` produce an all-zero row, a row with three initial 255 bytes, and an all-255 row. Both counts are in bytes.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memset(__gm__ int* out)
+__global__ void make_attention_prefix(const unsigned char* valid_lengths, unsigned char* masks, unsigned count)
 {
-    unsigned char bytes[] = {7, 8, 9, 10};
-    void* start = s::memset(bytes + 1, 0x105, 2);
-    s::memset(bytes, 0, 0);
-    out[0] = start == bytes + 1;
-    for (int i = 0; i < 4; ++i) {
-        out[i + 1] = bytes[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    auto row = masks + 8 * i;
+    const unsigned length = valid_lengths[i] < 8 ? valid_lengths[i] : 8;
+    asc::std::memset(row, 0xff, length);
+    asc::std::memset(row + length, 0, 8 - length);
+}
+```
+
+### SIMD programming: expand a per-tile fill byte
+
+The compressed mask supplies one fill byte per tile. In control code, fill all four bytes of a local 32-bit word with `memset`. The vector function broadcasts that word into eight lanes to produce 32 output bytes. Each core writes eight words in a separate 32-byte-aligned `unsigned` buffer. Fill bytes `0x25` and `0xFF` produce tiles of repeated `0x25252525` and `0xFFFFFFFF`.
+
+```cpp
+#include <asc/std/cstring>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_mask_words(__ubuf__ unsigned* tile, unsigned pattern)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_uint32_t values;
+    asc_duplicate_scalar(values, pattern, active);
+    asc_storealign(tile, values, active);
+}
+
+__global__ __vector__ void expand_fill_mask(__gm__ unsigned char* codes, __gm__ unsigned* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    unsigned pattern;
+    asc::std::memset(&pattern, codes[tile], sizeof(pattern));
+    __ubuf__ unsigned values[8];
+    fill_mask_words(values, pattern);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

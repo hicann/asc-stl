@@ -10,6 +10,8 @@
 
 从 [ratio](ratio.md) 可以看到 num、den 与 type 的关系：输入的符号归一到分子，分母始终为正。该头文件还提供四个分数算术别名、六种比较及其对应的六个 _v 变量模板，并定义从 atto（10⁻¹⁸）到 exa（10¹⁸）的 16 个十进制前缀。
 
+[ratio_multiply](ratio_multiply.md) 在编译期合并两级重采样比例，[ratio_divide](ratio_divide.md) 换算采样时钟，[ratio_less](ratio_less.md) 按周期选择数据表。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the natural
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute log energies from positive spectrum bins
+
+Generate the operator reference on the Host. Example input [0.5, 1, 4] yields approximately [-0.69315, 0, 1.3863].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_logl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::logl(1.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::logl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0.5), T(1), T(4)};
+    const T expected[] = {T(-0.69314718055995), T(0), T(1.3862943611199)};
+    T output[3];
+    calculate_logl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

@@ -47,21 +47,23 @@ The Host imports the system type from <time.h>. Device code uses the compiler’
 
 ## Example
 
-Run on one AI Core with room for 3 int values at out in global memory. Divide the byte size of two timespec objects by the size of one to get 2. The first two checks verify that sizeof returns size_t and that size_t is unsigned. Expected output: `[1, 1, 2]`.
+### SIMT · Gather the final sample of a trace window
+
+Each record holds a length from 0 to 3 and three reserved sample slots. Use `size_t` for the record and final sample offsets. An empty window yields -1. Records `[2,5,8,0]` and `[0,0,0,0]` yield `[8,-1]`.
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_size_t(__gm__ int* out)
+__global__ void gather_latest_tick(const int* input, int* output, unsigned count)
 {
-    const s::timespec samples[2]{};
-    const s::size_t bytes = sizeof(samples);
-    out[0] = s::is_same_v<s::size_t, decltype(sizeof(samples))>;
-    out[1] = s::is_unsigned_v<s::size_t>;
-    out[2] = static_cast<int>(bytes / sizeof(samples[0]));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::size_t base = 4 * i;
+    const auto length = static_cast<asc::std::size_t>(input[base]);
+    output[i] = length == 0 ? -1 : input[base + length];
 }
 ```
 

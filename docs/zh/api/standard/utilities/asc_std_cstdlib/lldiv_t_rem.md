@@ -46,21 +46,23 @@ long long rem;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。函数接收两个 long long，返回 lldiv_t 对象，成员 quot 与 rem 都是 long long。非零余数的符号取决于被除数，因此 7 除以 −3 余 1，−7 除以 3 余 −1，整除时余数为 0。预期写入 `[1, -1, 0]`。
+### SIMT · 将全局序号映射到循环缓冲区
+
+全局序号从 `2^32` 开始。环中有 7 个槽，余数是要写入的槽号。一维网格每线程处理一项。对输入 `[0, 1, 6, 7]`，连续输出 `[4, 5, 3, 4]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_lldiv_t_rem(__gm__ int* out)
+__global__ void ring_positions(const int* input, int* output, unsigned count)
 {
-    const s::lldiv_t r0 = s::lldiv(7LL, -3LL);
-    const s::lldiv_t r1 = s::lldiv(-7LL, 3LL);
-    const s::lldiv_t r2 = s::lldiv(6LL, 3LL);
-    out[0] = static_cast<int>(r0.rem);
-    out[1] = static_cast<int>(r1.rem);
-    out[2] = static_cast<int>(r2.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long long position = (1LL << 32) + input[i];
+    const asc::std::lldiv_t location = asc::std::lldiv(position, 7LL);
+    output[i] = static_cast<int>(location.rem);
 }
 ```
 

@@ -102,17 +102,35 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMD · Merge two sorted runs in place
+
+Stage two sorted triplets and merge them within that storage.  Each vector core processes a record in its control section and writes an eight-word record via DMA. The first 6 words hold payload; trailing words are zero. Align output to 32 bytes and launch `count` cores. Input `[1,3,4,2,3,5]` gives `[1,2,3,3,4,5,0,0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-bool example()
+__global__ __vector__ void emit_inplace_merge(__gm__ int* input, __gm__ int* output, unsigned count)
 {
-    int values[8] = {1, 3, 5, 7, 2, 4, 6, 8};
-    asc::std::inplace_merge(values, values + 4, values + 8);
-    for (int index = 0; index < 8; ++index) { if (values[index] != index + 1) return false; }
-    return true;
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    int values[6];
+    for (unsigned j = 0; j < 6; ++j) {
+        values[j] = input[6 * tile + j];
+    }
+    asc::std::inplace_merge(values, values + 3, values + 6);
+    __ubuf__ int record[8];
+    for (unsigned j = 0; j < 8; ++j) {
+        record[j] = j < 6 ? values[j] : 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, record, sizeof(record));
+    asc_sync();
 }
 ```
 

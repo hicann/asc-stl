@@ -67,19 +67,23 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is the 8-bit pattern 10000001 and the count is an int. Positive counts rotate left with wraparound. A negative count reverses direction, and a full eight positions restores 129. Expected output in order: `[3, 192, 129]`.
+### SIMT programming: Shift a packed row across a periodic boundary
+
+Each byte represents a periodic row of eight pixels, with bit k at column k. A thread adds the signed shift to each occupied column index, wrapping at the row boundary. For mask `0x81` and shift +1, column 7 wraps to column 0, giving `0x03`. Shifts −1 and 8 give `0xc0` and `0x81`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_rotl(__gm__ int* out)
+__global__ void shift_periodic_rows(const unsigned char* input, unsigned char* output, unsigned count, int shift)
 {
-    const unsigned char bits = 0x81;
-    out[0] = s::rotl(bits, 1);
-    out[1] = s::rotl(bits, -1);
-    out[2] = s::rotl(bits, 8);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::rotl(input[i], shift);
 }
 ```
 

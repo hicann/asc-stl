@@ -60,17 +60,25 @@ Returns Value* or const Value*. Returns the address of the active success value;
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT · Access a validated tile field
+
+Nonnegative inputs are usable tile IDs. Negative input indicates an invalid ID. Emit the selected value or diagnostic record. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[-1]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_operator_arrow(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    int* selected = value.operator->();
-    *selected = 9;
-    return value.has_value() && *value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Tile { int width; };
+    using Result = asc::std::expected<Tile, int>;
+    const Result tile = raw >= 0 ? Result(Tile{raw}) : Result(asc::std::unexpect, 1);
+    output[i] = tile ? tile->width : -1;
 }
 ```
 

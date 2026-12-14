@@ -46,16 +46,24 @@ template<size_t Index, class T> using tuple_element_t = typename tuple_element<I
 
 ## Example
 
-The following Host example uses concrete types and an independent expectation to check an alias or marker result.
+### SIMT · Use the declared type of a quantization offset
+
+Use the first tuple element’s type for a signed offset and add it to a sample. One thread handles each record. Input `[[-2,12],[3,9]]` gives `[[10],[12]]`.
 
 ```cpp
 #include <asc/std/tuple>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_tuple_element_t(const int* input, int* output, unsigned count)
 {
-    using selected = asc::std::tuple_element_t<0, asc::std::tuple<int, float>>;
-    static_assert(asc::std::is_same_v<selected, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Fields = asc::std::tuple<int, unsigned>;
+    const asc::std::tuple_element_t<0, Fields> bias = row[0];
+    output[i] = row[1] + bias;
 }
 ```
 

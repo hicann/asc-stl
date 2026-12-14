@@ -127,34 +127,63 @@ struct tuple_size<ranges::subrange<Iter, Sent, Kind>>;
 
 ## 调用示例
 
-`out` 指向可容纳 10 个 `int` 的全局内存。类型本身就能给出元素数。给三元素数组加 const 或 volatile 仍是 3；零长数组和空元组为 0。整数序列有三个常量。pair、复数与 subrange 各有两个分量，subrange 计数的是起点和终点。预期写入 `[3, 3, 3, 0, 0, 3, 2, 3, 2, 2]`。
+### SIMD 编程
+
+输入按通道分为三组，每组两个块。输出按空间位置交错排列三个通道。tuple_size 在编译时从通道描述类型取得 3，用于将输出编号分解为空间位置和通道，无需创建描述对象。6 个核输出块 0、2、4、1、3、5。
+
+每个块有 8 个连续的 `unsigned`。输入和输出是独立的 32 字节对齐缓冲区，每个输出块启动一个核。搬入完成后才由 MTE3 写回该块。
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/tuple>
-#include <asc/std/utility>
-#include <asc/std/complex>
-#include <asc/std/ranges>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_tuple_size(__gm__ int* out)
+__global__ __vector__ void transpose_three_channels(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    using A = s::array<int, 3>;
-    using R = s::ranges::subrange<int*>;
-    out[0] = s::tuple_size<const A>::value;
-    out[1] = s::tuple_size<volatile A>::value;
-    out[2] = s::tuple_size<const volatile A>::value;
-    out[3] = s::tuple_size<s::array<int, 0>>::value;
-    out[4] = s::tuple_size<s::tuple<>>::value;
-    out[5] = s::tuple_size<s::tuple<short, int, char>>::value;
-    out[6] = s::tuple_size<s::pair<int, int>>::value;
-    out[7] = s::tuple_size<s::integer_sequence<int, 8, 13, 21>>::value;
-    out[8] = s::tuple_size<s::complex<float>>::value;
-    out[9] = s::tuple_size<R>::value;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    using Channels = asc::std::array<unsigned, 3>;
+    constexpr unsigned channels = asc::std::tuple_size<Channels>::value;
+    const unsigned channel = tile % channels;
+    const unsigned position = tile / channels;
+    const unsigned source = channel * 2 + position;
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
 }
 ```
+
+### SIMT 编程
+
+信号按相邻两个无符号分量分组。每个线程求一组的平方和，编译期通过 tuple_size 取得组宽，供输入步长及循环上界共用。分量限定为 0 到 255。输入 (3, 4)、(5, 12) 输出 [25, 169]。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/array>
+
+__global__ void pair_energy(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Pair = asc::std::array<unsigned, 2>;
+    constexpr auto width = asc::std::tuple_size<const Pair>::value;
+    Pair samples{};
+    unsigned energy = 0;
+    for (unsigned c = 0; c < width; ++c) {
+        samples[c] = input[width * i + c];
+        energy += samples[c] * samples[c];
+    }
+    output[i] = energy;
+}
+```
+
+选用其他分块描述类型时，可用相同方式取得分量数。`asc::std::tuple_size<asc::std::pair<unsigned, short>>::value` 为 2。对 `complex<float>` 和 `ranges::subrange<int*>` 同样得到 2，分别表示实部与虚部、起点与终点。对 `integer_sequence<int, 2, 4, 8>` 得到 3，对 `tuple<>` 和 `array<int, 0>` 得到 0。这些对象类型均位于 `asc::std` 命名空间。
 
 ## 关联API
 

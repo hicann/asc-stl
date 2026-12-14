@@ -78,17 +78,24 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Reverse the scan direction
+
+Reverse each four-item scan line and use the returned end position to store the count in the fifth output word. `[9,2,6,1]` gives `[1,6,2,9,4]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_reverse_copy(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::reverse_copy(values, values + 8, output);
-    return result == output + 8 && output[0] == 8 && output[7] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 5 * i;
+    const auto end = asc::std::reverse_copy(row, row + 4, dest);
+    dest[4] = static_cast<int>(end - dest);
 }
 ```
 

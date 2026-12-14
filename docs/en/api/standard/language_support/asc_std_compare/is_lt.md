@@ -60,22 +60,24 @@ constexpr bool is_lt(partial_ordering value) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The parameter is a partial_ordering. The first four calls ask whether less, equivalent, greater and unordered mean “less”. For unordered the result is 0. The last two calls implicitly convert a strong equal and a weak greater result to partial_ordering. Expected output: `[1, 0, 0, 0, 0, 0]`.
+### SIMT programming: Select the strictly closer candidate
+
+Each thread reads a current nearest distance followed by a candidate distance. Only a strictly closer candidate is selected, preserving the current entry on a tie. Distances are nonnegative; a NaN candidate also keeps the current entry. Pairs `[(4,3), (4,4), (4,5), (4,NaN)]` give `[1,0,0,0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_lt(__gm__ int* out)
+__global__ void choose_closer_candidate(const float* distances, unsigned char* replace, unsigned count)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_lt(P::less);
-    out[1] = s::is_lt(P::equivalent);
-    out[2] = s::is_lt(P::greater);
-    out[3] = s::is_lt(P::unordered);
-    out[4] = s::is_lt(s::strong_ordering::equal);
-    out[5] = s::is_lt(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(distances[2 * i + 1], distances[2 * i]);
+    replace[i] = asc::std::is_lt(order);
 }
 ```
 

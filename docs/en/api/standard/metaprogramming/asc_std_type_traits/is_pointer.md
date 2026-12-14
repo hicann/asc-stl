@@ -44,22 +44,34 @@ template<class T> struct is_pointer;
 
 - Provides the trait class and its corresponding _v helper form.
 
+A rejected instantiation is `asc::std::is_pointer_v<int&>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Control access to a local calibration value
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_pointer {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample {};
-    // Positive example: object pointers are pointer types
-    static_assert(asc::std::is_pointer<int*>::value);
-    static_assert(asc::std::is_pointer_v<double*>);
-    // Counterexample: references and member pointers are not pointers in the sense of is_pointer
-    static_assert(!asc::std::is_pointer_v<int&>);
-    static_assert(!asc::std::is_pointer_v<int sample::*>);
+    static_assert(asc::std::is_pointer<const T*>::value);
+    const T* bias = &y;
+    return x - *bias;
+}
+}
+
+__global__ void run_is_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

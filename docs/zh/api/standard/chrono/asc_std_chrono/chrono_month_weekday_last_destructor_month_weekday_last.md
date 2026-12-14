@@ -54,27 +54,26 @@ C++17形式如下；析构由编译器隐式生成，C++20起满足条件时可�
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+每条排程按顺序读取月、星期（周日为 0）。在定长暂存槽中构造排程记录，输出路由字段后显式析构，为下一批释放对象生命周期。 输入 [2, 4, 2, 5, 11, 0]，按行输出 [4, 5, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <new>
-#include <type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/new>
 
-bool example()
+__global__ void schedule_chrono_month_weekday_last_destructor_month_weekday_last(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    using value_type = chrono::month_weekday_last;
-    static_assert(::std::is_trivially_destructible_v<value_type>);
-    alignas(value_type) unsigned char storage[sizeof(value_type)];
-    auto* value = ::new (static_cast<void*>(storage))
-        value_type(chrono::month_weekday_last{chrono::month{5}, chrono::weekday{3}[chrono::last]});
-    value->~value_type();
-    value = ::new (static_cast<void*>(storage))
-        value_type(chrono::month_weekday_last{chrono::month{5}, chrono::weekday{3}[chrono::last]});
-    const bool restored = static_cast<unsigned>((*value).month()) == 5;
-    value->~value_type();
-    return restored;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[2 * row]);
+    const unsigned weekday = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::month_weekday_last;
+    alignas(Rule) unsigned char slot[sizeof(Rule)];
+    auto* rule = ::new (static_cast<void*>(slot)) Rule{asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[asc::std::chrono::last]};
+    output[row] = static_cast<int>(rule->weekday_last().weekday().c_encoding());
+    rule->~Rule();
 }
 ```
 

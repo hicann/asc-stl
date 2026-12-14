@@ -54,26 +54,30 @@ The default object holds two empty strings and zero for both coordinates. Use cu
 
 ## Example
 
-The kernel writes 6 integer values to `out` in global memory. The default location has zero coordinates and two empty strings. Copy a named const location recording line 27 and column 3, then move from a named object. The resulting location retains the coordinates and the null pointers. Expected output: `[0, 0, 1, 27, 3, 1]`.
+### SIMT · Construct a diagnostic record for publication
+
+Each thread reads one tile ID. A negative ID copies the rule location and a valid ID default-constructs an empty location. Move the pending location into the diagnostic record and publish its line and column. Input `[3, -1]` yields `[(0, 0), (24, 6)]`. Allocate `count` input integers and `2 × count` output words. Cover all slots with a one-dimensional grid.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
+#include <asc/std/utility>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_source_location(__gm__ int* out)
+__global__ void init_trace_slots(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    constexpr Location empty{};
-    constexpr Location source = Location::current(nullptr, nullptr, 27, 3);
-    Location copy(source);
-    Location moved(static_cast<Location&&>(copy));
-    out[0] = empty.line();
-    out[1] = empty.column();
-    out[2] = empty.file_name()[0] == '\0' && empty.function_name()[0] == '\0';
-    out[3] = moved.line();
-    out[4] = moved.column();
-    out[5] = moved.file_name() == nullptr && moved.function_name() == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Location = asc::std::source_location;
+    struct TraceRecord {
+        Location site;
+    };
+    constexpr auto rule = Location::current("tile.rules", "id", 24, 6);
+    Location pending = values[i] < 0 ? Location{rule} : Location{};
+    TraceRecord published{asc::std::move(pending)};
+    audit[2 * i] = published.site.line();
+    audit[2 * i + 1] = published.site.column();
 }
 ```
 

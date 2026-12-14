@@ -8,7 +8,7 @@
 #include <asc/std/cctype>
 ```
 
-Kernel 调用与输出见 [isalnum](isalnum.md)。输入类型为 int，可传入 unsigned char 能表示的字符编码。数字与字母都属于字母数字，字符 ':' 紧跟 '9' 之后，属于标点。
+设备端按 ASCII 字节处理文本。[两位类别编号](isdigit.md)用数字分类完成转换，[空白分词](isspace.md)查找连续文本中的词首，[大小写转换](toupper.md)也可用于向量核控制段选择图像通道。
 
 ## API列表
 

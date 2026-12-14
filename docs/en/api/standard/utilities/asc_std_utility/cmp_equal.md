@@ -70,19 +70,24 @@ template<class T, class U> constexpr bool cmp_equal(T left, U right) noexcept;
 
 ## Example
 
-The following snippet demonstrates the call on this page with concrete values.
+### SIMT · Compare a signed coordinate with an unsigned boundary
+
+Apply the mathematical relation `==`. Negative coordinates retain their ordering against the nonnegative unsigned boundary. One thread handles each record. Input `[[-1,2],[2,2],[4,2]]` gives `[[0],[1],[0]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_utility_cmp_equal(const int* input, int* output, unsigned count)
 {
-    return asc::std::cmp_equal(1u, 1);
-}
-
-bool verify_example()
-{
-    return example();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const int coordinate = row[0];
+    const auto boundary = static_cast<unsigned>(row[1]);
+    output[i] = asc::std::cmp_equal(coordinate, boundary);
 }
 ```
 

@@ -44,19 +44,29 @@ Keep an input result in wint_t and compare it with WEOF. Narrowing first to wcha
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. The wide end-of-input marker WEOF differs from the null character. It has no alphabetic classification and remains unchanged under case conversion. Expected output: `[1, 0, 1]`.
+### SIMT · Stop a fixed-width scan on the end marker
+
+Each row has three signed fields, with -1 marking end of wide input. A zero code unit is ordinary data. Count entries preceding the first end marker. One thread per record maps `[65,0,-1,-1,65,66,65,66,67]` to `[2,0,3]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_weof(__gm__ int* out)
+__global__ void wide_field_length(const int* input, int* output, unsigned count)
 {
-    const s::wint_t marker = WEOF;
-    out[0] = marker != static_cast<s::wint_t>(L'\0');
-    out[1] = s::iswalpha(marker) != 0;
-    out[2] = s::towupper(marker) == marker;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    int length = 0;
+    while (length < 3) {
+        const auto unit = static_cast<asc::std::wint_t>(input[3 * i + length]);
+        if (unit == WEOF) {
+            break;
+        }
+        ++length;
+    }
+    output[i] = length;
 }
 ```
 

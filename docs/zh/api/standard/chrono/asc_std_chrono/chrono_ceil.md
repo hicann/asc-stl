@@ -98,15 +98,20 @@ template<class ToDuration, class Rep, class Period> [[nodiscard]] constexpr ToDu
 
 ## 调用示例
 
-以下片段用具体对象展示本页调用。
+输入相对窗口起点的毫秒偏移，向上取整到下一秒窗口。 输入 [1500, 2500, -1500]，按行输出 [2, 3, -1]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_ceil(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::ceil<chrono::seconds>(chrono::milliseconds{1500}).count() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::milliseconds tick{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::ceil<asc::std::chrono::seconds>(tick).count());
 }
 ```
 

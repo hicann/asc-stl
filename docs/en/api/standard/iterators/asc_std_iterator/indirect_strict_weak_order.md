@@ -67,16 +67,102 @@ inline constexpr bool indirect_strict_weak_order = __indirect_binary_predicate_i
 
 ## Example
 
-The following Host example checks the result of the call while the object is valid.
+### SIMD programming: Process a tile using iterator capabilities
+
+Count strictly increasing adjacent pairs. The vector-core controller sums the tile results. Input [6,2,5,3,1,7,4,2] gives [2].
+
+Launch one vector core with a 32-byte aligned GM input address. MTE2 transfers two records (eight integers) into UB, and the scalar controller waits before consuming them. If one record remains, read its four elements directly. Provide one output integer.
 
 ```cpp
 #include <asc/std/iterator>
-#include <asc/std/functional>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace indirect_strict_weak_order_tile_simd_detail {
+struct Less {
+    __aicore__ bool operator()(int a, int b) const { return a < b; }
+};
+template<class It>
+__aicore__ int score(It first)
 {
-    static_assert(asc::std::indirect_strict_weak_order<asc::std::less<>, int*, int*>);
-    return true;
+    static_assert(asc::std::indirect_strict_weak_order<Less, It, It>);
+    Less fn;
+    int result = 0;
+    for (unsigned i = 1; i < 4; ++i) { result += fn(first[i - 1], first[i]); }
+    return result;
+}
+
+__aicore__ int tile_score(int (&row)[4])
+{
+    return score(row);
+}
+}
+
+__global__ __vector__ void indirect_strict_weak_order_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += indirect_strict_weak_order_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += indirect_strict_weak_order_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT programming: Process a tile using iterator capabilities
+
+Count strictly increasing adjacent pairs. Each thread writes its own tile result. Input [6,2,5,3,1,7,4,2] gives [1,1].
+
+Launch enough threads to cover tiles; each owns a private four-element array. Use the iterators only during the lifetime of that tile’s local data.
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace indirect_strict_weak_order_tile_simt_detail {
+struct Less {
+    CANN_ASC_STL_SIMT_API bool operator()(int a, int b) const { return a < b; }
+};
+template<class It>
+CANN_ASC_STL_SIMT_API int score(It first)
+{
+    static_assert(asc::std::indirect_strict_weak_order<Less, It, It>);
+    Less fn;
+    int result = 0;
+    for (unsigned i = 1; i < 4; ++i) { result += fn(first[i - 1], first[i]); }
+    return result;
+}
+
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    return score(row);
+}
+}
+
+__global__ void indirect_strict_weak_order_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = indirect_strict_weak_order_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

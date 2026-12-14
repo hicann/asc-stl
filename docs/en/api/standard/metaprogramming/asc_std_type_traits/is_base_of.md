@@ -46,21 +46,32 @@ template<class Value, class Dp> struct is_base_of;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Read a channel-bias descriptor
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_base_of {
+struct Base { int bias; };
+struct Channel : Base {};
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_base {};
-    struct sample_derived : sample_base {};
-    struct unrelated {};
-    // Positive example: sample_derived inherits from sample_base
-    static_assert(asc::std::is_base_of<sample_base, sample_derived>::value);
-    static_assert(asc::std::is_base_of_v<sample_base, sample_derived>);
-    // Counterexample: unrelated and sample_base have no inheritance relationship
-    static_assert(!asc::std::is_base_of_v<sample_base, unrelated>);
+    static_assert(asc::std::is_base_of<Base, Channel>::value);
+    const Channel channel{{y}};
+    return x + channel.bias;
+}
+}
+
+__global__ void run_is_base_of(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_base_of::evaluate(left[i], right[i]);
+    }
 }
 ```
 

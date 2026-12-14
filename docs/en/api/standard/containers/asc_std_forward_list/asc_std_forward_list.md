@@ -8,6 +8,8 @@ Provides a singly linked sequence container
 #include <asc/std/forward_list>
 ```
 
+The examples allocate pending tiles from an explicit per-row arena. Each SIMT thread owns its container and workspace.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

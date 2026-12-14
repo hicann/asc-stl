@@ -52,16 +52,87 @@ template<class T> struct pointer_traits<T*>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMD programming: Resolve a tile handle
+
+A caller-defined Handle stores the tile pointer. pointer_traits can infer its element type from the first template argument. Both lengths belong to the same array. The resulting count determines how many input elements to publish for the row.
+
+Assign one vector core per row. Each input and output row occupies eight integers (32 bytes). The separate buffers start on 32-byte boundaries. Store two nonnegative lengths per row in lengths, with a sum of at most eight. For [5,3] the core transfers all 32 bytes. For [1,2] it transfers the first 12 bytes, and for [0,0] it skips the row. Other output elements retain their previous values.
 
 ```cpp
 #include <asc/std/memory>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace pointer_traits_record_simd_detail {
+template<class T>
+struct Handle {
+    T* raw;
+    __aicore__ T* operator->() const noexcept { return raw; }
+    __aicore__ static Handle pointer_to(T& value) noexcept { return {asc::std::addressof(value)}; }
+};
+
+__aicore__ int valid_length(int a, int b)
 {
-    int value = 7;
-    int* pointer = asc::std::pointer_traits<int*>::pointer_to(value);
-    return pointer == &value && *pointer == 7;
+    using Traits = asc::std::pointer_traits<Handle<int>>;
+    int lengths[2] = {a, b};
+    auto handle = Traits::pointer_to(lengths[0]);
+    auto* base = asc::std::to_address(handle);
+    return base[0] + base[1];
+}
+}
+
+__global__ __vector__ void pointer_traits_record_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = pointer_traits_record_simd_detail::valid_length(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
+}
+```
+
+### SIMT programming: Resolve a tile handle
+
+A caller-defined Handle stores the tile pointer. pointer_traits can infer its element type from the first template argument. Both lengths belong to the same array. Each thread writes the valid length of its tile. Input [4,3,5,1] gives [7,6].
+
+Launch enough threads to cover tiles. Each thread manages its own local storage. Each tile takes two adjacent nonnegative lengths. Use separate input and output buffers.
+
+```cpp
+#include <asc/std/memory>
+#include "simt_api/asc_simt.h"
+
+namespace pointer_traits_record_simt_detail {
+template<class T>
+struct Handle {
+    T* raw;
+    CANN_ASC_STL_SIMT_API T* operator->() const noexcept { return raw; }
+    CANN_ASC_STL_SIMT_API static Handle pointer_to(T& value) noexcept { return {asc::std::addressof(value)}; }
+};
+
+CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+{
+    using Traits = asc::std::pointer_traits<Handle<int>>;
+    int lengths[2] = {a, b};
+    auto handle = Traits::pointer_to(lengths[0]);
+    auto* base = asc::std::to_address(handle);
+    return base[0] + base[1];
+}
+}
+
+__global__ void pointer_traits_record_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = pointer_traits_record_simt_detail::valid_length(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

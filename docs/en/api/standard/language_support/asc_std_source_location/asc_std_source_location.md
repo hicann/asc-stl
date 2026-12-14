@@ -8,7 +8,7 @@ Provides source location information such as the file name, function name, line,
 #include <asc/std/source_location>
 ```
 
-See [source_location](source_location.md) for a kernel call and its output. A default-constructed location has line zero. current takes two name pointers and two unsigned integers. Null pointers omit the names while 27 and 3 record the line and column. Copying the object preserves those coordinates.
+[current](source_location_current.md) captures the caller of a shared diagnostic helper. [line](source_location_line.md) covers per-record validation and vector-core tile diagnostics. [column](source_location_column.md) maps failures from generated code back to a rule file.
 
 ## API List
 

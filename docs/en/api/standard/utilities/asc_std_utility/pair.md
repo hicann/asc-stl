@@ -57,16 +57,23 @@ template<class, class> class pair;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Store both endpoints of a half-open interval
+
+Input endpoints are ordered. Output the interval length. One thread handles each record. Input `[[2,5],[8,8]]` gives `[[3],[0]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, float> values(7, 2.0F);
-    values.first = 9;
-    return values.first == 9 && values.second == 2.0F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const asc::std::pair<int, int> extent{row[0], row[1]};
+    output[i] = extent.second - extent.first;
 }
 ```
 

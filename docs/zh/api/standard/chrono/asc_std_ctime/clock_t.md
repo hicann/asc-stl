@@ -57,20 +57,23 @@ using clock_t = long long;
 
 ## 调用示例
 
-`out` 指向可容纳 2 个 `int` 的全局内存。设备上的 clock_t 是 long long。两个给定计数 80 和 95 相差 15 个 tick。只有确定所用计数器的时基后才能将差值换算为时间。预期写入 `[1, 15]`。
+### SIMT · 按本地 tick 预算标记任务
+
+每个输入是同一设备计数器上已测得的非负 tick 差值。把它转换为 `clock_t`，在 tick 单位下与 8 比较。输入 `[0,8,9]` 得到 `[0,0,1]`。
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_clock_t(__gm__ int* out)
+__global__ void mark_slow_groups(const int* input, int* output, unsigned count)
 {
-    const s::clock_t start = 80;
-    const s::clock_t finish = 95;
-    out[0] = s::is_same_v<s::clock_t, long long>;
-    out[1] = static_cast<int>(finish - start);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::clock_t elapsed = input[i];
+    constexpr asc::std::clock_t budget = 8;
+    output[i] = elapsed > budget;
 }
 ```
 

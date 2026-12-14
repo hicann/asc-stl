@@ -40,18 +40,22 @@ Compare directly with `SCHAR_MIN` when checking this bound. Keep signed arithmet
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<signed char>::lowest()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Decode confidence values
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Shift signed eight-bit confidence codes onto the range 0 through 255. Promote each code to `int` before subtracting `SCHAR_MIN`, so the lowest code maps to zero. `[-128,-127,0,127]` produces `[0,1,128,255]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_schar_min(__gm__ int* out)
+__global__ void decode_confidence(const signed char* codes, int* confidence, unsigned count)
 {
-    using T = signed char;
-    const T edge = SCHAR_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int score = codes[i];
+    confidence[i] = score - int(SCHAR_MIN);
 }
 ```
 

@@ -47,30 +47,58 @@ inline constexpr double inv_sqrtpi = 0x1.20dd750429b6d11ae3a914fed7fep-1;
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。圆周率平方根的倒数约为 0.56418958354775628。两倍的值约为 1.128。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 为 1，因为常量的值等于双精度字面量 `0x1.20dd750429b6dp-1`。将单精度值转换为 `double` 时，先前舍入的精度无法恢复，因此 `out[3]` 为 0。预期写入 `[564, 1128, 1, 0]`。
+### SIMT 编程：归一化高斯核并按索引取样
+
+输入保存已按 exp(−x²) 计算的采样。每个线程按一个有效索引选取输入并转换为单位积分高斯密度的采样，输出顺序与索引顺序一致。例如 0.5 对应约 0.282095。
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
+__global__ void normalize_gaussian_named_fp64(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = static_cast<float>(asc::std::numbers::inv_sqrtpi);
+    output[i] = input[indices[i]] * factor;
+}
+```
 
-namespace {
-static_assert(s::is_same_v<decltype(s::numbers::inv_sqrtpi), const double>);
-constexpr double value = s::numbers::inv_sqrtpi;
-constexpr double result = 2 * value;
-constexpr bool exact_binary64 = value == 0x1.20dd750429b6dp-1;
-constexpr bool equals_widened_float = value == static_cast<double>(s::inv_sqrtpi_v<float>);
-constexpr int scaled_value = static_cast<int>(1000 * value);
-constexpr int scaled_result = static_cast<int>(1000 * result);
+### SIMD 编程：归一化高斯核的连续块处理
+
+每个向量核处理连续 8 个 float，输入为已按 exp(−x²) 计算的采样，输出为单位积分高斯密度的采样。把统一换算系数传给向量标量乘法，一次写回 32 字节。例如输入 0.5 对应约 0.282095。
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_numbers_inv_sqrtpi_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-extern "C" __global__ __vector__ void example_numbers_numbers_inv_sqrtpi(__gm__ int* out)
+__global__ __vector__ void normalize_density_named_fp64(__gm__ float* input,
+                                           __gm__ float* output)
 {
-    out[0] = scaled_value;
-    out[1] = scaled_result;
-    out[2] = exact_binary64;
-    out[3] = equals_widened_float;
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = static_cast<float>(asc::std::numbers::inv_sqrtpi);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_numbers_inv_sqrtpi_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

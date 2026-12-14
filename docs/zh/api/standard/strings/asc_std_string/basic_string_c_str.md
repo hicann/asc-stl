@@ -62,19 +62,33 @@ const_pointer c_str() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每线程读取一个 4 字节 ASCII 标签，遇到零就结束。每线程使用独立的 64 字节 GM 工作区，调用者须提供至少 64 × count 字节。将带终止符的标签交给字符特征函数，统计首个零字符之前的长度。 输入 “ab”、填满字段的 “xyzz”、全零字段，得到 [2, 4, 0]。
 
 ```cpp
-#include <memory>
-#include <string>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__global__ void labels_basic_string_c_str(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using string_type = asc::std::basic_string<char, ::std::char_traits<char>, ::std::allocator<char>>;
-    string_type text(::std::allocator<char>{});
-    text += "hi";
-    return text.c_str()[0] == 'h' && text.c_str()[2] == '\0';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    Label tag{alloc};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    output[row] = static_cast<int>(asc::std::char_traits<char>::length(tag.c_str()));
 }
 ```
 

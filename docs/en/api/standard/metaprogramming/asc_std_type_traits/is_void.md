@@ -44,20 +44,35 @@ template<class T> struct is_void;
 
 - Provides the trait class and its corresponding _v helper form.
 
+A rejected instantiation is `asc::std::is_void_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Invoke an output-parameter mask policy
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_void {
+struct WriteMask { CANN_ASC_STL_API void operator()(int x, int& out) const { out = x > 0; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: void and const void are both void types (top-level cv qualification is ignored)
-    static_assert(asc::std::is_void<void>::value);
-    static_assert(asc::std::is_void_v<const void>);
-    // Counterexample: int is not a void type
-    static_assert(!asc::std::is_void_v<int>);
+    static_assert(asc::std::is_void<decltype(WriteMask{}(x, y))>::value);
+    WriteMask{}(x, y);
+    return y;
+}
+}
+
+__global__ void run_is_void(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_void::evaluate(left[i], right[i]);
+    }
 }
 ```
 

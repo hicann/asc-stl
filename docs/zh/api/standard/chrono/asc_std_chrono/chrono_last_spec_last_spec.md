@@ -54,17 +54,20 @@ explicit last_spec() = default;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+按输入年份取二月最后一天作为账期截止日。 输入 [2024, 2025]，按行输出 [29, 28]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_last_spec_last_spec(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::last_spec last{};
-    auto date = asc::std::chrono::month{2} / last;
-    return static_cast<unsigned int>(date.month()) == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto close = asc::std::chrono::year{input[row]} / asc::std::chrono::February / asc::std::chrono::last_spec{};
+    output[row] = static_cast<unsigned>(close.day());
 }
 ```
 

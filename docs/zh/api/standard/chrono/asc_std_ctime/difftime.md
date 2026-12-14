@@ -63,21 +63,24 @@ constexpr double difftime(time_t end, time_t start) noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。第一个 time_t 是终点，第二个是起点，单位均为秒。正序、反序和相同输入分别得到 double 值 2、−2、0。为在设备上核对结果，示例读取双精度数的 64 位表示。预期写入 `[1, 1, 1]`。
+### SIMT · 比较相邻采样的秒级时差
+
+每个输入是相对于同一起点的两次采样偏移。起点取 `2^54` 秒，用于演示先求整数差能保留相邻秒。两对偏移 `[(4,5),(8,6)]` 得到双精度秒数 `[1.0,-2.0]`。
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_difftime(__gm__ int* out)
+__global__ void lag_in_seconds(const int* input, double* seconds, unsigned count)
 {
-    const s::time_t start = 10;
-    const s::time_t end = 12;
-    out[0] = s::bit_cast<unsigned long long>(s::difftime(end, start)) == 0x4000000000000000ULL;
-    out[1] = s::bit_cast<unsigned long long>(s::difftime(start, end)) == 0xc000000000000000ULL;
-    out[2] = s::bit_cast<unsigned long long>(s::difftime(start, start)) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::time_t origin = 1LL << 54;
+    const auto first = origin + input[2 * i];
+    const auto second = origin + input[2 * i + 1];
+    seconds[i] = asc::std::difftime(second, first);
 }
 ```
 

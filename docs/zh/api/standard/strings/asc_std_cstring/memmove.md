@@ -64,24 +64,29 @@ void* memmove(void* destination, const void* source, size_t count) noexcept;
 
 ## 调用示例
 
-`out` 指向能容纳 9 个 `int` 的全局内存。一个 4 字节数组同时包含源和目标。先把前三个字节右移一位，返回目标 b+1；再左移一位。两次区域都有重叠，每次复制的都是该次调用开始时的原始字节。长度为零时原样返回目标地址；将同一区域移动到自身也保留内容。预期写入 `[1, 1, 2, 3, 1, 2, 3, 1, 1]`。
+### SIMT 编程：在槽位内插入或移除前缀
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每条记录占五字节，载荷为四字节。带 `0xAA` 前缀时把载荷左移；无前缀时记录末尾为预留位，把载荷右移再写前缀。两个 `memmove` 的源与目标均在同一槽位中，重叠三个字节。输入、输出整体独立。`[170,1,2,3,4]` 得到 `[1,2,3,4,0]`，`[5,6,7,8,0]` 得到 `[170,5,6,7,8]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memmove(__gm__ int* out)
+__global__ void toggle_packet_prefix(const unsigned char* packets, unsigned char* normalized, unsigned count)
 {
-    unsigned char b[] = {1, 2, 3, 4};
-    void* shifted = s::memmove(b + 1, b, 3);
-    out[0] = shifted == b + 1;
-    out[1] = b[1]; out[2] = b[2]; out[3] = b[3];
-    s::memmove(b, b + 1, 3);
-    out[4] = b[0]; out[5] = b[1]; out[6] = b[2];
-    void* untouched = s::memmove(b, b + 1, 0);
-    out[7] = untouched == b && b[0] == 1;
-    out[8] = s::memmove(b, b, sizeof(b)) == b && b[3] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto input = packets + 5 * i;
+    auto slot = normalized + 5 * i;
+    asc::std::memcpy(slot, input, 5);
+    if (slot[0] == 0xaa) {
+        asc::std::memmove(slot, slot + 1, 4);
+        slot[4] = 0;
+    } else {
+        asc::std::memmove(slot + 1, slot, 4);
+        slot[0] = 0xaa;
+    }
 }
 ```
 

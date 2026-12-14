@@ -46,16 +46,26 @@ class year_month_weekday;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies year, month, weekday, index in that order. Resolve the rule to an epoch-day ordinal for daily partitioning. Inputs [2024, 2, 4, 5, 2025, 2, 5, 2, 2025, 11, 0, 1] produce [19782, 20133, 20394] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year_month_weekday value{asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::weekday_indexed{asc::std::chrono::weekday{4}, 4}};
-    return value.index() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[4 * row];
+    const unsigned month = static_cast<unsigned>(input[4 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[4 * row + 2]);
+    const unsigned index = static_cast<unsigned>(input[4 * row + 3]);
+    using Rule = asc::std::chrono::year_month_weekday;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[index]};
+    const auto dispatch = static_cast<asc::std::chrono::sys_days>(rule);
+    output[row] = static_cast<int>(dispatch.time_since_epoch().count());
 }
 ```
 

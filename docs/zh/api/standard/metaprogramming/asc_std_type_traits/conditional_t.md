@@ -46,14 +46,30 @@ template<bool Value, class If, class Then> using conditional_t = typename condit
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：选择累加器宽度
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = asc::std::conditional_t<true, int, long>;
-static_assert(asc::std::is_same_v<result_type, int>);
-static_assert(asc::std::is_same_v<asc::std::conditional_t<false, int, long>, long>);
+namespace traits_conditional_t {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Acc = asc::std::conditional_t<(sizeof(T) < sizeof(int)), int, T>;
+    return static_cast<Acc>(x) + static_cast<Acc>(y);
+}
+}
+
+__global__ void run_conditional_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_conditional_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

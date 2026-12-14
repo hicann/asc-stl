@@ -59,28 +59,88 @@ void* operator new(__SIZE_TYPE__, void* ptr) noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 4 个 `int` 的全局内存。第一个参数是字节数，第二个是满足 record 对齐和容量要求的 void*。直接调用只返回地址。placement new 表达式在该处开始对象生命周期。结束第一个对象后可复用相同存储构造第二个对象，launder 后读到 −4。预期写入 `[1, 7, 1, -4]`。
+### SIMD 编程：复用一个分块描述符槽位
+
+先调用 placement operator new 检查返回地址，再在该地址依次构造两个分块记录。前一条记录在第二次构造前析构。输入 [7,2,5,4] 输出 [9,9]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
 
 ```cpp
 #include <asc/std/new>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
+namespace operator_new_tiles_simd_detail {
+struct Tile { int count; };
 
-struct record { const int value; };
-
-extern "C" __global__ __vector__ void example_new_operator_new(__gm__ int* out)
+__aicore__ int process(int a, int b)
 {
-    alignas(record) unsigned char storage[sizeof(record)];
-    void* address = static_cast<void*>(storage);
-    void* returned = ::operator new(sizeof(record), address);
-    out[0] = returned == address;
-    auto* first = ::new (returned) record{7};
-    out[1] = first->value;
-    first->~record();
-    auto* second = ::new (address) record{-4};
-    out[2] = static_cast<void*>(second) == address;
-    out[3] = s::launder(first)->value;
-    second->~record();
+    alignas(Tile) unsigned char bytes[sizeof(Tile)];
+    void* address = ::operator new(sizeof(Tile), static_cast<void*>(bytes));
+    auto* first = ::new (address) Tile{a};
+    const int before = first->count;
+    first->~Tile();
+    auto* second = ::new (address) Tile{b};
+    const int total = before + second->count;
+    second->~Tile();
+    return total;
+}
+}
+
+__global__ __vector__ void operator_new_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = operator_new_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT 编程：复用一个分块描述符槽位
+
+先调用 placement operator new 检查返回地址，再在该地址依次构造两个分块记录。前一条记录在第二次构造前析构。输入 [7,2,5,4] 输出 [9,9]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
+
+```cpp
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+namespace operator_new_tiles_simt_detail {
+struct Tile { int count; };
+
+CANN_ASC_STL_SIMT_API int process(int a, int b)
+{
+    alignas(Tile) unsigned char bytes[sizeof(Tile)];
+    void* address = ::operator new(sizeof(Tile), static_cast<void*>(bytes));
+    auto* first = ::new (address) Tile{a};
+    const int before = first->count;
+    first->~Tile();
+    auto* second = ::new (address) Tile{b};
+    const int total = before + second->count;
+    second->~Tile();
+    return total;
+}
+}
+
+__global__ void operator_new_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = operator_new_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

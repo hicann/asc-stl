@@ -46,21 +46,30 @@ template<class T, class ...Args> struct is_trivially_constructible;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Construct local accumulator or candidate state
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_trivially_constructible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct custom_ctor {
-        custom_ctor(int) {}
-    };
-    // Positive example: constructing int from int is trivial construction
-    static_assert(asc::std::is_trivially_constructible<int, int>::value);
-    static_assert(asc::std::is_trivially_constructible_v<int, int>);
-    // Counterexample: construction of a class with a user-provided constructor is not trivial
-    static_assert(!asc::std::is_trivially_constructible_v<custom_ctor, int>);
+    static_assert(asc::std::is_trivially_constructible<T, short>::value);
+    T candidate(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_trivially_constructible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_trivially_constructible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

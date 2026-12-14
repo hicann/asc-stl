@@ -44,23 +44,46 @@ using size_t = decltype(sizeof(0));
 
 ## 调用示例
 
-以一个 AI Core 执行，out 指向可写 3 个 int 的全局内存。三个 char 分别为 a、b 和终止符。size_t 保存总字节数和字符串长度，将后者用于 memcpy 时只复制前两个字符，目标末尾的 ? 保持不变。预期写入 `[3, 2, 1]`。
+### SIMT 编程：生成定长槽位的有效字节数
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每条四字节记录的首字节声明载荷长度，实际槽位仅剩三字节。将待复制长度保存为 `asc::std::size_t`，使下游可以直接作为字节计数传给 `memcpy`。声明长度 `[0,3,8]` 对应安全长度 `[0,3,3]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_size_t(__gm__ int* out)
+__global__ void slot_payload_sizes(const unsigned char* records, asc::std::size_t* bytes, unsigned count)
 {
-    const char src[] = {'a', 'b', '\0'};
-    char dst[] = {'?', '?', '?'};
-    const s::size_t bytes = sizeof(src);
-    const s::size_t length = s::strlen(src);
-    s::memcpy(dst, src, length);
-    out[0] = static_cast<int>(bytes);
-    out[1] = static_cast<int>(length);
-    out[2] = dst[0] == 'a' && dst[1] == 'b' && dst[2] == '?';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto row = records + 4 * i;
+    const asc::std::size_t declared = row[0];
+    constexpr asc::std::size_t capacity = 3;
+    bytes[i] = declared < capacity ? declared : capacity;
+}
+```
+
+### SIMD 编程：选择完整图像行搬运
+
+行选择算子每行 8 个 `float`，即 32 字节。每个核从 `indices` 取得有效输入行号，用 `size_t` 换算成元素偏移，再把完整行经 UB 搬到输出的当前行。输入和输出互不重叠且按 32 字节对齐。输入三行分别全为 1、2、3，启动两核且索引为 `[2,0]` 时，输出两行分别全为 3、1。
+
+```cpp
+#include <asc/std/cstring>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void select_rows(__gm__ float* input, __gm__ unsigned* indices, __gm__ float* output)
+{
+    asc_init();
+    constexpr asc::std::size_t width = 8;
+    const asc::std::size_t row = block_idx;
+    const asc::std::size_t first = static_cast<asc::std::size_t>(indices[row]) * width;
+    __ubuf__ float values[width];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * width, values, sizeof(values));
+    asc_sync();
 }
 ```
 

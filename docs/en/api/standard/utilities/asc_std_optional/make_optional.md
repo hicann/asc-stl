@@ -96,20 +96,23 @@ template<class T> constexpr asc::std::optional<decay_t<T>> make_optional(T&& val
 
 ## Example
 
-The following snippet demonstrates the call with concrete types; declval is used only in unevaluated type expressions.
+### SIMT · Wrap a known output capacity
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[0],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_optional_make_optional(const int* input, int* output, unsigned count)
 {
-    return asc::std::make_optional(7);
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.has_value() && *result == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const auto capacity = asc::std::make_optional(raw);
+    output[i] = *capacity;
 }
 ```
 

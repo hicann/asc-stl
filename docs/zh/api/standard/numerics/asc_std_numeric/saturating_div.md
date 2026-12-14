@@ -70,20 +70,22 @@ template<class T> constexpr T saturating_div(T left, T right) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。−128 除以 −1 超过 8 位有符号上限，得到 127。−7 除以 2 向零取整得到 −3。除数必须非零。最小值除以 1 保留下界。无符号 255/2 取整数部分 127；零作被除数是有效输入。预期依次写入 `[127, -3, -128, 127, 0]`。
+### SIMT · 除以有符号量化尺度
+
+每线程读取有符号 8 位残差和同类型的非零尺度。商向零截断。-128 除以 -1 的数学结果为 128，写回时饱和为 127。输入 (-128, -1)、(-7, 2)、(8, -2)、(0, 3) 得到 [127, -3, -4, 0]。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_div(__gm__ int* out)
+__global__ void rescale_residual(const signed char* input, signed char* output, unsigned count)
 {
-    out[0] = s::saturating_div<signed char>(-128, -1);
-    out[1] = s::saturating_div<signed char>(-7, 2);
-    out[2] = s::saturating_div<signed char>(-128, 1);
-    out[3] = s::saturating_div<unsigned char>(255, 2);
-    out[4] = s::saturating_div<signed char>(0, -1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::saturating_div(input[2 * i], input[2 * i + 1]);
 }
 ```
 

@@ -47,24 +47,72 @@ The template parameter `T` is the element type, and `Extent` is the element coun
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. Fixed and dynamic spans both opt in as borrowed ranges. The owning array does not. The temporary span is destroyed after begin() returns, but its backing array is alive, so kept[1] changes the second element to −3. Expected output: `[1, 1, 0, -3]`.
+### SIMD programming
+
+Each row contains eight header fields followed by eight payload entries. The helper accepts the temporary GM payload view by value, checks enable_borrowed_range and returns its first pointer. The temporary view expires at the end of the expression. Its GM backing storage stays alive for the copy. Two input rows 0…31 yield 8…15 and 24…31.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/array>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_ranges_enable_borrowed_range(__gm__ int* out)
+template <class Range>
+CANN_ASC_STL_API auto borrowed_start(Range range)
 {
-    using s::ranges::enable_borrowed_range;
-    out[0] = enable_borrowed_range<s::span<int, 0>>;
-    out[1] = enable_borrowed_range<s::span<const int>>;
-    out[2] = enable_borrowed_range<s::array<int, 2>>;
-    int data[] = {4, 8};
-    int* kept = s::span<int, 2>(data).begin();
-    kept[1] = -3;
-    out[3] = data[1];
+    static_assert(asc::std::ranges::enable_borrowed_range<Range>);
+    return range.begin();
+}
+
+__global__ __vector__ void borrow_payload(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    asc::std::span<__gm__ unsigned, 16> record(input + 16 * row, 16);
+    auto payload = borrowed_start(record.last<8>());
+    __ubuf__ unsigned staging[8];
+    asc_copy_gm2ub(staging, payload, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, staging, sizeof(staging));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread returns the index of the largest of three channels, taking the first on ties. The helper only returns an iterator for a registered borrowed range. When the temporary span expires, its iterator still points into the kernel input. Pixels (1, 3, 2) and (8, 8, 4) yield indices [1, 0].
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+template <class Range>
+CANN_ASC_STL_API auto peak_position(Range range)
+{
+    static_assert(asc::std::ranges::enable_borrowed_range<Range>);
+    auto best = range.begin();
+    for (auto it = range.begin() + 1; it != range.end(); ++it) {
+        if (*best < *it) {
+            best = it;
+        }
+    }
+    return best;
+}
+
+__global__ void select_peak_index(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* first = input + 3 * i;
+    const unsigned* peak = peak_position(asc::std::span<const unsigned, 3>(first, 3));
+    output[i] = static_cast<unsigned>(peak - first);
 }
 ```
 

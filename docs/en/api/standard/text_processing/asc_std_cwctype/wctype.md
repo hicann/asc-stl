@@ -60,27 +60,26 @@ Pass a null-terminated narrow string. Device code recognizes these case-sensitiv
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Pass a null-terminated array of char. The name digit yields a valid classification descriptor. Appending s makes digits an unknown name, which yields zero. Also look up xdigit, an empty string, and a null pointer. The last two yield zero in this device implementation. The null pointer case is device-specific. Expected output: `[1, 0, 1, 0, 0]`.
+### SIMT · Select a character policy for a field
+
+Policy 0 selects digits, 1 whitespace, and other values select an unknown name and produce -1. One thread per record maps `[0,52,1,9,1,65,2,65]` to `[1,1,0,-1]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctype(__gm__ int* out)
+__global__ void select_tag_property(const int* input, int* output, unsigned count)
 {
-    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
-    const char unknown[] = {'d', 'i', 'g', 'i', 't', 's', '\0'};
-    out[0] = s::wctype(digit) != 0;
-    out[1] = s::wctype(unknown) != 0;
-    const char empty[] = {'\0'};
-    const char alternate[] = {'x', 'd', 'i', 'g', 'i', 't', '\0'};
-    out[2] = s::wctype(alternate) != 0;
-    out[3] = s::wctype(empty) != 0;
-    out[4] = s::wctype(nullptr) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int policy = input[2 * i];
+    const char* name = policy == 0 ? "digit" : (policy == 1 ? "space" : "missing");
+    const auto property = asc::std::wctype(name);
+    output[i] = property ? (asc::std::iswctype(input[2 * i + 1], property) != 0) : -1;
 }
 ```
-
 
 ## Related APIs
 

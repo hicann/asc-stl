@@ -67,19 +67,23 @@ template<class T> [[nodiscard]] constexpr T rotl(const T value, const int count)
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入为 8 位的 10000001，位移量为 int。正数表示左转，移出的位回到另一端。负数反转方向，转满 8 位后恢复原值 129。预期依次写入 `[3, 192, 129]`。
+### SIMT 编程：循环平移周期边界上的像素掩码
+
+每个字节表示一行 8 个周期排列的像素，位 k 对应列 k。一个线程将一行掩码的列号循环加上 `shift`。输入 `0x81`、平移 +1 时，列 7 绕回列 0，得到 `0x03`；传 −1 得到 `0xc0`，传 8 恢复原掩码。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_rotl(__gm__ int* out)
+__global__ void shift_periodic_rows(const unsigned char* input, unsigned char* output, unsigned count, int shift)
 {
-    const unsigned char bits = 0x81;
-    out[0] = s::rotl(bits, 1);
-    out[1] = s::rotl(bits, -1);
-    out[2] = s::rotl(bits, 8);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::rotl(input[i], shift);
 }
 ```
 

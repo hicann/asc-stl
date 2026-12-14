@@ -59,16 +59,25 @@ constexpr bool operator<(const variant<Types...>& left, const variant<Types...>&
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 比较两种编码的参数键
+
+每个键由分支号和值组成。分支不同按声明次序比较，同分支按载荷比较。 一维网格每线程处理一条。输入 `[[0,9,1,0],[0,2,0,2],[1,5,1,1]]` 得到 `[[1],[0],[0]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_operator_less(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> left(2);
-    asc::std::variant<int, float> right(3);
-    return left < right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    using Key = asc::std::variant<int, unsigned>;
+    const Key left = row[0] == 0 ? Key(row[1]) : Key(static_cast<unsigned>(row[1]));
+    const Key right = row[2] == 0 ? Key(row[3]) : Key(static_cast<unsigned>(row[3]));
+    output[i] = left < right;
 }
 ```
 

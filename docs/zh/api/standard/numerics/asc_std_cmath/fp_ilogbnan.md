@@ -51,16 +51,25 @@ constexpr auto nan_exponent = FP_ILOGBNAN;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：为异常幅度记录指数状态
+
+每个 SIMT 线程处理一项记录。 输入示例 [NaN, 0.5, 8]，输出约为 [-32, -1, 3]。
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/climits>
 
-#ifndef FP_ILOGBNAN
-#error "FP_ILOGBNAN is required by this public Header"
-#endif
-static_assert(FP_ILOGBNAN == INT_MIN || FP_ILOGBNAN == INT_MAX);
+__global__ void calculate_fp_ilogbnan(const float* input, float* output, unsigned count)
+{
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const bool exceptional = asc::std::isnan(x);
+    const int exponent_code = exceptional ? FP_ILOGBNAN : asc::std::ilogb(x);
+    output[i] = static_cast<T>(exponent_code == FP_ILOGBNAN ? T(-32) : static_cast<T>(exponent_code));
+}
 ```
 
 ## 关联API

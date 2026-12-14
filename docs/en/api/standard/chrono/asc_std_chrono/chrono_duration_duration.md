@@ -97,16 +97,22 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each record supplies a known millisecond count. Convert sampled durations to microseconds for the consumer. Inputs [1500, 2500, -1500] produce [1500000, 2500000, -1500000] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_duration(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{7};
-    return value.count() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::duration<int, asc::std::milli>;
+    Window ticks{input[row]};
+    asc::std::chrono::microseconds elapsed{ticks};
+    output[row] = static_cast<int>(elapsed.count());
 }
 ```
 

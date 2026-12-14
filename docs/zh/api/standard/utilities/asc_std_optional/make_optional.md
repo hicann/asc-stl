@@ -96,20 +96,23 @@ template<class T> constexpr asc::std::optional<decay_t<T>> make_optional(T&& val
 
 ## 调用示例
 
-以下片段用具体类型展示调用；declval仅用于不求值的类型表达式。
+### SIMT · 包装已知的输出容量
+
+每条记录提供一个非负的工作参数；输出保存本次配置操作后的结果。 一维网格每线程处理一条。输入 `[[0],[4],[8]]` 得到 `[[0],[4],[8]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_optional_make_optional(const int* input, int* output, unsigned count)
 {
-    return asc::std::make_optional(7);
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.has_value() && *result == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const auto capacity = asc::std::make_optional(raw);
+    output[i] = *capacity;
 }
 ```
 

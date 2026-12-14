@@ -60,26 +60,39 @@ If the operation can wait, the threads responsible for the remaining arrivals or
 
 ## Example
 
-Run one SIMT thread. Reserve space for 2 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The explicit ptrdiff_t update of 2 accounts for the two remaining arrivals. A second, independently constructed latch starts at 1 and the omitted argument decrements it by one. Both calls finish the countdown in the executing thread. Expected output: `[1, 1]`.
+### SIMT programming: Publish the last contribution and read the energy sum
+
+Thread 0 squares the first two inputs, adds them and reports two arrivals. Thread 1 squares the last input, then calls `arrive_and_wait()` with the default update of one. The final contributor publishes the total energy. Input `[2,3,4]` gives 29. The sum of squares must fit in an int.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::latch)` bytes aligned to `alignof(asc::std::latch)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_arrive_and_wait(int* out, void* storage)
+__global__ void finish_energy_sum(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(3);
-    gate->count_down();
-    gate->arrive_and_wait(2);
-    out[0] = gate->try_wait();
-    gate->~Counter();
-    gate = ::new (storage) Counter(1);
-    gate->arrive_and_wait();
-    out[1] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(3);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0] * input[0] + input[1] * input[1];
+        gate->count_down(2);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const int last = input[2] * input[2];
+        gate->arrive_and_wait();
+        output[0] = partials[0] + last;
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~latch();
+    }
 }
 ```
 

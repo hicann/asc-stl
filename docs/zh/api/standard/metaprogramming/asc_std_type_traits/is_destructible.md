@@ -44,22 +44,34 @@ template<class T> struct is_destructible;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::is_destructible_v<void>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：构造局部累加或候选状态
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较大候选值。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_destructible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct no_dtor { ~no_dtor() = delete; };
-    // 正例：int 与指针都可析构
-    static_assert(asc::std::is_destructible<int>::value);
-    static_assert(asc::std::is_destructible_v<int*>);
-    // 反例：void 与删除了析构函数的 no_dtor 不可析构
-    static_assert(!asc::std::is_destructible_v<void>);
-    static_assert(!asc::std::is_destructible_v<no_dtor>);
+    static_assert(asc::std::is_destructible<T>::value);
+    T candidate(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_destructible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_destructible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

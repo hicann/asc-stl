@@ -49,21 +49,24 @@ The declaration shows the members when the library supplies its own result struc
 
 ## Example
 
-`out` points to global memory with room for 4 `int` values. The function takes two long values and returns a ldiv_t object. Both quot and rem have type long. For long values, −7 divided by 3 has quotient −2 and remainder −1. A zero numerator yields zero in both fields. Expected output: `[-2, -1, 0, 0]`.
+### SIMT · Locate bytes in fixed-size feature records
+
+Each record occupies 12 bytes. Split byte offsets into a record index and offset for later decoding. Each thread handles one record in a one-dimensional grid. Input `[0, 11, 12, 38]` produces consecutive output words `[0, 0, 0, 11, 1, 0, 3, 2]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_ldiv_t(__gm__ int* out)
+__global__ void record_locations(const int* input, int* output, unsigned count)
 {
-    const s::ldiv_t r0 = s::ldiv(-7L, 3L);
-    const s::ldiv_t r1 = s::ldiv(0L, 3L);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r0.rem);
-    out[2] = static_cast<int>(r1.quot);
-    out[3] = static_cast<int>(r1.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long position = input[i];
+    const asc::std::ldiv_t location = asc::std::ldiv(position, 12L);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
 }
 ```
 

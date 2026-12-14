@@ -68,18 +68,85 @@ constexpr auto mem_fn(R T::*member) noexcept;
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT 编程：通过成员函数做零点校正
+
+描述符保存量化零点。通过成员指针调用校正函数，将当前记录的零点从采样值中扣除。
 
 ```cpp
 #include <asc/std/functional>
 
-struct widget { int read() const { return 3; } };
+namespace functional_mem_fn {
+struct Calibration {
+    int zero;
+    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+};
 
-bool example()
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    widget value;
-    auto call = asc::std::mem_fn(&widget::read);
-    return call(value) == 3;
+    const Calibration channel{y};
+    const auto center = asc::std::mem_fn(&Calibration::center);
+    return center(channel, x);
+}
+}
+
+__global__ void apply_mem_fn(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_mem_fn::apply(input[i], parameter[i]);
+    }
+}
+```
+
+### SIMD 编程：根据通道参数缩放特征块
+
+控制代码对一个通道的两个整数参数施加本页的函数对象或适配器。生成的增益供该通道连续 8 个 float 共用。输入参数绝对值均不超过 32767。
+
+```cpp
+#include <asc/std/functional>
+
+namespace functional_mem_fn {
+struct Calibration {
+    int zero;
+    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+};
+
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    const Calibration channel{y};
+    const auto center = asc::std::mem_fn(&Calibration::center);
+    return center(channel, x);
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_mem_fn_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void scale_mem_fn_channels(__gm__ float* input, __gm__ int* controls,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int x = controls[2 * tile];
+    const int y = controls[2 * tile + 1];
+    const float gain = static_cast<float>(functional_mem_fn::apply(x, y));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_mem_fn_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

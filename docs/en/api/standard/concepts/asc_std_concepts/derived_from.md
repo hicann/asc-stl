@@ -60,23 +60,36 @@ The first argument, Derived, is the candidate derived class. The second, Base, i
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. Public inheritance permits the derived-to-base pointer conversion. Private inheritance blocks it. Base satisfies the constraint with itself, while two ints do not form a class inheritance relationship. Expected output: `[1, 0, 1, 0]`.
+### SIMT programming: Read channel bias through common metadata
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
+namespace concept_derived_from {
+struct BaseWeights { int value; };
+struct KernelWeights : BaseWeights {
+    CANN_ASC_STL_API explicit KernelWeights(int bias) : BaseWeights{bias} {}
+};
 
-struct Base {};
-struct PublicChild : Base {};
-class HiddenChild : private Base {};
-
-extern "C" __global__ __vector__ void example_concepts_derived_from(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::derived_from<PublicChild, Base>;
-    out[1] = s::derived_from<HiddenChild, Base>;
-    out[2] = s::derived_from<Base, Base>;
-    out[3] = s::derived_from<int, int>;
+    static_assert(asc::std::derived_from<KernelWeights, BaseWeights>);
+    KernelWeights weights{x};
+    const BaseWeights& base = weights;
+    return base.value + y;
+}
+}
+
+__global__ void apply_derived_from(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_derived_from::select(left[i], right[i]);
+    }
 }
 ```
 

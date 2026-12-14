@@ -54,57 +54,53 @@ No return value.
 
 ## Example
 
-The following snippet focuses on calling this interface; inputs, resources, and the execution context must satisfy the constraints on this page.
+Each thread reads four channel widths from one row. Zero marks a disabled channel. The caller provides a separate RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes, with room for four widths per row. Scope the first packing pass so the vector destructor releases the row’s slots before the next stage. Report the enabled count when the storage is free. Rows [0,4,0,3], [1,0,2,0], [0,0,0,0] produce [2, 2, 0].
 
 ```cpp
 #include <asc/std/vector>
-#include <memory>
-#include <new>
+#include <asc/std/cstddef>
 
-struct allocation_counts {
-    int allocated = 0;
-    int released = 0;
+struct RowStorage {
+    int slots[4];
+    bool used;
 };
-
-template <class T>
-struct counted_allocator {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = counted_allocator<U>;
-    };
-    allocation_counts* counts;
-    explicit counted_allocator(allocation_counts& value) : counts(&value)
-    {}
-    template <class U>
-    counted_allocator(const counted_allocator<U>& other) : counts(other.counts)
-    {}
-    T* allocate(::std::size_t count)
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
     {
-        T* result = ::std::allocator<T>{}.allocate(count);
-        ++counts->allocated;
-        return result;
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
     }
-    void deallocate(T* pointer, ::std::size_t count)
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
     {
-        ::std::allocator<T>{}.deallocate(pointer, count);
-        ++counts->released;
+        row->used = false;
     }
 };
+using Lengths = asc::std::vector<int, RowAllocator>;
 
-bool example()
+__global__ void widths_destructor_vector(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    allocation_counts counts;
-    using sequence = asc::std::vector<int, counted_allocator<int>>;
-    alignas(sequence) unsigned char storage[sizeof(sequence)];
-    auto* values = ::new (static_cast<void*>(storage)) sequence(counted_allocator<int>(counts));
-    values->push_back(7);
-    const bool constructed = !values->empty() && values->front() == 7 && counts.allocated > 0;
-    values->~sequence();
-    return constructed && counts.allocated == counts.released;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    int channels = 0;
+    {
+        Lengths lengths{RowAllocator{storage}};
+        lengths.reserve(4);
+        for (unsigned c = 0; c < 4; ++c) {
+            const int width = input[4 * row + c];
+            if (width > 0) {
+                lengths.push_back(width);
+            }
+        }
+        channels = static_cast<int>(lengths.size());
+    }
+    output[row] = storage->used ? -1 : channels;
 }
 ```
 

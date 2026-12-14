@@ -62,22 +62,33 @@ R is the binary predicate type. T and U are the element types. Calls with (T,T),
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Equal takes two ints, and short arguments convert to int. An int* cannot convert to int, making the mixed pointer case fail. A relation must accept both same-type pairs and both mixed orders. Expected output: `[1, 0, 1]`.
+### SIMT programming: Build pairwise ordering masks
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Equal {
-    CANN_ASC_STL_API bool operator()(int a, int b) const { return a == b; }
+namespace concept_relation {
+struct Less {
+    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
-extern "C" __global__ __vector__ void example_concepts_relation(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::relation<Equal, int, short>;
-    out[1] = s::relation<Equal, int, int*>;
-    out[2] = s::relation<Equal, int, int>;
+    static_assert(asc::std::relation<Less, T, T>);
+    return Less{}(x, y) ? 1 : 0;
+}
+}
+
+__global__ void apply_relation(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_relation::select(left[i], right[i]);
+    }
 }
 ```
 

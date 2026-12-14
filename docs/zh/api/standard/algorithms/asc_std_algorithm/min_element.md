@@ -106,16 +106,23 @@ template <class ForwardIterator>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 求代价最低的候选编号
+
+四个候选的代价可以重复，输出第一个最低代价的位置。一维网格每线程处理一行。输入行 `[3, 1, 1, 5], [0, 4, 3, 2]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_min_element(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::min_element(values, values + 8);
-    return result == values;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::min_element(row, row + 4);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

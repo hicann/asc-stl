@@ -60,16 +60,26 @@ constexpr void swap(pair<T1, T2>& other) noexcept(is_nothrow_swappable_v<T1>&& i
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；输入范围和对象须在使用期间有效。
+### SIMT · 交换两组候选坐标
+
+交换两组坐标后导出当前活动项。 一维网格每线程处理一条。输入 `[[1,8,2,0],[2,1,2,3]]` 得到 `[[2,0],[2,3]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair_swap(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, int> left(1, 2), right(3, 4);
-    left.swap(right);
-    return left.first == 3 && left.second == 4 && right.first == 1 && right.second == 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    auto active = asc::std::make_pair(row[0], row[1]);
+    auto queued = asc::std::make_pair(row[2], row[3]);
+    active.swap(queued);
+    output[2 * i] = active.first;
+    output[2 * i + 1] = active.second;
 }
 ```
 

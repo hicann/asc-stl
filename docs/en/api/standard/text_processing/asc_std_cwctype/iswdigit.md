@@ -60,23 +60,27 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The device uses the C locale and takes a wint_t value. Decimal digits run from '0' through '9', including both endpoints. The colon follows the upper endpoint. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+0665. The fixed device C locale returns zero for it. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT · parse two-digit class IDs
+
+Decode two ASCII digits, using 255 for invalid fields. Each item contains 2 wide character values of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[48, 57, 52, 50, 65300, 48]` yield `[9, 42, 255]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswdigit(__gm__ int* out)
+__global__ void wide_parse_class_ids(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswdigit(L'0') != 0;
-    out[1] = s::iswdigit(L'9') != 0;
-    out[2] = s::iswdigit(L':') != 0;
-    out[3] = s::iswdigit(WEOF) != 0;
-    out[4] = s::iswdigit(0x665u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int tens = input[2 * i];
+    const int units = input[2 * i + 1];
+    output[i] = asc::std::iswdigit(tens) && asc::std::iswdigit(units)
+        ? static_cast<int>(10 * (tens - '0') + units - '0')
+        : 255;
 }
 ```
-
 
 ## Related APIs
 

@@ -68,16 +68,22 @@ template<class ToDuration, class Clock, class Duration> [[nodiscard]] constexpr 
 
 ## Example
 
-The following snippet uses concrete objects to show the call on this page.
+The Host supplies millisecond offsets from the epoch. Convert window edges to second precision. Inputs [1500, 2500, -1500] produce [1, 2, -1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_cast(const long long* input, long long* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::time_point<chrono::system_clock, chrono::milliseconds> value(chrono::milliseconds{1500});
-    return chrono::time_point_cast<chrono::seconds>(value).time_since_epoch().count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    const auto seconds = asc::std::chrono::time_point_cast<asc::std::chrono::seconds>(edge);
+    output[row] = static_cast<long long>(seconds.time_since_epoch().count());
 }
 ```
 

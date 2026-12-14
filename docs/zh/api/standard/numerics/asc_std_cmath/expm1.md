@@ -118,15 +118,22 @@ template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：从小对数增量恢复相对变化
+
+每个 SIMT 线程处理一项记录。 输入示例 [-0.125, 0, 0.25]，输出约为 [-0.1175, 0, 0.28403]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_expm1(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::expm1(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::expm1(x));
 }
 ```
 

@@ -6,133 +6,134 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "char_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "char_min.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "int_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "int_min.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "llong_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "llong_min.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "long_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "long_min.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "mb_len_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "schar_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "schar_min.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "shrt_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "shrt_min.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "uchar_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "uint_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "ullong_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "ulong_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "ushrt_max.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     }
   }
 }

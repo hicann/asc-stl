@@ -99,19 +99,24 @@ constexpr bool prev_permutation(BidirectionalIterator first, BidirectionalIterat
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer of sufficient capacity.
+### SIMT · Step back to the previous channel visitation order
+
+Step backward in lexicographic order, wrapping from the smallest to the largest. Use one thread per row in a one-dimensional grid. Input rows `[0, 2, 1], [0, 1, 2]` produce `[0, 1, 2], [2, 1, 0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_prev_permutation(const int* input, int* output, unsigned count)
 {
-    int values[4] = {1, 2, 3, 4};
-    const bool advanced = asc::std::prev_permutation(values, values + 4);
-    const int expected[4] = {4, 3, 2, 1};
-    if (advanced != false) return false;
-    for (int index = 0; index < 4; ++index) { if (values[index] != expected[index]) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    int order[3] = {row[0], row[1], row[2]};
+    asc::std::prev_permutation(order, order + 3);
+    asc::std::copy_n(order, 3, output + 3 * i);
 }
 ```
 

@@ -42,17 +42,58 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。UCHAR_MAX 是 unsigned char 的最大值。把 −1 转为该无符号类型得到同一值。把最大值加 1 再存回该类型，结果为 0，因此两个比较均写入 1。预期依次写入 `[1, 1]`。
+### SIMD 编程：反转透明度通道
+
+反转 8 位透明度通道。每个向量核处理 32 个连续的 `unsigned char`。先把 `UCHAR_MAX` 广播到向量寄存器，再逐通道与输入相减。两个 GM 缓冲区独立、32 字节对齐，并各含 `32 × 核数` 个元素。若一块的前四项是 `[0,127,128,255]`，写出的前四项为 `[255,128,127,0]`。
 
 ```cpp
 #include <asc/std/climits>
+#include "c_api/asc_simd.h"
 
-extern "C" __global__ __vector__ void example_uchar_max(__gm__ int* out)
+__simd_vf__ inline void invert_alpha(__ubuf__ unsigned char* tile)
 {
-    using T = unsigned char;
-    const T largest = UCHAR_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    unsigned count = 32;
+    vector_bool active = asc_update_mask_b8(count);
+    vector_uint8_t pixels, white, result;
+    asc_loadalign(pixels, tile);
+    asc_duplicate_scalar(white, static_cast<unsigned char>(UCHAR_MAX), active);
+    asc_sub(result, white, pixels, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void invert_alpha_tiles(__gm__ unsigned char* input, __gm__ unsigned char* output)
+{
+    asc_init();
+    __ubuf__ unsigned char tile[32];
+    const auto offset = block_idx * sizeof(tile);
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    invert_alpha(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
+}
+```
+
+### SIMT 编程：合并逐像素的曝光补偿
+
+输入像素为 8 位无符号值，`correction` 是逐像素计算的 16 位有符号补偿。每个线程处理一个像素，加法在 `int` 中进行，结果按 `[0,UCHAR_MAX]` 限幅。输入和输出各有 `count` 项，启动一维网格覆盖这些像素。像素 `[10,250,40]` 加补偿 `[-15,12,2]` 得到 `[0,255,42]`。
+
+```cpp
+#include <asc/std/algorithm>
+#include <asc/std/climits>
+#include <asc/std/cstdint>
+
+__global__ void adjust_exposure(const unsigned char* pixels, const short* correction,
+                                unsigned char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        const int corrected = int(pixels[i]) + correction[i];
+        output[i] = static_cast<unsigned char>(asc::std::clamp(corrected, 0, int(UCHAR_MAX)));
+    }
 }
 ```
 

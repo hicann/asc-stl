@@ -58,27 +58,43 @@ void release(long long update = 1) noexcept;
 
 ## 调用示例
 
-以一个 SIMT 线程执行。out 指向可写 5 个 int 的全局内存；另为 storage 提供至少 sizeof(Counter) 字节、满足 alignof(Counter) 的全局内存。初始计数为零，release(0) 后仍取不到许可。省略参数与显式传入 2 分别增加一个、两个许可。三次成功获取后计数清零，下一次返回 false。预期写入 `[0, 1, 1, 1, 0]`。
+### SIMT 编程：按批次发布就绪的分块
+
+线程 0 将三个分块的结果暂存在独立槽位。空批次发布 0，单元素批次用默认增量，最后一批发布 2，计数不超过 3。线程 1 到 3 各消费一份许可。输入 [4,6,8] 输出 [8,12,16]。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::counting_semaphore<3>)` 与 `alignof(asc::std::counting_semaphore<3>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore_release(int* out, void* storage)
+__global__ void publish_pending_tiles(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::counting_semaphore<3>;
-    auto* gate = ::new (storage) Counter(0);
-    gate->release(0);
-    out[0] = gate->try_acquire();
-    gate->release();
-    gate->release(2);
-    out[1] = gate->try_acquire();
-    out[2] = gate->try_acquire();
-    out[3] = gate->try_acquire();
-    out[4] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::counting_semaphore<3>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        slots->release(0);
+        partials[0] = 2 * input[0];
+        slots->release();
+        partials[1] = 2 * input[1];
+        partials[2] = 2 * input[2];
+        slots->release(2);
+    }
+    asc_syncthreads();
+    if (lane >= 1 && lane <= 3) {
+        slots->acquire();
+        output[lane - 1] = partials[lane - 1];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

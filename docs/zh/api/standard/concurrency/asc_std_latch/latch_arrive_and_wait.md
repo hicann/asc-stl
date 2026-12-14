@@ -60,26 +60,39 @@ void arrive_and_wait(ptrdiff_t update = 1) noexcept;
 
 ## 调用示例
 
-用一个 SIMT 线程执行。`out` 指向可写入 2 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。显式 update 取 ptrdiff_t 值 2，正好减去剩余的两次到达。第二个独立对象从 1 开始，省略参数时减 1。这两次调用都由执行线程自己使计数到零。预期写入 `[1, 1]`。
+### SIMT 编程：报告最后一段并读取总能量
+
+线程 0 计算前两个输入的平方和并报告两次到达，线程 1 计算第三个输入的平方，随后用默认更新量调用 `arrive_and_wait()`。最后一个到达者写出总能量。输入 `[2,3,4]` 输出 29。输入范围须使平方和可用 int 表示。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::latch)` 与 `alignof(asc::std::latch)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_arrive_and_wait(int* out, void* storage)
+__global__ void finish_energy_sum(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(3);
-    gate->count_down();
-    gate->arrive_and_wait(2);
-    out[0] = gate->try_wait();
-    gate->~Counter();
-    gate = ::new (storage) Counter(1);
-    gate->arrive_and_wait();
-    out[1] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(3);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0] * input[0] + input[1] * input[1];
+        gate->count_down(2);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const int last = input[2] * input[2];
+        gate->arrive_and_wait();
+        output[0] = partials[0] + last;
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~latch();
+    }
 }
 ```
 

@@ -52,16 +52,40 @@ enum memory_order {
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Publish or combine tile state
+
+Thread 0 writes a partial sum and publishes readiness. Thread 1 checks the ready state before reading and combining the data. Input [6,3] gives [9].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Provide two additional global integers for payload. Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void memory_order_kernel(const int* input, int* output, void* storage, int* payload)
 {
-    asc::std::atomic<int> cell{0};
-    cell.store(7, asc::std::memory_order_release);
-    return cell.load(asc::std::memory_order_acquire) == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        constexpr asc::std::memory_order publish = asc::std::memory_order_release;
+        payload[0] = input[0];
+        cell->store(1, publish);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const int ready = cell->load(asc::std::memory_order_acquire);
+        output[0] = ready ? payload[0] + input[1] : -1;
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

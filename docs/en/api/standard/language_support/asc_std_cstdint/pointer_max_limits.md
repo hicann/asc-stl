@@ -42,22 +42,23 @@ An integer within the range need not represent a valid address. Recover an origi
 
 ## Example
 
-The kernel writes 6 integers to `out` in global memory. The first three outputs check the minimum and maximum for intptr_t and the maximum for uintptr_t. The remaining three check the same bounds for intmax_t and uintmax_t. Expected output is `[1, 1, 1, 1, 1, 1]`.
+### SIMT programming: Check descriptor field widths
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Before converting descriptors, determine which integer fields can hold each nonnegative offset. Result bit 0 denotes `intptr_t` and bit 1 denotes `uintptr_t`. Input type `uintmax_t` covers both nonnegative maxima. On 950PR `[0,INTPTR_MAX,UINTPTR_MAX,UINTMAX_MAX]` produces `[3,3,2,2]`. These flags describe representability only; the code does not construct or dereference an address.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_pointer_max_limits(__gm__ int* out)
+__global__ void check_offset_fields(const asc::std::uintmax_t* offsets, asc::std::uint8_t* formats, unsigned count)
 {
-    out[0] = INTPTR_MIN == s::numeric_limits<s::intptr_t>::lowest();
-    out[1] = INTPTR_MAX == s::numeric_limits<s::intptr_t>::max();
-    out[2] = UINTPTR_MAX == s::numeric_limits<s::uintptr_t>::max();
-    out[3] = INTMAX_MIN == s::numeric_limits<s::intmax_t>::lowest();
-    out[4] = INTMAX_MAX == s::numeric_limits<s::intmax_t>::max();
-    out[5] = UINTMAX_MAX == s::numeric_limits<s::uintmax_t>::max();
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto offset = offsets[i];
+    const unsigned signed_ok = offset <= static_cast<asc::std::uintmax_t>(INTPTR_MAX);
+    const unsigned unsigned_ok = offset <= UINTPTR_MAX;
+    formats[i] = static_cast<asc::std::uint8_t>(signed_ok | (unsigned_ok << 1));
 }
 ```
 

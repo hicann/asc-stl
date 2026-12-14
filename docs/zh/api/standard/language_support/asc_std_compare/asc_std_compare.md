@@ -8,7 +8,7 @@
 #include <asc/std/compare>
 ```
 
-Kernel 调用与输出见 [is_eq](is_eq.md)。参数类型是 partial_ordering。依次检查 less、equivalent、greater、unordered 是否表示“等价”。unordered 的结果是 0。最后两个参数分别由 strong_ordering 和 weak_ordering 转换为 partial_ordering。
+[稀疏索引归并](strong_ordering.md)按比较结果决定取左项、右项或合并同列。[按置信度生成掩码](is_gteq.md)同时给出逐框筛选和按块向量填充，分数为 NaN 时保留无序语义。
 
 在 C++17 中可使用三种比较结果类、它们的运算符和转换、六个判断函数，以及三种后备比较器类型。C++20 还提供 compare_three_way，后备比较器也可调用自定义的三路比较运算符。less、unordered 等命名结果都是所属类的静态对象。
 

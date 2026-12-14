@@ -60,25 +60,25 @@ int iscntrl(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。0x1f 是空格之前的控制码，空格可打印。0x7f 是删除控制码。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 0, 1, 0, 0]`。
+### SIMT 编程 · 标记标签中禁用的控制字节
+
+标签清洗允许普通空格，但拒绝嵌入的 ASCII 控制字符。下游可按输出掩码剔除含非法字节的标签。使用一维网格覆盖 `count` 项。输入有 `count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_iscntrl(__gm__ int* out)
+__global__ void mark_invalid_label_bytes(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::iscntrl(0x1f) != 0;
-    out[1] = s::iscntrl(' ') != 0;
-    out[2] = s::iscntrl(0x7f) != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::iscntrl(high_byte) != 0;
-    out[4] = s::iscntrl(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::iscntrl(input[i]) != 0;
 }
 ```
 
+`[0x00, 0x20, 0x41, 0x7f]` → `[1, 0, 0, 1]`。
 
 ## 关联API
 

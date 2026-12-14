@@ -78,20 +78,31 @@ constexpr inplace_vector& operator=(inplace_vector&& other);
 
 ## 调用示例
 
-以下Host片段以具体容量或维度演示调用；对象和索引须满足本页约束。
+每个线程处理一行 4 个候选路由分数，负数表示无效。给快照做复制赋值，再移动赋给派发列表，输出条数。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [3, 0, 3]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_operator_assign(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::inplace_vector<int, 8>;
-    sequence values;
-    values.unchecked_push_back(7);
-    sequence target;
-    target = values;
-    return !target.empty() && target.front() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    Candidates snapshot;
+    snapshot = scores;
+    Candidates dispatch;
+    dispatch = static_cast<Candidates&&>(snapshot);
+    output[row] = static_cast<int>(dispatch.size());
 }
 ```
 

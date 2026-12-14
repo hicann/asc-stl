@@ -47,18 +47,30 @@ struct common_reference;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Read a lower bound through a common reference
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the smaller candidate.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_common_reference {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Common reference type of an lvalue reference combination
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<int&, const int&>, const int&>);
-    // Non-reference types take the common type of the conditional expression result
-    static_assert(asc::std::is_same_v<asc::std::common_reference<short, int>::type, int>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<int, double>, double>);
+    using Ref = typename asc::std::common_reference<T&, const T&>::type;
+    Ref lo = x < y ? x : y;
+    return lo;
+}
+}
+
+__global__ void run_common_reference(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_common_reference::evaluate(left[i], right[i]);
+    }
 }
 ```
 

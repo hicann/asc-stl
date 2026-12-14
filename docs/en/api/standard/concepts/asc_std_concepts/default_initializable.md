@@ -61,18 +61,32 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. An int can be default-initialized. A reference must bind to an object. A const int needs an initializer, so the availability of const int value-initialization alone is insufficient. Expected output: `[1, 0, 0]`.
+### SIMT programming: Initialize a paired-input accumulator
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_default_initializable(__gm__ int* out)
+namespace concept_default_initializable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::default_initializable<int>;
-    out[1] = s::default_initializable<int&>;
-    out[2] = s::default_initializable<const int>;
+    static_assert(asc::std::default_initializable<T>);
+    T sum{};
+    sum += x;
+    sum += y;
+    return sum;
+}
+}
+
+__global__ void apply_default_initializable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_default_initializable::select(left[i], right[i]);
+    }
 }
 ```
 

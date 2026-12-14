@@ -47,15 +47,22 @@ using period = typename Period::type;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each record supplies a known millisecond count. Use the tick period to obtain whole seconds, truncating toward zero. Inputs [1500, 2500, -1500] produce [1, 2, -1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using actual_type = asc::std::chrono::duration<int>::period;
-using expected_type = asc::std::ratio<1>;
-static_assert(asc::std::is_same_v<actual_type, expected_type>);
+__global__ void schedule_chrono_duration_period(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    output[row] = static_cast<int>(ticks.count() * Window::period::num / Window::period::den);
+}
 ```
 
 ## Related APIs

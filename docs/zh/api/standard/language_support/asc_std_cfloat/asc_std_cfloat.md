@@ -8,9 +8,7 @@
 #include <asc/std/cfloat>
 ```
 
-Kernel 示例见 [flt_eval_method](flt_eval_method.md)。该整数描述浮点表达式的中间计算精度。0 表示按表达式类型求值，1 表示 float 和 double 至少用 double，2 表示使用 long double，−1 表示无法确定。输出是设备编译器选择的模式。
-
-本头文件从平台的 `<float.h>` 引入 C++17/20 规定的 40 个浮点特征宏。`FLT_`、`DBL_`、`LDBL_` 三组分别描述 float、double 和 long double。设备示例读取格式参数，或在编译时比较浮点常量后写回整数。实际浮点运算的可用性取决于目标指令和数据类型。
+这些宏描述目标格式的范围、精度、基数和求值方式。[FLT_MIN](flt_min.md) 演示如何识别功率表中的正规分母，[DBL_MANT_DIG](dbl_mant_dig.md) 给出可精确表示计数器的位宽条件，[FLT_ROUNDS](flt_rounds.md) 用于选择量化补偿表并核验各通道要求的舍入方向。
 
 ## API列表
 

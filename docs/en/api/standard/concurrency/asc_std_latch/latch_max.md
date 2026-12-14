@@ -56,19 +56,26 @@ Call the static member `max()` directly in host or AI Core SIMT code. No synchro
 
 ## Example
 
-Run one SIMT thread. Reserve space for 2 int values at out in global memory. The static max() takes no arguments and returns the greatest usable initial count as a ptrdiff_t. This implementation returns the maximum of that type. The comparisons can be evaluated at compile time without constructing a latch. Expected output: `[1, 1]`.
+### SIMT programming: Check capacity before computing the arrival count
+
+Each job describes its row count and tile count per row using two unsigned 64-bit integers. A thread tests whether their product fits in the latch count. Division avoids overflow in the check. Empty jobs are valid. Inputs `[(0,8),(3,4),(2^63,2)]` give `[1,1,0]`.
+
+Launch a one-dimensional grid covering the job count and use separate input and output buffers.
 
 ```cpp
 #include <asc/std/latch>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_max(int* out)
+__global__ void validate_arrival_budget(const unsigned long long* jobs, int* valid, unsigned count)
 {
-    constexpr auto limit = s::latch::max();
-    out[0] = limit >= 1;
-    out[1] = limit == s::numeric_limits<s::ptrdiff_t>::max();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto rows = jobs[2 * i];
+    const auto tiles = jobs[2 * i + 1];
+    constexpr auto maximum = static_cast<unsigned long long>(asc::std::latch::max());
+    valid[i] = tiles == 0 || rows <= maximum / tiles;
 }
 ```
 

@@ -59,42 +59,50 @@ In C++17, the comparator uses the element operators. In C++20 it first tries the
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. First construct the comparator and pass it two values. The ticket type supplies only == and <, both of which inspect key and ignore label, so two tickets with key 2 compare equivalent. In C++20, ranked supplies <=> returning weak_ordering. C++17 uses ordinary comparisons. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Keep the left candidate for equivalent priorities
+
+Each input pair holds two unsigned task codes. The upper bits encode priority and the low two bits identify the task. Lower priorities sort first, with the left task retained on ties. C++17 uses ordinary comparisons and C++20 uses the custom three-way comparison returning a weak ordering. Pairs `[(9,11), (12,5), (4,8)]` give source indices `[0,1,0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
+struct PriorityCode {
+    unsigned code;
 
-struct ticket {
-    int key;
-    int label;
-    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
-    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
-};
-#if __cplusplus >= 202002L
-struct ranked {
-    int key;
-    friend CANN_ASC_STL_API s::weak_ordering operator<=>(ranked a, ranked b)
+    friend __aicore__ bool operator==(PriorityCode a, PriorityCode b)
     {
-        using O = s::weak_ordering;
-        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equivalent;
+        return (a.code >> 2) == (b.code >> 2);
     }
-};
-#endif
 
-extern "C" __global__ __vector__ void example_compare_compare_weak_order_fallback(__gm__ int* out)
-{
-    const s::compare_weak_order_fallback cmp{};
-    ticket left{2, 7}, same{2, 8};
-    out[0] = cmp(left, ticket{4, 1}) == s::weak_ordering::less;
-    out[1] = cmp(left, same) == s::weak_ordering::equivalent;
-    out[2] = cmp(ticket{5, 0}, left) == s::weak_ordering::greater;
+    friend __aicore__ bool operator<(PriorityCode a, PriorityCode b)
+    {
+        return (a.code >> 2) < (b.code >> 2);
+    }
+
 #if __cplusplus >= 202002L
-    out[3] = cmp(ranked{5}, ranked{2}) == s::weak_ordering::greater;
-#else
-    out[3] = cmp(ticket{5, 0}, left) == s::weak_ordering::greater;
+    friend __aicore__ asc::std::weak_ordering operator<=>(PriorityCode a, PriorityCode b)
+    {
+        if (a < b) {
+            return asc::std::weak_ordering::less;
+        }
+        return b < a ? asc::std::weak_ordering::greater : asc::std::weak_ordering::equivalent;
+    }
 #endif
+};
+
+__global__ void pick_priority_sources(const unsigned* tasks, unsigned char* selected, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const PriorityCode left{tasks[2 * i]};
+    const PriorityCode right{tasks[2 * i + 1]};
+    const auto order = asc::std::compare_weak_order_fallback{}(left, right);
+    selected[i] = asc::std::is_gt(order) ? 1 : 0;
 }
 ```
 

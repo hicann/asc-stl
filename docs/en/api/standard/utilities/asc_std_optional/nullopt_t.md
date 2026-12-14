@@ -48,17 +48,27 @@ struct nullopt_t;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Pass the tag that clears a configuration
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[-1],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_nullopt_t(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    asc::std::nullopt_t empty = asc::std::nullopt;
-    value = empty;
-    return !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::nullopt_t clear = asc::std::nullopt;
+    asc::std::optional<int> configuration(raw);
+    if (raw == 0) {
+        configuration = clear;
+    }
+    output[i] = configuration.value_or(-1);
 }
 ```
 

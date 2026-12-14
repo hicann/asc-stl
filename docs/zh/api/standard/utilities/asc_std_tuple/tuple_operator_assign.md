@@ -90,16 +90,25 @@ template<class... Other, enable_if_t<sizeof...(Other) == sizeof...(Types), int> 
 
 ## 调用示例
 
-以下Host片段使用具体数值类型演示调用；状态与参数须满足本页约束。
+### SIMT · 覆盖预设的采样区间
+
+将已解码的描述符赋给当前区间，输出长度。 一维网格每线程处理一条。输入 `[[2,8],[4,4]]` 得到 `[[6],[0]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, int> target(1, 2), source(3, 4);
-    target = source;
-    return asc::std::get<0>(target) == 3 && asc::std::get<1>(target) == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::tuple<int, int> current{};
+    const asc::std::tuple<int, int> decoded(row[0], row[1]);
+    current = decoded;
+    output[i] = asc::std::get<1>(current) - asc::std::get<0>(current);
 }
 ```
 

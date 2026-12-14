@@ -44,21 +44,35 @@ template<class T> struct is_aggregate;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::is_aggregate_v<int>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：读取通道偏置描述符
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_aggregate {
+struct Channel final { int bias; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct Point { int x; int y; }; // 无用户提供构造与私有成员，是聚合类
-    static_assert(asc::std::is_aggregate<Point>::value);
-    // 数组也是聚合
-    static_assert(asc::std::is_aggregate_v<Point[2]>);
-    // 反例：标量类型不是聚合
-    static_assert(!asc::std::is_aggregate_v<int>);
+    static_assert(asc::std::is_aggregate<Channel>::value);
+    const Channel channel{y};
+    return x + channel.bias;
+}
+}
+
+__global__ void run_is_aggregate(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_aggregate::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -48,22 +48,58 @@ The platform must provide an integer type exactly 8 bits wide. The minimum-width
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. int8_t is an exactly 8-bit signed integer type. Multiply the size in bytes by CHAR_BIT to recover the width in bits. The minimum is negative, and adding the maximum to it gives −1. Expected output: `[8, 1, 1]`.
+### SIMT programming: Center grayscale samples
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Center eight-bit grayscale samples at zero for a quantized network. Subtraction in `int` produces values from −128 through 127, all representable in `int8_t`. `[0,127,128,255]` produces `[-128,-1,0,127]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_int8_t(__gm__ int* out)
+__global__ void center_pixels(const asc::std::uint8_t* pixels, asc::std::int8_t* centered, unsigned count)
 {
-    using T = s::int8_t;
-    constexpr T low = INT8_MIN;
-    constexpr T high = INT8_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low < 0;
-    out[2] = low + high == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int value = int(pixels[i]) - 128;
+    centered[i] = static_cast<asc::std::int8_t>(value);
+}
+```
+
+### SIMD programming: clip the negative tail of quantized activations
+
+Take the lane-wise maximum of quantized int8 activations and −5. An input tile starting with `[-128,-5,0,127]` produces `[-5,-5,0,127]`. Launch one core per complete tile of 32 elements. Input and output each occupy 32 bytes per tile in separate 32-byte-aligned GM buffers.
+
+```cpp
+#include <asc/std/cstdint>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void clip_floor_vf(__ubuf__ asc::std::int8_t* tile)
+{
+    unsigned lanes = 32;
+    const auto active = asc_update_mask_b8(lanes);
+    vector_int8_t values, result;
+    asc_loadalign(values, tile);
+    vector_int8_t constant;
+    asc_duplicate_scalar(constant, asc::std::int8_t{-5}, active);
+    asc_max(result, values, constant, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void clip_floor(__gm__ asc::std::int8_t* input, __gm__ asc::std::int8_t* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 32;
+    const auto offset = static_cast<asc::std::uint64_t>(block_idx) * tile_size;
+    __ubuf__ asc::std::int8_t tile[tile_size];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    clip_floor_vf(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

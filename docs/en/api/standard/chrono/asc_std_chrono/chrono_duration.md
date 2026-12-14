@@ -57,16 +57,22 @@ template<class Rep, class Period = ratio<1>> class duration;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Each record supplies a known millisecond count. Convert sampled durations to microseconds for the consumer. Inputs [1500, 2500, -1500] produce [1500000, 2500000, -1500000] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::seconds value(3);
-    const auto milliseconds = asc::std::chrono::duration_cast<asc::std::chrono::milliseconds>(value);
-    return value.count() == 3 && milliseconds.count() == 3000;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::duration<int, asc::std::milli>;
+    Window ticks{input[row]};
+    asc::std::chrono::microseconds elapsed{ticks};
+    output[row] = static_cast<int>(elapsed.count());
 }
 ```
 

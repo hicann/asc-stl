@@ -58,21 +58,57 @@ constexpr bool operator>=(const array<T, Size>& left, const array<T, Size>& righ
 
 ## 调用示例
 
-`out` 指向可容纳 4 个 `int` 的全局内存。两个操作数类型与长度须相同。left 与 right 的首项相等；第二项 −1 小于 0，已经决定顺序，第三项 9 和 −8 不改变结果。依次用 >= 比较原顺序、反序、相同内容和两个空数组；相等的数组也包括两个空数组。预期写入 `[0, 1, 1, 1]`。
+### SIMD 编程
+
+保留从断点开始的分块。按行编号的 2 × 2 网格中，每个向量核负责一个分块。控制段用 `>=` 比较两组（行号，列号），再由向量函数把结果填入该块的 8 个掩码元素。启动 4 个核，输出为 32 字节对齐的 32 个 `unsigned`。当断点为 (0, 1) 时，各块的掩码值依次为 `[0, 1, 1, 1]`，每个值连续出现 8 次。
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_mask(__ubuf__ unsigned* dst, unsigned value)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_uint32_t values;
+    asc_duplicate_scalar(values, value, active);
+    asc_storealign(dst, values, active);
+}
+
+__global__ __vector__ void mask_tiles_from(__gm__ unsigned* output, unsigned row, unsigned col)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const asc::std::array<unsigned, 2> position{{tile / 2, tile % 2}};
+    const asc::std::array<unsigned, 2> checkpoint{{row, col}};
+    __ubuf__ unsigned local_mask[8];
+    fill_mask(local_mask, position >= checkpoint ? 1u : 0u);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * 8, local_mask, sizeof(local_mask));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+标记达到优先级门限的任务。输入为 `count` 组（优先级，等待轮数），每组连续存放两个 `unsigned`。每个线程把一组与门限 (0, 9) 作字典序比较，两组相等时包含该项。输入为 (0, 9)、(0, 9)、(1, 0)、(0, 8) 时，输出为 `[1, 1, 1, 0]`。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_operator_greater_equal(__gm__ int* out)
+__global__ void mark_key_from(const unsigned* input, unsigned* output, unsigned count)
 {
-    const s::array<int, 3> left{{2, -1, 9}}, right{{2, 0, -8}}, copy = left;
-    const s::array<int, 0> empty_a{}, empty_b{};
-    out[0] = left >= right;
-    out[1] = right >= left;
-    out[2] = left >= copy;
-    out[3] = empty_a >= empty_b;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* p = input + 2 * i;
+    const asc::std::array<unsigned, 2> key{{p[0], p[1]}};
+    const asc::std::array<unsigned, 2> threshold{{0, 9}};
+    output[i] = key >= threshold;
 }
 ```
 

@@ -38,27 +38,55 @@ C++17 和 C++20 中均为 1。950PR 可读取调用行号。若需完整的标�
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。设备上的子集能力宏为 1，current() 可记录调用行。第二项检查完整标准修订宏；该宏在设备端未定义，不能据此承诺文件名和函数名字符串可用。预期写入 `[1, 0]`。
+### SIMT
+
+有效宽度的诊断码为 0，负宽度记录源码行号。设备子集只读取 line()；完整修订宏仅控制 Host 是否还能记录字符串信息。 输入 [0, -1]，按所示片段行号输出 [0, 14]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_SOURCE_LOCATION
 #include <asc/std/source_location>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_source_location(__gm__ int* out)
+__global__ void select_has_source_location(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_SOURCE_LOCATION
-    constexpr auto pos = s::source_location::current();
-    out[0] = pos.line() != 0;
-    #if defined(CANN_ASC_STL_LIB_source_location)
-    out[1] = 1;
-    #else
-    out[1] = 0;
-    #endif
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+    const auto here = asc::std::source_location::current();
+    output[row] = input[row] < 0 ? static_cast<int>(here.line()) : 0;
+#else
+    output[row] = input[row] < 0 ? -1 : 0;
+#endif
+}
+```
+
+### HOST
+
+Host 为非法宽度选择诊断级别。级别 2 可记录文件和函数，级别 1 仅要求行号；合法宽度返回 0。输入 -1 在此配置的 C++17 返回 1、C++20 返回 2。
+
+```cpp
+#include <asc/std/version>
+#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#include <asc/std/source_location>
+#endif
+
+long long prepare_host_location(int width)
+{
+    if (width >= 0) {
+        return 0;
+    }
+#if defined(CANN_ASC_STL_LIB_source_location) && CANN_ASC_STL_LIB_source_location >= 201907L
+    const auto site = asc::std::source_location::current();
+    return site.file_name()[0] != 0 && site.function_name()[0] != 0 ? 2 : -1;
+#elif CANN_ASC_STL_HAS_SOURCE_LOCATION
+    return asc::std::source_location::current().line() != 0 ? 1 : -1;
+#else
+    return -1;
+#endif
 }
 ```
 

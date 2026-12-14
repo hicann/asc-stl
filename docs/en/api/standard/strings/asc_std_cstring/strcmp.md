@@ -63,20 +63,60 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. The two const char* inputs point to ab and ac. Their second characters determine the order, so check only the sign of the result. Comparing a string with itself gives zero. Expected output: `[1, 1, 0]`.
+### SIMT programming: Select a path by its full layout name
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each eight-byte slot contains a terminated layout name. Choose a path only if the full name matches; write zero for an unknown name. `["NCHW","NHWC","NCH",""]` produces `[1,2,0,0]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcmp(__gm__ int* out)
+__global__ void route_tensor_layout(const char* layouts, unsigned* routes, unsigned count)
 {
-    const char a[] = {'a', 'b', '\0'};
-    const char b[] = {'a', 'c', '\0'};
-    out[0] = s::strcmp(a, b) < 0;
-    out[1] = s::strcmp(b, a) > 0;
-    out[2] = s::strcmp(a, a);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto layout = layouts + 8 * i;
+    routes[i] = asc::std::strcmp(layout, "NCHW") == 0 ? 1u
+              : asc::std::strcmp(layout, "NHWC") == 0 ? 2u : 0u;
+}
+```
+
+### SIMD programming: select an activation floor by tile tag
+
+Each complete tile contains eight floats and has a two-byte tag. Control code reads the tag into a terminated local array and compares it with `"R+"` to choose a floor of zero or −1. The vector function applies that floor to the whole tile. Use separate 32-byte-aligned input and output buffers and one core per tile. Input `[-2,-1,0,2,…]` produces `[0,0,0,2,…]` for `"R+"` and `[-1,-1,0,2,…]` for other tags.
+
+```cpp
+#include <asc/std/cstring>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void floor_tile(__ubuf__ float* tile, float floor)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values, minimum, result;
+    asc_loadalign(values, tile);
+    asc_duplicate_scalar(minimum, floor, active);
+    asc_max(result, values, minimum, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void apply_tagged_floor(__gm__ float* input, __gm__ char* tags, __gm__ float* output)
+{
+    asc_init();
+    const unsigned id = block_idx;
+    const char tag[] = {tags[2 * id], tags[2 * id + 1], '\0'};
+    const char relu[] = {'R', '+', '\0'};
+    const float floor = asc::std::strcmp(tag, relu) == 0 ? 0.0f : -1.0f;
+    __ubuf__ float tile[8];
+    asc_copy_gm2ub(tile, input + 8 * id, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    floor_tile(tile, floor);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * id, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

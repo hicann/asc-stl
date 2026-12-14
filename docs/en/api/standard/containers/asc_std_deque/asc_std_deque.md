@@ -8,6 +8,8 @@ Provides a sequence container that supports insertion and removal at both the fr
 #include <asc/std/deque>
 ```
 
+The examples allocate pending tiles from an explicit per-row arena. Each SIMT thread owns its container and workspace. The SIMD example builds a local queue and broadcasts its first task.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

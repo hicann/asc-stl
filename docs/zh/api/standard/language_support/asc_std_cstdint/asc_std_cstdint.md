@@ -8,11 +8,19 @@
 #include <asc/std/cstdint>
 ```
 
-Kernel 调用与输出见 [int8_t](int8_t.md)。int8_t 是恰好 8 位的有符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。最小值小于零，且最小值与最大值相加等于 −1。
+[int8_t](int8_t.md) 展示量化零点与块级激活限幅，[uint16_t](uint16_t.md) 展示 RGB565 像素打包与传感器字解码。[快速整数类型](fast_width_types.md) 用于临时累加，[最小宽度整数类型](least_width_types.md) 用于计数输出；需要固定张量布局时使用定宽类型。
 
 整数别名按所需位宽选择。以 16 位为例，`int16_t` 恰好有 16 位，`int_least16_t` 是至少有 16 位的最小有符号整数类型，`int_fast16_t` 是系统为至少 16 位运算提供的快速类型。对应的无符号别名以 `uint` 开头。最宽的两个整数类型另见 [intmax_t](../../input_output/asc_std_cinttypes/intmax_t.md) 和 [uintmax_t](../../input_output/asc_std_cinttypes/uintmax_t.md)。
 
 此头从平台 `<stdint.h>` 引入标准整数宏，并显式将 28 个整数类型别名引入 `asc::std`。本索引列出 C++17/20 的 61 个标准范围宏和常量构造宏。范围宏和常量宏在预处理阶段均直接按原名使用。
+
+在 Ascend 950PR、CANN 9.2.2 的 SIMD 和 SIMT 编译配置中，下面三组有符号别名的实测大小如下，单位为字节。相同后缀不一定产生相同的存储布局。此配置的 `intptr_t` 和 `uintptr_t` 均为 8 字节。
+
+| 类型族 | 后缀 8 | 后缀 16 | 后缀 32 | 后缀 64 |
+| --- | --- | --- | --- | --- |
+| `intN_t` | 1 | 2 | 4 | 8 |
+| `int_leastN_t` | 1 | 2 | 4 | 8 |
+| `int_fastN_t` | 1 | 8 | 8 | 8 |
 
 ## API列表
 

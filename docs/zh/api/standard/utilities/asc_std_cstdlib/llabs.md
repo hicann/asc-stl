@@ -56,22 +56,23 @@ constexpr long long llabs(long long value) noexcept;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 5 个 `int`。llabs 接收并返回 long long。负数取反，零与正数保持原值；只应传入绝对值可由 long long 表示的输入。最后两项示范同一头文件导出的 float 和 double 版 abs。double 比较在编译期完成。预期写入 `[7, 0, 7, 1, 1]`。
+### SIMT · 计算 64 位采样时刻偏差
+
+目标时钟已超过 32 位，输入为相对参考时刻的微秒偏移。输出绝对误差，输入范围为 ±10000。每线程处理一项，`[-15,0,8]` 得到 `[15,0,8]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-constexpr bool double_case = s::abs(-2.5) == 2.5;
-
-extern "C" __global__ __vector__ void example_cstdlib_llabs(__gm__ int* out)
+__global__ void timestamp_jitter(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::llabs(-7LL));
-    out[1] = static_cast<int>(s::llabs(0LL));
-    out[2] = static_cast<int>(s::llabs(7LL));
-    out[3] = s::abs(-2.5f) == 2.5f;
-    out[4] = double_case;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr long long reference = 5000000000LL;
+    const long long observed = reference + input[i];
+    output[i] = static_cast<int>(asc::std::llabs(observed - reference));
 }
 ```
 

@@ -44,20 +44,29 @@ C++20 下仍可包含该头文件，但头文件不会新增此宏。如果包�
 
 ## 调用示例
 
-`out` 指向可写 2 个 `int` 的全局内存。第一个输出读取兼容宏，缺少该宏时写入 0。第二个输出使用 alignof 读取以 alignas(16) 声明的 Record 的对齐字节数。若包含头文件前没有定义此宏，C++20 预期写入 `[0, 16]`；C++17 预期写入 `[1, 16]`。
+### SIMT · 为分块描述符安排对齐的工作区偏移
+
+每线程将一个候选字节偏移向上取整到描述符类型的对齐边界。偏移限制在 0 到 `INT_MAX-15`。当 C++17 兼容宏可见时，编译期核对它的值。两档标准都用 `alignof` 获得实际对齐量。一维网格覆盖 `count` 项。`[0, 1, 16, 17]` 得到 `[0, 16, 16, 32]`。
 
 ```cpp
 #include <asc/std/cstdalign>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cstdalign_alignas_is_defined(__gm__ int* out)
+__global__ void descriptor_offsets(const int* input, int* output, unsigned count)
 {
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    struct alignas(16) Descriptor {
+        unsigned start, length;
+    };
 #if defined(__alignas_is_defined)
-    out[0] = __alignas_is_defined;
-#else
-    out[0] = 0;
+    static_assert(__alignas_is_defined == 1);
 #endif
-    struct alignas(16) Record { int field; };
-    out[1] = alignof(Record);
+    constexpr unsigned alignment = alignof(Descriptor);
+    const unsigned offset = static_cast<unsigned>(input[i]);
+    output[i] = static_cast<int>((offset + alignment - 1) / alignment * alignment);
 }
 ```
 

@@ -46,19 +46,23 @@ intmax_t 为有符号整数，避免执行无法用该类型表示的加、减�
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。有符号 intmax_t 可以保存 −1。−1 小于零，加 1 后恰好回到零。预期写入 `[1, 1]`。
+### SIMT 编程：为带边界填充的采样生成索引
+
+为一维信号的每个采样点添加有符号偏移，再把越界位置标为 −1，供下游填充。每个线程处理一个点，先把无符号点号转换成 `asc::std::intmax_t`，再加上 32 位有符号偏移。向左偏移产生的负索引可直接与 0 比较。输入 `offsets` 和输出 `source` 各容纳 `count` 个元素，使用一维网格覆盖所有点。
+
+例如 `count = 4`、`offsets = [-1, -1, 1, 1]` 时，偏移后的位置为 `[-1, 0, 3, 4]`，输出为 `[-1, 0, 3, -1]`。
 
 ```cpp
 #include <asc/std/cinttypes>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_intmax_t(__gm__ int* out)
+__global__ void shift_sample_indices(const int* offsets, asc::std::intmax_t* source, unsigned count)
 {
-    using T = s::intmax_t;
-    const T v = static_cast<T>(0) - static_cast<T>(1);
-    out[0] = (v < 0);
-    out[1] = (v + 1 == 0);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::intmax_t shifted = static_cast<asc::std::intmax_t>(i) + offsets[i];
+    source[i] = (shifted >= 0 && shifted < count) ? shifted : -1;
 }
 ```
 

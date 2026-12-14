@@ -68,15 +68,50 @@ template<class Function, class Tuple> constexpr decltype(auto) apply(Function&& 
 
 ## Example
 
-The following Host example shows this interface with concrete inputs and a checkable result.
+### SIMT · Compute element counts from a shape tuple
+
+Expand a two-dimensional shape into a product function. One thread handles each record. Input `[[3,8],[0,4]]` gives `[[24],[0]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_apply(const int* input, int* output, unsigned count)
 {
-    const auto values = asc::std::make_tuple(2, 3);
-    return asc::std::apply([](int left, int right) { return left + right; }, values) == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const auto shape = asc::std::make_tuple(row[0], row[1]);
+    output[i] = asc::std::apply([](int h, int w) { return h * w; }, shape);
+}
+```
+
+### SIMD · Gather the right-hand tile of each row
+
+Each vector core expands the row, stride and column offset in a layout tuple to compute a GM address. DMA copies the trailing eight integers of a 16-integer row to an eight-integer output row. Align both buffers to 32 bytes and launch one vector core per row.
+
+```cpp
+#include <asc/std/tuple>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_tuple_tile(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const auto layout = asc::std::make_tuple(row, asc::std::size_t{16}, asc::std::size_t{8});
+    const auto offset = asc::std::apply([](auto r, auto stride, auto column) { return r * stride + column; }, layout);
+    __ubuf__ int tile[8];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

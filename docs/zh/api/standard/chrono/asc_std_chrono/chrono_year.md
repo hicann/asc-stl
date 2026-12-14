@@ -46,16 +46,22 @@ class year;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取年。取排程的年份作为路由字段。 输入 [2024, 2025, 2025]，按行输出 [2024, 2025, 2025]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2024};
-    return static_cast<int>(value) == 2024;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    output[row] = static_cast<int>(static_cast<int>(rule));
 }
 ```
 

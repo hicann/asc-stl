@@ -78,17 +78,24 @@ constexpr OutputIterator generate_n(OutputIterator first, Size orig_n, Generator
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 生成定长块序号
+
+每行输入一个起点，依次生成四个位置编号。一维网格每线程处理一行。输入行 `3, 9` 的结果为 `[3, 4, 5, 6], [9, 10, 11, 12]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void init_generate_n(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto generator = []() { return 7; };
-    auto result = asc::std::generate_n(values, 4, generator);
-    return result == values + 4 && values[0] == 7 && values[3] == 7 && values[4] == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 1 * i;
+    int* dest = output + 4 * i;
+    int next = row[0];
+    asc::std::generate_n(dest, 4, [&next]() { return next++; });
 }
 ```
 

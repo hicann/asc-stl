@@ -56,20 +56,56 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread reads four channel widths from one row. Zero marks a disabled channel. The caller provides a separate RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes, with room for four widths per row. The trailing enabled channel is handled by the tail tile. Remove it and sum the widths assigned to the main tile. Rows [0,4,0,3], [1,0,2,0], [0,0,0,0] produce [4, 1, 0].
 
 ```cpp
-#include <memory>
 #include <asc/std/vector>
+#include <asc/std/cstddef>
 
-bool example()
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__global__ void widths_pop_back(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    asc::std::vector<int, ::std::allocator<int>> values(::std::allocator<int>{});
-    values.push_back(1);
-    values.push_back(3);
-
-    values.pop_back();
-    return values.back() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    if (!lengths.empty()) {
+        lengths.pop_back();
+    }
+    int total = 0;
+    for (int width : lengths) {
+        total += width;
+    }
+    output[row] = total;
 }
 ```
 

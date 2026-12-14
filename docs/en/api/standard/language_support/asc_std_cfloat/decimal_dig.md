@@ -42,15 +42,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. DECIMAL_DIG gives a sufficient number of significant decimal digits for a round trip from the widest floating-point type. Its value covers both DBL_DECIMAL_DIG and LDBL_DECIMAL_DIG, so both comparisons write 1. Expected output in order: `[1, 1]`.
+### SIMT programming: Check calibration export precision
+
+Each thread checks the significant digits configured for one decimal calibration record. At least DECIMAL_DIG digits are sufficient for round-tripping every finite long double value through correctly rounded text conversion. On the tested 950PR configuration, input `[-1, 16, 17, 19]` produces `[0, 0, 1, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
 
-extern "C" __global__ __vector__ void example_decimal_dig(__gm__ int* out)
+__global__ void check_decimal_dig(const int* export_precision, int* result, unsigned count)
 {
-    out[0] = DECIMAL_DIG >= DBL_DECIMAL_DIG;
-    out[1] = DECIMAL_DIG >= LDBL_DECIMAL_DIG;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = export_precision[i] >= DECIMAL_DIG;
 }
 ```
 

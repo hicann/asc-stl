@@ -53,17 +53,64 @@ class mdspan;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT
+
+每个线程处理一个分块。每个分块为 2×3，物理行跨度为 4 个 int，末尾的 99 或 88 是填充，不能进入计算。取末列两项的和。 输入 [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] 时输出 [9, 90]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_mdspan(const int* input, int* output, unsigned count)
 {
-    int values[6] = {1, 2, 3, 4, 5, 6};
-    asc::std::mdspan<int, asc::std::extents<int, 2, 3>> view(values);
-    view(1, 2) = 9;
-    return view.extent(0) == 2 && view.extent(1) == 3 && values[5] == 9;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    output[row] = tile(0, 2) + tile(1, 2);
+}
+```
+
+### SIMD
+
+每核读取 GM 中两行的末通道，在一个 2×1 局部视图中求和，然后广播给 8 个分片。输入的物理行跨度为 4；两行末通道为 3 和 6 时输出 8 个 9。输出按 32 字节对齐。
+
+```cpp
+#include <asc/std/mdspan>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_channel_sum(__ubuf__ int* dst, int sum)
+{
+    unsigned lanes = 8;
+    vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, sum, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void publish_channel_sum(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const int channels[] = {input[8 * row + 2], input[8 * row + 6]};
+    const asc::std::mdspan<const int, asc::std::extents<int, 2, 1>> view(channels);
+    __ubuf__ int sums[8];
+    fill_channel_sum(sums, view(0, 0) + view(1, 0));
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, sums, sizeof(sums));
+    asc_sync();
 }
 ```
 

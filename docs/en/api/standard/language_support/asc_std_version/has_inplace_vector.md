@@ -38,24 +38,31 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1 for the fixed-capacity container and its nonthrowing operations. The template arguments int and 3 specify the element type and inline capacity. An empty instance has room for three and contains zero elements. Expected output: `[3, 0]`.
+Each row can contribute a positive-width task. Collect it into inline storage when supported and report the number of queued jobs. Inputs [0, 3, -1] produce [0, 1, 0].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_INPLACE_VECTOR
 #include <asc/std/inplace_vector>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_inplace_vector(__gm__ int* out)
+__global__ void select_has_inplace_vector(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_INPLACE_VECTOR
-    using V = s::inplace_vector<int, 3>;
-    V values{};
-    out[0] = static_cast<int>(V::capacity());
-    out[1] = static_cast<int>(values.size());
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int width = input[row];
+#if CANN_ASC_STL_HAS_INPLACE_VECTOR
+    asc::std::inplace_vector<int, 1> pending;
+    if (width > 0) {
+        pending.unchecked_push_back(width);
+    }
+    output[row] = static_cast<int>(pending.size());
+#else
+    output[row] = width > 0;
+#endif
 }
 ```
 

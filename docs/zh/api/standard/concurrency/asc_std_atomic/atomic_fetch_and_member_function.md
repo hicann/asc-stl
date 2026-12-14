@@ -65,16 +65,38 @@ T fetch_and(T value, memory_order order = memory_order_seq_cst) noexcept;
 
 ## 调用示例
 
-以下Host片段演示原子操作；设备端对象须放在本页规定的有效内存空间。
+### SIMT 编程：按阶段收窄有效通道掩码
+
+线程 0 与线程 1 分两轮更新同一 GM 状态，前两项分别保留每轮更新前的值，末项是最终状态。输入 [15,13,7] 输出 [15,13,5]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_fetch_and_member_function_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{5};
-    const auto before = value.fetch_and(3, asc::std::memory_order_relaxed);
-    return before == 5 && value.load() == 1;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = cell->fetch_and(input[1]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = cell->fetch_and(input[2], asc::std::memory_order_relaxed);
+        output[2] = cell->load();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

@@ -60,24 +60,24 @@ int iswpunct(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。感叹号和波浪号是标点。数字 9 和空格均不属于标点。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+2014。设备的固定 C 分类返回 0。预期写入 `[1, 1, 0, 0, 0, 0]`。
+### SIMT · 提取算子标签分隔符
+
+保留下划线，其他 ASCII 标点标为分隔符。输入是每项 1 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[97, 95, 44, 65281]` 对应输出 `[0, 0, 1, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswpunct(__gm__ int* out)
+__global__ void wide_mark_token_delimiters(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswpunct(L'!') != 0;
-    out[1] = s::iswpunct(L'~') != 0;
-    out[2] = s::iswpunct(L'9') != 0;
-    out[3] = s::iswpunct(L' ') != 0;
-    out[4] = s::iswpunct(WEOF) != 0;
-    out[5] = s::iswpunct(0x2014u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = input[i];
+    output[i] = unit != '_' && asc::std::iswpunct(unit);
 }
 ```
-
 
 ## 关联API
 

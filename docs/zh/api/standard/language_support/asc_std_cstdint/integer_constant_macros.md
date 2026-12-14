@@ -42,36 +42,21 @@
 
 ## 调用示例
 
-`out` 指向能容纳 10 个 `int` 的全局内存。每项分别验证字面量的数值和表达式类型。对对应别名的零值使用一元正号，可得到该类型经过整数提升后的类型。顺序为 8、16、32、64、MAX，每对先有符号再无符号。预期输出 `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：提取 48 位时钟
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。采样记录高 16 位保存设备号，低 48 位保存时钟计数。用 `UINT64_C` 构造能保留 48 位的无符号掩码，在编译期与目标整数模型匹配。输入 `0xABCD123456789ABC` 时，输出为 `0x123456789ABC`。宏名里的位宽对应最小宽度类型，实际表达式还受整数提升影响。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_integer_constant_macros(__gm__ int* out)
+__global__ void unpack_sample_clock(const asc::std::uint64_t* records, asc::std::uint64_t* clock_ticks, unsigned count)
 {
-    out[0] = INT8_C(0x7f) == 0x7f &&
-        s::is_same_v<decltype(INT8_C(0x7f)), decltype(+s::int_least8_t{})>;
-    out[1] = UINT8_C(0xff) == 0xff &&
-        s::is_same_v<decltype(UINT8_C(0xff)), decltype(+s::uint_least8_t{})>;
-    out[2] = INT16_C(0x1234) == 0x1234 &&
-        s::is_same_v<decltype(INT16_C(0x1234)), decltype(+s::int_least16_t{})>;
-    out[3] = UINT16_C(0x1234) == 0x1234 &&
-        s::is_same_v<decltype(UINT16_C(0x1234)), decltype(+s::uint_least16_t{})>;
-    out[4] = INT32_C(0x12345678) == 0x12345678 &&
-        s::is_same_v<decltype(INT32_C(0x12345678)), decltype(+s::int_least32_t{})>;
-    out[5] = UINT32_C(0x12345678) == 0x12345678 &&
-        s::is_same_v<decltype(UINT32_C(0x12345678)), decltype(+s::uint_least32_t{})>;
-    out[6] = INT64_C(0x100000001) == 0x100000001 &&
-        s::is_same_v<decltype(INT64_C(0x100000001)), decltype(+s::int_least64_t{})>;
-    out[7] = UINT64_C(0x100000001) == 0x100000001 &&
-        s::is_same_v<decltype(UINT64_C(0x100000001)), decltype(+s::uint_least64_t{})>;
-    out[8] = INTMAX_C(0x123456789) == 0x123456789 &&
-        s::is_same_v<decltype(INTMAX_C(0x123456789)), decltype(+s::intmax_t{})>;
-    out[9] = UINTMAX_C(0x123456789) == 0x123456789 &&
-        s::is_same_v<decltype(UINTMAX_C(0x123456789)), decltype(+s::uintmax_t{})>;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto clock_mask = UINT64_C(0x0000ffffffffffff);
+    clock_ticks[i] = records[i] & clock_mask;
 }
 ```
 

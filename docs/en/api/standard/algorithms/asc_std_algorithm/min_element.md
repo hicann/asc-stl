@@ -106,16 +106,23 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Find the least-cost candidate
+
+Costs may repeat. Return the first least-cost position. Use one thread per row in a one-dimensional grid. Input rows `[3, 1, 1, 5], [0, 4, 3, 2]` produce `1, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_min_element(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::min_element(values, values + 8);
-    return result == values;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::min_element(row, row + 4);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

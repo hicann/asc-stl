@@ -70,17 +70,23 @@ template <class ForwardIterator, class Predicate>
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Measure the active prefix of a grouped batch
+
+Positive workloads precede nonpositive ones. Return the first position outside the positive partition. Use one thread per row in a one-dimensional grid. Input rows `[3, 1, 0, -1], [1, 2, 3, 4]` produce `2, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_partition_point(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto less_than_five = [](int value) { return value < 5; };
-    auto result = asc::std::partition_point(values, values + 8, less_than_five);
-    return result == values + 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::partition_point(row, row + 4, [](int x) { return x > 0; });
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

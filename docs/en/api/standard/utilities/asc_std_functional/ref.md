@@ -94,17 +94,77 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<T> ref(reference_wra
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT programming: Borrow local calibration state
+
+The wrapper borrows data local to the current thread. The referent lives for every use of the wrapper.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_ref {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int value = 7;
-    auto selected = asc::std::ref(value);
-    selected.get() = 9;
-    return value == 9 && &selected.get() == &value;
+    int value = x;
+    auto state = asc::std::ref(value);
+    state.get() += y;
+    return value;
+}
+}
+
+__global__ void apply_ref(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_ref::apply(input[i], parameter[i]);
+    }
+}
+```
+
+### SIMD programming: Scale a tile using channel parameters
+
+Control code applies the function object or adapter to two integer parameters per channel. Eight contiguous float features share the resulting gain. Parameter magnitudes do not exceed 32767.
+
+```cpp
+#include <asc/std/functional>
+
+namespace functional_ref {
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    int value = x;
+    auto state = asc::std::ref(value);
+    state.get() += y;
+    return value;
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ref_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void scale_ref_channels(__gm__ float* input, __gm__ int* controls,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int x = controls[2 * tile];
+    const int y = controls[2 * tile + 1];
+    const float gain = static_cast<float>(functional_ref::apply(x, y));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ref_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

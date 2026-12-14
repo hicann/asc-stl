@@ -61,27 +61,24 @@ wint_t towctrans(wint_t value, wctrans_t descriptor) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。第一个参数为 wint_t，第二个给出转换规则。toupper 将 a 转成 A，tolower 将 Z 转成 z。WEOF 在两种大小写的范围之外，原样返回。设备遇到未知名称的零描述符时保留原字符。可移植代码应先检查描述符。预期写入 `[1, 1, 1, 1]`。
+### SIMT · 在字典查找前规范化大小写
+
+把有大小写之分的 ASCII 字母转为小写，使用设备支持的 tolower 转换。每线程处理一条记录，输入 `[65,90,48,946]` 时输出 `[97,122,48,946]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_towctrans(__gm__ int* out)
+__global__ void fold_wide_key(const int* input, int* output, unsigned count)
 {
-    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
-    const char lower[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
-    const s::wctrans_t up = s::wctrans(upper);
-    const s::wctrans_t down = s::wctrans(lower);
-    out[0] = s::towctrans(L'a', up) == L'A';
-    out[1] = s::towctrans(L'Z', down) == L'z';
-    out[2] = s::towctrans(WEOF, up) == WEOF;
-    const char missing[] = {'?', '\0'};
-    out[3] = s::towctrans(L'A', s::wctrans(missing)) == L'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto fold = asc::std::wctrans("tolower");
+    output[i] = static_cast<int>(asc::std::towctrans(input[i], fold));
 }
 ```
-
 
 ## 关联API
 

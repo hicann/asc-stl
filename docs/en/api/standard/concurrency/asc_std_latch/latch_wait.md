@@ -56,24 +56,38 @@ If the operation can wait, the threads responsible for the remaining arrivals or
 
 ## Example
 
-Run one SIMT thread. Reserve space for 2 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. wait() takes no arguments and returns void. Record the only outstanding arrival before waiting. Both waits then return with the count at zero without depending on another thread being scheduled. Expected output: `[1, 1]`.
+### SIMT programming: Wait for a row sum before centering two samples
+
+Thread 0 publishes the sum of two samples and reports the sole arrival. Both threads 0 and 1 pass the same wait and write centered values scaled by two, `2*x - sum`. Input `[3,7]` gives `[-4,4]`. All intermediate integers must be representable.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::latch)` bytes aligned to `alignof(asc::std::latch)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_wait(int* out, void* storage)
+__global__ void center_sample_pair(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(1);
-    gate->count_down();
-    gate->wait();
-    out[0] = gate->try_wait();
-    gate->wait();
-    out[1] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(1);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0] + input[1];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane < 2) {
+        gate->wait();
+        output[lane] = 2 * input[lane] - partials[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~latch();
+    }
 }
 ```
 

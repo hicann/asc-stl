@@ -53,28 +53,30 @@ constexpr ~piecewise_construct_t() noexcept;
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+### SIMT · 按字段分别构造分块区间
+
+起点与长度分别来自两组构造参数。离开局部区间作用域后，仅写出已算出的右端点。 一维网格每线程处理一条。输入 `[[1,8],[3,4]]` 得到 `[[9],[7]]`。
 
 ```cpp
-#include <asc/std/new>
 #include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/std/tuple>
 
-using example_object = asc::std::piecewise_construct_t;
-void example(example_object* object)
+__global__ void tile_utility_piecewise_construct_t_destructor_piecewise_construct_t(const int* input, int* output, unsigned count)
 {
-    // object 指向已构造对象；析构后不得再访问该对象。
-    object->~example_object();
-}
-
-bool verify_example()
-{
-    alignas(example_object) unsigned char storage[sizeof(example_object)];
-    auto* first = ::new (static_cast<void*>(storage)) example_object();
-    example(first);
-    auto* second = ::new (static_cast<void*>(storage)) example_object();
-    const bool reused = static_cast<void*>(second) == static_cast<void*>(storage);
-    example(second);
-    return reused;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int end = 0;
+    {
+        const asc::std::piecewise_construct_t tag{};
+        const asc::std::pair<int, int> interval(tag,
+            asc::std::make_tuple(row[0]), asc::std::make_tuple(row[1]));
+        end = interval.first + interval.second;
+    }
+    output[i] = end;
 }
 ```
 

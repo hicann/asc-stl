@@ -46,20 +46,30 @@ template<class T> struct add_pointer;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Build an access type for a calibration sample
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_add_pointer {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Both ::type and _t yield the pointer type
-    static_assert(asc::std::is_same_v<asc::std::add_pointer<int>::type, int*>);
-    // A reference argument has its reference removed before the pointer is added
-    static_assert(asc::std::is_same_v<asc::std::add_pointer_t<int&>, int*>);
-    static_assert(asc::std::is_same_v<asc::std::add_pointer_t<void>, void*>);
-    // Counterexample: after adding a pointer, the type is not the original int
-    static_assert(!asc::std::is_same_v<asc::std::add_pointer_t<int>, int>);
+    using View = typename asc::std::add_pointer<T>::type;
+    View value = &x;
+    return *value - y;
+}
+}
+
+__global__ void run_add_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_add_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

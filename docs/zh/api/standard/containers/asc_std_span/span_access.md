@@ -50,33 +50,67 @@ front() 和 back() 要求至少一个元素，operator[] 要求 index < size()�
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 11 个 `int`。同一个数组由可写和只读两个视图共享。中间元素改为 11，两种访问方向和空切片均可通过无符号大小或指针关系检查。 最后一个判断在两种视图上核对首尾位置、字节数、正反向迭代和空视图。预期写入 `[1, 3, 11, 7, 3, 1, 0, 3, 7, 1, 1]`。
+### SIMD 编程
+
+每行有 8 个 unsigned，每核处理一行。控制段用两个视图的 data()、size_bytes() 安排 GM 与 UB 搬运，用 size() 告知向量函数有效元素数。向量函数为该行所有元素加 1。输入两行 0…7、8…15 时，输出 1…8、9…16。
+
+一行启动一个向量核，count 为输出行数。输入、输出使用独立且 32 字节对齐的 GM 缓冲区。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_span_access(__gm__ int* out)
+__simd_vf__ inline void add_one(__ubuf__ unsigned* data, unsigned elements)
 {
-    int a[] = {3, 5, 7};
-    const s::span<int, 3> fixed(a);
-    const s::span<const int> read(fixed);
-    fixed[1] = 11;
-    out[0] = read.data() == a;
-    out[1] = read.front();
-    out[2] = read[1];
-    out[3] = read.back();
-    out[4] = static_cast<int>(fixed.size());
-    out[5] = read.size_bytes() == 3 * sizeof(int);
-    out[6] = fixed.empty();
-    out[7] = static_cast<int>(fixed.end() - fixed.begin());
-    out[8] = *read.rbegin();
-    out[9] = read.rend().base() == read.begin();
-    out[10] = fixed.first(0).empty() && fixed.data() == a && fixed.front() == 3 && fixed.back() == 7
-        && fixed.size_bytes() == sizeof(a) && *fixed.rbegin() == 7 && fixed.rend().base() == a
-        && !read.empty() && read.size() == 3 && read.end() - read.begin() == 3;
+    vector_bool mask = asc_update_mask_b32(elements);
+    vector_uint32_t values;
+    asc_loadalign(values, data);
+    asc_add_scalar(values, values, 1u, mask);
+    asc_storealign(data, values, mask);
+}
+
+__global__ __vector__ void add_row_bias(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const asc::std::span<__gm__ unsigned, 8> src(input + 8 * row, 8);
+    __ubuf__ unsigned staging[8];
+    const asc::std::span<__ubuf__ unsigned, 8> local(staging, 8);
+    asc_copy_gm2ub(local.data(), src.data(), src.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    add_one(local.data(), local.size());
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, local.data(), local.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每线程翻转一行三个相邻采样点。只读 span 的 rbegin() 从末元素开始，rend() 标记遍历终点。输出 span 的 begin() 从行首写入。输入 [1, 2, 3, 7, 8, 9] 输出 [3, 2, 1, 9, 8, 7]。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
+
+```cpp
+#include <asc/std/span>
+
+__global__ void flip_scanlines(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::span<const unsigned, 3> src(input + 3 * i, 3);
+    const asc::std::span<unsigned> dst(output + 3 * i, src.size());
+    auto next = dst.begin();
+    for (auto it = src.rbegin(); it != src.rend(); ++it) {
+        *next++ = *it;
+    }
 }
 ```
 

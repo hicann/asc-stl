@@ -40,17 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the digit count for float. The second checks agreement with `numeric_limits<float>::max_digits10`. The expected 950PR output is `[9, 1]`.
+### SIMT programming: Check calibration export precision
+
+Each thread checks the significant digits configured for one decimal calibration record. At least FLT_DECIMAL_DIG digits are sufficient for round-tripping every finite float value through correctly rounded text conversion. On the tested 950PR configuration, input `[-1, 8, 9, 11]` produces `[0, 0, 1, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_decimal_dig(__gm__ int* out)
+__global__ void check_flt_decimal_dig(const int* export_precision, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    out[0] = FLT_DECIMAL_DIG;
-    out[1] = FLT_DECIMAL_DIG == limits::max_digits10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = export_precision[i] >= FLT_DECIMAL_DIG;
 }
 ```
 

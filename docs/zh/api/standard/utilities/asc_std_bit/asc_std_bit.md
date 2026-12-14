@@ -8,7 +8,9 @@
 #include <asc/std/bit>
 ```
 
-Kernel 示例见 [rotl](rotl.md)。输入为 8 位的 10000001，位移量为 int。正数表示左转，移出的位回到另一端。负数反转方向，转满 8 位后恢复原值 129。
+每个 SIMT 线程可以用 `popcount` 计算一对二值描述子的汉明距离。[汉明距离示例](popcount.md)
+
+在 SIMD 核的控制段，`bit_cast` 将配置字还原为浮点数，供向量函数填充特征块。[按位还原浮点填充值](bit_cast.md)
 
 ## API列表
 

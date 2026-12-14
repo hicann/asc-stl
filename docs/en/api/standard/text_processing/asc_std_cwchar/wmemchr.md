@@ -88,21 +88,23 @@ wchar_t* wmemchr(wchar_t* input, wchar_t value, size_t count) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Find the first zero in a fixed-width field
+
+Scan all three code units per row by length, including unterminated rows. Use a one-dimensional grid with one thread per row. `[65,0,66,65,66,67]` gives `[1,-1]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, wchar_t value, asc::std::size_t count)
+__global__ void find_zero_unit(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemchr(input, value, count);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"aba";
-    return example(input, L'b', 3) == input + 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 3 * i;
+    const wchar_t* zero = asc::std::wmemchr(row, wchar_t{}, 3);
+    output[i] = zero ? static_cast<int>(zero - row) : -1;
 }
 ```
 

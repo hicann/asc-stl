@@ -47,30 +47,58 @@ inline constexpr double e = 0x1.5bf0a8b1457695355fb8ac404e7ap+1;
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。自然指数函数在 1 处的值约为 2.7182818284590451。去掉整数部分后剩下约 0.718。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 为 1，因为常量的值等于双精度字面量 `0x1.5bf0a8b145769p+1`。将单精度值转换为 `double` 时，先前舍入的精度无法恢复，因此 `out[3]` 为 0。预期写入 `[2718, 1718, 1, 0]`。
+### SIMT 编程：一个时间常数后的指数衰减并按索引取样
+
+输入保存初始幅度。每个线程按一个有效索引选取输入并转换为衰减幅度，输出顺序与索引顺序一致。例如 1 对应约 0.367879。
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
+__global__ void scale_after_one_time_constant_named_fp64(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = 1.0f / static_cast<float>(asc::std::numbers::e);
+    output[i] = input[indices[i]] * factor;
+}
+```
 
-namespace {
-static_assert(s::is_same_v<decltype(s::numbers::e), const double>);
-constexpr double value = s::numbers::e;
-constexpr double result = value - 1;
-constexpr bool exact_binary64 = value == 0x1.5bf0a8b145769p+1;
-constexpr bool equals_widened_float = value == static_cast<double>(s::e_v<float>);
-constexpr int scaled_value = static_cast<int>(1000 * value);
-constexpr int scaled_result = static_cast<int>(1000 * result);
+### SIMD 编程：一个时间常数后的指数衰减的连续块处理
+
+每个向量核处理连续 8 个 float，输入为初始幅度，输出为衰减幅度。把统一换算系数传给向量标量乘法，一次写回 32 字节。例如输入 1 对应约 0.367879。
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_numbers_e_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-extern "C" __global__ __vector__ void example_numbers_numbers_e(__gm__ int* out)
+__global__ __vector__ void estimate_decay_named_fp64(__gm__ float* input,
+                                           __gm__ float* output)
 {
-    out[0] = scaled_value;
-    out[1] = scaled_result;
-    out[2] = exact_binary64;
-    out[3] = equals_widened_float;
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = 1.0f / static_cast<float>(asc::std::numbers::e);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_numbers_e_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

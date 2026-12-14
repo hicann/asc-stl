@@ -70,32 +70,25 @@ constexpr bool operator>=(void*, strong_ordering result) noexcept;
 
 ## 调用示例
 
-末项用 signed char 的 0 构造等价结果并读回其值。单核调用时，`out` 至少容纳 11 个 `int`。与字面量 0 比较表示检查比较结果的方向；左右交换后，相应地反转关系符。示例还调用本实现公开的 signed char 构造函数与 value()，以 −1 表示 less。equal 和 equivalent 表示相同的结果。强序可以直接转成弱序和偏序。预期写入 `[1, 1, 1, 1, 1, 1, 1, 0, -1, 1, 1, 1]`。
+### SIMT 编程：决定有序稀疏索引的归并动作
+
+每线程比较两条稀疏流的当前索引。较小索引可以先输出；相等时两个值属于同一列，需要合并。操作码 0、1、2 分别表示取左、取右、合并。输入 `[(2,5), (7,3), (4,4)]`，输出 `[0,1,2]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_strong_ordering(__gm__ int* out)
+__global__ void sparse_merge_actions(const unsigned* columns, unsigned char* action, unsigned count)
 {
-    using O = s::strong_ordering;
-    const O less = O::less, middle = O::equal, greater = O::greater;
-    out[0] = less < 0 && 0 > less;
-    out[1] = less <= 0 && 0 >= less;
-    out[2] = greater > 0 && 0 < greater;
-    out[3] = greater >= 0 && 0 <= greater;
-    out[4] = middle == 0 && 0 == middle;
-    out[5] = less != 0 && 0 != greater;
-    out[6] = O::equivalent == middle && less != greater;
-    out[7] = greater < 0;
-    const O explicit_less{static_cast<signed char>(-1)};
-    out[8] = explicit_less.value();
-    s::weak_ordering weak = less;
-    s::partial_ordering partial = greater;
-    out[9] = s::is_lt(weak);
-    out[10] = s::is_gt(partial);
-    out[11] = O{static_cast<signed char>(0)}.value() == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::strong_ordering order =
+        asc::std::compare_strong_order_fallback{}(columns[2 * i], columns[2 * i + 1]);
+    action[i] = order == asc::std::strong_ordering::equal ? 2 : order < 0 ? 0 : 1;
 }
 ```
 

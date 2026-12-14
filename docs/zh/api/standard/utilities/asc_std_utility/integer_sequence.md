@@ -46,18 +46,29 @@ template<class T, T ...Index> struct integer_sequence;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 按编译期通道索引汇总采样
+
+用索引序列只选取通道 0 和 2。 一维网格每线程处理一条。输入 `[[2,3,5],[1,4,7]]` 得到 `[[7],[8]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+template<int... J>
+CANN_ASC_STL_API int sum_integer_sequence(const int* row, asc::std::integer_sequence<int, J...>)
 {
-    using sequence = asc::std::integer_sequence<int, 2, 4, 6>;
-    static_assert(sequence::size() == 3);
-    static_assert(asc::std::is_same_v<typename sequence::value_type, int>);
-    return true;
+    return (0 + ... + row[J]);
+}
+
+__global__ void tile_utility_integer_sequence(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    const auto selection = asc::std::integer_sequence<int, 0, 2>{};
+    output[i] = sum_integer_sequence(row, selection);
 }
 ```
 

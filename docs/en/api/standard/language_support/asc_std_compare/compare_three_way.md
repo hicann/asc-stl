@@ -59,45 +59,49 @@ On the device, two integral operands produce `strong_ordering`. If either arithm
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. Requires C++20. Integer comparisons produce strong ordering. On the device floating-point comparisons produce partial ordering. Positive and negative zero are equivalent. NaN and 1 are unordered, so none of the three relations is true. The custom rank type supplies <=> returning weak_ordering, and the comparator preserves that result. Expected output: `[1, 1, 1, 1, 0, 1]`.
+### SIMT programming: Select a peak with an index tie-break
+
+Each row contains two candidate peaks, each with a floating-point response and an unsigned input index. A thread selects the index of the larger response. On a tie it compares the integer indices with the same comparator and takes the smaller one to stabilize the selection. A NaN response produces `0xffffffffu`, reserved as an invalid index. Candidate pairs `[(3,9),(1,2)]`, `[(-0,7),(+0,3)]` and `[(NaN,1),(2,8)]` give `[9,3,0xffffffff]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-struct rank {
-    int key;
-    friend CANN_ASC_STL_API s::weak_ordering operator<=>(rank a, rank b)
-    {
-        using W = s::weak_ordering;
-        return a.key < b.key ? W::less : a.key > b.key ? W::greater : W::equivalent;
-    }
+struct PeakCandidate {
+    float score;
+    unsigned index;
 };
 
-extern "C" __global__ __vector__ void example_compare_compare_three_way(__gm__ int* out)
+__global__ void select_peak_index(const PeakCandidate* peaks, unsigned* indices, unsigned count)
 {
-    const s::compare_three_way cmp{};
-    out[0] = cmp(-2, 0) < 0;
-    out[1] = cmp(3, 3) == 0;
-    out[2] = 0 < cmp(7, 1);
-    out[3] = cmp(-0.0F, 0.0F) == 0;
-    const auto unordered = cmp(__builtin_nanf(""), 1.0F);
-    out[4] = (unordered < 0) || (unordered == 0) || (0 < unordered);
-    out[5] = cmp(rank{5}, rank{1}) == s::weak_ordering::greater;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const PeakCandidate left = peaks[2 * i];
+    const PeakCandidate right = peaks[2 * i + 1];
+    const asc::std::compare_three_way compare{};
+    const auto order = compare(left.score, right.score);
+    if (order == asc::std::partial_ordering::unordered) {
+        indices[i] = 0xffffffffu;
+    } else if (order == 0) {
+        indices[i] = compare(left.index, right.index) < 0 ? left.index : right.index;
+    } else {
+        indices[i] = order > 0 ? left.index : right.index;
+    }
 }
 ```
 
-Compile this separate rejection example as C++17. That language mode does not declare compare_three_way.
+Compile this independent example in C++17. The header is available in that mode, but the comparator is first declared in C++20.
 
 ```cpp
 #include <asc/std/compare>
 
-namespace s = asc::std;
-
 extern "C" __global__ __vector__ void rejected_example_compare_compare_three_way(__gm__ int* out)
 {
-    out[0] = s::compare_three_way{}(1, 2) < 0;
+    out[0] = asc::std::compare_three_way{}(1, 2) < 0;
 }
 ```
 

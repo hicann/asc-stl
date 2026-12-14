@@ -46,26 +46,30 @@ template<class Ret, class Fn, class ...Args> struct is_nothrow_invocable_r;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Invoke a channel-centering policy
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_nothrow_invocable_r {
+struct Center { CANN_ASC_STL_API int operator()(int a, int b) const noexcept { return a - b; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    using fn = int (*)(int);
-    struct nothrow {
-        int operator()(int) const noexcept { return 0; }
-    };
-    struct throws {
-        int operator()(int) { throw 0; }
-    };
-    // Positive example: the noexcept call result int can be converted to long without throwing
-    static_assert(asc::std::is_nothrow_invocable_r<long, nothrow, int>::value);
-    static_assert(asc::std::is_nothrow_invocable_r_v<long, nothrow, int>);
-    // Counterexample: a function pointer cannot statically guarantee no throwing, and operator() may throw
-    static_assert(!asc::std::is_nothrow_invocable_r_v<long, fn, int>);
-    static_assert(!asc::std::is_nothrow_invocable_r_v<int, throws, int>);
+    static_assert(asc::std::is_nothrow_invocable_r<T, Center, T, T>::value);
+    return Center{}(x, y);
+}
+}
+
+__global__ void run_is_nothrow_invocable_r(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_nothrow_invocable_r::evaluate(left[i], right[i]);
+    }
 }
 ```
 

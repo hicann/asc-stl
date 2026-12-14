@@ -64,22 +64,55 @@ void* memset(void* destination, int value, size_t count) noexcept;
 
 ## 调用示例
 
-`out` 指向能容纳 5 个 `int` 的全局内存。填充值的参数是 int。0x105 转为 8 位无符号字节后为 5，仅写入数组中间的两个字节。长度为零的第二次调用不写入。预期写入 `[1, 7, 5, 5, 10]`。
+### SIMT 编程：按有效长度生成注意力掩码
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每个输入长度生成一行 8 字节掩码，有效前缀填 `0xFF`，其余字节填 0。长度先截到 8，避免填到下一行。长度 `[0,3,8]` 分别得到全零、前三字节为 255、全 255 的三行。填充长度的单位是字节。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memset(__gm__ int* out)
+__global__ void make_attention_prefix(const unsigned char* valid_lengths, unsigned char* masks, unsigned count)
 {
-    unsigned char bytes[] = {7, 8, 9, 10};
-    void* start = s::memset(bytes + 1, 0x105, 2);
-    s::memset(bytes, 0, 0);
-    out[0] = start == bytes + 1;
-    for (int i = 0; i < 4; ++i) {
-        out[i + 1] = bytes[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    auto row = masks + 8 * i;
+    const unsigned length = valid_lengths[i] < 8 ? valid_lengths[i] : 8;
+    asc::std::memset(row, 0xff, length);
+    asc::std::memset(row + length, 0, 8 - length);
+}
+```
+
+### SIMD 编程：展开逐块填充字节
+
+压缩掩码为每个块保存一个字节。控制段用 `memset` 将该字节填入局部 32 位字的四个字节，向量函数再广播八个这样的字并写回 32 字节。输出用独立、32 字节对齐的 `unsigned` 缓冲区存储，每个核写八个字。两个块的填充值分别为 `0x25` 和 `0xFF` 时，输出每块分别重复 `0x25252525` 和 `0xFFFFFFFF`。
+
+```cpp
+#include <asc/std/cstring>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_mask_words(__ubuf__ unsigned* tile, unsigned pattern)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_uint32_t values;
+    asc_duplicate_scalar(values, pattern, active);
+    asc_storealign(tile, values, active);
+}
+
+__global__ __vector__ void expand_fill_mask(__gm__ unsigned char* codes, __gm__ unsigned* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    unsigned pattern;
+    asc::std::memset(&pattern, codes[tile], sizeof(pattern));
+    __ubuf__ unsigned values[8];
+    fill_mask_words(values, pattern);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

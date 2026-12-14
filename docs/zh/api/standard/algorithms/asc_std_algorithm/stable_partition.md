@@ -80,17 +80,35 @@ constexpr ForwardIterator stable_partition(ForwardIterator first, ForwardIterato
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMD · 按有效性稳定分组标签
+
+正值移到零值前，保留两组各自原有的顺序。每个向量核在控制段处理一条记录，以一次 DMA 写出八字结果，前 4 个整数为有效载荷，剩余补零。输出首地址按 32 字节对齐，启动 `count` 个核。首个示例输入 `[4,0,3,0]` 写出 `[4,3,0,0,0,0,0,0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-bool example()
+__global__ __vector__ void emit_stable_partition(__gm__ int* input, __gm__ int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::stable_partition(values, values + 8, predicate);
-    return result == values + 4 && values[0] == 2 && values[3] == 8 && values[4] == 1 && values[7] == 7;
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    int values[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        values[j] = input[4 * tile + j];
+    }
+    asc::std::stable_partition(values, values + 4, [](int x) { return x > 0; });
+    __ubuf__ int record[8];
+    for (unsigned j = 0; j < 8; ++j) {
+        record[j] = j < 4 ? values[j] : 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, record, sizeof(record));
+    asc_sync();
 }
 ```
 

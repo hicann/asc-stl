@@ -45,16 +45,42 @@ template<class T> inline constexpr const empty_view<T> empty;
 
 ## 调用示例
 
-以下片段用具体模板实参读取接口值。
+### SIMT 编程：处理缺失通道的空行
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
 #include <asc/std/ranges>
 
-inline constexpr auto example = asc::std::ranges::views::empty<int>;
-
-bool verify_example()
+namespace row_views_empty {
+template<class It, class End>
+CANN_ASC_STL_API int moment(It first, End last)
 {
-    return example.empty() && example.size() == 0 && example.begin() == example.end();
+    int total = 0;
+    int weight = 1;
+    for (; first != last; ++first) {
+        total += weight++ * *first;
+    }
+    return total;
+}
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    auto view = asc::std::ranges::views::empty<int>;
+    return length == 0 ? moment(view.begin(), view.end()) : moment(data, data + length);
+}
+}
+
+__global__ void process_views_empty(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_empty::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

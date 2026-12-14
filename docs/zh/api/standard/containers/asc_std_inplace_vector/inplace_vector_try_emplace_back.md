@@ -71,21 +71,30 @@ constexpr optional<reference> try_emplace_back(Args&&... args);
 
 ## 调用示例
 
-以下Host片段以具体容量或维度演示调用；对象和索引须满足本页约束。
+每个线程处理一行 4 个候选路由分数，负数表示无效。派发预算为两个槽，统计因容量用尽丢弃的有效候选数。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [1, 0, 1]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_try_emplace_back(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::inplace_vector<int, 8>;
-    sequence values;
-    const auto first = values.try_emplace_back(7);
-    for (int index = 1; index < 8; ++index)
-        values.try_emplace_back(9);
-    const auto overflow = values.try_emplace_back(11);
-    return first.has_value() && *first == 7 && !overflow.has_value() && values.size() == 8;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 2>;
+    Candidates scores;
+    int dropped = 0;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            if (!scores.try_emplace_back(score)) {
+                ++dropped;
+            }
+        }
+    }
+    output[row] = dropped;
 }
 ```
 

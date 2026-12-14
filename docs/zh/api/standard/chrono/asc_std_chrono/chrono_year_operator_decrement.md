@@ -77,17 +77,25 @@ constexpr year operator--(int unused) noexcept;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+每条排程按顺序读取年。按一个年单位移动排程。先后置再前置，输出原值和两次移动后的值。 输入 [2024, 2025, 2025]，按行输出 [2024, 2022, 2025, 2023, 2025, 2023]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_operator_decrement(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2};
-    const auto previous = value--;
-    auto& current = --value;
-    return static_cast<int>(previous) == 2 && static_cast<int>(value) == 0 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    const auto first = rule--;
+    --rule;
+    output[2 * row + 1] = static_cast<int>(static_cast<int>(rule));
+    output[2 * row] = static_cast<int>(static_cast<int>(first));
 }
 ```
 

@@ -47,13 +47,31 @@ using value_type = T;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：展开定宽描述符的索引
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using value_type = typename asc::std::integral_constant<int, 7>::value_type;
-static_assert(asc::std::is_same_v<value_type, int>);
+namespace traits_integral_constant_value_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Width = asc::std::integral_constant<unsigned, 4>;
+    Width::value_type offset = 4 * static_cast<unsigned>(x);
+    return static_cast<T>(offset) + y;
+}
+}
+
+__global__ void run_integral_constant_value_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_integral_constant_value_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

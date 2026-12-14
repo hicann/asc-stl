@@ -65,15 +65,38 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：从 I/Q 恢复象限相位
+
+Host 侧为算子生成参考输出。 输入示例 [-1, 0, 1]，对应第二输入 [−1, 2, 1]，输出约为 [-2.3562, 0, 0.7854]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_atan2l(const long double* input, const long double* reference, long double* output, unsigned count)
 {
-    const auto result = asc::std::atan2l(0.0L, 1.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const T y = reference[i];
+        output[i] = static_cast<T>(asc::std::atan2l(x,y));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1), T(0), T(1)};
+    const T reference[] = {T(-1), T(2), T(1)};
+    const T expected[] = {T(-2.3561944901923), T(0), T(0.78539816339745)};
+    T output[3];
+    calculate_atan2l(input, reference, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

@@ -64,19 +64,38 @@ Returns the end iterator of the input range; the validity of the resulting itera
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Read boundaries or statistics of a valid row
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_crend {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    auto result = asc::std::ranges::crend(values);
-    return result.base() == values;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    auto it = asc::std::ranges::rbegin(view);
+    const auto stop = asc::std::ranges::crend(view);
+    int sum = 0;
+    for (int weight = 1; it != stop; ++it, ++weight) {
+        sum += weight * *it;
+    }
+    return sum;
+}
+}
+
+__global__ void process_crend(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_crend::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

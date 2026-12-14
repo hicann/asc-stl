@@ -44,21 +44,34 @@ template<class T> struct is_const;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::is_const_v<int>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：管理局部校准值的访问方式
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_const {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：const int 是 const 限定类型
-    static_assert(asc::std::is_const<const int>::value);
-    static_assert(asc::std::is_const_v<const char>);
-    // 反例：int 本身与指向 const 的指针都不是 const 限定类型
-    static_assert(!asc::std::is_const_v<int>);
-    static_assert(!asc::std::is_const_v<const int*>);
+    static_assert(asc::std::is_const<const T>::value);
+    const T& baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_is_const(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_const::evaluate(left[i], right[i]);
+    }
 }
 ```
 

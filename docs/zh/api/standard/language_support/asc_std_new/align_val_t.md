@@ -48,30 +48,74 @@ enum class align_val_t : __SIZE_TYPE__ {};
 
 ## 调用示例
 
-`out` 指向可容纳 4 个 `int` 的全局内存。align_val_t 是以字节表示对齐值的强类型枚举。示例辅助函数接收已对齐的 32 字节缓冲区，并仅检查该使用场景要求的地址对齐及容量。枚举值 32 本身不会改变存储布局。预期写入 `[32, 0, 1, 0]`。
+### SIMD 编程：规划暂存区偏移
+
+把非负有效载荷末尾向上对齐到 32 字节，然后检查能否容纳 16 字节的分块描述符。空间不足返回 -1。输入 [7,64,33,64] 输出 [32,-1]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
 
 ```cpp
 #include <asc/std/new>
-#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API bool reserve(unsigned char* storage, s::size_t bytes, s::align_val_t alignment)
+namespace align_val_t_tiles_simd_detail {
+__aicore__ int process(int a, int b)
 {
-    using address_type = __UINTPTR_TYPE__;
-    const auto n = static_cast<s::size_t>(alignment);
-    return n == 32 && bytes >= 32 && reinterpret_cast<address_type>(storage) % n == 0;
+    const asc::std::align_val_t alignment{32};
+    const int bytes = static_cast<int>(alignment);
+    const int start = (a + bytes - 1) / bytes * bytes;
+    return start <= b && b - start >= 16 ? start : -1;
+}
 }
 
-extern "C" __global__ __vector__ void example_new_align_val_t(__gm__ int* out)
+__global__ __vector__ void align_val_t_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
 {
-    alignas(32) unsigned char storage[32]{};
-    const s::align_val_t requested{32};
-    const s::align_val_t smaller{16};
-    out[0] = static_cast<int>(requested);
-    out[1] = requested == smaller;
-    out[2] = static_cast<int>(reserve(storage, sizeof(storage), requested));
-    out[3] = static_cast<int>(reserve(storage, 8, requested));
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = align_val_t_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT 编程：规划暂存区偏移
+
+把非负有效载荷末尾向上对齐到 32 字节，然后检查能否容纳 16 字节的分块描述符。空间不足返回 -1。输入 [7,64,33,64] 输出 [32,-1]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
+
+```cpp
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+namespace align_val_t_tiles_simt_detail {
+CANN_ASC_STL_SIMT_API int process(int a, int b)
+{
+    const asc::std::align_val_t alignment{32};
+    const int bytes = static_cast<int>(alignment);
+    const int start = (a + bytes - 1) / bytes * bytes;
+    return start <= b && b - start >= 16 ? start : -1;
+}
+}
+
+__global__ void align_val_t_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = align_val_t_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

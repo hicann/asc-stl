@@ -42,17 +42,21 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。ULLONG_MAX 是 unsigned long long 的最大值。把 −1 转为该无符号类型得到同一值。把最大值加 1 再存回该类型，结果为 0，因此两个比较均写入 1。预期依次写入 `[1, 1]`。
+### SIMT 编程：计算剩余序列号数量
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。计算每条流在 64 位序列号耗尽前可再分配的编号数。输入是已分配的最后一个编号；从 `ULLONG_MAX` 中减去该编号，无需进行可能回绕的 “最后一个编号 + 1”。输入 `[0,ULLONG_MAX-2,ULLONG_MAX]` 得到 `[ULLONG_MAX,2,0]`。
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_ullong_max(__gm__ int* out)
+__global__ void remaining_sequence_ids(const unsigned long long* last_ids, unsigned long long* remaining, unsigned count)
 {
-    using T = unsigned long long;
-    const T largest = ULLONG_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    remaining[i] = ULLONG_MAX - last_ids[i];
 }
 ```
 

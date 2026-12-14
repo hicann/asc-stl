@@ -56,16 +56,25 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies year, month, day in that order. Resolve the rule to an epoch-day ordinal for daily partitioning. Inputs [2024, 2, 29, 2025, 2, 14, 2025, 11, 2] produce [19782, 20133, 20394] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_day_operator_sys_days(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year_month_day value{asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::day{29}};
-    return static_cast<asc::std::chrono::sys_days>(value).time_since_epoch().count() == 19782;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[3 * row];
+    const unsigned month = static_cast<unsigned>(input[3 * row + 1]);
+    const unsigned day = static_cast<unsigned>(input[3 * row + 2]);
+    using Rule = asc::std::chrono::year_month_day;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::day{day}};
+    const auto dispatch = static_cast<asc::std::chrono::sys_days>(rule);
+    output[row] = static_cast<int>(dispatch.time_since_epoch().count());
 }
 ```
 

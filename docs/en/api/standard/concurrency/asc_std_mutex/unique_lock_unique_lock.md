@@ -132,20 +132,137 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Construct guards for tile processing stages
+
+The guards demonstrate default, direct, move, deferred, adopted and attempted construction. Threads 0 and 1 contribute the squares of their respective samples to a shared energy total in separate rounds. All lanes participate in each block barrier. Input [3,4,0] produces [25,2]. A final input of 1 marks the second slot as reserved by the scheduler. Input [3,4,1] gives [25,0]. The second word counts successful acquisitions of the second slot.
+
+Launch one one-dimensional block of 32 threads. Provide separate global buffers of two aligned integers for flags and two integers for output. Lock adapters referencing the same flag share its reservation state.
 
 ```cpp
 #include <asc/std/mutex>
-#include <mutex>
+#include <asc/std/utility>
+#include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-bool example()
+namespace unique_lock_unique_lock_simt {
+struct Slot {
+    int* flag;
+    CANN_ASC_STL_SIMT_API bool try_lock() noexcept
+    {
+        int expected = 0;
+        return asc::std::atomic_ref<int>(*flag).compare_exchange_strong(expected, 1, asc::std::memory_order_acquire, asc::std::memory_order_relaxed);
+    }
+    CANN_ASC_STL_SIMT_API void lock() noexcept
+    {
+        while (!try_lock()) {}
+    }
+    CANN_ASC_STL_SIMT_API void unlock() noexcept
+    {
+        asc::std::atomic_ref<int>(*flag).store(0, asc::std::memory_order_release);
+    }
+};
+
+CANN_ASC_STL_SIMT_API void update(Slot& first, Slot& second, int* total, int* count, int value)
 {
-    ::std::mutex mutex;
-    asc::std::unique_lock<::std::mutex> guard(mutex, asc::std::defer_lock);
-    guard.lock();
-    const bool owned = guard.owns_lock();
-    guard.unlock();
-    return owned && !guard.owns_lock();
+    using Guard = asc::std::unique_lock<Slot>;
+    Guard spare;
+    {
+        Guard direct(first);
+        Guard moved(asc::std::move(direct));
+        *total += value;
+    }
+    Guard deferred(first, asc::std::defer_lock);
+    deferred.lock();
+    deferred.unlock();
+    first.lock();
+    Guard adopted(first, asc::std::adopt_lock);
+    Guard attempted(second, asc::std::try_to_lock);
+    if (!spare && attempted) {
+        *count += 1;
+    }
+}
+}
+
+__global__ void unique_lock_unique_lock_tile_simt(const int* input, int* output, int* flags)
+{
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        flags[0] = 0;
+        flags[1] = input[2];
+        output[0] = 0;
+        output[1] = 0;
+    }
+    asc_syncthreads();
+    unique_lock_unique_lock_simt::Slot first{flags}, second{flags + 1};
+    for (unsigned worker = 0; worker < 2; ++worker) {
+        if (lane == worker) {
+            const int sample = input[lane];
+            unique_lock_unique_lock_simt::update(first, second, output, output + 1, sample * sample);
+        }
+        asc_syncthreads();
+    }
+}
+```
+
+### SIMD programming: Construct guards for tile processing stages
+
+The guards demonstrate default, direct, move, deferred, adopted and attempted construction. The scalar controller of one vector core accumulates valid element counts from two tiles in order. Input [3,4,0] produces [7,2]. A final input of 1 marks the second slot as reserved by the scheduler. Input [3,4,1] gives [7,0]. The second word counts successful acquisitions of the second slot.
+
+Launch one vector core. Provide separate global buffers of two aligned integers for flags and two integers for output. Lock adapters referencing the same flag share its reservation state.
+
+```cpp
+#include <asc/std/mutex>
+#include <asc/std/utility>
+#include "c_api/asc_simd.h"
+
+namespace unique_lock_unique_lock_simd {
+struct Slot {
+    __gm__ int* flag;
+    __aicore__ bool try_lock() noexcept
+    {
+        return asc_atomic_cas(flag, 0, 1) == 0;
+    }
+    __aicore__ void lock() noexcept
+    {
+        while (!try_lock()) {}
+    }
+    __aicore__ void unlock() noexcept
+    {
+        asc_atomic_exch(flag, 0);
+    }
+};
+
+__aicore__ void update(Slot& first, Slot& second, __gm__ int* total, __gm__ int* count, int value)
+{
+    using Guard = asc::std::unique_lock<Slot>;
+    Guard spare;
+    {
+        Guard direct(first);
+        Guard moved(asc::std::move(direct));
+        *total += value;
+    }
+    Guard deferred(first, asc::std::defer_lock);
+    deferred.lock();
+    deferred.unlock();
+    first.lock();
+    Guard adopted(first, asc::std::adopt_lock);
+    Guard attempted(second, asc::std::try_to_lock);
+    if (!spare && attempted) {
+        *count += 1;
+    }
+}
+}
+
+__global__ __vector__ void unique_lock_unique_lock_tile_simd(__gm__ const int* input, __gm__ int* output, __gm__ int* flags)
+{
+    asc_atomic_exch(flags, 0);
+    asc_atomic_exch(flags + 1, input[2]);
+    output[0] = 0;
+    output[1] = 0;
+    unique_lock_unique_lock_simd::Slot first{flags}, second{flags + 1};
+    for (unsigned tile = 0; tile < 2; ++tile) {
+        unique_lock_unique_lock_simd::update(first, second, output, output + 1, input[tile]);
+    }
 }
 ```
 

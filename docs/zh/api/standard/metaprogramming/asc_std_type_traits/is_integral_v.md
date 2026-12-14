@@ -49,12 +49,30 @@ inline constexpr bool is_integral_v = is_integral<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：匹配紧凑通道标签
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_integral_v<int>) == true);
+namespace traits_is_integral_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_integral_v<T>);
+    return (x & 3) == (y & 3) ? 1 : 0;
+}
+}
+
+__global__ void run_is_integral_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_integral_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

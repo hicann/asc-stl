@@ -6,70 +6,73 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "clock_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "clocks_per_sec.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "host",
+      "expression": "measure_pack_cpu()"
     },
     "difftime.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "time.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "host",
+      "expression": "stamp_dispatch()"
     },
     "time_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "timespec.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "timespec_get.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "host",
+      "expression": "timestamp_batch()"
     },
     "time_utc.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "size_t.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     }
   }
 }

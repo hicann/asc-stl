@@ -66,17 +66,25 @@ template<class ...T> [[nodiscard]] constexpr tuple<T&&...> forward_as_tuple(T&&.
 
 ## 调用示例
 
-以下Host示例在被引用对象仍存活时检查结果。
+### SIMT · 通过引用调整工作区大小
+
+只把存活的局部变量绑定到转发元组，写回修改后的容量。 一维网格每线程处理一条。输入 `[[0],[4],[8]]` 得到 `[[2],[6],[10]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_forward_as_tuple(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    auto selected = asc::std::forward_as_tuple(value);
-    asc::std::get<0>(selected) = 7;
-    return value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int extent = raw;
+    auto fields = asc::std::forward_as_tuple(extent);
+    asc::std::get<0>(fields) += 2;
+    output[i] = extent;
 }
 ```
 

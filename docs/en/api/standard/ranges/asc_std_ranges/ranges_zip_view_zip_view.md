@@ -79,20 +79,42 @@ No return value.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Accumulate filter taps up to the shorter input
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Pair up to three taps with weights 1, −1 and 2 and return their dot product. Input [2,0,−4,3] with valid length three yields -6.
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/tuple>
 
-bool example()
+namespace row_zip_view_zip_view {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int first[3] = {1, 2, 3};
-    int second[2] = {4, 5};
-    auto view = asc::std::ranges::views::zip(first, second);
-    auto item = *view.begin();
-    asc::std::get<0>(item) = 7;
-    return view.size() == 2 && first[0] == 7 && asc::std::get<1>(item) == 4;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row samples(data, data + length);
+    int weights[] = {1, -1, 2};
+    Row taps(weights, weights + 3);
+    asc::std::ranges::zip_view<Row, Row> view(samples, taps);
+    int result = 0;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += asc::std::get<0>(*it) * asc::std::get<1>(*it);
+    }
+    return result;
+}
+}
+
+__global__ void process_zip_view_zip_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_zip_view_zip_view::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

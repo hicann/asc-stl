@@ -156,17 +156,37 @@ No return value.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Generate row indices for a first moment
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
 
-bool example()
+namespace row_iota_view_iota_view {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    asc::std::ranges::iota_view<int> unbounded(3);
-    asc::std::ranges::iota_view<int, int> original(3, 7);
-    asc::std::ranges::iota_view<int, int> selected(original.begin() + 1, original.end());
-    return *unbounded.begin() == 3 && *selected.begin() == 4 && selected.size() == 3;
+    asc::std::ranges::iota_view<int, int> view(0, static_cast<int>(length));
+    int result = 0;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += (*it + 1) * data[*it];
+    }
+    return result;
+}
+}
+
+__global__ void process_iota_view_iota_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_iota_view_iota_view::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

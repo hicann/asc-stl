@@ -54,26 +54,30 @@ constexpr source_location(source_location&&) noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 6 个 `int` 的全局内存。默认位置的行、列为零，两个名称都是空字符串。接着，从记录行 27、列 3 的具名 const 对象复制，再从具名右值移动，最终对象保留原来的坐标和空指针。预期写入 `[0, 0, 1, 27, 3, 1]`。
+### SIMT · 构造待发布的诊断记录
+
+每个线程读取一个分块号。负数时复制描述规则的源码位置，正常时默认构造空位置。随后将待发布的位置移动构造到诊断记录中，各写一对行列坐标。输入 `[3, -1]` 得到 `[(0, 0), (24, 6)]`。输入和输出分别有 `count` 个整数和 `2 × count` 个无符号整数。使用一维网格覆盖全部诊断槽。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
+#include <asc/std/utility>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_source_location(__gm__ int* out)
+__global__ void init_trace_slots(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    constexpr Location empty{};
-    constexpr Location source = Location::current(nullptr, nullptr, 27, 3);
-    Location copy(source);
-    Location moved(static_cast<Location&&>(copy));
-    out[0] = empty.line();
-    out[1] = empty.column();
-    out[2] = empty.file_name()[0] == '\0' && empty.function_name()[0] == '\0';
-    out[3] = moved.line();
-    out[4] = moved.column();
-    out[5] = moved.file_name() == nullptr && moved.function_name() == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Location = asc::std::source_location;
+    struct TraceRecord {
+        Location site;
+    };
+    constexpr auto rule = Location::current("tile.rules", "id", 24, 6);
+    Location pending = values[i] < 0 ? Location{rule} : Location{};
+    TraceRecord published{asc::std::move(pending)};
+    audit[2 * i] = published.site.line();
+    audit[2 * i + 1] = published.site.column();
 }
 ```
 

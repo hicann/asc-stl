@@ -46,15 +46,25 @@ template<class T> inline constexpr const in_place_type_t<T> in_place_type;
 
 ## Example
 
-The following snippet reads the interface value with concrete template arguments.
+### SIMT · Construct a scale by alternative type
+
+Select the floating alternative with the public construction tag and decode a half-unit scale in place. One thread handles each record. Input `[[2],[8]]` gives `[[1],[4]]`.
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/std/variant>
 
-inline constexpr auto example = asc::std::in_place_type<int>;
-
-static_assert(asc::std::is_same_v<asc::std::remove_cv_t<decltype(example)>, asc::std::in_place_type_t<int>>);
+__global__ void tile_utility_in_place_type(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::variant<int, float> scale(asc::std::in_place_type<float>, static_cast<float>(raw) * 0.5f);
+    output[i] = static_cast<int>(asc::std::get<float>(scale));
+}
 ```
 
 ## Related APIs

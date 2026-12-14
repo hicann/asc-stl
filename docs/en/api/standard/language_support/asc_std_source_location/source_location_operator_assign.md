@@ -49,26 +49,28 @@ The destination must be mutable. Assignment copies the pointer values. Caller-su
 
 ## Example
 
-The kernel writes 6 integer values to `out` in global memory. Copy from a named const source, then move-assign from a temporary holding a different position. Each assignment returns a reference to the destination. Expected output: `[1, 27, 3, 1, 41, 2]`.
+### SIMT · Retain the highest-priority shape error location
+
+Bit 0 marks an invalid rank and bit 1 an invalid axis. Copy-assign the named rank rule or move-assign a temporary axis location to preserve the higher-priority error. Flags `[0, 2, 3]` yield rule lines `[0, 31, 12]`. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_operator_assign(__gm__ int* out)
+__global__ void select_issue_site(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    const Location source = Location::current(nullptr, nullptr, 27, 3);
-    Location target{};
-    Location& first = (target = source);
-    out[0] = &first == &target;
-    out[1] = target.line();
-    out[2] = target.column();
-    Location& second = (target = Location::current(nullptr, nullptr, 41, 2));
-    out[3] = &second == &target;
-    out[4] = target.line();
-    out[5] = target.column();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto bad_rank = asc::std::source_location::current("shape.rules", "rank", 12, 4);
+    asc::std::source_location selected{};
+    if (values[i] & 1) {
+        selected = bad_rank;
+    } else if (values[i] & 2) {
+        selected = asc::std::source_location::current("shape.rules", "axis", 31, 6);
+    }
+    audit[i] = selected.line();
 }
 ```
 

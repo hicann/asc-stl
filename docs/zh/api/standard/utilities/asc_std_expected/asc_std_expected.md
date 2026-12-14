@@ -8,6 +8,8 @@
 #include <asc/std/expected>
 ```
 
+[and_then](expected_and_then.md) 组合校验和容量计算，[transform_error](expected_transform_error.md) 映射诊断码。每个线程保留自己的成功或错误状态。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

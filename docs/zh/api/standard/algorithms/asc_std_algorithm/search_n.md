@@ -110,16 +110,23 @@ template <class ForwardIterator, class Size, class T>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 检测连续丢失的采样
+
+-1 表示丢失，查找连续两个缺失样本的起点。一维网格每线程处理一行。输入行 `[0, -1, -1, 2], [-1, 2, -1, 3]` 的结果为 `1, 4`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_search_n(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::search_n(values, values + 8, 2, 3);
-    return result == values + 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::search_n(row, row + 4, 2, -1);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

@@ -51,17 +51,28 @@ template<class CharT, class ...Args> class basic_format_string;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming · label tile diagnostic records
+
+Each thread writes one eight-byte diagnostic slot. Declare a checked format string accepting one unsigned integer. The label begins with T followed by the decimal tile ID. Each input ID is one byte and has at most three decimal digits. Cover all `count` IDs with a one-dimensional grid.
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void label_tile_ids(const unsigned char* input, char* output, unsigned count)
 {
-    asc::std::basic_format_string<char, int> format("value={}");
-    return format.size() == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::basic_format_string<char, unsigned> pattern("T{}");
+    char* first = output + 8 * i;
+    char* end = asc::std::format_to(first, pattern, static_cast<unsigned>(input[i]));
+    *end = '\0';
 }
 ```
+
+IDs `[7, 255]` yield `T7` and `T255` in separate slots. The kernel appends the terminator and leaves later bytes untouched.
 
 ## Related APIs
 

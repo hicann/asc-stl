@@ -54,25 +54,25 @@ C++17形式如下；析构由编译器隐式生成，C++20起满足条件时可�
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+每条排程按顺序读取日。在定长暂存槽中构造排程记录，输出路由字段后显式析构，为下一批释放对象生命周期。 输入 [29, 14, 2]，按行输出 [29, 14, 2]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <new>
-#include <type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/new>
 
-bool example()
+__global__ void schedule_chrono_day_destructor_day(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    using value_type = chrono::day;
-    static_assert(::std::is_trivially_destructible_v<value_type>);
-    alignas(value_type) unsigned char storage[sizeof(value_type)];
-    auto* value = ::new (static_cast<void*>(storage)) value_type(chrono::day{10});
-    value->~value_type();
-    value = ::new (static_cast<void*>(storage)) value_type(chrono::day{10});
-    const bool restored = static_cast<unsigned>((*value)) == 10;
-    value->~value_type();
-    return restored;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned day = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::day;
+    alignas(Rule) unsigned char slot[sizeof(Rule)];
+    auto* rule = ::new (static_cast<void*>(slot)) Rule{asc::std::chrono::day{day}};
+    output[row] = static_cast<int>(static_cast<unsigned>(*rule));
+    rule->~Rule();
 }
 ```
 

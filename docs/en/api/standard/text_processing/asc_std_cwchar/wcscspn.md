@@ -64,19 +64,21 @@ size_t wcscspn(const wchar_t* input, const wchar_t* rejected) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Measure the prefix of a scoped name
+
+Rows include a terminator. Stop at a dot or colon and return the prefix length for downstream slicing. Use a one-dimensional grid with one thread per row. `[65,58,66,0,65,66,67,0]` gives `[1,3]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * rejected)
+__global__ void take_scope_name(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscspn(input, rejected);
-}
-
-bool verify_example()
-{
-    return example(L"abcdef", L"dx") == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<int>(asc::std::wcscspn(input + 4 * i, L".:"));
 }
 ```
 

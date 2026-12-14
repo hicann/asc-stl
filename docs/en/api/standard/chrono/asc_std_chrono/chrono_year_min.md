@@ -57,16 +57,22 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies year in that order. Check whether one more annual window fits before or after the given year. Inputs [2024, 2025, 2025] produce [1, 1, 1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_min(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2024};
-    return value.min() < value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    output[row] = rule > Rule::min();
 }
 ```
 

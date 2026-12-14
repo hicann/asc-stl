@@ -57,16 +57,22 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取年。检查输入年度是否还能向前延伸一个年度窗口。 输入 [2024, 2025, 2025]，按行输出 [1, 1, 1]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_min(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2024};
-    return value.min() < value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    output[row] = rule > Rule::min();
 }
 ```
 

@@ -65,14 +65,36 @@ The return type is determined per prototype (`long double`). Returns the input m
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute gains after applying a binary exponent
+
+Generate the operator reference on the Host. Example input [-1, 0, 2.5] yields approximately [-4, 0, 10].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_scalbnl(const long double* input, long double* output, unsigned count)
 {
-    return asc::std::scalbnl(0.5L, 4) == 8.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::scalbnl(x,2));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1), T(0), T(2.5)};
+    const T expected[] = {T(-4), T(0), T(10)};
+    T output[3];
+    calculate_scalbnl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

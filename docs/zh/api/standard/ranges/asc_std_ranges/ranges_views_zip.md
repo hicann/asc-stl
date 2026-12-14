@@ -66,14 +66,55 @@ zip(first_range, second_range);
 
 ## 调用示例
 
-以下Host示例实现候选分数校正：先惰性缩放score，再与correction按位置配对，写出校正分数供后续阈值筛选。两路长度不等时只处理较短的一路，不读取缺失的correction，也不覆盖输出尾部。
+### SIMT 编程：按最短行长度累加滤波抽头
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 配对最多三个抽头，权重依次为 1、−1、2，输出点积。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -6。
+
+```cpp
+#include <asc/std/ranges>
+#include <asc/std/tuple>
+
+namespace row_views_zip {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    using Row = asc::std::ranges::subrange<int*>;
+    Row samples(data, data + length);
+    int weights[] = {1, -1, 2};
+    Row taps(weights, weights + 3);
+    auto view = asc::std::ranges::views::zip(samples, taps);
+    int result = 0;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += asc::std::get<0>(*it) * asc::std::get<1>(*it);
+    }
+    return result;
+}
+}
+
+__global__ void process_views_zip(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_zip::reduce(data, requested < 4 ? requested : 4);
+}
+```
+
+### Host 编程：交叉核验不同长度的校准数组
+
+Host 侧将变换后的分数与校正量配对，检查短输入结束后的输出尾部仍保持原值。
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/algorithm>
 #include <asc/std/tuple>
 
-bool example()
+bool verify_example()
 {
     int scores[] = {1, 6, -4, 3, 8};
     int correction[] = {0, -2, 7, 0};

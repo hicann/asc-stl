@@ -69,30 +69,70 @@ constexpr auto as_bytes(span<T, Extent> value) noexcept
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。输入可以是只读或可写的 span，返回的字节始终只读。三个 unsigned char 各占一字节，不受字节序影响；修改原数组后字节视图同步显示 126。两个 int 的结果长度为 2×sizeof(int)，零长视图得到零字节。预期写入 `[0, 255, 126, 1, 1]`。
+### SIMD 编程
+
+每行输入含一个 32 位描述字和一个期望的异或校验值，输出是该行 8 个 unsigned 掩码元素。每核先把描述字读入控制段的局部数组，通过 as_bytes 读取对象表示并对四个字节异或。校验一致时向量函数将该行掩码填 1，否则填 0。描述字 0x04030201 的校验值为 4，与字节序无关。输入两组 [0x04030201, 4]、[0x04030201, 0] 时，前 8 个输出为 1，后 8 个为 0。
+
+一行启动一个向量核，count 为输出行数。输入、输出使用独立且 32 字节对齐的 GM 缓冲区。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_as_bytes(__gm__ int* out)
+__simd_vf__ inline void fill_checksum_mask(__ubuf__ unsigned* dst, unsigned value)
 {
-    unsigned char input[] = {0x00, 0x5a, 0xff};
-    s::span<const unsigned char, 3> fixed(input);
-    s::span<unsigned char> dynamic(input);
-    auto bytes = s::as_bytes(fixed);
-    auto runtime_bytes = s::as_bytes(dynamic);
-    static_assert(s::is_same_v<decltype(bytes), s::span<const s::byte, 3>>);
-    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<const s::byte>>);
-    out[0] = s::to_integer<int>(bytes.front());
-    out[1] = s::to_integer<int>(bytes.back());
-    input[1] = 0x7e;
-    out[2] = s::to_integer<int>(runtime_bytes[1]);
-    int words[2]{};
-    out[3] = s::as_bytes(s::span<int, 2>(words)).size() == 2 * sizeof(int);
-    out[4] = s::as_bytes(dynamic.first(0)).empty();
+    unsigned active_count = 8;
+    vector_bool mask = asc_update_mask_b32(active_count);
+    vector_uint32_t v;
+    asc_duplicate_scalar(v, value, mask);
+    asc_storealign(dst, v, mask);
+}
+
+__global__ __vector__ void verify_tile_headers(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const unsigned descriptor[] = {input[2 * row]};
+    const auto bytes = asc::std::as_bytes(asc::std::span(descriptor));
+    unsigned checksum = 0;
+    for (auto b : bytes) {
+        checksum ^= asc::std::to_integer<unsigned>(b);
+    }
+    __ubuf__ unsigned mask[8];
+    fill_checksum_mask(mask, checksum == input[2 * row + 1] ? 1u : 0u);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, mask, sizeof(mask));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每线程检查一个 32 位打包标志字。通过只读动态 span 的字节视图统计非零字节个数。对 0x0000ff00 和 0x12003456，输出分别为 1 和 3，大小端顺序不影响计数。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
+
+```cpp
+#include <asc/std/span>
+
+__global__ void count_set_bytes(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::span<const unsigned> word(input + i, 1);
+    const auto bytes = asc::std::as_bytes(word);
+    unsigned nonzero = 0;
+    for (auto b : bytes) {
+        nonzero += b != asc::std::byte{0};
+    }
+    output[i] = nonzero;
 }
 ```
 

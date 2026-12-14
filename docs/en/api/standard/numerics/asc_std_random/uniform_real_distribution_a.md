@@ -55,16 +55,29 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Gate augmentation with a distribution bound
+
+Use the record seed to sample a continuous gain in [0.5,1.5). Apply jitter only at or above the lower endpoint and keep other amplitudes unchanged. Each thread reads one token and value and writes to the matching output position.
 
 ```cpp
 #include <asc/std/random>
-#include <asc/std/limits>
 
-bool example()
+__global__ void process_uniform_real_distribution_a(const unsigned* tokens, const float* input,
+                               float* output, unsigned count)
 {
-    asc::std::uniform_real_distribution<float> distribution(2.0f, 5.0f);
-    return distribution.a() == 2.0f;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned token = tokens[i];
+    const float value = input[i];
+    using Engine = asc::std::minstd_rand;
+    using Distribution = asc::std::uniform_real_distribution<float>;
+    Engine engine(token);
+    Distribution distribution(0.5f, 1.5f);
+    const auto bound = distribution.a();
+    const float gain = value >= bound ? static_cast<float>(distribution(engine)) : 1.0f;
+    output[i] = value * gain;
 }
 ```
 

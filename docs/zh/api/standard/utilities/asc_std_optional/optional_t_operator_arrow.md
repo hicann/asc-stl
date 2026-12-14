@@ -56,21 +56,28 @@ constexpr T* operator->() const noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 通过可选引用调整分块宽度
+
+输入 1 时绑定到局部分块对象，使用成员访问增加宽度；输入 0 保留原值。 一维网格每线程处理一条。输入 `[[1],[0]]` 得到 `[[6],[4]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example(int& value)
+__global__ void tile_optional_t_operator_arrow(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int&> reference(value);
-    return reference.operator->();
-}
-
-bool verify_example()
-{
-    int value = 7;
-    return example(value) == &value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Tile { int width; };
+    Tile tile{4};
+    asc::std::optional<Tile&> target = raw ? asc::std::optional<Tile&>(tile) : asc::std::optional<Tile&>{};
+    if (target) {
+        target->width += 2;
+    }
+    output[i] = tile.width;
 }
 ```
 

@@ -62,53 +62,57 @@ If arrivals are still outstanding, the threads responsible for those arrivals mu
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 4 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. Wait is a const member taking arrival_token&&. Waiting while one arrival was still missing would block this single thread before it could supply that arrival. Register the second arrival first, then wait on tokens for the completed phase. A wait does not contribute another arrival. Expected output: `[0, 1, 1, 2]`.
+### SIMT programming: Wait for a neighboring tile peak
+
+Thread 1 publishes the right tile peak and arrives. Thread 0 obtains its token, computes the left tile peak, and waits through a const reference to the same barrier before combining them. Input [5,3,2,8] gives 8.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::barrier<>)` bytes aligned to `alignof(asc::std::barrier<>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_wait(int* out, void* storage)
+__global__ void wait_for_neighbor_peak(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    const gate& observer = *b;
-    auto pending = b->arrive();
-    out[0] = *completed;
-    auto last = b->arrive();
-    observer.wait(s::move(pending));
-    out[1] = *completed;
-    observer.wait(s::move(last));
-    out[2] = *completed;
-    auto next = b->arrive(2);
-    observer.wait(s::move(next));
-    out[3] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane == 1) {
+        partials[0] = input[2] > input[3] ? input[2] : input[3];
+        gate->arrive();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        auto token = gate->arrive();
+        const int peak = input[0] > input[1] ? input[0] : input[1];
+        const Gate& phase = *gate;
+        phase.wait(asc::std::move(token));
+        output[0] = peak > partials[0] ? peak : partials[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 
-This separate example is expected to fail compilation. A named token is an lvalue expression and cannot bind directly to the rvalue-reference parameter of wait.
+Passing a token as an lvalue to wait is rejected because it requires an rvalue.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
 extern "C" __global__ void rejected_example_barrier_barrier_wait(int* out, void* storage)
 {
-    using gate = s::barrier<>;
+    using gate = asc::std::barrier<>;
     auto* b = ::new (storage) gate(1);
     auto token = b->arrive();
     b->wait(token);

@@ -48,15 +48,27 @@ inline constexpr __ph<8> _8{};
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT 编程：从描述符选取第 8 个字段
+
+每条记录包含十个 int 字段。将占位符绑定到恒等投影，再用记录的十个字段调用。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_placeholders_8 {
+CANN_ASC_STL_API int apply(const int* fields)
 {
-    static_assert(asc::std::is_placeholder_v<decltype(asc::std::placeholders::_8)> == 8);
-    return true;
+    auto select = asc::std::bind(asc::std::identity{}, asc::std::placeholders::_8);
+    return select(fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], fields[6], fields[7], fields[8], fields[9]);
+}
+}
+
+__global__ void apply_placeholders_8(const int* fields, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_placeholders_8::apply(fields + 10 * i);
+    }
 }
 ```
 

@@ -65,21 +65,25 @@ wchar_t* wmemmove(wchar_t* destination, const wchar_t* source, size_t count) noe
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 在原槽位中移除宽字符前缀
+
+把暂存的三码元字段左移一位，源和目标重叠。输出剩下的两个码元。 一维网格每线程处理一行。输入 `[35,65,66,35,0,90]` 得到 `[65,66,0,90]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void strip_field_prefix(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemmove(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[] = L"abcd";
-    return example(output + 1, output, 3) == output + 1 && output[1] == L'a' && output[2] == L'b' && output[3] == L'c';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t row[3];
+    asc::std::wmemcpy(row, input + 3 * i, 3);
+    asc::std::wmemmove(row, row + 1, 2);
+    output[2 * i] = static_cast<int>(row[0]);
+    output[2 * i + 1] = static_cast<int>(row[1]);
 }
 ```
 

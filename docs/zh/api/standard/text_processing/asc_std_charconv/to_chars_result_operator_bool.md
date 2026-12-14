@@ -54,23 +54,25 @@ explicit asc::std::to_chars_result::operator bool() const noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：筛选能装入短槽位的标签
+
+输出层为每个标签预留两个十进制字符。每个线程试写一项并用结果的显式布尔转换判断是否成功，成功写实际占用长度，失败写 0。输入 `[0, 42, 100, -1, -12]`，输出长度 `[1, 2, 0, 2, 0]`。失败时不读取临时缓冲区。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-template <class Object, class... Args>
-decltype(auto) example(Object& object, Args&&... args)
+__global__ void select_short_labels(const int* labels, int* lengths, unsigned count)
 {
-    return object.operator bool(static_cast<Args&&>(args)...);
-}
-
-bool verify_example()
-{
-    char storage[2] = {};
-    asc::std::to_chars_result success{storage, asc::std::errc{}};
-    asc::std::to_chars_result failure{storage, asc::std::errc::invalid_argument};
-    return example(success) && !example(failure);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char slot[2];
+    const auto converted = asc::std::to_chars(slot, slot + 2, labels[i]);
+    lengths[i] = converted ? static_cast<int>(converted.ptr - slot) : 0;
 }
 ```
 

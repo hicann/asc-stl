@@ -65,16 +65,26 @@ template <class T> constexpr enable_if_t<is_move_constructible_v<T> && is_swappa
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the objects are still valid.
+### SIMT · Exchange two optional tile positions
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[2,0],[2,4],[2,8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void exchange_optional_tiles(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> left(3), right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> left(raw);
+    asc::std::optional<int> right(2);
     asc::std::swap(left, right);
-    return !left && right && *right == 3;
+    output[2 * i] = *left;
+    output[2 * i + 1] = *right;
 }
 ```
 

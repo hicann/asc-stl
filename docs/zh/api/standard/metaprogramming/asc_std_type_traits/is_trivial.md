@@ -46,22 +46,30 @@ template<class T> struct is_trivial;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：构造局部累加或候选状态
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较大候选值。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_trivial {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct plain {};
-    struct custom {
-        custom() {}
-    };
-    // 正例：标量类型与特殊成员全为默认的类是平凡类型
-    static_assert(asc::std::is_trivial<int>::value);
-    static_assert(asc::std::is_trivial_v<plain>);
-    // 反例：用户提供默认构造函数的类不是平凡类型
-    static_assert(!asc::std::is_trivial_v<custom>);
+    static_assert(asc::std::is_trivial<T>::value);
+    T candidate(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_trivial(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_trivial::evaluate(left[i], right[i]);
+    }
 }
 ```
 

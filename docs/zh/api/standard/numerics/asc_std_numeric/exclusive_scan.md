@@ -113,34 +113,44 @@ template<class InputIterator, class OutputIterator, class T> constexpr OutputIte
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 12 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。先输出当前累积值，再纳入本项，因此首项总是初值。默认加法从 10 开始，乘法从 1 开始。同一数组作输入输出时，输出的是计入当前位置原值之前的累计值。三个位置分别为 4、2、5；空输入返回输出起点。预期依次写入 `[3, 10, 12, 15, 3, 1, 2, 6, 4, 2, 5, 1]`。
+### SIMT · 计算变长记录各字段的起始位置
+
+每条记录包含一个起始偏移和三个非负字段长度。一个线程把起始偏移作为初值做独占前缀和，每个输出都是对应字段前面已占用的长度加起始偏移。输入 [10, 2, 0, 3] 得到 [10, 12, 12]。偏移及累计长度须能用 int 表示。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_exclusive_scan(__gm__ int* out)
+__global__ void field_positions(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::exclusive_scan(data, data + 3, result, 10);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::exclusive_scan(data, data + 3, result, 1, s::multiplies<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int same[] = {-2, 3, -5};
-    s::exclusive_scan(same, same + 3, same, 4);
-    out[8] = same[0];
-    out[9] = same[1];
-    out[10] = same[2];
-    out[11] = s::exclusive_scan(same, same, same, 4) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 4 * i;
+    asc::std::exclusive_scan(record + 1, record + 4, output + 3 * i, record[0]);
+}
+```
+
+### SIMT · 计算列主序张量的步长
+
+每组三个输入为三维张量的形状，且维度均为正。每线程用自定义乘法做独占扫描，初值 1 是第一维的元素步长。形状 [2, 3, 4] 得到步长 [1, 2, 6]。维度之积须能用 int 表示。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void column_major_strides(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* shape = input + 3 * i;
+    auto product = [](int stride, int dimension) { return stride * dimension; };
+    asc::std::exclusive_scan(shape, shape + 3, output + 3 * i, 1, product);
 }
 ```
 

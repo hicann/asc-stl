@@ -67,14 +67,38 @@ The return type is determined per prototype (`long double`). Returns the product
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute single-rounding affine calibrations
+
+Generate the operator reference on the Host. Example input [-2, 0, 3] with second inputs [−1, 2, 1] yields approximately [2.25, 0.25, 3.25].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_fmal(const long double* input, const long double* reference, long double* output, unsigned count)
 {
-    return asc::std::fmal(2.0L, 3.0L, 1.0L) == 7.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const T y = reference[i];
+        output[i] = static_cast<T>(asc::std::fmal(x,y,T(0.25)));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-2), T(0), T(3)};
+    const T reference[] = {T(-1), T(2), T(1)};
+    const T expected[] = {T(2.25), T(0.25), T(3.25)};
+    T output[3];
+    calculate_fmal(input, reference, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

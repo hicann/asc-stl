@@ -8,7 +8,7 @@
 #include <asc/std/semaphore>
 ```
 
-一个许可代表一次获取资源的机会。参见 [binary_semaphore](binary_semaphore.md) 的单线程 SIMT Kernel。初始的一个许可只能被取走一次，释放后又可以获取。使用 [counting_semaphore](counting_semaphore.md) 可以管理多个许可。
+[binary_semaphore](binary_semaphore.md) 演示两个线程之间发布与消费行均值。[release](counting_semaphore_release.md) 演示按分块批次发放许可，[try_acquire](counting_semaphore_try_acquire.md) 演示可选偏置尚未发布时的处理。
 
 ## API列表
 

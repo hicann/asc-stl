@@ -87,16 +87,35 @@ constexpr to_chars_result to_chars(char* first, char* last, unsigned char value,
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming: Format three quantization parameters into fixed-width fields
+
+Each input row has three integers: channel ID (0–999), signed offset (−128 to 127) and flags (0–255). A thread calls the unsigned integer template and the signed-char and unsigned-char overloads. The fields have widths 3, 4 and 2. The first two are decimal and the last hexadecimal. Spaces fill unused positions. Input `[7, -1, 128]` gives adjacent fields `"7  "`, `"-1  "` and `"80"`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void format_quantization_records(const int* values, char* records, unsigned count)
 {
-    char output[4]{};
-    const auto result = asc::std::to_chars(output, output + 4, 42);
-    return result.ptr == output + 2 && result.ec == asc::std::errc{} && output[0] == '4' && output[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = values + 3 * i;
+    char* out = records + 9 * i;
+    for (unsigned col = 0; col < 9; ++col) {
+        out[col] = ' ';
+    }
+    const auto a = asc::std::to_chars(out, out + 3, static_cast<unsigned>(row[0]));
+    const auto b = asc::std::to_chars(out + 3, out + 7, static_cast<signed char>(row[1]));
+    const auto c = asc::std::to_chars(out + 7, out + 9, static_cast<unsigned char>(row[2]), 16);
+    if (!a || !b || !c) {
+        for (unsigned col = 0; col < 9; ++col) {
+            out[col] = '*';
+        }
+    }
 }
 ```
 

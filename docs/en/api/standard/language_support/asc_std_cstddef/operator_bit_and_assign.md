@@ -61,20 +61,24 @@ Compound assignment requires a modifiable byte lvalue on the left and returns a 
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Both operands are bytes. The result 0x30 contains bits set in both inputs. Compound assignment modifies value and returns a reference to that object. Expected output in order: `[48, 1]`.
+### SIMT programming: Clear padding bits at the end of each row
+
+Each row packs five pixels into the five low bits of a byte. One thread handles one row. It clears the three padding bits of its local byte with `&=` and stores the result. Input `[0xff, 0x2a, 0x00]` gives `[0x1f, 0x0a, 0x00]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_and_assign(__gm__ int* out)
+__global__ void trim_mask_tail(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    s::byte& result = (value &= mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte row{input[i]};
+    row &= asc::std::byte{0x1f};
+    output[i] = asc::std::to_integer<unsigned char>(row);
 }
 ```
 

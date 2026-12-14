@@ -64,36 +64,42 @@ The count and phase preconditions are specified in the [C++ draft barrier precon
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. Omitting update registers one arrival. The first phase subtracts 1 and then 2. The second subtracts 3 in a single call. The long long update must be positive and at most the current remaining count. The last arrival invokes completion and resets the count before publishing the next phase. Expected output: `[0, 1, 2]`.
+### SIMT programming: Report the number of finished stripes
+
+Thread 0 accounts for two stripes with arrive(2). Thread 1 supplies the final stripe with the default increment, then writes the three-stripe total. Input [2,6,5] gives 13.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::barrier<>)` bytes aligned to `alignof(asc::std::barrier<>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_arrive(int* out, void* storage)
+__global__ void merge_three_stripes(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(3, count_phase{completed});
-    auto first = b->arrive();
-    out[0] = *completed;
-    auto rest = b->arrive(2);
-    out[1] = *completed;
-    b->wait(s::move(first));
-    b->wait(s::move(rest));
-    auto all = b->arrive(3);
-    b->wait(s::move(all));
-    out[2] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(3);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0] + input[1];
+        gate->arrive(2);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        auto done = gate->arrive();
+        gate->wait(asc::std::move(done));
+        output[0] = partials[0] + input[2];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

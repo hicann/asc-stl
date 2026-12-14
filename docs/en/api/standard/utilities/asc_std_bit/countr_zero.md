@@ -66,18 +66,24 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count consecutive zeros from the least significant end. Decimal 40 is 00101000, ending in three zeros. Expected output in order: `[8, 3, 0]`.
+### SIMT programming: Locate the first nonzero column in a sparse row
+
+One thread reads a 32-column row bitmap. Bit 0 is column 0 and a set bit denotes a nonzero entry. The trailing-zero count is the first occupied column index. An empty row returns −1 so the word width of 32 is never used as an index. Masks `[0x00, 0x28, 0x01]` give `[-1, 3, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countr_zero(__gm__ int* out)
+__global__ void first_sparse_column(const unsigned* occupied, int* columns, unsigned count)
 {
-    out[0] = s::countr_zero(static_cast<unsigned char>(0));
-    out[1] = s::countr_zero(static_cast<unsigned char>(40));
-    out[2] = s::countr_zero(static_cast<unsigned char>(1));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned mask = occupied[i];
+    columns[i] = mask == 0 ? -1 : asc::std::countr_zero(mask);
 }
 ```
 

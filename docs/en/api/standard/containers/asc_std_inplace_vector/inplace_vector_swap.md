@@ -61,21 +61,29 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a concrete capacity or dimension; the object and indices must satisfy the constraints on this page.
+Each thread handles four routing scores in one row. Negative scores are invalid. Swap the candidates into the dispatch list and retrieve its first score. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [8, -1, 4].
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_swap(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::inplace_vector<int, 8>;
-    sequence values;
-    values.unchecked_push_back(7);
-    sequence other;
-    other.unchecked_push_back(9);
-    values.swap(other);
-    return values[0] == 9 && other[0] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    Candidates dispatch;
+    scores.swap(dispatch);
+    output[row] = dispatch.empty() ? -1 : dispatch.front();
 }
 ```
 

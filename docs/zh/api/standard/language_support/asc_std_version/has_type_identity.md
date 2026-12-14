@@ -38,23 +38,34 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1。type_identity_t 原样保留模板参数的 const 和引用，所得类型等于 const int&，与按值的 int 不同。预期写入 `[1, 0]`。
+让模板的阈值参数服从首参数推导出的类型，按 8 裁剪分块宽度。备用路径直接在 int 中比较。 输入 [3, 14, 0]，输出 [3, 8, 0]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_TYPE_IDENTITY
 #include <asc/std/type_traits>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_type_identity(__gm__ int* out)
+#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+template <class T>
+CANN_ASC_STL_API T capped_width(T width, asc::std::type_identity_t<T> limit)
 {
-    #if CANN_ASC_STL_HAS_TYPE_IDENTITY
-    using T = s::type_identity_t<const int&>;
-    out[0] = s::is_same_v<T, const int&>;
-    out[1] = s::is_same_v<T, int>;
-    #else
-    out[0] = -1;
-    #endif
+    return width < limit ? width : limit;
+}
+#endif
+
+__global__ void select_has_type_identity(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+    output[row] = capped_width(input[row], 8u);
+#else
+    output[row] = input[row] < 8 ? input[row] : 8;
+#endif
 }
 ```
 

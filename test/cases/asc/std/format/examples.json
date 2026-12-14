@@ -5,8 +5,7 @@
       "standards": [
         20
       ],
-      "mode": "host",
-      "expression": "example()",
+      "mode": "simt",
       "header_standards": [
         17
       ]
@@ -15,7 +14,7 @@
       "standards": [
         20
       ],
-      "mode": "host",
+      "mode": "simt",
       "header_standards": [
         17
       ]
@@ -24,30 +23,26 @@
       "standards": [
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "format_to_n.md": {
       "standards": [
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "format_to_n_result.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     },
     "formatted_size.md": {
       "standards": [
         20
       ],
-      "mode": "host",
-      "expression": "example()"
+      "mode": "simt"
     }
   }
 }

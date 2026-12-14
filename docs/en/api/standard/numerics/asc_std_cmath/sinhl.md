@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the hyperbo
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute signals reconstructed from asinh compression
+
+Generate the operator reference on the Host. Example input [-1, 0, 1] yields approximately [-1.1752, 0, 1.1752].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_sinhl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::sinhl(0.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::sinhl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1), T(0), T(1)};
+    const T expected[] = {T(-1.1752011936438), T(0), T(1.1752011936438)};
+    T output[3];
+    calculate_sinhl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

@@ -72,16 +72,27 @@ constexpr to_chars_result to_chars(char* first, char* last, char value, int base
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程：将数值通道号写成定宽文本
+
+输入 `char` 元素保存数值 0～99，每个线程将一项按十进制写入独立的两个字符位置。只有一位时在右侧补空格。输入 `[7, 42, 0]`，输出三个字段 `"7 "`、`"42"`、`"0 "`。每个字段恰好两个字节，无终止空字符。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void format_decimal_channels(const char* channels, char* fields, unsigned count)
 {
-    char output[4]{};
-    const auto result = asc::std::to_chars(output, output + 4, char(42));
-    return result.ptr == output + 2 && result.ec == asc::std::errc{} && output[0] == '4' && output[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char* first = fields + 2 * i;
+    const auto result = asc::std::to_chars(first, first + 2, channels[i]);
+    if (result && result.ptr != first + 2) {
+        *result.ptr = ' ';
+    }
 }
 ```
 

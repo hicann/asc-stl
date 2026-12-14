@@ -46,21 +46,30 @@ template<class T> struct is_empty;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Apply a stateless gain policy
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_empty {
+struct UnitGain { CANN_ASC_STL_API int operator()(int v) const { return v; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_empty {};
-    struct not_empty { int member; };
-    // Positive example: sample_empty with no non-static data members is an empty class
-    static_assert(asc::std::is_empty<sample_empty>::value);
-    static_assert(asc::std::is_empty_v<sample_empty>);
-    // Counterexample: neither not_empty with data members nor int is an empty class
-    static_assert(!asc::std::is_empty_v<not_empty>);
-    static_assert(!asc::std::is_empty_v<int>);
+    static_assert(asc::std::is_empty<UnitGain>::value);
+    return UnitGain{}(x);
+}
+}
+
+__global__ void run_is_empty(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_empty::evaluate(left[i], right[i]);
+    }
 }
 ```
 

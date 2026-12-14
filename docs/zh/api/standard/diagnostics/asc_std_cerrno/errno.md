@@ -42,36 +42,29 @@ Host通过公开头文件取得平台`<cerrno>`的errno宏；具体展开式由�
 - Device仅提供EDOM、EILSEQ、ERANGE三个错误码常量，不提供errno对象。
 - 只在具体C接口约定的失败条件成立时解释该错误码；需要区分旧错误时由调用方先清零。
 
-## Host 调用示例
-
-先保存本线程的错误码，将其清零并检查，再恢复原值。
-
-```cpp
-#include <asc/std/cerrno>
-
-bool example()
-{
-    const int saved = errno;
-    errno = 0;
-    const bool cleared = errno == 0;
-    errno = saved;
-    return cleared;
-}
-```
-
 ## 调用示例
 
-`out` 指向全局内存，可写入 1 个 `int`。设备端没有可读写的 errno 对象。这个 Kernel 在执行除法前检查除数，并通过调用方的状态槽返回 EDOM。预期写入 `[33]`。
+### Host 端解析分块宽度
+
+启动算子前，从以空字符结尾的配置字符串中读取十进制宽度。配置允许 1 到 1024。调用 `std::strtol` 前清零 `errno`，才能区分这次转换溢出和线程中先前留下的错误。
 
 ```cpp
 #include <asc/std/cerrno>
+#include <cstdlib>
 
-extern "C" __global__ __vector__ void example_cerrno_errno(__gm__ int* out)
+unsigned parse_tile_width(const char* text)
 {
-    const int divisor = 0;
-    out[0] = divisor == 0 ? EDOM : 0;
+    char* end = nullptr;
+    errno = 0;
+    const long width = std::strtol(text, &end, 10);
+    if (errno == ERANGE || end == text || *end != '\0' || width < 1 || width > 1024) {
+        return 0;
+    }
+    return static_cast<unsigned>(width);
 }
 ```
+
+输入 `"64"` 返回 64。`"64x"` 有未消费的字符，返回 0。超出 `long` 范围的十进制整数使 `std::strtol` 设置 `ERANGE`，也返回 0。设备端需要反馈错误时，可参考 [EDOM](edom.md) 的逐元素状态缓冲区示例。
 
 设备端尝试给 errno 赋值应当编译失败。
 

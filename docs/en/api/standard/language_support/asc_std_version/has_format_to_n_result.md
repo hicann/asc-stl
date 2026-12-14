@@ -38,24 +38,30 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1 in both language modes. A char* stores the end of the written output and a ptrdiff_t stores the full text length. This example constructs a record for two bytes written out of five. Expected output: `[2, 5]`.
+A descriptor can hold two diagnostic characters. Given the full text width, store the actual end and full size in format_to_n_result and report how many characters can be published. Inputs [0, 1, 4] produce [0, 1, 2].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
 #include <asc/std/format>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_format_to_n_result(__gm__ int* out)
+__global__ void select_has_format_to_n_result(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
-    char buf[3]{};
-    s::format_to_n_result<char*> result{buf + 2, 5};
-    out[0] = static_cast<int>(result.out - buf);
-    out[1] = static_cast<int>(result.size);
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int total = input[row];
+    const int kept = total < 2 ? total : 2;
+#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+    char field[2];
+    asc::std::format_to_n_result<char*> result{field + kept, total};
+    output[row] = static_cast<int>(result.out - field);
+#else
+    output[row] = kept;
+#endif
 }
 ```
 

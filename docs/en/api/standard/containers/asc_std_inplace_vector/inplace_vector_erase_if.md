@@ -72,21 +72,28 @@ constexpr size_type erase_if(Predicate predicate);
 
 ## Example
 
-The following Host snippet demonstrates the call with a concrete capacity or dimension; the object and indices must satisfy the constraints on this page.
+Each thread handles four routing scores in one row. Negative scores are invalid. Prune scores below five and report the number removed. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [0, 0, 3].
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_erase_if(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::inplace_vector<int, 8>;
-    sequence values;
-    values.unchecked_push_back(-1);
-    values.unchecked_push_back(7);
-    values.unchecked_push_back(-3);
-    const auto erased = values.erase_if([](int item) { return item < 0; });
-    return erased == 2 && values.size() == 1 && values[0] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    const auto removed = scores.erase_if([](int s) { return s < 5; });
+    output[row] = static_cast<int>(removed);
 }
 ```
 

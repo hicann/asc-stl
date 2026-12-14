@@ -69,20 +69,22 @@ template<class T> constexpr T saturating_mul(T left, T right) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。8 位有符号乘积 −200 低于下限，得到 −128。两个负数乘得正的 200，超过 signed char 上限而返回 127。unsigned char 的 128×2 返回 255；乘 0 返回 0。预期依次写入 `[-128, -60, 127, 255, 0]`。
+### SIMT · 按通道增益放大有符号量化值
+
+每条输入保存一个 8 位有符号样本和一个同类型增益，输出仍为 signed char。每线程计算一对乘积，低于 -128 时取 -128，高于 127 时取 127。输入 (-100, 2)、(60, 2)、(-80, -2)、(7, 0) 得到 [-128, 120, 127, 0]。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_mul(__gm__ int* out)
+__global__ void scale_int8(const signed char* input, signed char* output, unsigned count)
 {
-    out[0] = s::saturating_mul<signed char>(-100, 2);
-    out[1] = s::saturating_mul<signed char>(-20, 3);
-    out[2] = s::saturating_mul<signed char>(-100, -2);
-    out[3] = s::saturating_mul<unsigned char>(128, 2);
-    out[4] = s::saturating_mul<signed char>(-128, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::saturating_mul(input[2 * i], input[2 * i + 1]);
 }
 ```
 

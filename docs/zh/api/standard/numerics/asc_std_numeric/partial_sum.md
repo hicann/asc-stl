@@ -103,34 +103,44 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator par
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 12 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。默认记录从开头到当前位置的和。改用乘法，第三项是 2×3×4。在原数组中计算带负数的前缀和，依次得到 −2、1、−4。空区间没有输出，返回指针保持在起点。预期依次写入 `[3, 2, 5, 9, 3, 2, 6, 24, -2, 1, -4, 1]`。
+### SIMT · 还原差分编码的采样行
+
+每行存放一个初始采样和三个相邻差值。每线程按顺序累加，还原四个采样值。输入 [10, 2, -1, 4] 得到 [10, 12, 11, 15]。所有中间和须能用 int 表示。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_partial_sum(__gm__ int* out)
+__global__ void decode_deltas(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::partial_sum(data, data + 3, result);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::partial_sum(data, data + 3, result, s::multiplies<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int same[] = {-2, 3, -5};
-    s::partial_sum(same, same + 3, same);
-    out[8] = same[0];
-    out[9] = same[1];
-    out[10] = same[2];
-    out[11] = s::partial_sum(same, same, same) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* deltas = input + 4 * i;
+    asc::std::partial_sum(deltas, deltas + 4, output + 4 * i);
+}
+```
+
+### SIMT · 累计各阶段已启用的通道
+
+每组含三个阶段新启用通道的位图。每个线程用自定义按位或运算输出截至各阶段的活动通道。输入 [1, 4, 2] 得到 [1, 5, 7]。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void active_channels(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* masks = input + 3 * i;
+    auto merge = [](unsigned a, unsigned b) { return a | b; };
+    asc::std::partial_sum(masks, masks + 3, output + 3 * i, merge);
 }
 ```
 

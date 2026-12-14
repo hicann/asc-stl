@@ -66,16 +66,102 @@ inline constexpr bool indirect_binary_predicate = __indirect_binary_predicate_im
 
 ## 调用示例
 
-以下Host示例在对象有效期间检查调用结果。
+### SIMD 编程：按迭代器能力处理分块
+
+统计奇偶性相同的相邻样本对。矢量核控制端累加各分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [4]。
+
+启动一个矢量核，输入的 GM 首地址按 32 字节对齐。MTE2 每次搬运两条记录（8 个 int）到 UB，等待搬运结束后处理各记录。若最后只剩一条，直接读取它的四个元素。输出缓冲区至少有一个 int。
 
 ```cpp
 #include <asc/std/iterator>
-#include <asc/std/functional>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace indirect_binary_predicate_tile_simd_detail {
+struct SameParity {
+    __aicore__ bool operator()(int a, int b) const { return (a & 1) == (b & 1); }
+};
+template<class It>
+__aicore__ int score(It first)
 {
-    static_assert(asc::std::indirect_binary_predicate<asc::std::equal_to<>, int*, int*>);
-    return true;
+    static_assert(asc::std::indirect_binary_predicate<SameParity, It, It>);
+    SameParity fn;
+    int result = 0;
+    for (unsigned i = 1; i < 4; ++i) { result += fn(first[i - 1], first[i]); }
+    return result;
+}
+
+__aicore__ int tile_score(int (&row)[4])
+{
+    return score(row);
+}
+}
+
+__global__ __vector__ void indirect_binary_predicate_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += indirect_binary_predicate_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += indirect_binary_predicate_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT 编程：按迭代器能力处理分块
+
+统计奇偶性相同的相邻样本对。每个线程写出自己分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [2,2]。
+
+网格覆盖 tiles 个分块，每个线程使用私有的四元素数组。 迭代器及其所引用的对象只在这次分块处理期间使用。
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace indirect_binary_predicate_tile_simt_detail {
+struct SameParity {
+    CANN_ASC_STL_SIMT_API bool operator()(int a, int b) const { return (a & 1) == (b & 1); }
+};
+template<class It>
+CANN_ASC_STL_SIMT_API int score(It first)
+{
+    static_assert(asc::std::indirect_binary_predicate<SameParity, It, It>);
+    SameParity fn;
+    int result = 0;
+    for (unsigned i = 1; i < 4; ++i) { result += fn(first[i - 1], first[i]); }
+    return result;
+}
+
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    return score(row);
+}
+}
+
+__global__ void indirect_binary_predicate_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = indirect_binary_predicate_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

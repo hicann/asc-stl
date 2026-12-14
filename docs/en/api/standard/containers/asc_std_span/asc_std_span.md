@@ -8,7 +8,7 @@ Provides a non-owning view of an existing contiguous sequence of elements
 #include <asc/std/span>
 ```
 
-See [span](span.md) for a kernel call and its output. Construct a view over four ints from an array reference, a pointer and count, two pointers, a pointer and custom sentinel, or a contiguous range. Mutable and const array wrappers preserve element access permissions. Fixed and dynamic spans share storage, so readonly[1] reads 6 after a write through fixed. The first, last and subspan calls take template or runtime bounds. At offset 4 only an empty suffix is valid. The backing array must outlive access through its views.
+Both fixed and dynamic spans borrow existing contiguous storage. In vector code, address-space-qualified element types describe GM rows and UB buffers passed to the copy APIs. A SIMT thread can use ordinary pointer views to operate on one record or pass it to a helper together with its length. See [span](span.md) for the two kernels and their inputs and outputs.
 
 ## API List
 

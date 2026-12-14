@@ -8,6 +8,10 @@
 #include <asc/std/charconv>
 ```
 
+当前公开头支持整数与字符区间之间的转换。`chars_format` 可用于表示格式选项，浮点文本转换尚未实现。
+
+[量化记录的解析与按编号搬运](from_chars_function_template.md)展示了 SIMT 线程逐行解析字段，以及 SIMD 控制段解析块编号后搬运数据。[定宽字段的编码](to_chars_function_template.md)给出十进制和十六进制输出。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

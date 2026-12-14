@@ -44,16 +44,28 @@ type 应为标准布局类型，member 为其非静态数据成员且不能是�
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。宏接收标准布局类型 Pair 和成员名。偏移按字节计，第一个 int 从 0 开始，第二个紧随第一个。预期依次写入 `[0, 1]`。
+### SIMT 编程：从定长记录中读取通道编号
+
+输入按 `ChannelRecord` 的布局连续存储，结构包含两个单字节字段。一个线程读一条记录，用 `sizeof` 找到记录起点，用 `offsetof` 找到通道字段。每个字段均按字节访问。输入 `[9, 2, 7, 4]` 表示两条记录，输出通道号 `[2, 4]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `2 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_offsetof(__gm__ int* out)
+struct ChannelRecord {
+    unsigned char tag;
+    unsigned char channel;
+};
+
+__global__ void extract_channel_id(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    struct Pair { int first; int second; };
-    out[0] = offsetof(Pair, first);
-    out[1] = offsetof(Pair, second) == sizeof(int);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto base = i * sizeof(ChannelRecord);
+    output[i] = input[base + offsetof(ChannelRecord, channel)];
 }
 ```
 

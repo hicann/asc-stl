@@ -86,20 +86,23 @@ wchar_t* wcsstr(wchar_t* input, const wchar_t* needle) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 查找算子标签的子串
+
+记录以零结尾。输出子串 op 的位置，缺失写 -1。 一维网格每线程处理一行。输入 `[65,111,112,0,111,113,0,0]` 得到 `[1,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * needle)
+__global__ void locate_op_tag(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsstr(input, needle);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"abcde";
-    return example(input, L"cd") == input + 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const auto* found = asc::std::wcsstr(row, L"op");
+    output[i] = found ? static_cast<int>(found - row) : -1;
 }
 ```
 

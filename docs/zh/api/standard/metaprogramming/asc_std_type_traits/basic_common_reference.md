@@ -47,16 +47,18 @@ struct basic_common_reference;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### Host 编程：为宽和高选取共享只读视图
+
+两种标签共享尺寸基类。定制点保留输入的引用与 const，使 Host 在校验裁剪窗口时读取较短一边。
 
 ```cpp
 #include <asc/std/type_traits>
 
-struct Measure {};
+struct Measure { int pixels; };
 struct Width : Measure {};
 struct Height : Measure {};
 
-// 两个自有类型共享Measure基类，定制点保留输入的引用和cv限定。
+// The two own types share the Measure base class; the customization point preserves the references and cv-qualifiers of the inputs.
 namespace asc::std {
 template <template <class> class TQual, template <class> class UQual>
 struct basic_common_reference<Width, Height, TQual, UQual> {
@@ -66,16 +68,16 @@ template <template <class> class TQual, template <class> class UQual>
 struct basic_common_reference<Height, Width, TQual, UQual> : basic_common_reference<Width, Height, UQual, TQual> {};
 }  // namespace asc::std
 
-void use_trait()
+
+bool verify_example()
 {
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<Width, Height>, Measure>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<Width&, Height&>, Measure&>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<const Width&, Height&>, const Measure&>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<Height&, Width&>, Measure&>);
-    // 双方均可转换为所选公共引用；不仅检查定制点返回了一个类型名字。
-    static_assert(asc::std::is_convertible_v<Width&, asc::std::common_reference_t<Width&, Height&>>);
-    static_assert(asc::std::is_convertible_v<Height&, asc::std::common_reference_t<Width&, Height&>>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<int, long>, long>);
+    Width width{{7}};
+    Height height{{4}};
+    using Ref = asc::std::common_reference_t<const Width&, const Height&>;
+    static_assert(asc::std::is_same_v<Ref, const Measure&>);
+    Ref w = width;
+    Ref h = height;
+    return (w.pixels < h.pixels ? w.pixels : h.pixels) == 4;
 }
 ```
 

@@ -46,22 +46,27 @@ uintmax_t 为无符号整数，算术结果按该类型的取值范围取模。
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。uintmax_t 是无符号整数。0 减 1 得到该类型最大值，再加 1 回到 0。预期写入 `[1, 1]`。
+### SIMT 编程：为带行间距的张量生成字节偏移
+
+索引预处理时，每个线程将一个 32 位无符号行号乘以行间距，生成对应行相对张量起点的字节偏移。先将行号扩展到 `asc::std::uintmax_t` 再乘，能保留超过 32 位的结果。两个因子都是 32 位无符号值，它们的积能用 950PR 的 64 位 `uintmax_t` 表示。
+
+`rows` 和 `offsets` 各有 `count` 个元素，用一维网格覆盖全部行号。例如 `rows = [0, 65536, 65537]`、`row_stride_bytes = 65536` 时，输出为 `[0, 4294967296, 4295032832]`。Kernel 只生成偏移表，无需分配该偏移描述的整张张量。
 
 ```cpp
 #include <asc/std/cinttypes>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_uintmax_t(__gm__ int* out)
+__global__ void row_byte_offsets(const unsigned* rows, asc::std::uintmax_t* offsets,
+                                 unsigned count, unsigned row_stride_bytes)
 {
-    using T = s::uintmax_t;
-    const T v = static_cast<T>(0) - static_cast<T>(1);
-    out[0] = (v > 0);
-    out[1] = (v + 1 == 0);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    offsets[i] = static_cast<asc::std::uintmax_t>(rows[i]) * row_stride_bytes;
 }
 ```
 
 ## 关联API
 
+- [在向量核控制段计算并打印超过 32 位的行偏移。](priumax.md)
 - [本头文件的接口列表](asc_std_cinttypes.md)

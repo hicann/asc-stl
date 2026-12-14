@@ -8,9 +8,7 @@ Provides macros for the precision, range, and representation characteristics of 
 #include <asc/std/cfloat>
 ```
 
-For a kernel example, see [flt_eval_method](flt_eval_method.md). This integer describes intermediate evaluation precision. Zero uses the expression type, 1 evaluates float and double at double precision, 2 uses long double, and −1 means indeterminate. The output is the device compiler's mode.
-
-This header forwards the 40 floating-point characteristics specified for C++17/20 from the platform’s `<float.h>`. The FLT_, DBL_ and LDBL_ families describe float, double and long double. The device examples read format parameters or compare floating-point constants at compile time and write integers. Runtime arithmetic support depends on the operation and device type.
+These macros describe the range, precision, radix and evaluation rules of the target format. Examples use [FLT_MIN](flt_min.md) to identify normal denominators, [DBL_MANT_DIG](dbl_mant_dig.md) to validate counter widths and [FLT_ROUNDS](flt_rounds.md) to select a quantization correction table and check each channel’s rounding requirement.
 
 ## API List
 

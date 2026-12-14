@@ -46,23 +46,33 @@ template<class T> struct is_swappable;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：交换区间边界
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较小候选值。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/utility>
 
-void use_trait()
+namespace traits_is_swappable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct point {};
-    struct locked {
-        locked(const locked&) = delete;
-        locked& operator=(const locked&) = delete;
-    };
-    // 正例：int 与可移动交换的类类型都可用通用 swap 交换
-    static_assert(asc::std::is_swappable<int>::value);
-    static_assert(asc::std::is_swappable_v<point>);
-    // 反例：删除拷贝且无移动操作的类型无法交换
-    static_assert(!asc::std::is_swappable_v<locked>);
+    static_assert(asc::std::is_swappable<T>::value);
+    if (y < x) {
+        asc::std::swap(x, y);
+    }
+    return x;
+}
+}
+
+__global__ void run_is_swappable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_swappable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

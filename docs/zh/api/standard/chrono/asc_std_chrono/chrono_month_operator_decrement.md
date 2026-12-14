@@ -77,17 +77,25 @@ constexpr month operator--(int unused) noexcept;
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+每条排程按顺序读取月。按一个月单位移动排程。先后置再前置，输出原值和两次移动后的值。 输入 [2, 2, 11]，按行输出 [2, 12, 2, 12, 11, 9]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_operator_decrement(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::month value = chrono::month{5};
-    --value;
-    return static_cast<unsigned>(value) == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month;
+    Rule rule{asc::std::chrono::month{month}};
+    const auto first = rule--;
+    --rule;
+    output[2 * row + 1] = static_cast<int>(static_cast<unsigned>(rule));
+    output[2 * row] = static_cast<int>(static_cast<unsigned>(first));
 }
 ```
 

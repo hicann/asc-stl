@@ -66,20 +66,24 @@ Integer may be a signed or unsigned integral type other than bool. Byte reversal
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 5 `int`. On this target unsigned short has two bytes, so 0x1234 becomes 0x3412. An unsigned char occupies one byte and retains its value. The next two calls reverse all bytes of 32- and 64-bit unsigned inputs. The last call checks the same 16-bit pattern using a signed short. Expected output in order: `[1, 1, 1, 1, 1]`.
+### SIMT programming: Reverse the byte order of integer samples
+
+One thread reverses the bytes of one integer sample in a data format conversion. Input and output have the same element type. For 16-bit unsigned samples, `[0x1234, 0x00ff]` becomes `[0x3412, 0xff00]`. The template also handles 32-bit, 64-bit and signed samples. Single-byte samples retain their values.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_byteswap(__gm__ int* out)
+template <class Word>
+__global__ void reverse_sample_bytes(const Word* samples, Word* reversed, unsigned count)
 {
-    out[0] = s::byteswap(static_cast<unsigned short>(0x1234)) == 0x3412;
-    out[1] = s::byteswap(static_cast<unsigned char>(0xa5)) == 0xa5;
-    out[2] = s::byteswap(0x01020304u) == 0x04030201u;
-    out[3] = s::byteswap(0x0102030405060708ULL) == 0x0807060504030201ULL;
-    out[4] = s::byteswap(static_cast<short>(0x1234)) == 0x3412;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    reversed[i] = asc::std::byteswap(samples[i]);
 }
 ```
 

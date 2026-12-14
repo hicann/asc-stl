@@ -57,21 +57,28 @@ constexpr explicit operator bool() const noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 按校验结果选择分块工作量
+
+通过布尔判断后读取长度，失败分支不分配工作。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[0]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_operator_bool(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    const bool present = static_cast<bool>(value);
-    return present;
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    if (extent) {
+        output[i] = *extent;
+    } else {
+        output[i] = 0;
+    }
 }
 ```
 

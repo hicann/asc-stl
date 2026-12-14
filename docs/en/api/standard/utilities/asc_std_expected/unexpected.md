@@ -46,15 +46,24 @@ template<class Error> class unexpected;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Wrap a failure for propagation
+
+Nonnegative inputs are usable tile IDs. Negative input indicates an invalid ID. Emit the selected value or diagnostic record. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[-8]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_unexpected(const int* input, int* output, unsigned count)
 {
-    asc::std::unexpected<int> failure(7);
-    return failure.error() == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Channel = asc::std::expected<int, int>;
+    const Channel channel = raw >= 0 ? Channel(raw) : Channel(asc::std::unexpected<int>(8));
+    output[i] = channel ? *channel : -channel.error();
 }
 ```
 

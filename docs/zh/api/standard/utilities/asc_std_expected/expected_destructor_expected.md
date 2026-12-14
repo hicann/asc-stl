@@ -52,32 +52,30 @@ constexpr ~expected();
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+### SIMT · 结束临时校验结果的生命周期
+
+非负输入为可用分块编号，负数表示编号无效。输出为示例中选取的值或诊断记录。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[-1]]`。
 
 ```cpp
-#include <asc/std/new>
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-struct example_value {
-    static inline int alive = 0;
-    example_value() { ++alive; }
-    ~example_value() { --alive; }
-};
-
-using example_object = asc::std::expected<example_value, int>;
-void example(example_object* object)
+__global__ void tile_expected_destructor_expected(const int* input, int* output, unsigned count)
 {
-    // object 指向已构造对象；析构后不得再访问该对象。
-    object->~example_object();
-}
-
-bool verify_example()
-{
-    alignas(example_object) unsigned char storage[sizeof(example_object)];
-    auto* object = ::new (static_cast<void*>(storage)) example_object();
-    const bool constructed = example_value::alive == 1;
-    example(object);
-    return constructed && example_value::alive == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int length = -1;
+    {
+        using Result = asc::std::expected<int, int>;
+        Result result = raw >= 0 ? Result(raw) : Result(asc::std::unexpect, 1);
+        if (result) {
+            length = *result;
+        }
+    }
+    output[i] = length;
 }
 ```
 

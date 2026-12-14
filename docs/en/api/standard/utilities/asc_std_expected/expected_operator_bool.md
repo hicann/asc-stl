@@ -57,21 +57,28 @@ No parameters.
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; confirm the object is in the value state before accessing the value.
+### SIMT · Choose work from validation status
+
+Check the result in a Boolean context before using the extent. Failed records receive no work. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[0]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_operator_bool(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    const bool present = static_cast<bool>(value);
-    return present;
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    if (extent) {
+        output[i] = *extent;
+    } else {
+        output[i] = 0;
+    }
 }
 ```
 

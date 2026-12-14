@@ -68,33 +68,43 @@ template <class InputIterator, class Predicate>
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `bool` | 条件成立时返回`true`，否则返回`false`。 |
+| 原型1 | `bool` | 区间中所有元素都满足 `pred` 时返回 `true`，空区间也返回 `true`。 |
 
 ## 约束说明
 
-- 使用C++17。
-- 支持当前版本列出的迭代器、哨兵和可调用对象重载。
-- 标准执行策略重载采用顺序执行。
+`[first, last)` 必须是有效的输入区间。谓词接受一个元素，返回可转换为 `bool` 的结果。遇到第一个不满足条件的元素时返回 `false`。空区间返回 `true`，此时不会调用谓词。
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT 编程：标记有效检测框
+
+目标检测的后处理需要剔除坐标越界或面积为零、宽高为负的检测框。输入 `boxes` 是按行连续存储的 `float` 数组，形状为 `[count, 4]`，每行依次存放归一化的左、上、右、下边界。输出 `valid` 为独立缓冲区，每个框占一个 `unsigned`。
+
+按一维网格启动至少 `count` 个线程。每个线程处理一个框，先用 `asc::std::all_of` 顺序检查四个坐标是否都在闭区间 `[0, 1]` 内，再判断右边界是否大于左边界、下边界是否大于上边界。有效框写 1，其余写 0。超出 `count` 的线程直接返回。
 
 ```cpp
 #include <asc/std/algorithm>
 
-decltype(auto) example()
+__global__ void mark_valid_boxes(const float* boxes, unsigned* valid, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    return asc::std::all_of(values, values + 8, predicate);
-}
-
-bool verify_example()
-{
-    return example() == false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const float* box = boxes + 4 * i;
+    const bool in_bounds = asc::std::all_of(box, box + 4, [](float x) {
+        return x >= 0.0f && x <= 1.0f;
+    });
+    valid[i] = in_bounds && box[0] < box[2] && box[1] < box[3];
 }
 ```
+
+| 输入框（左、上、右、下） | 输出 | 原因 |
+| --- | --- | --- |
+| `[0, 0, 1, 1]` | 1 | 恰好覆盖整幅图像，两个端点都允许。 |
+| `[0, 0, 1.25, 1]` | 0 | 右边界超过 1。 |
+| `[0.75, 0, 0.5, 1]` | 0 | 四个坐标均在范围内，但右边界小于左边界。 |
+| `[0.25, 0.25, 0.75, 0.75]` | 1 | 坐标均在范围内，宽和高都大于零。 |
 
 ## 关联API
 

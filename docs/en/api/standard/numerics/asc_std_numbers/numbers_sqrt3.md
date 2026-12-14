@@ -47,30 +47,58 @@ inline constexpr double sqrt3 = 0x1.bb67ae8584caa73b25742d7078b8p+0;
 
 ## Example
 
-The kernel writes four integers to `out` in global memory. The constant is the square root of three, approximately 1.7320508075688772. In this example, a cube of side two has a space diagonal about 3.464 units long. Both values are multiplied by 1000 and converted to int, discarding the fractional part. The double constant equals the 64-bit floating-point literal `0x1.bb67ae8584caap+0` and differs from the widened float value. Both comparisons are evaluated at compile time. Expected output: `[1732, 3464, 1, 0]`.
+### SIMT programming: Derive uniform-noise sampling bounds for indexed samples
+
+The input holds standard deviations of symmetric uniform noise. One thread gathers one valid index and converts the value into half-widths of the sampling intervals. The output follows the index order. For example, 1 produces approximately 1.732051.
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
+__global__ void uniform_noise_bounds_named_fp64(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = static_cast<float>(asc::std::numbers::sqrt3);
+    output[i] = input[indices[i]] * factor;
+}
+```
 
-namespace {
-static_assert(s::is_same_v<decltype(s::numbers::sqrt3), const double>);
-constexpr double value = s::numbers::sqrt3;
-constexpr double result = 2 * value;
-constexpr bool exact_binary64 = value == 0x1.bb67ae8584caap+0;
-constexpr bool equals_widened_float = value == static_cast<double>(s::sqrt3_v<float>);
-constexpr int scaled_value = static_cast<int>(1000 * value);
-constexpr int scaled_result = static_cast<int>(1000 * result);
+### SIMD programming: Derive uniform-noise sampling bounds for contiguous tiles
+
+Each vector core processes eight contiguous floats containing standard deviations of symmetric uniform noise and produces half-widths of the sampling intervals. Pass one conversion factor to the vector-by-scalar multiply and store 32 bytes. For example, 1 yields approximately 1.732051.
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_numbers_sqrt3_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-extern "C" __global__ __vector__ void example_numbers_numbers_sqrt3(__gm__ int* out)
+__global__ __vector__ void sample_bounds_named_fp64(__gm__ float* input,
+                                           __gm__ float* output)
 {
-    out[0] = scaled_value;
-    out[1] = scaled_result;
-    out[2] = exact_binary64;
-    out[3] = equals_widened_float;
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = static_cast<float>(asc::std::numbers::sqrt3);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_numbers_sqrt3_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

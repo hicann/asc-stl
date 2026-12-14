@@ -64,14 +64,24 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Sort a local candidate range
+
+Order each range of four candidate scores from lowest to highest. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[0, 2, 4, 4], [1, 1, 2, 3]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_sort(const int* input, int* output, unsigned count)
 {
-    int values[] = {3, 1, 4};
-    auto result = asc::std::ranges::sort(values);
-    return result == values + 3 && values[0] == 1 && values[1] == 3 && values[2] == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::ranges::sort(values);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

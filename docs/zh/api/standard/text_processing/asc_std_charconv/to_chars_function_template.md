@@ -87,16 +87,35 @@ constexpr to_chars_result to_chars(char* first, char* last, unsigned char value,
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程：将三个量化参数输出到定宽字段
+
+输入每行有三个整数，依次为通道号 (0～999)、有符号偏移 (−128～127)、标志字节 (0～255)。每线程分别调用无符号整数模板、有符号字符和无符号字符重载。字段分别保留 3、4、2 个字符，前两个用十进制，最后一个用十六进制。空余位置补空格。输入 `[7, -1, 128]`，输出三个相邻字段 `"7  "`、`"-1  "`、`"80"`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void format_quantization_records(const int* values, char* records, unsigned count)
 {
-    char output[4]{};
-    const auto result = asc::std::to_chars(output, output + 4, 42);
-    return result.ptr == output + 2 && result.ec == asc::std::errc{} && output[0] == '4' && output[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = values + 3 * i;
+    char* out = records + 9 * i;
+    for (unsigned col = 0; col < 9; ++col) {
+        out[col] = ' ';
+    }
+    const auto a = asc::std::to_chars(out, out + 3, static_cast<unsigned>(row[0]));
+    const auto b = asc::std::to_chars(out + 3, out + 7, static_cast<signed char>(row[1]));
+    const auto c = asc::std::to_chars(out + 7, out + 9, static_cast<unsigned char>(row[2]), 16);
+    if (!a || !b || !c) {
+        for (unsigned col = 0; col < 9; ++col) {
+            out[col] = '*';
+        }
+    }
 }
 ```
 

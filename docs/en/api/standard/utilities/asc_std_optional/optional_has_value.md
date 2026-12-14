@@ -59,15 +59,59 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Build an extent presence mask
+
+Zero is a supplied extent. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[1],[1],[0]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_has_value(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    return value.has_value() && *value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    output[i] = extent.has_value();
+}
+```
+
+### SIMD · Copy tiles with a validated control field
+
+Each 16-word record contains a channel from 0 to 3 in word zero and eight payload words in its second half. The vector core validates the channel in its control section. Valid rows are transferred and invalid rows retain their existing output slot. Align both buffers to 32 bytes and launch a core per record.
+
+```cpp
+#include <asc/std/optional>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_optional_rows(__gm__ int* records, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const int field = records[16 * row];
+    asc::std::optional<int> channel;
+    if (field >= 0 && field < 4) {
+        channel.emplace(field);
+    }
+    if (!channel.has_value()) {
+        return;
+    }
+    __ubuf__ int payload[8];
+    asc_copy_gm2ub(payload, records + 16 * row + 8, sizeof(payload));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, payload, sizeof(payload));
+    asc_sync();
 }
 ```
 

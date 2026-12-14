@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the square 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute standard deviations from nonnegative variances
+
+Generate the operator reference on the Host. Example input [0, 1, 9] yields approximately [0, 1, 3].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_sqrtl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::sqrtl(4.0L);
-    return result == 2.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::sqrtl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0), T(1), T(9)};
+    const T expected[] = {T(0), T(1), T(3)};
+    T output[3];
+    calculate_sqrtl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

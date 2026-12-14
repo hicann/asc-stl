@@ -46,22 +46,32 @@ class source_location;
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。默认构造的对象把行号置为 0。current 接收两个名称指针和两个无符号整数；这里显式将两个名称都设为 `nullptr`，并记录第 27 行第 3 列。按值复制后，这两个数字保留下来。预期写入 `[0, 27, 3]`。
+### SIMT · 记录非法分块长度的错误类型和位置
+
+每个长度允许在 0 到 64 之间。每条记录写两个无符号整数。输入 `[8, -1, 65]` 写出 `(0, 0)`、`(1, 负长度分支行号)`、`(2, 超长分支行号)`。默认构造的位置标识通过校验的记录。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location(__gm__ int* out)
+__global__ void audit_extents(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    constexpr Location empty{};
-    constexpr auto site = Location::current(nullptr, nullptr, 27, 3);
-    constexpr Location copy = site;
-    out[0] = empty.line();
-    out[1] = copy.line();
-    out[2] = copy.column();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    struct Issue {
+        unsigned code;
+        asc::std::source_location where;
+    };
+    Issue issue{};
+    if (values[i] < 0) {
+        issue = {1, asc::std::source_location::current()};
+    } else if (values[i] > 64) {
+        issue = {2, asc::std::source_location::current()};
+    }
+    audit[2 * i] = issue.code;
+    audit[2 * i + 1] = issue.where.line();
 }
 ```
 

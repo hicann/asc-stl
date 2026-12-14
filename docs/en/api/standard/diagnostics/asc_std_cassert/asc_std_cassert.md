@@ -8,7 +8,7 @@ Provides the assertion macro for checking runtime conditions
 #include <asc/std/cassert>
 ```
 
-See the [assert](assert.md) kernel for the zero evaluations with NDEBUG and the single evaluation without it. A failed enabled assertion traps on device.
+The [assert examples](assert.md) check a row stride before copying a tile and validate an index before gathering a feature in a SIMT thread.
 
 ## API List
 

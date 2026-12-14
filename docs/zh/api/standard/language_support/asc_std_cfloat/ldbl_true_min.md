@@ -36,22 +36,29 @@
 
 ## 约束说明
 
-示例在编译时比较 `long double` 常量，Kernel 将结果写为 `int`。
+比较阈值取自目标浮点格式。位编码输入的布局见下方示例。
 
 ## 调用示例
 
-用一个 AI Core 执行，out 指向可写两个 int 的全局内存。本次 950PR 设备编译的 long double 采用 binary64。第一个检查在命名空间作用域将宏与该格式的精确十六进制值 `0x1p-1074L` 比较；第二个检查它为正且小于最小正正规值。Kernel 将两个编译期结果依次写回，预期输出 `[1, 1]`。
+### SIMT 编程：标记量化表中的最小步长
+
+查找表以无符号 IEEE 754 幅值编码传输。标记恰好占一个最小正步长的条目，供校准阶段统计分辨率下限上的样本。整数编码比较保留了次正规载荷。 此内核只接受目标 long double 与 binary64 精度和指数范围一致的配置。 在本次 950PR 配置下，输入 `[0x0, 0x1, 0x2, 0x10000000000000]` 得到 `[0, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool ldbl_true_min_exact = LDBL_TRUE_MIN == 0x1p-1074L;
-constexpr bool ldbl_true_min_range = LDBL_TRUE_MIN > 0 && LDBL_TRUE_MIN < LDBL_MIN;
-
-extern "C" __global__ __vector__ void example_cfloat_ldbl_true_min(__gm__ int* out)
+__global__ void check_ldbl_true_min(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = ldbl_true_min_exact;
-    out[1] = ldbl_true_min_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP &&
+                  LDBL_MIN_EXP == DBL_MIN_EXP);
+    constexpr double boundary = static_cast<double>(LDBL_TRUE_MIN);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] == encoding;
 }
 ```
 

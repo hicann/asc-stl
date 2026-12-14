@@ -47,16 +47,23 @@ template<class Extents> class mapping;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+每个线程处理一个分块。每个输入给出分块高度，宽为 3。计算逻辑坐标 (1,1) 的物理元素偏移。列优先存储。 输入 [2,3] 时输出 [3, 4]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_layout_left_mapping(const int* input, int* output, unsigned count)
 {
-    using shape = asc::std::extents<int, 2, 3>;
-    asc::std::layout_left::mapping<shape> mapping(shape{});
-    return mapping(1, 2) == 5 && mapping.stride(0) == 1 && mapping.stride(1) == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_left::mapping<Shape>;
+    const Shape shape(input[row]);
+    const Mapping mapping(shape);
+    output[row] = mapping(1, 1);
 }
 ```
 

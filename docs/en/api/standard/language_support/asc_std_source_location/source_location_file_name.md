@@ -56,29 +56,37 @@ The default name points to an empty string. Check for null before reading charac
 
 ## Example
 
-The kernel writes 2 integer values to `out` in global memory. file_name() returns a const char* to the filename. The example compares its characters at compile time with BiSheng’s filename at this call site, so temporary paths and renamed sources work. Passing nullptr explicitly records a null pointer. Expected output: `[1, 1]`.
+### SIMT · Attach a source-file identifier to bad rows
+
+The diagnostic table reserves one 32-bit unsigned integer per record. A negative row ID receives the FNV-1a hash of the current source basename so the host can consult a file table for the same build. Other records receive 0. File-table lookup must account for possible hash collisions. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API constexpr bool same_name(const char* a, const char* b)
+CANN_ASC_STL_API constexpr unsigned basename_hash(const char* path)
 {
-    while (*a && *a == *b) {
-        ++a;
-        ++b;
+    unsigned hash = 2166136261u;
+    while (*path) {
+        const char c = *path++;
+        if (c == '/' || c == '\\') {
+            hash = 2166136261u;
+        } else {
+            hash = (hash ^ static_cast<unsigned char>(c)) * 16777619u;
+        }
     }
-    return *a == *b;
+    return hash;
 }
 
-extern "C" __global__ __vector__ void example_source_location_source_location_file_name(__gm__ int* out)
+__global__ void tag_bad_rows(const int* values, unsigned* audit, unsigned count)
 {
-    constexpr auto captured = s::source_location::current();
-    constexpr auto omitted = s::source_location::current(nullptr);
-    constexpr bool matches = same_name(captured.file_name(), __builtin_FILE());
-    out[0] = matches;
-    out[1] = omitted.file_name() == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto site = asc::std::source_location::current();
+    constexpr unsigned file_id = basename_hash(site.file_name());
+    audit[i] = values[i] < 0 ? file_id : 0;
 }
 ```
 

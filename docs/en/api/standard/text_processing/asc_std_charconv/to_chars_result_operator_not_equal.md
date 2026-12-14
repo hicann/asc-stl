@@ -60,17 +60,26 @@ friend constexpr bool operator!=(const to_chars_result&, const to_chars_result&)
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming: Identify signed keys needing another layout
+
+A downstream layout requires each decimal key to be exactly three characters. A thread formats one signed key and uses `!=` to compare the result with a successful full-slot result. Short fields need padding and long fields need more space. Both are marked 1. Input `[-12, 7, 1234, 100]` gives `[0, 1, 1, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void flag_variable_width_keys(const int* keys, unsigned char* needs_layout, unsigned count)
 {
-    char output[2]{};
-    asc::std::to_chars_result left{output, asc::std::errc{}};
-    asc::std::to_chars_result right{output + 1, asc::std::errc{}};
-    return left != right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char slot[3];
+    const auto actual = asc::std::to_chars(slot, slot + 3, keys[i]);
+    const asc::std::to_chars_result expected{slot + 3, asc::std::errc{}};
+    needs_layout[i] = actual != expected;
 }
 ```
 

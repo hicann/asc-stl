@@ -51,16 +51,33 @@ This is a variable template specialization with the value `true`, indicating tha
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+### SIMT Return a delimiter position from a temporary tag view
+
+The helper returns an iterator only for a registered borrowed range. Each thread passes a temporary view over a four-byte record and uses the returned pointer to compute the first slash offset. The backing input remains alive. A missing delimiter yields the one-past offset 4. "a/bc" and "node" produce [1, 4].
 
 ```cpp
 #include <asc/std/string_view>
-#include <asc/std/ranges>
 
-bool example()
+template <class Range>
+CANN_ASC_STL_API auto delimiter(Range tag)
 {
-    static_assert(asc::std::ranges::enable_borrowed_range<asc::std::string_view>);
-    return true;
+    static_assert(asc::std::ranges::enable_borrowed_range<Range>);
+    auto it = tag.begin();
+    while (it != tag.end() && *it != '/') {
+        ++it;
+    }
+    return it;
+}
+
+__global__ void find_tag_delimiter(const char* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = input + 4 * i;
+    const char* slash = delimiter(asc::std::string_view(first, 4));
+    output[i] = static_cast<unsigned>(slash - first);
 }
 ```
 

@@ -44,22 +44,34 @@ template<class T1, class T2> struct is_convertible;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::is_convertible_v<long*, int*>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：将紧凑标签提升为索引类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_convertible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_src {};
-    struct sample_dst { sample_dst(sample_src) {} };
-    // 正例：int 可隐式转换为 long，sample_src 可隐式转换为 sample_dst
-    static_assert(asc::std::is_convertible<int, long>::value);
-    static_assert(asc::std::is_convertible_v<sample_src, sample_dst>);
-    // 反例：不相关指针类型之间不能隐式转换
-    static_assert(!asc::std::is_convertible_v<long*, int*>);
+    static_assert(asc::std::is_convertible<short, T>::value);
+    const short packed = static_cast<short>(x);
+    return static_cast<T>(packed);
+}
+}
+
+__global__ void run_is_convertible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_convertible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -46,18 +46,30 @@ template<class T> struct remove_cv;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：推导局部样本值类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_remove_cv {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：remove_cv 移除顶层 const 与 volatile
-    static_assert(asc::std::is_same_v<asc::std::remove_cv_t<const volatile int>, int>);
-    static_assert(asc::std::is_same_v<typename asc::std::remove_cv<const double>::type, double>);
-    // 反例：remove_cv_t<const int> 不是 const int
-    static_assert(!asc::std::is_same_v<asc::std::remove_cv_t<const int>, const int>);
+    using Sample = typename asc::std::remove_cv<const volatile T>::type;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_remove_cv(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_remove_cv::evaluate(left[i], right[i]);
+    }
 }
 ```
 

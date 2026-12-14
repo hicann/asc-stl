@@ -48,16 +48,29 @@ using difference_type = ptrdiff_t;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Each thread handles four routing scores in one row. Negative scores are invalid. Measure the dispatch range by its iterator distance. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [3, 0, 3].
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::inplace_vector<int, 8>::difference_type;
-static_assert(::std::is_same_v<alias_type, ::std::ptrdiff_t>);
+__global__ void route_difference_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    const Candidates::difference_type active = scores.end() - scores.begin();
+    output[row] = static_cast<int>(active);
+}
 ```
 
 ## Related APIs

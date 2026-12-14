@@ -38,20 +38,22 @@
 
 ## 调用示例
 
-用一个 AI Core 执行，out 指向可写三个 int 的全局内存。`p` 是指向 const int 的指针，用 NULL 初始化时与 nullptr 相等；指向局部整数后与 NULL 比较为假，再次置空则为真。预期依次写入 `[1, 0, 1]`。
+### SIMT 编程：处理可选的偏置张量
+
+一个线程处理一个元素。提供偏置时，`bias` 指向与输入等长的整数数组，结果为逐元素相加；传入空指针时，Kernel 用 `NULL` 检查后直接复制输入。输入 `[2, 5, 8]` 搭配偏置 `[1, −2, 3]` 得到 `[3, 3, 11]`，省略偏置时得到 `[2, 5, 8]`。输入与偏置之和须能以 `int` 表示。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cstddef_null(__gm__ int* out)
+__global__ void apply_optional_bias(const int* input, const int* bias, int* output, unsigned count)
 {
-    const int value = 9;
-    const int* p = NULL;
-    out[0] = p == nullptr;
-    p = &value;
-    out[1] = p == NULL;
-    p = NULL;
-    out[2] = p == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = bias == NULL ? input[i] : input[i] + bias[i];
 }
 ```
 

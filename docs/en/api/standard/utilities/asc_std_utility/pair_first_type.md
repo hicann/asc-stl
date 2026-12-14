@@ -48,16 +48,24 @@ using first_type = T1;
 
 ## Example
 
-The following Host example checks the alias or tag result with concrete types and an independent expectation.
+### SIMT · Derive the index type of a channel descriptor
+
+Use first_type for the channel and compute its row offset. One thread handles each record. Input `[[0],[5]]` gives `[[0],[20]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_utility_pair_first_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::pair<int, int>::first_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Channel = asc::std::pair<int, unsigned>;
+    const Channel::first_type index = raw;
+    output[i] = 4 * index;
 }
 ```
 

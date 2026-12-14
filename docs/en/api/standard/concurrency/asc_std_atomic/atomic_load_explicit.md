@@ -71,15 +71,38 @@ template<class T> T atomic_load_explicit(const atomic<T>* object, memory_order o
 
 ## Example
 
-The following Host snippet uses a concrete integer atomic object; device-side objects must be located in accessible global memory.
+### SIMT programming: Publish the latest tile length
+
+The producer publishes the new length and a second thread observes the state in the next phase. The output records the initial and updated lengths. Input [3,8] gives [3,8].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_load_explicit_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{7};
-    return asc::std::atomic_load_explicit(&value, asc::std::memory_order_acquire) == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = asc::std::atomic_load_explicit(cell, asc::std::memory_order_acquire);
+        cell->store(input[1], asc::std::memory_order_release);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = asc::std::atomic_load_explicit(cell, asc::std::memory_order_acquire);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

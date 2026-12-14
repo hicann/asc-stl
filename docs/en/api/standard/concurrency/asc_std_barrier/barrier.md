@@ -61,51 +61,57 @@ A phase ends when all arrivals have been registered. The last arriving thread ru
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 4 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. An expected count of 2 requires two arrivals per phase. One arrive leaves one outstanding and the callback count at zero. Arrive_and_wait supplies the missing arrival. In the second phase arrive(2) supplies both. Each wait uses a token immediately after its phase completed. Expected output: `[0, 0, 1, 2]`.
+### SIMT programming: Combine partial sums at phase completion
+
+Threads 0 and 1 sum adjacent input pairs. The last arrival invokes the completion function to combine their partial sums. Input [2,3,4,8] gives 17.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::barrier<PublishTotal>)` bytes aligned to `alignof(asc::std::barrier<PublishTotal>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+struct PublishTotal {
+    const int* partials;
+    int* total;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    {
+        *total = partials[0] + partials[1];
+    }
+};
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier(int* out, void* storage)
+__global__ void center_row_pairs(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    out[0] = *completed;
-    auto first = b->arrive();
-    out[1] = *completed;
-    b->arrive_and_wait();
-    b->wait(s::move(first));
-    out[2] = *completed;
-    auto second = b->arrive(2);
-    b->wait(s::move(second));
-    out[3] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<PublishTotal>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2, PublishTotal{partials, output});
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane < 2) {
+        partials[lane] = input[2 * lane] + input[2 * lane + 1];
+        gate->arrive();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 
-This separate AI Core SIMD kernel is expected to fail compilation. Barrier construction is deleted in SIMD mode. The runnable example uses AI Core SIMT.
+Constructing this barrier in a SIMD kernel is rejected.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
 extern "C" __global__ __vector__ void rejected_example_barrier_barrier(__gm__ int* out)
 {
-    s::barrier<> gate(1);
+    asc::std::barrier<> gate(1);
     out[0] = sizeof(gate) > 0;
 }
 ```

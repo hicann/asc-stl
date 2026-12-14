@@ -66,18 +66,23 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count consecutive ones from the least significant end. Decimal 23 is 00010111, ending in three ones. Expected output in order: `[8, 3, 0]`.
+### SIMT programming: Find a contiguous prefix of ready tasks
+
+A thread examines the readiness mask for eight tasks, with bit 0 representing the oldest task. Only an uninterrupted prefix of ready tasks can be consumed in order. Masks `[0xff, 0x17, 0x02]` give consumable counts `[8, 3, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countr_one(__gm__ int* out)
+__global__ void ready_queue_prefix(const unsigned char* ready_masks, int* ready_count, unsigned count)
 {
-    out[0] = s::countr_one(static_cast<unsigned char>(255));
-    out[1] = s::countr_one(static_cast<unsigned char>(23));
-    out[2] = s::countr_one(static_cast<unsigned char>(2));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    ready_count[i] = asc::std::countr_one(ready_masks[i]);
 }
 ```
 

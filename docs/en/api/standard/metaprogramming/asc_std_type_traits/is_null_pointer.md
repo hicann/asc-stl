@@ -44,20 +44,34 @@ template<class T> struct is_null_pointer;
 
 - Provides the trait class and its corresponding _v helper form.
 
+A rejected instantiation is `asc::std::is_null_pointer_v<void*>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Control access to a local calibration value
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_null_pointer {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: nullptr_t and its cv-qualified forms are null pointer types
-    static_assert(asc::std::is_null_pointer<asc::std::nullptr_t>::value);
-    static_assert(asc::std::is_null_pointer_v<const asc::std::nullptr_t>);
-    // Counterexample: void* is an ordinary pointer, not a null pointer type
-    static_assert(!asc::std::is_null_pointer_v<void*>);
+    static_assert(asc::std::is_null_pointer<decltype(nullptr)>::value);
+    const T* bias = x == 0 ? nullptr : &y;
+    return bias ? x - *bias : x;
+}
+}
+
+__global__ void run_is_null_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_null_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

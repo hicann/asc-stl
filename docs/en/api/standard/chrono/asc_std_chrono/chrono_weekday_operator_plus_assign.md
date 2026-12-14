@@ -61,17 +61,23 @@ constexpr weekday& operator+=(const days& offset) noexcept;
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+Each schedule record supplies weekday in that order. Advance or rewind the schedule in days. Report the field after the adjustment. Inputs [4, 5, 0] produce [5, 6, 1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_plus_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::weekday value = chrono::weekday{3};
-    value += chrono::days{1};
-    return value.c_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    rule += asc::std::chrono::days{1};
+    output[row] = static_cast<int>(rule.c_encoding());
 }
 ```
 

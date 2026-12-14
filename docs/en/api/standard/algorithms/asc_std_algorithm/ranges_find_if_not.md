@@ -83,18 +83,24 @@ Returns the position of the first element not satisfying the predicate; returns 
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Find the first failing sample
+
+Positive samples are valid. Return the first nonpositive position or four when all pass. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `1, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_find_if_not(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto first = asc::std::ranges::find_if_not(values, values + 4, predicate);
-    auto second = asc::std::ranges::find_if_not(values, predicate);
-    return first == values && second == first;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const auto match = asc::std::ranges::find_if_not(values, [](int x) { return x > 0; });
+    output[i] = static_cast<int>(match - values);
 }
 ```
 

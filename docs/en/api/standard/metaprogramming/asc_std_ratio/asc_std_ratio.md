@@ -10,6 +10,8 @@ Provides compile-time rational number representation and operations
 
 The [ratio example](ratio.md) connects num, den and type. The sign moves to the numerator and the normalized denominator is positive. This header also defines four arithmetic aliases, six comparison traits with six matching _v variable templates, and 16 decimal prefixes from atto (10⁻¹⁸) to exa (10¹⁸).
 
+Examples compose two resampling scales with [ratio_multiply](ratio_multiply.md), convert sampling clocks with [ratio_divide](ratio_divide.md) and select a data table with [ratio_less](ratio_less.md).
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

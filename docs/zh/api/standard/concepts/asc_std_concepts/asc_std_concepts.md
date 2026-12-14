@@ -10,6 +10,8 @@
 
 Kernel 调用与输出见 [assignable_from](assignable_from.md)。short 可赋给 int 左值，赋值表达式返回 int&。const int& 不能接收新值，普通 int 类型也不满足左值引用要求。
 
+[predicate](predicate.md) 约束特征门控，[common_with](common_with.md) 选择混合输入的累加类型，[ranges::swap](ranges_swap.md) 交换线程局部的区间端点。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

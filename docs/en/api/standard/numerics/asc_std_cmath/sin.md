@@ -133,15 +133,43 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute quadrature oscillator components
+
+Each SIMT thread processes one record. Example input [0, 0.5, 1] yields approximately [0, 0.47943, 0.84147].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_sin(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::sin(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::sin(x));
+}
+```
+
+### SIMT programming: Evaluate a sine response at complex phases
+
+Inputs store alternating real and imaginary components. Each thread transforms one bin and writes both components of the result.
+
+```cpp
+#include <asc/std/cmath>
+#include <asc/std/complex>
+
+__global__ void transform_iq_sin(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> z(input[2 * i], input[2 * i + 1]);
+    const auto result = asc::std::sin(z);
+    output[2 * i] = result.real();
+    output[2 * i + 1] = result.imag();
 }
 ```
 

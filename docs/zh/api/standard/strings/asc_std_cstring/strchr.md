@@ -81,23 +81,28 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。查找字符以 int 传入。可写 char* 和只读 const char* 分别得到同样可写或只读的指针。a 出现两次，首次命中在下标 0。结束字符也在搜索范围，缺少的 x 返回空指针。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：把带开关的参数变成标签
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每个 8 字节输入槽保存已终止的 `name=0`、`name=1` 或无等号名称。只读重载定位原始标志值；复制到独立的 8 字节输出后，可写重载定位可修改的分隔符。`["x=1","rgb=0","solo"]` 得到 `["x+","rgb-","solo"]`。字符串长度以新终止符为准。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strchr(__gm__ int* out)
+__global__ void parse_label_flag(const char* specs, char* labels, unsigned count)
 {
-    char text[] = {'a', 'b', 'a', '\0'};
-    const char* read = text;
-    char* writable = s::strchr(text, 'a');
-    const char* readonly = s::strchr(read, 'a');
-    out[0] = writable == text + 0;
-    out[1] = readonly == read + 0;
-    out[2] = s::strchr(read, '\0') == read + 3;
-    out[3] = s::strchr(read, 'x') == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto spec = specs + 8 * i;
+    const char* value = asc::std::strchr(spec, '=');
+    auto label = labels + 8 * i;
+    asc::std::strcpy(label, spec);
+    char* separator = asc::std::strchr(label, '=');
+    if (separator != nullptr) {
+        *separator = value[1] == '1' ? '+' : '-';
+        separator[1] = '\0';
+    }
 }
 ```
 

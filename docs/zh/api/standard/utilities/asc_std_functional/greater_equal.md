@@ -46,14 +46,27 @@ template<class T = void> struct greater_equal;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：生成闭区间下界掩码
+
+ 每个样本分别应用该函数对象。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_greater_equal {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::greater_equal<int>{}(3, 3) == true;
+    const asc::std::greater_equal<int> operation{};
+    return operation(x, y);
+}
+}
+
+__global__ void apply_greater_equal(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_greater_equal::apply(input[i], parameter[i]);
+    }
 }
 ```
 

@@ -47,22 +47,29 @@ struct integral_constant;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Flatten fixed-width descriptor indices
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_integral_constant {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    using two = asc::std::integral_constant<int, 2>;
-    // ::value carries the compile-time constant
-    static_assert(two::value == 2);
-    static_assert(asc::std::is_same_v<two::value_type, int>);
-    static_assert(asc::std::is_same_v<two::type, two>);  // type is the specialization itself
-    // bool_constant is exactly integral_constant<bool, B>
-    static_assert(asc::std::bool_constant<true>::value);
-    // Counterexample: false_type evaluates to false
-    static_assert(!asc::std::false_type::value);
+    using Width = asc::std::integral_constant<unsigned, 4>;
+    return x * static_cast<T>(Width::value) + y;
+}
+}
+
+__global__ void run_integral_constant(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_integral_constant::evaluate(left[i], right[i]);
+    }
 }
 ```
 

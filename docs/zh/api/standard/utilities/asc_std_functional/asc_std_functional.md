@@ -8,6 +8,8 @@
 #include <asc/std/functional>
 ```
 
+[bind](bind.md) 固定通道偏置，[mem_fn](mem_fn.md) 调用零点校正成员，[default_searcher](default_searcher.md) 在打包标签中定位标记序列。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

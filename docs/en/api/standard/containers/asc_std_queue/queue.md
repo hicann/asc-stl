@@ -48,19 +48,89 @@ template<class T, class Container> class queue;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT
+
+Each thread schedules up to four tiles, ignoring zero and normalizing negative IDs by magnitude. Dispatch order is FIFO. Report the first ID to dispatch, or zero for an empty row. Input rows [2,5,0,3], [0,0,0,0], [-4,1,0,0] yield [2, 0, 4].
 
 ```cpp
-#include <deque>
 #include <asc/std/queue>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    CANN_ASC_STL_API void pop_front() { erase(begin()); }
+};
+using Tasks = asc::std::queue<int, TileBuffer>;
+
+__global__ void dispatch_queue(const int* input, int* output, unsigned count)
 {
-    asc::std::queue<int, ::std::deque<int>> values;
-    values.push(1);
-    values.push(2);
-    values.pop();
-    return values.size() == 1 && values.front() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.front();
+}
+```
+
+### SIMD
+
+Each core reads four signed IDs, selects the next tile (FIFO), and broadcasts it into eight consumer shard descriptors. Ignore zero and use the magnitude of negative IDs. Align the output to 32 bytes. Rows [2,5,0,3], all zeros, and [-4,1,0,0] produce eight copies of 2, 0 and 4 respectively.
+
+```cpp
+#include <asc/std/queue>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
+#include "c_api/asc_simd.h"
+
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    CANN_ASC_STL_API void pop_front() { erase(begin()); }
+};
+using Tasks = asc::std::queue<int, TileBuffer>;
+
+__simd_vf__ inline void fill_dispatch(__ubuf__ int* dst, int id)
+{
+    unsigned lanes = 8;
+    vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t ids;
+    asc_duplicate_scalar(ids, id, mask);
+    asc_storealign(dst, ids, mask);
+}
+
+__global__ __vector__ void broadcast_queue(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    __ubuf__ int ids[8];
+    fill_dispatch(ids, tasks.empty() ? 0 : tasks.front());
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, ids, sizeof(ids));
+    asc_sync();
 }
 ```
 

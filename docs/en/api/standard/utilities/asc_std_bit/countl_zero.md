@@ -66,18 +66,23 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count consecutive zeros from the most significant end. An all-zero byte gives 8, and 00010000 gives 3. Expected output in order: `[8, 3, 0]`.
+### SIMT programming: Measure the gap before the first active sample
+
+Each row packs eight time samples, oldest first in the highest bit. A set bit marks activity. A thread returns the position of the first active sample. The result 8 denotes an entirely inactive row. Input `[0x00, 0x10, 0x80]` gives `[8, 3, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countl_zero(__gm__ int* out)
+__global__ void leading_quiescent_samples(const unsigned char* activity, int* first_active, unsigned count)
 {
-    out[0] = s::countl_zero(static_cast<unsigned char>(0));
-    out[1] = s::countl_zero(static_cast<unsigned char>(16));
-    out[2] = s::countl_zero(static_cast<unsigned char>(128));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    first_active[i] = asc::std::countl_zero(activity[i]);
 }
 ```
 

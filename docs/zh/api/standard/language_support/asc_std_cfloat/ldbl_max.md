@@ -36,22 +36,29 @@
 
 ## 约束说明
 
-示例在编译时比较 `long double` 常量，Kernel 将结果写为 `int`。
+比较阈值取自目标浮点格式。位编码输入的布局见下方示例。
 
 ## 调用示例
 
-用一个 AI Core 执行，out 指向可写两个 int 的全局内存。本次 950PR 设备编译的 long double 采用 binary64。第一个检查在命名空间作用域将宏与该格式的精确十六进制值 `0x1.fffffffffffffp+1023L` 比较；第二个检查它为正且大于最小正正规值。Kernel 将两个编译期结果依次写回，预期输出 `[1, 1]`。
+### SIMT 编程：屏蔽无穷与 NaN 功率编码
+
+功率块以无符号 IEEE 754 位模式传输，每个输入均已清除符号位。非负有限数的编码按数值递增。每个线程将一个幅值与最大有限编码比较，生成有限值掩码。 此内核只接受目标 long double 与 binary64 精度和指数范围一致的配置。 在本次 950PR 配置下，输入 `[0x0, 0x7feffffffffffffe, 0x7fefffffffffffff, 0x7ff0000000000000, 0x7ff0000000000001]` 得到 `[1, 1, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool ldbl_max_exact = LDBL_MAX == 0x1.fffffffffffffp+1023L;
-constexpr bool ldbl_max_range = LDBL_MAX > 0 && LDBL_MAX > LDBL_MIN;
-
-extern "C" __global__ __vector__ void example_cfloat_ldbl_max(__gm__ int* out)
+__global__ void check_ldbl_max(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = ldbl_max_exact;
-    out[1] = ldbl_max_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP &&
+                  LDBL_MIN_EXP == DBL_MIN_EXP);
+    constexpr double boundary = static_cast<double>(LDBL_MAX);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] <= encoding;
 }
 ```
 

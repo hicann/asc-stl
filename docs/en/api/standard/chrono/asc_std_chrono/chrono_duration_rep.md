@@ -47,17 +47,22 @@ using rep = Rep;
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+Each record supplies a known millisecond count. Export the window duration in milliseconds. Inputs [1500, 2500, -1500] produce [1500, 2500, -1500] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_rep(const int* input, int* output, unsigned count)
 {
-    using Duration = asc::std::chrono::duration<int>;
-    static_assert(asc::std::is_same_v<Duration::rep, int>);
-    return Duration{3}.count() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    const Window::rep delta = input[row];
+    Window ticks{delta};
+    output[row] = static_cast<int>(ticks.count());
 }
 ```
 

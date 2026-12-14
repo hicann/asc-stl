@@ -56,19 +56,26 @@ static constexpr ptrdiff_t max() noexcept;
 
 ## 调用示例
 
-用一个 SIMT 线程执行。`out` 指向可写入 2 个 `int` 的全局内存。静态成员 max() 无参数，返回可用的最大初始计数，类型为 ptrdiff_t。此实现返回该类型的最大值。比较在编译期即可求值，无需创建倒计数对象。预期写入 `[1, 1]`。
+### SIMT 编程：在计算总到达数前检查容量
+
+每条任务用两个无符号 64 位整数表示行数和每行分块数。每线程检查二者的乘积能否作为 latch 初始计数，除法检查避免乘法溢出。空任务合法。输入 `[(0,8),(3,4),(2^63,2)]`，输出 `[1,1,0]`。
+
+按一维网格启动至少与任务数相同的线程，输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/latch>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_max(int* out)
+__global__ void validate_arrival_budget(const unsigned long long* jobs, int* valid, unsigned count)
 {
-    constexpr auto limit = s::latch::max();
-    out[0] = limit >= 1;
-    out[1] = limit == s::numeric_limits<s::ptrdiff_t>::max();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto rows = jobs[2 * i];
+    const auto tiles = jobs[2 * i + 1];
+    constexpr auto maximum = static_cast<unsigned long long>(asc::std::latch::max());
+    valid[i] = tiles == 0 || rows <= maximum / tiles;
 }
 ```
 

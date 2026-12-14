@@ -46,22 +46,91 @@ class unsequenced_policy;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。`unsequenced_policy` 是可用花括号构造的策略类型。这里分别检查局部对象是否属于执行策略、与 `par_unseq` 的按值副本是否同型，以及 `unseq` 是否是本类型的常量。构造策略对象本身不会启动工作线程。预期写入 `[1, 0, 1]`。
+### SIMD 编程：按列还原两倍尺度
+
+启动两个向量核。调用方的 process 对该策略只使用核 0，一行内的有效列各自独立。计算将每个有效值乘以 2。 策略标记由该内核解释，示例直接调用 Ascend C 向量指令。
+
+GM 基址至少按 32 字节对齐，每行占 64 个 float（256 字节），输入和输出各有 rows 个物理行。columns 为 1 到 64 时，掩码仅修改前 columns 列，最后一行也按完整物理行搬运；其余列保留第一路输入值。rows 或 columns 为零以及 columns 超过 64 时不写输出。MTE2 完成读取后 V 才计算，V 完成后 MTE3 写回；复用同一 UB 前等待上一行的 MTE3。 当 columns = 2，第一路两行分别以 [2,−3]、[1,4] 开头时，输出两行的有效列为 [4,−6], [2,8]。 标量单元 S 只发起搬运和循环控制；UB 数据由 MTE 和 V 交接。内核返回前用 asc_sync 等待已发出的操作。
 
 ```cpp
 #include <asc/std/execution>
 #include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_execution_execution_unsequenced_policy(__gm__ int* out)
+namespace execution_unsequenced_policy_simd_detail {
+__simd_vf__ inline void transform(__ubuf__ float* values, unsigned valid)
 {
-    using policy = s::execution::unsequenced_policy;
-    policy p{};
-    auto other = s::execution::par_unseq;
-    out[0] = s::is_execution_policy<decltype(p)>::value;
-    out[1] = s::is_same_v<policy, decltype(other)>;
-    out[2] = s::is_same_v<const policy, decltype(s::execution::unseq)>;
+    vector_bool active = asc_update_mask_b32(valid);
+    vector_float current, result;
+    asc_loadalign(current, values);
+    asc_mul_scalar(result, current, 2.0f, active);
+    asc_storealign(values, result, active);
+}
+
+template<class Policy>
+__aicore__ void process(Policy&&, __gm__ float* input,
+    __gm__ float* output, unsigned rows, unsigned columns)
+{
+    using Tag = asc::std::remove_cv_t<asc::std::remove_reference_t<Policy>>;
+    static_assert(asc::std::is_execution_policy_v<Tag>);
+    constexpr bool split_rows = asc::std::is_same_v<Tag, asc::std::execution::parallel_policy> ||
+        asc::std::is_same_v<Tag, asc::std::execution::parallel_unsequenced_policy>;
+    if ((!split_rows && block_idx != 0) || columns == 0 || columns > 64) {
+        return;
+    }
+    const unsigned first = split_rows ? static_cast<unsigned>(block_idx) : 0;
+    const unsigned stride = split_rows ? static_cast<unsigned>(block_num) : 1;
+    asc_init();
+    __ubuf__ float values[64];
+    for (unsigned long long row = first; row < rows; row += stride) {
+        const auto offset = 64 * row;
+        asc_copy_gm2ub(values, input + offset, sizeof(values));
+        asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+        transform(values, columns);
+        asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_copy_ub2gm(output + offset, values, sizeof(values));
+        asc_sync_notify(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);
+    }
+    asc_sync();
+}
+}
+
+__global__ __vector__ void execution_unsequenced_policy_tiles_simd(__gm__ float* input,
+    __gm__ float* output, unsigned rows, unsigned columns)
+{
+    execution_unsequenced_policy_simd_detail::process(asc::std::execution::unsequenced_policy{}, input, output, rows, columns);
+}
+```
+
+### SIMT 编程：重排各列的偏置计算
+
+每个输出等于同列输入加一。列 2 先于列 0 与 1 更新，均不读取其他列的输出。输入 [2,5,4,3,1,8] 输出 [3,6,5,4,2,9]。
+
+示例启动一个含 32 个线程的线程块，由线程按步长分配各行。 `process` 是本例提供的策略入口。工作项的分工由核函数实现，策略参数本身不启动工作项。
+
+```cpp
+#include <asc/std/execution>
+#include "simt_api/asc_simt.h"
+
+namespace execution_unsequenced_policy_rows_simt_detail {
+CANN_ASC_STL_SIMT_API void process(asc::std::execution::unsequenced_policy, const int* row, int* dst)
+{
+    dst[2] = row[2] + 1;
+    dst[0] = row[0] + 1;
+    dst[1] = row[1] + 1;
+}
+}
+
+__global__ void execution_unsequenced_policy_rows_simt(const int* input, int* output, unsigned rows)
+{
+    const unsigned first = blockIdx.x * blockDim.x + threadIdx.x;
+    const unsigned stride = blockDim.x * gridDim.x;
+    for (unsigned row = first; row < rows; row += stride) {
+        execution_unsequenced_policy_rows_simt_detail::process(asc::std::execution::unsequenced_policy{}, input + 3 * row, output + 3 * row);
+    }
 }
 ```
 

@@ -38,22 +38,31 @@ The value is 0 in C++17. In C++20 and later it is 1 when the compiler supports `
 
 ## Example
 
-Run on one AI Core with space for 1 int value at out in global memory. The flag follows support for immediate validation of format strings. When enabled in C++20, the example checks the format-string type for one int argument. C++17 takes the fallback and still has the formatting result-record type. Both paths store one. Expected output: `[1]`.
+Encode a single-digit tile as T followed by its decimal ID. C++20 uses bounded formatting and C++17 writes the digit directly. Report the ASCII value of the second byte. Inputs [0, 3, 9] produce [48, 51, 57].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_FORMAT
 #include <asc/std/format>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_format(__gm__ int* out)
+__global__ void select_has_format(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_FORMAT
-    using F = s::format_string<int>;
-    out[0] = sizeof(F) > 0;
-    #else
-    out[0] = !CANN_ASC_STL_HAS_FORMAT && CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int id = input[row];
+    char tag[2];
+#if CANN_ASC_STL_HAS_FORMAT
+    asc::std::format_to_n(tag, 2, "T{}", id);
+    output[row] = tag[1];
+#else
+    tag[0] = 'T';
+    tag[1] = static_cast<char>('0' + id);
+    output[row] = tag[1];
+#endif
 }
 ```
 

@@ -49,18 +49,28 @@ using index_type = typename Extents::index_type;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Sum the two entries in the final column. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [9, 90].
 
 ```cpp
 #include <asc/std/mdspan>
 #include <asc/std/cstddef>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-using alias_type = typename asc::std::mdspan<int, asc::std::extents<asc::std::size_t, 2, 3>, asc::std::layout_right,
-    asc::std::default_accessor<int>>::index_type;
-static_assert(::std::is_same_v<alias_type, ::std::size_t>);
+__global__ void tensor_mdspan_index_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    const View::index_type channel = tile.extent(1) - 1;
+    output[row] = tile(0, channel) + tile(1, channel);
+}
 ```
 
 ## Related APIs

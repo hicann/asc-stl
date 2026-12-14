@@ -46,21 +46,23 @@ long quot;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。函数接收两个 long，返回 ldiv_t 对象，成员 quot 与 rem 都是 long。商向零取整。被除数与除数异号时商为负，两者同为负时商为正。被除数为零时商为零。预期写入 `[-2, 2, 0]`。
+### SIMT · 将帧号映射到缓存页
+
+一页缓存容纳 64 帧，`quot` 给出每个帧号所属页。一维网格每线程处理一项。对输入 `[0, 63, 64, 193]`，连续输出 `[0, 0, 1, 3]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_ldiv_t_quot(__gm__ int* out)
+__global__ void frame_pages(const int* input, int* output, unsigned count)
 {
-    const s::ldiv_t r0 = s::ldiv(7L, -3L);
-    const s::ldiv_t r1 = s::ldiv(-7L, -3L);
-    const s::ldiv_t r2 = s::ldiv(0L, 3L);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r1.quot);
-    out[2] = static_cast<int>(r2.quot);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long position = input[i];
+    const asc::std::ldiv_t location = asc::std::ldiv(position, 64L);
+    output[i] = static_cast<int>(location.quot);
 }
 ```
 

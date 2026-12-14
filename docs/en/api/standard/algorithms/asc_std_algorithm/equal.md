@@ -176,21 +176,22 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Check channel shape pairs
+
+Compare the first shape pair against the second and write 1 on an exact match. Use one thread per row in a one-dimensional grid. Input rows `[1, 2, 1, 2], [1, 3, 1, 2]` produce `1, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_equal(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::equal(values, values + 8, other);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::equal(row, row + 2, row + 2);
 }
 ```
 

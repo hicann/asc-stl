@@ -141,39 +141,50 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator inc
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 16 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。每项都包含当前位置的输入。三种写法依次计算前缀和、前缀积，以及从初值 10 开始的前缀积。从初值 4 开始在原数组中扫描，每次先把输入项计入再输出，最后一项为 0。空区间返回原输出指针。预期依次写入 `[3, 2, 5, 9, 3, 2, 6, 24, 3, 20, 60, 240, 2, 5, 0, 1]`。
+### SIMT · 生成直方图累计计数
+
+每个线程读取一组四个非负桶计数。默认重载计算包含当前桶的前缀和，因此最后一个输出等于本组样本总数。输入 [2, 0, 3, 1] 得到 [2, 2, 5, 6]。总数须能用 int 表示。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_inclusive_scan(__gm__ int* out)
+__global__ void histogram_cdf(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::inclusive_scan(data, data + 3, result);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::inclusive_scan(data, data + 3, result, s::multiplies<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    end = s::inclusive_scan(data, data + 3, result, s::multiplies<int>{}, 10);
-    out[8] = end - result;
-    out[9] = result[0];
-    out[10] = result[1];
-    out[11] = result[2];
-    int same[] = {-2, 3, -5};
-    s::inclusive_scan(same, same + 3, same, s::plus<int>{}, 4);
-    out[12] = same[0];
-    out[13] = same[1];
-    out[14] = same[2];
-    out[15] = s::inclusive_scan(same, same, same) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* bins = input + 4 * i;
+    asc::std::inclusive_scan(bins, bins + 4, output + 4 * i);
+}
+```
+
+### SIMT · 跟踪带前段状态的累计峰值
+
+每条记录先存是否有历史峰值（0/1）和历史值，然后是三个采样点。每线程用最大值函数扫描一段。新序列使用无初值重载。续段把上一段的峰值作为初值。输入 [0, 0, 3, 1, 5] 得 [3, 3, 5]，[1, 6, 3, 1, 5] 得 [6, 6, 6]。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void running_peak(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 5 * i;
+    const int* samples = record + 2;
+    int* result = output + 3 * i;
+    auto maximum = [](int a, int b) { return a < b ? b : a; };
+    if (record[0] != 0) {
+        asc::std::inclusive_scan(samples, samples + 3, result, maximum, record[1]);
+    } else {
+        asc::std::inclusive_scan(samples, samples + 3, result, maximum);
+    }
 }
 ```
 

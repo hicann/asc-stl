@@ -109,24 +109,27 @@ template<class InputIterator1, class InputIterator2, class T> [[nodiscard]] cons
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. Each int array contains two elements. The default combines pairwise products as 1 + 2×4 + 3×5 = 24. The custom overload adds each pair and multiplies the sums into the initial value, giving 1×6×8 = 48. An empty first range leaves the initial value −8 intact. The final call reads one pair, adds 2 and 4, and multiplies by the initial 2 to produce 12. Expected output in order: `[24, 48, -8, 12]`.
+### SIMT · Score pairs of image patches
+
+Each record stores two consecutive triples of grayscale values in [0, 255]. Each thread returns two patch scores. The default overload computes the sum of pairwise products. The custom overload combines pairwise absolute differences with addition. For (1, 2, 3) and (1, 4, 2) the dot product is 15 and the sum of absolute differences is 3.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_inner_product(__gm__ int* out)
+__global__ void compare_patches(const int* input, int* output, unsigned count)
 {
-    int left[] = {2, 3};
-    int right[] = {4, 5};
-    out[0] = s::inner_product(left, left + 2, right, 1);
-    out[1] = s::inner_product(left, left + 2, right, 1,
-        s::multiplies<int>{}, s::plus<int>{});
-    out[2] = s::inner_product(left, left, right, -8);
-    out[3] = s::inner_product(left, left + 1, right, 2,
-        s::multiplies<int>{}, s::plus<int>{});
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* left = input + 6 * i;
+    const int* right = left + 3;
+    auto add = [](int a, int b) { return a + b; };
+    auto distance = [](int a, int b) { return a < b ? b - a : a - b; };
+    output[2 * i] = asc::std::inner_product(left, left + 3, right, 0);
+    output[2 * i + 1] = asc::std::inner_product(left, left + 3, right, 0, add, distance);
 }
 ```
 

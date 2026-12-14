@@ -69,30 +69,26 @@ constexpr bool operator>=(void*, weak_ordering result) noexcept;
 
 ## 调用示例
 
-末项用 signed char 的 0 构造等价结果并读回其值。单核调用时，`out` 至少容纳 10 个 `int`。与字面量 0 比较表示检查比较结果的方向；左右交换后，相应地反转关系符。示例还调用本实现公开的 signed char 构造函数与 value()，以 −1 表示 less。等价表示排序时处于同一位置；弱序结果可以转换为偏序。预期写入 `[1, 1, 1, 1, 1, 1, 1, 0, -1, 1, 1]`。
+### SIMT 编程：判断像素是否属于同一量化组
+
+每线程检查一对 8 位像素。去掉低四位后，用弱序结果判断二者的量化组是否等价。原始强度可以不同，例如 16 与 31 同属第 1 组。输入 `[(16,31), (31,32), (255,240)]`，输出 `[1,0,1]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_weak_ordering(__gm__ int* out)
+__global__ void group_intensity_bins(const unsigned char* pixels, unsigned char* same_bin, unsigned count)
 {
-    using O = s::weak_ordering;
-    const O less = O::less, middle = O::equivalent, greater = O::greater;
-    out[0] = less < 0 && 0 > less;
-    out[1] = less <= 0 && 0 >= less;
-    out[2] = greater > 0 && 0 < greater;
-    out[3] = greater >= 0 && 0 <= greater;
-    out[4] = middle == 0 && 0 == middle;
-    out[5] = less != 0 && 0 != greater;
-    out[6] = O::equivalent == middle && less != greater;
-    out[7] = greater < 0;
-    const O explicit_less{static_cast<signed char>(-1)};
-    out[8] = explicit_less.value();
-    s::partial_ordering partial = less;
-    out[9] = s::is_lt(partial);
-    out[10] = O{static_cast<signed char>(0)}.value() == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned left_bin = pixels[2 * i] >> 4;
+    const unsigned right_bin = pixels[2 * i + 1] >> 4;
+    const asc::std::weak_ordering order = asc::std::compare_weak_order_fallback{}(left_bin, right_bin);
+    same_bin[i] = order == asc::std::weak_ordering::equivalent;
 }
 ```
 

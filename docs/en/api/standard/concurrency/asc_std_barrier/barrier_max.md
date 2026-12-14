@@ -58,28 +58,24 @@ This static member can be queried as `barrier<>::max()` without constructing a b
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 3 int values at out in global memory. Use separate GM storage aligned and sized for barrier<>. The long long result of max() is 9223372036854775807 in this implementation. Construct at that bound and register the same number of arrivals in one call. Storing 1 after wait shows that the phase at the upper bound completed. The bound is a count limit. Expected output: `[1, 1, 1]`.
+### SIMT programming: Validate logical arrival budgets
+
+Each thread checks one unsigned 64-bit logical stripe count against the largest representable barrier count. Input [0,1,9223372036854775807,9223372036854775808] gives [1,1,1,0].
+
+Launch a one-dimensional grid covering the job count and use separate input and output buffers.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
-#include <asc/std/limits>
-#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_barrier_barrier_max(int* out, void* storage)
+__global__ void check_phase_capacity(const unsigned long long* input, int* output, unsigned count)
 {
-    using gate = s::barrier<>;
-    constexpr long long limit = gate::max();
-    static_assert(s::is_same_v<decltype(gate::max()), long long>);
-    out[0] = limit == s::numeric_limits<long long>::max();
-    out[1] = limit >= 2;
-    auto* b = ::new (storage) gate(limit);
-    auto token = b->arrive(limit);
-    b->wait(static_cast<gate::arrival_token&&>(token));
-    out[2] = 1;
-    b->~gate();
+    const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < count) {
+        constexpr auto limit = static_cast<unsigned long long>(asc::std::barrier<>::max());
+        output[i] = input[i] <= limit;
+    }
 }
 ```
 

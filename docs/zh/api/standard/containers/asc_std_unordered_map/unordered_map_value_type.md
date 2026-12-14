@@ -51,34 +51,47 @@ using entry_type =
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。遍历哈希表，用与迭代次序无关的求和得到频次加权标签和。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [9, 0, 10]。
 
 ```cpp
 #include <asc/std/unordered_map>
-#include <asc/std/type_traits>
-#include <functional>
-#include <memory>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U> struct rebind { using other = example_allocator<U>; };
-    example_allocator() = default;
-    template <class U> example_allocator(const example_allocator<U>&) noexcept {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_map<int, int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
 
-using entry_type = typename asc::std::unordered_map<int, int, ::std::hash<int>, ::std::equal_to<int>, example_allocator<::std::pair<const int, int>>>::value_type;
-static_assert(asc::std::is_same_v<decltype(::std::declval<entry_type>().first), const int>);
-static_assert(asc::std::is_same_v<decltype(::std::declval<entry_type>().second), int>);
-
-bool example()
+__global__ void group_unordered_map_value_type(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    const entry_type entry(7, 9);
-    return entry.first == 7 && entry.second == 9;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            Table::value_type entry(id, 1);
+            auto result = bins.insert(entry);
+            if (!result.second) {
+                ++result.first->second;
+            }
+        }
+    }
+    int result = 0;
+    for (auto it = bins.begin(); it != bins.end(); ++it) {
+        result += it->first * it->second;
+    }
+    output[row] = result;
 }
 ```
 

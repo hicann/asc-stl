@@ -145,15 +145,43 @@ template <>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：从最大值已平移的 logits 求权重
+
+每个 SIMT 线程处理一项记录。 输入示例 [-2, -1, 0]，输出约为 [0.13534, 0.36788, 1]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_exp(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::exp(0.0F);
-    return result == 1.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::exp(x));
+}
+```
+
+### SIMT 编程：生成复传播因子
+
+输入按实部、虚部交错存储。每个线程处理一个频点，写回变换后的实部和虚部。
+
+```cpp
+#include <asc/std/cmath>
+#include <asc/std/complex>
+
+__global__ void transform_iq_exp(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> z(input[2 * i], input[2 * i + 1]);
+    const auto result = asc::std::exp(z);
+    output[2 * i] = result.real();
+    output[2 * i + 1] = result.imag();
 }
 ```
 

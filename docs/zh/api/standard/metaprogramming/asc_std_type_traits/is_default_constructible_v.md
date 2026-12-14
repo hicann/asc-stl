@@ -49,12 +49,33 @@ inline constexpr bool is_default_constructible_v = is_default_constructible<T>::
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：构造局部累加或候选状态
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_default_constructible_v<int>) == true);
+namespace traits_is_default_constructible_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_default_constructible_v<T>);
+    T sum{};
+    sum += x;
+    sum += y;
+    return sum;
+}
+}
+
+__global__ void run_is_default_constructible_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_default_constructible_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

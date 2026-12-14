@@ -47,16 +47,34 @@ struct to_chars_result;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：在数值键后追加分隔符
+
+每线程从一个 0～999 的行号生成一个 4 字符键，前三个位置供十进制数字使用。`to_chars_result::ptr` 指向数字末尾，程序从该位置写冒号，剩余字节补空格。输入 `[7, 42, 123]` 得到 `["7:  ", "42: ", "123:"]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void make_record_keys(const unsigned* ids, char* keys, unsigned count)
 {
-    char text[4] = {};
-    asc::std::to_chars_result result = asc::std::to_chars(text, text + 4, 42);
-    return result.ec == asc::std::errc{} && result.ptr == text + 2 && text[0] == '4' && text[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char* first = keys + 4 * i;
+    const asc::std::to_chars_result r = asc::std::to_chars(first, first + 3, ids[i]);
+    if (r.ec == asc::std::errc{}) {
+        *r.ptr = ':';
+        for (char* p = r.ptr + 1; p != first + 4; ++p) {
+            *p = ' ';
+        }
+    } else {
+        for (unsigned col = 0; col < 4; ++col) {
+            first[col] = '*';
+        }
+    }
 }
 ```
 

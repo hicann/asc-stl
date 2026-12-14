@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the sine; r
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute quadrature oscillator components
+
+Generate the operator reference on the Host. Example input [0, 0.5, 1] yields approximately [0, 0.47943, 0.84147].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_sinl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::sinl(0.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::sinl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0), T(0.5), T(1)};
+    const T expected[] = {T(0), T(0.4794255386042), T(0.8414709848079)};
+    T output[3];
+    calculate_sinl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

@@ -76,17 +76,24 @@ using type = volatile tuple_element_t<Index, T>;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 按声明的字段类型组装描述符
+
+读出第二个字段的类型，用它保存非负步长，再与行号相乘。 一维网格每线程处理一条。输入 `[[2,8],[4,3]]` 得到 `[[16],[12]]`。
 
 ```cpp
 #include <asc/std/tuple>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_element_type(const int* input, int* output, unsigned count)
 {
-    using Tuple = asc::std::tuple<int, float>;
-    static_assert(asc::std::is_same_v<asc::std::tuple_element<1, Tuple>::type, float>);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Fields = asc::std::tuple<int, unsigned>;
+    const asc::std::tuple_element<1, Fields>::type stride = static_cast<unsigned>(row[1]);
+    output[i] = static_cast<int>(row[0] * stride);
 }
 ```
 

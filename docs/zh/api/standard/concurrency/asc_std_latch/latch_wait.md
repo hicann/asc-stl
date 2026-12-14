@@ -56,24 +56,38 @@ void wait() const noexcept;
 
 ## 调用示例
 
-用一个 SIMT 线程执行。`out` 指向可写入 2 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。wait() 无参数、返回 void。先把唯一一次到达计入，随后两次 wait() 都在计数为零时返回，不需要等待另一个线程调度执行。预期写入 `[1, 1]`。
+### SIMT 编程：等待行和就绪后计算中心化结果
+
+线程 0 先发布两个采样值之和并完成一次到达。线程 0 和 1 都通过同一个 `wait()` 后，分别写入两倍的中心化值 `2*x - sum`。输入 `[3,7]` 得到 `[-4,4]`。输入范围须使中间整数可表示。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::latch)` 与 `alignof(asc::std::latch)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_wait(int* out, void* storage)
+__global__ void center_sample_pair(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(1);
-    gate->count_down();
-    gate->wait();
-    out[0] = gate->try_wait();
-    gate->wait();
-    out[1] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(1);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0] + input[1];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane < 2) {
+        gate->wait();
+        output[lane] = 2 * input[lane] - partials[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~latch();
+    }
 }
 ```
 

@@ -58,22 +58,39 @@ Returns true when non-empty and false when empty; the conversion is explicit and
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Provide a view interface for borrowed sample windows
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
 
-template <class Object, class... Args>
-decltype(auto) example(Object& object, Args&&... args)
+namespace row_view_interface_operator_bool {
+struct Row : asc::std::ranges::view_interface<Row> {
+    int* start;
+    int* finish;
+    CANN_ASC_STL_API Row(int* a, int* b) : start(a), finish(b) {}
+    CANN_ASC_STL_API int* begin() const { return start; }
+    CANN_ASC_STL_API int* end() const { return finish; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    return object.operator bool(static_cast<Args&&>(args)...);
+    Row view(data, data + length);
+    return static_cast<bool>(view) ? view.front() : 0;
+}
 }
 
-bool verify_example()
+__global__ void process_view_interface_operator_bool(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
 {
-    int values[] = {1, 2};
-    asc::std::ranges::ref_view<int[2]> view(values);
-    return example(view);
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_view_interface_operator_bool::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

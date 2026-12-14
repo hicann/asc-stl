@@ -48,17 +48,23 @@ template<class Extents> class mapping;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+One thread handles each tile. Each input gives the tile height. Width is three. Compute the physical element offset for logical coordinate (1,1). Use row-major layout. Inputs [2,3] yield [4, 4].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_layout_right_mapping(const int* input, int* output, unsigned count)
 {
-    using shape = asc::std::extents<int, 2, 3>;
-    asc::std::layout_right::mapping<shape> mapping(shape{});
-    return mapping(1, 2) == 5 && mapping.stride(0) == 3 && mapping.stride(1) == 1 &&
-           mapping.required_span_size() == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_right::mapping<Shape>;
+    const Shape shape(input[row]);
+    const Mapping mapping(shape);
+    output[row] = mapping(1, 1);
 }
 ```
 

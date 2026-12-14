@@ -57,16 +57,28 @@ No parameters.
 
 ## Example
 
-The following Host example requires the toolchain to provide constant-evaluation detection and checks constant evaluation and an ordinary runtime call separately.
+### SIMT programming: Reuse stride calculation at compile time and runtime
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert(asc::std::is_constant_evaluated());
-
-bool example()
+namespace traits_is_constant_evaluated {
+template<class T>
+CANN_ASC_STL_API constexpr T evaluate(T x, T y)
 {
-    return !asc::std::is_constant_evaluated();
+    return asc::std::is_constant_evaluated() ? x * T(2) : x + x;
+}
+}
+
+__global__ void run_is_constant_evaluated(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_constant_evaluated::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -86,14 +86,25 @@ transform(range1, range2, output, function, projection1 = {}, projection2 = {});
 
 ## 调用示例
 
+### SIMT · 逐通道合并两路残差
+
+前后两个通道分别来自两个输入分支。按位置相加。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[6, 4], [3, 4]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_transform(const int* input, int* output, unsigned count)
 {
-    int left[] = {1, 2, 3}, right[] = {4, 5}, output[3]{};
-    auto result = asc::std::ranges::transform(left, right, output, [](int x, int y) { return x + y; });
-    return result.in1 == left + 2 && result.in2 == right + 2 && result.out == output + 2 && output[0] == 5 && output[1] == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const int left[2] = {values[0], values[1]};
+    const int right[2] = {values[2], values[3]};
+    asc::std::ranges::transform(left, right, output + 2 * i, [](int a, int b) { return a + b; });
 }
 ```
 

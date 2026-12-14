@@ -60,23 +60,23 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The device uses the C locale and takes a wint_t value. Lowercase letters start at a and end at z. The opening brace immediately after z is punctuation. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+00E9. The fixed device C locale returns zero for it. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT · mark word boundaries in a camel-case name
+
+Set the flag at an uppercase letter following a lowercase one. Each item contains 1 wide character value of type `wint_t`. Each thread examines its position and predecessor when present under the fixed device C locale. Input code units `[109, 121, 71, 80, 85]` yield `[0, 0, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswlower(__gm__ int* out)
+__global__ void wide_mark_camel_boundaries(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswlower(L'a') != 0;
-    out[1] = s::iswlower(L'z') != 0;
-    out[2] = s::iswlower(L'{') != 0;
-    out[3] = s::iswlower(WEOF) != 0;
-    out[4] = s::iswlower(0xe9u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = i != 0 && asc::std::iswlower(input[i - 1]) && asc::std::iswupper(input[i]);
 }
 ```
-
 
 ## Related APIs
 

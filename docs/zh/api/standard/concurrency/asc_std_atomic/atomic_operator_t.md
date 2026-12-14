@@ -57,16 +57,38 @@ asc::std::atomic::operator T() const noexcept;
 
 ## 调用示例
 
-以下 Host 片段演示原子操作；设备端对象须放在本页规定的有效内存空间。
+### SIMT 编程：维护分块有效元素数
+
+线程 0 发布新的分块长度，线程 1 用隐式转换支持的原子读取取回长度。输入 [3,8] 输出 [3,8]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_operator_t_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{7};
-    const int observed = value;
-    return observed == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = static_cast<int>(*cell);
+        cell->store(input[1]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = static_cast<int>(*cell);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

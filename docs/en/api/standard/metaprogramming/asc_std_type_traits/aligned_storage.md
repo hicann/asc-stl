@@ -50,17 +50,34 @@ using DefaultStorage = asc::std::aligned_storage<16>::type;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Stage a fixed-width descriptor by its byte representation
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the intersected masks.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-void use_trait()
+namespace traits_aligned_storage {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // _t is the same as ::type; the storage size is rounded up to the alignment value
-    static_assert(asc::std::is_same_v<asc::std::aligned_storage_t<16, 4>, asc::std::aligned_storage<16, 4>::type>);
-    static_assert(sizeof(asc::std::aligned_storage_t<16, 4>) == 16);
-    static_assert(alignof(asc::std::aligned_storage_t<16, 4>) == 4);
+    using Storage = typename asc::std::aligned_storage<sizeof(T), alignof(T)>::type;
+    Storage bytes;
+    asc::std::memcpy(&bytes, &x, sizeof(T));
+    T restored{};
+    asc::std::memcpy(&restored, &bytes, sizeof(T));
+    return restored & y;
+}
+}
+
+__global__ void run_aligned_storage(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_aligned_storage::evaluate(left[i], right[i]);
+    }
 }
 ```
 

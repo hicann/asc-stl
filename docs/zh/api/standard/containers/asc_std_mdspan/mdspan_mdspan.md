@@ -353,20 +353,26 @@ explicit constexpr mdspan(
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一个分块。每个分块为 2×3，物理行跨度为 4 个 int，末尾的 99 或 88 是填充，不能进入计算。取末列两项的和。 输入 [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] 时输出 [9, 90]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_mdspan_mdspan(const int* input, int* output, unsigned count)
 {
-    int storage[6] = {1, 2, 0, 0, 3, 4};
-    using shape_type = asc::std::extents<asc::std::size_t, 2, 2>;
-    const asc::std::array<asc::std::size_t, 2> strides{{4, 1}};
-    const asc::std::layout_stride::mapping<shape_type> mapping(shape_type{}, strides);
-    const asc::std::mdspan<int, shape_type, asc::std::layout_stride> view(storage, mapping);
-    return view.size() == 4 && mapping.required_span_size() == 6 && view(1, 1) == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch, View::accessor_type{});
+    output[row] = tile(0, 2) + tile(1, 2);
 }
 ```
 

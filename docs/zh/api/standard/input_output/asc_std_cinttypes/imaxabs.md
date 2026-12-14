@@ -58,25 +58,26 @@ constexpr intmax_t imaxabs(intmax_t value) noexcept;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 4 个 `int`。负数 −17、零和正数 17 的绝对值分别是 17、0、17。最大正数的相反数仍然可安全取绝对值。这台设备上再小 1 的最小负数没有可表示的绝对值，示例不传入该值。预期写入 `[17, 0, 17, 1]`。
+### SIMT 编程：判断采样位置是否匹配
+
+对齐两列采样记录时，每个线程比较一对 32 位有符号横坐标。先将坐标扩展成 `asc::std::intmax_t` 再相减，差值的绝对值最大为 4294967295，在 950PR 上可表示。偏差不超过 `radius` 时写 1，否则写 0。
+
+`actual`、`expected` 和 `match` 均有 `count` 个元素。使用一维网格覆盖全部记录，额外的线程直接返回。例如 `actual = [-3, 12, 5]`、`expected = [0, 10, 5]`、`radius = 2` 时，绝对偏差为 `[3, 2, 0]`，`match` 得到 `[0, 1, 1]`。
 
 ```cpp
 #include <asc/std/cinttypes>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_imaxabs(__gm__ int* out)
+__global__ void match_sample_positions(const int* actual, const int* expected, unsigned* match,
+                                       unsigned count, unsigned radius)
 {
-    using T = s::intmax_t;
-    constexpr T highest = s::numeric_limits<T>::max();
-    out[0] = static_cast<int>(s::imaxabs(T{-17}));
-    out[1] = static_cast<int>(s::imaxabs(T{0}));
-    out[2] = static_cast<int>(s::imaxabs(T{17}));
-    out[3] = s::imaxabs(-highest) == highest;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::intmax_t delta = static_cast<asc::std::intmax_t>(actual[i]) - expected[i];
+    match[i] = asc::std::imaxabs(delta) <= radius;
 }
 ```
-
 
 ## 关联API
 

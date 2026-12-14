@@ -47,17 +47,33 @@ struct from_chars_result;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Resume parsing tensor coordinates at the stop pointer
+
+A five-character record contains a decimal row, a colon and a decimal column. The first result’s `ptr` locates the separator. The second conversion starts immediately after it. A thread writes the coordinate pair on success and two −1 values on error. Records `"12:34"`, `"7:005"` and `"1x:34"` give `[12, 34]`, `[7, 5]` and `[-1, -1]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void parse_tensor_coordinates(const char* records, int* coords, unsigned count)
 {
-    const char text[] = "42";
-    int value = 0;
-    asc::std::from_chars_result result = asc::std::from_chars(text, text + 2, value);
-    return result.ec == asc::std::errc{} && result.ptr == text + 2 && value == 42;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = records + 5 * i;
+    const char* last = first + 5;
+    unsigned row = 0, col = 0;
+    const asc::std::from_chars_result r = asc::std::from_chars(first, last, row);
+    bool valid = r && r.ptr < last && *r.ptr == ':';
+    if (valid) {
+        const auto c = asc::std::from_chars(r.ptr + 1, last, col);
+        valid = c && c.ptr == last;
+    }
+    coords[2 * i] = valid ? static_cast<int>(row) : -1;
+    coords[2 * i + 1] = valid ? static_cast<int>(col) : -1;
 }
 ```
 

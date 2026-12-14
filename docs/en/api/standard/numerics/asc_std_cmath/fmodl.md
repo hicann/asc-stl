@@ -65,15 +65,36 @@ The return type is determined per prototype (`long double`). Returns the remaind
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute periodic offsets retaining direction
+
+Generate the operator reference on the Host. Example input [-3.5, 0, 3.5] yields approximately [-1.5, 0, 1.5].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_fmodl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::fmodl(5.0L, 2.0L);
-    return result == 1.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::fmodl(x,T(2)));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-3.5), T(0), T(3.5)};
+    const T expected[] = {T(-1.5), T(0), T(1.5)};
+    T output[3];
+    calculate_fmodl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

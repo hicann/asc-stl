@@ -46,19 +46,28 @@ template<class T> struct is_bind_expression;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Bind the channel calibration parameter
+
+Bind the channel bias to an addition and supply the sample at invocation time.
 
 ```cpp
 #include <asc/std/functional>
 
-int add(int left, int right) { return left + right; }
-
-bool example()
+namespace functional_is_bind_expression {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    auto bound = asc::std::bind(add, asc::std::placeholders::_1, 2);
-    static_assert(asc::std::is_bind_expression<decltype(bound)>::value);
-    static_assert(!asc::std::is_bind_expression<int>::value);
-    return bound(3) == 5;
+    auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
+    static_assert(asc::std::is_bind_expression<decltype(add_bias)>::value);
+    return add_bias(x);
+}
+}
+
+__global__ void apply_is_bind_expression(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_is_bind_expression::apply(input[i], parameter[i]);
+    }
 }
 ```
 

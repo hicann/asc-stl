@@ -246,18 +246,43 @@ template <class Duration2>
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 时间窗
+
+比较输入秒数与 2000 毫秒阈值，按 > 的结果生成派发标记。 输入 [2, 7, -2]，按行输出 [0, 1, 0]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_greater(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::seconds left{1};
-    const asc::std::chrono::milliseconds right{1000};
-    const auto earlier = asc::std::chrono::year{2024} / asc::std::chrono::month{2};
-    const auto later = asc::std::chrono::year{2024} / asc::std::chrono::month{3};
-    return (left > right) == false && (earlier > later) == false;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const asc::std::chrono::milliseconds cutoff{2000};
+    output[row] = lag > cutoff;
+}
+```
+
+### SIMT 日历排程
+
+输入每行含年、月。按日历年月与 2025 年 1 月用 > 比较，决定该月份分区是否进入任务。输入 (2024,12)、(2025,1)、(2025,2) 返回 [0, 0, 1]。
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void calendar_greater(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto planned = asc::std::chrono::year{input[2 * row]} / asc::std::chrono::month{static_cast<unsigned>(input[2 * row + 1])};
+    const auto cutoff = asc::std::chrono::year{2025} / asc::std::chrono::January;
+    output[row] = planned > cutoff;
 }
 ```
 

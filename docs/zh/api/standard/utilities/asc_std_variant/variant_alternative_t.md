@@ -46,16 +46,25 @@ template<::std::size_t Index, class T> using variant_alternative_t = typename va
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT · 按分支声明的类型计算半尺度
+
+用第 1 个分支的类型完成浮点换算，再输出量化后的整数尺度。 一维网格每线程处理一条。输入 `[[2],[8]]` 得到 `[[1],[4]]`。
 
 ```cpp
 #include <asc/std/variant>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_variant_alternative_t(const int* input, int* output, unsigned count)
 {
-    using selected = asc::std::variant_alternative_t<0, asc::std::variant<int, float>>;
-    static_assert(asc::std::is_same_v<selected, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Parameter = asc::std::variant<int, float>;
+    using Scale = asc::std::variant_alternative_t<1, Parameter>;
+    const Scale scale = static_cast<Scale>(raw) * 0.5f;
+    output[i] = static_cast<int>(scale);
 }
 ```
 

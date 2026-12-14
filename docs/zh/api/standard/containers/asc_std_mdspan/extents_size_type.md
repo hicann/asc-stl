@@ -47,15 +47,27 @@ using size_type = make_unsigned_t<index_type>;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一个分块。每行输入是一块张量的实际高度，宽度为 3。构造形状并计算该块元素数，高度为 0 时跳过。 输入 [2,0,3] 时输出 [6, 0, 9]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using shape_type = asc::std::extents<int, 2, 3>;
-static_assert(asc::std::is_same_v<shape_type::size_type, unsigned int>);
-static_assert(asc::std::is_unsigned_v<shape_type::size_type>);
+__global__ void tensor_extents_size_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const int height = input[row];
+    Shape shape(height);
+    Shape::size_type elements = 1;
+    for (Shape::rank_type axis = 0; axis < Shape::rank(); ++axis) {
+        elements *= shape.extent(axis);
+    }
+    output[row] = static_cast<int>(elements);
+}
 ```
 
 ## 关联API

@@ -79,19 +79,31 @@ constexpr reference unchecked_push_back(T&& value);
 
 ## Example
 
-The following Host snippet demonstrates the call with a concrete capacity or dimension; the object and indices must satisfy the constraints on this page.
+Each thread handles four routing scores in one row. Negative scores are invalid. Round odd scores up to an even value before appending. Four inputs generate at most four candidates. Append directly and report the last score, or -1 for an empty row. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [8, -1, 2].
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_unchecked_push_back(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::inplace_vector<int, 8>;
-    sequence values;
-    values.unchecked_push_back(7);
-    values.unchecked_push_back(9);
-    return values.size() == 2 && values[0] == 7 && values[1] == 9;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            if (score % 2 == 0) {
+                scores.unchecked_push_back(score);
+            } else {
+                scores.unchecked_push_back(score + 1);
+            }
+        }
+    }
+    output[row] = scores.empty() ? -1 : scores.back();
 }
 ```
 

@@ -66,20 +66,24 @@ template<class T> [[nodiscard]] constexpr T bit_ceil(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 5 个 `int`。输入显式取 8 位无符号整数。向上取到 2 的幂。0 返回 1，恰好为 2 的幂时保留原值，9 取到 16。只传入向上取整后仍可表示的值。对 8 位 unsigned char，127 取到 128，128 本身仍合法；129 的下一个二次幂无法表示。预期依次写入 `[1, 8, 16, 128, 128]`。
+### SIMT 编程：确定每行归约所需的叶子数
+
+归约树为每行分配数量为 2 的幂的叶子，空行也保留一个中性元素的位置。一个线程读取一个 8 位行长，返回能容纳其全部元素的最小树宽。输出也是 8 位，行长超过 128 时以 0 标记超出容量并跳过 `bit_ceil`。输入 `[0, 8, 9, 127, 128, 129]`，得到 `[1, 8, 16, 128, 128, 0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_ceil(__gm__ int* out)
+__global__ void reduction_widths(const unsigned char* lengths, unsigned char* widths, unsigned count)
 {
-    out[0] = s::bit_ceil(static_cast<unsigned char>(0));
-    out[1] = s::bit_ceil(static_cast<unsigned char>(8));
-    out[2] = s::bit_ceil(static_cast<unsigned char>(9));
-    out[3] = s::bit_ceil(static_cast<unsigned char>(127));
-    out[4] = s::bit_ceil(static_cast<unsigned char>(128));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned char length = lengths[i];
+    widths[i] = length <= 128 ? asc::std::bit_ceil(length) : 0;
 }
 ```
 

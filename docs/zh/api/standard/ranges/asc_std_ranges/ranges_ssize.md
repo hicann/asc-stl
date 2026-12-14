@@ -55,22 +55,33 @@ using object_type = decltype(asc::std::ranges::ssize);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 编程：提取有效行的边界或统计量
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 取最后一个有效样本，空行写 0。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -4。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/type_traits>
-#include <asc/std/cstddef>
 
-struct example_range {
-    unsigned char size() const noexcept { return 3; }
-};
-
-bool example()
+namespace row_ssize {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    const auto count = asc::std::ranges::ssize(example_range{});
-    static_assert(asc::std::is_same_v<asc::std::remove_cv_t<decltype(count)>, asc::std::ptrdiff_t>);
-    return count == 3;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    const auto count = asc::std::ranges::ssize(view);
+    return count == 0 ? 0 : data[count - 1];
+}
+}
+
+__global__ void process_ssize(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_ssize::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

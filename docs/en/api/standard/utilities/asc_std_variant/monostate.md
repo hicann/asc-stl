@@ -46,15 +46,26 @@ struct monostate;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Represent an uninitialized field
+
+Use monostate as the first alternative for an empty configuration. Positive inputs engage the numeric alternative. One thread handles each record. Input `[[0],[4]]` gives `[[-1],[4]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_monostate(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<asc::std::monostate, int> value;
-    return value.index() == 0 && asc::std::get<0>(value) == asc::std::monostate{};
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<asc::std::monostate, int> parameter;
+    if (raw > 0) {
+        parameter.emplace<1>(raw);
+    }
+    output[i] = asc::std::holds_alternative<asc::std::monostate>(parameter) ? -1 : asc::std::get<1>(parameter);
 }
 ```
 

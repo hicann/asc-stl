@@ -46,21 +46,31 @@ template<class T> struct is_nothrow_move_assignable;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Update a local reduction candidate
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_nothrow_move_assignable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct throws {
-        throws& operator=(throws&&) { throw 0; }
-    };
-    // Positive example: move assignment of int does not throw
-    static_assert(asc::std::is_nothrow_move_assignable<int>::value);
-    static_assert(asc::std::is_nothrow_move_assignable_v<int>);
-    // Counterexample: the move assignment operator may throw
-    static_assert(!asc::std::is_nothrow_move_assignable_v<throws>);
+    static_assert(asc::std::is_nothrow_move_assignable<T>::value);
+    T candidate{};
+    candidate = static_cast<T&&>(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_nothrow_move_assignable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_nothrow_move_assignable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

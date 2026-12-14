@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the error f
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute GELU activations
+
+Generate the operator reference on the Host. Example input [-1, 0, 2] yields approximately [-0.15866, 0, 1.9545].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_erfl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::erfl(0.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(T(0.5)*x*(T(1)+asc::std::erfl(x*T(0.7071067811865475244))));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1), T(0), T(2)};
+    const T expected[] = {T(-0.15865525393146), T(0), T(1.9544997361036)};
+    T output[3];
+    calculate_erfl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

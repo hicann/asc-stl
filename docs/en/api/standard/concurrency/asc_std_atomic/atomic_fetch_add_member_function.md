@@ -65,26 +65,38 @@ T fetch_add(T value, memory_order order = memory_order_seq_cst) noexcept;
 
 ## Example
 
-For a parallel bucket scatter, initialize each bucket counter to zero before
-workers start. Each valid item reserves a distinct slot using
-`slot = counters[bucket].fetch_add(1, memory_order_relaxed)` and writes its index
-to that bucket's preallocated output window. Ensure enough capacity and avoid
-counter overflow. The returned slot does not publish the later payload write:
-consume the output only after thread joins or kernel/stream completion, or use a
-separate correctly synchronized publication protocol. Arrival order within a
-bucket is unspecified. An independent check should compare each bucket's count
-and item multiset rather than require stable input order.
+### SIMT programming: Reserve offsets in a compact output
 
-The following Host snippet demonstrates the atomic operation; device-side objects must be placed in a valid memory space as specified on this page.
+Threads 0 and 1 update the same global state in successive rounds. The first two outputs are the values before each update and the last is the final state. Input [4,3,5] gives [4,7,12].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_fetch_add_member_function_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{5};
-    const auto before = value.fetch_add(3, asc::std::memory_order_relaxed);
-    return before == 5 && value.load() == 8;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = cell->fetch_add(input[1]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = cell->fetch_add(input[2], asc::std::memory_order_relaxed);
+        output[2] = cell->load();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

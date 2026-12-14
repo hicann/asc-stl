@@ -40,15 +40,45 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 1 个 `int`。读取目标工具链给出的舍入模式。该环境回读 1，表示取最近值；该宏本身不区分距离相等时的舍入规则。950PR 上预期依次写入 `[1]`。
+### SIMD 编程：选择量化舍入补偿表
+
+每组输入包含两张表，每张表为八个 `int`。第一张供取最近值的舍入模式使用，第二张是其他模式或舍入方向未知时的备用表。每个向量核根据 `FLT_ROUNDS` 选择一张表，将 32 字节补偿系数从 GM 经 UB 搬到输出，供下一阶段使用。输入和输出按 32 字节对齐，每组启动一个核。本次 950PR 上 `FLT_ROUNDS` 为 `1`，输出等于第一张表。
+
+```cpp
+#include <asc/std/cfloat>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void select_rounding_table(__gm__ int* tables, __gm__ int* output, unsigned groups)
+{
+    asc_init();
+    const unsigned group = block_idx;
+    if (group >= groups) {
+        return;
+    }
+    const unsigned offset = FLT_ROUNDS == 1 ? 0 : 8;
+    __ubuf__ int selected[8];
+    asc_copy_gm2ub(selected, tables + 16 * static_cast<unsigned long long>(group) + offset, sizeof(selected));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * static_cast<unsigned long long>(group), selected, sizeof(selected));
+    asc_sync();
+}
+```
+
+### SIMT 编程：核验每个通道的舍入要求
+
+量化前，每个线程检查一个通道要求的舍入方向。若当前方向已知且与要求相同，写出 1，否则写出 0。本次配置下，输入 `[-1, 0, 1, 2]` 得到 `[0, 0, 1, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_rounds(__gm__ int* out)
+__global__ void validate_rounding_modes(const int* requested, int* matches, unsigned count)
 {
-    const int rounding = FLT_ROUNDS;
-    out[0] = rounding;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        const int rounding = FLT_ROUNDS;
+        matches[i] = rounding >= 0 && requested[i] == rounding;
+    }
 }
 ```
 

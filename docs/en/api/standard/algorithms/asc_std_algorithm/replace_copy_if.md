@@ -82,18 +82,23 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Replace low confidence scores
+
+Set scores below three to zero and retain all higher scores. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[9, 0, 6, 0], [0, 3, 0, 4]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_replace_copy_if(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::replace_copy_if(values, values + 8, output, predicate, 9);
-    return result == output + 8 && output[1] == 9 && output[0] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::replace_copy_if(row, row + 4, dest, [](int x) { return x < 3; }, 0);
 }
 ```
 

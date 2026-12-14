@@ -59,18 +59,24 @@ No parameters.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Each schedule record supplies year, month, day in that order. Validate the calendar rule before dispatch, emitting one for a valid rule or zero for an invalid rule. Inputs [2024, 2, 29, 2025, 2, 14, 2025, 2, 32] produce [1, 1, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_day_ok(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::year_month_day leap{
-        asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::day{29}};
-    const asc::std::chrono::year_month_day ordinary{
-        asc::std::chrono::year{2023}, asc::std::chrono::month{2}, asc::std::chrono::day{29}};
-    return leap.ok() && !ordinary.ok();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[3 * row];
+    const unsigned month = static_cast<unsigned>(input[3 * row + 1]);
+    const unsigned day = static_cast<unsigned>(input[3 * row + 2]);
+    using Rule = asc::std::chrono::year_month_day;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::day{day}};
+    output[row] = rule.ok() ? 1 : 0;
 }
 ```
 

@@ -47,19 +47,31 @@ template<class T> struct underlying_type;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：编码融合算子的枚举模式
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_underlying_type {
+enum class Blend : unsigned { add, subtract };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    enum class sample_enum : unsigned int { value };
-    // 正例：固定底层类型为 unsigned int 的枚举
-    static_assert(asc::std::is_same_v<asc::std::underlying_type_t<sample_enum>, unsigned int>);
-    static_assert(asc::std::is_same_v<typename asc::std::underlying_type<sample_enum>::type, unsigned int>);
-    // 反例：底层类型不是 int
-    static_assert(!asc::std::is_same_v<asc::std::underlying_type_t<sample_enum>, int>);
+    using Code = typename asc::std::underlying_type<Blend>::type;
+    const Code code = static_cast<Code>(x < 0 ? Blend::subtract : Blend::add);
+    return code == 0 ? x + y : x - y;
+}
+}
+
+__global__ void run_underlying_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_underlying_type::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -65,23 +65,26 @@ wchar_t* wcstok(wchar_t* input, const wchar_t* delimiters, wchar_t** state) noex
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 按分隔符解析第二个字段
+
+在可写的线程局部副本中切分逗号分隔的宽字符串。两次调用复用同一状态指针。返回第二个字段的首字符，缺失写 -1。 一维网格每线程处理一行。输入 `[65,44,66,0,65,0,0,0]` 得到 `[66,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * input, const wchar_t * delimiters, wchar_t ** state)
+__global__ void second_token(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcstok(input, delimiters, state);
-}
-
-bool verify_example()
-{
-    wchar_t input[] = L"ab,cd";
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t text[4];
+    asc::std::wmemcpy(text, input + 4 * i, 4);
     wchar_t* state = nullptr;
-    wchar_t* first = example(input, L",", &state);
-    wchar_t* second = example(nullptr, L",", &state);
-    return first == input && first[0] == L'a' && first[2] == 0 && second == input + 3 && second[0] == L'c' && example(nullptr, L",", &state) == nullptr;
+    asc::std::wcstok(text, L",", &state);
+    const wchar_t* second = asc::std::wcstok(nullptr, L",", &state);
+    output[i] = second ? static_cast<int>(*second) : -1;
 }
 ```
 

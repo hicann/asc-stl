@@ -107,21 +107,22 @@ template <class InputIterator1, class InputIterator2>
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 检查稀疏行是否包含全部查询项
+
+前四个整数是有序稀疏键，后两个是有序查询键。重复查询要求同样的重复次数。一维网格每线程处理一行。输入行 `[1, 2, 2, 4, 2, 2], [1, 2, 3, 4, 2, 2]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_includes(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::includes(values, values + 8, other, other + 8);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 6 * i;
+    output[i] = asc::std::includes(row, row + 4, row + 4, row + 6);
 }
 ```
 

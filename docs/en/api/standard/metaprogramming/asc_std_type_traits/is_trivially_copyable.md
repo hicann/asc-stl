@@ -46,24 +46,30 @@ template<class T> struct is_trivially_copyable;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Construct local accumulator or candidate state
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_trivially_copyable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct custom_copy {
-        custom_copy(const custom_copy&) {}
-    };
-    struct plain {
-        int value;
-    };
-    // Positive example: int and a class containing only int members are trivially copyable
-    static_assert(asc::std::is_trivially_copyable<int>::value);
-    static_assert(asc::std::is_trivially_copyable_v<plain>);
-    // Counterexample: a class with a user-provided copy constructor is not trivially copyable
-    static_assert(!asc::std::is_trivially_copyable_v<custom_copy>);
+    static_assert(asc::std::is_trivially_copyable<T>::value);
+    T candidate(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_trivially_copyable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_trivially_copyable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

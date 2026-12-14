@@ -8,7 +8,7 @@
 #include <asc/std/cassert>
 ```
 
-[断言示例](assert.md) 用计数器说明 `NDEBUG` 如何控制条件是否求值。启用断言时，失败的条件会中止当前 Kernel 的正常执行。
+[断言示例](assert.md) 展示在分块搬运前检查行间距，以及在 SIMT 线程读取特征值前检查索引。
 
 ## API列表
 

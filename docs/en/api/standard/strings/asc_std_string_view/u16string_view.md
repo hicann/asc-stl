@@ -49,15 +49,22 @@ using u16string_view = basic_string_view<char16_t>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT Locate a two-code-unit UTF-16 marker
+
+Each thread reads four char16_t units. U+1F600 occupies the UTF-16 surrogate pair [0xD83D, 0xDE00]. Search for the sequence and return its starting code-unit index or 4 on a miss. Input [65, 0xD83D, 0xDE00, 66] yields 1. A row containing only the first surrogate yields 4.
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void utf16_marker(const char16_t* input, unsigned* output, unsigned count)
 {
-    asc::std::u16string_view text(u"abc");
-    return text.size() == 3 && text[1] == u'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::u16string_view row(input + 4 * i, 4);
+    const auto pos = row.find(u"\U0001F600");
+    output[i] = static_cast<unsigned>(pos == asc::std::u16string_view::npos ? row.size() : pos);
 }
 ```
 

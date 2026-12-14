@@ -51,14 +51,41 @@ using borrowed_subrange_t = enable_if_t<range<R>,
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Read samples using the range’s associated types
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/type_traits>
 
-using result = asc::std::ranges::borrowed_subrange_t<int (&)[3]>;
-static_assert(asc::std::is_same_v<result, asc::std::ranges::subrange<int*>>);
+namespace row_borrowed_subrange_t {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    asc::std::ranges::borrowed_subrange_t<Row> selected = view;
+    int result = 0;
+    int weight = 1;
+    auto it = selected.begin();
+    const auto stop = selected.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_borrowed_subrange_t(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_borrowed_subrange_t::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## Related APIs

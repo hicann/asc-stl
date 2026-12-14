@@ -63,22 +63,23 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。dst 是有五个位置的可写 char 数组，原字符串为 a；src 是只读字符串 bc。追加后得到 abc 及结束符，额外的第五个位置保持原值。返回值仍指向 dst 起点。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：构造带数据类型的通道标签
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。输入每槽 6 字节，内有以零终止的通道名，最多 5 个字符。输出每槽 10 字节，足以容纳原名、三个后缀字符和新的终止符。先复制得到已终止的目标字符串，再追加 `:U8`。输入 `["Y","RGB",""]` 得到 `["Y:U8","RGB:U8",":U8"]`。源和目标互不重叠。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcat(__gm__ int* out)
+__global__ void add_layout_suffix(const char* names, char* tagged, unsigned count)
 {
-    char dst[5] = {'a', '\0', '?', '?', '?'};
-    const char src[] = {'b', 'c', '\0'};
-    char* result = s::strcat(dst, src);
-    out[0] = result == dst;
-    out[1] = dst[0] == 'a' && dst[1] == 'b';
-    out[2] = dst[2] == 'c' && dst[3] == '\0';
-    out[3] = dst[4] == '?';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto name = names + 6 * i;
+    auto label = tagged + 10 * i;
+    asc::std::strcpy(label, name);
+    asc::std::strcat(label, ":U8");
 }
 ```
 

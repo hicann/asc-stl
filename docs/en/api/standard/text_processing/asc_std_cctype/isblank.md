@@ -60,25 +60,29 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The function takes an int code representable by unsigned char. Space and horizontal tab provide horizontal spacing. Newline is whitespace but fails this particular check. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT programming · skip horizontal field padding
+
+Each field has four bytes. Find the first byte following any leading spaces or tabs and output its offset, or four for an all-padding field. A newline is a record separator and ends the scan. Cover `count` items with a one-dimensional grid. The input has `4 × count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isblank(__gm__ int* out)
+__global__ void skip_field_padding(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isblank(' ') != 0;
-    out[1] = s::isblank('\t') != 0;
-    out[2] = s::isblank('\n') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::isblank(high_byte) != 0;
-    out[4] = s::isblank(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    unsigned offset = 0;
+    while (offset < 4 && asc::std::isblank(input[4 * i + offset])) {
+        ++offset;
+    }
+    output[i] = static_cast<unsigned char>(offset);
 }
 ```
 
+`"  42"`, `"\tX  "`, `"    "`, `"\n123"` → `[2, 1, 4, 0]`.
 
 ## Related APIs
 

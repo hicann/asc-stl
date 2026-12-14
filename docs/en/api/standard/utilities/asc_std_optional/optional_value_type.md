@@ -49,16 +49,27 @@ using value_type = T;
 
 ## Example
 
-The following Host example checks the alias or tag result with concrete types and an independent expectation.
+### SIMT · Use the payload type for capacity calculation
+
+Use the optional value_type for an element count and store zero when missing. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[0]]`.
 
 ```cpp
 #include <asc/std/optional>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_optional_value_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::optional<int>::value_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    const asc::std::optional<int>::value_type elements = extent.value_or(0);
+    output[i] = elements;
 }
 ```
 

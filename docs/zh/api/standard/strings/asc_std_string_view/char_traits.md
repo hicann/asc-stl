@@ -48,16 +48,29 @@ template<class CharT> class char_traits;
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+### SIMT 移除标签的命名空间前缀
+
+每条记录和每条输出固定 6 个 char。每线程用 copy 读入一行，用 find 查找第一个冒号；找到后用 move 将其后的字节前移，再用 assign 将尾部填为空格。move 允许源和目的重叠。输入 "a:relu" 得到 "relu  "，"linear" 保持原样。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void strip_namespace(const char* input, char* output, unsigned count)
 {
-    using T = asc::std::char_traits<char>;
-    return T::length("abc") == 3 && T::eq('a', 'a') && T::lt('a', 'b') &&
-        asc::std::char_traits<char16_t>::compare(u"\u00FF", u"\u0100", 1) < 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Traits = asc::std::char_traits<char>;
+    char tag[6];
+    Traits::copy(tag, input + 6 * i, 6);
+    const char* colon = Traits::find(tag, 6, ':');
+    if (colon != nullptr) {
+        const auto length = (tag + 6) - (colon + 1);
+        Traits::move(tag, colon + 1, length);
+        Traits::assign(tag + length, 6 - length, ' ');
+    }
+    Traits::copy(output + 6 * i, tag, 6);
 }
 ```
 

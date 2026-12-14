@@ -38,25 +38,29 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。先检查修订宏是否定义、是否至少达到 201907L，再对 int[2] 使用 to_array。当前实现写入年月整数 201907 和复制所得的第二个值 4。预期写入 `[201907, 4]`。
+每线程组装行长度和 4 个保护元素。版本达到 to_array 所需修订时，用数组生成两段长度；较早配置直接相加。 输入 [3, 0, 8]，输出 [7, 4, 12]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
 #include <asc/std/array>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_feature_test_macros(__gm__ int* out)
+__global__ void select_feature_test_macros(const int* input, int* output, unsigned count)
 {
-    #if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
-    int source[]{2, 4};
-    auto values = s::to_array(source);
-    out[0] = static_cast<int>(CANN_ASC_STL_LIB_to_array);
-    out[1] = values[1];
-    #else
-    out[0] = 0;
-    out[1] = 0;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int width = input[row];
+#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+    int segments[] = {width, 4};
+    const auto lengths = asc::std::to_array(segments);
+    output[row] = lengths[0] + lengths[1];
+#else
+    output[row] = width + 4;
+#endif
 }
 ```
 

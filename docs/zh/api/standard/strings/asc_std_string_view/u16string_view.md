@@ -49,15 +49,22 @@ using u16string_view = basic_string_view<char16_t>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 查找 UTF-16 双码元标记
+
+每线程读取 4 个 char16_t 码元。标记 U+1F600 在 UTF-16 中是一对代理码元 [0xD83D, 0xDE00]。从头查找该序列，返回起始码元下标，未匹配返回 4。输入 [65, 0xD83D, 0xDE00, 66] 输出 1；只有第一个代理码元的记录输出 4。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void utf16_marker(const char16_t* input, unsigned* output, unsigned count)
 {
-    asc::std::u16string_view text(u"abc");
-    return text.size() == 3 && text[1] == u'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::u16string_view row(input + 4 * i, 4);
+    const auto pos = row.find(u"\U0001F600");
+    output[i] = static_cast<unsigned>(pos == asc::std::u16string_view::npos ? row.size() : pos);
 }
 ```
 

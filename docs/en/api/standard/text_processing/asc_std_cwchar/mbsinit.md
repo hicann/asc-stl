@@ -64,20 +64,25 @@ int mbsinit(const mbstate_t* state) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Check the conversion state at record boundaries
+
+Use one zero-initialized state per thread. Commit a byte tag only when conversion succeeds and the state is initial at the record boundary. Use a one-dimensional grid, one thread per record. `[65,0,255]` gives `[1,1,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const asc::std::mbstate_t * state)
+__global__ void finish_text_stream(const int* input, int* output, unsigned count)
 {
-    return asc::std::mbsinit(state);
-}
-
-bool verify_example()
-{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
     asc::std::mbstate_t state{};
-    return example(&state) != 0;
+    const char byte = static_cast<char>(input[i]);
+    wchar_t tag{};
+    const auto used = asc::std::mbrtowc(&tag, &byte, 1, &state);
+    output[i] = used != static_cast<asc::std::size_t>(-1) && asc::std::mbsinit(&state);
 }
 ```
 

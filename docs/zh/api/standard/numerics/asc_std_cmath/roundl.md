@@ -64,15 +64,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：将连续坐标变成整数网格坐标
+
+Host 侧为算子生成参考输出。 输入示例 [-1.5, 0, 2.5]，输出约为 [-2, 0, 3]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_roundl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::roundl(2.5L);
-    return result == 3.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::roundl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1.5), T(0), T(2.5)};
+    const T expected[] = {T(-2), T(0), T(3)};
+    T output[3];
+    calculate_roundl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

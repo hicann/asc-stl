@@ -8,6 +8,8 @@
 #include <asc/std/random>
 ```
 
+[set_counter](philox_engine_set_counter.md) 按输出序号恢复掩码，[generate_canonical](generate_canonical.md) 生成乘性扰动，[uniform_int_distribution](uniform_int_distribution.md) 选择离散增益档位。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

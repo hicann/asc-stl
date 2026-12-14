@@ -83,17 +83,37 @@ friend constexpr difference_type operator-(iterator left, iterator right);
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Broadcast a gain across a valid row width
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Locate a valid broadcast position with the iterator, returning zero for an empty block. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
 
-bool example()
+namespace row_repeat_view_iterator_operator_minus {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    auto view = asc::std::ranges::views::repeat(7, 4);
-    const auto first = view.begin();
-    const auto result = (first + 3) - 1;
-    return result - first == 2 && *result == 7;
+    asc::std::ranges::repeat_view<int, int> view(data[0], static_cast<int>(length));
+    if (view.begin() == view.end()) {
+        return 0;
+    }
+    auto current = view.begin();
+    const auto finish = view.end();
+    const auto last = finish - 1;
+    return *last;
+}
+}
+
+__global__ void process_repeat_view_iterator_operator_minus(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_repeat_view_iterator_operator_minus::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

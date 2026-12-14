@@ -40,18 +40,62 @@ Compare directly with `INT_MIN` when checking this bound. Keep signed arithmetic
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<int>::lowest()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Max-pool pairs
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Max-pool consecutive integer pairs at stride two. Each thread initializes its local maximum to `INT_MIN` and visits the two samples assigned to it. The input holds `2 × count` entries, the output holds `count`. `[-8,-4,INT_MIN,INT_MIN,-3,1]` produces `[-4,INT_MIN,1]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_climits_int_min(__gm__ int* out)
+__global__ void max_pool_pairs(const int* samples, int* pooled, unsigned count)
 {
-    using T = int;
-    const T edge = INT_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    int best = INT_MIN;
+    for (unsigned j = 0; j < 2; ++j) {
+        best = asc::std::max(best, samples[2 * i + j]);
+    }
+    pooled[i] = best;
+}
+```
+
+### SIMD programming: fill a masked score tile with the lower bound
+
+Each vector core handles eight consecutive `int` scores. For the selected tile, fill the vector with `INT_MIN` to give that tile the lowest possible score in a subsequent maximum. Copy the other tiles through UB. Use separate, 32-byte-aligned input and output buffers, each holding `8 × number of cores` entries. With two cores and tile 1 selected, the first eight scores are copied and the next eight become `INT_MIN`.
+
+```cpp
+#include <asc/std/climits>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void mask_scores(__ubuf__ int* tile)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_int32_t scores;
+    asc_duplicate_scalar(scores, INT_MIN, active);
+    asc_storealign(tile, scores, active);
+}
+
+__global__ __vector__ void mask_score_tile(__gm__ int* input, __gm__ int* output, unsigned selected)
+{
+    asc_init();
+    const unsigned tile_id = block_idx;
+    __ubuf__ int tile[8];
+    if (tile_id == selected) {
+        mask_scores(tile);
+        asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    } else {
+        asc_copy_gm2ub(tile, input + tile_id * 8, sizeof(tile));
+        asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    }
+    asc_copy_ub2gm(output + tile_id * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

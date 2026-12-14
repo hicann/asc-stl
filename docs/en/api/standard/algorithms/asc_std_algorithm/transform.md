@@ -114,18 +114,23 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Apply linear calibration by channel
+
+Apply twice the input minus one to each channel. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[17, 3, 11, 1], [-1, 5, -1, 7]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_transform(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto operation = [](int value) { return value * 2; };
-    auto result = asc::std::transform(values, values + 8, output, operation);
-    return result == output + 8 && output[0] == 2 && output[7] == 16;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::transform(row, row + 4, dest, [](int x) { return 2 * x - 1; });
 }
 ```
 

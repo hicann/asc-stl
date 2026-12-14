@@ -36,23 +36,63 @@
 
 ## 约束说明
 
-示例在编译时比较 `float` 常量，Kernel 将结果写为 `int`。
+比较阈值取自目标浮点格式。位编码输入的布局见下方示例。
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。编译时检查常量与 `numeric_limits<float>::epsilon()` 相同，并检查它大于零且小于 1。Kernel 只写入两个整数比较结果。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：筛选单位尺度上的校准残差
+
+输入是有限且非负的归一化残差，使用 IEEE 754 位编码传输。把残差与 1 到下一个可表示数的间距比较并输出收敛掩码。这里的尺度为 1。 在本次 950PR 配置下，输入 `[0x0, 0x33ffffff, 0x34000000, 0x34000001, 0x800000]` 得到 `[1, 1, 1, 0, 1]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
+#include <asc/std/bit>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_epsilon(__gm__ int* out)
+__global__ void check_flt_epsilon(const unsigned* magnitude_bits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    constexpr bool matches = FLT_EPSILON == limits::epsilon();
-    constexpr bool in_range = FLT_EPSILON > 0 && FLT_EPSILON < 1;
-    out[0] = matches;
-    out[1] = in_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float boundary = static_cast<float>(FLT_EPSILON);
+    constexpr auto encoding = asc::std::bit_cast<unsigned>(boundary);
+    result[i] = magnitude_bits[i] <= encoding;
+}
+```
+
+### SIMD 编程：为单位尺度的方差设置下限
+
+每个向量核处理连续的 8 个非负 float。向量比较将小于 FLT_EPSILON 的值提升至该下限，然后写回供后续计算标准差。
+
+```cpp
+#include <asc/std/cfloat>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void tile_check_flt_epsilon(__ubuf__ float* tile, float floor)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values, minimum, result;
+    asc_loadalign(values, tile);
+    asc_duplicate_scalar(minimum, floor, active);
+    asc_max(result, values, minimum, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void apply_check_flt_epsilon(__gm__ float* input, __gm__ float* output)
+{
+    asc_init();
+    const unsigned id = block_idx;
+    const float floor = FLT_EPSILON;
+    __ubuf__ float tile[8];
+    asc_copy_gm2ub(tile, input + 8 * id, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    tile_check_flt_epsilon(tile, floor);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * id, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

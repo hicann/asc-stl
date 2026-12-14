@@ -42,17 +42,58 @@ Converting an integer to an unsigned type reduces it modulo the number of values
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. UCHAR_MAX is the maximum of unsigned char. Converting −1 to that unsigned type gives the same value. Adding one and converting back gives zero, so both checks write 1. Expected output in order: `[1, 1]`.
+### SIMD programming: Invert alpha values
+
+Invert an eight-bit alpha channel. Each vector core processes 32 consecutive unsigned bytes. Broadcast `UCHAR_MAX` to the vector register and subtract the input lane by lane. The two separate, 32-byte-aligned GM buffers each contain `32 × number of cores` entries. If a tile starts with `[0,127,128,255]`, its output starts with `[255,128,127,0]`.
 
 ```cpp
 #include <asc/std/climits>
+#include "c_api/asc_simd.h"
 
-extern "C" __global__ __vector__ void example_uchar_max(__gm__ int* out)
+__simd_vf__ inline void invert_alpha(__ubuf__ unsigned char* tile)
 {
-    using T = unsigned char;
-    const T largest = UCHAR_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    unsigned count = 32;
+    vector_bool active = asc_update_mask_b8(count);
+    vector_uint8_t pixels, white, result;
+    asc_loadalign(pixels, tile);
+    asc_duplicate_scalar(white, static_cast<unsigned char>(UCHAR_MAX), active);
+    asc_sub(result, white, pixels, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void invert_alpha_tiles(__gm__ unsigned char* input, __gm__ unsigned char* output)
+{
+    asc_init();
+    __ubuf__ unsigned char tile[32];
+    const auto offset = block_idx * sizeof(tile);
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    invert_alpha(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
+}
+```
+
+### SIMT programming: apply per-pixel exposure corrections
+
+The input pixels are unsigned eight-bit values. Each pixel has its own signed 16-bit exposure correction. A thread adds in `int` and clamps its result to `[0,UCHAR_MAX]`. Use a one-dimensional grid covering the `count` input and output entries. Pixels `[10,250,40]` with corrections `[-15,12,2]` produce `[0,255,42]`.
+
+```cpp
+#include <asc/std/algorithm>
+#include <asc/std/climits>
+#include <asc/std/cstdint>
+
+__global__ void adjust_exposure(const unsigned char* pixels, const short* correction,
+                                unsigned char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        const int corrected = int(pixels[i]) + correction[i];
+        output[i] = static_cast<unsigned char>(asc::std::clamp(corrected, 0, int(UCHAR_MAX)));
+    }
 }
 ```
 

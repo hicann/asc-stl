@@ -47,18 +47,27 @@ inline namespace string_view_literals {}
 - 组织sv字面量运算符；各字符类型的字面量生成对应basic_string_view，不提供视图成员函数。视图借用字符串字面量的静态存储。
 - AI Core SIMD编程 仅支持local或generic地址空间的普通字符指针。
 
+- 普通、宽、UTF-16 和 UTF-32 字面量分别写作 `"A"sv`、`L"A"sv`、`u"A"sv`、`U"A"sv`。C++20 的 `u8"A"sv` 返回 `asc::std::u8string_view`。后缀使用字面量的码元数，其中不含编译器附加的终止符。
+
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+### SIMT 识别含零字节的四字符标记
+
+输入按 4 字节分组，标记是 A、零字节、B、!。sv 后缀用字面量的完整长度构造视图，内嵌的零字节也参加比较。每线程产生一个匹配标记。输入 [65, 0, 66, 33]、[65, 0, 67, 33] 输出 [1, 0]。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void match_binary_tag(const char* input, unsigned* output, unsigned count)
 {
-    constexpr auto value = asc::std::literals::string_view_literals::operator""sv("abc", 3);
-    static_assert(value.size() == 3 && value[1] == 'b');
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using asc::std::literals::string_view_literals::operator""sv;
+    const auto target = "A\0B!"sv;
+    const asc::std::string_view tag(input + 4 * i, 4);
+    output[i] = tag == target;
 }
 ```
 

@@ -46,21 +46,23 @@ Access the field by name. The quotient truncates toward zero.
 
 ## Example
 
-`out` points to global memory with room for 3 `int` values. The function takes two long long values and returns a lldiv_t object. Both quot and rem have type long long. The quotient truncates toward zero. Opposite signs give a negative quotient here, two negative operands give a positive quotient, and a zero numerator gives zero. Expected output: `[-2, 2, 0]`.
+### SIMT · Find the shard of a global embedding row
+
+Rows start at `2^32`, with 128 rows per shard. Only the quotient is needed to select a shard. Each thread handles one record in a one-dimensional grid. Input `[0, 127, 128, 321]` produces consecutive output words `[33554432, 33554432, 33554433, 33554434]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_lldiv_t_quot(__gm__ int* out)
+__global__ void embedding_shard(const int* input, int* output, unsigned count)
 {
-    const s::lldiv_t r0 = s::lldiv(7LL, -3LL);
-    const s::lldiv_t r1 = s::lldiv(-7LL, -3LL);
-    const s::lldiv_t r2 = s::lldiv(0LL, 3LL);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r1.quot);
-    out[2] = static_cast<int>(r2.quot);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long long position = (1LL << 32) + input[i];
+    const asc::std::lldiv_t location = asc::std::lldiv(position, 128LL);
+    output[i] = static_cast<int>(location.quot);
 }
 ```
 

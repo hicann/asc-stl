@@ -65,16 +65,23 @@ constexpr bool operator!=(type_identity_t<basic_string_view<C, T>> left, basic_s
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 标记传感器分类变化
+
+每条记录含前后两个两字符类别，`"??"` 表示缺测。只有两侧都有效且类别发生变化，才写 1。输入 `(A1,B2)`、`(A1,A1)`、`(??,B2)`、`(A1,??)` 得到 [1, 0, 0, 0]。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void changed_sensor(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("3");
-    return (left != right) && (left != "3") && ("2" != right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* pair = input + 4 * i;
+    const asc::std::string_view before(pair, 2);
+    const asc::std::string_view after(pair + 2, 2);
+    output[i] = before != "??" && "??" != after && before != after;
 }
 ```
 

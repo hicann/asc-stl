@@ -49,13 +49,32 @@ inline constexpr bool is_unbounded_array_v = is_unbounded_array<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Process a two-sample storage shape
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_unbounded_array_v<int>) == false);
-static_assert(asc::std::is_unbounded_array_v<int[]>);
+namespace traits_is_unbounded_array_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_unbounded_array_v<T[]>);
+    T available[] = {x, y};
+    const T* start = available;
+    return start[0] + start[1];
+}
+}
+
+__global__ void run_is_unbounded_array_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_unbounded_array_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

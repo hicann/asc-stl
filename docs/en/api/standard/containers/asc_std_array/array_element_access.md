@@ -51,32 +51,59 @@ Call operator[] only with index < Size and call front or back only on a nonempty
 
 ## Example
 
-The kernel writes 7 integers to `out` in global memory. Three writes replace the initial elements with 4, 8 and 6. The const reference reads the updated values from the same storage. The next checks cover the storage address, both empty data overloads, and the pointer and reference types for volatile elements. Expected output `[4, 8, 6, 1, 1, 1, 1]`.
+### SIMD programming
+
+Pad two input tiles by replicating their borders. The control code sets the first and last map entries through mutable front() and back(), then uses a const subscript to look up the source. The four tiles are left, left, right, right.
+
+Each tile contains eight consecutive unsigned values. Use separate 32-byte-aligned buffers and launch one core per output tile. MTE3 writes the tile after the input transfer completes.
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_element_access(__gm__ int* out)
+__global__ __vector__ void replicate_border_tiles(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    s::array<int, 3> values{{1, 2, 3}};
-    const auto& read = values;
-    values.front() = 4;
-    values[1] = 8;
-    values.back() = 6;
-    out[0] = read.front();
-    out[1] = read[1];
-    out[2] = read.back();
-    out[3] = values.data() == values.elements && read.data() == &read[0];
-    s::array<int, 0> empty{};
-    const auto& read_empty = empty;
-    out[4] = empty.data() == nullptr && read_empty.data() == nullptr;
-    s::array<volatile int, 1> v{{7}};
-    const auto& cv = v;
-    out[5] = s::is_same_v<decltype(v.front()), volatile int&>;
-    out[6] = s::is_same_v<decltype(cv.data()), const volatile int*>;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    asc::std::array<unsigned, 4> map{{0, 0, 1, 0}};
+    map.front() = map[1];
+    map.back() = map[2];
+    const auto& read = map;
+    const unsigned source = read[tile];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread loads one RGB pixel through mutable data(), then uses const front(), subscript and back() to write BGR. Input [1, 2, 3, 4, 5, 6] yields [3, 2, 1, 6, 5, 4]. data() points to the first element of the nonempty array’s elements storage.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
+
+```cpp
+#include <asc/std/array>
+
+__global__ void swap_rb(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 3> pixel{};
+    const auto base = i * pixel.size();
+    for (unsigned c = 0; c < pixel.size(); ++c) {
+        pixel.data()[c] = input[base + c];
+    }
+    const auto& channels = pixel;
+    output[base] = channels.back();
+    output[base + 1] = channels[1];
+    output[base + 2] = channels.front();
 }
 ```
 

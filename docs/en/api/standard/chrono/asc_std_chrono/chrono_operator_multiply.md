@@ -99,15 +99,23 @@ template <class Rep2>
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Compute the durations of two-batch and three-batch groups. Inputs [2, 7, -2] produce [4, 6, 14, 21, -4, -6] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_multiply(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::seconds value{3};
-    return (value * 2).count() == 6 && (2 * value).count() == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto batch = 2 * lag;
+    const auto group = lag * 3;
+    output[2 * row] = static_cast<int>(batch.count());
+    output[2 * row + 1] = static_cast<int>(group.count());
 }
 ```
 

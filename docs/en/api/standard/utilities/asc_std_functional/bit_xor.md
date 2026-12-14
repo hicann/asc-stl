@@ -46,14 +46,27 @@ template<class T = void> struct bit_xor;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Locate changed status bits
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_bit_xor {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::bit_xor<int>{}(6, 3) == 5;
+    const asc::std::bit_xor<int> operation{};
+    return operation(x, y);
+}
+}
+
+__global__ void apply_bit_xor(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_bit_xor::apply(input[i], parameter[i]);
+    }
 }
 ```
 

@@ -57,16 +57,23 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies year, month in that order. Extract the year field for dispatch. Inputs [2024, 2, 2025, 2, 2025, 11] produce [2024, 2025, 2025] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_day_last_year(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year_month_day_last value{asc::std::chrono::year{2024}, asc::std::chrono::month_day_last{asc::std::chrono::month{2}}};
-    return static_cast<int>(value.year()) == 2024;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[2 * row];
+    const unsigned month = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::year_month_day_last;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::last};
+    output[row] = static_cast<int>(static_cast<int>(rule.year()));
 }
 ```
 

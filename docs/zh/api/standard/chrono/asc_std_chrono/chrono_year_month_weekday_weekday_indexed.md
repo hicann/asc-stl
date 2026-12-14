@@ -57,16 +57,25 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取年、月、星期（周日为 0）、月内周次。取复合规则的月内周次以建立分桶键。 输入 [2024, 2, 4, 5, 2025, 2, 5, 2, 2025, 11, 0, 1]，按行输出 [5, 2, 1]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_weekday_indexed(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year_month_weekday value{asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::weekday_indexed{asc::std::chrono::weekday{4}, 4}};
-    return value.weekday_indexed().index() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[4 * row];
+    const unsigned month = static_cast<unsigned>(input[4 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[4 * row + 2]);
+    const unsigned index = static_cast<unsigned>(input[4 * row + 3]);
+    using Rule = asc::std::chrono::year_month_weekday;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[index]};
+    output[row] = static_cast<int>(rule.weekday_indexed().index());
 }
 ```
 

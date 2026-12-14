@@ -8,11 +8,7 @@ Provides `shared_lock<Mutex>` and its `swap` overload for managing a caller-supp
 #include <asc/std/shared_mutex>
 ```
 
-See the [constructors](shared_lock_shared_lock.md) for empty, deferred, attempted, adopted, and moved states, and [release](shared_lock_release.md) for a manual unlock after detaching.
-
-The public type here is the move-only guard shared_lock<Mutex>. Supply the underlying lock type. This header provides neither a concrete shared_mutex nor timed acquisition. The constructor tags come from the same vocabulary as <asc/std/mutex>.
-
-[`defer_lock_t`](../asc_std_mutex/defer_lock_t.md), [`defer_lock`](../asc_std_mutex/defer_lock.md), [`try_to_lock_t`](../asc_std_mutex/try_to_lock_t.md), [`try_to_lock`](../asc_std_mutex/try_to_lock.md), [`adopt_lock_t`](../asc_std_mutex/adopt_lock_t.md), [`adopt_lock`](../asc_std_mutex/adopt_lock.md)
+The caller's lock manages reader counts and writer reservations. A `shared_lock<Mutex>` guard manages one reader share. See the [constructors](shared_lock_shared_lock.md) for direct, deferred, attempted, adopted, moved and empty guards, and [release](shared_lock_release.md) for explicit release after a handoff.
 
 ## API List
 

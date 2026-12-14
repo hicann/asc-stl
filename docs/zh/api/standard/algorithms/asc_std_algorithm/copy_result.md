@@ -52,14 +52,27 @@ using copy_result = in_out_result<Iterator, Output>;
 
 ## 调用示例
 
+### SIMT · 消费写入结果并保存有效长度
+
+通过返回结构的 `out` 定位有效结果的末尾。前四槽保存数据，空余槽填 -1，最后一槽存有效长度。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 0, 2, 4, 4], [1, 3, 2, 1, 4]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void consume_copy_result(const int* input, int* output, unsigned count)
 {
-    int source[1]{}, output[1]{};
-    asc::std::ranges::copy_result<int*, int*> result{source, output};
-    return result.in == source && result.out == output;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 5 * i;
+    const asc::std::ranges::copy_result<int*, int*> result =
+        asc::std::ranges::copy(values, dest);
+    asc::std::fill(result.out, dest + 4, -1);
+    dest[4] = static_cast<int>(result.out - dest);
 }
 ```
 

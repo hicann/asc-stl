@@ -46,16 +46,24 @@ template<size_t Index, class T> using tuple_element_t = typename tuple_element<I
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT · 按字段类型读取量化偏移
+
+以元组第一个字段的类型保存有符号偏移，再加到采样值上。 一维网格每线程处理一条。输入 `[[-2,12],[3,9]]` 得到 `[[10],[12]]`。
 
 ```cpp
 #include <asc/std/tuple>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_tuple_element_t(const int* input, int* output, unsigned count)
 {
-    using selected = asc::std::tuple_element_t<0, asc::std::tuple<int, float>>;
-    static_assert(asc::std::is_same_v<selected, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Fields = asc::std::tuple<int, unsigned>;
+    const asc::std::tuple_element_t<0, Fields> bias = row[0];
+    output[i] = row[1] + bias;
 }
 ```
 

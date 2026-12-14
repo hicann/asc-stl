@@ -64,19 +64,66 @@ Returns a view starting from the starting iterator that contains the specified n
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Form a sample range from its valid count
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_views_counted {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    auto view = asc::std::ranges::views::counted(values, 2);
-    return view.size() == 2 && *view.begin() == 1;
+    auto view = asc::std::ranges::views::counted(data, static_cast<int>(length));
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_views_counted(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_counted::reduce(data, requested < 4 ? requested : 4);
+}
+```
+
+### SIMD programming: Gather vector tiles from candidate row indices
+
+Each vector core receives two valid nonnegative source row indices representable as int. Choose the first candidate and copy eight contiguous floats into the current output row.
+
+```cpp
+#include <asc/std/ranges>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_views_counted_tiles(__gm__ float* input, __gm__ unsigned* indices, __gm__ float* output)
+{
+    asc_init();
+    constexpr asc::std::size_t width = 8;
+    const asc::std::size_t row = block_idx;
+    int order[] = {static_cast<int>(indices[2 * row]), static_cast<int>(indices[2 * row + 1])};
+    using Row = asc::std::ranges::subrange<int*>;
+    Row choices(order, order + 2);
+    auto chosen = asc::std::ranges::views::counted(order, 1);
+    const int selected = *chosen.begin();
+    const auto first = static_cast<asc::std::size_t>(selected) * width;
+    __ubuf__ float values[width];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * width, values, sizeof(values));
+    asc_sync();
 }
 ```
 

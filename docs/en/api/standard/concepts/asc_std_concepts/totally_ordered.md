@@ -60,20 +60,76 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Signed and unsigned integers have equality and ordering operators. Record provides neither. The integer comparisons used here also obey the laws of a total order. Expected output: `[1, 0, 1]`.
+### SIMT programming: Select the minimal index under a total order
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-
-extern "C" __global__ __vector__ void example_concepts_totally_ordered(__gm__ int* out)
+namespace concept_totally_ordered {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::totally_ordered<int>;
-    out[1] = s::totally_ordered<Record>;
-    out[2] = s::totally_ordered<unsigned int>;
+    static_assert(asc::std::totally_ordered<T>);
+    return x < y ? x : y;
+}
+}
+
+__global__ void apply_totally_ordered(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_totally_ordered::select(left[i], right[i]);
+    }
+}
+```
+
+### SIMD programming: Derive a shared vector gain from channel metadata
+
+Control code selects a gain from two metadata fields per channel. Scale eight contiguous float features with the selected value. The helper enforces the type requirement on the metadata operation.
+
+```cpp
+#include <asc/std/concepts>
+
+namespace concept_totally_ordered {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
+{
+    static_assert(asc::std::totally_ordered<T>);
+    return x < y ? x : y;
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_totally_ordered_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gate_totally_ordered_tile(__gm__ float* input, __gm__ int* metadata,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int first = metadata[2 * tile];
+    const int second = metadata[2 * tile + 1];
+    const float gain = static_cast<float>(concept_totally_ordered::select(first, second));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_totally_ordered_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

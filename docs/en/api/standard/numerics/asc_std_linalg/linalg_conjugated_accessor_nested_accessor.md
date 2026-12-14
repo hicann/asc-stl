@@ -57,19 +57,76 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the results while the object and the underlying storage are still valid.
+### SIMT programming: Read quadrature filter coefficients per record
+
+Two complex taps are stored as interleaved real and imaginary components. Use the imaginary part of the second raw tap for quadrature mixing. Each thread scales one record using its descriptor.
 
 ```cpp
 #include <asc/std/linalg>
-#include <asc/std/type_traits>
 
-bool example()
+__global__ void mix_conjugated_accessor_nested_accessor(const float* tables, const float* samples,
+                              float* output, unsigned count)
 {
-    using N = asc::std::default_accessor<asc::std::complex<float>>;
-    asc::std::linalg::conjugated_accessor<N> accessor{};
-    const N& nested = accessor.nested_accessor();
-    static_assert(asc::std::is_same_v<decltype(accessor.nested_accessor()), const N&>);
-    return &nested == &accessor.nested_accessor();
+    const auto chan = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (chan >= count) {
+        return;
+    }
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Base = asc::std::default_accessor<Complex>;
+    using Accessor = asc::std::linalg::conjugated_accessor<Base>;
+    Accessor accessor(Base{});
+    const float coefficient = accessor.nested_accessor().access(taps, 1).imag();
+    output[chan] = samples[chan] * coefficient;
+}
+```
+
+### SIMD programming: Reuse quadrature filter coefficients across a tile
+
+Two complex taps are stored as interleaved real and imaginary components. Use the imaginary part of the second raw tap for quadrature mixing. Each core reads one channel descriptor and scales eight contiguous samples by that coefficient in vector registers.
+
+```cpp
+#include <asc/std/linalg>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_conjugated_accessor_nested_accessor_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void mix_conjugated_accessor_nested_accessor_tile(__gm__ float* input, __gm__ float* tables,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned chan = block_idx;
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Base = asc::std::default_accessor<Complex>;
+    using Accessor = asc::std::linalg::conjugated_accessor<Base>;
+    Accessor accessor(Base{});
+    const float coefficient = accessor.nested_accessor().access(taps, 1).imag();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * chan, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_conjugated_accessor_nested_accessor_tile(values, coefficient);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * chan, values, sizeof(values));
+    asc_sync();
 }
 ```
 

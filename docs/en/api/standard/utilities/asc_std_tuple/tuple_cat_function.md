@@ -56,16 +56,24 @@ No parameters.
 
 ## Example
 
-The following Host example shows this interface with concrete inputs and a checkable result.
+### SIMT · Start a descriptor from an empty field list
+
+The zero-argument overload supplies an empty field list. Join that empty optional prefix with a channel field. One thread handles each record. Input `[[1],[4]]` gives `[[1],[4]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_cat_function(const int* input, int* output, unsigned count)
 {
-    const auto left = asc::std::make_tuple(2, 3);
-    const auto joined = asc::std::tuple_cat(left, asc::std::make_tuple(4));
-    return asc::std::get<0>(joined) == 2 && asc::std::get<2>(joined) == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const auto prefix = asc::std::tuple_cat();
+    const auto descriptor = asc::std::tuple_cat(prefix, asc::std::make_tuple(raw));
+    output[i] = asc::std::get<0>(descriptor);
 }
 ```
 

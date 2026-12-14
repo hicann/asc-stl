@@ -67,22 +67,26 @@ template<class Integer> constexpr byte& operator>>=(byte& lhs, Integer shift) no
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 4 个 `int`。左操作数为 byte，移位数为 int。结果 0x3c 表示向右移动两位后的值。复合赋值修改 value，返回指向同一对象的引用。另以 unsigned int 传入位移量 0、8。0 保留 129；8 在 unsigned int 的有效位宽内，转换回一个 8 位字节后结果为 0。预期依次写入 `[60, 1, 129, 0]`。
+### SIMT 编程：把四个两位标签展开到连续位置
+
+每个线程读取一个打包字节，从最低两位开始解码。每取出一个标签，用 `>>=` 将余下标签移到低位。输出缓冲区容纳 `4 × count` 个字节，每个输入占连续四个输出位置。输入 `0x63` 得到 `[3, 0, 2, 1]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `4 × count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_shift_right_assign(__gm__ int* out)
+__global__ void unpack_four_labels(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    s::byte& result = (value >>= 2);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
-    s::byte edge{0x81};
-    out[2] = s::to_integer<int>(edge >>= 0u);
-    out[3] = s::to_integer<int>(edge >>= 8u);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte packed{input[i]};
+    for (unsigned col = 0; col < 4; ++col) {
+        output[4 * i + col] = asc::std::to_integer<unsigned char>(packed & asc::std::byte{3});
+        packed >>= 2u;
+    }
 }
 ```
 

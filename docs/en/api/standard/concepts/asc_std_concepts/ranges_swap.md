@@ -52,41 +52,31 @@ When the type’s associated namespace provides an applicable `swap`, both argum
 
 ## Example
 
-For a single-core launch, `out` must hold at least 9 `int` values. One call name handles three cases. Two ints exchange values and equal-length arrays swap corresponding elements. For Box, lookup finds swap in the type's own namespace. The final flag 1 confirms that the custom operation ran. Expected output: `[2, 1, 5, 6, 3, 4, 8, 7, 1]`.
+### SIMT programming: Canonicalize interval endpoints
+
+A one-dimensional grid processes paired integer inputs. Swap two thread-local values at the call site.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-namespace swap_demo {
-struct Box { int value; bool used_custom_swap = false; };
-CANN_ASC_STL_API void swap(Box& a, Box& b) noexcept
+namespace concept_ranges_swap {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    int saved = a.value;
-    a.value = b.value;
-    b.value = saved;
-    a.used_custom_swap = b.used_custom_swap = true;
+    if (x > y) {
+        asc::std::ranges::swap(x, y);
+    }
+    return x;
 }
 }
 
-extern "C" __global__ __vector__ void example_concepts_ranges_swap(__gm__ int* out)
+__global__ void apply_ranges_swap(const int* left, const int* right,
+                          int* result, unsigned count)
 {
-    int a = 1, b = 2;
-    s::ranges::swap(a, b);
-    int first[] = {3, 4}, second[] = {5, 6};
-    s::ranges::swap(first, second);
-    swap_demo::Box left{7}, right{8};
-    s::ranges::swap(left, right);
-    out[0] = a;
-    out[1] = b;
-    out[2] = first[0];
-    out[3] = first[1];
-    out[4] = second[0];
-    out[5] = second[1];
-    out[6] = left.value;
-    out[7] = right.value;
-    out[8] = left.used_custom_swap;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_ranges_swap::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -57,19 +57,28 @@ template<class T> struct enable_if<true, T>;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：约束整数掩码内核
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回按位与的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_enable_if {
+template<class T, typename asc::std::enable_if<asc::std::is_integral_v<T>, int>::type = 0>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 条件为真时 ::type 为指定类型
-    static_assert(asc::std::is_same_v<asc::std::enable_if<true, int>::type, int>);
-    // 默认类型实参为 void
-    static_assert(asc::std::is_same_v<asc::std::enable_if_t<true>, void>);
-    // 反例：命中的类型不是任意其它类型
-    static_assert(!asc::std::is_same_v<asc::std::enable_if_t<true, int>, long>);
+    return x & y;
+}
+}
+
+__global__ void run_enable_if(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_enable_if::evaluate(left[i], right[i]);
+    }
 }
 ```
 

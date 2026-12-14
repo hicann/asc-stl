@@ -59,47 +59,38 @@ arrival_token& operator=(arrival_token&&) = default;
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 3 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。令牌由同一 barrier 的 arrive 返回，用于标记所属阶段。first、second 属于第一阶段，即使先后等待，完成次数仍为 1。next 属于第二阶段。令牌按右值传给 wait，只使用当前或紧邻上一阶段的令牌。预期写入 `[1, 1, 2]`。
+### SIMT 编程：用到达令牌交换相邻值
+
+两个线程各写一个槽位，各自保存自己到达时取得的令牌，在所有到达都已发出后等待该阶段。输入 [9,4] 输出两项相邻差 [5,-5]。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::barrier<>)` 与 `alignof(asc::std::barrier<>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_arrival_token(int* out, void* storage)
+__global__ void stage_row_difference(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    using token = gate::arrival_token;
-    static_assert(!s::is_default_constructible_v<token>);
-    static_assert(!s::is_constructible_v<token, unsigned long long>);
-    static_assert(s::is_copy_constructible_v<token> && s::is_copy_assignable_v<token>);
-    static_assert(s::is_move_constructible_v<token> && s::is_move_assignable_v<token>);
-    token first = b->arrive();
-    token second = b->arrive();
-    out[0] = *completed;
-    token copied(first);
-    token moved(s::move(second));
-    copied = first;
-    token forwarded(copied);
-    forwarded = s::move(moved);
-    b->wait(s::move(copied));
-    b->wait(s::move(forwarded));
-    out[1] = *completed;
-    token next = b->arrive(2);
-    b->wait(s::move(next));
-    out[2] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane < 2) {
+        partials[lane] = input[lane];
+        Gate::arrival_token token = gate->arrive();
+        gate->wait(asc::std::move(token));
+        output[lane] = input[lane] - partials[1 - lane];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

@@ -48,23 +48,39 @@ The copy constructor and copy assignment operator are deleted. Threads access th
 
 ## Example
 
-Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. binary_semaphore is an alias for counting_semaphore<1>. The single initial permit can be taken once. A second attempt fails. Releasing one permit enables another acquisition. Expected output: `[1, 0, 1]`.
+### SIMT programming: Publish one row mean
+
+Thread 0 writes the integer mean of two inputs and releases one permit. Thread 1 acquires it and centers the first input using that mean. Inputs [6,10] give -2.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::binary_semaphore)` bytes aligned to `alignof(asc::std::binary_semaphore)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_binary_semaphore(int* out, void* storage)
+__global__ void publish_row_mean(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::binary_semaphore;
-    auto* gate = ::new (storage) Counter(1);
-    out[0] = gate->try_acquire();
-    out[1] = gate->try_acquire();
-    gate->release();
-    out[2] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::binary_semaphore;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        partials[0] = (input[0] + input[1]) / 2;
+        slots->release();
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        slots->acquire();
+        output[0] = input[0] - partials[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

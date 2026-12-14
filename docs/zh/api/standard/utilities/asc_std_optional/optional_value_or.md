@@ -95,20 +95,26 @@ template<class U> constexpr T value_or(U&& default_value) const&;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 使用缺省的滤波宽度
+
+未提供宽度时采用默认值 3。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[3]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_optional_value_or(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    return static_cast<asc::std::optional<int>&&>(value).value_or(0);
-}
-
-bool verify_example()
-{
-    return example() == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    output[i] = extent.value_or(3);
 }
 ```
 

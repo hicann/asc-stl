@@ -98,15 +98,20 @@ template<class ToDuration, class Rep, class Period> [[nodiscard]] constexpr ToDu
 
 ## Example
 
-The following snippet demonstrates the call on this page with concrete objects.
+Inputs are signed millisecond offsets. Round upward to a whole-second boundary. Inputs [1500, 2500, -1500] produce [2, 3, -1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_ceil(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::ceil<chrono::seconds>(chrono::milliseconds{1500}).count() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::milliseconds tick{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::ceil<asc::std::chrono::seconds>(tick).count());
 }
 ```
 

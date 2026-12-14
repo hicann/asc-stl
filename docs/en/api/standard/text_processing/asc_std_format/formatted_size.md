@@ -72,16 +72,25 @@ template<class... Args> constexpr size_t formatted_size(format_string<Args...> f
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming · size variable-length text records
+
+Each thread computes the storage required for one complete ASCII label. A later prefix sum can assign disjoint output segments. `formatted_size` counts payload characters. Add one for the terminator.
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void size_tile_labels(const unsigned char* input, unsigned* output, unsigned count)
 {
-    return asc::std::formatted_size("{}", 123) == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<unsigned>(asc::std::formatted_size("tile/{}", static_cast<unsigned>(input[i]))) + 1;
 }
 ```
+
+Both buffers contain `count` elements. For `[0, 42, 255]`, the labels are `tile/0`, `tile/42` and `tile/255`. Their required capacities are `[7, 8, 9]` bytes.
 
 ## Related APIs
 

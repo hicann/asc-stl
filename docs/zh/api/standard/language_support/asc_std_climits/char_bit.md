@@ -42,15 +42,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。CHAR_BIT 给出一个字节的位数。950 上一个 unsigned char 占 1 字节，含 8 位。预期依次写入 `[8, 1]`。
+### SIMT 编程：展开压缩掩码
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。将压缩掩码展开为每个位置一个 0 或 1。最低有效位代表该字节的第一个位置。输入 `packed` 至少有向上取整的 `count / CHAR_BIT` 个字节，输出 `active` 有 `count` 项。950PR 的 `CHAR_BIT` 为 8；输入 `[0x85, 0x02]`、`count = 10`，输出 `[1,0,1,0,0,0,0,1,0,1]`。
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_char_bit(__gm__ int* out)
+__global__ void unpack_mask_bits(const unsigned char* packed, unsigned* active, unsigned count)
 {
-    out[0] = CHAR_BIT;
-    out[1] = sizeof(unsigned char);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto byte = packed[i / CHAR_BIT];
+    active[i] = (byte >> (i % CHAR_BIT)) & 1u;
 }
 ```
 

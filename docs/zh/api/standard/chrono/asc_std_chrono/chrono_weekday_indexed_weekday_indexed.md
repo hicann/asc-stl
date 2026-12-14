@@ -99,16 +99,23 @@ constexpr weekday_indexed(weekday_indexed&& weekday_value);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取星期（周日为 0）、月内周次。取排程的星期编号作为路由字段。 输入 [4, 5, 5, 2, 0, 1]，按行输出 [4, 5, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_indexed_weekday_indexed(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday_indexed value{asc::std::chrono::weekday{4}, 4};
-    return value.index() == 4 && value.weekday().c_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[2 * row]);
+    const unsigned index = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::weekday_indexed;
+    Rule rule{asc::std::chrono::weekday{weekday}[index]};
+    output[row] = static_cast<int>(rule.weekday().c_encoding());
 }
 ```
 

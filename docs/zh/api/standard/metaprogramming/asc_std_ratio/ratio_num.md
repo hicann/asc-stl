@@ -48,22 +48,59 @@ static_assert(R::den == 4);
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。num 保存约分后的带符号分子，类型是 intmax_t。分母为负时符号移到分子；分子与分母都为负则得到正分子。大分子除以公因数 2，并把分母的负号移至分子。直接比较 intmax_t 值，避免写入 int 时截断。预期写入 `[-3, 3, 0, 1]`。
+### SIMT 编程：按约分后的分子展开采样步长
+
+输入是以四分之一像素为单位的采样步数。编译期得到比例，然后按 3/1 换算。 一维网格覆盖实际元素数，尾部线程直接返回。
 
 ```cpp
 #include <asc/std/ratio>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio_num(__gm__ int* out)
+__global__ void apply_ratio_num(const float* input, float* output, unsigned count)
 {
-    out[0] = s::ratio<6, -8>::num;
-    out[1] = s::ratio<-6, -8>::num;
-    out[2] = s::ratio<0, -8>::num;
-    using big = s::ratio<9223372036854775806LL, -2>;
-    static_assert(s::is_same_v<decltype(big::num), const s::intmax_t>);
-    out[3] = big::num == -4611686018427387903LL;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio<6, 8>;
+    constexpr float factor = static_cast<float>(scale::num);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD 编程：按约分后的分子展开采样步长的连续块处理
+
+输入是以四分之一像素为单位的采样步数。编译期得到比例，然后按 3/1 换算。 每核一次将 8 个 float 搬入本地缓冲区，在向量寄存器内乘以同一系数。
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ratio_num_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_ratio_num_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio<6, 8>;
+    constexpr float gain = static_cast<float>(scale::num);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ratio_num_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

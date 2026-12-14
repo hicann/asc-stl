@@ -94,21 +94,67 @@ template<class T> constexpr complex<T> conj(const complex<T>& value) noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体对象展示接口调用。
+### SIMT 编程：生成匹配滤波参考
+
+每个 SIMT 线程读一个由两个 float 组成的记录，将结果以相邻实部、虚部写回。
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example()
+__global__ void conj_per_sample(const float* iq, float* output, unsigned count)
 {
-    asc::std::complex<float> value{1.0f, 2.0f};
-    return asc::std::conj(value);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const auto adjusted = asc::std::conj(x);
+    output[2 * i] = adjusted.real();
+    output[2 * i + 1] = adjusted.imag();
+}
+```
+
+### SIMD 编程：生成匹配滤波参考并缩放通道
+
+每个通道附带一组复校准系数。控制代码从通道的 I/Q 描述符求出共轭系数的虚部，对该通道连续 8 个实值输入执行一次向量缩放。
+
+```cpp
+#include <asc/std/complex>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_conj_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-bool verify_example()
+__global__ __vector__ void conj_channel(__gm__ float* input, __gm__ float* iq,
+                                           __gm__ float* output)
 {
-    const auto result = example();
-    return result.real() == 1.0f && result.imag() == -2.0f;
+    asc_init();
+    const unsigned tile = block_idx;
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * tile];
+    const float quadrature = iq[2 * tile + 1];
+    Complex x(in_phase, quadrature);
+    const auto adjusted = asc::std::conj(x);
+    const float gain = adjusted.imag();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_conj_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

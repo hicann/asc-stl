@@ -40,18 +40,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<long long>::lowest()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过下界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：反转评分
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。把升序评分转换为反向评分。先识别不能变号的 `LLONG_MIN`，按本算子的饱和规则写 `LLONG_MAX`，其余元素取相反数。输入 `[LLONG_MIN,-7,0,42]` 得到 `[LLONG_MAX,7,0,-42]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_llong_min(__gm__ int* out)
+__global__ void saturate_negated_scores(const long long* scores, long long* reversed, unsigned count)
 {
-    using T = long long;
-    const T edge = LLONG_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto score = scores[i];
+    reversed[i] = score == LLONG_MIN ? LLONG_MAX : -score;
 }
 ```
 

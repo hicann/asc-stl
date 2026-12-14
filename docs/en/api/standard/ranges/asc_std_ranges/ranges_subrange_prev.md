@@ -63,17 +63,40 @@ Returns a copy of the subrange with its start moved in the reverse direction by 
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Read a subrange bounded by the valid length
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
 
-bool example()
+namespace row_subrange_prev {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::ranges::subrange<int*> view(values + 1, values + 4);
-    const auto result = view.prev();
-    return *result.begin() == 1 && *view.begin() == 2;
+    const int skip = length == 0 ? 0 : 1;
+    asc::std::ranges::subrange<int*> tail(data + skip, data + length);
+    auto view = tail.prev(skip);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_subrange_prev(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_subrange_prev::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

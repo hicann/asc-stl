@@ -69,38 +69,41 @@ set<Key, Compare, Allocator>& operator=(set<Key, Compare, Allocator>&& other) no
 
 ## 调用示例
 
-以下Host片段使用显式提供的分配器；设备端须使用在目标执行位置可调用的分配器。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点仅在本行的 512 字节区间内分配。将本行构建的表移动给派发阶段，记录不同标签数。工作区持续有效直到派发完成。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 2]。
 
 ```cpp
 #include <asc/std/set>
-#include <memory>
-#include <functional>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::set<int, asc::std::less<int>, Alloc>;
 
-bool example()
+__global__ void group_set_operator_assign(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::set<int, ::std::less<int>, example_allocator<int>>;
-    sequence values(example_allocator<int>{});
-    values.insert(7);
-    sequence target(example_allocator<int>{});
-    target = static_cast<sequence&&>(values);
-    return target.size() == 1 && *target.find(7) == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            bins.insert(id);
+        }
+    }
+    Table dispatch{alloc};
+    dispatch = static_cast<Table&&>(bins);
+    output[row] = static_cast<int>(dispatch.size());
 }
 ```
 

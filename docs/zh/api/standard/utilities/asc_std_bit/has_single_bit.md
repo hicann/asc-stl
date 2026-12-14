@@ -66,18 +66,57 @@ template<class T> [[nodiscard]] constexpr bool has_single_bit(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。仅当恰有一个二进制位为 1 时返回 true。0 没有置位，8 有一个，9 有两个。预期依次写入 `[0, 1, 0]`。
+### SIMT 编程：确定环形窗口的写入位置
+
+输入按对给出每个环形窗口的容量和逻辑写入序号，各为 32 位无符号整数。容量是二次幂时用位掩码取模；其他非零容量走普通取模。容量 0 表示没有可写位置，以 `0xffffffffu` 返回。输入 `[(8, 11), (6, 11), (0, 11)]`，输出 `[3, 5, 0xffffffff]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_has_single_bit(__gm__ int* out)
+__global__ void select_ring_slots(const unsigned* rings, unsigned* slots, unsigned count)
 {
-    out[0] = s::has_single_bit(static_cast<unsigned char>(0));
-    out[1] = s::has_single_bit(static_cast<unsigned char>(8));
-    out[2] = s::has_single_bit(static_cast<unsigned char>(9));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned capacity = rings[2 * i];
+    const unsigned position = rings[2 * i + 1];
+    if (capacity == 0) {
+        slots[i] = 0xffffffffu;
+        return;
+    }
+    slots[i] = asc::std::has_single_bit(capacity) ? position & (capacity - 1) : position % capacity;
+}
+```
+
+### SIMD 编程：从循环缓存中依次取出特征块
+
+循环缓存内每块含连续 8 个 `unsigned`。输入容纳 `capacity × 8` 个元素，独立输出容纳每个启动核 8 个元素，二者都按 32 字节对齐。每核从逻辑起点 `first` 起处理一块。控制段根据容量选择取模方式，再用 DMA 搬运。容量为 4、`first = 3` 时启动两核，输出按顺序得到第 3 块和第 0 块。容量为 0 时不读写。
+
+```cpp
+#include <asc/std/bit>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void read_ring_tiles(__gm__ unsigned* ring, __gm__ unsigned* output,
+                                           unsigned capacity, unsigned first)
+{
+    asc_init();
+    if (capacity == 0) {
+        return;
+    }
+    const asc::std::size_t i = block_idx;
+    const auto logical = i + first;
+    const auto slot = asc::std::has_single_bit(capacity) ? logical & (capacity - 1) : logical % capacity;
+    __ubuf__ unsigned tile[8];
+    asc_copy_gm2ub(tile, ring + 8 * slot, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * i, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

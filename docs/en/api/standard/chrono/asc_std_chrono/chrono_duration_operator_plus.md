@@ -57,16 +57,21 @@ No parameters.
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+Each record supplies a known millisecond count. Export the signed offset in the required timeline direction. Inputs [1500, 2500, -1500] produce [1500, 2500, -1500] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_operator_plus(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::duration<int> value{3};
-    const auto result = +value;
-    return result.count() == 3 && value.count() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    output[row] = static_cast<int>((+ticks).count());
 }
 ```
 

@@ -66,18 +66,23 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Count consecutive ones from the most significant end. The leading run of 11110000 has length four, while 00000001 starts with zero. Expected output in order: `[8, 4, 0]`.
+### SIMT programming: Measure the valid pixel prefix from the high end
+
+A row contains eight pixels, with bit 7 describing the leftmost pixel and 1 marking validity. A thread counts valid pixels from the left edge of one row. Masks `[0xff, 0xf2, 0x7f]` give `[8, 4, 0]`. Set bits after the first zero do not belong to the prefix.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countl_one(__gm__ int* out)
+__global__ void valid_prefix_length(const unsigned char* row_masks, int* prefix, unsigned count)
 {
-    out[0] = s::countl_one(static_cast<unsigned char>(255));
-    out[1] = s::countl_one(static_cast<unsigned char>(240));
-    out[2] = s::countl_one(static_cast<unsigned char>(1));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    prefix[i] = asc::std::countl_one(row_masks[i]);
 }
 ```
 

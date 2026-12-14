@@ -40,17 +40,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。第一个输出是 long double 的位数，第二个输出检查它与 `numeric_limits<long double>::max_digits10` 是否相等。950PR 上预期依次写入 `[17, 1]`。
+### SIMT 编程：检查校准值的导出精度
+
+需要从十进制记录恢复原始校准系数。每个线程检查一个导出配置的有效位数是否至少为 LDBL_DECIMAL_DIG。在正确舍入的文本转换中，这是往返保留所有long double 值所需的充分精度。 在本次 950PR 配置下，输入 `[-1, 16, 17, 19]` 得到 `[0, 0, 1, 1]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_ldbl_decimal_dig(__gm__ int* out)
+__global__ void check_ldbl_decimal_dig(const int* export_precision, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<long double>;
-    out[0] = LDBL_DECIMAL_DIG;
-    out[1] = LDBL_DECIMAL_DIG == limits::max_digits10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = export_precision[i] >= LDBL_DECIMAL_DIG;
 }
 ```
 

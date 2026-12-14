@@ -66,18 +66,24 @@ Specify an integral destination type. Conversion to bool yields false for zero a
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. The template argument selects the integer result type. Converting the same 8-bit byte to unsigned char and int yields 255 in both cases. Expected output in order: `[255, 255]`.
+### SIMT programming: Convert pixel bytes to integer intensities
+
+Each thread reads an unsigned grayscale byte, requests an `unsigned` result from `to_integer`, and multiplies by 257 to map the interval 0–255 to 0–65535. Widening before multiplication preserves the high bits. Input `[0, 128, 255]` gives `[0, 32896, 65535]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_to_integer(__gm__ int* out)
+__global__ void scale_byte_intensity(const unsigned char* input, unsigned* output, unsigned count)
 {
-    s::byte value{0xff};
-    out[0] = s::to_integer<unsigned char>(value);
-    out[1] = s::to_integer<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte sample{input[i]};
+    const unsigned intensity = asc::std::to_integer<unsigned>(sample);
+    output[i] = 257u * intensity;
 }
 ```
 

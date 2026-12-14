@@ -57,16 +57,22 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取星期（周日为 0）。写出调度表采用的星期编号。 输入 [4, 5, 0]，按行输出 [4, 5, 7]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_iso_encoding(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday value{4};
-    return value.iso_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    output[row] = rule.iso_encoding();
 }
 ```
 

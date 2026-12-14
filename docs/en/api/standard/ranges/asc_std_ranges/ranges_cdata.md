@@ -64,19 +64,33 @@ Returns a pointer to the first element of the contiguous range; its validity is 
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Read boundaries or statistics of a valid row
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the last valid sample or zero for an empty row. Input [2,0,−4,3] with valid length three yields -4.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_cdata {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    auto result = asc::std::ranges::cdata(values);
-    return result == values && result[2] == 3;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    const auto* samples = asc::std::ranges::cdata(view);
+    return length == 0 ? 0 : samples[length - 1];
+}
+}
+
+__global__ void process_cdata(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_cdata::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

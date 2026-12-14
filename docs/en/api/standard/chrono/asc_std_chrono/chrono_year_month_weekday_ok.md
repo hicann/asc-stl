@@ -59,18 +59,25 @@ No parameters.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Each schedule record supplies year, month, weekday, index in that order. Validate the calendar rule before dispatch, emitting one for a valid rule or zero for an invalid rule. Inputs [2024, 2, 4, 5, 2025, 2, 5, 2, 2025, 13, 8, 1] produce [1, 1, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_ok(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::year_month_weekday valid{
-        asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::Thursday[5]};
-    const asc::std::chrono::year_month_weekday invalid{
-        asc::std::chrono::year{2023}, asc::std::chrono::month{2}, asc::std::chrono::Thursday[5]};
-    return valid.ok() && !invalid.ok();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[4 * row];
+    const unsigned month = static_cast<unsigned>(input[4 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[4 * row + 2]);
+    const unsigned index = static_cast<unsigned>(input[4 * row + 3]);
+    using Rule = asc::std::chrono::year_month_weekday;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[index]};
+    output[row] = rule.ok() ? 1 : 0;
 }
 ```
 

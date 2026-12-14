@@ -50,17 +50,33 @@ enum class errc;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：标注定宽强度字段的解析错误
+
+像素强度以三个 ASCII 字符存储，每线程解析一个字段，目标为 `unsigned char`。输出 0 表示字段完整，1 表示没有数字，2 表示超出 8 位范围，3 表示数字后还有字符。输入 `["042", "x03", "999", "42x"]` 得到 `[0, 1, 2, 3]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void classify_byte_fields(const char* fields, unsigned char* status, unsigned count)
 {
-    const char text[] = "x";
-    int value = 7;
-    auto result = asc::std::from_chars(text, text + 1, value);
-    return result.ec == asc::std::errc::invalid_argument && value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = fields + 3 * i;
+    const char* last = first + 3;
+    unsigned char intensity = 0;
+    const auto result = asc::std::from_chars(first, last, intensity);
+    if (result.ec == asc::std::errc::invalid_argument) {
+        status[i] = 1;
+    } else if (result.ec == asc::std::errc::result_out_of_range) {
+        status[i] = 2;
+    } else {
+        status[i] = result.ptr == last ? 0 : 3;
+    }
 }
 ```
 

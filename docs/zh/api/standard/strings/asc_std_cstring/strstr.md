@@ -81,26 +81,27 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。可写和只读输入都在下标 1 找到子串 ba，返回类型分别为 char* 和 const char*。空子串匹配起点，找不到的非空子串返回空指针。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：统一过滤器标签
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。输入和输出使用独立的 12 字节槽，每个输入槽含完整的终止符。只读重载找到 `"op:"` 后取其后缀；可写重载定位第一个 `"old"`，将三个字符原位改成等长的 `"new"`。输入 `["op:old","op:new","raw"]` 得到 `["new","new","raw"]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strstr(__gm__ int* out)
+__global__ void normalize_filter_labels(const char* specs, char* filters, unsigned count)
 {
-    char text[] = {'a', 'b', 'a', 'b', '\0'};
-    const char* read = text;
-    const char needle[] = {'b', 'a', '\0'};
-    const char empty[] = {'\0'};
-    const char missing[] = {'x', '\0'};
-    char* p = s::strstr(text, needle);
-    const char* q = s::strstr(read, needle);
-    out[0] = p == text + 1;
-    out[1] = q == read + 1;
-    out[2] = s::strstr(read, empty) == read;
-    out[3] = s::strstr(read, missing) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto spec = specs + 12 * i;
+    const char* prefix = asc::std::strstr(spec, "op:");
+    auto filter = filters + 12 * i;
+    asc::std::strcpy(filter, prefix == nullptr ? spec : prefix + 3);
+    char* old = asc::std::strstr(filter, "old");
+    if (old != nullptr) {
+        asc::std::memcpy(old, "new", 3);
+    }
 }
 ```
 

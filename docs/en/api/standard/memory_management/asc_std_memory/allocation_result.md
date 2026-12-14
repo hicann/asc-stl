@@ -47,16 +47,145 @@ template<class Pointer, class SizeType = asc::std::size_t> struct allocation_res
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMD programming: Use the returned allocation capacity
+
+The plain allocator requests one element and the fallback reports one. The allocator with a custom allocate_at_least rounds the request up to two elements. Use the returned pointer and count to construct both values and return the actual capacity. The resulting count determines how many input elements to publish for the row.
+
+Assign one vector core per row. Each input and output row occupies eight integers (32 bytes). The separate buffers start on 32-byte boundaries. Store two nonnegative lengths per row in lengths, with a sum of at most eight. For [5,3] the core transfers all 32 bytes. For [1,2] it transfers the first 12 bytes, and for [0,0] it skips the row. Other output elements retain their previous values.
 
 ```cpp
 #include <asc/std/memory>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace allocation_result_record_simd_detail {
+template<class T>
+struct Pool {
+    using value_type = T;
+    T* slots;
+    unsigned* reserved;
+    __aicore__ T* allocate(asc::std::size_t n)
+    {
+        if (*reserved || n == 0 || n > 2) { return nullptr; }
+        *reserved = static_cast<unsigned>(n);
+        return slots;
+    }
+    __aicore__ void deallocate(T* p, asc::std::size_t n) noexcept
+    {
+        if (p == slots && *reserved == n) { *reserved = 0; }
+    }
+    __aicore__ asc::std::size_t max_size() const noexcept { return 2; }
+};
+
+struct Rounded : Pool<int> {
+    __aicore__ asc::std::allocation_result<int*> allocate_at_least(asc::std::size_t n)
+    {
+        if (n > 2) { return {nullptr, 0}; }
+        return {allocate(2), 2};
+    }
+};
+
+__aicore__ int valid_length(int a, int b)
 {
-    int values[3] = {};
-    asc::std::allocation_result<int*> result{values, 3};
-    return result.ptr == values && result.count == 3;
+    int words[2]{};
+    unsigned reserved = 0;
+    Pool<int> exact{words, &reserved};
+    auto one = asc::std::allocate_at_least(exact, 1);
+    if (one.ptr != words || one.count != 1) { return -1; }
+    exact.deallocate(one.ptr, one.count);
+    Rounded rounded{{words, &reserved}};
+    asc::std::allocation_result<int*> batch = asc::std::allocate_at_least(rounded, 1);
+    if (!batch.ptr || batch.count < 2) { return -1; }
+    asc::std::construct_at(batch.ptr, a);
+    asc::std::construct_at(batch.ptr + 1, b);
+    const int result = batch.ptr[0] + batch.ptr[1];
+    asc::std::destroy_n(batch.ptr, 2);
+    rounded.deallocate(batch.ptr, batch.count);
+    return reserved == 0 ? result : -1;
+}
+}
+
+__global__ __vector__ void allocation_result_record_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = allocation_result_record_simd_detail::valid_length(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
+}
+```
+
+### SIMT programming: Use the returned allocation capacity
+
+The plain allocator requests one element and the fallback reports one. The allocator with a custom allocate_at_least rounds the request up to two elements. Use the returned pointer and count to construct both values and return the actual capacity. Each thread writes the valid length of its tile. Input [4,3,5,1] gives [7,6].
+
+Launch enough threads to cover tiles. Each thread manages its own local storage. Each tile takes two adjacent nonnegative lengths. Use separate input and output buffers.
+
+```cpp
+#include <asc/std/memory>
+#include "simt_api/asc_simt.h"
+
+namespace allocation_result_record_simt_detail {
+template<class T>
+struct Pool {
+    using value_type = T;
+    T* slots;
+    unsigned* reserved;
+    CANN_ASC_STL_SIMT_API T* allocate(asc::std::size_t n)
+    {
+        if (*reserved || n == 0 || n > 2) { return nullptr; }
+        *reserved = static_cast<unsigned>(n);
+        return slots;
+    }
+    CANN_ASC_STL_SIMT_API void deallocate(T* p, asc::std::size_t n) noexcept
+    {
+        if (p == slots && *reserved == n) { *reserved = 0; }
+    }
+    CANN_ASC_STL_SIMT_API asc::std::size_t max_size() const noexcept { return 2; }
+};
+
+struct Rounded : Pool<int> {
+    CANN_ASC_STL_SIMT_API asc::std::allocation_result<int*> allocate_at_least(asc::std::size_t n)
+    {
+        if (n > 2) { return {nullptr, 0}; }
+        return {allocate(2), 2};
+    }
+};
+
+CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+{
+    int words[2]{};
+    unsigned reserved = 0;
+    Pool<int> exact{words, &reserved};
+    auto one = asc::std::allocate_at_least(exact, 1);
+    if (one.ptr != words || one.count != 1) { return -1; }
+    exact.deallocate(one.ptr, one.count);
+    Rounded rounded{{words, &reserved}};
+    asc::std::allocation_result<int*> batch = asc::std::allocate_at_least(rounded, 1);
+    if (!batch.ptr || batch.count < 2) { return -1; }
+    asc::std::construct_at(batch.ptr, a);
+    asc::std::construct_at(batch.ptr + 1, b);
+    const int result = batch.ptr[0] + batch.ptr[1];
+    asc::std::destroy_n(batch.ptr, 2);
+    rounded.deallocate(batch.ptr, batch.count);
+    return reserved == 0 ? result : -1;
+}
+}
+
+__global__ void allocation_result_record_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = allocation_result_record_simt_detail::valid_length(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

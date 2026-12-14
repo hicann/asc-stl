@@ -58,23 +58,38 @@ A Host object uses ordinary memory. On Ascend 950, construct the object in align
 
 ## Example
 
-Run one SIMT thread. Reserve space for 2 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The explicit ptrdiff_t argument 2 reduces the count from 3 to 1. Omitting the argument subtracts one, so the second observation is true. Each update must be positive and no larger than the remaining count. Expected output: `[0, 1]`.
+### SIMT programming: Report more than one completed tile at once
+
+The three inputs are partial sums for three tiles. Thread 0 combines the first two and calls `count_down(2)`. Thread 1 handles the last tile and uses the default update of one. The initial count is the number of tiles, three. Input `[6,2,9]` gives 17.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::latch)` bytes aligned to `alignof(asc::std::latch)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_count_down(int* out, void* storage)
+__global__ void publish_tile_partials(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(3);
-    gate->count_down(2);
-    out[0] = gate->try_wait();
-    gate->count_down();
-    out[1] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(3);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0] + input[1];
+        gate->count_down(2);
+    } else if (lane == 1) {
+        partials[1] = input[2];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->wait();
+        output[0] = partials[0] + partials[1];
+        gate->~latch();
+    }
 }
 ```
 

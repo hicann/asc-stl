@@ -49,52 +49,27 @@
 
 ## 调用示例
 
-以一个 AI Core 执行，`out` 指向至少能放入 8 个 int 的全局内存。每个位置按表中顺序写入年月整数。宏未定义时该位置写 0。Ascend 950 上，C++17 与 C++20 的预期结果均为 `[201606, 201603, 201806, 201606, 201703, 201402, 201811, 0]`。
+对有限的非零负数设置符号标记，两个零均不标记。编译器支持 bit_cast 修订时读取二进制浮点符号位。其余条件宏的定义条件见本页表格。 输入 [1.0, -2.0, 0.0]，输出 [0, 1, 0]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if defined(CANN_ASC_STL_LIB_bit_cast) && CANN_ASC_STL_LIB_bit_cast >= 201806L
+#include <asc/std/bit>
+#endif
 
-extern "C" __global__ __vector__ void example_version_conditional_revision_macros(__gm__ int* out)
+__global__ void select_conditional_revision_macros(const float* input, int* output, unsigned count)
 {
-#if defined(CANN_ASC_STL_LIB_launder)
-    out[0] = static_cast<int>(CANN_ASC_STL_LIB_launder);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const float value = input[row];
+#if defined(CANN_ASC_STL_LIB_bit_cast) && CANN_ASC_STL_LIB_bit_cast >= 201806L
+    const unsigned bits = asc::std::bit_cast<unsigned>(value);
+    output[row] = value != 0.0f && (bits >> 31) != 0;
 #else
-    out[0] = 0;
-#endif
-#if defined(CANN_ASC_STL_LIB_addressof_constexpr)
-    out[1] = static_cast<int>(CANN_ASC_STL_LIB_addressof_constexpr);
-#else
-    out[1] = 0;
-#endif
-#if defined(CANN_ASC_STL_LIB_bit_cast)
-    out[2] = static_cast<int>(CANN_ASC_STL_LIB_bit_cast);
-#else
-    out[2] = 0;
-#endif
-#if defined(CANN_ASC_STL_LIB_has_unique_object_representations)
-    out[3] = static_cast<int>(CANN_ASC_STL_LIB_has_unique_object_representations);
-#else
-    out[3] = 0;
-#endif
-#if defined(CANN_ASC_STL_LIB_is_aggregate)
-    out[4] = static_cast<int>(CANN_ASC_STL_LIB_is_aggregate);
-#else
-    out[4] = 0;
-#endif
-#if defined(CANN_ASC_STL_LIB_is_final)
-    out[5] = static_cast<int>(CANN_ASC_STL_LIB_is_final);
-#else
-    out[5] = 0;
-#endif
-#if defined(CANN_ASC_STL_LIB_is_constant_evaluated)
-    out[6] = static_cast<int>(CANN_ASC_STL_LIB_is_constant_evaluated);
-#else
-    out[6] = 0;
-#endif
-#if defined(CANN_ASC_STL_LIB_source_location)
-    out[7] = static_cast<int>(CANN_ASC_STL_LIB_source_location);
-#else
-    out[7] = 0;
+    output[row] = value < 0.0f;
 #endif
 }
 ```

@@ -8,9 +8,7 @@
 #include <asc/std/ctime>
 ```
 
-Kernel 可用 [clock](clock.md) 读取本地 tick，或用 [difftime](difftime.md) 计算两个给定秒值的差。查询当前日历时间需由 Host 调用 [time](time.md) 或 [timespec_get](timespec_get.md)。
-
-Host 从系统 <time.h> 导入 clock_t、time_t、size_t 和 timespec。设备独立声明这些类型。timespec 中的 tv_sec 存整秒，tv_nsec 存剩余纳秒。TIME_UTC 和 CLOCKS_PER_SEC 是全局宏。设备可以操作给定的时间值；只有 Host 提供本头声明的 time 和 timespec_get 两个日历时间查询。
+[clock](clock.md) 在单个设备线程内采样 tick，[difftime](difftime.md) 对给定的两个秒值求差。需记录日历时间时，在 Host 调用 [timespec_get](timespec_get.md)。
 
 ## API列表
 

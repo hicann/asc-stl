@@ -61,53 +61,47 @@ namespace asc::std {
 - `alignment`须为非零的 2 的幂，`nbytes`须为`alignment`的整数倍；不满足时返回`nullptr`。
 - 还须满足宿主C库支持的对齐要求；成功的分配需调用 ::std::free释放。
 
-## Host 调用示例
+## 调用示例
 
-申请 64 字节并要求地址按 32 字节对齐。分配成功后检查地址，再用 `std::free` 释放。
+### Host · 为分块打包分配对齐缓冲区
+
+Host 为 16 个浮点权重申请 64 字节并按 32 字节对齐，检查分配结果后写入首尾元素并释放。此公共接口的字节数在前、对齐值在后。
 
 ```cpp
 #include <asc/std/cstdlib>
 #include <asc/std/cstdint>
 #include <cstdlib>
+#include <new>
 
-bool example()
+bool check_tile_buffer()
 {
-    void* pointer = asc::std::aligned_alloc(64, 32);
-    if (pointer == nullptr) return false;
-    const bool aligned = reinterpret_cast<asc::std::uintptr_t>(pointer) % 32 == 0;
-    ::std::free(pointer);
-    return aligned;
+    constexpr unsigned weights = 16;
+    void* storage = asc::std::aligned_alloc(weights * sizeof(float), 32);
+    if (storage == nullptr) {
+        return false;
+    }
+    struct WeightTile { float values[weights]; };
+    auto* tile = ::new (storage) WeightTile{};
+    tile->values[0] = 0.5f;
+    tile->values[weights - 1] = 1.0f;
+    const bool ready = reinterpret_cast<asc::std::uintptr_t>(storage) % 32 == 0
+                       && tile->values[0] + tile->values[weights - 1] == 1.5f;
+    tile->~WeightTile();
+    ::std::free(storage);
+    return ready;
 }
 ```
 
-## 调用示例
+### 拒编 · 设备端调用的编译边界
 
-`out` 指向全局内存，可写入 2 个 `int`。aligned_alloc 仅在 Host 存在。Kernel 若只需要固定大小的临时区，可用 alignas(32) 为局部类型指定 32 字节对齐。此例的局部对象在作用域内有效，无须释放，输出对齐字节数和写入的值。预期写入 `[32, 7]`。
+该名字只在 Host 声明。设备翻译单元尝试调用时，编译器报告找不到此成员。
 
 ```cpp
 #include <asc/std/cstdlib>
 
-extern "C" __global__ __vector__ void example_cstdlib_aligned_alloc(__gm__ int* out)
+__global__ __vector__ void device_allocation_rejected(__gm__ int* output)
 {
-    struct alignas(32) Block { unsigned char bytes[32]; };
-    Block local{};
-    local.bytes[0] = 7;
-    out[0] = alignof(Block);
-    out[1] = local.bytes[0];
-}
-```
-
-尽管大小 64 是对齐值 32 的整数倍，设备编译时 asc::std 中没有 aligned_alloc 的声明，此 Kernel 无法编译。
-
-```cpp
-#include <asc/std/cstdlib>
-
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void rejected_example_cstdlib_aligned_alloc(__gm__ int* out)
-{
-    void* storage = s::aligned_alloc(64, 32);
-    out[0] = storage != nullptr;
+    output[0] = asc::std::aligned_alloc(64, 32) != nullptr;
 }
 ```
 

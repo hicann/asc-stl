@@ -123,24 +123,71 @@ template<class T> constexpr enable_if_t<is_integral_v<T>&& !is_same_v<bool, T>&&
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 8 个 `int`。两个 int 的中点为 3.5，整数结果向第一个参数取整，因此交换顺序得到 3 和 4。两个 float 返回 3.5f，比较结果写入 1。同一数组的两个 int 指针返回中间元素的地址，距起点 2 个元素。同数组指针反向传入，奇数距离向第一个指针靠拢，距离为 5 时得到下标 3。也可使用末尾后一位指针。对于本设备的 32 位 int 两端点，交换输入使结果在 −1 和 0 之间变化。预期依次写入 `[3, 4, 1, 2, 3, 3, -1, 0]`。
+### SIMT · 定位整数采样区间的中心
+
+每线程处理一对像素坐标，整数重载计算中点。中心位于两点之间时向第一个参数取整，适合按扫描方向挑选中心像素。输入 (2, 5)、(5, 2) 得到 [3, 4]。对 int 最小值、最大值按这个顺序调用，得到 -1。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_midpoint(__gm__ int* out)
+__global__ void integer_centers(const int* input, int* output, unsigned count)
 {
-    int data[6] = {};
-    out[0] = s::midpoint(2, 5);
-    out[1] = s::midpoint(5, 2);
-    out[2] = s::midpoint(2.0f, 5.0f) == 3.5f;
-    out[3] = s::midpoint(data, data + 5) - data;
-    out[4] = s::midpoint(data + 5, data) - data;
-    out[5] = s::midpoint(data + 6, data) - data;
-    out[6] = s::midpoint(-2147483647 - 1, 2147483647);
-    out[7] = s::midpoint(2147483647, -2147483647 - 1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::midpoint(input[2 * i], input[2 * i + 1]);
+}
+```
+
+### SIMT · 求归一化检测框的中心
+
+每个线程处理一个连续存储的检测框 (左, 上, 右, 下)，浮点重载给出水平、垂直中心两个 float。输入 (0, 0.25, 1, 0.75) 输出 (0.5, 0.5)，保留分数坐标。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void box_centers(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const float* box = input + 4 * i;
+    output[2 * i] = asc::std::midpoint(box[0], box[2]);
+    output[2 * i + 1] = asc::std::midpoint(box[1], box[3]);
+}
+```
+
+### SIMD · 搬出每行的后半段
+
+每行 16 个 int，每核搬运后 8 项。控制段以同一行的起点、尾后指针为参数，指针重载返回第 8 项（从 0 计）。GM 输入输出缓冲区独立且按 32 字节对齐。两行输入 0…31 时，输出 8…15、24…31。
+
+启动 `count` 个向量核，输入与输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/numeric>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void extract_right_half(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    __gm__ int* first = input + 16 * row;
+    __gm__ int* middle = asc::std::midpoint(first, first + 16);
+    __ubuf__ int staging[8];
+    asc_copy_gm2ub(staging, middle, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, staging, sizeof(staging));
+    asc_sync();
 }
 ```
 

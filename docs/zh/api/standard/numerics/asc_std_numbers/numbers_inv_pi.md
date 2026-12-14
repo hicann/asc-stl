@@ -47,30 +47,58 @@ inline constexpr double inv_pi = 0x1.45f306dc9c882a53f84eafa3ea6ap-2;
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。圆周率的倒数约为 0.31830988618379069。周长为 6 的圆，其直径约为 1.910。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 为 1，因为常量的值等于双精度字面量 `0x1.45f306dc9c883p-2`。将单精度值转换为 `double` 时，先前舍入的精度无法恢复，因此 `out[3]` 为 0。预期写入 `[318, 1909, 1, 0]`。
+### SIMT 编程：用 π 归一化相位并按索引取样
+
+输入保存弧度相位。每个线程按一个有效索引选取输入并转换为以 π 为单位的相位，输出顺序与索引顺序一致。例如 1 对应约 0.31831。
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
+__global__ void normalize_phase_named_fp64(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = static_cast<float>(asc::std::numbers::inv_pi);
+    output[i] = input[indices[i]] * factor;
+}
+```
 
-namespace {
-static_assert(s::is_same_v<decltype(s::numbers::inv_pi), const double>);
-constexpr double value = s::numbers::inv_pi;
-constexpr double result = 6 * value;
-constexpr bool exact_binary64 = value == 0x1.45f306dc9c883p-2;
-constexpr bool equals_widened_float = value == static_cast<double>(s::inv_pi_v<float>);
-constexpr int scaled_value = static_cast<int>(1000 * value);
-constexpr int scaled_result = static_cast<int>(1000 * result);
+### SIMD 编程：用 π 归一化相位的连续块处理
+
+每个向量核处理连续 8 个 float，输入为弧度相位，输出为以 π 为单位的相位。把统一换算系数传给向量标量乘法，一次写回 32 字节。例如输入 1 对应约 0.31831。
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_numbers_inv_pi_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-extern "C" __global__ __vector__ void example_numbers_numbers_inv_pi(__gm__ int* out)
+__global__ __vector__ void phase_pi_units_named_fp64(__gm__ float* input,
+                                           __gm__ float* output)
 {
-    out[0] = scaled_value;
-    out[1] = scaled_result;
-    out[2] = exact_binary64;
-    out[3] = equals_widened_float;
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = static_cast<float>(asc::std::numbers::inv_pi);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_numbers_inv_pi_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

@@ -49,17 +49,26 @@ using u8string_view = basic_string_view<char8_t>;
 - Provides construction, iteration, and access interfaces other than at, plus remove_prefix, remove_suffix, swap, data, size, starts_with, ends_with, and non-throwing compare/find interfaces.
 - AI Core SIMD programming supports only plain character pointers in the local or generic address space.
 
+- `asc::std::u8string_view` uses the C++20 type `char8_t`. The header can be included in C++17. Enable C++20 to use this alias.
+
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT Locate a UTF-8 path field in bytes
+
+Each row holds five char8_t code units and uses an explicit length without a terminator. Each thread returns the first ASCII slash position in code units, or 5 if absent. The UTF-8 encoding of 猫 uses three code units, so “猫/X” produces 3 and “abcde” produces 5. This example requires C++20.
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void utf8_field_end(const char8_t* input, unsigned* output, unsigned count)
 {
-    asc::std::u8string_view text(u8"abc");
-    return text.size() == 3 && text[1] == u8'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::u8string_view path(input + 5 * i, 5);
+    const auto end = path.find(u8'/');
+    output[i] = static_cast<unsigned>(end == asc::std::u8string_view::npos ? path.size() : end);
 }
 ```
 

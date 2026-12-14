@@ -58,27 +58,43 @@ A Host object uses ordinary memory. On Ascend 950, construct the object in align
 
 ## Example
 
-Launch one SIMT thread. Reserve five ints at out and separate global memory at storage aligned for Counter with room for sizeof(Counter) bytes. The initial count is zero; release(0) leaves it empty. The default argument adds one permit and the explicit 2 adds two more. The next three acquisitions succeed and the following attempt finds the count back at zero. Expected output: `[0, 1, 1, 1, 0]`.
+### SIMT programming: Release permits for ready batches
+
+Thread 0 stages the results of three tiles. An empty batch releases zero, the singleton uses the default increment, and the last batch releases two, staying within capacity three. Threads 1 to 3 acquire once each. Inputs [4,6,8] give [8,12,16].
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::counting_semaphore<3>)` bytes aligned to `alignof(asc::std::counting_semaphore<3>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore_release(int* out, void* storage)
+__global__ void publish_pending_tiles(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::counting_semaphore<3>;
-    auto* gate = ::new (storage) Counter(0);
-    gate->release(0);
-    out[0] = gate->try_acquire();
-    gate->release();
-    gate->release(2);
-    out[1] = gate->try_acquire();
-    out[2] = gate->try_acquire();
-    out[3] = gate->try_acquire();
-    out[4] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::counting_semaphore<3>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        slots->release(0);
+        partials[0] = 2 * input[0];
+        slots->release();
+        partials[1] = 2 * input[1];
+        partials[2] = 2 * input[2];
+        slots->release(2);
+    }
+    asc_syncthreads();
+    if (lane >= 1 && lane <= 3) {
+        slots->acquire();
+        output[lane - 1] = partials[lane - 1];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

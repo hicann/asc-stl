@@ -46,18 +46,30 @@ template<class T> struct remove_reference;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：推导局部样本值类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_remove_reference {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：remove_reference 移除左值与右值引用，保留 cv 限定
-    static_assert(asc::std::is_same_v<asc::std::remove_reference_t<int&>, int>);
-    static_assert(asc::std::is_same_v<typename asc::std::remove_reference<const int&&>::type, const int>);
-    // 反例：非引用类型 double 保持不变
-    static_assert(asc::std::is_same_v<asc::std::remove_reference_t<double>, double>);
+    using Sample = typename asc::std::remove_reference<T&>::type;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_remove_reference(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_remove_reference::evaluate(left[i], right[i]);
+    }
 }
 ```
 

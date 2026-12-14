@@ -8,6 +8,10 @@ Provides locale-independent conversions between character sequences and numeric 
 #include <asc/std/charconv>
 ```
 
+The public header converts between integer values and character ranges. `chars_format` represents format options. Floating-point text conversion is currently unavailable.
+
+[Parsing quantization records and gathering tiles](from_chars_function_template.md) covers SIMT per-row parsing and SIMD control-side tile selection. [Formatting fixed-width fields](to_chars_function_template.md) shows decimal and hexadecimal output.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

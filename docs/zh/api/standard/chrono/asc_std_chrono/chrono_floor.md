@@ -98,15 +98,58 @@ template<class ToDuration, class Rep, class Period> [[nodiscard]] constexpr ToDu
 
 ## 调用示例
 
-以下片段用具体对象展示本页调用。
+### SIMT
+
+输入相对窗口起点的毫秒偏移，向下取整到所在秒窗口。 输入 [1500, 2500, -1500]，按行输出 [1, 2, -2]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_floor(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::floor<chrono::seconds>(chrono::milliseconds{1500}).count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::milliseconds tick{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::floor<asc::std::chrono::seconds>(tick).count());
+}
+```
+
+### SIMD
+
+每核将一个已知毫秒偏移向下取整为秒分桶，再广播给 8 个下游分片。输入 1500、2500、-1500 时分别得到 8 个 1、2、-2。输出按 32 字节对齐。
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void broadcast_bucket(__ubuf__ int* buffer, int bucket)
+{
+    unsigned lanes = 8;
+    vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t values;
+    asc_duplicate_scalar(values, bucket, mask);
+    asc_storealign(buffer, values, mask);
+}
+
+__global__ __vector__ void broadcast_second_bucket(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::milliseconds offset{input[row]};
+    const auto second = asc::std::chrono::floor<asc::std::chrono::seconds>(offset);
+    __ubuf__ int buckets[8];
+    broadcast_bucket(buckets, static_cast<int>(second.count()));
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buckets, sizeof(buckets));
+    asc_sync();
 }
 ```
 

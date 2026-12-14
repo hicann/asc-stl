@@ -47,16 +47,25 @@ using error_type = Error;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT · 使用已声明的诊断字段类型
+
+按结果类型声明错误数组的元素类型，有值时状态为 0。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[0],[2]]`。
 
 ```cpp
 #include <asc/std/expected>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_expected_error_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::expected<int, int>::error_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    const Extent::error_type status = extent ? 0u : extent.error();
+    output[i] = static_cast<int>(status);
 }
 ```
 

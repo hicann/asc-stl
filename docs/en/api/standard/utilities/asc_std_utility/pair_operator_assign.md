@@ -179,21 +179,26 @@ The selection parameters omitted from the summary have been turned into the publ
 
 ## Example
 
-The pair-like overload checks the tuple-like requirement before element
-assignability. Non-tuple-like sources do not participate, so
-`is_assignable_v<pair<int, int>&, int>` is false without instantiating `get` on
-the invalid source. Ordinary pair copy and move assignment remain available.
+### SIMT · Replace the active rectangular origin
 
-The following Host snippet demonstrates the call with concrete types; input ranges and objects must remain valid during use.
+Assign a decoded coordinate pair to the active layout and emit both fields. One thread handles each record. Input `[[2,7],[3,9]]` gives `[[2,7],[3,9]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, int> left(1, 2), right(3, 4);
-    left = right;
-    return left.first == 3 && left.second == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::pair<int, int> active{};
+    const auto decoded = asc::std::make_pair(row[0], row[1]);
+    active = decoded;
+    output[2 * i] = active.first;
+    output[2 * i + 1] = active.second;
 }
 ```
 

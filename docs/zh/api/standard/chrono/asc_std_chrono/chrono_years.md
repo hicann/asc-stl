@@ -46,16 +46,21 @@ using years = duration<int, ratio_multiply<ratio<146097, 400>, days::period>>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条记录给出单批在 years 单位下的长度，计算两个相同批次的总量，输出仍使用相同单位。 输入 [1, 3, 6]，按行输出 [2, 6, 12]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_years(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::years first{2}, second{3};
-    return (first + second).count() == 5;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::years batch{input[row]};
+    const auto forecast = batch * 2;
+    output[row] = static_cast<int>(forecast.count());
 }
 ```
 

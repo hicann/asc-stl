@@ -44,26 +44,59 @@ assert(expression)
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。NDEBUG 未定义时，第一个表达式将 evaluations 增到 1 且条件为真；定义 NDEBUG 后它不求值，计数仍为 0。按编译模式检查计数，两种配置都先写入 1。第二个断言的条件成立，12 除以 4 得到 3。此计数仅用于观察求值次数。预期写入 `[1, 3]`。
+### SIMD 编程 · 搬运带行间距的特征图
+
+输入每行有 8 个有效 `float`，行首之间相隔 `stride` 个元素。输入和输出均从 32 字节对齐地址开始，启动的核数等于行数。每个核在控制段检查行间距是否至少为 8 且是 8 的倍数，再用 `asc_copy_gm2ub` 和 `asc_copy_ub2gm` 把本行写入紧凑输出。
 
 ```cpp
 #include <asc/std/cassert>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-extern "C" __global__ __vector__ void example_cassert_assert(__gm__ int* out)
+__global__ __vector__ void pack_rows(__gm__ float* src, __gm__ float* dst, unsigned stride)
 {
-    int evaluations = 0;
-    assert(++evaluations == 1);
-    #if defined(NDEBUG)
-    out[0] = evaluations == 0;
-    #else
-    out[0] = evaluations == 1;
-    #endif
-    const int samples = 4;
-    assert(samples > 0);
-    out[1] = 12 / samples;
+    constexpr unsigned width = 8;
+    const bool valid_stride = stride >= width && stride % width == 0;
+    assert(valid_stride);
+    if (!valid_stride) {
+        return;
+    }
+
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    __ubuf__ float tile[width];
+    asc_copy_gm2ub(tile, src + row * stride, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(dst + row * width, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 
+假设有两行，`stride = 16`，行首的 8 个值分别为 `0…7` 和 `16…23`，输出就是 `[0…7, 16…23]`。调试时错误的间距会触发断言。定义 `NDEBUG` 后，后面的条件分支仍会在搬运前返回。
+
+### SIMT 编程 · 按索引收集特征值
+
+输入 `features` 有 `feature_count` 个 `float`，`indices` 和独立的 `output` 各有 `count` 个元素。启动至少 `count` 个一维线程，每个线程检查一个索引。断言用来定位上游产生的无效索引。
+
+```cpp
+#include <asc/std/cassert>
+#include <asc/std/cstddef>
+
+__global__ void gather_features(const float* features, const unsigned* indices,
+                                float* output, unsigned feature_count, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned index = indices[i];
+    assert(index < feature_count);
+    output[i] = index < feature_count ? features[index] : 0.0f;
+}
+```
+
+当 `features = [0.5, 2, 4]`、`indices = [2, 0]` 时，输出为 `[4, 0.5]`。若索引为 3，启用断言时 Kernel 失败。定义 `NDEBUG` 后，该位置写 0，且不会读取 `features[3]`。
 
 ## 关联API
 

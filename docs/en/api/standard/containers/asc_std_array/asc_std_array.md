@@ -8,7 +8,7 @@ Provides a sequence container with contiguous storage and a compile-time fixed l
 #include <asc/std/array>
 ```
 
-See [array](array.md) for a kernel call and its output. The template arguments explicitly set the element type to int and the extent to 3. Both forward and reverse iterator pairs span three elements. After writes through the mutable references, the const array reference reads 3, 5 and 8 from the same storage. Member swap exchanges the arrays and free swap exchanges them back. The zero-length array permits fill and swap and has no element to dereference.
+Specify the element type and extent on the device, for example `asc::std::array<unsigned, 3>`. With planar image data, a vector core can use three channel indices to reorder data blocks. With interleaved RGB, a SIMT thread can hold one pixel in the array and swap red and blue before writing it. See [array](array.md) for the kernels, inputs and outputs.
 
 ## API List
 

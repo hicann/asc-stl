@@ -57,22 +57,42 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：读取零终止的有效采样
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 遍历原行，统计满足视图谓词的样本数。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
 
-bool example()
+namespace row_take_while_view_pred {
+struct Operation {
+    CANN_ASC_STL_API bool operator()(int value) const { return value != 0; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    auto predicate = [](int value) { return value < 3; };
-    asc::std::ranges::take_while_view<Base, decltype(predicate)> view(base, predicate);
-    return view.pred()(2) && !view.pred()(3);
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    Operation operation{};
+    asc::std::ranges::take_while_view<Row, Operation> view(row, operation);
+    int marked = 0;
+    for (unsigned i = 0; i < length; ++i) {
+        marked += view.pred()(data[i]) ? 1 : 0;
+    }
+    return marked;
+}
+}
+
+__global__ void process_take_while_view_pred(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_take_while_view_pred::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

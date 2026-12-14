@@ -46,26 +46,46 @@ struct view_base;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Provide a view interface for borrowed sample windows
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
 
-struct View : asc::std::ranges::view_base {
-    int* first = nullptr;
-    int* last = nullptr;
-    int* begin() const { return first; }
-    int* end() const { return last; }
+namespace row_view_base {
+struct Row : asc::std::ranges::view_base {
+    int* start;
+    int* finish;
+    CANN_ASC_STL_API Row(int* a, int* b) : start(a), finish(b) {}
+    CANN_ASC_STL_API int* begin() const { return start; }
+    CANN_ASC_STL_API int* end() const { return finish; }
 };
 
-bool example()
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    static_assert(asc::std::ranges::enable_view<View>);
-    int values[] = {2, 4};
-    View view;
-    view.first = values;
-    view.last = values + 2;
-    return *view.begin() == 2;
+    Row view(data, data + length);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_view_base(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_view_base::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

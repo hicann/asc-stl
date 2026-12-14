@@ -59,21 +59,40 @@ using object_type = decltype(asc::std::ranges::views::reverse);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 编程：反向归约时序采样
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/span>
-#include <asc/std/type_traits>
 
-bool example()
+namespace row_views_reverse {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::span<int> base(values);
-    auto reversed = asc::std::ranges::views::reverse(base);
-    auto result = asc::std::ranges::views::reverse(reversed);
-    static_assert(asc::std::is_same_v<decltype(result), decltype(base)>);
-    return *reversed.begin() == 4 && result.data() == values;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    auto view = asc::std::ranges::views::reverse(row);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_views_reverse(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_reverse::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

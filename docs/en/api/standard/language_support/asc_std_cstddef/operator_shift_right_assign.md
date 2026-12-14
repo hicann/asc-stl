@@ -67,22 +67,26 @@ The count must be integral, at least zero, and smaller than the width of unsigne
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 4 `int`. The left operand is a byte and the shift count is an int. The result 0x3c contains the value shifted right twice. Compound assignment modifies value and returns a reference to that object. Unsigned shift counts 0 and 8 show the boundaries of one byte. Zero leaves 129 unchanged. Eight is within the width of unsigned int, and converting the result back to an eight-bit byte gives zero. Expected output in order: `[60, 1, 129, 0]`.
+### SIMT programming: Unpack four two-bit labels into contiguous positions
+
+Each thread decodes one packed byte starting at its two lowest bits. After each label it shifts the remaining labels down with `>>=`. The output has `4 × count` bytes, four consecutive positions per input byte. Input `0x63` gives `[3, 0, 2, 1]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `4 × count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_shift_right_assign(__gm__ int* out)
+__global__ void unpack_four_labels(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    s::byte& result = (value >>= 2);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
-    s::byte edge{0x81};
-    out[2] = s::to_integer<int>(edge >>= 0u);
-    out[3] = s::to_integer<int>(edge >>= 8u);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte packed{input[i]};
+    for (unsigned col = 0; col < 4; ++col) {
+        output[4 * i + col] = asc::std::to_integer<unsigned char>(packed & asc::std::byte{3});
+        packed >>= 2u;
+    }
 }
 ```
 

@@ -46,19 +46,30 @@ template<class T> struct has_unique_object_representations;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Deduplicate fixed-width tags by their representation
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-void use_trait()
+namespace traits_has_unique_object_representations {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct Padded { char c; int i; }; // local type with padding bytes
-    // A type without padding has a unique object representation
-    static_assert(asc::std::has_unique_object_representations<int>::value);
-    static_assert(asc::std::has_unique_object_representations_v<unsigned char>);
-    // Counterexample: padding bytes make the object representation non-unique
-    static_assert(!asc::std::has_unique_object_representations_v<Padded>);
+    static_assert(asc::std::has_unique_object_representations<T>::value);
+    return asc::std::memcmp(&x, &y, sizeof(T)) == 0;
+}
+}
+
+__global__ void run_has_unique_object_representations(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_has_unique_object_representations::evaluate(left[i], right[i]);
+    }
 }
 ```
 

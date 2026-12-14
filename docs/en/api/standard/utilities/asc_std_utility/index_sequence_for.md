@@ -46,16 +46,29 @@ template<class ...T> using index_sequence_for = make_index_sequence<sizeof...(T)
 
 ## Example
 
-The following Host example checks the alias or tag result with concrete types and an independent expectation.
+### SIMT · Sum samples at compile-time channel indices
+
+Generate indices zero, one and two from the field count and sum all channels. One thread handles each record. Input `[[2,3,5],[1,4,7]]` gives `[[10],[12]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+template<asc::std::size_t... J>
+CANN_ASC_STL_API int sum_index_sequence_for(const int* row, asc::std::index_sequence<J...>)
 {
-    using selected = asc::std::index_sequence_for<int, float>;
-    static_assert(asc::std::is_same_v<selected, asc::std::index_sequence<0, 1>>);
+    return (0 + ... + row[J]);
+}
+
+__global__ void tile_utility_index_sequence_for(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    const auto selection = asc::std::index_sequence_for<int, int, int>{};
+    output[i] = sum_index_sequence_for(row, selection);
 }
 ```
 

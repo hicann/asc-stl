@@ -61,20 +61,25 @@ Compound assignment requires a modifiable byte lvalue on the left and returns a 
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Both operands are bytes. The result 0xc3 contains bits set in exactly one input. Compound assignment modifies value and returns a reference to that object. Expected output in order: `[195, 1]`.
+### SIMT programming: Apply two delta updates to a mask
+
+Each thread reads three consecutive bytes: an initial mask and two successive deltas. It flips the indicated bits with `^=` after each update. A bit flipped twice returns to its original state. Input `[0x30, 0x05, 0x01]` gives `0x34`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `3 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_xor_assign(__gm__ int* out)
+__global__ void apply_mask_delta(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    s::byte& result = (value ^= mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte mask{input[3 * i]};
+    mask ^= asc::std::byte{input[3 * i + 1]};
+    mask ^= asc::std::byte{input[3 * i + 2]};
+    output[i] = asc::std::to_integer<unsigned char>(mask);
 }
 ```
 

@@ -65,18 +65,76 @@ constexpr reference access(data_handle_type pointer, size_t index) const noexcep
 
 ## 调用示例
 
-以下Host示例验证共轭结果及原数据不变。
+### SIMT 编程：按记录读取正交滤波系数
+
+两个复数抽头按实部、虚部交错排列。提取第二个抽头的共轭虚部，作为正交混合权重。 每个线程用一个描述符的结果缩放该条记录的值。
 
 ```cpp
 #include <asc/std/linalg>
 
-bool example()
+__global__ void mix_conjugated_accessor_access(const float* tables, const float* samples,
+                              float* output, unsigned count)
 {
-    asc::std::complex<float> values[1] = {{2.0F, 3.0F}};
-    using accessor_type = asc::std::linalg::conjugated_accessor<asc::std::default_accessor<asc::std::complex<float>>>;
-    accessor_type accessor{};
-    const auto result = accessor.access(values, 0);
-    return result.real() == 2.0F && result.imag() == -3.0F && values[0].imag() == 3.0F;
+    const auto chan = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (chan >= count) {
+        return;
+    }
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Base = asc::std::default_accessor<Complex>;
+    using Accessor = asc::std::linalg::conjugated_accessor<Base>;
+    Accessor accessor(Base{});
+    const float coefficient = accessor.access(taps, 1).imag();
+    output[chan] = samples[chan] * coefficient;
+}
+```
+
+### SIMD 编程：为连续块复用正交滤波系数
+
+两个复数抽头按实部、虚部交错排列。提取第二个抽头的共轭虚部，作为正交混合权重。 一核读取一个通道的描述符，用相同系数在向量寄存器中缩放连续 8 个样本。
+
+```cpp
+#include <asc/std/linalg>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_conjugated_accessor_access_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void mix_conjugated_accessor_access_tile(__gm__ float* input, __gm__ float* tables,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned chan = block_idx;
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    using Complex = asc::std::complex<float>;
+    Complex taps[] = {Complex(a, b), Complex(c, d)};
+    using Base = asc::std::default_accessor<Complex>;
+    using Accessor = asc::std::linalg::conjugated_accessor<Base>;
+    Accessor accessor(Base{});
+    const float coefficient = accessor.access(taps, 1).imag();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * chan, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_conjugated_accessor_access_tile(values, coefficient);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * chan, values, sizeof(values));
+    asc_sync();
 }
 ```
 

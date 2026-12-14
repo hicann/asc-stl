@@ -46,17 +46,25 @@ Types with stricter explicit alignas requirements may need separate handling.
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. alignof gives the alignment required by a type. The alignment of max_align_t suffices for both int and double, so both checks are true. Expected output in order: `[1, 1]`.
+### SIMT programming: Align a temporary record in each row workspace
+
+Each row workspace starts at an address aligned for `max_align_t`. Its mask occupies `input[i]` bytes, followed by a temporary record requiring ordinary scalar alignment. A thread rounds the mask size up and returns the record’s byte offset from the row base. For `A = alignof(asc::std::max_align_t)`, lengths 0, 1 and A give offsets 0, A and A. The workspace must allow for padding and the record. On the 950PR device target used here, A is 8.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_max_align_t(__gm__ int* out)
+__global__ void align_row_workspace(const unsigned* input, asc::std::size_t* output, unsigned count)
 {
-    out[0] = alignof(s::max_align_t) >= alignof(int);
-    out[1] = alignof(s::max_align_t) >= alignof(double);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto alignment = alignof(asc::std::max_align_t);
+    const asc::std::size_t bytes = input[i];
+    const auto padding = (alignment - bytes % alignment) % alignment;
+    output[i] = bytes + padding;
 }
 ```
 

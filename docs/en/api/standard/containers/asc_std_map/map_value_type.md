@@ -51,34 +51,47 @@ using entry_type =
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes use the row’s 512-byte arena. Traverse keys in ascending order and encode the single-digit labels as decimal digits. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [25, 0, 14].
 
 ```cpp
 #include <asc/std/map>
-#include <asc/std/type_traits>
-#include <functional>
-#include <memory>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U> struct rebind { using other = example_allocator<U>; };
-    example_allocator() = default;
-    template <class U> example_allocator(const example_allocator<U>&) noexcept {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::map<int, int, asc::std::less<int>, Alloc>;
 
-using entry_type = typename asc::std::map<int, int, ::std::less<int>, example_allocator<::std::pair<const int, int>>>::value_type;
-static_assert(asc::std::is_same_v<decltype(::std::declval<entry_type>().first), const int>);
-static_assert(asc::std::is_same_v<decltype(::std::declval<entry_type>().second), int>);
-
-bool example()
+__global__ void group_map_value_type(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    const entry_type entry(7, 9);
-    return entry.first == 7 && entry.second == 9;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            Table::value_type entry(id, 1);
+            auto result = bins.insert(entry);
+            if (!result.second) {
+                ++result.first->second;
+            }
+        }
+    }
+    int result = 0;
+    for (auto it = bins.begin(); it != bins.end(); ++it) {
+        result = 10 * result + it->first;
+    }
+    output[row] = result;
 }
 ```
 

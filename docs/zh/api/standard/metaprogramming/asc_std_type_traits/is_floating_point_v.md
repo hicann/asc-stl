@@ -49,13 +49,30 @@ inline constexpr bool is_floating_point_v = is_floating_point<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：求双输入均值
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_floating_point_v<int>) == false);
-static_assert(asc::std::is_floating_point_v<float>);
+namespace traits_is_floating_point_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_floating_point_v<T>);
+    return (x + y) * T(0.5);
+}
+}
+
+__global__ void run_is_floating_point_v(const float* left, const float* right,
+                          float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_floating_point_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

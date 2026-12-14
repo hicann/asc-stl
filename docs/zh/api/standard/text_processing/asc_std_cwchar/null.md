@@ -49,15 +49,24 @@ Host定义来自系统标准库，具体展开形式随实现而异；不要依�
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 标记带可选分隔符的记录
+
+每条记录是两个宽字符。先在局部补零，再查找冒号；将结果与 NULL 比较以生成存在标志。输入 [65,58,65,66] 得到 [1,0]。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef NULL
-#error "NULL is required by this public Header"
-#endif
-static_assert(static_cast<const void*>(NULL) == nullptr);
+__global__ void find_optional_marker(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t key[] = {static_cast<wchar_t>(input[2 * i]), static_cast<wchar_t>(input[2 * i + 1]), 0};
+    const wchar_t* marker = asc::std::wcschr(key, L':');
+    output[i] = marker != NULL;
+}
 ```
 
 ## 关联API

@@ -82,18 +82,26 @@ constexpr year_month_weekday& operator+=(const years& offset) noexcept;
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+每条排程按顺序读取年、月、星期（周日为 0）、月内周次。按一个月单位移动排程。输出移动后的字段。 输入 [2024, 2, 4, 5, 2025, 2, 5, 2, 2025, 11, 0, 1]，按行输出 [3, 3, 12]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_operator_plus_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::year_month_weekday value =
-        chrono::year_month_weekday{chrono::year{2024}, chrono::month{5}, chrono::weekday{3}[2]};
-    value += chrono::months{1};
-    return static_cast<int>(value.year()) == 2024 && static_cast<unsigned>(value.month()) == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[4 * row];
+    const unsigned month = static_cast<unsigned>(input[4 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[4 * row + 2]);
+    const unsigned index = static_cast<unsigned>(input[4 * row + 3]);
+    using Rule = asc::std::chrono::year_month_weekday;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[index]};
+    rule += asc::std::chrono::months{1};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule.month()));
 }
 ```
 

@@ -48,19 +48,87 @@ template<class T, class Container> class stack;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT
+
+每线程调度最多 4 个分块。忽略编号 0；负编号取绝对值。本页按先入后出派发。输出本次派发的首个编号；空行写 0。 三行 [2,5,0,3]、[0,0,0,0]、[-4,1,0,0] 的输出为 [3, 0, 1]。
 
 ```cpp
-#include <deque>
 #include <asc/std/stack>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::stack<int, TileBuffer>;
+
+__global__ void dispatch_stack(const int* input, int* output, unsigned count)
 {
-    asc::std::stack<int, ::std::deque<int>> values;
-    values.push(1);
-    values.push(2);
-    values.pop();
-    return values.size() == 1 && values.top() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.top();
+}
+```
+
+### SIMD
+
+每核读取 4 个有符号编号，按先入后出选出首个有效工作，再把其编号广播给本行的 8 个消费分片。0 表示无任务，负编号取绝对值。输出按 32 字节对齐。三行 [2,5,0,3]、全 0 行、[-4,1,0,0] 各输出 8 个 3、0、1。
+
+```cpp
+#include <asc/std/stack>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
+#include "c_api/asc_simd.h"
+
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::stack<int, TileBuffer>;
+
+__simd_vf__ inline void fill_dispatch(__ubuf__ int* dst, int id)
+{
+    unsigned lanes = 8;
+    vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t ids;
+    asc_duplicate_scalar(ids, id, mask);
+    asc_storealign(dst, ids, mask);
+}
+
+__global__ __vector__ void broadcast_stack(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    __ubuf__ int ids[8];
+    fill_dispatch(ids, tasks.empty() ? 0 : tasks.top());
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, ids, sizeof(ids));
+    asc_sync();
 }
 ```
 

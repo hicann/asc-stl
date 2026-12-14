@@ -59,16 +59,22 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies day in that order. Validate the calendar rule before dispatch, emitting one for a valid rule or zero for an invalid rule. Inputs [29, 14, 32] produce [1, 1, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_day_ok(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::day value{29};
-    return value.ok();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned day = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::day;
+    Rule rule{asc::std::chrono::day{day}};
+    output[row] = rule.ok() ? 1 : 0;
 }
 ```
 

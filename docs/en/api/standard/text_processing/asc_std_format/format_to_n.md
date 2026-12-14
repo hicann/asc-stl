@@ -74,18 +74,27 @@ template<class... Args> constexpr format_to_n_result<char*> format_to_n(char* ou
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming · bound the length of an error label
+
+Reserve five bytes per diagnostic record. Each thread writes at most four payload characters so there is room for a terminator. `result.out` is the actual end of the written prefix, including when the result is truncated.
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void bounded_labels(const unsigned char* input, char* output, unsigned count)
 {
-    char output[4]{};
-    const auto result = asc::std::format_to_n(output, 2, "{}", 123);
-    return result.out == output + 2 && result.size == 3 && output[0] == '1' && output[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char* slot = output + 5 * i;
+    auto result = asc::std::format_to_n(slot, 4, "E={}", static_cast<unsigned>(input[i]));
+    *result.out = '\0';
 }
 ```
+
+Launch a one-dimensional grid covering `count` items. Input `[5, 42, 255]` produces `E=5`, `E=42` and `E=25`. The last record would take five characters and writes four.
 
 ## Related APIs
 

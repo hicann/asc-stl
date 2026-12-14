@@ -44,21 +44,36 @@ template<class T> struct is_member_pointer;
 
 - Provides the trait class and its corresponding _v helper form.
 
+A rejected instantiation is `asc::std::is_member_pointer_v<int*>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Select calibration data through a member pointer
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_member_pointer {
+struct Channel { int bias; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample {};
-    // Positive example: both member object pointers and member function pointers are member pointers
-    static_assert(asc::std::is_member_pointer<int sample::*>::value);
-    static_assert(asc::std::is_member_pointer_v<int (sample::*)()>);
-    // Counterexample: an ordinary pointer is not a member pointer
-    static_assert(!asc::std::is_member_pointer_v<int*>);
+    constexpr auto field = &Channel::bias;
+    static_assert(asc::std::is_member_pointer<decltype(field)>::value);
+    const Channel ch{y};
+    return x - ch.*field;
+}
+}
+
+__global__ void run_is_member_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_member_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -47,17 +47,30 @@ struct piecewise_construct_t;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Construct the two tile fields independently
+
+Construct the start and extent from separate argument tuples. Publish the computed endpoint after leaving the local scope. One thread handles each record. Input `[[1,8],[3,4]]` gives `[[9],[7]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 #include <asc/std/tuple>
 
-bool example()
+__global__ void tile_utility_piecewise_construct_t(const int* input, int* output, unsigned count)
 {
-    asc::std::piecewise_construct_t tag{};
-    asc::std::pair<int, int> value(tag, asc::std::make_tuple(2), asc::std::make_tuple(3));
-    return value.first == 2 && value.second == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int end = 0;
+    {
+        const asc::std::piecewise_construct_t tag{};
+        const asc::std::pair<int, int> interval(tag,
+            asc::std::make_tuple(row[0]), asc::std::make_tuple(row[1]));
+        end = interval.first + interval.second;
+    }
+    output[i] = end;
 }
 ```
 

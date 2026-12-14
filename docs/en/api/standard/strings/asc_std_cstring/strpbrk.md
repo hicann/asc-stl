@@ -81,24 +81,27 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. Find the earliest character in the input that belongs to the set. The set lists c before b, but b occurs first in the input. Both overloads preserve input constness. An empty set has no match. Expected output: `[1, 1, 1]`.
+### SIMT programming: Extract the first axis name
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each eight-byte input slot contains a terminated axis description. The const overload locates a colon or semicolon and skips the prefix. After copying to a separate output slot, use the mutable overload to terminate the first axis at a comma or slash. `["n:w,h","x","a;b"]` yields `["w","x","b"]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strpbrk(__gm__ int* out)
+__global__ void split_axis_pair(const char* records, char* axes, unsigned count)
 {
-    char text[] = {'a', 'b', 'c', '\0'};
-    const char* read = text;
-    const char any[] = {'c', 'b', '\0'};
-    const char empty[] = {'\0'};
-    char* p = s::strpbrk(text, any);
-    const char* q = s::strpbrk(read, any);
-    out[0] = p == text + 1;
-    out[1] = q == read + 1;
-    out[2] = s::strpbrk(read, empty) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto record = records + 8 * i;
+    const char* start = asc::std::strpbrk(record, ":;");
+    auto axis = axes + 8 * i;
+    asc::std::strcpy(axis, start == nullptr ? record : start + 1);
+    char* end = asc::std::strpbrk(axis, ",/");
+    if (end != nullptr) {
+        *end = '\0';
+    }
 }
 ```
 

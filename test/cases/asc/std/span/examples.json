@@ -6,63 +6,72 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "as_writable_bytes.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "ranges_enable_borrowed_range.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "ranges_enable_view.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "span.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "span_types.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "span_access.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "span_slices.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "dynamic_extent.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     }
   }
 }

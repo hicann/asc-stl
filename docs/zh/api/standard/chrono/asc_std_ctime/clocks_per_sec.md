@@ -48,16 +48,26 @@ Device未预先定义该宏时，ASC-STL提供以下缺省定义：
 
 ## 调用示例
 
-`out` 指向可容纳 2 个 `int` 的全局内存。宏是编译期数值，无需传参。示例检查声明的每秒 tick 数为正，再按此单位将两秒对应的 tick 数换算回 2。设备头文件在该宏尚未定义时提供 1000000000L；示例不测量硬件频率。预期写入 `[1, 2]`。
+### Host · 将 Host 打包阶段的处理器时间换算为秒
+
+在同一进程内读取两次处理器计数，校验工作量后用 `CLOCKS_PER_SEC` 换算秒。示例不将这个 Host 时基用于设备的硬件计数器。
 
 ```cpp
 #include <asc/std/ctime>
 
-extern "C" __global__ __vector__ void example_ctime_clocks_per_sec(__gm__ int* out)
+bool measure_pack_cpu()
 {
-    constexpr long ticks_per_second = CLOCKS_PER_SEC;
-    out[0] = ticks_per_second > 0;
-    out[1] = static_cast<int>((2 * ticks_per_second) / ticks_per_second);
+    const auto begin = asc::std::clock();
+    volatile unsigned checksum = 0;
+    for (unsigned i = 0; i < 64; ++i) {
+        checksum = checksum + i;
+    }
+    const auto end = asc::std::clock();
+    if (begin == static_cast<asc::std::clock_t>(-1) || end < begin) {
+        return false;
+    }
+    const double seconds = static_cast<double>(end - begin) / CLOCKS_PER_SEC;
+    return seconds >= 0.0 && checksum == 2016;
 }
 ```
 

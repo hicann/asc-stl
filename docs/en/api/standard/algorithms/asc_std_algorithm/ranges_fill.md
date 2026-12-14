@@ -63,14 +63,25 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Initialize channels with a tile zero point
+
+Use the first channel as a fill value for the four work slots. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[4, 4, 4, 4], [1, 1, 1, 1]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_fill(const int* input, int* output, unsigned count)
 {
-    int values[3]{};
-    auto result = asc::std::ranges::fill(values, 7);
-    return result == values + 3 && values[0] == 7 && values[2] == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const int zero_point = values[0];
+    asc::std::ranges::fill(values, zero_point);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

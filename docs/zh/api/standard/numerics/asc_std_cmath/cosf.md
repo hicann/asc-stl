@@ -67,15 +67,22 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：生成同相振荡分量
+
+每个 SIMT 线程处理一项记录。 输入示例 [0, 0.5, 1]，输出约为 [1, 0.87758, 0.5403]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_cosf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::cosf(0.0F);
-    return result == 1.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::cosf(x));
 }
 ```
 

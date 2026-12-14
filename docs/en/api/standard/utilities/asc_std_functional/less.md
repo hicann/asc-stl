@@ -46,14 +46,27 @@ template<class T = void> struct less;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Generate strict low-threshold masks
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_less {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::less<int>{}(2, 3) == true;
+    const asc::std::less<int> operation{};
+    return operation(x, y);
+}
+}
+
+__global__ void apply_less(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_less::apply(input[i], parameter[i]);
+    }
 }
 ```
 

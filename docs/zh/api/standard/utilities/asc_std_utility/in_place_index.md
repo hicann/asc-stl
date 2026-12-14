@@ -46,15 +46,25 @@ template<size_t Idx> inline constexpr const in_place_index_t<Idx> in_place_index
 
 ## 调用示例
 
-以下片段用具体模板实参读取接口值。
+### SIMT · 按分支索引构造尺度
+
+使用公开构造标签确定浮点分支。将输入编码除以二，读取原位构造的尺度。 一维网格每线程处理一条。输入 `[[2],[8]]` 得到 `[[1],[4]]`。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/std/variant>
 
-inline constexpr auto example = asc::std::in_place_index<0>;
-
-static_assert(asc::std::is_same_v<asc::std::remove_cv_t<decltype(example)>, asc::std::in_place_index_t<0>>);
+__global__ void tile_utility_in_place_index(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::variant<int, float> scale(asc::std::in_place_index<1>, static_cast<float>(raw) * 0.5f);
+    output[i] = static_cast<int>(asc::std::get<float>(scale));
+}
 ```
 
 ## 关联API

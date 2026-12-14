@@ -47,14 +47,31 @@ using type = integral_constant<T, V>;
 
 ## Example
 
-The following Host example checks the interface result against an independent expected type or value.
+### SIMT programming: Flatten fixed-width descriptor indices
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-using seven = typename asc::std::integral_constant<int, 7>::type;
-static_assert(seven::value == 7);
-static_assert(seven{}() == 7);
+namespace traits_integral_constant_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Width = asc::std::integral_constant<unsigned, 4>;
+    using Block = typename Width::type;
+    return x * static_cast<T>(Block::value) + y;
+}
+}
+
+__global__ void run_integral_constant_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_integral_constant_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

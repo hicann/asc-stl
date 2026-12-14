@@ -38,20 +38,22 @@ Use the macro in a pointer context. When overloads take both integer and pointer
 
 ## Example
 
-Run on one AI Core with space for three int values at out in global memory. The pointer to const int initially compares equal to nullptr. After it points to a local integer, comparing it with NULL yields false. Assigning NULL again restores the null state. The expected output is `[1, 0, 1]`.
+### SIMT programming: Apply an optional bias tensor
+
+One thread handles one element. When present, `bias` points to an integer array as long as the input and is added elementwise. With a null pointer the kernel tests against `NULL` and copies the input. Input `[2, 5, 8]` with bias `[1, −2, 3]` gives `[3, 3, 11]`; omitting the bias gives `[2, 5, 8]`. The sum must fit in an int.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cstddef_null(__gm__ int* out)
+__global__ void apply_optional_bias(const int* input, const int* bias, int* output, unsigned count)
 {
-    const int value = 9;
-    const int* p = NULL;
-    out[0] = p == nullptr;
-    p = &value;
-    out[1] = p == NULL;
-    p = NULL;
-    out[2] = p == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = bias == NULL ? input[i] : input[i] + bias[i];
 }
 ```
 

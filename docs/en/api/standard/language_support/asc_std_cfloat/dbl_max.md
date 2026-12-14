@@ -36,22 +36,27 @@ Use `DBL_MAX` without parentheses. On 950PR the expression has type `double`.
 
 ## Constraints
 
-The example compares `double` constants at compile time. The kernel stores the results as `int` values.
+The comparison threshold comes from the target floating-point format. The example specifies the layout of the encoded input.
 
 ## Example
 
-Run on one AI Core with space for two int values at out in global memory. The 950PR device compiler uses binary64 for double. At namespace scope the first check compares the macro with its exact hexadecimal value, `0x1.fffffffffffffp+1023`. The second confirms that it is positive and larger than the minimum positive normal. The kernel writes the two precomputed results. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Mask infinite and NaN power encodings
+
+Power blocks arrive as unsigned IEEE 754 encodings with the sign bit cleared. Nonnegative finite encodings increase with their value. Compare each magnitude with the largest finite encoding to emit a validity mask. On the tested 950PR configuration, input `[0x0, 0x7feffffffffffffe, 0x7fefffffffffffff, 0x7ff0000000000000, 0x7ff0000000000001]` produces `[1, 1, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool dbl_max_exact = DBL_MAX == 0x1.fffffffffffffp+1023;
-constexpr bool dbl_max_range = DBL_MAX > 0 && DBL_MAX > DBL_MIN;
-
-extern "C" __global__ __vector__ void example_cfloat_dbl_max(__gm__ int* out)
+__global__ void check_dbl_max(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = dbl_max_exact;
-    out[1] = dbl_max_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr double boundary = static_cast<double>(DBL_MAX);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] <= encoding;
 }
 ```
 

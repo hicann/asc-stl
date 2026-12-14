@@ -40,18 +40,22 @@ Compare directly with `INT_MAX` when checking this bound. Keep signed arithmetic
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<int>::max()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Check 32-bit dimensions
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Prepare shape metadata for an operator with signed 32-bit dimensions. Convert a 64-bit unsigned length to `int` only if it is at most `INT_MAX`, otherwise write the error marker −1. `[0,2147483647,2147483648]` produces `[0,2147483647,-1]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_int_max(__gm__ int* out)
+__global__ void narrow_shape_sizes(const unsigned long long* sizes, int* dims, unsigned count)
 {
-    using T = int;
-    const T edge = INT_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto length = sizes[i];
+    dims[i] = length <= static_cast<unsigned long long>(INT_MAX) ? static_cast<int>(length) : -1;
 }
 ```
 

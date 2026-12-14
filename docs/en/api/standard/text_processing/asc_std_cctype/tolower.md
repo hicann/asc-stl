@@ -60,26 +60,25 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. Both the input and result are int. A and Z convert to a and z. An existing lowercase a is unchanged. The digit 7 keeps its code 55. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. The first stays 255 and EOF is returned unchanged. Expected output: `[97, 122, 97, 55, 255, 1]`.
+### SIMT programming · normalize case-insensitive keys
+
+Normalize identifiers to lowercase before lookup so differently cased spellings use one table. Digits, underscores and other non-uppercase bytes retain their values. Cover `count` items with a one-dimensional grid. The input has `count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_tolower(__gm__ int* out)
+__global__ void normalize_ascii_keys(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::tolower('A'));
-    out[1] = static_cast<int>(s::tolower('Z'));
-    out[2] = static_cast<int>(s::tolower('a'));
-    out[3] = static_cast<int>(s::tolower('7'));
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::tolower(high_byte);
-    out[5] = s::tolower(EOF) == EOF;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<unsigned char>(asc::std::tolower(input[i]));
 }
 ```
 
+`"GPU_2"` → `"gpu_2"`.
 
 ## Related APIs
 

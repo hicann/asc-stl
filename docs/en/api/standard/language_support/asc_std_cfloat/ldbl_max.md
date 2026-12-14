@@ -36,22 +36,29 @@ Use `LDBL_MAX` without parentheses. On 950PR the expression has type `long doubl
 
 ## Constraints
 
-The example compares `long double` constants at compile time. The kernel stores the results as `int` values.
+The comparison threshold comes from the target floating-point format. The example specifies the layout of the encoded input.
 
 ## Example
 
-Run on one AI Core with space for two int values at out in global memory. The 950PR device compiler uses binary64 for long double. At namespace scope the first check compares the macro with its exact hexadecimal value, `0x1.fffffffffffffp+1023L`. The second confirms that it is positive and larger than the minimum positive normal. The kernel writes the two precomputed results. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Mask infinite and NaN power encodings
+
+Power blocks arrive as unsigned IEEE 754 encodings with the sign bit cleared. Nonnegative finite encodings increase with their value. Compare each magnitude with the largest finite encoding to emit a validity mask. This kernel accepts a target long double with the precision and exponent range of binary64. On the tested 950PR configuration, input `[0x0, 0x7feffffffffffffe, 0x7fefffffffffffff, 0x7ff0000000000000, 0x7ff0000000000001]` produces `[1, 1, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool ldbl_max_exact = LDBL_MAX == 0x1.fffffffffffffp+1023L;
-constexpr bool ldbl_max_range = LDBL_MAX > 0 && LDBL_MAX > LDBL_MIN;
-
-extern "C" __global__ __vector__ void example_cfloat_ldbl_max(__gm__ int* out)
+__global__ void check_ldbl_max(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = ldbl_max_exact;
-    out[1] = ldbl_max_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP &&
+                  LDBL_MIN_EXP == DBL_MIN_EXP);
+    constexpr double boundary = static_cast<double>(LDBL_MAX);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] <= encoding;
 }
 ```
 

@@ -57,21 +57,23 @@ Device code can store a caller-supplied value in seconds and pass it to difftime
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. The device uses signed long long for the supplied seconds. The value −1 remains negative and the difference from −1 to 2 is three seconds. Here −1 is input data. Expected output: `[1, 1, 3]`.
+### SIMT · Flag batches that missed a deadline
+
+The host supplies submission timestamps as seconds relative to the batch origin. The deadline is three seconds after that origin. `[2, 3, 4]` yields `[0, 0, 1]`. The device compares the supplied values.
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_time_t(__gm__ int* out)
+__global__ void classify_late_batches(const int* input, int* output, unsigned count)
 {
-    const s::time_t before = -1;
-    const s::time_t after = 2;
-    out[0] = s::is_same_v<s::time_t, long long>;
-    out[1] = before < 0;
-    out[2] = static_cast<int>(after - before);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::time_t origin = 1700000000;
+    const asc::std::time_t submitted = origin + input[i];
+    output[i] = submitted > origin + 3;
 }
 ```
 

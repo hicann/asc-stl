@@ -42,15 +42,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。DECIMAL_DIG 是整数常量，给出把最宽浮点类型的值写成十进制再读回时足以保留原值的有效位数。示例比较位数，结果均为 1。预期依次写入 `[1, 1]`。
+### SIMT 编程：检查校准值的导出精度
+
+需要从十进制记录恢复原始校准系数。每个线程检查一个导出配置的有效位数是否至少为 DECIMAL_DIG。在正确舍入的文本转换中，这是往返保留所有long double 值所需的充分精度。 在本次 950PR 配置下，输入 `[-1, 16, 17, 19]` 得到 `[0, 0, 1, 1]`。
 
 ```cpp
 #include <asc/std/cfloat>
 
-extern "C" __global__ __vector__ void example_decimal_dig(__gm__ int* out)
+__global__ void check_decimal_dig(const int* export_precision, int* result, unsigned count)
 {
-    out[0] = DECIMAL_DIG >= DBL_DECIMAL_DIG;
-    out[1] = DECIMAL_DIG >= LDBL_DECIMAL_DIG;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = export_precision[i] >= DECIMAL_DIG;
 }
 ```
 

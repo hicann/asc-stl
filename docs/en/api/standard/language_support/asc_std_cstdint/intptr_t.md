@@ -46,22 +46,30 @@ For an object pointer, convert to `void*` before the round trip. An integer addr
 
 ## Example
 
-The kernel writes 2 integers to `out` in global memory. Convert a void pointer to a kernel-local int into intptr_t, then back to a void pointer. The reconstructed address compares equal to the original. The signed integer type can represent −1. Expected output: `[1, 1]`.
+### SIMT programming: Build and consume row-address descriptors
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. A segmented operator uses a signed integer descriptor slot to retain each row’s start address. Here each row contains two `int32_t` values. The first kernel builds `count` `intptr_t` descriptors from `2 × count` inputs. The second loads the first element through each descriptor. Launch both on the same stream in the same device address space and keep the input alive until the second kernel completes. Rows `[[3,8],[-2,5],[9,7],[0,4]]` produce `[3,-2,9,0]`.
 
 ```cpp
 #include <asc/std/cstdint>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_intptr_t(__gm__ int* out)
+__global__ void pack_row_starts(const asc::std::int32_t* rows, asc::std::intptr_t* starts, unsigned count)
 {
-    using T = s::intptr_t;
-    int sample = 7;
-    void* address = &sample;
-    T saved = reinterpret_cast<T>(address);
-    void* restored = reinterpret_cast<void*>(saved);
-    out[0] = restored == address;
-    out[1] = static_cast<T>(-1) < 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const void* first = rows + i * 2;
+    starts[i] = reinterpret_cast<asc::std::intptr_t>(first);
+}
+
+__global__ void gather_row_heads(const asc::std::intptr_t* starts, asc::std::int32_t* heads, unsigned count)
+{
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        const void* first = reinterpret_cast<const void*>(starts[i]);
+        heads[i] = *static_cast<const asc::std::int32_t*>(first);
+    }
 }
 ```
 

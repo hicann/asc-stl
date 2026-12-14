@@ -46,15 +46,25 @@ inline constexpr const unexpect_t unexpect;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 用错误标签区分载荷和错误号
+
+非负输入为可用分块编号，负数表示编号无效。输出为示例中选取的值或诊断记录。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[-9]]`。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-auto value = asc::std::unexpect;
-
-static_assert(asc::std::is_same_v<decltype(value), asc::std::unexpect_t>);
+__global__ void tile_expected_unexpect(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Channel = asc::std::expected<int, int>;
+    const Channel value = raw >= 0 ? Channel(raw) : Channel(asc::std::unexpect, 9);
+    output[i] = value ? *value : -value.error();
+}
 ```
 
 ## 关联API

@@ -38,27 +38,55 @@ The value is 1 in C++17 and C++20. A 950PR kernel can read the call-site line nu
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The subset flag is 1 on device and current() records the call-site line. The second field checks the full revision macro, which is absent on device. The subset does not promise file-name and function-name strings. Expected output: `[1, 0]`.
+### SIMT
+
+A valid width reports diagnostic code zero. A negative width records its source line. The device subset reads line(); the separate full revision macro controls the availability of Host string information. Inputs [0, -1] produce [0, 14] with the snippet numbered as shown.
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_SOURCE_LOCATION
 #include <asc/std/source_location>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_source_location(__gm__ int* out)
+__global__ void select_has_source_location(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_SOURCE_LOCATION
-    constexpr auto pos = s::source_location::current();
-    out[0] = pos.line() != 0;
-    #if defined(CANN_ASC_STL_LIB_source_location)
-    out[1] = 1;
-    #else
-    out[1] = 0;
-    #endif
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+    const auto here = asc::std::source_location::current();
+    output[row] = input[row] < 0 ? static_cast<int>(here.line()) : 0;
+#else
+    output[row] = input[row] < 0 ? -1 : 0;
+#endif
+}
+```
+
+### HOST
+
+Select a Host diagnostic detail level for an invalid width: level 2 has file and function names, while level 1 requires only a line number. Valid widths return zero. For width -1 this configuration returns 1 in C++17 and 2 in C++20.
+
+```cpp
+#include <asc/std/version>
+#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#include <asc/std/source_location>
+#endif
+
+long long prepare_host_location(int width)
+{
+    if (width >= 0) {
+        return 0;
+    }
+#if defined(CANN_ASC_STL_LIB_source_location) && CANN_ASC_STL_LIB_source_location >= 201907L
+    const auto site = asc::std::source_location::current();
+    return site.file_name()[0] != 0 && site.function_name()[0] != 0 ? 2 : -1;
+#elif CANN_ASC_STL_HAS_SOURCE_LOCATION
+    return asc::std::source_location::current().line() != 0 ? 1 : -1;
+#else
+    return -1;
+#endif
 }
 ```
 

@@ -65,24 +65,23 @@ wchar_t* wcsncat(wchar_t* destination, const wchar_t* source, size_t count) noex
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Append a bounded code to a label
+
+The two-unit source may be unterminated. Reserve room for a prefix, both units and a terminator. Return the final character of the resulting tag. Use a one-dimensional grid with one thread per row. `[65,66,0,0]` gives `[66,84]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void append_short_code(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsncat(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = L"ab";
-    const bool same = example(output, L"cd", 2) == output;
-    const wchar_t expected[] = L"abcd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t name[4] = L"T";
+    asc::std::wcsncat(name, input + 2 * i, 2);
+    output[i] = static_cast<int>(name[asc::std::wcslen(name) - 1]);
 }
 ```
 

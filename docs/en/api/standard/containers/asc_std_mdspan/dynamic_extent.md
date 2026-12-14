@@ -50,13 +50,24 @@ inline constexpr size_t dynamic_extent = static_cast<size_t>(-1);
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One thread handles each tile. Each input is the actual height of a tensor tile of width three. Construct the shape and report its element count, including zero-height tiles. Inputs [2,0,3] yield [6, 0, 9].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <cstddef>
+#include <asc/std/cstddef>
 
-static_assert(asc::std::dynamic_extent == static_cast<::std::size_t>(-1));
+__global__ void tensor_dynamic_extent(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const int height = input[row];
+    Shape shape(height);
+    static_assert(Shape::static_extent(0) == asc::std::dynamic_extent);
+    output[row] = shape.extent(0) * Shape::static_extent(1);
+}
 ```
 
 ## Related APIs

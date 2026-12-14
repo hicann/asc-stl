@@ -61,19 +61,26 @@ template<class T> class optional<T&>;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 保存可选的分块长度
+
+负输入表示未指定，使用默认长度 8。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[8]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value;
-    const bool initially_empty = !value.has_value();
-    value.emplace(7);
-    const bool stored = value.has_value() && *value == 7;
-    value.reset();
-    return initially_empty && stored && !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    output[i] = extent.value_or(8);
 }
 ```
 

@@ -57,16 +57,21 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each record supplies a known millisecond count. Check for a zero-width interval. Inputs [1500, 2500, -1500] produce [0, 0, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_zero(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{7};
-    return value.zero().count() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    output[row] = ticks == Window::zero();
 }
 ```
 

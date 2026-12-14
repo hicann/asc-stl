@@ -47,25 +47,58 @@ template<class Tp> inline constexpr Tp inv_sqrtpi_v = __numbers<Tp>::__inv_sqrtp
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。圆周率平方根的倒数约为 0.5641896。两倍的值约为 1.128。两个数分别乘以 1000，再转成 int 舍去小数部分。`out[2]` 把这个 `float` 的 32 个二进制位按整数读出，结果是 `0x3f106ebb`。`out[3]` 比较两种写法，值相等时写入 1。预期写入 `[564, 1128, 1058041531, 1]`。
+### SIMT 编程：归一化高斯核并按索引取样
+
+输入保存已按 exp(−x²) 计算的采样。每个线程按一个有效索引选取输入并转换为单位积分高斯密度的采样，输出顺序与索引顺序一致。例如 0.5 对应约 0.282095。
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
-#include <asc/std/bit>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_numbers_numbers_inv_sqrtpi_v(__gm__ int* out)
+__global__ void normalize_gaussian_named_fp32(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
 {
-    static_assert(s::is_same_v<decltype(s::numbers::inv_sqrtpi_v<float>), const float>);
-    constexpr float value = s::numbers::inv_sqrtpi_v<float>;
-    constexpr float result = 2 * value;
-    out[0] = static_cast<int>(1000 * value);
-    out[1] = static_cast<int>(1000 * result);
-    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
-    out[2] = static_cast<int>(binary32_bits);
-    out[3] = s::inv_sqrtpi_v<float> == s::numbers::inv_sqrtpi_v<float>;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = asc::std::numbers::inv_sqrtpi_v<float>;
+    output[i] = input[indices[i]] * factor;
+}
+```
+
+### SIMD 编程：归一化高斯核的连续块处理
+
+每个向量核处理连续 8 个 float，输入为已按 exp(−x²) 计算的采样，输出为单位积分高斯密度的采样。把统一换算系数传给向量标量乘法，一次写回 32 字节。例如输入 0.5 对应约 0.282095。
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_numbers_inv_sqrtpi_v_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void normalize_density_named_fp32(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = asc::std::numbers::inv_sqrtpi_v<float>;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_numbers_inv_sqrtpi_v_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

@@ -49,16 +49,34 @@ This is a variable template specialization with the value `true`, indicating tha
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+### SIMT Pass a view by value to remove a field prefix
+
+Each input tag occupies six chars. The helper accepts a registered view by value. On finding a colon, it removes the prefix and returns the remaining view. The original view still points to the full tag. For "op:add" and "nospec" the (offset, length) values are (3, 3) and (0, 6).
 
 ```cpp
 #include <asc/std/string_view>
-#include <asc/std/ranges>
 
-bool example()
+template <class View>
+CANN_ASC_STL_API View after_colon(View tag)
 {
-    static_assert(asc::std::ranges::enable_view<asc::std::string_view>);
-    return true;
+    static_assert(asc::std::ranges::enable_view<View>);
+    const auto pos = tag.find(':');
+    if (pos != View::npos) {
+        tag.remove_prefix(pos + 1);
+    }
+    return tag;
+}
+
+__global__ void value_suffix(const char* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::string_view record(input + 6 * i, 6);
+    const auto field = after_colon(record);
+    output[2 * i] = static_cast<unsigned>(field.data() - record.data());
+    output[2 * i + 1] = static_cast<unsigned>(field.size());
 }
 ```
 

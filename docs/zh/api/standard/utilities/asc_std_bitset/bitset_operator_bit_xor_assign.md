@@ -41,7 +41,6 @@
 constexpr bitset<Size>& operator^=(const bitset<Size>& other) noexcept;
 ```
 
-
 ## 参数说明
 
 **函数参数**
@@ -62,21 +61,24 @@ constexpr bitset<Size>& operator^=(const bitset<Size>& other) noexcept;
 
 ## 调用示例
 
-以下Host片段以8位bitset演示具体调用；索引须在有效范围内。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。输出两阶段之间使能状态发生变化的通道。 输入 (15,6)、(255,255)、(0,1) 得到 [9, 0, 1]。
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::bitset<8>& left, const asc::std::bitset<8>& right)
+__global__ void channels_bitset_operator_bit_xor_assign(const unsigned* input, unsigned* output, unsigned count)
 {
-    return (left ^= right);
-}
-
-bool verify_example()
-{
-    asc::std::bitset<8> left(3u), right(5u);
-    auto& result = example(left, right);
-    return &result == &left && left.to_ulong() == 6u;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    selected ^= available;
+    output[row] = selected.to_ulong();
 }
 ```
 

@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the base-2 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute information content
+
+Generate the operator reference on the Host. Example input [0.25, 0.5, 1] yields approximately [2, 1, -0].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_log2l(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::log2l(8.0L);
-    return result == 3.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(-asc::std::log2l(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0.25), T(0.5), T(1)};
+    const T expected[] = {T(2), T(1), -T(0.0)};
+    T output[3];
+    calculate_log2l(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

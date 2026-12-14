@@ -64,13 +64,23 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Flag windows containing a background tag
+
+Check whether any of the four labels equals zero. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `1, 0`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_contains(const int* input, int* output, unsigned count)
 {
-    int values[] = {3, 1, 4};
-    return asc::std::ranges::contains(values, 4) && !asc::std::ranges::contains(values, 2);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    output[i] = asc::std::ranges::contains(values, 0);
 }
 ```
 

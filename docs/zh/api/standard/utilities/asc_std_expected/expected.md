@@ -49,16 +49,24 @@ template<class Value, class Error> class expected;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 发布长度或校验错误
+
+非负长度有效。编码失败时保留错误码 2，输出将错误码取负以便区分。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[-2]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    asc::std::expected<int, int> failure(asc::std::unexpect, 3);
-    return value.has_value() && *value == 7 && !failure.has_value() && failure.error() == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = extent ? *extent : -static_cast<int>(extent.error());
 }
 ```
 

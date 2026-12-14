@@ -46,19 +46,23 @@ intmax_t is signed. Avoid arithmetic whose result cannot be represented in that 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. Signed intmax_t represents −1. It compares less than zero and becomes zero when incremented. Expected output: `[1, 1]`.
+### SIMT programming: build indices for a padded sample
+
+For a one-dimensional signal, apply a signed offset to each sample index and mark out-of-range positions with −1 for downstream padding. Each thread handles one sample. Converting the unsigned index to `asc::std::intmax_t` before adding its signed 32-bit offset preserves negative positions. The `offsets` and `source` buffers each hold `count` elements. Use a one-dimensional grid that covers all samples.
+
+For `count = 4` and `offsets = [-1, -1, 1, 1]`, the shifted positions are `[-1, 0, 3, 4]` and the output is `[-1, 0, 3, -1]`.
 
 ```cpp
 #include <asc/std/cinttypes>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_intmax_t(__gm__ int* out)
+__global__ void shift_sample_indices(const int* offsets, asc::std::intmax_t* source, unsigned count)
 {
-    using T = s::intmax_t;
-    const T v = static_cast<T>(0) - static_cast<T>(1);
-    out[0] = (v < 0);
-    out[1] = (v + 1 == 0);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::intmax_t shifted = static_cast<asc::std::intmax_t>(i) + offsets[i];
+    source[i] = (shifted >= 0 && shifted < count) ? shifted : -1;
 }
 ```
 

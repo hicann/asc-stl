@@ -46,15 +46,25 @@ inline constexpr const unexpect_t unexpect;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Disambiguate an integer error from a payload
+
+Nonnegative inputs are usable tile IDs. Negative input indicates an invalid ID. Emit the selected value or diagnostic record. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[-9]]`.
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-auto value = asc::std::unexpect;
-
-static_assert(asc::std::is_same_v<decltype(value), asc::std::unexpect_t>);
+__global__ void tile_expected_unexpect(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Channel = asc::std::expected<int, int>;
+    const Channel value = raw >= 0 ? Channel(raw) : Channel(asc::std::unexpect, 9);
+    output[i] = value ? *value : -value.error();
+}
 ```
 
 ## Related APIs

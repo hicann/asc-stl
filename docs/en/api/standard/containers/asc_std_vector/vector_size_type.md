@@ -50,22 +50,50 @@ In generic code, size variables can be declared through `size_type` of the ownin
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+Each thread reads four channel widths from one row. Zero marks a disabled channel. The caller provides a separate RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes, with room for four widths per row. Report the number of enabled channels. Rows [0,4,0,3], [1,0,2,0], [0,0,0,0] produce [2, 2, 0].
 
 ```cpp
-#include <memory>
 #include <asc/std/vector>
 #include <asc/std/cstddef>
-#include <asc/std/type_traits>
 
-bool example()
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__global__ void widths_size_type(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using Vector = asc::std::vector<int, ::std::allocator<int>>;
-    static_assert(asc::std::is_same_v<Vector::size_type, asc::std::size_t>);
-    Vector values(::std::allocator<int>{});
-    values.push_back(7);
-    const Vector::size_type count = values.size();
-    return count == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    const Lengths::size_type channels = lengths.size();
+    output[row] = static_cast<int>(channels);
 }
 ```
 

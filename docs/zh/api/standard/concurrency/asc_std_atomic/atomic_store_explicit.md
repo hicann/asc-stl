@@ -70,16 +70,39 @@ template<class T> void atomic_store_explicit(atomic<T>* object, T value, memory_
 
 ## 调用示例
 
-以下Host片段使用具体整数原子对象；设备端对象须位于可访问的全局内存。
+### SIMT 编程：发布最新的分块长度
+
+新长度由发布者写入，另一线程在下一阶段读回；输出记录初始长度和更新后长度。输入 [3,8] 输出 [3,8]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_store_explicit_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{1};
-    asc::std::atomic_store_explicit(&value, 7, asc::std::memory_order_release);
-    return value.load() == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = cell->load();
+        asc::std::atomic_store_explicit(cell, input[1], asc::std::memory_order_release);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        asc::std::atomic_store_explicit(cell, input[1], asc::std::memory_order_release);
+        output[1] = cell->load(asc::std::memory_order_acquire);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

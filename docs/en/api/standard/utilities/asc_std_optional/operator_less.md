@@ -71,16 +71,29 @@ Returns `bool`: `true` when the comparison relation holds, `false` otherwise.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Compare two optional priorities
+
+The sentinel -1 encodes an absent priority. Other values are nonnegative. Compare the two optional configurations and emit zero or one. One thread handles each record. Input `[[-1,-1],[-1,3],[5,3],[4,4]]` gives `[[0],[1],[0],[0]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_operator_less(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> left(2);
-    asc::std::optional<int> right(3);
-    return (left < right) && (left < 3) && (2 < right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::optional<int> left, right;
+    if (row[0] >= 0) {
+        left.emplace(row[0]);
+    }
+    if (row[1] >= 0) {
+        right.emplace(row[1]);
+    }
+    output[i] = left < right;
 }
 ```
 

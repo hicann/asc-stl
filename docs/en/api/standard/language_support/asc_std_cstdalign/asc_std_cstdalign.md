@@ -8,7 +8,7 @@
 #include <asc/std/cstdalign>
 ```
 
-In C++17 this header defines `__alignas_is_defined` as 1 unless it already has a definition. In C++20 the header leaves it as it was. See [__alignas_is_defined](alignas_is_defined.md) for the kernel output in each mode.
+The [descriptor offset example](alignas_is_defined.md) uses the type’s actual alignment to compute the start of each tile.
 
 ## API List
 

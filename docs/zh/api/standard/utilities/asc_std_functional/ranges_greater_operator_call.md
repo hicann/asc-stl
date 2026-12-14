@@ -62,19 +62,26 @@ template<class T, class U> constexpr bool operator()(T&& lhs, U&& rhs) const noe
 
 ## 调用示例
 
-以下Host片段以具体整数实参演示函数对象调用。
+### SIMT 编程：生成严格高阈值掩码
+
+ 每个样本分别应用该函数对象。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
 
-decltype(auto) example()
+namespace functional_ranges_greater_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::ranges::greater{}(1, 2);
+    return asc::std::ranges::greater{}(x, y);
+}
 }
 
-bool verify_example()
+__global__ void apply_ranges_greater_operator_call(const int* input, const int* parameter, int* output, unsigned count)
 {
-    return example() == false;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_ranges_greater_operator_call::apply(input[i], parameter[i]);
+    }
 }
 ```
 

@@ -69,20 +69,59 @@ template<class T, class ...Types> [[nodiscard]] constexpr bool holds_alternative
 
 ## Example
 
-The following Host snippet demonstrates the interface call with concrete objects.
+### SIMT · Check for a floating-point scale
+
+Store negative error codes as integers and valid scales as floats. One thread handles each record. Input `[[-1],[0],[6]]` gives `[[0],[1],[1]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_variant_holds_alternative(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value{7};
-    return asc::std::holds_alternative<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<int, float> parameter(raw);
+    if (raw >= 0) {
+        parameter.emplace<1>(static_cast<float>(raw));
+    }
+    output[i] = asc::std::holds_alternative<float>(parameter);
 }
+```
 
-bool verify_example()
+### SIMD · Copy tiles with a validated control field
+
+Each 16-word record contains a channel from 0 to 3 in word zero and eight payload words in its second half. The vector core validates the channel in its control section. Valid rows are transferred and invalid rows retain their existing output slot. Align both buffers to 32 bytes and launch a core per record.
+
+```cpp
+#include <asc/std/variant>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_active_variant(__gm__ int* records, __gm__ int* output, unsigned count)
 {
-    return example();
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const int field = records[16 * row];
+    asc::std::variant<asc::std::monostate, int> channel;
+    if (field >= 0 && field < 4) {
+        channel.emplace<1>(field);
+    }
+    if (!asc::std::holds_alternative<int>(channel)) {
+        return;
+    }
+    __ubuf__ int payload[8];
+    asc_copy_gm2ub(payload, records + 16 * row + 8, sizeof(payload));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, payload, sizeof(payload));
+    asc_sync();
 }
 ```
 

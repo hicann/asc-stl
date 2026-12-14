@@ -61,49 +61,34 @@ namespace asc::std {
 
 - A successful Host call writes the time into the supplied timespec and returns its time base.
 
-## Host Example
-
-Read the current UTC time. On success the return value is `TIME_UTC` and the nanoseconds field lies between 0 and 999999999.
-
-```cpp
-#include <asc/std/ctime>
-
-bool example()
-{
-    asc::std::timespec value{};
-    const int status = asc::std::timespec_get(&value, TIME_UTC);
-    return status == TIME_UTC && value.tv_nsec >= 0 && value.tv_nsec < 1000000000L;
-}
-```
-
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. A kernel can use a timespec supplied by its caller. This example separates 3 seconds and 250000000 nanoseconds into whole seconds and remaining milliseconds, giving 3 and 250. Query the calendar clock with timespec_get and TIME_UTC on the Host. Expected output: `[3, 250]`.
+### Host · Capture seconds and nanoseconds at batch submission
+
+The host samples the batch submission time with `TIME_UTC`. Check the returned base and a nanosecond field in `[0, 1000000000)`. The two fields can then be passed to the kernel as metadata.
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_timespec_get(__gm__ int* out)
+bool timestamp_batch()
 {
-    const s::timespec supplied{3, 250000000L};
-    out[0] = static_cast<int>(supplied.tv_sec);
-    out[1] = static_cast<int>(supplied.tv_nsec / 1000000L);
+    asc::std::timespec submitted{};
+    const int base = asc::std::timespec_get(&submitted, TIME_UTC);
+    return base == TIME_UTC && submitted.tv_nsec >= 0 && submitted.tv_nsec < 1000000000L;
 }
 ```
 
-This compilation example supplies a writable timespec pointer and TIME_UTC. Device code cannot make this query because its header has no timespec_get declaration.
+### 拒编 · Device calendar-time boundary
+
+Pass calendar timestamps in from the host. Attempting to query the host calendar clock in device code diagnoses a missing member.
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void rejected_example_ctime_timespec_get(__gm__ int* out)
+__global__ __vector__ void rejected_device_timespec_get(__gm__ int* output)
 {
-    s::timespec stamp{};
-    out[0] = s::timespec_get(&stamp, TIME_UTC);
+    asc::std::timespec stamp{};
+    output[0] = asc::std::timespec_get(&stamp, TIME_UTC);
 }
 ```
 

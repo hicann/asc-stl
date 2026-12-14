@@ -46,22 +46,21 @@ using ::uintptr_t;
 
 ## 调用示例
 
-`out` 指向能容纳 2 个 `int` 的全局内存。将指向 Kernel 局部 int 的 void 指针存为 uintptr_t，再转回 void 指针。往返后地址相等。该整数类型无符号，转换 −1 得到最大值。预期写入 `[1, 1]`。
+### SIMT 编程：标记对齐位置
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。为后续成组加载标出 16 字节对齐的输入位置。将每个 `uint32_t` 的有效地址转成 `uintptr_t`，对 16 取余，不需要读取采样值。若输入起点按 16 字节对齐，前 8 个位置输出 `[1,0,0,0,1,0,0,0]`。该标志只检查对齐，调用方仍须检查可读长度。
 
 ```cpp
 #include <asc/std/cstdint>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_uintptr_t(__gm__ int* out)
+__global__ void mark_aligned_samples(const asc::std::uint32_t* samples, asc::std::uint8_t* aligned, unsigned count)
 {
-    using T = s::uintptr_t;
-    int sample = 7;
-    void* address = &sample;
-    T saved = reinterpret_cast<T>(address);
-    void* restored = reinterpret_cast<void*>(saved);
-    out[0] = restored == address;
-    out[1] = static_cast<T>(-1) > 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto address = reinterpret_cast<asc::std::uintptr_t>(samples + i);
+    aligned[i] = (address % 16 == 0);
 }
 ```
 

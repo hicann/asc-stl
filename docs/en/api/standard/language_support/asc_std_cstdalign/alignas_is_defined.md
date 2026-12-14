@@ -44,20 +44,29 @@ In C++20 you can still include the header. It leaves the macro undefined unless 
 
 ## Example
 
-`out` points to global memory with space for 2 `int` values. The first slot receives the marker value, or zero if the marker is absent. The second uses `alignof` to read the alignment in bytes of `Record`, which was declared with `alignas(16)`. With no definition before inclusion, the C++20 output is `[0, 16]`. The C++17 output is `[1, 16]`.
+### SIMT · Align workspace offsets for tile descriptors
+
+One thread rounds each candidate byte offset up to the alignment of the descriptor type. Offsets range from 0 to `INT_MAX-15`. When the C++17 compatibility macro is visible, check its value at compile time. Both standards obtain alignment from `alignof`. A one-dimensional grid covers `count` records. `[0, 1, 16, 17]` gives `[0, 16, 16, 32]`.
 
 ```cpp
 #include <asc/std/cstdalign>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cstdalign_alignas_is_defined(__gm__ int* out)
+__global__ void descriptor_offsets(const int* input, int* output, unsigned count)
 {
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    struct alignas(16) Descriptor {
+        unsigned start, length;
+    };
 #if defined(__alignas_is_defined)
-    out[0] = __alignas_is_defined;
-#else
-    out[0] = 0;
+    static_assert(__alignas_is_defined == 1);
 #endif
-    struct alignas(16) Record { int field; };
-    out[1] = alignof(Record);
+    constexpr unsigned alignment = alignof(Descriptor);
+    const unsigned offset = static_cast<unsigned>(input[i]);
+    output[i] = static_cast<int>((offset + alignment - 1) / alignment * alignment);
 }
 ```
 

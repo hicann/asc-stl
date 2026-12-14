@@ -66,17 +66,24 @@ Returns Value&, const Value&, Value&&, or const Value&&. Returns a reference to 
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT · Read an end position from a valid result
+
+Dereference only on success and add the extent to base offset eight. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[8],[12],[-1]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_operator_dereference(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    int* selected = &*value;
-    *selected = 9;
-    return value.has_value() && *value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = extent.has_value() ? 8 + *extent : -1;
 }
 ```
 

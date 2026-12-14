@@ -55,15 +55,23 @@ The Host macro definition is provided by the system `<cwchar>`. Device adopts th
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Check whether a wide ordinal can be decremented
+
+Compare a signed target wide-character ordinal to its lower limit before permitting a decrement. Use a one-dimensional grid, one thread per record. `[-2147483648,-1,0]` gives `[0,1,1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef WCHAR_MIN
-#error "WCHAR_MIN is required by this public Header"
-#endif
-static_assert(WCHAR_MIN <= 0);
+__global__ void can_decrement_code(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto symbol = static_cast<wchar_t>(input[i]);
+    output[i] = symbol > WCHAR_MIN;
+}
 ```
 
 ## Related APIs

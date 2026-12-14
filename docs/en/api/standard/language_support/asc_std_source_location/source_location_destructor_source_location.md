@@ -56,21 +56,26 @@ The destructor is implicitly generated and runs when an object leaves scope. It 
 
 ## Example
 
-The kernel writes one integer to `out` in global memory. Leaving the inner scope automatically destroys the local location object without arguments. Its line was copied into a separate unsigned integer, which still holds 43 after the scope ends. Expected output: `[43]`.
+### SIMT · Publish a line number after the local diagnostic object expires
+
+A negative value marks a missing tile ID. The thread extracts the line inside the local scope and writes that integer after the location object is destroyed. Input `[3, -1]` produces `[0, L]`, where `L` is the line that creates `issue`. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_destructor_source_location(__gm__ int* out)
+__global__ void export_marker(const int* values, unsigned* audit, unsigned count)
 {
-    s::uint_least32_t saved = 0;
-    {
-        const auto here = s::source_location::current(nullptr, nullptr, 43, 2);
-        saved = here.line();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    out[0] = static_cast<int>(saved);
+    unsigned marker = 0;
+    if (values[i] < 0) {
+        const auto issue = asc::std::source_location::current();
+        marker = issue.line();
+    }
+    audit[i] = marker;
 }
 ```
 

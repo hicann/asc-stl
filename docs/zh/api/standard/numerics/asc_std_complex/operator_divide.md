@@ -123,7 +123,75 @@ template<class T> constexpr complex<T> operator/(const complex<T>& lhs, const co
 
 ## 调用示例
 
-以下Host示例批量估计频率响应。第二个频点覆盖大幅值的有限频谱数据，使用复数除法表达计算，无须手工展开实部与虚部公式。
+### SIMT 编程：估计频率响应
+
+每个 SIMT 线程读一个由两个 float 组成的记录，将结果以相邻实部、虚部写回。 本例参考值为 1+i。
+
+```cpp
+#include <asc/std/complex>
+
+__global__ void operator_divide_per_sample(const float* iq, float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const Complex reference(1.0f, 1.0f);
+    const auto adjusted = x / reference;
+    output[2 * i] = adjusted.real();
+    output[2 * i + 1] = adjusted.imag();
+}
+```
+
+### SIMD 编程：估计频率响应并缩放通道
+
+每个通道附带一组复校准系数。控制代码从通道的 I/Q 描述符和参考值 1+i 求出实值同相增益，对该通道连续 8 个实值输入执行一次向量缩放。
+
+```cpp
+#include <asc/std/complex>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_operator_divide_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void operator_divide_channel(__gm__ float* input, __gm__ float* iq,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * tile];
+    const float quadrature = iq[2 * tile + 1];
+    Complex x(in_phase, quadrature);
+    const Complex reference(1.0f, 1.0f);
+    const auto adjusted = x / reference;
+    const float gain = adjusted.real();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_operator_divide_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
+}
+```
+
+### Host 编程：检查大幅度输入的频率响应
+
+Host 参考计算保留最大有限幅度的频点，核对除法的溢出恢复。
 
 ```cpp
 #include <asc/std/complex>

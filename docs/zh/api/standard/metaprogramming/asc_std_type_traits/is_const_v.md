@@ -49,13 +49,31 @@ inline constexpr bool is_const_v = is_const<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：管理局部校准值的访问方式
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_const_v<int>) == false);
-static_assert(asc::std::is_const_v<const int>);
+namespace traits_is_const_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_const_v<const T>);
+    const T& baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_is_const_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_const_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

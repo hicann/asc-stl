@@ -42,19 +42,22 @@
 
 ## 调用示例
 
-`out` 指向能容纳 2 个 `int` 的全局内存。宏 PTRDIFF_MIN 给出 ptrdiff_t 的下限。最小值为负数。与最大值相加等于 −1，无须对最小值取负。预期写入 `[1, 1]`。
+### SIMT 编程：反转有符号步长
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。反转一组以元素为单位的有符号步长。本布局约定合法步长非零，零表示不能反转。先识别 `PTRDIFF_MIN`，避免计算无法表示的相反数。输入 `[PTRDIFF_MIN,-3,0,5]` 得到 `[0,3,0,-5]`。这里只生成步长元数据。
 
 ```cpp
 #include <asc/std/cstdint>
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_ptrdiff_min(__gm__ int* out)
+__global__ void reverse_strides(const asc::std::ptrdiff_t* strides, asc::std::ptrdiff_t* reversed, unsigned count)
 {
-    constexpr s::ptrdiff_t low = PTRDIFF_MIN;
-    out[0] = low < 0;
-    out[1] = low + PTRDIFF_MAX == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto stride = strides[i];
+    reversed[i] = stride == PTRDIFF_MIN ? 0 : -stride;
 }
 ```
 

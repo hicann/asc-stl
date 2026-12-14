@@ -59,15 +59,22 @@ using wint_t = unsigned int;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Retain the end marker from conversion
+
+Keep the byte conversion result in wint_t and distinguish a failure, the null character, and other characters with -1, 0 and 1. Use a one-dimensional grid, one thread per record. `[128,0,65]` gives `[-1,0,1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tag_conversion_status(const int* input, int* output, unsigned count)
 {
-    asc::std::wint_t value = asc::std::btowc('A');
-    return value == static_cast<asc::std::wint_t>(L'A') && asc::std::wctob(value) == 'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wint_t unit = asc::std::btowc(input[i]);
+    output[i] = unit == WEOF ? -1 : (unit != 0);
 }
 ```
 

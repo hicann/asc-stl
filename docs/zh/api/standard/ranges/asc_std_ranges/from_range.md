@@ -48,15 +48,44 @@ inline constexpr const from_range_t from_range;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：从有效输入区间构造一阶矩
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -10。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/ranges>
 
-auto value = asc::std::from_range;
+namespace row_from_range {
+struct RowMoment {
+    int result = 0;
+    template<class R>
+    CANN_ASC_STL_API RowMoment(asc::std::from_range_t, R&& row)
+    {
+        int weight = 1;
+        for (int value : row) {
+            result += weight++ * value;
+        }
+    }
+};
 
-static_assert(asc::std::is_same_v<decltype(value), asc::std::from_range_t>);
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    asc::std::ranges::subrange<int*> view(data, data + length);
+    return RowMoment(asc::std::from_range, view).result;
+}
+}
+
+__global__ void process_from_range(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_from_range::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## 关联API

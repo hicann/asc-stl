@@ -38,21 +38,32 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 1 个 `int`。此宏取 1，可以声明永远不会到达的控制流位置。noexcept 只检查这个无参数调用是否承诺不抛异常，表达式不会执行，结果为真。预期写入 `[1]`。
+低两位描述宽度编码：位 0 选择倍率，位 1 给出二元宽度。倍率只可能为 0 或 1，因此默认分支不可达。 输入 [3, 0, 2]，输出 [6, 0, 2]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_UNREACHABLE
 #include <asc/std/utility>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_unreachable(__gm__ int* out)
+__global__ void select_has_unreachable(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_UNREACHABLE
-    out[0] = noexcept(s::unreachable());
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned bits = static_cast<unsigned>(input[row]);
+    const int width = bits & 2u;
+#if CANN_ASC_STL_HAS_UNREACHABLE
+    switch (bits & 1u) {
+    case 0: output[row] = width; break;
+    case 1: output[row] = width * 3; break;
+    default: asc::std::unreachable();
+    }
+#else
+    output[row] = (bits & 1u) ? width * 3 : width;
+#endif
 }
 ```
 

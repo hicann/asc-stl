@@ -60,23 +60,24 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The device uses the C locale and takes a wint_t value. The uppercase interval includes A and Z. The opening bracket has the next code after Z. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+00C9. The fixed device C locale returns zero for it. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT · validate uppercase operator tags
+
+All three code units must be uppercase ASCII letters. Each item contains 3 wide character values of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[65, 68, 68, 97, 68, 68, 65313, 68, 68]` yield `[1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswupper(__gm__ int* out)
+__global__ void wide_validate_op_tags(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswupper(L'A') != 0;
-    out[1] = s::iswupper(L'Z') != 0;
-    out[2] = s::iswupper(L'[') != 0;
-    out[3] = s::iswupper(WEOF) != 0;
-    out[4] = s::iswupper(0xc9u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wint_t* tag = input + 3 * i;
+    output[i] = asc::std::iswupper(tag[0]) && asc::std::iswupper(tag[1]) && asc::std::iswupper(tag[2]);
 }
 ```
-
 
 ## Related APIs
 

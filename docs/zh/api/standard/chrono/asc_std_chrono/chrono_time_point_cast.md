@@ -68,16 +68,22 @@ template<class ToDuration, class Clock, class Duration> [[nodiscard]] constexpr 
 
 ## 调用示例
 
-以下片段用具体对象展示本页调用。
+输入为 Host 提供的距纪元毫秒数。转换成以秒为精度的窗口边界。 输入 [1500, 2500, -1500]，按行输出 [1, 2, -1]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_cast(const long long* input, long long* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::time_point<chrono::system_clock, chrono::milliseconds> value(chrono::milliseconds{1500});
-    return chrono::time_point_cast<chrono::seconds>(value).time_since_epoch().count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    const auto seconds = asc::std::chrono::time_point_cast<asc::std::chrono::seconds>(edge);
+    output[row] = static_cast<long long>(seconds.time_since_epoch().count());
 }
 ```
 

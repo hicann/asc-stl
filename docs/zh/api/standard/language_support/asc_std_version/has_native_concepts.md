@@ -38,21 +38,35 @@ C++17 下为 0。C++20 及以上模式中，编译器定义的 `__cpp_concepts` 
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 1 个 `int`。启用原生 concept 语法的 C++20 编译器选第一支；C++17 用第二支的布尔谓词写法。两种形式都判断两个 int 类型相同，所以结果都是 1。预期写入 `[1]`。
+按类型约束定义行距计算。C++20 原生 concept 使用受约束模板；C++17 用布尔能力谓词断言，整数输入两条路径等价。 输入 [3, 0, 7]，输出 [6, 0, 14]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS || CANN_ASC_STL_HAS_CONCEPT_PREDICATES
 #include <asc/std/concepts>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_native_concepts(__gm__ int* out)
+#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+template <asc::std::integral T>
+#else
+template <class T>
+#endif
+CANN_ASC_STL_API T guarded_pitch(T width)
 {
-    #if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
-    out[0] = s::same_as<int, int>;
-    #else
-    out[0] = CANN_ASC_STL_HAS_CONCEPT_PREDICATES && s::same_as<int, int>;
-    #endif
+#if !CANN_ASC_STL_HAS_NATIVE_CONCEPTS && CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+    static_assert(asc::std::integral<T>);
+#endif
+    return width * 2;
+}
+
+__global__ void select_has_native_concepts(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    output[row] = guarded_pitch(input[row]);
 }
 ```
 

@@ -60,48 +60,37 @@ namespace asc::std {
 
 - 返回纪元以来的日历时间数值，宿主侧可用。
 
-## Host 调用示例
-
-传入 `&stored` 时，成功调用会把同一个时间值写入 `stored` 并作为返回值给出。
-
-```cpp
-#include <asc/std/ctime>
-
-bool example()
-{
-    asc::std::time_t stored{};
-    const auto observed = asc::std::time(&stored);
-    return observed != static_cast<asc::std::time_t>(-1) && stored == observed;
-}
-```
-
 ## 调用示例
 
-单核调用时，`out` 至少容纳 1 个 `int`。只有 Host 提供 time(time_t*)。在 Kernel 中处理日历秒值时，可以使用调用方事先取得的 time_t。本例用 42 秒演示传入值的处理，没有读取设备上的日历时钟。预期写入 `[42]`。
+### Host · 为 Host 调度记录写入秒级时间戳
+
+在提交工作前，为追踪记录填入日历时间。函数返回失败哨兵时不发布记录；成功时返回值与记录中的秒数相同。
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_time(__gm__ int* out)
+bool stamp_dispatch()
 {
-    const s::time_t supplied = 42;
-    out[0] = static_cast<int>(supplied);
+    struct Dispatch {
+        asc::std::time_t submitted;
+    };
+    Dispatch trace{};
+    const auto result = asc::std::time(&trace.submitted);
+    return result != static_cast<asc::std::time_t>(-1) && trace.submitted == result;
 }
 ```
 
-以下设备编译反例尝试传入一个有效 time_t 指针。设备头文件不声明 time，编译器应拒绝此调用。
+### 拒编 · 设备端日历时间接口的边界
+
+设备端使用调用方传入的日历时间。直接查询 Host 日历时钟的调用在设备编译时会报告缺少成员。
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void rejected_example_ctime_time(__gm__ int* out)
+__global__ __vector__ void rejected_device_time(__gm__ int* output)
 {
-    s::time_t stored{};
-    out[0] = static_cast<int>(s::time(&stored));
+    asc::std::time_t stamp{};
+    output[0] = asc::std::time(&stamp) != -1;
 }
 ```
 

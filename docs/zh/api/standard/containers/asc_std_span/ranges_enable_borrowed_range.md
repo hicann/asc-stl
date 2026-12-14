@@ -47,24 +47,72 @@ inline constexpr bool enable_borrowed_range<asc::std::span<T, Extent>> = true;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。固定长度和动态长度的 span 都登记为可借用范围，拥有元素的 array 没有这项登记。临时 span 在取出指针后就销毁，此处 data 仍存活，故通过 kept[1] 可以把原数组第二项改成 −3。预期写入 `[1, 1, 0, -3]`。
+### SIMD 编程
+
+每行有 8 个头部字段和 8 个有效载荷元素。辅助函数按值接收临时的 GM 载荷视图，在编译期确认视图可借用，再返回其起始指针。临时视图在本语句结束后销毁，GM 输入保持有效，核可以继续从指针搬运。两行输入 0…31 时，输出为 8…15 和 24…31。
+
+一行启动一个向量核，count 为输出行数。输入、输出使用独立且 32 字节对齐的 GM 缓冲区。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/array>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_ranges_enable_borrowed_range(__gm__ int* out)
+template <class Range>
+CANN_ASC_STL_API auto borrowed_start(Range range)
 {
-    using s::ranges::enable_borrowed_range;
-    out[0] = enable_borrowed_range<s::span<int, 0>>;
-    out[1] = enable_borrowed_range<s::span<const int>>;
-    out[2] = enable_borrowed_range<s::array<int, 2>>;
-    int data[] = {4, 8};
-    int* kept = s::span<int, 2>(data).begin();
-    kept[1] = -3;
-    out[3] = data[1];
+    static_assert(asc::std::ranges::enable_borrowed_range<Range>);
+    return range.begin();
+}
+
+__global__ __vector__ void borrow_payload(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    asc::std::span<__gm__ unsigned, 16> record(input + 16 * row, 16);
+    auto payload = borrowed_start(record.last<8>());
+    __ubuf__ unsigned staging[8];
+    asc_copy_gm2ub(staging, payload, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, staging, sizeof(staging));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每个线程从三个通道中选最大值并写出其下标，相等时选第一项。辅助函数只为已登记的可借用范围返回迭代器。临时 span 调用后销毁，迭代器仍指向 Kernel 输入。像素 (1, 3, 2)、(8, 8, 4) 得到下标 [1, 0]。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
+
+```cpp
+#include <asc/std/span>
+
+template <class Range>
+CANN_ASC_STL_API auto peak_position(Range range)
+{
+    static_assert(asc::std::ranges::enable_borrowed_range<Range>);
+    auto best = range.begin();
+    for (auto it = range.begin() + 1; it != range.end(); ++it) {
+        if (*best < *it) {
+            best = it;
+        }
+    }
+    return best;
+}
+
+__global__ void select_peak_index(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* first = input + 3 * i;
+    const unsigned* peak = peak_position(asc::std::span<const unsigned, 3>(first, 3));
+    output[i] = static_cast<unsigned>(peak - first);
 }
 ```
 

@@ -48,12 +48,21 @@ inline constexpr month February{2};
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+For each supplied year, use the named month constant to obtain the closing day of that month. Inputs [2024, 2025] produce [29, 28] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-static_assert(static_cast<unsigned>(asc::std::chrono::February) == 2);
+__global__ void schedule_chrono_february(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto close = asc::std::chrono::year{input[row]} / asc::std::chrono::February / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(close.day());
+}
 ```
 
 ## Related APIs

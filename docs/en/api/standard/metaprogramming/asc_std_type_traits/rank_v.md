@@ -49,13 +49,54 @@ inline constexpr size_t rank_v = rank<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Flatten a record index using its static shape
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::rank_v<int>) == 0);
-static_assert(asc::std::rank_v<int[][3]> == 2);
+namespace traits_rank_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    constexpr auto axes = asc::std::rank_v<T[2][3]>;
+    return x * static_cast<T>(axes) + y;
+}
+}
+
+__global__ void run_rank_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_rank_v::evaluate(left[i], right[i]);
+    }
+}
+```
+
+### SIMD programming: Transfer static two-dimensional tiles
+
+Each vector core selects a row from an index table and transfers 32 contiguous bytes. The input must cover every referenced tile.
+
+```cpp
+#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void transfer_rank_v(__gm__ float* input, __gm__ unsigned* offsets, __gm__ float* output)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    using Tile = float[2][8];
+    static_assert(asc::std::rank_v<Tile> == 2);
+    const unsigned first = offsets[row] * asc::std::extent_v<Tile, 1>;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * 8, values, sizeof(values));
+    asc_sync();
+}
 ```
 
 ## Related APIs

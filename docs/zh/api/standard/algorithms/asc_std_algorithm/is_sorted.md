@@ -104,20 +104,22 @@ template <class ForwardIterator>
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 验证行内时间索引有序
+
+相邻时刻允许相等，检查整行是否非降。一维网格每线程处理一行。输入行 `[1, 2, 2, 3], [4, 3, 2, 1]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_is_sorted(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::is_sorted(values, values + 8);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::is_sorted(row, row + 4);
 }
 ```
 

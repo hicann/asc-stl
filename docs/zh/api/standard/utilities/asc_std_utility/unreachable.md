@@ -55,21 +55,31 @@ void unreachable() noexcept;
 
 ## 调用示例
 
-只有能证明控制流不可达时才能调用本接口。以下Host示例的两个布尔分支已覆盖所有合法输入。
+### SIMT · 覆盖二值分派的全部分支
+
+先将任意输入转换为 bool。switch 的两种情况均返回，只有控制流已受保证时才标记不可达。 一维网格每线程处理一条。输入 `[[-1],[0],[1]]` 得到 `[[8],[0],[8]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-int choose(bool first)
+__global__ void tile_utility_unreachable(const int* input, int* output, unsigned count)
 {
-    if (first) return 7;
-    if (!first) return 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const bool enabled = raw != 0;
+    switch (static_cast<unsigned>(enabled)) {
+    case 0:
+        output[i] = 0;
+        return;
+    case 1:
+        output[i] = 8;
+        return;
+    }
     asc::std::unreachable();
-}
-
-bool example()
-{
-    return choose(true) == 7 && choose(false) == 9;
 }
 ```
 

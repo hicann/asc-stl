@@ -124,15 +124,22 @@ The return type is determined per prototype (`long long`). Converts to long long
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute rounded integer sampling times
+
+Each SIMT thread processes one record. Example input [-1.5, 0, 2.5] yields approximately [-2, 0, 3].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_llround(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::llround(2.5F);
-    return result == 3LL;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::llround(x));
 }
 ```
 

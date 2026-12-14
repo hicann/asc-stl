@@ -103,16 +103,24 @@ template <class ForwardIterator>
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Locate the minimum and maximum in a window
+
+Return the minimum and maximum channel indices in each row. Use one thread per row in a one-dimensional grid. Input rows `[4, 1, 2, 5], [7, 9, 3, 4]` produce `[1, 3], [2, 1]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_minmax_element(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::minmax_element(values, values + 8);
-    return result.first == values && result.second == values + 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto positions = asc::std::minmax_element(row, row + 4);
+    output[2 * i] = static_cast<int>(positions.first - row);
+    output[2 * i + 1] = static_cast<int>(positions.second - row);
 }
 ```
 

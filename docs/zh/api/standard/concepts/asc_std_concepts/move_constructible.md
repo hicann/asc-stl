@@ -60,26 +60,31 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。Handle 接受右值进行移动构造。内建数组不能整体移动构造。const int 可从同类型右值构造，因为该检查允许复制值。预期写入 `[1, 0, 1]`。
+### SIMT 编程：转移用于归约的候选值
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Handle {
-    Handle() = default;
-    Handle(Handle&&) = default;
-    Handle& operator=(Handle&&) = default;
-    Handle(const Handle&) = delete;
-    Handle& operator=(const Handle&) = delete;
-};
-
-extern "C" __global__ __vector__ void example_concepts_move_constructible(__gm__ int* out)
+namespace concept_move_constructible {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::move_constructible<Handle>;
-    out[1] = s::move_constructible<int[2]>;
-    out[2] = s::move_constructible<const int>;
+    static_assert(asc::std::move_constructible<T>);
+    T source(x);
+    T candidate(static_cast<T&&>(source));
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void apply_move_constructible(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_move_constructible::select(left[i], right[i]);
+    }
 }
 ```
 

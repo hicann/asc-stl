@@ -47,16 +47,32 @@ using is_transparent = void;
 
 ## Example
 
-The following Host example checks the alias or tag result with concrete types and an independent expectation.
+### SIMT programming: Invert screening bits
+
+Constrain the generic entry point with its transparency marker. Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-void use_type()
+namespace functional_bit_not_is_transparent {
+template<class Op, class = typename Op::is_transparent>
+CANN_ASC_STL_API int apply_mixed(Op op, int value)
 {
-    using alias_type = typename asc::std::bit_not<void>::is_transparent;
-    static_assert(asc::std::is_same_v<alias_type, void>);
+    return static_cast<int>(op(value));
+}
+
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    return apply_mixed(asc::std::bit_not<void>{}, x);
+}
+}
+
+__global__ void apply_bit_not_is_transparent(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_bit_not_is_transparent::apply(input[i], parameter[i]);
+    }
 }
 ```
 

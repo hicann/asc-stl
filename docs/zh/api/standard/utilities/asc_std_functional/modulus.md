@@ -46,14 +46,27 @@ template<class T = void> struct modulus;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：计算循环缓冲区内的偏移
+
+ 每个样本分别应用该函数对象。 分母为零时写入约定的无效值 0。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_modulus {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::modulus<int>{}(14, 4) == 2;
+    const asc::std::modulus<int> operation{};
+    return y == 0 ? 0 : operation(x, y);
+}
+}
+
+__global__ void apply_modulus(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_modulus::apply(input[i], parameter[i]);
+    }
 }
 ```
 

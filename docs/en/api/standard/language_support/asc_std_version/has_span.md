@@ -38,24 +38,74 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1 for contiguous views. A span<int> over a three-element array has size three. Index one refers to the second int in the original array, whose value is 6. Expected output: `[3, 6]`.
+### SIMT
+
+View a tile width and its fixed halo as a read-only range. Sum them to obtain the padded pitch. Inputs [2, 0, 7] produce [3, 1, 8].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_SPAN
 #include <asc/std/span>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_span(__gm__ int* out)
+__global__ void select_has_span(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_SPAN
-    int cells[]{3, 6, 9};
-    s::span<int> view(cells);
-    out[0] = static_cast<int>(view.size());
-    out[1] = view[1];
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int extents[] = {input[row], 1};
+#if CANN_ASC_STL_HAS_SPAN
+    const asc::std::span<const int, 2> widths(extents);
+    output[row] = widths.front() + widths.back();
+#else
+    output[row] = extents[0] + extents[1];
+#endif
+}
+```
+
+### SIMD
+
+Each core places its GM width and a one-element halo in a local array. Use a local span when the feature is enabled, or ordinary array indexing otherwise. Broadcast the padded pitch to eight shards. Widths 2, 0 and 7 yield eight copies of 3, 1 and 8. Align output to 32 bytes.
+
+```cpp
+#include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_SPAN
+#include <asc/std/span>
+#endif
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void publish_width(__ubuf__ int* dst, int width)
+{
+    unsigned lanes = 8;
+    const vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, width, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void publish_versioned_pitch(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const int extents[] = {input[row], 1};
+#if CANN_ASC_STL_HAS_SPAN
+    const asc::std::span<const int, 2> dimensions(extents);
+    const int pitch = dimensions.front() + dimensions.back();
+#else
+    const int pitch = extents[0] + extents[1];
+#endif
+    __ubuf__ int widths[8];
+    publish_width(widths, pitch);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, widths, sizeof(widths));
+    asc_sync();
 }
 ```
 

@@ -54,27 +54,26 @@ C++17形式如下；析构由编译器隐式生成，C++20起满足条件时可�
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+每条排程按顺序读取年、月。在定长暂存槽中构造排程记录，输出路由字段后显式析构，为下一批释放对象生命周期。 输入 [2024, 2, 2025, 2, 2025, 11]，按行输出 [29, 28, 30]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <new>
-#include <type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/new>
 
-bool example()
+__global__ void schedule_chrono_year_month_day_last_destructor_year_month_day_last(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    using value_type = chrono::year_month_day_last;
-    static_assert(::std::is_trivially_destructible_v<value_type>);
-    alignas(value_type) unsigned char storage[sizeof(value_type)];
-    auto* value = ::new (static_cast<void*>(storage))
-        value_type(chrono::year_month_day_last{chrono::year{2024}, chrono::month_day_last{chrono::month{5}}});
-    value->~value_type();
-    value = ::new (static_cast<void*>(storage))
-        value_type(chrono::year_month_day_last{chrono::year{2024}, chrono::month_day_last{chrono::month{5}}});
-    const bool restored = static_cast<int>((*value).year()) == 2024 && static_cast<unsigned>((*value).month()) == 5;
-    value->~value_type();
-    return restored;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[2 * row];
+    const unsigned month = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::year_month_day_last;
+    alignas(Rule) unsigned char slot[sizeof(Rule)];
+    auto* rule = ::new (static_cast<void*>(slot)) Rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::last};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule->day()));
+    rule->~Rule();
 }
 ```
 

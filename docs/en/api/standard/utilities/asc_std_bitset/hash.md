@@ -75,53 +75,24 @@ This prototype corresponds to the header: `<asc/std/bitset>`.
 
 ## Example
 
-The following Host example uses two equal keys with the same `id` and different `cache`; the custom hash only processes the `id` that participates in the equality test.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Check that an equal request and cache key hash alike. The equality check prevents a collision from producing a false hit. Rows (15,6), (255,255), (0,1) yield [0, 1, 0].
 
 ```cpp
 #include <asc/std/bitset>
-#include <asc/std/functional>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-struct example_key {
-    int id;
-    int cache;
-    friend bool operator==(const example_key& left, const example_key& right) noexcept
-    {
-        return left.id == right.id;
-    }
-};
-
-struct example_hash {
-    asc::std::size_t operator()(const example_key& value) const noexcept
-    {
-        return asc::std::hash<int>{}(value.id);
-    }
-};
-
-struct example_equal {
-    bool operator()(const example_key& left, const example_key& right) const noexcept
-    {
-        return left == right;
-    }
-};
-
-static_assert(asc::std::is_trivially_copyable_v<example_key>);
-
-bool example_key_hash()
+__global__ void channels_hash(const unsigned* input, unsigned* output, unsigned count)
 {
-    const example_key first{7, 1};
-    const example_key second{7, 99};
-    const example_hash key_hash;
-    return first == second && first.cache != second.cache
-        && key_hash(first) == key_hash(second);
-}
-
-bool example()
-{
-    const asc::std::bitset<8> first_bits(5), second_bits(5);
-    const asc::std::hash<asc::std::bitset<8>> bits_hash;
-    return first_bits == second_bits && bits_hash(first_bits) == bits_hash(second_bits)
-        && example_key_hash();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels key(input[2 * row]);
+    const auto hash = asc::std::hash<Channels>{};
+    output[row] = requested == available && hash(key) == hash(available);
 }
 ```
 

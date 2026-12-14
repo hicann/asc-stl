@@ -109,35 +109,44 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-For a single-core launch, `out` must hold at least 13 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. The first element is copied. Later elements subtract the previous input by default, or add it with the supplied operation. In place, the differences still use adjacent original values, 1−3 and −4−1. An empty range returns the original output pointer. Expected output in order: `[3, 2, 1, 1, 3, 2, 5, 7, 3, 3, -2, -5, 1]`.
+### SIMT · Delta-encode grayscale scanlines
+
+Each row holds four grayscale values in [0, 255]. One thread writes the first value unchanged and the remaining values as signed differences from their predecessors. Input [8, 11, 9, 9] yields [8, 3, -2, 0]. The output uses int to represent negative differences.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_adjacent_difference(__gm__ int* out)
+__global__ void encode_scanline(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::adjacent_difference(data, data + 3, result);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::adjacent_difference(data, data + 3, result, s::plus<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int same[] = {3, 1, -4};
-    int* tail = s::adjacent_difference(same, same + 3, same);
-    out[8] = tail - same;
-    out[9] = same[0];
-    out[10] = same[1];
-    out[11] = same[2];
-    out[12] = s::adjacent_difference(same, same, same) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    asc::std::adjacent_difference(row, row + 4, output + 4 * i);
+}
+```
+
+### SIMT · Find changed bits between adjacent status words
+
+Each thread processes four unsigned status words in chronological order. The custom XOR operation reports changed bits, while the first output stores the initial state. [1, 3, 2, 2] produces [1, 2, 1, 0].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void encode_flag_changes(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* row = input + 4 * i;
+    auto changed = [](unsigned current, unsigned previous) { return current ^ previous; };
+    asc::std::adjacent_difference(row, row + 4, output + 4 * i, changed);
 }
 ```
 

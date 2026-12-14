@@ -57,16 +57,21 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条记录读取一个已知毫秒数。检查是否还可以向较大的毫秒刻度扩展。 输入 [1500, 2500, -1500]，按行输出 [1, 1, 1]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_max(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{7};
-    return value.max() > value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    output[row] = ticks < Window::max();
 }
 ```
 

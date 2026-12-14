@@ -58,20 +58,26 @@ No parameters.
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; the object must be confirmed to be in the engaged state before accessing the value.
+### SIMT · Dispatch on presence of configuration
+
+On a successful Boolean check, use the extent to compute an end offset. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[8],[12],[0]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_optional_operator_bool(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    return static_cast<bool>(value);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    output[i] = extent ? 8 + *extent : 0;
 }
 ```
 

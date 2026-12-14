@@ -48,15 +48,28 @@ using value_type = remove_cv_t<element_type>;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一个分块。每个分块为 2×3，物理行跨度为 4 个 int，末尾的 99 或 88 是填充，不能进入计算。取末列两项的和。 输入 [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] 时输出 [9, 90]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-using view_type = asc::std::mdspan<const int, asc::std::extents<int, 2, 3>>;
-static_assert(asc::std::is_same_v<view_type::element_type, const int>);
-static_assert(asc::std::is_same_v<view_type::value_type, int>);
+__global__ void tensor_mdspan_value_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    View::value_type first = tile(0, 2);
+    output[row] = first + tile(1, 2);
+}
 ```
 
 ## 关联API

@@ -69,19 +69,22 @@ template<class T, class U> constexpr bool in_range(U value) noexcept;
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+### SIMT · 标记能压入 8 位字段的索引
+
+检查有符号值在 uint8_t 范围内再允许后续压缩。 一维网格每线程处理一条。输入 `[[-1],[0],[255],[256]]` 得到 `[[0],[1],[1],[0]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_utility_in_range(const int* input, int* output, unsigned count)
 {
-    return asc::std::in_range<unsigned int>(3);
-}
-
-bool verify_example()
-{
-    return example();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    output[i] = asc::std::in_range<unsigned char>(raw);
 }
 ```
 

@@ -47,16 +47,27 @@ using const_reference = typename base::const_reference;
 
 ## Example
 
-The following Host example uses concrete types and an independent expectation to check an alias or marker result.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Replace the request for channel zero with its availability bit, then read it through a const bitset. Rows (15,6), (255,255), (0,1) yield [0, 1, 1].
 
 ```cpp
 #include <asc/std/bitset>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void channels_bitset_const_reference(const unsigned* input, unsigned* output, unsigned count)
 {
-    using alias_type = typename asc::std::bitset<8>::const_reference;
-    static_assert(asc::std::is_same_v<alias_type, bool>);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    Channels::reference first = selected[0];
+    first = available[0];
+    const Channels& committed = selected;
+    Channels::const_reference bit = committed[0];
+    output[row] = bit ? 1 : 0;
 }
 ```
 

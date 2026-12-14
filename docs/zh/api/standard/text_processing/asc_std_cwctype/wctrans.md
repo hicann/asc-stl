@@ -60,27 +60,27 @@ wctrans_t wctrans(const char* property) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。参数是以零结尾的 char 数组。设备按完整名称查找转换，toupper 得到有效标识，省略前两个字母的 upper 得到零。另检查有效的 tolower、空字符串与空指针。后两项只演示设备实现对无效名称返回 0 的行为。预期写入 `[1, 0, 1, 0, 0]`。
+### SIMT · 按列选择大小写转换
+
+字段由策略和码元组成，0 为转小写，1 为转大写，其余值保留输入。每线程处理一条记录，输入 `[0,65,1,98,2,99]` 时输出 `[97,66,99]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctrans(__gm__ int* out)
+__global__ void choose_wide_case(const int* input, int* output, unsigned count)
 {
-    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
-    const char shortened[] = {'u', 'p', 'p', 'e', 'r', '\0'};
-    out[0] = s::wctrans(upper) != 0;
-    out[1] = s::wctrans(shortened) != 0;
-    const char empty[] = {'\0'};
-    const char alternate[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
-    out[2] = s::wctrans(alternate) != 0;
-    out[3] = s::wctrans(empty) != 0;
-    out[4] = s::wctrans(nullptr) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int mode = input[2 * i];
+    const char* name = mode == 0 ? "tolower" : (mode == 1 ? "toupper" : "missing");
+    const auto transform = asc::std::wctrans(name);
+    const auto unit = static_cast<asc::std::wint_t>(input[2 * i + 1]);
+    output[i] = static_cast<int>(transform ? asc::std::towctrans(unit, transform) : unit);
 }
 ```
-
 
 ## 关联API
 

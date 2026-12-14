@@ -44,21 +44,35 @@ template<class T> struct is_aggregate;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_aggregate_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Read a channel-bias descriptor
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_aggregate {
+struct Channel final { int bias; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct Point { int x; int y; }; // no user-provided constructors or private members; an aggregate class
-    static_assert(asc::std::is_aggregate<Point>::value);
-    // Arrays are aggregates too
-    static_assert(asc::std::is_aggregate_v<Point[2]>);
-    // Counterexample: a scalar type is not an aggregate
-    static_assert(!asc::std::is_aggregate_v<int>);
+    static_assert(asc::std::is_aggregate<Channel>::value);
+    const Channel channel{y};
+    return x + channel.bias;
+}
+}
+
+__global__ void run_is_aggregate(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_aggregate::evaluate(left[i], right[i]);
+    }
 }
 ```
 

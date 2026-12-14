@@ -57,17 +57,29 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：借用局部校准状态
+
+包装器引用当前线程的局部数据，使用期间原对象一直有效。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_reference_wrapper_get {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int value = 7;
-    asc::std::reference_wrapper<int> reference(value);
-    reference.get() = 9;
-    return value == 9 && &reference.get() == &value;
+    int value = x;
+    asc::std::reference_wrapper<int> state(value);
+    state.get() += y;
+    return value;
+}
+}
+
+__global__ void apply_reference_wrapper_get(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_reference_wrapper_get::apply(input[i], parameter[i]);
+    }
 }
 ```
 

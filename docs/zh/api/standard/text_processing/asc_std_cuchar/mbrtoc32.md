@@ -64,27 +64,29 @@ size_t mbrtoc32(char32_t* output, const char* input, size_t count, mbstate_t* st
 
 ## 调用示例
 
-`out` 指向能容纳 9 个 `int` 的全局内存。输入指针指向 char 数组，count 是可读字节数，输出指针指向 char32_t。在设备固定 C 区域设置下，读取 A 消耗 1 个字节，码元值为 65。count 为 0 表示输入不足，返回 size_t(-2)；读到 0x80 表示无效输入，返回 size_t(-1)。这两次都保留原来的 65。读取结尾的零字节则返回 0，并把码元写成 0。最后两项检查空输出指针仅计算消耗量，以及空输入指针即使 count 为 4 仍走复位路径。两种设备调用均允许状态指针为空。预期写入 `[1, 65, 1, 1, 65, 0, 0, 1, 1]`。
+### SIMT · 区分缺失、非法与终止字段
+
+每个字段预留一个字节，`lengths` 取 0 或 1。状态 0 表示有效文本，1 表示没有可读字节，2 表示非法输入，3 表示读到空字符。字节 `[65, 65, 128, 0]` 配长度 `[1, 0, 1, 1]` 得到 `[0, 1, 2, 3]`。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_mbrtoc32(__gm__ int* out)
+__global__ void classify_text_slots(const char* bytes, const unsigned char* lengths, unsigned char* status, unsigned count)
 {
-    s::mbstate_t state{};
-    const char input[] = {'A', static_cast<char>(0x80), '\0'};
-    char32_t unit = U'?';
-    out[0] = static_cast<int>(s::mbrtoc32(&unit, input, 1, &state));
-    out[1] = static_cast<int>(unit);
-    out[2] = s::mbrtoc32(&unit, input, 0, &state) == static_cast<s::size_t>(-2);
-    out[3] = s::mbrtoc32(&unit, input + 1, 1, &state) == static_cast<s::size_t>(-1);
-    out[4] = static_cast<int>(unit);
-    out[5] = static_cast<int>(s::mbrtoc32(&unit, input + 2, 1, &state));
-    out[6] = static_cast<int>(unit);
-    out[7] = s::mbrtoc32(nullptr, input, 1, nullptr) == 1;
-    out[8] = s::mbrtoc32(&unit, nullptr, 4, nullptr) == 0 && unit == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char32_t point{};
+    const auto used = asc::std::mbrtoc32(&point, bytes + i, lengths[i], nullptr);
+    if (used == static_cast<asc::std::size_t>(-2)) {
+        status[i] = 1;
+    } else if (used == static_cast<asc::std::size_t>(-1)) {
+        status[i] = 2;
+    } else {
+        status[i] = point == 0 ? 3 : 0;
+    }
 }
 ```
 

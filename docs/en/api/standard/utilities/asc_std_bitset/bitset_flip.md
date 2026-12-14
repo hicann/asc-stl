@@ -41,7 +41,6 @@ Member of: [`asc::std::bitset`](bitset.md).
 constexpr bitset<Size>& flip() noexcept;
 ```
 
-
 ## Parameters
 
 No parameters.
@@ -58,15 +57,24 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Invert selected channels to produce the skip mask. Rows (15,6), (255,255), (0,1) yield [249, 0, 255].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void channels_bitset_flip(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> bits(5);
-    return bits.flip().to_ulong() == 250;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested & available;
+    selected.flip();
+    output[row] = selected.to_ulong();
 }
 ```
 

@@ -8,7 +8,7 @@
 #include <asc/std/cstdalign>
 ```
 
-C++17 下，如果此前没有定义 `__alignas_is_defined`，本头文件将其定义为 1。C++20 下可继续包含此头文件，并保留宏原先的定义状态。两种模式的输出见 [__alignas_is_defined](alignas_is_defined.md)。
+[描述符偏移示例](alignas_is_defined.md)展示如何获取类型的真实对齐要求，再为每个分块计算起始位置。
 
 ## API列表
 

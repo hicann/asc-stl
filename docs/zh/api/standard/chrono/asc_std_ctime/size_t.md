@@ -47,21 +47,23 @@ Host 导入系统 <time.h> 中的类型。设备采用编译器的大小类型�
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。两个 timespec 的总字节数除以一个元素的字节数得到 2。前两项检查 sizeof 的返回类型和 size_t 的无符号属性。预期写入 `[1, 1, 2]`。
+### SIMT · 从定长追踪窗口选取最后一个样本
+
+每条记录有一个长度和三个预留的采样值，长度范围为 0 到 3。用 `size_t` 计算记录和尾元素偏移，空窗口输出 -1。`[2,5,8,0]` 与 `[0,0,0,0]` 得到 `[8,-1]`。
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_size_t(__gm__ int* out)
+__global__ void gather_latest_tick(const int* input, int* output, unsigned count)
 {
-    const s::timespec samples[2]{};
-    const s::size_t bytes = sizeof(samples);
-    out[0] = s::is_same_v<s::size_t, decltype(sizeof(samples))>;
-    out[1] = s::is_unsigned_v<s::size_t>;
-    out[2] = static_cast<int>(bytes / sizeof(samples[0]));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::size_t base = 4 * i;
+    const auto length = static_cast<asc::std::size_t>(input[base]);
+    output[i] = length == 0 ? -1 : input[base + length];
 }
 ```
 

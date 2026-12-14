@@ -189,17 +189,24 @@ Value和Error是所属expected的值/错误类型；默认构造的Value2默认�
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 就地构造成功载荷或错误
+
+非负输入为可用分块编号，负数表示编号无效。输出为示例中选取的值或诊断记录。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[-7]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_expected(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> zero;
-    asc::std::expected<int, int> value(asc::std::in_place, 7);
-    asc::std::expected<int, int> error(asc::std::unexpect, 5);
-    return zero && *zero == 0 && value && *value == 7 && !error && error.error() == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Length = asc::std::expected<int, int>;
+    const Length n = raw >= 0 ? Length(asc::std::in_place, raw) : Length(asc::std::unexpect, 7);
+    output[i] = n ? *n : -n.error();
 }
 ```
 

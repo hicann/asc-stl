@@ -61,18 +61,34 @@ default_searcher(ForwardIterator first, ForwardIterator last, BinaryPredicate pr
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：定位通道标签序列
+
+每个输入字保存四个从低位到高位排列的四位标签。搜索相邻的 A、B 标签，返回起始索引，未命中时返回 4。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_default_searcher_default_searcher {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int values[] = {1, 2, 3, 4};
-    int pattern[] = {2, 3};
-    asc::std::default_searcher<int*> searcher(pattern, pattern + 2);
-    auto result = searcher(values, values + 4);
-    return result.first == values + 1 && result.second == values + 3;
+    const unsigned word = static_cast<unsigned>(x);
+    unsigned tags[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        tags[j] = (word >> (4 * j)) & 15u;
+    }
+    const unsigned marker[] = {10, 11};
+    const asc::std::default_searcher<const unsigned*> search(marker, marker + 2);
+    const auto match = search(tags, tags + 4);
+    return static_cast<int>(match.first - tags);
+}
+}
+
+__global__ void apply_default_searcher_default_searcher(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_default_searcher_default_searcher::apply(input[i], parameter[i]);
+    }
 }
 ```
 

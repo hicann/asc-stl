@@ -67,18 +67,27 @@ template <class T> struct hash<optional<T>> { size_t operator()(const optional<T
 
 ## Example
 
-The following Host example checks the hash rules for the empty and engaged states.
+### SIMT · Choose a hash bucket for an optional channel key
+
+Hash the optional key and reduce modulo eight to select a bucket on this target. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[0]]`.
 
 ```cpp
 #include <asc/std/optional>
-#include <asc/std/functional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_hash(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> empty;
-    asc::std::optional<int> value(7);
-    asc::std::hash<asc::std::optional<int>> hasher;
-    return hasher(empty) == 0 && hasher(value) == asc::std::hash<int>{}(7);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    const auto hash = asc::std::hash<asc::std::optional<int>>{}(extent);
+    output[i] = static_cast<int>(hash % 8);
 }
 ```
 

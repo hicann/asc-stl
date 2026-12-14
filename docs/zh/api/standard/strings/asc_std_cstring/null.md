@@ -38,20 +38,21 @@
 
 ## 调用示例
 
-用一个 AI Core 执行，out 指向可写三个 int 的全局内存。`p` 是指向 const int 的指针，用 NULL 初始化时与 nullptr 相等；指向局部整数后与 NULL 比较为假，再次置空则为真。预期依次写入 `[1, 0, 1]`。
+### SIMT 编程：处理可选的零点修正
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。`zero_point` 是可选的只读设备指针。传 `NULL` 时修正值取零；否则它指向一个所有线程共享的 `int`。输入和结果各有 `count` 项，加法结果须能用 `int` 表示。样本 `[2,8,-3]`、修正值 7 得到 `[9,15,4]`，传空指针则输出原样本。
 
 ```cpp
 #include <asc/std/cstring>
 
-extern "C" __global__ __vector__ void example_cstring_null(__gm__ int* out)
+__global__ void optional_zero_points(const int* samples, int* corrected, unsigned count, const int* zero_point)
 {
-    const int value = 9;
-    const int* p = NULL;
-    out[0] = p == nullptr;
-    p = &value;
-    out[1] = p == NULL;
-    p = NULL;
-    out[2] = p == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int adjustment = zero_point == NULL ? 0 : *zero_point;
+    corrected[i] = samples[i] + adjustment;
 }
 ```
 

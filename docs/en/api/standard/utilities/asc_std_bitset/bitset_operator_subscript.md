@@ -50,7 +50,6 @@ constexpr const_reference operator[](size_t position) const;
 constexpr reference operator[](size_t position);
 ```
 
-
 ## Parameters
 
 ### Parameters of Prototype 1
@@ -82,20 +81,27 @@ constexpr reference operator[](size_t position);
 
 ## Example
 
-The following Host snippet demonstrates a concrete call with an 8-bit bitset; indices must be within the valid range.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Replace the request for channel zero with its availability bit, then read it through a const bitset. Rows (15,6), (255,255), (0,1) yield [0, 1, 1].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const asc::std::bitset<8>& bits)
+__global__ void channels_bitset_operator_subscript(const unsigned* input, unsigned* output, unsigned count)
 {
-    return bits[0];
-}
-
-bool verify_example()
-{
-    const asc::std::bitset<8> bits(3u);
-    return example(bits);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    Channels::reference first = selected[0];
+    first = available[0];
+    const Channels& committed = selected;
+    Channels::const_reference bit = committed[0];
+    output[row] = bit ? 1 : 0;
 }
 ```
 

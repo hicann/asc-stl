@@ -65,14 +65,25 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Export scores above a threshold
+
+Remove scores below two, preserve the order of retained items and mark unused slots with -1. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[4, 2, 4, -1], [3, 2, -1, -1]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_remove_copy_if(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4}, output[4]{};
-    auto result = asc::std::ranges::remove_copy_if(values, output, [](int value) { return value % 2 == 0; });
-    return result.out == output + 2 && output[0] == 1 && output[1] == 3 && values[1] == 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 4 * i;
+    const auto kept = asc::std::ranges::remove_copy_if(values, dest, [](int x) { return x < 2; });
+    asc::std::fill(kept.out, dest + 4, -1);
 }
 ```
 

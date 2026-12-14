@@ -133,15 +133,43 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute angles from direction cosines
+
+Each SIMT thread processes one record. Example input [-1, 0, 1] yields approximately [3.1416, 1.5708, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_acos(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::acos(1.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::acos(x));
+}
+```
+
+### SIMT programming: Apply acos to complex frequency responses
+
+Inputs store alternating real and imaginary components. Each thread transforms one bin and writes both components of the result.
+
+```cpp
+#include <asc/std/cmath>
+#include <asc/std/complex>
+
+__global__ void transform_iq_acos(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> z(input[2 * i], input[2 * i + 1]);
+    const auto result = asc::std::acos(z);
+    output[2 * i] = result.real();
+    output[2 * i + 1] = result.imag();
 }
 ```
 

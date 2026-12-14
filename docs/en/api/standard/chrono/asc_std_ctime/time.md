@@ -60,48 +60,37 @@ namespace asc::std {
 
 - Returns the calendar time value since the epoch, available on the host side.
 
-## Host Example
-
-Passing `&stored` returns the calendar time and stores the same value in `stored` on success.
-
-```cpp
-#include <asc/std/ctime>
-
-bool example()
-{
-    asc::std::time_t stored{};
-    const auto observed = asc::std::time(&stored);
-    return observed != static_cast<asc::std::time_t>(-1) && stored == observed;
-}
-```
-
 ## Example
 
-Run on one AI Core with space for 1 int value at out in global memory. Only the Host provides time(time_t*). A kernel can use a calendar-second value obtained by the caller. The fixed value 42 demonstrates how to consume that input without querying a calendar clock. Expected output: `[42]`.
+### Host · Timestamp a host dispatch record
+
+Before dispatching work, fill a trace record with calendar time. A failure sentinel prevents publication. On success the returned value equals the stored timestamp.
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_time(__gm__ int* out)
+bool stamp_dispatch()
 {
-    const s::time_t supplied = 42;
-    out[0] = static_cast<int>(supplied);
+    struct Dispatch {
+        asc::std::time_t submitted;
+    };
+    Dispatch trace{};
+    const auto result = asc::std::time(&trace.submitted);
+    return result != static_cast<asc::std::time_t>(-1) && trace.submitted == result;
 }
 ```
 
-This device compilation example passes a valid time_t pointer. The device header has no time declaration, so the call must be rejected.
+### 拒编 · Device calendar-time boundary
+
+Pass calendar timestamps in from the host. Attempting to query the host calendar clock in device code diagnoses a missing member.
 
 ```cpp
 #include <asc/std/ctime>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void rejected_example_ctime_time(__gm__ int* out)
+__global__ __vector__ void rejected_device_time(__gm__ int* output)
 {
-    s::time_t stored{};
-    out[0] = static_cast<int>(s::time(&stored));
+    asc::std::time_t stamp{};
+    output[0] = asc::std::time(&stamp) != -1;
 }
 ```
 

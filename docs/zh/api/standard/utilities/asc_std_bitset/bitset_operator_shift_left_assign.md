@@ -41,7 +41,6 @@
 constexpr bitset<Size>& operator<<=(size_t shift) noexcept;
 ```
 
-
 ## 参数说明
 
 **函数参数**
@@ -62,21 +61,24 @@ constexpr bitset<Size>& operator<<=(size_t shift) noexcept;
 
 ## 调用示例
 
-以下Host片段以8位bitset演示具体调用；索引须在有效范围内。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。将第二个字的低三位作为通道偏移，向高位移动请求掩码，越界位丢弃。 输入 (15,6)、(255,255)、(0,1) 得到 [192, 128, 0]。
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::bitset<8>& bits)
+__global__ void channels_bitset_operator_shift_left_assign(const unsigned* input, unsigned* output, unsigned count)
 {
-    return (bits <<= 1);
-}
-
-bool verify_example()
-{
-    asc::std::bitset<8> bits(3u);
-    auto& result = example(bits);
-    return &result == &bits && bits.to_ulong() == 6u;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    Channels route = requested;
+    const unsigned distance = input[2 * row + 1] & 7u;
+    route <<= distance;
+    output[row] = route.to_ulong();
 }
 ```
 

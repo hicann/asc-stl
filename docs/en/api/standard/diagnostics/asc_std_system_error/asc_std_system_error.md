@@ -8,7 +8,7 @@ Provides the lightweight errc enumeration and two class templates that identify 
 #include <asc/std/system_error>
 ```
 
-The [errc kernel example](errc.md) writes the success value and each of the three named errors. The two trait templates query type registration for error codes and error conditions.
+The [fixed-width field parser](errc.md) reports partial parses and overflow per element. The two trait examples [register a sampling code](is_error_code_enum.md) and [select records for retry](is_error_condition_enum.md).
 
 ## API List
 

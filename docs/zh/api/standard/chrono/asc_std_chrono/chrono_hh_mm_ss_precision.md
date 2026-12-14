@@ -48,14 +48,23 @@ using hh_mm_ss_precision_t =
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每条记录读取一个已知毫秒数。将拆分出的时分秒还原为带符号的毫秒数。 输入 [3661234, -2500, 0]，按行输出 [3661234, -2500, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using split_type = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
-static_assert(asc::std::is_same_v<typename split_type::precision, asc::std::chrono::milliseconds>);
+__global__ void schedule_chrono_hh_mm_ss_precision(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Parts = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
+    const Parts parts{asc::std::chrono::milliseconds{input[row]}};
+    const Parts::precision interval = parts.to_duration();
+    output[row] = static_cast<int>(interval.count());
+}
 ```
 
 ## 关联API

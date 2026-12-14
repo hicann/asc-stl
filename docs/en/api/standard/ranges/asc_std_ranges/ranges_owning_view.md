@@ -47,21 +47,41 @@ template<class Rp> class owning_view;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Own a fixed-width sample window
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. The fixed-width owning or bias view reads initialized physical slots. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
+#include <asc/std/utility>
 
-bool example()
+namespace row_owning_view {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    asc::std::ranges::owning_view<asc::std::array<int, 2>> view(asc::std::array<int, 2>{5, 6});
-    return *view.begin() == 5 && view.size() == 2;
+    using Block = asc::std::array<int, 4>;
+    asc::std::ranges::owning_view<Block> view(Block{data[0], data[1], data[2], data[3]});
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_owning_view(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_owning_view::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

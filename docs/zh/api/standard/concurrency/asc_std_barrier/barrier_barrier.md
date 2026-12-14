@@ -62,45 +62,53 @@ barrier(const barrier&) = delete;
 
 计数范围与阶段约束见[C++ 标准草案的 barrier 约束](https://eel.is/c++draft/thread.barrier.class)。
 
-指定回调时，构造函数从按值形参移动或复制构造其成员。示例的 count_phase 必须显式接收计数地址且只可移动，因而必须通过第二个参数传入。回调无参数、无返回值需求且调用须不抛出异常；回调返回后进入下一阶段。拷贝构造已删除，亦未提供移动构造。
+指定回调时，构造函数从按值形参移动或复制构造其成员。示例通过第二个参数传入 `AddBias{output}`，将输出地址保存在完成函数对象中。回调无参数、无返回值需求且调用须不抛出异常；回调返回后进入下一阶段。拷贝构造已删除，亦未提供移动构造。
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 3 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。二参数形式将初始计数设为 2，并保存自定义回调；构造不会调用回调。销毁后复用同一存储，以单参数 1 选择默认空回调。最后演示零计数对象的边界：构造后直接销毁。预期写入 `[0, 1, 1]`。
+### SIMT 编程：为分块选择完成函数
+
+线程 0 构造初始计数为 2 的屏障，把原始值写入 `output[1]` 并登记到达。线程 1 将偏置写入 `output[0]`，最后一次到达触发 `AddBias`，将原始值加到偏置上。输入 `[8, 3]` 时，输出 `[11, 8]` 分别保存加偏置后的值与原始值。
+
+启动一个含 32 个线程的一维线程块。输入和输出各容纳两个 `int`，使用独立缓冲区。为 `storage` 单独分配满足 `sizeof(asc::std::barrier<AddBias>)` 和 `alignof(asc::std::barrier<AddBias>)` 要求的全局内存。全部线程参与块内同步，只有线程 0 和线程 1 向屏障登记到达。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
-#include <asc/std/utility>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
+struct AddBias {
+    int* output;
 
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API explicit count_phase(int* count) noexcept : completed(count) {}
-    count_phase(const count_phase&) = delete;
-    CANN_ASC_STL_HOST_SIMT_API count_phase(count_phase&&) noexcept = default;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    {
+        output[0] += output[1];
+    }
 };
 
-extern "C" __global__ void example_barrier_barrier_barrier(int* out, void* storage)
+__global__ void configure_tile_completion(const int* input, int* output, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    out[0] = *completed;
-    auto first = b->arrive(2);
-    b->wait(s::move(first));
-    out[1] = *completed;
-    b->~gate();
-    using empty_gate = s::barrier<>;
-    auto* one = ::new (storage) empty_gate(1);
-    one->arrive_and_wait();
-    out[2] = *completed;
-    one->~empty_gate();
-    auto* zero = ::new (storage) empty_gate(0);
-    zero->~empty_gate();
+    using Gate = asc::std::barrier<AddBias>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2, AddBias{output});
+    }
+    asc_syncthreads();
+
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane == 0) {
+        output[1] = input[0];
+        gate->arrive();
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[0] = input[1];
+        gate->arrive_and_wait();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

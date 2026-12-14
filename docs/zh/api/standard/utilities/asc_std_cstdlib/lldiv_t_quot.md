@@ -46,21 +46,23 @@ long long quot;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。函数接收两个 long long，返回 lldiv_t 对象，成员 quot 与 rem 都是 long long。商向零取整。被除数与除数异号时商为负，两者同为负时商为正。被除数为零时商为零。预期写入 `[-2, 2, 0]`。
+### SIMT · 计算全局嵌入行的分片号
+
+行号起点为 `2^32`，每个分片存 128 行。示例只写出选择分片需要的商。一维网格每线程处理一项。对输入 `[0, 127, 128, 321]`，连续输出 `[33554432, 33554432, 33554433, 33554434]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_lldiv_t_quot(__gm__ int* out)
+__global__ void embedding_shard(const int* input, int* output, unsigned count)
 {
-    const s::lldiv_t r0 = s::lldiv(7LL, -3LL);
-    const s::lldiv_t r1 = s::lldiv(-7LL, -3LL);
-    const s::lldiv_t r2 = s::lldiv(0LL, 3LL);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r1.quot);
-    out[2] = static_cast<int>(r2.quot);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long long position = (1LL << 32) + input[i];
+    const asc::std::lldiv_t location = asc::std::lldiv(position, 128LL);
+    output[i] = static_cast<int>(location.quot);
 }
 ```
 

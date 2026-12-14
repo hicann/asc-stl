@@ -66,18 +66,24 @@ template<class T> [[nodiscard]] constexpr int popcount(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。统计整个值中为 1 的位数。165 的二进制是 10100101，其中四位为 1。预期依次写入 `[0, 1, 4]`。
+### SIMT 编程：计算二值描述子的汉明距离
+
+两个描述子各占一个 32 位无符号整数，每个线程读取相邻的一对。异或后，共同置位或共同清零的位置变为 0，`popcount` 得到不同位的数量。输入两对 `(0xa5, 0xa1)`、`(0x00, 0xff)`，距离分别为 1、8。输入有 `2 × count` 个字。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_popcount(__gm__ int* out)
+__global__ void hamming_distance(const unsigned* descriptors, int* distances, unsigned count)
 {
-    out[0] = s::popcount(static_cast<unsigned char>(0));
-    out[1] = s::popcount(static_cast<unsigned char>(128));
-    out[2] = s::popcount(static_cast<unsigned char>(165));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned changed = descriptors[2 * i] ^ descriptors[2 * i + 1];
+    distances[i] = asc::std::popcount(changed);
 }
 ```
 

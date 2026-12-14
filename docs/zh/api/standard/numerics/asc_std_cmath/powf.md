@@ -68,15 +68,22 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：进行非负幅度的幂律校正
+
+每个 SIMT 线程处理一项记录。 输入示例 [0, 0.5, 2]，输出约为 [0, 0.25, 4]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_powf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::powf(2.0F, 3.0F);
-    return result == 8.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::powf(x,T(2)));
 }
 ```
 

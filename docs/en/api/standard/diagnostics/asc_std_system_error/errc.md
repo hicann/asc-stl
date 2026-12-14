@@ -53,24 +53,35 @@ In C++17 and C++20, values of the enumeration can be compared directly. Use an e
 
 ## Example
 
-Run on one AI Core with room for six ints in global memory at out. The first four outputs read the zero value and the three named error conditions. The final two check equality with the success value and distinguish an invalid input from a range error. Expected output: `[0, 22, 34, 75, 1, 1]`.
+### SIMT programming · parse fixed-width pixel fields
+
+Each thread parses a three-byte ASCII field into an eight-bit pixel. The input occupies `3 × count` bytes, without terminators. `from_chars` returns an `errc`. The kernel also checks that the full field was consumed. Allocate `count` pixels and status entries and use a one-dimensional grid covering all fields.
 
 ```cpp
+#include <asc/std/charconv>
+#include <asc/std/cstddef>
 #include <asc/std/system_error>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_system_error_errc(__gm__ int* out)
+__global__ void parse_pixels(const char* fields, unsigned char* pixels, int* status, unsigned count)
 {
-    using E = s::errc;
-    constexpr E conditions[] = {E{}, E::invalid_argument, E::result_out_of_range, E::value_too_large};
-    for (int i = 0; i < 4; ++i) {
-        out[i] = static_cast<int>(conditions[i]);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    out[4] = conditions[0] == E{};
-    out[5] = conditions[1] != conditions[2];
+    const char* first = fields + 3 * i;
+    const char* last = first + 3;
+    unsigned char pixel = 0;
+    const auto parsed = asc::std::from_chars(first, last, pixel);
+    auto ec = parsed.ec;
+    if (ec == asc::std::errc{} && parsed.ptr != last) {
+        ec = asc::std::errc::invalid_argument;
+    }
+    pixels[i] = ec == asc::std::errc{} ? pixel : 0;
+    status[i] = static_cast<int>(ec);
 }
 ```
+
+Fields `"012"`, `"12x"` and `"256"` produce pixels `[12, 0, 0]` and statuses `[0, 22, 34]`. Only two digits were consumed in the second field. The third exceeds 255.
 
 ## Related APIs
 

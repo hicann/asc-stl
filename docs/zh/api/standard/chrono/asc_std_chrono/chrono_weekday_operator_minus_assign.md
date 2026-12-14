@@ -61,17 +61,23 @@ constexpr weekday& operator-=(const days& offset) noexcept;
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+每条排程按顺序读取星期（周日为 0）。按一个日单位移动排程。输出移动后的字段。 输入 [4, 5, 0]，按行输出 [3, 4, 6]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_minus_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::weekday value = chrono::weekday{3};
-    value -= chrono::days{1};
-    return value.c_encoding() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    rule -= asc::std::chrono::days{1};
+    output[row] = static_cast<int>(rule.c_encoding());
 }
 ```
 

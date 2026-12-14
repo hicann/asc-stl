@@ -50,16 +50,34 @@ using const_reference = const T&;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Each thread handles four routing scores in one row. Negative scores are invalid. Report the first valid score, or -1 for an empty row. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [8, -1, 4].
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::inplace_vector<int, 8>::const_reference;
-static_assert(::std::is_same_v<alias_type, const int&>);
+__global__ void route_const_reference(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    if (scores.empty()) {
+        output[row] = -1;
+        return;
+    }
+    const Candidates& result = scores;
+    Candidates::const_reference chosen = result.front();
+    output[row] = chosen;
+}
 ```
 
 ## Related APIs

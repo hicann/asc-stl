@@ -40,17 +40,25 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the subnormal-support flag for long double. The second checks agreement with `numeric_limits<long double>::has_denorm`. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Identify subnormal lookup-table entries
+
+Inputs are finite IEEE 754 encodings with the sign bit cleared. When the format advertises subnormal support, flag positive encodings below the smallest normal. This import mask operates on the stored payload. This kernel accepts a target long double with the precision and exponent range of binary64. On the tested 950PR configuration, input `[0x0, 0x1, 0xfffffffffffff, 0x10000000000000, 0x10000000000001]` produces `[0, 1, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
+#include <asc/std/bit>
 
-extern "C" __global__ __vector__ void example_cfloat_ldbl_has_subnorm(__gm__ int* out)
+__global__ void check_ldbl_has_subnorm(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<long double>;
-    out[0] = LDBL_HAS_SUBNORM;
-    out[1] = LDBL_HAS_SUBNORM == static_cast<int>(limits::has_denorm);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP &&
+                  LDBL_MIN_EXP == DBL_MIN_EXP);
+    constexpr double boundary = static_cast<double>(LDBL_MIN);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = LDBL_HAS_SUBNORM == 1 && magnitude_bits[i] > 0 && magnitude_bits[i] < encoding;
 }
 ```
 

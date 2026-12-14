@@ -64,19 +64,21 @@ int wctob(wint_t value) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 导出 ASCII 宽字符键
+
+对宽字符字段尝试单字节编码，成功返回该字节，非 ASCII 返回 -1。 一维网格每线程处理一条。`[0,65,127,128]` 对应 `[0,65,127,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::wint_t value)
+__global__ void ascii_export(const int* input, int* output, unsigned count)
 {
-    return asc::std::wctob(value);
-}
-
-bool verify_example()
-{
-    return example(L'A') == 'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::wctob(static_cast<asc::std::wint_t>(input[i]));
 }
 ```
 

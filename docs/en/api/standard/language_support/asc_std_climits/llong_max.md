@@ -40,18 +40,23 @@ Compare directly with `LLONG_MAX` when checking this bound. Keep signed arithmet
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<long long>::max()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Update saturating counters
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Add three to each event counter, saturating at the signed 64-bit upper bound. Compare with `LLONG_MAX - 3` before adding. `[0,LLONG_MAX-3,LLONG_MAX-2,LLONG_MAX]` produces `[3,LLONG_MAX,LLONG_MAX,LLONG_MAX]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_llong_max(__gm__ int* out)
+__global__ void saturate_counter_updates(const long long* counts, long long* updated, unsigned count)
 {
-    using T = long long;
-    const T edge = LLONG_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr long long increment = 3;
+    const auto value = counts[i];
+    updated[i] = value > LLONG_MAX - increment ? LLONG_MAX : value + increment;
 }
 ```
 

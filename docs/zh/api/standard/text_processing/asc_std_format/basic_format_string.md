@@ -51,17 +51,28 @@ template<class CharT, class ...Args> class basic_format_string;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程 · 给分块诊断记录写编号
+
+每个线程写一个 8 字节槽位。在代码中声明接受一个 `unsigned` 的已校验格式串，记录名以 `T` 开头，后面是分块编号。输入编号为一字节，最多三位十进制数字。使用一维网格覆盖所有 `count` 个编号。
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void label_tile_ids(const unsigned char* input, char* output, unsigned count)
 {
-    asc::std::basic_format_string<char, int> format("value={}");
-    return format.size() == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::basic_format_string<char, unsigned> pattern("T{}");
+    char* first = output + 8 * i;
+    char* end = asc::std::format_to(first, pattern, static_cast<unsigned>(input[i]));
+    *end = '\0';
 }
 ```
+
+输入 `[7, 255]` 时，两个槽的文本为 `T7`、`T255`。结尾空字符由 Kernel 写入，槽内剩余字节保留。
 
 ## 关联API
 

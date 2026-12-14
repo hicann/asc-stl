@@ -78,19 +78,39 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread reads a four-byte ASCII tag, stopping at zero. Supply at least 64 × count bytes of GM workspace, with an independent 64-byte arena per row. Uppercase and read the ASCII code of the first character. Empty tags yield zero and the input contains only lowercase ASCII. For “ab”, a full-width “xyzz”, and an all-zero field, the outputs are [65, 88, 0].
 
 ```cpp
-#include <memory>
-#include <string>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__global__ void labels_basic_string_data(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using string_type = asc::std::basic_string<char, ::std::char_traits<char>, ::std::allocator<char>>;
-    string_type text(::std::allocator<char>{});
-    text += "hi";
-    return text.data()[0] == 'h' && text.data()[2] == '\0';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    Label tag{alloc};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    if (tag.empty()) {
+        output[row] = 0;
+    } else {
+        const Label& ready = tag;
+        *tag.data() = static_cast<char>(*tag.data() - 'a' + 'A');
+        output[row] = static_cast<unsigned char>(*ready.data());
+    }
 }
 ```
 

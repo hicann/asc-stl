@@ -47,27 +47,59 @@ Pass ratio types for `R1` and `R2`. The intermediate integers and the numerator 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. Both arguments are ratio types. The first result is (−1/2) + (1/3) = -1/6. Read its numerator and positive denominator. The second addition uses opposite numbers and reduces to 0/1. Use the maximum 64-bit intmax_t as M. Opposite large numerators sum to zero, and the denominator reduces to 1. Expected output: `[-1, 6, 0, 1, 0, 1]`.
+### SIMT programming: Combine weights of branches sharing an input
+
+The input contains input amplitudes shared by parallel branches. Resolve the ratio at compile time, then scale the data by 3/4. Launch a one-dimensional grid over the actual element count. Extra threads return before accessing either buffer.
 
 ```cpp
 #include <asc/std/ratio>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio_add(__gm__ int* out)
+__global__ void apply_ratio_add(const float* input, float* output, unsigned count)
 {
-    using left = s::ratio<1, -2>;
-    using right = s::ratio<1, 3>;
-    using result = s::ratio_add<left, right>;
-    using boundary = s::ratio_add<left, s::ratio<1, 2>>;
-    out[0] = result::num;
-    out[1] = result::den;
-    out[2] = boundary::num;
-    out[3] = boundary::den;
-    constexpr s::intmax_t M = 9223372036854775807LL;
-    using wide = s::ratio_add<s::ratio<M, 3>, s::ratio<-M, 3>>;
-    out[4] = wide::num;
-    out[5] = wide::den;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio_add<asc::std::ratio<1, 2>, asc::std::ratio<1, 4>>;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD programming: Combine weights of branches sharing an input for tiled input
+
+The input contains input amplitudes shared by parallel branches. Resolve the ratio at compile time, then scale the data by 3/4. Each core loads eight floats into local memory and multiplies the vector by one shared factor.
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ratio_add_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_ratio_add_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio_add<asc::std::ratio<1, 2>, asc::std::ratio<1, 4>>;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ratio_add_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

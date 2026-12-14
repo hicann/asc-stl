@@ -63,18 +63,29 @@ T and U are the two types being checked together. Each may carry const, volatile
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Int and short support cross-type equality. An ordinary int and an int pointer do not. Making the pointee const still permits address equality. Expected output: `[1, 0, 1]`.
+### SIMT programming: Match wide labels against compact labels
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record. All compact values in the example fit in short.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_equality_comparable_with(__gm__ int* out)
+namespace concept_equality_comparable_with {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::equality_comparable_with<int, short>;
-    out[1] = s::equality_comparable_with<int*, int>;
-    out[2] = s::equality_comparable_with<int*, const int*>;
+    static_assert(asc::std::equality_comparable_with<T, short>);
+    return x == static_cast<short>(y) ? 1 : 0;
+}
+}
+
+__global__ void apply_equality_comparable_with(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_equality_comparable_with::select(left[i], right[i]);
+    }
 }
 ```
 

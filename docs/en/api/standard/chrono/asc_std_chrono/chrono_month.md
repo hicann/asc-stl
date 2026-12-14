@@ -46,16 +46,22 @@ class month;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies month in that order. Extract the month field for dispatch. Inputs [2, 2, 11] produce [2, 2, 11] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::month value{2};
-    return static_cast<unsigned int>(value) == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month;
+    Rule rule{asc::std::chrono::month{month}};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule));
 }
 ```
 

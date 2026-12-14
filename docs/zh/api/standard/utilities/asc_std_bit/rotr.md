@@ -67,19 +67,23 @@ template<class T> [[nodiscard]] constexpr T rotr(const T value, const int count)
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入为 8 位的 10000001，位移量为 int。正数表示右转，移出的位回到另一端。负数反转方向，转满 8 位后恢复原值 129。预期依次写入 `[192, 3, 129]`。
+### SIMT 编程：将环形通道掩码对齐到参考相位
+
+每个设备通道组有 8 个轮换采样位置，位 k 表示位置 k 通过阈值。一个线程用右旋抵消采样起点相对于参考起点的偏移。输入 `0x81`，相位偏移 +1、−1、8 时分别得到 `0xc0`、`0x03`、`0x81`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_rotr(__gm__ int* out)
+__global__ void align_phase_masks(const unsigned char* input, unsigned char* output, unsigned count, int phase)
 {
-    const unsigned char bits = 0x81;
-    out[0] = s::rotr(bits, 1);
-    out[1] = s::rotr(bits, -1);
-    out[2] = s::rotr(bits, 8);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::rotr(input[i], phase);
 }
 ```
 

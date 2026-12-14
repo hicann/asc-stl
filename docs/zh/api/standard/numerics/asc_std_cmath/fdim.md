@@ -120,15 +120,23 @@ template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：度量功率超阈值的部分
+
+每个 SIMT 线程处理一项记录。 输入示例 [0, 2, 5]，对应第二输入 [−1, 2, 1]，输出约为 [1, 0, 4]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_fdim(const float* input, const float* reference, float* output, unsigned count)
 {
-    const auto result = asc::std::fdim(5.0F, 2.0F);
-    return result == 3.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T y = reference[i];
+    output[i] = static_cast<T>(asc::std::fdim(x,y));
 }
 ```
 

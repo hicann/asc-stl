@@ -59,16 +59,22 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取月。在进入日历调度表前验证规则，合法写 1，非法写 0。 输入 [2, 2, 13]，按行输出 [1, 1, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_day_last_ok(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::month_day_last value{asc::std::chrono::month{2}};
-    return value.ok();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month_day_last;
+    Rule rule{asc::std::chrono::month{month} / asc::std::chrono::last};
+    output[row] = rule.ok() ? 1 : 0;
 }
 ```
 

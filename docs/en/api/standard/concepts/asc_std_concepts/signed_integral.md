@@ -60,18 +60,29 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. A signed char is a signed integer. Unsigned int is unsigned, and float can represent negatives but is not integral. Expected output: `[1, 0, 0]`.
+### SIMT programming: Compute signed direction masks
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_signed_integral(__gm__ int* out)
+namespace concept_signed_integral {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::signed_integral<signed char>;
-    out[1] = s::signed_integral<unsigned int>;
-    out[2] = s::signed_integral<float>;
+    static_assert(asc::std::signed_integral<T>);
+    return x < 0 ? -1 : (x > 0 ? 1 : 0);
+}
+}
+
+__global__ void apply_signed_integral(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_signed_integral::select(left[i], right[i]);
+    }
 }
 ```
 

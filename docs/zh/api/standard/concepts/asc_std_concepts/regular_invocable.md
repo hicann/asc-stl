@@ -60,28 +60,84 @@ Fn 是可调用对象的类型。Args... 按调用顺序给出参数类型；调
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。IsPositive 只读取参数，同一输入总产生同一结果。int 和可转为 int 的 short 可调用，int* 不可调用。编译器检查调用表达式；保持输入和函数对象不变由实现者保证。 Advance 的调用表达式有效，编译时检查为真。它把同一实参从 1 改为 2，因此不满足该概念的运行时要求。预期写入 `[1, 0, 1, 1, 2]`。
+### SIMT 编程：确定性地屏蔽非正特征
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct IsPositive {
-    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+namespace concept_regular_invocable {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
 };
 
-struct Advance { CANN_ASC_STL_API int operator()(int& v) const { return ++v; } };
-
-extern "C" __global__ __vector__ void example_concepts_regular_invocable(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::regular_invocable<IsPositive, int>;
-    out[1] = s::regular_invocable<IsPositive, int*>;
-    out[2] = s::regular_invocable<IsPositive, short>;
-    int value = 1;
-    out[3] = s::regular_invocable<Advance, int&>;
-    Advance{}(value);
-    out[4] = value;
+    static_assert(asc::std::regular_invocable<Positive, T>);
+    return Positive{}(x) ? x : T(0);
+}
+}
+
+__global__ void apply_regular_invocable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_regular_invocable::select(left[i], right[i]);
+    }
+}
+```
+
+### SIMD 编程：根据通道描述符设置向量增益
+
+控制代码从每个通道的两个元数据字段计算增益，将同一增益应用到连续的 8 个 float。上面的泛型类型条件同时约束描述符的计算。
+
+```cpp
+#include <asc/std/concepts>
+
+namespace concept_regular_invocable {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+};
+
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
+{
+    static_assert(asc::std::regular_invocable<Positive, T>);
+    return Positive{}(x) ? x : T(0);
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_regular_invocable_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gate_regular_invocable_tile(__gm__ float* input, __gm__ int* metadata,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int first = metadata[2 * tile];
+    const int second = metadata[2 * tile + 1];
+    const float gain = static_cast<float>(concept_regular_invocable::select(first, second));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_regular_invocable_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

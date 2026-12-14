@@ -65,25 +65,22 @@ size_t c8rtomb(char* output, char8_t value, mbstate_t* state) noexcept;
 
 ## Example
 
-The kernel writes 7 integers to `out` in global memory. The char8_t argument is one UTF-8 code unit. The char* points to a writable byte, and mbstate_t holds the conversion state. With the device’s fixed C locale, 0x7f is the last accepted value and writes one byte. The next value, 0x80, returns size_t(-1) and leaves the previous byte at 127. A null destination for ASCII A returns the length 1. Encoding the null character writes a single zero byte. On the device the range check still rejects 0x80 when both the output and state pointers are null. Expected output: `[1, 127, 1, 127, 1, 1, 1]`.
+### SIMT · Screen code units for an ASCII field
+
+C++20. Each thread queries one UTF-8 code unit with a null destination. Input `[0x41, 0xc3, 0xa9, 0]` yields `[1, 0, 0, 1]` under the fixed device locale. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_c8rtomb(__gm__ int* out)
+__global__ void flag_ascii_keys(const char8_t* keys, unsigned char* encodable, unsigned count)
 {
-    s::mbstate_t state{};
-    char byte = '?';
-    out[0] = static_cast<int>(s::c8rtomb(&byte, static_cast<char8_t>(0x7f), &state));
-    out[1] = static_cast<unsigned char>(byte);
-    const auto rejected = s::c8rtomb(&byte, static_cast<char8_t>(0x80), &state);
-    out[2] = rejected == static_cast<s::size_t>(-1);
-    out[3] = static_cast<unsigned char>(byte);
-    out[4] = static_cast<int>(s::c8rtomb(nullptr, u8'A', &state));
-    out[5] = s::c8rtomb(&byte, static_cast<char8_t>(0), nullptr) == 1 && byte == 0;
-    out[6] = s::c8rtomb(nullptr, static_cast<char8_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto length = asc::std::c8rtomb(nullptr, keys[i], nullptr);
+    encodable[i] = length == 1;
 }
 ```
 

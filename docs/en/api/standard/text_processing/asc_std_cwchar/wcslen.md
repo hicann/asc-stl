@@ -63,19 +63,22 @@ size_t wcslen(const wchar_t* input) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Size wide label storage
+
+Each four-unit slot holds a terminated tag. Include the terminator in its required byte count. wchar_t is four bytes on the tested 950PR target. Use a one-dimensional grid with one thread per row. `[65,66,0,0,20013,0,0,0]` gives `[12,8]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input)
+__global__ void size_label_output(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcslen(input);
-}
-
-bool verify_example()
-{
-    return example(L"abc") == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto units = asc::std::wcslen(input + 4 * i);
+    output[i] = static_cast<int>((units + 1) * sizeof(wchar_t));
 }
 ```
 

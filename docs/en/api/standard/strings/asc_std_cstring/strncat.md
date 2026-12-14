@@ -64,26 +64,23 @@ constexpr char* strncat(char* destination, const char* source, size_t count) noe
 
 ## Example
 
-The kernel writes 5 integers to `out` in global memory. The five-char writable destination initially holds a, and the read-only source holds bc. A limit of one appends b and a terminator. A limit of zero preserves the existing string and the sentinel beyond it. The returned pointer is the start of dst. The final source contains two readable characters x and y with no terminator. The limit is exactly two, and the last destination slot holds the appended null. Expected output: `[1, 1, 1, 1, 1]`.
+### SIMT programming: Append a fixed-width field to a label
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each codec field provides exactly three readable bytes and may lack a terminator. Initialize the destination to `"T:"`, append up to three characters, then terminate. A six-byte output slot fits the longest result. The three-byte input fields `RGB`, `{'Y', '\0', '?'}` and `F16` produce the labels `T:RGB`, `T:Y` and `T:F16`, respectively.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strncat(__gm__ int* out)
+__global__ void append_codec_field(const char* codecs, char* labels, unsigned count)
 {
-    char dst[5] = {'a', '\0', '?', '?', '?'};
-    const char src[] = {'b', 'c', '\0'};
-    char* result = s::strncat(dst, src, 1);
-    out[0] = result == dst;
-    out[1] = dst[0] == 'a' && dst[1] == 'b';
-    out[2] = dst[2] == '\0';
-    s::strncat(dst, src, 0);
-    out[3] = dst[2] == '\0' && dst[3] == '?';
-    const char raw[] = {'x', 'y'};
-    s::strncat(dst, raw, 2);
-    out[4] = dst[2] == 'x' && dst[3] == 'y' && dst[4] == '\0';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto field = codecs + 3 * i;
+    auto label = labels + 6 * i;
+    asc::std::strcpy(label, "T:");
+    asc::std::strncat(label, field, 3);
 }
 ```
 

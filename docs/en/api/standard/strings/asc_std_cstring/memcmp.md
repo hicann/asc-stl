@@ -64,21 +64,22 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. The const void* inputs are compared as unsigned bytes. Their first bytes agree, and 0x80 exceeds 0x7f at the next position. Only the sign matters for unequal inputs. Comparing the first byte or zero bytes returns zero. Expected output: `[1, 1, 0, 0]`.
+### SIMT programming: Compare three-byte sort keys
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each record holds two three-byte binary keys. Compare exactly three bytes and normalize the sign to −1, 0 or 1. `[1,0,128]` compares greater than `[1,0,127]`: comparison continues through zero and treats 128 as an unsigned byte. Equal keys yield 0.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memcmp(__gm__ int* out)
+__global__ void compare_binary_keys(const unsigned char* key_pairs, int* ordering, unsigned count)
 {
-    const unsigned char a[] = {0, 0x80};
-    const unsigned char b[] = {0, 0x7f};
-    out[0] = s::memcmp(a, b, 2) > 0;
-    out[1] = s::memcmp(b, a, 2) < 0;
-    out[2] = s::memcmp(a, b, 1);
-    out[3] = s::memcmp(a, b, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto left = key_pairs + 6 * i;
+    const int order = asc::std::memcmp(left, left + 3, 3);
+    ordering[i] = (order > 0) - (order < 0);
 }
 ```
 

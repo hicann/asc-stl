@@ -60,17 +60,26 @@ friend constexpr bool operator==(const to_chars_result&, const to_chars_result&)
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the object and the underlying storage remain valid.
+### SIMT programming: Mark keys that exactly fill their two-character slots
+
+Each thread formats one unsigned key. A reference result holds the end of that same two-character slot and a success code. Matching both fields identifies keys that fill the slot exactly. Keys `[7, 42, 100]` produce `[0, 1, 0]`. The failed conversion of 100 also points at the end but has a different error code.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void mark_exact_key_width(const unsigned* keys, unsigned char* exact, unsigned count)
 {
-    char output[2]{};
-    asc::std::to_chars_result left{output, asc::std::errc{}};
-    asc::std::to_chars_result right{output, asc::std::errc{}};
-    return left == right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char slot[2];
+    const auto actual = asc::std::to_chars(slot, slot + 2, keys[i]);
+    const asc::std::to_chars_result full{slot + 2, asc::std::errc{}};
+    exact[i] = actual == full;
 }
 ```
 

@@ -49,24 +49,29 @@ enum float_denorm_style {
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。has_denorm 描述 float 是否能表示比最小正规正数还小的非零数。检查该类型报告的模式和两个常量的大小关系。再写出“不确定、没有、有次正规表示”三个枚举成员的编码 −1、0、1，并验证整数类型报告无次正规数。预期写入 `[1, 1, -1, 0, 1, 1]`。
+### SIMT 编程 · 标记权重文件中的次正规数
+
+输入为按本机字节序读出的 IEEE 754 binary32 权重位模式，每项占 32 位。每个线程检查一个权重，先按 `has_denorm` 确认 `float` 的表示类别，再检查指数是否为零且尾数是否非零。输入和标记输出各有 `count` 项，一维网格覆盖全部输入。
 
 ```cpp
+#include <asc/std/cstddef>
+#include <asc/std/cstdint>
 #include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_limits_float_denorm_style(__gm__ int* out)
+__global__ void flag_subnormal_weights(const asc::std::uint32_t* bits, unsigned* flags, unsigned count)
 {
-    const s::float_denorm_style mode = s::numeric_limits<float>::has_denorm;
-    out[0] = mode == s::denorm_present;
-    out[1] = s::numeric_limits<float>::denorm_min() < s::numeric_limits<float>::min();
-    out[2] = static_cast<int>(s::denorm_indeterminate);
-    out[3] = static_cast<int>(s::denorm_absent);
-    out[4] = static_cast<int>(s::denorm_present);
-    out[5] = s::numeric_limits<int>::has_denorm == s::denorm_absent;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::float_denorm_style style = asc::std::numeric_limits<float>::has_denorm;
+    static_assert(style == asc::std::denorm_present, "this kernel expects binary32 with subnormals");
+    const auto magnitude = bits[i] & 0x7fffffffu;
+    flags[i] = magnitude != 0 && magnitude < 0x00800000u;
 }
 ```
+
+输入 `[0x00000000, 0x00000001, 0x807fffff, 0x00800000]` 的标记为 `[0, 1, 1, 0]`。清除符号位后，负的次正规数也能识别。这个结果描述存储格式；特定算术指令对次正规数的处理取决于其指令语义。
 
 ## 关联API
 

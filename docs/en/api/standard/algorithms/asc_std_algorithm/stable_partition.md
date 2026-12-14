@@ -80,17 +80,35 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMD · Group active tags stably
+
+Move positives ahead of zero entries, preserving order in each group.  Each vector core processes a record in its control section and writes an eight-word record via DMA. The first 4 words hold payload; trailing words are zero. Align output to 32 bytes and launch `count` cores. Input `[4,0,3,0]` gives `[4,3,0,0,0,0,0,0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-bool example()
+__global__ __vector__ void emit_stable_partition(__gm__ int* input, __gm__ int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::stable_partition(values, values + 8, predicate);
-    return result == values + 4 && values[0] == 2 && values[3] == 8 && values[4] == 1 && values[7] == 7;
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    int values[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        values[j] = input[4 * tile + j];
+    }
+    asc::std::stable_partition(values, values + 4, [](int x) { return x > 0; });
+    __ubuf__ int record[8];
+    for (unsigned j = 0; j < 8; ++j) {
+        record[j] = j < 4 ? values[j] : 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, record, sizeof(record));
+    asc_sync();
 }
 ```
 

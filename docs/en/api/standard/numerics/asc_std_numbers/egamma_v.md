@@ -47,25 +47,58 @@ template<class Tp> inline constexpr Tp egamma_v = __numbers<Tp>::__egamma();
 
 ## Example
 
-The kernel writes four integers to `out` in global memory. The constant is the Euler–Mascheroni constant, approximately 0.5772157. In this example, subtracting the constant from one gives about 0.423. Both values are multiplied by 1000 and converted to int, discarding the fractional part. `out[2]` reads the 32 bits of the float as the integer `0x3f13c468`. The two qualified names give the same value, so `out[3]` is 1. Expected output: `[577, 422, 1058260072, 1]`.
+### SIMT programming: Compute the Gumbel mean offset for indexed samples
+
+The input holds Gumbel scale parameters. One thread gathers one valid index and converts the value into offsets of the mean from the location parameter. The output follows the index order. For example, 1 produces approximately 0.577216.
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
-#include <asc/std/bit>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_numbers_egamma_v(__gm__ int* out)
+__global__ void gumbel_mean_offsets_fp32(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
 {
-    static_assert(s::is_same_v<decltype(s::egamma_v<float>), const float>);
-    constexpr float value = s::egamma_v<float>;
-    constexpr float result = 1 - value;
-    out[0] = static_cast<int>(1000 * value);
-    out[1] = static_cast<int>(1000 * result);
-    const unsigned binary32_bits = s::bit_cast<unsigned>(value);
-    out[2] = static_cast<int>(binary32_bits);
-    out[3] = s::egamma_v<float> == s::numbers::egamma_v<float>;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = asc::std::egamma_v<float>;
+    output[i] = input[indices[i]] * factor;
+}
+```
+
+### SIMD programming: Compute the Gumbel mean offset for contiguous tiles
+
+Each vector core processes eight contiguous floats containing Gumbel scale parameters and produces offsets of the mean from the location parameter. Pass one conversion factor to the vector-by-scalar multiply and store 32 bytes. For example, 1 yields approximately 0.577216.
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_egamma_v_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gumbel_means_fp32(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = asc::std::egamma_v<float>;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_egamma_v_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

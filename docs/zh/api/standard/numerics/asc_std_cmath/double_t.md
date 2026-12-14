@@ -48,17 +48,24 @@ using double_t = double;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：验证导入系数的符号
+
+每个 SIMT 线程处理一项记录。 输入示例 [-1, -0, 3]，输出约为 [1, 1, 0]。 此例把输入的符号编码转成 binary64，检查传输中负零的符号。
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-bool example()
+__global__ void calculate_double_t(const float* input, float* output, unsigned count)
 {
-    static_assert(asc::std::is_floating_point_v<asc::std::double_t>);
-    asc::std::double_t half = 0.5;
-    return half + half == 1.0;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const auto bits = static_cast<unsigned long long>(asc::std::bit_cast<unsigned>(x) >> 31) << 63;
+    output[i] = static_cast<T>(asc::std::signbit(asc::std::bit_cast<asc::std::double_t>(bits)));
 }
 ```
 

@@ -42,15 +42,22 @@ Use `CHAR_BIT` without parentheses. On 950PR the expression has type `int`.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. CHAR_BIT counts bits per byte. On this target an unsigned char occupies one byte containing eight bits. Expected output in order: `[8, 1]`.
+### SIMT programming: Unpack a mask
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Unpack a mask to one 0 or 1 per position, least-significant bit first within each byte. `packed` holds at least `ceil(count / CHAR_BIT)` bytes and `active` holds `count` entries. With `CHAR_BIT == 8` on 950PR, `[0x85, 0x02]` and `count = 10` produce `[1,0,1,0,0,0,0,1,0,1]`.
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_char_bit(__gm__ int* out)
+__global__ void unpack_mask_bits(const unsigned char* packed, unsigned* active, unsigned count)
 {
-    out[0] = CHAR_BIT;
-    out[1] = sizeof(unsigned char);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto byte = packed[i / CHAR_BIT];
+    active[i] = (byte >> (i % CHAR_BIT)) & 1u;
 }
 ```
 

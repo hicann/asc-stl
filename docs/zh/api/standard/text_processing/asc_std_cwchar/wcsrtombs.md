@@ -67,23 +67,25 @@ size_t wcsrtombs(char* destination, const wchar_t** source, size_t count, mbstat
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 预估宽标签导出所需字节数
+
+最多两个码元，末尾追加空字符。空目的指针查询字节数，非法宽字符写 -1。 一维网格每线程处理一条。`[65,0,65,66,65,9733]` 对应 `[1,2,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(char * destination, const wchar_t ** source, asc::std::size_t count, asc::std::mbstate_t * state)
+__global__ void size_wide_export(const int* input, int* output, unsigned count)
 {
-    return asc::std::wcsrtombs(destination, source, count, state);
-}
-
-bool verify_example()
-{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t label[] = {static_cast<wchar_t>(input[2 * i]), static_cast<wchar_t>(input[2 * i + 1]), 0};
+    const wchar_t* next = label;
     asc::std::mbstate_t state{};
-    const wchar_t* source = L"AB";
-    char output[4] = {};
-    return example(output, &source, 4, &state) == 2 && source == nullptr && output[0] == 'A' && output[1] == 'B' && output[2] == 0;
+    const auto bytes = asc::std::wcsrtombs(nullptr, &next, 0, &state);
+    output[i] = bytes == static_cast<asc::std::size_t>(-1) ? -1 : static_cast<int>(bytes);
 }
 ```
 

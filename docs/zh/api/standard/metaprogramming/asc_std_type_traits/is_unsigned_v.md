@@ -49,13 +49,30 @@ inline constexpr bool is_unsigned_v = is_unsigned<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：合并通道位掩码
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回按位与的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_unsigned_v<int>) == false);
-static_assert(asc::std::is_unsigned_v<unsigned int>);
+namespace traits_is_unsigned_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_unsigned_v<T>);
+    return x & y;
+}
+}
+
+__global__ void run_is_unsigned_v(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_unsigned_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

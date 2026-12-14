@@ -38,25 +38,29 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. Index one selects the second row and full_extent retains all columns. The resulting one-dimensional view has length two and starts with 6. Expected output: `[2, 6]`.
+Treat the raw and padded widths as two metadata rows and slice the second row to publish the padded pitch. Inputs [3, 0, 7] produce [4, 1, 8].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_SUBMDSPAN
 #include <asc/std/mdspan>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_submdspan(__gm__ int* out)
+__global__ void select_has_submdspan(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_SUBMDSPAN
-    int cells[]{2, 4, 6, 8};
-    s::mdspan<int, s::extents<int, 2, 2>> grid(cells);
-    auto row = s::submdspan(grid, 1, s::full_extent);
-    out[0] = row.extent(0);
-    out[1] = row(0);
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int layout[] = {input[row], input[row] + 1};
+#if CANN_ASC_STL_HAS_SUBMDSPAN
+    const asc::std::mdspan<const int, asc::std::extents<int, 2, 1>> desc(layout);
+    const auto halo = asc::std::submdspan(desc, 1, asc::std::full_extent);
+    output[row] = halo(0);
+#else
+    output[row] = layout[1];
+#endif
 }
 ```
 

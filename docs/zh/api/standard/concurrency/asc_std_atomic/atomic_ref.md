@@ -51,17 +51,33 @@ template<class T> class atomic_ref;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：就地更新分块计数
+
+线程 0 和 1 分别通过自己的 atomic_ref 操作同一全局状态字。前两项记录两次调用的返回值，最后一项记录状态字的终值。输入 [2,4,8] 输出 [2,6,14]。
+
+使用一个含 32 个线程的一维线程块，state 为独立、自然对齐的全局 int。初始化完毕后所有并发访问都经过 atomic_ref。
 
 ```cpp
 #include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_ref_kernel(const int* input, int* output, int* state)
 {
-    int value = 1;
-    asc::std::atomic_ref<int> reference(value);
-    reference.store(4);
-    return value == 4;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        *state = input[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[0] = word.fetch_add(input[1], asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[1] = word.fetch_add(input[2], asc::std::memory_order_relaxed);
+        output[2] = word.load();
+    }
 }
 ```
 

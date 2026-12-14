@@ -49,16 +49,37 @@ using atomic_size_t = atomic<size_t>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Count compacted output elements
+
+Two tiles contribute their valid element counts. The accumulated count becomes the element offset for the next tile. Input [5,7] gives [12].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_size_t_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic_size_t cell{};
-    cell.store(1, asc::std::memory_order_relaxed);
-    return cell.load(asc::std::memory_order_relaxed) == 1;
+    using Cell = asc::std::atomic_size_t;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        cell->fetch_add(static_cast<typename Cell::value_type>(input[lane]), asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

@@ -48,30 +48,74 @@ enum class align_val_t : __SIZE_TYPE__ {};
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. align_val_t is a scoped enum carrying an alignment in bytes. The example helper checks the address alignment and capacity required for its 32-byte workspace. Constructing the enum with 32 does not change the storage layout. Expected output: `[32, 0, 1, 0]`.
+### SIMD programming: Plan scratch offsets
+
+Round the end of the nonnegative payload up to a 32-byte boundary, then check for room for a 16-byte tile descriptor. A rejected reservation returns -1. Input [7,64,33,64] gives [32,-1].
+
+Store each pair of input integers consecutively and reserve one output integer per tile. The two buffers are separate and start on 32-byte boundaries. Each vector core loads up to eight pairs into UB in one transfer and stores the results together. Launch two cores for 11 tiles. They process eight and three pairs respectively, and the last core writes only three results.
 
 ```cpp
 #include <asc/std/new>
-#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API bool reserve(unsigned char* storage, s::size_t bytes, s::align_val_t alignment)
+namespace align_val_t_tiles_simd_detail {
+__aicore__ int process(int a, int b)
 {
-    using address_type = __UINTPTR_TYPE__;
-    const auto n = static_cast<s::size_t>(alignment);
-    return n == 32 && bytes >= 32 && reinterpret_cast<address_type>(storage) % n == 0;
+    const asc::std::align_val_t alignment{32};
+    const int bytes = static_cast<int>(alignment);
+    const int start = (a + bytes - 1) / bytes * bytes;
+    return start <= b && b - start >= 16 ? start : -1;
+}
 }
 
-extern "C" __global__ __vector__ void example_new_align_val_t(__gm__ int* out)
+__global__ __vector__ void align_val_t_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
 {
-    alignas(32) unsigned char storage[32]{};
-    const s::align_val_t requested{32};
-    const s::align_val_t smaller{16};
-    out[0] = static_cast<int>(requested);
-    out[1] = requested == smaller;
-    out[2] = static_cast<int>(reserve(storage, sizeof(storage), requested));
-    out[3] = static_cast<int>(reserve(storage, 8, requested));
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = align_val_t_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT programming: Plan scratch offsets
+
+Round the end of the nonnegative payload up to a 32-byte boundary, then check for room for a 16-byte tile descriptor. A rejected reservation returns -1. Input [7,64,33,64] gives [32,-1].
+
+Each SIMT thread handles one tile. Launch a grid covering tiles entries. Each tile consumes two adjacent integers. Local records belong to that invocation. Pass tiles = 0 for an empty batch.
+
+```cpp
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+namespace align_val_t_tiles_simt_detail {
+CANN_ASC_STL_SIMT_API int process(int a, int b)
+{
+    const asc::std::align_val_t alignment{32};
+    const int bytes = static_cast<int>(alignment);
+    const int start = (a + bytes - 1) / bytes * bytes;
+    return start <= b && b - start >= 16 ? start : -1;
+}
+}
+
+__global__ void align_val_t_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = align_val_t_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

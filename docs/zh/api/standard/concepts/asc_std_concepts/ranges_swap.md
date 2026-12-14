@@ -52,41 +52,31 @@ inline constexpr __swap_detail::__fn swap{};
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 9 个 `int`。同一调用名称处理三种输入。两个 int 交换值，等长数组交换每个位置，Box 则找到与类型位于同一命名空间的 swap。最后写出的标志 1 表明调用了 Box 的定制版本。预期写入 `[2, 1, 5, 6, 3, 4, 8, 7, 1]`。
+### SIMT 编程：规范化区间左右端点
+
+一维网格逐项处理两组整数数据。在调用表达式处交换两个线程局部值。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-namespace swap_demo {
-struct Box { int value; bool used_custom_swap = false; };
-CANN_ASC_STL_API void swap(Box& a, Box& b) noexcept
+namespace concept_ranges_swap {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    int saved = a.value;
-    a.value = b.value;
-    b.value = saved;
-    a.used_custom_swap = b.used_custom_swap = true;
+    if (x > y) {
+        asc::std::ranges::swap(x, y);
+    }
+    return x;
 }
 }
 
-extern "C" __global__ __vector__ void example_concepts_ranges_swap(__gm__ int* out)
+__global__ void apply_ranges_swap(const int* left, const int* right,
+                          int* result, unsigned count)
 {
-    int a = 1, b = 2;
-    s::ranges::swap(a, b);
-    int first[] = {3, 4}, second[] = {5, 6};
-    s::ranges::swap(first, second);
-    swap_demo::Box left{7}, right{8};
-    s::ranges::swap(left, right);
-    out[0] = a;
-    out[1] = b;
-    out[2] = first[0];
-    out[3] = first[1];
-    out[4] = second[0];
-    out[5] = second[1];
-    out[6] = left.value;
-    out[7] = right.value;
-    out[8] = left.used_custom_swap;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_ranges_swap::select(left[i], right[i]);
+    }
 }
 ```
 

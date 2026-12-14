@@ -48,16 +48,24 @@ using first_type = T1;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT · 由通道描述符推导索引类型
+
+用 first_type 保存通道号，计算行偏移。 一维网格每线程处理一条。输入 `[[0],[5]]` 得到 `[[0],[20]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_utility_pair_first_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::pair<int, int>::first_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Channel = asc::std::pair<int, unsigned>;
+    const Channel::first_type index = raw;
+    output[i] = 4 * index;
 }
 ```
 

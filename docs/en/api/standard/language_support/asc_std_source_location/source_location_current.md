@@ -79,37 +79,31 @@ On a C++20 host with immediate functions and compiler support for file, line, an
 
 ## Example
 
-The kernel writes 7 integer values to `out` in global memory. Call the function with zero through four arguments. Explicit null pointers, line 71, and column 9 are preserved. The helper uses current() as its default location argument, so BiSheng captures the line that calls the helper. Passing an explicit location forwards the stored coordinates. Expected output: `[1, 1, 1, 71, 9, 1, 71]`.
+### SIMT · Preserve the caller of a shared diagnostic helper
+
+The diagnostic helper captures `current()` through a default argument. Strides `[2, 0, -4]` produce `[0, L, L]`, where `L` is the kernel line that calls `stride_error_line()`. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API constexpr s::source_location captured_by_helper(
-    s::source_location loc = s::source_location::current()) noexcept
+CANN_ASC_STL_API unsigned stride_error_line(
+    asc::std::source_location site = asc::std::source_location::current())
 {
-    return loc;
+    return site.line();
 }
 
-extern "C" __global__ __vector__ void example_source_location_source_location_current(__gm__ int* out)
+__global__ void trace_invalid_strides(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    constexpr unsigned expected = __LINE__ + 1;
-    constexpr auto captured = Location::current();
-    constexpr auto one = Location::current(nullptr);
-    constexpr auto two = Location::current(nullptr, nullptr);
-    constexpr auto three = Location::current(nullptr, nullptr, 71);
-    constexpr auto four = Location::current(nullptr, nullptr, 71, 9);
-    constexpr unsigned wrapper_line = __LINE__ + 1;
-    constexpr auto through_default = captured_by_helper();
-    out[0] = captured.line() == expected;
-    out[1] = one.file_name() == nullptr && one.function_name() != nullptr;
-    out[2] = two.file_name() == nullptr && two.function_name() == nullptr;
-    out[3] = three.line();
-    out[4] = four.column();
-    out[5] = through_default.line() == wrapper_line;
-    out[6] = captured_by_helper(four).line();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    if (values[i] <= 0) {
+        audit[i] = stride_error_line();
+    } else {
+        audit[i] = 0;
+    }
 }
 ```
 

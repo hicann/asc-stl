@@ -48,22 +48,21 @@ using ::uint64_t;
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。uint64_t 是恰好 64 位的无符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。下限为 0。最大值加 1 后显式转回该宽度，结果回到 0。预期写入 `[64, 1, 1]`。
+### SIMT 编程：拼接特征键
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。按 `[批号,特征号]` 读取 `2 × count` 个 32 位无符号整数。批号先提升到 `uint64_t` 再左移 32 位，两部分合成可排序的 64 位键。`[1,0]`、`[0,9]`、`[UINT32_MAX,UINT32_MAX]` 分别得到 `4294967296`、`9`、`UINT64_MAX`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_uint64_t(__gm__ int* out)
+__global__ void pack_feature_keys(const asc::std::uint32_t* id_pairs, asc::std::uint64_t* keys, unsigned count)
 {
-    using T = s::uint64_t;
-    constexpr T low = 0;
-    constexpr T high = UINT64_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low == 0;
-    out[2] = static_cast<T>(high + 1u) == 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto pair = id_pairs + 2 * i;
+    keys[i] = (static_cast<asc::std::uint64_t>(pair[0]) << 32) | pair[1];
 }
 ```
 

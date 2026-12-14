@@ -57,16 +57,21 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条记录读取一个已知毫秒数。标记非负延迟。 输入 [-20, 0, 30]，按行输出 [0, 1, 1]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_values_zero(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration_values<int> value{};
-    return value.zero() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Bounds = asc::std::chrono::duration_values<int>;
+    const int lag = input[row];
+    output[row] = lag >= Bounds::zero();
 }
 ```
 

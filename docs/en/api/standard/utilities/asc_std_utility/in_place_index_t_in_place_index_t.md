@@ -52,17 +52,24 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Construct a scale by alternative index
+
+Select the floating alternative with the public construction tag and decode a half-unit scale in place. One thread handles each record. Input `[[2],[8]]` gives `[[1],[4]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 #include <asc/std/variant>
 
-bool example()
+__global__ void tile_utility_in_place_index_t_in_place_index_t(const int* input, int* output, unsigned count)
 {
-    asc::std::in_place_index_t<0> tag{};
-    asc::std::variant<int, float> value(tag, 7);
-    return asc::std::get<0>(value) == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::variant<int, float> scale(asc::std::in_place_index_t<1>{}, static_cast<float>(raw) * 0.5f);
+    output[i] = static_cast<int>(asc::std::get<float>(scale));
 }
 ```
 

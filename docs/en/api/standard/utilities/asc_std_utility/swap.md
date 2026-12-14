@@ -61,16 +61,25 @@ The object overload requires move construction and move assignment. The array ov
 
 ## Example
 
+### SIMT · Exchange low and high channels
+
+Stage two channels locally and exchange their output order. One thread handles each record. Input `[[3,7],[1,8]]` gives `[[7,3],[8,1]]`.
+
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_swap(const int* input, int* output, unsigned count)
 {
-    int left = 2, right = 7;
-    asc::std::swap(left, right);
-    int first[] = {1, 2}, second[] = {3, 4};
-    asc::std::swap(first, second);
-    return left == 7 && right == 2 && first[0] == 3 && first[1] == 4 && second[0] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int low = row[0], high = row[1];
+    asc::std::swap(low, high);
+    output[2 * i] = low;
+    output[2 * i + 1] = high;
 }
 ```
 

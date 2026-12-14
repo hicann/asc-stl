@@ -48,17 +48,22 @@ using float_t = float;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Compute sign masks for imported coefficients
+
+Each SIMT thread processes one record. Example input [-1, -0, 3] yields approximately [1, 1, 0].
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/type_traits>
 
-bool example()
+__global__ void calculate_float_t(const float* input, float* output, unsigned count)
 {
-    static_assert(asc::std::is_floating_point_v<asc::std::float_t>);
-    asc::std::float_t half = 0.5;
-    return half + half == 1.0;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::signbit(static_cast<asc::std::float_t>(x)));
 }
 ```
 

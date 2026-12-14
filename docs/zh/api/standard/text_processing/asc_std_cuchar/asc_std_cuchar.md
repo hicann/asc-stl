@@ -8,7 +8,7 @@
 #include <asc/std/cuchar>
 ```
 
-Kernel 调用与输出见 [c8rtomb](c8rtomb.md)。char8_t 保存一个 UTF-8 码元，char* 指向一个可写字节，mbstate_t 保存转换状态。Device 使用固定 C 区域设置。0x7f 是可转换的最后一个值，写入一个字节；0x80 返回 size_t(-1)，先前的 127 保留。只查询 ASCII 字母 A 的长度时，输出指针可以为空，返回 1。
+设备端按固定 C 区域设置处理 ASCII。可从 [mbrtoc32](mbrtoc32.md) 查看缺失字节与非法输入的区别，从 [c32rtomb](c32rtomb.md) 查看逐码点转换以及分块描述符的 SIMD 写回。`char8_t` 相关的两个接口要求 C++20。
 
 ## API列表
 

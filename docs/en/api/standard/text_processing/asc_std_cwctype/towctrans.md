@@ -61,27 +61,24 @@ Obtain the mapping descriptor from `wctrans`. For portable use, check that it is
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. The first argument is a wint_t and the second selects a conversion. toupper changes a to A, and tolower changes Z to z. WEOF falls outside the case-conversion ranges and is preserved. Device code preserves the input for the zero descriptor of an unknown name. Portable code first checks the descriptor. Expected output: `[1, 1, 1, 1]`.
+### SIMT · Fold case before dictionary lookup
+
+Apply the device tolower transform to fold ASCII case before looking up a key. One thread per record maps `[65,90,48,946]` to `[97,122,48,946]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_towctrans(__gm__ int* out)
+__global__ void fold_wide_key(const int* input, int* output, unsigned count)
 {
-    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
-    const char lower[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
-    const s::wctrans_t up = s::wctrans(upper);
-    const s::wctrans_t down = s::wctrans(lower);
-    out[0] = s::towctrans(L'a', up) == L'A';
-    out[1] = s::towctrans(L'Z', down) == L'z';
-    out[2] = s::towctrans(WEOF, up) == WEOF;
-    const char missing[] = {'?', '\0'};
-    out[3] = s::towctrans(L'A', s::wctrans(missing)) == L'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto fold = asc::std::wctrans("tolower");
+    output[i] = static_cast<int>(asc::std::towctrans(input[i], fold));
 }
 ```
-
 
 ## Related APIs
 

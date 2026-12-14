@@ -46,16 +46,22 @@ class year;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies year in that order. Extract the year field for dispatch. Inputs [2024, 2025, 2025] produce [2024, 2025, 2025] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2024};
-    return static_cast<int>(value) == 2024;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    output[row] = static_cast<int>(static_cast<int>(rule));
 }
 ```
 

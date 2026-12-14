@@ -69,26 +69,85 @@ template<class T, class ...Args> constexpr T* construct_at(T* location, Args&&..
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMD programming: Construct tile bounds in place
+
+Start the tile descriptor’s lifetime in aligned local storage once the offset and length are known. The resulting count determines how many input elements to publish for the row.
+
+Assign one vector core per row. Each input and output row occupies eight integers (32 bytes). The separate buffers start on 32-byte boundaries. Store two nonnegative lengths per row in lengths, with a sum of at most eight. For [5,3] the core transfers all 32 bytes. For [1,2] it transfers the first 12 bytes, and for [0,0] it skips the row. Other output elements retain their previous values.
 
 ```cpp
 #include <asc/std/memory>
+#include "c_api/asc_simd.h"
 
-struct example_value {
-    static inline int alive = 0;
-    int value;
-    example_value() : value(23) { ++alive; }
-    ~example_value() { --alive; }
+namespace construct_at_record_simd_detail {
+struct Bounds {
+    int begin;
+    int length;
+    __aicore__ Bounds(int start, int count) : begin(start), length(count) {}
 };
 
-bool verify_example()
+__aicore__ int valid_length(int a, int b)
 {
-    alignas(example_value) unsigned char storage[sizeof(example_value) * 1];
-    auto* values = reinterpret_cast<example_value*>(storage);
-    for (int index = 0; index < 1; ++index) { asc::std::construct_at(values + index); }
-    const bool correct = example_value::alive == 1 && values[0].value == 23;
-    for (int index = 0; index < 1; ++index) { asc::std::destroy_at(values + index); }
-    return correct && example_value::alive == 0;
+    alignas(Bounds) unsigned char bytes[sizeof(Bounds)];
+    auto* tile = asc::std::construct_at(reinterpret_cast<Bounds*>(bytes), a, b);
+    const int end = tile->begin + tile->length;
+    asc::std::destroy_at(tile);
+    return end;
+}
+}
+
+__global__ __vector__ void construct_at_record_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = construct_at_record_simd_detail::valid_length(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
+}
+```
+
+### SIMT programming: Construct tile bounds in place
+
+Start the tile descriptor’s lifetime in aligned local storage once the offset and length are known. Each thread writes the valid length of its tile. Input [4,3,5,1] gives [7,6].
+
+Launch enough threads to cover tiles. Each thread manages its own local storage. Each tile takes two adjacent nonnegative lengths. Use separate input and output buffers.
+
+```cpp
+#include <asc/std/memory>
+#include "simt_api/asc_simt.h"
+
+namespace construct_at_record_simt_detail {
+struct Bounds {
+    int begin;
+    int length;
+    CANN_ASC_STL_SIMT_API Bounds(int start, int count) : begin(start), length(count) {}
+};
+
+CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+{
+    alignas(Bounds) unsigned char bytes[sizeof(Bounds)];
+    auto* tile = asc::std::construct_at(reinterpret_cast<Bounds*>(bytes), a, b);
+    const int end = tile->begin + tile->length;
+    asc::std::destroy_at(tile);
+    return end;
+}
+}
+
+__global__ void construct_at_record_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = construct_at_record_simt_detail::valid_length(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

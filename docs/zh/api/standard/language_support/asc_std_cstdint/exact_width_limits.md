@@ -42,28 +42,29 @@ N 指 8、16、32 或 64。宏给出精确 N 位整数类型的可表示范围�
 
 ## 调用示例
 
-`out` 指向能容纳 12 个 `int` 的全局内存。输出按 8、16、32、64 位排列。每三项用对应类型的 numeric_limits 核对有符号下界、有符号上界和无符号上界。预期输出 `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：选择定宽压缩字段
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。为整数压缩挑选能无损保存各项的最小有符号定宽字段，以位数写入结果。输入本身是 `int64_t`，最后一种选择能容纳其全部范围。输入 `[-129,-128,127,128,32767,32768,INT32_MIN,INT64_MIN]` 得到 `[16,8,8,16,16,32,32,64]`。若编码字段为无符号，应检查非负性和相应的 `UINTN_MAX`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_exact_width_limits(__gm__ int* out)
+__global__ void pick_storage_width(const asc::std::int64_t* values, asc::std::uint8_t* widths, unsigned count)
 {
-    out[0] = INT8_MIN == s::numeric_limits<s::int8_t>::lowest();
-    out[1] = INT8_MAX == s::numeric_limits<s::int8_t>::max();
-    out[2] = UINT8_MAX == s::numeric_limits<s::uint8_t>::max();
-    out[3] = INT16_MIN == s::numeric_limits<s::int16_t>::lowest();
-    out[4] = INT16_MAX == s::numeric_limits<s::int16_t>::max();
-    out[5] = UINT16_MAX == s::numeric_limits<s::uint16_t>::max();
-    out[6] = INT32_MIN == s::numeric_limits<s::int32_t>::lowest();
-    out[7] = INT32_MAX == s::numeric_limits<s::int32_t>::max();
-    out[8] = UINT32_MAX == s::numeric_limits<s::uint32_t>::max();
-    out[9] = INT64_MIN == s::numeric_limits<s::int64_t>::lowest();
-    out[10] = INT64_MAX == s::numeric_limits<s::int64_t>::max();
-    out[11] = UINT64_MAX == s::numeric_limits<s::uint64_t>::max();
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto value = values[i];
+    if (value >= INT8_MIN && value <= INT8_MAX) {
+        widths[i] = 8;
+    } else if (value >= INT16_MIN && value <= INT16_MAX) {
+        widths[i] = 16;
+    } else if (value >= INT32_MIN && value <= INT32_MAX) {
+        widths[i] = 32;
+    } else {
+        widths[i] = 64;
+    }
 }
 ```
 

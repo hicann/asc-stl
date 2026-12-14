@@ -60,22 +60,24 @@ constexpr bool is_neq(partial_ordering value) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The parameter is a partial_ordering. The first four calls ask whether less, equivalent, greater and unordered mean “not equivalent”. For unordered the result is 1. The last two calls implicitly convert a strong equal and a weak greater result to partial_ordering. Expected output: `[1, 0, 1, 1, 0, 1]`.
+### SIMT programming: Flag unequal or missing sample pairs
+
+A thread compares an old sample and its replacement, stored adjacently. Equal samples allow reuse of the previous result. All other pairs, including unordered pairs containing NaN, are marked 1 for reprocessing. Input `[(1,1), (1,2), (NaN,NaN), (-0,+0)]` gives `[0,1,1,0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_neq(__gm__ int* out)
+__global__ void flag_changed_samples(const float* samples, unsigned char* changed, unsigned count)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_neq(P::less);
-    out[1] = s::is_neq(P::equivalent);
-    out[2] = s::is_neq(P::greater);
-    out[3] = s::is_neq(P::unordered);
-    out[4] = s::is_neq(s::strong_ordering::equal);
-    out[5] = s::is_neq(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(samples[2 * i], samples[2 * i + 1]);
+    changed[i] = asc::std::is_neq(order);
 }
 ```
 

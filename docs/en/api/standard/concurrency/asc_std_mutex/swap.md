@@ -78,28 +78,117 @@ No return value. Only the wrappers' pointers and ownership states are swapped; n
 
 ## Example
 
-The following Host example provides concrete lock states and checks the result of the operation.
+### SIMT programming: Exchange guards for two statistics slots
+
+Nonmember swap transfers association and ownership, leaving next responsible for the statistics slot. See [shared guard swap](../asc_std_shared_mutex/shared_lock_swap.md) for its shared_lock overload. Threads 0 and 1 contribute the squares of their respective samples to a shared energy total in separate rounds. All lanes participate in each block barrier. Input [3,4] produces [25,0].
+
+Launch one one-dimensional block of 32 threads. Provide separate global buffers of two aligned integers for flags and two integers for output. Lock adapters referencing the same flag share its reservation state.
 
 ```cpp
 #include <asc/std/mutex>
+#include <asc/std/utility>
+#include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-struct simple_mutex {
-    bool locked = false;
-    void lock() { locked = true; }
-    bool try_lock() { if (locked) return false; locked = true; return true; }
-    void unlock() { locked = false; }
+namespace swap_simt {
+struct Slot {
+    int* flag;
+    CANN_ASC_STL_SIMT_API bool try_lock() noexcept
+    {
+        int expected = 0;
+        return asc::std::atomic_ref<int>(*flag).compare_exchange_strong(expected, 1, asc::std::memory_order_acquire, asc::std::memory_order_relaxed);
+    }
+    CANN_ASC_STL_SIMT_API void lock() noexcept
+    {
+        while (!try_lock()) {}
+    }
+    CANN_ASC_STL_SIMT_API void unlock() noexcept
+    {
+        asc::std::atomic_ref<int>(*flag).store(0, asc::std::memory_order_release);
+    }
 };
 
-bool example()
+CANN_ASC_STL_SIMT_API void update(Slot& first, Slot& second, int* total, int* count, int value)
 {
-    simple_mutex a, b;
-    asc::std::unique_lock<simple_mutex> left(a);
-    asc::std::unique_lock<simple_mutex> right(b, asc::std::defer_lock);
-    asc::std::swap(left, right);
-    const bool transferred = !left.owns_lock() && left.mutex() == &b &&
-        right.owns_lock() && right.mutex() == &a && a.locked && !b.locked;
-    right.unlock();
-    return transferred && !a.locked;
+    asc::std::unique_lock<Slot> writer(first);
+    asc::std::unique_lock<Slot> next(second, asc::std::defer_lock);
+    asc::std::swap(writer, next);
+    if (next.mutex() == &first && next.owns_lock()) {
+        *total += value;
+    }
+}
+}
+
+__global__ void swap_tile_simt(const int* input, int* output, int* flags)
+{
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        flags[0] = 0;
+        flags[1] = 0;
+        output[0] = 0;
+        output[1] = 0;
+    }
+    asc_syncthreads();
+    swap_simt::Slot first{flags}, second{flags + 1};
+    for (unsigned worker = 0; worker < 2; ++worker) {
+        if (lane == worker) {
+            const int sample = input[lane];
+            swap_simt::update(first, second, output, output + 1, sample * sample);
+        }
+        asc_syncthreads();
+    }
+}
+```
+
+### SIMD programming: Exchange guards for two statistics slots
+
+Nonmember swap transfers association and ownership, leaving next responsible for the statistics slot. See [shared guard swap](../asc_std_shared_mutex/shared_lock_swap.md) for its shared_lock overload. The scalar controller of one vector core accumulates valid element counts from two tiles in order. Input [3,4] produces [7,0].
+
+Launch one vector core. Provide separate global buffers of two aligned integers for flags and two integers for output. Lock adapters referencing the same flag share its reservation state.
+
+```cpp
+#include <asc/std/mutex>
+#include <asc/std/utility>
+#include "c_api/asc_simd.h"
+
+namespace swap_simd {
+struct Slot {
+    __gm__ int* flag;
+    __aicore__ bool try_lock() noexcept
+    {
+        return asc_atomic_cas(flag, 0, 1) == 0;
+    }
+    __aicore__ void lock() noexcept
+    {
+        while (!try_lock()) {}
+    }
+    __aicore__ void unlock() noexcept
+    {
+        asc_atomic_exch(flag, 0);
+    }
+};
+
+__aicore__ void update(Slot& first, Slot& second, __gm__ int* total, __gm__ int* count, int value)
+{
+    asc::std::unique_lock<Slot> writer(first);
+    asc::std::unique_lock<Slot> next(second, asc::std::defer_lock);
+    asc::std::swap(writer, next);
+    if (next.mutex() == &first && next.owns_lock()) {
+        *total += value;
+    }
+}
+}
+
+__global__ __vector__ void swap_tile_simd(__gm__ const int* input, __gm__ int* output, __gm__ int* flags)
+{
+    asc_atomic_exch(flags, 0);
+    asc_atomic_exch(flags + 1, 0);
+    output[0] = 0;
+    output[1] = 0;
+    swap_simd::Slot first{flags}, second{flags + 1};
+    for (unsigned tile = 0; tile < 2; ++tile) {
+        swap_simd::update(first, second, output, output + 1, input[tile]);
+    }
 }
 ```
 

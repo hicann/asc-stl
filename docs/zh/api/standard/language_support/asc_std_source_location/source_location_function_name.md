@@ -56,29 +56,30 @@
 
 ## 调用示例
 
-`out` 指向可容纳 2 个 `int` 的全局内存。function_name() 无参数，返回 const char*。示例把自动捕获的字符串与编译器给出的当前 Kernel 函数名逐字符比较，并检查名称非空。显式将第二个参数置空时，可以直接比较返回指针。预期写入 `[1, 1]`。
+### SIMT · 在失败记录中写入校验函数名
+
+每项分配 16 字节的诊断槽。正增益写空串，非正增益写编译器提供的当前函数名，最多 15 个字符并补零。在本例的毕昇编译结果中，`[2, 0]` 得到 `""` 和 `"check_gain"`。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API constexpr bool same_name(const char* a, const char* b)
+__global__ void check_gain(const int* values, char* names, unsigned count)
 {
-    while (*a && *a == *b) {
-        ++a;
-        ++b;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    return *a == *b;
-}
-
-extern "C" __global__ __vector__ void example_source_location_source_location_function_name(__gm__ int* out)
-{
-    constexpr auto captured = s::source_location::current();
-    constexpr auto omitted = s::source_location::current(nullptr, nullptr);
-    constexpr bool matches = same_name(captured.function_name(), __builtin_FUNCTION());
-    out[0] = matches && captured.function_name()[0] != '\0';
-    out[1] = omitted.function_name() == nullptr;
+    char* slot = names + 16 * i;
+    const char* name = asc::std::source_location::current().function_name();
+    unsigned written = 0;
+    if (values[i] <= 0) {
+        while (written < 15 && name[written]) {
+            slot[written] = name[written];
+            ++written;
+        }
+    }
+    slot[written] = '\0';
 }
 ```
 

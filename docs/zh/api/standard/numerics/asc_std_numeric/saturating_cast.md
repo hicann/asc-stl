@@ -69,22 +69,58 @@ template<class U, class T> constexpr U saturating_cast(T value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 7 个 `int`。源类型是 int，目标是 8 位 unsigned char。低于下限取 0，范围内保留原值，高于上限取 255。改变目标类型后，255U 转为 signed char 被限制到 127。−128 正好可表示，−129 会被限制到 −128。负数转换到更宽的无符号类型仍以零为下界。预期依次写入 `[0, 42, 255, 127, -128, -128, 1]`。
+### SIMT · 将滤波结果写入 8 位图像
+
+滤波器输出 int，目标像素为 unsigned char。每线程处理一个元素，负数钳位到 0，超过 255 的值钳位到 255。输入 [-3, 0, 42, 255, 300] 得到 [0, 0, 42, 255, 255]。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_cast(__gm__ int* out)
+__global__ void pack_pixels(const int* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::saturating_cast<unsigned char>(-1);
-    out[1] = s::saturating_cast<unsigned char>(42);
-    out[2] = s::saturating_cast<unsigned char>(300);
-    out[3] = s::saturating_cast<signed char>(255U);
-    out[4] = s::saturating_cast<signed char>(-128);
-    out[5] = s::saturating_cast<signed char>(-129);
-    out[6] = s::saturating_cast<unsigned long long>(-1) == 0ULL;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::saturating_cast<unsigned char>(input[i]);
+}
+```
+
+### SIMD · 用每行零点填充局部图像边界
+
+输入是每行一个 int 类型的零点，输出为每行 32 个 8 位无符号边界像素。一个向量核负责一行，控制段用 saturating_cast 得到 0 到 255 的填充值。向量函数再将同一字节广播到整行。输出缓冲区按 32 字节对齐。输入零点 [-3, 127, 260] 对应三行 0、127、255，每个值重复 32 次。
+
+启动 `count` 个向量核，输入与输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/numeric>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void broadcast_pad(__ubuf__ unsigned char* dst, unsigned char pad)
+{
+    unsigned length = 32;
+    vector_bool mask = asc_update_mask_b8(length);
+    vector_uint8_t pixels;
+    asc_duplicate_scalar(pixels, pad, mask);
+    asc_storealign(dst, pixels, mask);
+}
+
+__global__ __vector__ void pad_with_zero_point(__gm__ int* input, __gm__ unsigned char* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const unsigned char pad = asc::std::saturating_cast<unsigned char>(input[row]);
+    __ubuf__ unsigned char staging[32];
+    broadcast_pad(staging, pad);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 32 * row, staging, sizeof(staging));
+    asc_sync();
 }
 ```
 

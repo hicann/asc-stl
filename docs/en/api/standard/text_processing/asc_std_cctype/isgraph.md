@@ -60,25 +60,29 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The function takes an int code representable by unsigned char. Space prints without a visible graphic. '!' and '~' are the endpoints of the graphical ASCII range. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[0, 1, 1, 0, 0]`.
+### SIMT programming · count visible symbols per field
+
+Count graphic characters in each four-byte field. Letters and punctuation contribute to the count. Spaces and control bytes do not. Cover `count` items with a one-dimensional grid. The input has `4 × count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isgraph(__gm__ int* out)
+__global__ void count_visible_symbols(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isgraph(' ') != 0;
-    out[1] = s::isgraph('!') != 0;
-    out[2] = s::isgraph('~') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::isgraph(high_byte) != 0;
-    out[4] = s::isgraph(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    unsigned visible = 0;
+    for (unsigned j = 0; j < 4; ++j) {
+        visible += asc::std::isgraph(input[4 * i + j]) != 0;
+    }
+    output[i] = static_cast<unsigned char>(visible);
 }
 ```
 
+`"A + "`, `"\t!? "` → `[2, 2]`.
 
 ## Related APIs
 

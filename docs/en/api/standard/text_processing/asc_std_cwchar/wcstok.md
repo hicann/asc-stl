@@ -65,23 +65,26 @@ wchar_t* wcstok(wchar_t* input, const wchar_t* delimiters, wchar_t** state) noex
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Parse the second delimited field
+
+Tokenize a writable thread-local copy with a comma delimiter. Reuse the same state for the second call. Return its leading character or -1 if missing. Use a one-dimensional grid with one thread per row. `[65,44,66,0,65,0,0,0]` gives `[66,-1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * input, const wchar_t * delimiters, wchar_t ** state)
+__global__ void second_token(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcstok(input, delimiters, state);
-}
-
-bool verify_example()
-{
-    wchar_t input[] = L"ab,cd";
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t text[4];
+    asc::std::wmemcpy(text, input + 4 * i, 4);
     wchar_t* state = nullptr;
-    wchar_t* first = example(input, L",", &state);
-    wchar_t* second = example(nullptr, L",", &state);
-    return first == input && first[0] == L'a' && first[2] == 0 && second == input + 3 && second[0] == L'c' && example(nullptr, L",", &state) == nullptr;
+    asc::std::wcstok(text, L",", &state);
+    const wchar_t* second = asc::std::wcstok(nullptr, L",", &state);
+    output[i] = second ? static_cast<int>(*second) : -1;
 }
 ```
 

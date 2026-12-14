@@ -44,21 +44,34 @@ template<class T> struct is_volatile;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_volatile_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Control access to a local calibration value
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_volatile {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: volatile int is a volatile-qualified type
-    static_assert(asc::std::is_volatile<volatile int>::value);
-    static_assert(asc::std::is_volatile_v<volatile int>);
-    // Counterexample: int and const int are both not volatile-qualified types
-    static_assert(!asc::std::is_volatile_v<int>);
-    static_assert(!asc::std::is_volatile_v<const int>);
+    static_assert(asc::std::is_volatile<volatile T>::value);
+    volatile T sampled = x;
+    return sampled - y;
+}
+}
+
+__global__ void run_is_volatile(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_volatile::evaluate(left[i], right[i]);
+    }
 }
 ```
 

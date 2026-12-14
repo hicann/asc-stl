@@ -57,28 +57,22 @@ inline constexpr bool treat_as_floating_point_v = treat_as_floating_point<Rep>::
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+The schedule uses half-second increments. Verify that its representation admits a fractional count before exporting whole milliseconds. Inputs [1, 2, 5] produce [500, 1000, 2500] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-struct custom_rep {
-    float value;
-    constexpr custom_rep(float input) : value(input) {}
-};
-
-namespace asc::std::chrono {
-template <> struct treat_as_floating_point<custom_rep> : true_type {};
-}
-
-static_assert(!asc::std::is_floating_point_v<custom_rep>);
-static_assert(asc::std::chrono::treat_as_floating_point_v<custom_rep>);
-
-bool example()
+__global__ void schedule_chrono_treat_as_floating_point_v(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::duration<custom_rep> value(1.5F);
-    return value.count().value == 1.5F;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Interval = asc::std::chrono::duration<float>;
+    static_assert(asc::std::chrono::treat_as_floating_point_v<float>);
+    const Interval half{0.5f * input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::duration_cast<asc::std::chrono::milliseconds>(half).count());
 }
 ```
 

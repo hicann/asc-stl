@@ -46,15 +46,24 @@ template<class T> inline constexpr size_t variant_size_v = variant_size<T>::valu
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT · 校验输入分支编号
+
+负数和大于等于分支总数的编号均为无效编码。 一维网格每线程处理一条。输入 `[[-1],[0],[1],[2]]` 得到 `[[0],[1],[1],[0]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_size_v(const int* input, int* output, unsigned count)
 {
-    static_assert(asc::std::variant_size_v<asc::std::variant<int, float>> == 2);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Parameter = asc::std::variant<int, float>;
+    constexpr auto alternatives = asc::std::variant_size_v<Parameter>;
+    output[i] = raw >= 0 && static_cast<unsigned>(raw) < alternatives;
 }
 ```
 

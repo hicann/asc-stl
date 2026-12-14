@@ -73,20 +73,23 @@ This prototype applies to `C++17+` and is available in Host.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host programming: Generate a quarter-turn reference
+
+Host code builds a unit rotation from an imaginary literal. Rotating 3+4i one quarter turn gives −4+3i.
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example(long double arg)
-{
-    return asc::std::literals::complex_literals::operator""if(arg);
-}
-
 bool verify_example()
 {
-    const auto result = example(2.0L);
-    return result.real() == 0.0f && result.imag() == 2.0f;
+    using asc::std::literals::complex_literals::operator""if;
+    const asc::std::complex<float> samples[] = {{3.0f, 4.0f}, {0.0f, 2.0f}};
+    asc::std::complex<float> rotated[2];
+    for (unsigned i = 0; i < 2; ++i) {
+        rotated[i] = samples[i] * 1.0if;
+    }
+    return rotated[0] == asc::std::complex<float>(-4.0f, 3.0f)
+        && rotated[1] == asc::std::complex<float>(-2.0f);
 }
 ```
 

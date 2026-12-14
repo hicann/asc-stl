@@ -49,12 +49,30 @@ inline constexpr bool conjunction_v = conjunction<Args...>::value;
 
 ## Example
 
-The following Host snippet instantiates the type trait on this page with concrete type arguments.
+### SIMT programming: Constrain numeric types for residual processing
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::conjunction_v<asc::std::true_type, asc::std::false_type>) == false);
+namespace traits_conjunction_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::conjunction_v<asc::std::is_integral<T>, asc::std::is_signed<T>>);
+    return x - y;
+}
+}
+
+__global__ void run_conjunction_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_conjunction_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

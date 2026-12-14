@@ -10,6 +10,8 @@ This header exposes the parameterless function `asc::std::terminate()`. It never
 
 The [terminate kernel example](terminate.md) describes what happens for both zero and nonzero readiness flags.
 
+Validate tile descriptors before reading the payload. A valid empty tile produces zero. An out-of-range descriptor enters the termination path for the current execution location.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

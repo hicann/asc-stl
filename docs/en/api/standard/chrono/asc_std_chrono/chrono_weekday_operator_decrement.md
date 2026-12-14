@@ -77,17 +77,25 @@ No parameters.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+Each schedule record supplies weekday in that order. Advance or rewind the schedule in days. Use postfix followed by prefix and emit the original and final fields. Inputs [4, 5, 0] produce [4, 2, 5, 3, 0, 5] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_decrement(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday value{2};
-    const auto previous = value--;
-    auto& current = --value;
-    return previous.c_encoding() == 2 && value.c_encoding() == 0 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    const auto first = rule--;
+    --rule;
+    output[2 * row + 1] = static_cast<int>(rule.c_encoding());
+    output[2 * row] = static_cast<int>(first.c_encoding());
 }
 ```
 

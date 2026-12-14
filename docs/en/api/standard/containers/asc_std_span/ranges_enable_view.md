@@ -47,26 +47,71 @@ The template parameter `T` is the element type, and `Extent` is the element coun
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Both fixed and dynamic spans opt in as views. The owning array does not. Copying a span copies the view descriptor, so writing 9 through the copy also changes the value read through the original span and array. Expected output: `[1, 1, 0, 9, 9]`.
+### SIMD programming
+
+Two banks of count rows are stored consecutively in GM, eight entries per row. Each core copies one row from the second bank. The row helper accepts a view by value, checks enable_view at compile time, and returns a contiguous subview. For four input rows 0…31 and count = 2, the output holds 16…31.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/array>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_ranges_enable_view(__gm__ int* out)
+template <class View>
+CANN_ASC_STL_API auto row_view(View input, asc::std::size_t row)
 {
-    using s::ranges::enable_view;
-    out[0] = enable_view<s::span<int, 0>>;
-    out[1] = enable_view<s::span<const int>>;
-    out[2] = enable_view<s::array<int, 2>>;
-    int data[] = {1, 2};
-    s::span<int> view(data);
-    auto copy = view;
-    copy.back() = 9;
-    out[3] = view.back();
-    out[4] = data[1];
+    static_assert(asc::std::ranges::enable_view<View>);
+    return input.subspan(row * 8, 8);
+}
+
+__global__ __vector__ void gather_second_bank(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    using GlobalView = asc::std::span<__gm__ unsigned>;
+    GlobalView banks(input, static_cast<asc::std::size_t>(count) * 16);
+    auto src = row_view(banks, row + count);
+    __ubuf__ unsigned staging[8];
+    asc::std::span<__ubuf__ unsigned, 8> buffer(staging, 8);
+    asc_copy_gm2ub(buffer.data(), src.data(), buffer.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buffer.data(), buffer.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Records contain three samples and a reserved slot. Each thread copies one record and clears the reserved output slot. The helper accepts a writable view by value and checks enable_view, so the write through the copied view reaches the output. Records [1, 2, 3, 9] and [4, 5, 6, 7] give [1, 2, 3, 0] and [4, 5, 6, 0].
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+template <class View>
+CANN_ASC_STL_API void clear_reserved(View row)
+{
+    static_assert(asc::std::ranges::enable_view<View>);
+    row.back() = 0;
+}
+
+__global__ void zero_separator(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::span<const unsigned, 4> src(input + 4 * i, 4);
+    asc::std::span<unsigned, 4> dst(output + 4 * i, 4);
+    for (unsigned j = 0; j < src.size(); ++j) {
+        dst[j] = src[j];
+    }
+    clear_reserved(dst);
 }
 ```
 

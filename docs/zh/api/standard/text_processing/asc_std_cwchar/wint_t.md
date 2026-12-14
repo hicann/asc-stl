@@ -59,15 +59,22 @@ using wint_t = unsigned int;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 保留转换返回的流结束标志
+
+先在 wint_t 中保存单字节转换结果，再区分失败、空字符和普通字符。分别写 -1、0、1。 一维网格每线程处理一条。`[128,0,65]` 对应 `[-1,0,1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tag_conversion_status(const int* input, int* output, unsigned count)
 {
-    asc::std::wint_t value = asc::std::btowc('A');
-    return value == static_cast<asc::std::wint_t>(L'A') && asc::std::wctob(value) == 'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wint_t unit = asc::std::btowc(input[i]);
+    output[i] = unit == WEOF ? -1 : (unit != 0);
 }
 ```
 

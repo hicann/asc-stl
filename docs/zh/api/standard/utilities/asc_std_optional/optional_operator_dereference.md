@@ -100,17 +100,29 @@ constexpr const T&& operator*() const&& noexcept;
 
 ## 调用示例
 
-以下Host示例在被引用对象仍存活时检查结果。
+### SIMT · 更新已存在的长度
+
+先检查存在性，再通过解引用把已有长度增加 1。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[1],[5],[-1]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_operator_dereference(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    int* selected = &*value;
-    *selected = 9;
-    return value.has_value() && *value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    if (extent) {
+        ++*extent;
+    }
+    output[i] = extent.value_or(-1);
 }
 ```
 

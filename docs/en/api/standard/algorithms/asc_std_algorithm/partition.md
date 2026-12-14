@@ -77,25 +77,25 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Group active candidates and count them
+
+Stage four local candidates in each thread and emit the selected value or count. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `2, 2`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_partition(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::partition(values, values + 8, predicate);
-    for (int* current = values; current != result; ++current) {
-        if (*current % 2 != 0)
-            return false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    for (int* current = result; current != values + 8; ++current) {
-        if (*current % 2 == 0)
-            return false;
-    }
-    return result == values + 4;
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    auto split = asc::std::partition(values, values + 4, [](int x) { return x > 2; });
+    output[i] = static_cast<int>(split - values);
 }
 ```
 

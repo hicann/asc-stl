@@ -99,16 +99,20 @@ template<class ToDuration, class Rep, class Period> [[nodiscard]] constexpr ToDu
 
 ## Example
 
-The following snippet shows the call on this page with concrete objects.
+Inputs are signed millisecond offsets. Select the nearest whole second with ties rounded to even. Inputs [1500, 2500, -1500] produce [2, 2, -2] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_round(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::round<chrono::seconds>(chrono::milliseconds{1500}).count() == 2 &&
-        chrono::round<chrono::seconds>(chrono::milliseconds{2500}).count() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::milliseconds tick{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::round<asc::std::chrono::seconds>(tick).count());
 }
 ```
 

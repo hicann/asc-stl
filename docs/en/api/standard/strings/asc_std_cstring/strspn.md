@@ -63,21 +63,21 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. Both parameters are null-terminated const char* sequences. The allowed set contains the initial a and b but excludes 3. An empty allowed set cannot match the first character. An empty input has prefix length zero. Expected output: `[2, 0, 0]`.
+### SIMT programming: Count leading whitespace to skip
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Before parsing a label, count its initial spaces and tabs. Each label occupies a terminated eight-byte slot. Two spaces and one tab before `"X"` give 3. A leading `"X"` and an empty string give 0; three spaces give 3.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strspn(__gm__ int* out)
+__global__ void count_padding_prefix(const char* labels, unsigned* skip_bytes, unsigned count)
 {
-    const char text[] = {'a', 'b', '3', 'a', '\0'};
-    const char set[] = {'b', 'a', '\0'};
-    const char empty[] = {'\0'};
-    out[0] = static_cast<int>(s::strspn(text, set));
-    out[1] = static_cast<int>(s::strspn(text, empty));
-    out[2] = static_cast<int>(s::strspn(empty, set));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto label = labels + 8 * i;
+    skip_bytes[i] = static_cast<unsigned>(asc::std::strspn(label, " \t"));
 }
 ```
 

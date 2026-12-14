@@ -77,17 +77,24 @@ No parameters.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the result.
+Each record supplies a known millisecond count. Apply a postfix and a prefix adjustment of one millisecond. Report the saved and final bounds. Inputs [1500, 2500, -1500] produce [1500, 1498, 2500, 2498, -1500, -1502] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_operator_decrement(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{2};
-    const auto previous = value--;
-    auto& current = --value;
-    return previous.count() == 2 && value.count() == 0 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    const auto saved = ticks--;
+    --ticks;
+    output[2 * row] = static_cast<int>(saved.count());
+    output[2 * row + 1] = static_cast<int>(ticks.count());
 }
 ```
 

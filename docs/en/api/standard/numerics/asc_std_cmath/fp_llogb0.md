@@ -49,15 +49,39 @@ Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host programming: Compute exponent status masks for exceptional magnitudes
+
+Generate the operator reference on the Host. Example input [0, 0.5, 8] yields approximately [-32, -1, 3].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-#ifndef FP_LLOGB0
-#error "FP_LLOGB0 is required by this public Header"
-#endif
-static_assert(FP_LLOGB0 == (-9223372036854775807LL - 1));
+void calculate_fp_llogb0(const float* input, float* output, unsigned count)
+{
+    using T = float;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const bool exceptional = x == T(0);
+        const long exponent_code = exceptional ? FP_LLOGB0 : asc::std::ilogb(x);
+        output[i] = static_cast<T>(exponent_code == FP_LLOGB0 ? T(-32) : static_cast<T>(exponent_code));
+    }
+}
+
+bool verify_example()
+{
+    using T = float;
+    const T input[] = {T(0), T(0.5), T(8)};
+    const T expected[] = {T(-32), T(-1), T(3)};
+    T output[3];
+    calculate_fp_llogb0(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
+}
 ```
 
 ## Related APIs

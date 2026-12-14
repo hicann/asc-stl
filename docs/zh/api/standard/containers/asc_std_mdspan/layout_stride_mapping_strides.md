@@ -54,21 +54,27 @@ asc::std::array<typename asc::std::layout_stride::mapping<Extents>::index_type, 
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每个线程处理一个分块。每个输入给出分块高度，宽为 3。计算逻辑坐标 (1,1) 的物理元素偏移。两行之间跨 4 个元素。 输入 [2,3] 时输出 [5, 5]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
-#include <cstddef>
-#include <type_traits>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_layout_stride_mapping_strides(const int* input, int* output, unsigned count)
 {
-    using shape = asc::std::extents<::std::size_t, 2, 3>;
-    const asc::std::array<::std::size_t, 2> input{4, 1};
-    asc::std::layout_stride::mapping<shape> mapping(shape{}, input);
-    const auto strides = mapping.strides();
-    return strides[0] == 4 && strides[1] == 1 && mapping(1, 2) == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_stride::mapping<Shape>;
+    const Shape shape(input[row]);
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const Mapping mapping(shape, strides);
+    const auto pitch = mapping.strides();
+    output[row] = pitch[0] + pitch[1];
 }
 ```
 

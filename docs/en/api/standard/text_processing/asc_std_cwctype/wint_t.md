@@ -54,21 +54,22 @@ For portable classification or conversion, pass a value representable as wchar_t
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Store the digit 9, the non-ASCII character U+00E9, and WEOF in wint_t objects. Device rules classify 9 as a digit and exclude U+00E9 from the fixed C alphabetic class. The sentinel is preserved across conversion. Expected output: `[1, 0, 1]`.
+### SIMT · Preserve the wide end-of-input marker
+
+Negative inputs indicate the end, and other inputs are wide character values. Store in wint_t and test WEOF before encoding 0 for end, 1 for ASCII or 2 otherwise. One thread per record maps `[-1,0,65,946]` to `[0,1,1,2]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wint_t(__gm__ int* out)
+__global__ void read_padded_labels(const int* input, int* output, unsigned count)
 {
-    const s::wint_t digit = L'9';
-    const s::wint_t accented = 0x00e9u;
-    const s::wint_t end = WEOF;
-    out[0] = s::iswdigit(digit) != 0;
-    out[1] = s::iswalpha(accented) != 0;
-    out[2] = s::towlower(end) == end;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wint_t unit = input[i] < 0 ? WEOF : static_cast<asc::std::wint_t>(input[i]);
+    output[i] = unit == WEOF ? 0 : (unit <= 127 ? 1 : 2);
 }
 ```
 

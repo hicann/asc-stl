@@ -42,28 +42,22 @@
 
 ## 调用示例
 
-`out` 指向能容纳 12 个 `int` 的全局内存。输出按 8、16、32、64 位排列。每三项用对应类型的 numeric_limits 核对有符号下界、有符号上界和无符号上界。预期输出 `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：合并紧凑计数
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。合并两个分片的非零计数，结果存回 `uint_least16_t`。用该别名自身的宏 `UINT_LEAST16_MAX` 检查上界，饱和计数不依赖这个类型恰好为 16 位。每对输入产生一个输出。令 `M = UINT_LEAST16_MAX`，`[(1,2),(M,0),(M−1,2)]` 得到 `[3,M,M]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_least_width_limits(__gm__ int* out)
+__global__ void merge_sparse_counts(const asc::std::uint_least16_t* count_pairs, asc::std::uint_least16_t* totals, unsigned count)
 {
-    out[0] = INT_LEAST8_MIN == s::numeric_limits<s::int_least8_t>::lowest();
-    out[1] = INT_LEAST8_MAX == s::numeric_limits<s::int_least8_t>::max();
-    out[2] = UINT_LEAST8_MAX == s::numeric_limits<s::uint_least8_t>::max();
-    out[3] = INT_LEAST16_MIN == s::numeric_limits<s::int_least16_t>::lowest();
-    out[4] = INT_LEAST16_MAX == s::numeric_limits<s::int_least16_t>::max();
-    out[5] = UINT_LEAST16_MAX == s::numeric_limits<s::uint_least16_t>::max();
-    out[6] = INT_LEAST32_MIN == s::numeric_limits<s::int_least32_t>::lowest();
-    out[7] = INT_LEAST32_MAX == s::numeric_limits<s::int_least32_t>::max();
-    out[8] = UINT_LEAST32_MAX == s::numeric_limits<s::uint_least32_t>::max();
-    out[9] = INT_LEAST64_MIN == s::numeric_limits<s::int_least64_t>::lowest();
-    out[10] = INT_LEAST64_MAX == s::numeric_limits<s::int_least64_t>::max();
-    out[11] = UINT_LEAST64_MAX == s::numeric_limits<s::uint_least64_t>::max();
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto pair = count_pairs + 2 * i;
+    const auto limit = UINT_LEAST16_MAX;
+    totals[i] = pair[1] > limit - pair[0] ? limit : pair[0] + pair[1];
 }
 ```
 

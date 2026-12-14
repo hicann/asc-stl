@@ -40,16 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel writes the radix, then checks it against `numeric_limits<float>::radix`. The expected 950PR output is `[2, 1]`.
+### SIMT programming: Validate scale radices
+
+A descriptor supplies the radix for each channel’s exponential scale. Mark channels whose radix matches the target floating-point format before direct exponent decoding. On the tested 950PR configuration, input `[1, 2, 10, 16]` produces `[0, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_radix(__gm__ int* out)
+__global__ void check_flt_radix(const int* radices, int* result, unsigned count)
 {
-    out[0] = FLT_RADIX;
-    out[1] = FLT_RADIX == asc::std::numeric_limits<float>::radix;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = radices[i] == FLT_RADIX;
 }
 ```
 

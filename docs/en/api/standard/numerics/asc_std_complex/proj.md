@@ -96,21 +96,26 @@ template<class T> [[nodiscard]] complex<T> proj(const complex<T>& value) noexcep
 
 ## Example
 
-The following Host snippet demonstrates the interface call with concrete objects.
+### SIMT programming: Project complex spectral values
+
+Each SIMT thread reads one two-float record and writes adjacent real and imaginary components. Inputs with an infinite component map to positive real infinity and imaginary zero with the original imaginary sign.
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example()
+__global__ void proj_per_sample(const float* iq, float* output, unsigned count)
 {
-    asc::std::complex<float> value{1.0f, 2.0f};
-    return asc::std::proj(value);
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.real() == 1.0f && result.imag() == 2.0f;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const auto adjusted = asc::std::proj(x);
+    output[2 * i] = adjusted.real();
+    output[2 * i + 1] = adjusted.imag();
 }
 ```
 

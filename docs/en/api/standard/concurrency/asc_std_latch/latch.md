@@ -60,27 +60,35 @@ The kernel checks both copy restrictions at compile time.
 
 ## Example
 
-Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. An initial count of two requires two arrivals. One SIMT thread decrements it once and observes that it is still closed. Its final arrive_and_wait() brings the count to zero, so the wait returns. All queries precede destruction. Expected output: `[0, 0, 1]`.
+### SIMT programming: Combine two partial row sums
+
+Threads 0 and 1 each sum two adjacent inputs, store the two partials separately and report their arrivals. Thread 0 combines them once both are ready. Row `[2,5,7,3]` gives 17.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::latch)` bytes aligned to `alignof(asc::std::latch)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
-#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch(int* out, void* storage)
+__global__ void sum_row_halves(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    static_assert(!s::is_copy_constructible_v<Counter>);
-    static_assert(!s::is_copy_assignable_v<Counter>);
-    auto* gate = ::new (storage) Counter(2);
-    out[0] = gate->try_wait();
-    gate->count_down();
-    out[1] = gate->try_wait();
-    gate->arrive_and_wait();
-    out[2] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane < 2) {
+        partials[lane] = input[2 * lane] + input[2 * lane + 1];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->wait();
+        output[0] = partials[0] + partials[1];
+        gate->~latch();
+    }
 }
 ```
 

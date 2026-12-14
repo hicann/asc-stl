@@ -54,22 +54,45 @@ template<class Key, class T, class Compare, class Allocator> class map;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes use the row’s 512-byte arena. Report the highest occurrence count among labels in the row. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 2].
 
 ```cpp
-#include <asc/memory>
-#include <functional>
 #include <asc/std/map>
-#include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-bool example()
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
+};
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::map<int, int, asc::std::less<int>, Alloc>;
+
+__global__ void group_map(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    alignas(64) unsigned char storage[16384] = {};
-    asc::monotonic_arena arena(storage, sizeof(storage));
-    using allocator = asc::arena_allocator<asc::std::pair<const int, int>>;
-    asc::std::map<int, int, ::std::less<int>, allocator> values(allocator{arena});
-    values[2] = 7;
-    return values.size() == 1 && values[2] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    int largest = 0;
+    for (auto it = bins.begin(); it != bins.end(); ++it) {
+        if (it->second > largest) {
+            largest = it->second;
+        }
+    }
+    output[row] = largest;
 }
 ```
 

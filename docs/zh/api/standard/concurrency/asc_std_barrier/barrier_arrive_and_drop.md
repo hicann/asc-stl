@@ -58,39 +58,43 @@ void arrive_and_drop();
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 5 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。第一次 drop 为本阶段登记一次，同时把下一阶段的预期数从 3 降至 2。第二阶段先登记一次，再 drop 补足本阶段，因此第三阶段仅需一次到达。此例用单线程顺序模拟多个到达名额。预期写入 `[0, 1, 1, 2, 3]`。
+### SIMT 编程：短数据流结束后退出后续阶段
+
+线程 1 只有一项，写入后到达并退出。线程 0 在首阶段合并两路输入，下一阶段独自处理第二项。输入 [5,2,9] 输出 [7,9]。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::barrier<>)` 与 `alignof(asc::std::barrier<>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_arrive_and_drop(int* out, void* storage)
+__global__ void finish_short_stream(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(3, count_phase{completed});
-    b->arrive_and_drop();
-    out[0] = *completed;
-    auto first = b->arrive(2);
-    b->wait(s::move(first));
-    out[1] = *completed;
-    auto second = b->arrive();
-    out[2] = *completed;
-    b->arrive_and_drop();
-    b->wait(s::move(second));
-    out[3] = *completed;
-    b->arrive_and_wait();
-    out[4] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane == 1) {
+        partials[0] = input[1];
+        gate->arrive_and_drop();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->arrive_and_wait();
+        output[0] = input[0] + partials[0];
+        gate->arrive_and_wait();
+        output[1] = input[2];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

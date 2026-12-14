@@ -46,30 +46,59 @@ template<intmax_t Numerator, intmax_t Denominator = 1> class ratio;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 8 个 `int`。模板参数是编译期整数。只传 5 时分母默认为 1。6/−8 约分为 −3/4，零分子总是约分为 0/1。分母必须非零。num 和 den 均为 const intmax_t。归约后的 type 是 ratio<-3,4>；参与模板实例化的原始 6、−8 保留在原类型中，所以两种原始类型可以不同。预期写入 `[5, 1, -3, 4, 0, 1, 1, 0]`。
+### SIMT 编程：换算特征图坐标
+
+输入是图像横坐标。编译期得到比例，然后按 3/4 换算。 一维网格覆盖实际元素数，尾部线程直接返回。
 
 ```cpp
 #include <asc/std/ratio>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio(__gm__ int* out)
+__global__ void apply_ratio(const float* input, float* output, unsigned count)
 {
-    using whole = s::ratio<5>;
-    using fraction = s::ratio<6, -8>;
-    using zero = s::ratio<0, -8>;
-    out[0] = whole::num;
-    out[1] = whole::den;
-    out[2] = fraction::num;
-    out[3] = fraction::den;
-    out[4] = zero::num;
-    out[5] = zero::den;
-    using same_fraction = s::ratio<-3, 4>;
-    static_assert(s::is_same_v<decltype(fraction::num), const s::intmax_t>);
-    static_assert(s::is_same_v<decltype(fraction::den), const s::intmax_t>);
-    out[6] = s::is_same_v<fraction::type, same_fraction>;
-    out[7] = s::is_same_v<fraction, same_fraction>;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio<6, 8>;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD 编程：换算特征图坐标的连续块处理
+
+输入是图像横坐标。编译期得到比例，然后按 3/4 换算。 每核一次将 8 个 float 搬入本地缓冲区，在向量寄存器内乘以同一系数。
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ratio_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_ratio_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio<6, 8>;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ratio_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

@@ -38,21 +38,35 @@ The value is 0 in C++17. In C++20 and later it is 1 when `__cpp_concepts` is at 
 
 ## Example
 
-Run on one AI Core with space for 1 int value at out in global memory. C++20 with native concept support takes the first branch. C++17 takes the Boolean-predicate branch. Both compare int with int and yield one. Expected output: `[1]`.
+Constrain the pitch helper to integer widths. C++20 selects native constrained-template syntax, while C++17 uses a predicate assertion. Both paths produce the same integer pitch. Inputs [3, 0, 7] produce [6, 0, 14].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS || CANN_ASC_STL_HAS_CONCEPT_PREDICATES
 #include <asc/std/concepts>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_native_concepts(__gm__ int* out)
+#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+template <asc::std::integral T>
+#else
+template <class T>
+#endif
+CANN_ASC_STL_API T guarded_pitch(T width)
 {
-    #if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
-    out[0] = s::same_as<int, int>;
-    #else
-    out[0] = CANN_ASC_STL_HAS_CONCEPT_PREDICATES && s::same_as<int, int>;
-    #endif
+#if !CANN_ASC_STL_HAS_NATIVE_CONCEPTS && CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+    static_assert(asc::std::integral<T>);
+#endif
+    return width * 2;
+}
+
+__global__ void select_has_native_concepts(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    output[row] = guarded_pitch(input[row]);
 }
 ```
 

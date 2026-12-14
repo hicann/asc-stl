@@ -38,24 +38,31 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1，支持给定容量的容器类型及其非抛异常操作。模板参数 int、3 指明元素类型和对象内部的容量。新构造的空容器可容纳 3 个元素，当前大小为 0。预期写入 `[3, 0]`。
+每行可提交一个可选的正宽度任务。能力启用时收集到内联暂存区，再输出实际派发条数。 输入 [0, 3, -1]，输出 [0, 1, 0]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_INPLACE_VECTOR
 #include <asc/std/inplace_vector>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_inplace_vector(__gm__ int* out)
+__global__ void select_has_inplace_vector(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_INPLACE_VECTOR
-    using V = s::inplace_vector<int, 3>;
-    V values{};
-    out[0] = static_cast<int>(V::capacity());
-    out[1] = static_cast<int>(values.size());
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int width = input[row];
+#if CANN_ASC_STL_HAS_INPLACE_VECTOR
+    asc::std::inplace_vector<int, 1> pending;
+    if (width > 0) {
+        pending.unchecked_push_back(width);
+    }
+    output[row] = static_cast<int>(pending.size());
+#else
+    output[row] = width > 0;
+#endif
 }
 ```
 

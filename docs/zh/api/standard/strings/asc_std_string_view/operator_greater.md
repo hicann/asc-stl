@@ -65,16 +65,23 @@ constexpr bool operator>(type_identity_t<basic_string_view<C, T>> left, basic_st
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 识别超过警戒线的优先级提升
+
+每条记录的两个两字符 ASCII 优先级按“上次、本次”存放，较大的字典序表示更高优先级。只对比上次更高且落入开区间 (M0, Z9) 的新值报警。输入 (A1,N1)、(N1,N1)、(A1,Z9)、(A1,M0) 得到 [1, 0, 0, 0]。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void detect_priority_raise(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("3");
-    asc::std::string_view right("2");
-    return (left > right) && (left > "2") && ("3" > right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view previous(row, 2);
+    const asc::std::string_view current(row + 2, 2);
+    output[i] = current > previous && current > "M0" && "Z9" > current;
 }
 ```
 

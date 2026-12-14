@@ -58,16 +58,26 @@ constexpr void swap(tuple& other) noexcept((is_nothrow_swappable_v<Types> && ...
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象仍有效时检查结果。
+### SIMT · 交换两个候选坐标
+
+将两个坐标二元组交换，输出当前选中的坐标。 一维网格每线程处理一条。输入 `[[2,8,4,3],[1,2,3,4]]` 得到 `[[4,3],[3,4]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_swap(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, int> left(1, 2), right(3, 4);
-    left.swap(right);
-    return asc::std::get<0>(left) == 3 && asc::std::get<1>(right) == 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    auto active = asc::std::make_tuple(row[0], row[1]);
+    auto pending = asc::std::make_tuple(row[2], row[3]);
+    active.swap(pending);
+    output[2 * i] = asc::std::get<0>(active);
+    output[2 * i + 1] = asc::std::get<1>(active);
 }
 ```
 

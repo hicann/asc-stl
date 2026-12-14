@@ -38,25 +38,29 @@ Describes this translation unit's language, compiler and execution configuration
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. Check that the revision macro exists and is at least 201907L before using to_array on an int[2]. This implementation writes the revision integer 201907 and the copied second element, 4. Expected output: `[201907, 4]`.
+Each thread combines its row length with four guard elements. Use to_array when the revision meets the threshold and direct arithmetic in an older configuration. Inputs [3, 0, 8] produce [7, 4, 12].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
 #include <asc/std/array>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_feature_test_macros(__gm__ int* out)
+__global__ void select_feature_test_macros(const int* input, int* output, unsigned count)
 {
-    #if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
-    int source[]{2, 4};
-    auto values = s::to_array(source);
-    out[0] = static_cast<int>(CANN_ASC_STL_LIB_to_array);
-    out[1] = values[1];
-    #else
-    out[0] = 0;
-    out[1] = 0;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int width = input[row];
+#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+    int segments[] = {width, 4};
+    const auto lengths = asc::std::to_array(segments);
+    output[row] = lengths[0] + lengths[1];
+#else
+    output[row] = width + 4;
+#endif
 }
 ```
 

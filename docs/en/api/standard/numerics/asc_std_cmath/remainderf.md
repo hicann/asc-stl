@@ -68,15 +68,22 @@ The return type is determined per prototype (`float`). Returns x-n*y, where n is
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute centered periodic residuals
+
+Each SIMT thread processes one record. Example input [-3.5, 0, 3.5] yields approximately [0.5, 0, -0.5].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_remainderf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::remainderf(5.0F, 2.0F);
-    return result == 1.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::remainderf(x,T(2)));
 }
 ```
 

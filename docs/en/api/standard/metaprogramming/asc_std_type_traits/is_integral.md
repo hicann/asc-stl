@@ -44,21 +44,33 @@ template<class T> struct is_integral;
 
 - Provides the trait class and its corresponding _v helper form.
 
+A rejected instantiation is `asc::std::is_integral_v<float>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Match compact channel tags
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_integral {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: int, unsigned long, and const char are all integral types
-    static_assert(asc::std::is_integral<int>::value);
-    static_assert(asc::std::is_integral_v<unsigned long>);
-    static_assert(asc::std::is_integral_v<const char>);
-    // Counterexample: float is not an integral type
-    static_assert(!asc::std::is_integral_v<float>);
+    static_assert(asc::std::is_integral<T>::value);
+    return (x & 3) == (y & 3) ? 1 : 0;
+}
+}
+
+__global__ void run_is_integral(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_integral::evaluate(left[i], right[i]);
+    }
 }
 ```
 

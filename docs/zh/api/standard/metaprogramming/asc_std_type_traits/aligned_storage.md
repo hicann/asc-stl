@@ -50,17 +50,34 @@ using DefaultStorage = asc::std::aligned_storage<16>::type;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：暂存定宽描述符的字节表示
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回按位与的结果。
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-void use_trait()
+namespace traits_aligned_storage {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // _t 与 ::type 一致，存储大小按对齐值取整
-    static_assert(asc::std::is_same_v<asc::std::aligned_storage_t<16, 4>, asc::std::aligned_storage<16, 4>::type>);
-    static_assert(sizeof(asc::std::aligned_storage_t<16, 4>) == 16);
-    static_assert(alignof(asc::std::aligned_storage_t<16, 4>) == 4);
+    using Storage = typename asc::std::aligned_storage<sizeof(T), alignof(T)>::type;
+    Storage bytes;
+    asc::std::memcpy(&bytes, &x, sizeof(T));
+    T restored{};
+    asc::std::memcpy(&restored, &bytes, sizeof(T));
+    return restored & y;
+}
+}
+
+__global__ void run_aligned_storage(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_aligned_storage::evaluate(left[i], right[i]);
+    }
 }
 ```
 

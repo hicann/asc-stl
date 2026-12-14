@@ -79,27 +79,24 @@ SampleIterator sample(PopulationIterator first, PopulationIterator last, SampleI
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 从候选通道中无放回抽样
+
+每行四个不同通道号，无放回抽取两个。每线程按记录索引构造独立种子，同行中的每个输入位置最多入选一次。 输入 `[2,7,9,11]` 时，输出来自这些通道；具体结果取决于引擎和标准库实现。
 
 ```cpp
 #include <asc/std/algorithm>
-
+#include <asc/std/cstddef>
 #include <asc/std/random>
-bool example()
+
+__global__ void schedule_sample(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    asc::std::minstd_rand random_engine(9);
-    auto result = asc::std::sample(values, values + 8, output, 4, random_engine);
-    for (int* current = output; current != result; ++current) {
-        if (*current < 1 || *current > 8)
-            return false;
-        for (int* earlier = output; earlier != current; ++earlier) {
-            if (*earlier == *current)
-                return false;
-        }
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    return result == output + 4;
+    const int* row = input + 4 * i;
+    asc::std::minstd_rand engine(static_cast<unsigned>(i) + 1u);
+    asc::std::sample(row, row + 4, output + 2 * i, 2, engine);
 }
 ```
 

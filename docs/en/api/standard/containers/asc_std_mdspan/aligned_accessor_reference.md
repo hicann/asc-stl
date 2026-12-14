@@ -47,16 +47,24 @@ using reference = Element&;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One thread handles each tile. Each input row holds four integer features. Extract the third channel into a sparse feature stream. Align the input base to 16 bytes. Each row also spans 16 bytes.  Inputs [10,20,30,40], [50,60,70,80] yield [30, 70].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::aligned_accessor<int, 16>::reference;
-static_assert(::std::is_same_v<alias_type, int&>);
+__global__ void tensor_aligned_accessor_reference(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::aligned_accessor<const int, 16>;
+    Features access;
+    const int* first = input + 4 * row;
+    Features::reference feature = access.access(first, 2);
+    output[row] = feature;
+}
 ```
 
 ## Related APIs

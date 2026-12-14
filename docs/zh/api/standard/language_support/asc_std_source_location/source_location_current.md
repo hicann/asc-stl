@@ -79,37 +79,31 @@
 
 ## 调用示例
 
-`out` 指向可容纳 7 个 `int` 的全局内存。分别调用零到四个实参的形式。显式的空指针、行 71 和列 9 会原样保存。最后调用一个辅助函数，它以 current() 作为位置参数的默认值。BiSheng 捕获调用辅助函数的那一行。显式传入位置则直接转发原坐标。预期写入 `[1, 1, 1, 71, 9, 1, 71]`。
+### SIMT · 在共用的诊断函数中保留调用点
+
+诊断函数将 `current()` 用作默认实参。对步长 `[2, 0, -4]`，输出 `[0, L, L]`，`L` 是 Kernel 调用 `stride_error_line()` 的行号。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API constexpr s::source_location captured_by_helper(
-    s::source_location loc = s::source_location::current()) noexcept
+CANN_ASC_STL_API unsigned stride_error_line(
+    asc::std::source_location site = asc::std::source_location::current())
 {
-    return loc;
+    return site.line();
 }
 
-extern "C" __global__ __vector__ void example_source_location_source_location_current(__gm__ int* out)
+__global__ void trace_invalid_strides(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    constexpr unsigned expected = __LINE__ + 1;
-    constexpr auto captured = Location::current();
-    constexpr auto one = Location::current(nullptr);
-    constexpr auto two = Location::current(nullptr, nullptr);
-    constexpr auto three = Location::current(nullptr, nullptr, 71);
-    constexpr auto four = Location::current(nullptr, nullptr, 71, 9);
-    constexpr unsigned wrapper_line = __LINE__ + 1;
-    constexpr auto through_default = captured_by_helper();
-    out[0] = captured.line() == expected;
-    out[1] = one.file_name() == nullptr && one.function_name() != nullptr;
-    out[2] = two.file_name() == nullptr && two.function_name() == nullptr;
-    out[3] = three.line();
-    out[4] = four.column();
-    out[5] = through_default.line() == wrapper_line;
-    out[6] = captured_by_helper(four).line();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    if (values[i] <= 0) {
+        audit[i] = stride_error_line();
+    } else {
+        audit[i] = 0;
+    }
 }
 ```
 

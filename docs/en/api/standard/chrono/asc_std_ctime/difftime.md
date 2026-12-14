@@ -63,21 +63,24 @@ The implementation finds the magnitude of the integer difference before converti
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. The first time_t is the ending instant and the second is the start, both in seconds. Forward, reverse and equal inputs yield the double values 2, −2 and 0. The kernel checks their 64-bit representations. Expected output: `[1, 1, 1]`.
+### SIMT · Measure signed lag between adjacent samples
+
+Each record holds two sample offsets from the same origin. An origin of `2^54` seconds illustrates that subtracting the integers first preserves adjacent ticks. Offset pairs `[(4,5),(8,6)]` yield double-precision durations `[1.0,-2.0]`.
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_difftime(__gm__ int* out)
+__global__ void lag_in_seconds(const int* input, double* seconds, unsigned count)
 {
-    const s::time_t start = 10;
-    const s::time_t end = 12;
-    out[0] = s::bit_cast<unsigned long long>(s::difftime(end, start)) == 0x4000000000000000ULL;
-    out[1] = s::bit_cast<unsigned long long>(s::difftime(start, end)) == 0xc000000000000000ULL;
-    out[2] = s::bit_cast<unsigned long long>(s::difftime(start, start)) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::time_t origin = 1LL << 54;
+    const auto first = origin + input[2 * i];
+    const auto second = origin + input[2 * i + 1];
+    seconds[i] = asc::std::difftime(second, first);
 }
 ```
 

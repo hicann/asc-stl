@@ -49,15 +49,21 @@ using wstring_view = asc::std::basic_string_view<wchar_t>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 识别宽字符文件名后缀
+
+一个线程处理固定 6 个 wchar_t 的文件名字段。用宽字符字面量检查 .bin 后缀，返回 1 或 0，区分大小写。输入 L"aa.bin"、L"aa.txt" 得到 [1, 0]。长度均以 wchar_t 元素计。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void wide_file_tag(const wchar_t* input, unsigned* output, unsigned count)
 {
-    asc::std::wstring_view text(L"abc");
-    return text.size() == 3 && text[1] == L'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wstring_view filename(input + 6 * i, 6);
+    output[i] = filename.ends_with(L".bin");
 }
 ```
 

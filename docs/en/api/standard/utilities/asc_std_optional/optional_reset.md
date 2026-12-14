@@ -57,16 +57,26 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Invalidate the plan for a zero-width task
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[-1],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_reset(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    value.reset();
-    return !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> plan(raw);
+    if (raw == 0) {
+        plan.reset();
+    }
+    output[i] = plan.value_or(-1);
 }
 ```
 

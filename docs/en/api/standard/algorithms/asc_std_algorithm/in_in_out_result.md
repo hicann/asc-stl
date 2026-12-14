@@ -57,14 +57,27 @@ When each field is convertible, the result can be converted by copying an lvalue
 
 ## Example
 
+### SIMT · Record the output extent of a binary transform
+
+Add two pairs of channel residuals and use the result object’s output iterator to record their count in the third slot. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[6, 4, 2], [3, 4, 2]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void consume_in_in_out_result(const int* input, int* output, unsigned count)
 {
-    int source[1]{}, output[1]{};
-    asc::std::ranges::in_in_out_result<int*, int*, int*> result{source, source, output};
-    return result.in1 == source && result.in2 == source && result.out == output;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int left[2] = {values[0], values[1]}, right[2] = {values[2], values[3]};
+    int* dest = output + 3 * i;
+    const asc::std::ranges::in_in_out_result<int*, int*, int*> merged =
+        asc::std::ranges::transform(left, right, dest, [](int a, int b) { return a + b; });
+    dest[2] = static_cast<int>(merged.out - dest);
 }
 ```
 

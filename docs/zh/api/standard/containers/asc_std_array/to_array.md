@@ -99,33 +99,53 @@ template<typename T, size_t Size> constexpr array<remove_cv_t<T>, Size> to_array
 
 ## 调用示例
 
-`out` 指向可容纳 5 个 `int` 的全局内存。左值重载把 const int[2] 复制成可写的 array<int,2>；改写副本不会改变源数组。右值重载逐个移动 item，示例的移动构造显式将源值改成 −1，因此能区分复制和移动。预期写入 `[3, -2, 2, 9, -1]`。
+### SIMD 编程
+
+将内建的通道映射表转换成固定长度 array。输入平面为 R、G、B，映射 {1, 2, 0} 让三个输出核依次搬运 G、B、R。左值重载从 const unsigned[3] 取得元素与长度，生成独立的 array<unsigned, 3>。
+
+每个块有 8 个连续的 `unsigned`。输入和输出是独立的 32 字节对齐缓冲区，每个输出块启动一个核。搬入完成后才由 MTE3 写回该块。
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void rotate_channel_order(__gm__ unsigned* input, __gm__ unsigned* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    const unsigned mapping[] = {1, 2, 0};
+    const auto order = asc::std::to_array(mapping);
+    const unsigned source = order[tile];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每个线程将一个 RGB 像素的局部内建数组交给 to_array 的右值重载，再用整数权重 [1, 2, 1] 做加权平均。右值重载从每个源元素移动构造目标元素；unsigned 的值转入对应通道。通道值应在 [0, 255]。输入 (8, 16, 24)、(4, 12, 20) 输出 [16, 12]。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/array>
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct item {
-    int value;
-    CANN_ASC_STL_API explicit item(int n) : value(n) {}
-    item(const item&) = delete;
-    CANN_ASC_STL_API item(item&& other) : value(other.value) { other.value = -1; }
-};
-
-extern "C" __global__ __vector__ void example_array_to_array(__gm__ int* out)
+__global__ void gray_from_rgb(const unsigned* input, unsigned* output, unsigned count)
 {
-    const int input[] = {3, 8};
-    auto copy = s::to_array(input);
-    copy[0] = -2;
-    item moving[] = {item(5), item(9)};
-    auto moved = s::to_array(s::move(moving));
-    out[0] = input[0];
-    out[1] = copy[0];
-    out[2] = copy.size();
-    out[3] = moved.back().value;
-    out[4] = moving[1].value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* p = input + 3 * i;
+    unsigned channels[] = {p[0], p[1], p[2]};
+    const auto rgb = asc::std::to_array(asc::std::move(channels));
+    output[i] = (rgb[0] + 2 * rgb[1] + rgb[2]) / 4;
 }
 ```
 

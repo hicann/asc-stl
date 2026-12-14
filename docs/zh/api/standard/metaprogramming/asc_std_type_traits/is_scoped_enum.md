@@ -47,21 +47,31 @@ template<class T> struct is_scoped_enum;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：按枚举模式组合特征
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_scoped_enum {
+enum class Blend : unsigned { add, subtract };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    enum class scoped { yes };
-    enum unscoped { no };
-    // 正例：enum class 定义的是限定作用域枚举
-    static_assert(asc::std::is_scoped_enum<scoped>::value);
-    static_assert(asc::std::is_scoped_enum_v<scoped>);
-    // 反例：非限定作用域枚举与 int 不是限定作用域枚举
-    static_assert(!asc::std::is_scoped_enum_v<unscoped>);
-    static_assert(!asc::std::is_scoped_enum_v<int>);
+    static_assert(asc::std::is_scoped_enum<Blend>::value);
+    const auto mode = x < 0 ? Blend::subtract : Blend::add;
+    return mode == Blend::add ? x + y : x - y;
+}
+}
+
+__global__ void run_is_scoped_enum(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_scoped_enum::evaluate(left[i], right[i]);
+    }
 }
 ```
 

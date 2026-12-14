@@ -48,15 +48,34 @@ inline constexpr size_t variant_npos = static_cast<size_t>(-1);
 
 ## Example
 
-The following Host example demonstrates this interface with concrete inputs and a checkable result.
+### Host · Recover after a failed host layout change
+
+On the host, switch an integer layout to a checked width. A zero width throws during construction. Confirm the valueless state and sentinel index, then recover an active integer layout.
 
 ```cpp
 #include <asc/std/variant>
 
-bool example()
+struct InvalidLayout {};
+struct CheckedWidth {
+    explicit CheckedWidth(int width)
+    {
+        if (width <= 0) {
+            throw InvalidLayout{};
+        }
+    }
+};
+
+bool recover_host_layout_variant_npos()
 {
-    static_assert(asc::std::variant_npos == static_cast<asc::std::size_t>(-1));
-    return true;
+    asc::std::variant<int, CheckedWidth> layout(8);
+    try {
+        layout.emplace<1>(0);
+        return false;
+    } catch (const InvalidLayout&) {
+        const bool missing = layout.valueless_by_exception() && layout.index() == asc::std::variant_npos;
+        layout.emplace<0>(4);
+        return missing && asc::std::get<int>(layout) == 4;
+    }
 }
 ```
 

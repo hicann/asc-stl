@@ -46,19 +46,23 @@
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：标记不可用的归一化结果
+
+每个 SIMT 线程处理一项记录。 输入示例 [0, 2, 4]，输出约为 [1, 0, 0]。
 
 ```cpp
 #include <asc/std/cmath>
 
-#ifndef NAN
-#error "NAN is required by this public Header"
-#endif
-
-bool verify_example()
+__global__ void calculate_nan(const float* input, float* output, unsigned count)
 {
-    const float value = NAN;
-    return value != value && asc::std::isnan(value);
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T normalized = x == T(0) ? NAN : T(1) / x;
+    output[i] = static_cast<T>(asc::std::isnan(normalized));
 }
 ```
 

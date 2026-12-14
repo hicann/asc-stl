@@ -46,23 +46,27 @@ template<class T> struct is_polymorphic;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### Host 编程：管理 Host 侧校准策略
+
+在 Host 建立算子前检查多态策略接口，然后通过基类调用具体校准策略。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
 {
-    struct base {
-        virtual ~base() = default;
+    struct Gain final : Policy {
+        int apply(int x) const override { return x * 2; }
     };
-    struct plain {};
-    // 正例：含虚函数的类是多态类型
-    static_assert(asc::std::is_polymorphic<base>::value);
-    static_assert(asc::std::is_polymorphic_v<base>);
-    // 反例：普通结构与标量类型都不是多态类型
-    static_assert(!asc::std::is_polymorphic_v<plain>);
-    static_assert(!asc::std::is_polymorphic_v<int>);
+    static_assert(asc::std::is_polymorphic<Policy>::value);
+    const Gain gain{};
+    const Policy* active = &gain;
+    return active->apply(3) == 6 && active->apply(-2) == -4;
 }
 ```
 

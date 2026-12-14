@@ -75,53 +75,24 @@ template<size_t Size> struct hash<asc::std::bitset<Size>>;
 
 ## 调用示例
 
-以下Host示例使用两个`id`相同、`cache`不同的相等键；自定义哈希只处理参与相等判断的`id`。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。检查请求和缓存键相同时是否使用同一哈希值。相等性检查避免不同键因碰撞而误命中。 输入 (15,6)、(255,255)、(0,1) 得到 [0, 1, 0]。
 
 ```cpp
 #include <asc/std/bitset>
-#include <asc/std/functional>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-struct example_key {
-    int id;
-    int cache;
-    friend bool operator==(const example_key& left, const example_key& right) noexcept
-    {
-        return left.id == right.id;
-    }
-};
-
-struct example_hash {
-    asc::std::size_t operator()(const example_key& value) const noexcept
-    {
-        return asc::std::hash<int>{}(value.id);
-    }
-};
-
-struct example_equal {
-    bool operator()(const example_key& left, const example_key& right) const noexcept
-    {
-        return left == right;
-    }
-};
-
-static_assert(asc::std::is_trivially_copyable_v<example_key>);
-
-bool example_key_hash()
+__global__ void channels_hash(const unsigned* input, unsigned* output, unsigned count)
 {
-    const example_key first{7, 1};
-    const example_key second{7, 99};
-    const example_hash key_hash;
-    return first == second && first.cache != second.cache
-        && key_hash(first) == key_hash(second);
-}
-
-bool example()
-{
-    const asc::std::bitset<8> first_bits(5), second_bits(5);
-    const asc::std::hash<asc::std::bitset<8>> bits_hash;
-    return first_bits == second_bits && bits_hash(first_bits) == bits_hash(second_bits)
-        && example_key_hash();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels key(input[2 * row]);
+    const auto hash = asc::std::hash<Channels>{};
+    output[row] = requested == available && hash(key) == hash(available);
 }
 ```
 

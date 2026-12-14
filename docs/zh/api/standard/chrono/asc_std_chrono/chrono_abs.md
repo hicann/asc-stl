@@ -69,15 +69,20 @@ template<class Rep, class Period> [[nodiscard]] constexpr duration<Rep, Period> 
 
 ## 调用示例
 
-以下片段用具体对象展示本页调用。
+输入相对窗口起点的毫秒偏移，计算无符号方向的偏差幅度，输出毫秒。 输入 [1500, 2500, -1500]，按行输出 [1500, 2500, 1500]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_abs(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::abs(chrono::seconds{-3}).count() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::milliseconds tick{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::abs(tick).count());
 }
 ```
 

@@ -38,23 +38,27 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。此宏取 1，提供基于计数器的 Philox 引擎。两个预定义类型分别采用 32 位和 64 位字。philox4x32 的 round_count 表明每次变换执行 10 轮。预期写入 `[32, 64, 10]`。
+以每行独立的种子生成确定性的采样字节。启用 Philox 时取第一随机字的低 8 位；没有同一生成器的构建输出 -1，要求调用方提供采样值。 输入 [0, 1, 2]，输出 [213, 112, 197]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_PHILOX
 #include <asc/std/random>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_philox(__gm__ int* out)
+__global__ void select_has_philox(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_PHILOX
-    out[0] = s::philox4x32::word_size;
-    out[1] = s::philox4x64::word_size;
-    out[2] = s::philox4x32::round_count;
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_PHILOX
+    asc::std::philox4x32 generator(static_cast<unsigned>(input[row]));
+    output[row] = static_cast<int>(generator() & 255u);
+#else
+    output[row] = -1;
+#endif
 }
 ```
 

@@ -66,18 +66,24 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. The result counts bits needed to represent the value. Binary 1000 needs four bits. Expected output in order: `[0, 1, 4]`.
+### SIMT programming: Choose the width of packed indices
+
+Each thread chooses the number of bits needed to encode bin indices for one histogram. The largest index is `bins - 1`. An empty histogram is handled before subtraction. A single bin has a constant index of zero and needs no index bits. Bin counts `[0, 1, 8, 9]` give widths `[0, 0, 3, 4]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_width(__gm__ int* out)
+__global__ void choose_index_width(const unsigned* bin_counts, int* widths, unsigned count)
 {
-    out[0] = s::bit_width(static_cast<unsigned char>(0));
-    out[1] = s::bit_width(static_cast<unsigned char>(1));
-    out[2] = s::bit_width(static_cast<unsigned char>(8));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned bins = bin_counts[i];
+    widths[i] = bins == 0 ? 0 : asc::std::bit_width(bins - 1);
 }
 ```
 

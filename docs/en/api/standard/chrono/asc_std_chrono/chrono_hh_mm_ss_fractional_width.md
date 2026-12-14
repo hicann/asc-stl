@@ -48,13 +48,23 @@ inline constexpr unsigned fractional_width_of =
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each record supplies a known millisecond count. Check for three fractional digits and emit the subsecond remainder. Inputs [3661234, -2500, 0] produce [234, 500, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-static_assert(asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>::fractional_width == 3);
-static_assert(asc::std::chrono::hh_mm_ss<asc::std::chrono::seconds>::fractional_width == 0);
+__global__ void schedule_chrono_hh_mm_ss_fractional_width(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Parts = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
+    const Parts parts{asc::std::chrono::milliseconds{input[row]}};
+    static_assert(Parts::fractional_width == 3);
+    output[row] = static_cast<int>(parts.subseconds().count());
+}
 ```
 
 ## Related APIs

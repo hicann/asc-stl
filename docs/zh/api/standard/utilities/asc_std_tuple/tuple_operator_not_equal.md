@@ -65,20 +65,24 @@ template<class... Left, class... Right> constexpr bool asc::std::operator!=(cons
 
 ## 调用示例
 
-以下Host片段使用具体数值类型演示调用；状态与参数须满足本页约束。
+### SIMT · 比较二维稀疏坐标
+
+每条记录的前后两对整数是两个坐标，按元组规则比较并发布掩码。 一维网格每线程处理一条。输入 `[[1,8,2,0],[1,8,1,8],[2,1,1,8]]` 得到 `[[1],[0],[1]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_tuple_operator_not_equal(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, int> left(1, 2), right(3, 4);
-    return (left != right);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto a = asc::std::make_tuple(row[0], row[1]);
+    const auto b = asc::std::make_tuple(row[2], row[3]);
+    output[i] = a != b;
 }
 ```
 

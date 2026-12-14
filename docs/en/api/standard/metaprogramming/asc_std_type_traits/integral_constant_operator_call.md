@@ -57,16 +57,30 @@ No parameters.
 
 ## Example
 
-The following Host snippet checks the invocation result of the constant wrapper against an independent expected value.
+### SIMT programming: Flatten fixed-width descriptor indices
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-constexpr auto example()
+namespace traits_integral_constant_operator_call {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    return asc::std::integral_constant<int, 3>{}();
+    using Width = asc::std::integral_constant<unsigned, 4>;
+    return x * static_cast<T>(Width{}()) + y;
 }
-static_assert(example() == 3);
+}
+
+__global__ void run_integral_constant_operator_call(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_integral_constant_operator_call::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

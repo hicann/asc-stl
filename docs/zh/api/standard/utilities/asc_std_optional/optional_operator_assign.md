@@ -165,16 +165,26 @@ template<class U> constexpr asc::std::optional& operator=(const asc::std::option
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 覆盖默认通道限额
+
+每条记录提供一个非负的工作参数；输出保存本次配置操作后的结果。 一维网格每线程处理一条。输入 `[[0],[4],[8]]` 得到 `[[3],[4],[8]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    value = asc::std::nullopt;
-    return !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> limit(3);
+    if (raw > 0) {
+        limit = raw;
+    }
+    output[i] = *limit;
 }
 ```
 

@@ -64,21 +64,22 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。两个 const char* 指向 ab 与 ac。第二个字符决定顺序，只比较返回值的正负。限定为 1 个或 0 个字符时检测不到差异。预期写入 `[1, 1, 0, 0]`。
+### SIMT 编程：按协议前缀分派记录
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每条二进制记录的头部恰有 6 个可读字节，无需带字符串终止符。只比较前 3 个字节与 `"V2:"`、`"V1:"`，避免扫描记录之外的数据。头部 `"V2:abc"`、`"V2x123"`、`"V1:abc"` 得到 `[2,0,1]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strncmp(__gm__ int* out)
+__global__ void select_packet_version(const char* headers, unsigned* version, unsigned count)
 {
-    const char a[] = {'a', 'b', '\0'};
-    const char b[] = {'a', 'c', '\0'};
-    out[0] = s::strncmp(a, b, 2) < 0;
-    out[1] = s::strncmp(b, a, 2) > 0;
-    out[2] = s::strncmp(a, b, 1);
-    out[3] = s::strncmp(a, b, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto header = headers + 6 * i;
+    version[i] = asc::std::strncmp(header, "V2:", 3) == 0 ? 2u
+               : asc::std::strncmp(header, "V1:", 3) == 0 ? 1u : 0u;
 }
 ```
 

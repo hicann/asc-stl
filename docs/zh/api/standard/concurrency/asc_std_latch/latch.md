@@ -58,27 +58,35 @@ public:
 
 ## 调用示例
 
-用一个 SIMT 线程执行。`out` 指向可写入 3 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。初始计数 2 表示还需要两次到达。单个 SIMT 线程先减 1，此时未完成；在最后一次到达时调用 arrive_and_wait() 使计数归零，等待随即返回。所有观察均发生在对象析构前。预期写入 `[0, 0, 1]`。
+### SIMT 编程：合并两段行和
+
+线程 0 和 1 各计算相邻两个输入的和，分别写入两个临时槽后报告到达。线程 0 收齐两段结果后写出整行之和。输入 `[2,5,7,3]` 输出 17。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::latch)` 与 `alignof(asc::std::latch)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
-#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch(int* out, void* storage)
+__global__ void sum_row_halves(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::latch;
-    static_assert(!s::is_copy_constructible_v<Counter>);
-    static_assert(!s::is_copy_assignable_v<Counter>);
-    auto* gate = ::new (storage) Counter(2);
-    out[0] = gate->try_wait();
-    gate->count_down();
-    out[1] = gate->try_wait();
-    gate->arrive_and_wait();
-    out[2] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane < 2) {
+        partials[lane] = input[2 * lane] + input[2 * lane + 1];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->wait();
+        output[0] = partials[0] + partials[1];
+        gate->~latch();
+    }
 }
 ```
 

@@ -42,19 +42,23 @@
 
 ## 调用示例
 
-`out` 指向能容纳 2 个 `int` 的全局内存。宏 PTRDIFF_MAX 给出 ptrdiff_t 的上限。最大值为正数。它与最小值相加等于 −1，该运算在可表示范围内。预期写入 `[1, 1]`。
+### SIMT 编程：检查元素间距
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。将非负的元素间距元数据转为 `ptrdiff_t`，供后续区间算法使用。仅当距离至多为 `PTRDIFF_MAX` 时转换，否则写 −1。对 `[0,PTRDIFF_MAX,UINT64_MAX]`，950PR 输出 `[0,PTRDIFF_MAX,-1]`。这里不执行指针减法。
 
 ```cpp
 #include <asc/std/cstdint>
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_ptrdiff_max(__gm__ int* out)
+__global__ void check_element_distances(const asc::std::uint64_t* distances, asc::std::ptrdiff_t* signed_distances, unsigned count)
 {
-    constexpr s::ptrdiff_t high = PTRDIFF_MAX;
-    out[0] = high > 0;
-    out[1] = high + PTRDIFF_MIN == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto distance = distances[i];
+    signed_distances[i] = distance <= static_cast<asc::std::uintmax_t>(PTRDIFF_MAX)
+                        ? static_cast<asc::std::ptrdiff_t>(distance) : -1;
 }
 ```
 

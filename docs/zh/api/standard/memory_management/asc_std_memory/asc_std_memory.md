@@ -8,6 +8,10 @@
 #include <asc/std/memory>
 ```
 
+[allocate_at_least](allocate_at_least.md) 用实际返回容量管理分块暂存区，[construct_at](construct_at.md) 在指定位置构造范围记录，[uninitialized_move_n](uninitialized_move_n.md) 迁移仅移动的分块记录。[pointer_traits](pointer_traits.md) 展示自定义分块句柄。
+
+在 SIMD 示例中，分块记录给出每行的有效元素数，矢量核据此将有效前缀从 GM 经 UB 搬到输出行。SIMT 示例中每个线程独立计算一个分块的有效长度。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

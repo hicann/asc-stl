@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the natural logar
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute log-compressed nonnegative counts
+
+Each SIMT thread processes one record. Example input [0, 0.125, 3] yields approximately [0, 0.11778, 1.3863].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_log1pf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::log1pf(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::log1pf(x));
 }
 ```
 

@@ -66,18 +66,40 @@ void reserve(size_type requested);
 
 ## 调用示例
 
-以下Host示例给出具体输入并检查结果；底层对象与存储在检查期间仍有效。
+每线程读取一个 4 字节 ASCII 标签，遇到零就结束。每行的字符串对象、分配器状态及 64 字节存储都在 GM；调用者须提供按 RowStorage 对齐且至少 count × sizeof(RowStorage) 字节的工作区。预留将来追加路径组件的空间，再写入当前标签，报告当前长度。 输入 “ab”、填满字段的 “xyzz”、全零字段，得到 [2, 4, 0]。
 
 ```cpp
-#include <memory>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+struct RowStorage {
+    alignas(16) unsigned char bytes[64];
+    asc::monotonic_arena arena;
+    alignas(Label) unsigned char object[sizeof(Label)];
+};
+
+__global__ void labels_basic_string_reserve(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    ::std::allocator<char> allocator;
-    asc::std::basic_string<char, asc::std::char_traits<char>, ::std::allocator<char>> value("abc", allocator);
-    value.reserve(32);
-    return value.capacity() >= 32 && value.size() == 3 && value[0] == 'a' && value.c_str()[3] == '\0';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    auto& tag = *::new (storage->object) Label{Alloc{storage->arena}};
+    tag.reserve(32);
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    output[row] = static_cast<int>(tag.size());
+    tag.~Label();
 }
 ```
 

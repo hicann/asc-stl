@@ -60,20 +60,30 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。int 和 int* 都可默认初始化、复制并比较相等。Record 可默认初始化和复制，却没有相等运算。预期写入 `[1, 0, 1]`。
+### SIMT 编程：用后备值填补空标签
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-
-extern "C" __global__ __vector__ void example_concepts_regular(__gm__ int* out)
+namespace concept_regular {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::regular<int>;
-    out[1] = s::regular<Record>;
-    out[2] = s::regular<int*>;
+    static_assert(asc::std::regular<T>);
+    T identity{};
+    return x == identity ? y : x;
+}
+}
+
+__global__ void apply_regular(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_regular::select(left[i], right[i]);
+    }
 }
 ```
 

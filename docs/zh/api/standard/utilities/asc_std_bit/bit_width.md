@@ -66,18 +66,24 @@ template<class T> [[nodiscard]] constexpr int bit_width(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。返回表示输入所需的二进制位数。8 写作 1000，需要 4 位。预期依次写入 `[0, 1, 4]`。
+### SIMT 编程：确定局部索引编码位数
+
+每个线程为一张有 `bins` 个桶的直方图计算桶号所需的位数。最大桶号是 `bins - 1`。先排除空直方图，避免无符号下溢；只有一个桶时总是取 0，也无需存储索引位。输入桶数 `[0, 1, 8, 9]`，输出 `[0, 0, 3, 4]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_width(__gm__ int* out)
+__global__ void choose_index_width(const unsigned* bin_counts, int* widths, unsigned count)
 {
-    out[0] = s::bit_width(static_cast<unsigned char>(0));
-    out[1] = s::bit_width(static_cast<unsigned char>(1));
-    out[2] = s::bit_width(static_cast<unsigned char>(8));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned bins = bin_counts[i];
+    widths[i] = bins == 0 ? 0 : asc::std::bit_width(bins - 1);
 }
 ```
 

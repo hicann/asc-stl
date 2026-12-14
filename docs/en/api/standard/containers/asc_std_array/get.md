@@ -1030,73 +1030,82 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 ## Example
 
-The kernel writes 41 integers to `out` in global memory. Each group of four accesses the same element through a mutable lvalue, const lvalue, mutable rvalue and const rvalue. Index lookup reads the last array element, a tuple element, a pair element, the imaginary part and the active variant alternative. Type lookup selects the unique short in the tuple or variant, and the first or second member of the pair by its type. Reading the references leaves the elements intact. The last five outputs use value-returning overloads for the second constant in an integer sequence and the endpoints of lvalue and temporary subranges. The past-the-end pointer is used only for a distance. Expected output: `[7, 7, 7, 7, 2, 2, 2, 2, 11, 11, 11, 11, 13, 13, 13, 13, 13, 13, 13, 13, 17, 17, 17, 17, 23, 23, 23, 23, 29, 29, 29, 29, 29, 29, 29, 29, -6, 31, 2, 31, 2]`.
+### SIMD programming
+
+Transpose a 2 × 2 tile grid. Each core derives its output coordinates, then swaps row and column with the compile-time indices get<1> and get<0> to locate the source tile. The output tile order is 0, 2, 1, 3.
+
+Each tile contains eight consecutive unsigned values. Use separate 32-byte-aligned buffers and launch one core per output tile. MTE3 writes the tile after the input transfer completes.
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/tuple>
-#include <asc/std/utility>
-#include <asc/std/complex>
-#include <asc/std/variant>
-#include <asc/std/type_traits>
-#include <asc/std/ranges>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-template<asc::std::size_t I, class T>
-CANN_ASC_STL_API void read_index(T& value, __gm__ int* out)
+__global__ __vector__ void transpose_tile_grid(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    const T& cv = value;
-    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
-    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
-    out[0] = static_cast<int>(s::get<I>(value));
-    out[1] = static_cast<int>(s::get<I>(cv));
-    out[2] = static_cast<int>(s::get<I>(s::move(value)));
-    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
-}
-
-template<class I, class T>
-CANN_ASC_STL_API void read_type(T& value, __gm__ int* out)
-{
-    const T& cv = value;
-    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
-    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
-    out[0] = static_cast<int>(s::get<I>(value));
-    out[1] = static_cast<int>(s::get<I>(cv));
-    out[2] = static_cast<int>(s::get<I>(s::move(value)));
-    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
-}
-
-extern "C" __global__ __vector__ void example_array_get(__gm__ int* out)
-{
-    s::array<int, 2> a{{3, 7}};
-    s::tuple<int, short> t{2, static_cast<short>(11)};
-    s::pair<int, short> p{13, static_cast<short>(17)};
-    s::complex<float> z{19.0F, 23.0F};
-    s::variant<int, short> v(s::in_place_index<1>, static_cast<short>(29));
-    read_index<1>(a, out);
-    read_index<0>(t, out + 4);
-    read_type<short>(t, out + 8);
-    read_index<0>(p, out + 12);
-    read_type<int>(p, out + 16);
-    read_type<short>(p, out + 20);
-    read_index<1>(z, out + 24);
-    read_index<1>(v, out + 28);
-    read_type<short>(v, out + 32);
-    s::integer_sequence<int, 4, -6, 8> seq;
-    out[36] = s::get<1>(seq);
-    int raw[] = {31, 37};
-    const s::ranges::subrange<int*> bounds(raw + 0, raw + 2);
-    out[37] = *s::get<0>(bounds);
-    out[38] = s::get<1>(bounds) - raw;
-    out[39] = *s::get<0>(s::ranges::subrange<int*>(raw + 0, raw + 2));
-    out[40] = s::get<1>(s::ranges::subrange<int*>(raw + 0, raw + 2)) - raw;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    const asc::std::array<unsigned, 2> position{{tile / 2, tile % 2}};
+    const unsigned source = asc::std::get<1>(position) * 2 + asc::std::get<0>(position);
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
 }
 ```
+
+### SIMT programming
+
+Each thread computes the nonnegative width of one box. A writable get<1> clamps the right edge to the left edge. The forwarding helper reads an endpoint from either an lvalue or an rvalue, preserving const qualification before copying the unsigned coordinate. Pairs (3, 8) and (7, 5) yield [5, 0].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
+
+```cpp
+#include <asc/std/array>
+#include <asc/std/utility>
+
+template <unsigned Index, class Bounds>
+CANN_ASC_STL_API unsigned endpoint(Bounds&& box)
+{
+    return asc::std::get<Index>(asc::std::forward<Bounds>(box));
+}
+
+__global__ void box_width(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 2> bounds{{input[2 * i], input[2 * i + 1]}};
+    const auto& read = bounds;
+    if (endpoint<1>(read) < endpoint<0>(read)) {
+        asc::std::get<1>(bounds) = endpoint<0>(read);
+    }
+    output[i] = endpoint<1>(asc::std::move(bounds)) - endpoint<0>(read);
+}
+```
+
+The forwarding helper accepts each of the four array argument forms. For direct calls below, `a` is an `asc::std::array<unsigned, 2>` and `ca` is a const reference to it.
+
+| Call | Return type |
+| --- | --- |
+| `asc::std::get<0>(a)` | `unsigned&` |
+| `asc::std::get<0>(ca)` | `const unsigned&` |
+| `asc::std::get<0>(asc::std::move(a))` | `unsigned&&` |
+| `asc::std::get<0>(asc::std::move(ca))` | `const unsigned&&` |
+
+For other object types, select an overload as follows and include the header for that type.
+
+| Object | Example calls | Result |
+| --- | --- | --- |
+| `asc::std::tuple<unsigned, short> tile` | `asc::std::get<0>(tile)`, `asc::std::get<short>(tile)` | First element or unique element of type `short`. |
+| `asc::std::pair<unsigned, short> tile` | `asc::std::get<1>(tile)`, `asc::std::get<unsigned>(tile)`, `asc::std::get<short>(tile)` | Second element by index, or either element by type. |
+| `asc::std::variant<unsigned, short> value` | `asc::std::get<1>(value)`, `asc::std::get<short>(value)` | Requires `short` to be the active alternative. |
+| `asc::std::complex<float> z` | `asc::std::get<0>(z)`, `asc::std::get<1>(z)` | Real and imaginary components. |
+| `asc::std::integer_sequence<int, 4, 8> strides` | `asc::std::get<1>(strides)` | Compile-time constant 8 returned by value. |
+| `asc::std::ranges::subrange<int*> tile` | `asc::std::get<0>(tile)`, `asc::std::get<1>(tile)` | Beginning and end returned by value. |
 
 ## Related APIs
 

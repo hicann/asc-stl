@@ -112,28 +112,24 @@ template <class ForwardIterator, class T>
 
 ## 调用示例
 
-以下 Host 示例在按键排序的表中为一批查询定位候选行。每个返回区间包含全部匹配行，
-包括重复键；未命中的键在其插入位置得到零个候选。SIMT 算子可以让每个线程处理一个查询，
-`equal_range` 本身仍在线程内部顺序执行。
+### SIMT · 定位同类特征的完整区间
+
+输入类号按非降序排列，输出类号 2 的半开区间端点。一维网格每线程处理一行。输入行 `[1, 2, 2, 4], [3, 4, 5, 6]` 的结果为 `[1, 3], [0, 0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_equal_range(const int* input, int* output, unsigned count)
 {
-    int row_keys[6] = {2, 2, 2, 5, 5, 9};
-    int queries[4] = {2, 4, 9, 10};
-    int begins[4] = {}, ends[4] = {}, counts[4] = {};
-    for (int i = 0; i < 4; ++i) {
-        const auto rows = asc::std::equal_range(row_keys, row_keys + 6, queries[i]);
-        begins[i] = static_cast<int>(rows.first - row_keys);
-        ends[i] = static_cast<int>(rows.second - row_keys);
-        counts[i] = ends[i] - begins[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    return begins[0] == 0 && ends[0] == 3 && counts[0] == 3 &&
-        begins[1] == 3 && ends[1] == 3 && counts[1] == 0 &&
-        begins[2] == 5 && ends[2] == 6 && counts[2] == 1 &&
-        begins[3] == 6 && ends[3] == 6 && counts[3] == 0;
+    const int* row = input + 4 * i;
+    const auto range = asc::std::equal_range(row, row + 4, 2);
+    output[2 * i] = static_cast<int>(range.first - row);
+    output[2 * i + 1] = static_cast<int>(range.second - row);
 }
 ```
 

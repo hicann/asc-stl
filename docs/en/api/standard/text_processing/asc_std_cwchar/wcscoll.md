@@ -64,19 +64,22 @@ int wcscoll(const wchar_t* left, const wchar_t* right) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Order filter names under the fixed locale
+
+Compare two terminated wide strings to choose a stable ordering, keeping the left item on a tie. Use a one-dimensional grid with one thread per row. `[65,0,0,66,0,0,90,0,0,65,0,0,65,0,0,65,0,0]` gives `[0,1,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right)
+__global__ void order_filter_names(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscoll(left, right);
-}
-
-bool verify_example()
-{
-    return example(L"abc", L"abc") == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* pair = input + 6 * i;
+    output[i] = asc::std::wcscoll(pair, pair + 3) <= 0 ? 0 : 1;
 }
 ```
 

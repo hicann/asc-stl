@@ -55,15 +55,24 @@ template<class T> struct variant_size<const volatile T> : variant_size<T> {};
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Validate encoded alternative IDs
+
+Negative IDs and IDs at or beyond the alternative count are invalid. One thread handles each record. Input `[[-1],[0],[1],[2]]` gives `[[0],[1],[1],[0]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_size(const int* input, int* output, unsigned count)
 {
-    static_assert(asc::std::variant_size<asc::std::variant<int, float>>::value == 2);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Parameter = asc::std::variant<int, float>;
+    constexpr auto alternatives = asc::std::variant_size<Parameter>::value;
+    output[i] = raw >= 0 && static_cast<unsigned>(raw) < alternatives;
 }
 ```
 

@@ -38,24 +38,28 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1。将 4 个连续 int 解释为 2 行 2 列，不复制数组。第二维的长度为 2；从零开始计数，第 1 行第 0 列是 6。预期写入 `[2, 6]`。
+将同一行的原值和两倍值视为 1×2 特征，取第二个通道。备用路径用相同的行优先偏移。 输入 [3, 0, 7]，输出 [6, 0, 14]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_MDSPAN
 #include <asc/std/mdspan>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_mdspan(__gm__ int* out)
+__global__ void select_has_mdspan(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_MDSPAN
-    int cells[]{2, 4, 6, 8};
-    s::mdspan<int, s::extents<int, 2, 2>> grid(cells);
-    out[0] = grid.extent(1);
-    out[1] = grid(1, 0);
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int fields[] = {input[row], input[row] * 2};
+#if CANN_ASC_STL_HAS_MDSPAN
+    asc::std::mdspan<const int, asc::std::extents<int, 1, 2>> features(fields);
+    output[row] = features(0, 1);
+#else
+    output[row] = fields[1];
+#endif
 }
 ```
 

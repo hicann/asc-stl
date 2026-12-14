@@ -48,36 +48,56 @@ using value_type = T;
 
 ## Example
 
-The following snippet focuses on calling this interface; inputs, resources, and the execution context must satisfy the constraints on this page.
+Each thread reads four channel widths from one row. Zero marks a disabled channel. The caller provides a separate RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes, with room for four widths per row. Report the first enabled width. Empty rows yield zero. Rows [0,4,0,3], [1,0,2,0], [0,0,0,0] produce [4, 1, 0].
 
 ```cpp
 #include <asc/std/vector>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
+#include <asc/std/cstddef>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    int slots[4];
+    bool used;
 };
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
 
-using alias_type = typename asc::std::vector<int, example_allocator<int>>::value_type;
-static_assert(::std::is_same_v<alias_type, int>);
+__global__ void widths_value_type(const int* input, int* output, unsigned char* workspace, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    const Lengths& packed = lengths;
+    if (lengths.empty()) {
+        output[row] = 0;
+        return;
+    }
+    Lengths::value_type first = packed.front();
+    output[row] = first;
+}
 ```
 
 The corresponding complete project uses `C++17` and has been verified by Host compilation and execution.

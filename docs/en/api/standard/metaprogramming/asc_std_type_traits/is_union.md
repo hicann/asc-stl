@@ -46,23 +46,32 @@ template<class T> struct is_union;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Read the active index member of a descriptor
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the smaller candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_union {
+union Slot { int index; float gain; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    union sample_union {
-        int value;
-    };
-    struct sample_struct {};
-    // Positive example: sample_union defined with union is a union type
-    static_assert(asc::std::is_union<sample_union>::value);
-    static_assert(asc::std::is_union_v<sample_union>);
-    // Counterexample: struct and int are both not union types
-    static_assert(!asc::std::is_union_v<sample_struct>);
-    static_assert(!asc::std::is_union_v<int>);
+    static_assert(asc::std::is_union<Slot>::value);
+    Slot slot{};
+    slot.index = x;
+    return slot.index < y ? slot.index : y;
+}
+}
+
+__global__ void run_is_union(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_union::evaluate(left[i], right[i]);
+    }
 }
 ```
 

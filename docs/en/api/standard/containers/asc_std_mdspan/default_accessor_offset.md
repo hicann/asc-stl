@@ -62,17 +62,24 @@ constexpr data_handle_type offset(data_handle_type pointer, size_t index) const 
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+One thread handles each tile. Each input row holds four integer features. Extract the third channel into a sparse feature stream. Apply the offset policy after shifting to the second element.  Inputs [10,20,30,40], [50,60,70,80] yield [30, 70].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_default_accessor_offset(const int* input, int* output, unsigned count)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::default_accessor<int> accessor;
-    int* result = accessor.offset(values, 2);
-    return result == values + 2 && *result == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::default_accessor<const int>;
+    Features access;
+    const int* first = input + 4 * row;
+    auto tail = access.offset(first, 1);
+    Features::offset_policy shifted;
+    output[row] = shifted.access(tail, 1);
 }
 ```
 

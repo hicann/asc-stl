@@ -50,12 +50,32 @@ inline constexpr bool is_scoped_enum_v = is_scoped_enum<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Combine features according to an enum mode
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_scoped_enum_v<int>) == false);
+namespace traits_is_scoped_enum_v {
+enum class Blend : unsigned { add, subtract };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_scoped_enum_v<Blend>);
+    const auto mode = x < 0 ? Blend::subtract : Blend::add;
+    return mode == Blend::add ? x + y : x - y;
+}
+}
+
+__global__ void run_is_scoped_enum_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_scoped_enum_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

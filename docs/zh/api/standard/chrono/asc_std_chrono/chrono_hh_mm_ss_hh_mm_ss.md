@@ -72,16 +72,22 @@ explicit constexpr hh_mm_ss(Duration duration) noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条记录读取一个已知毫秒数。将拆分出的时分秒还原为带符号的毫秒数。 输入 [3661234, -2500, 0]，按行输出 [3661234, -2500, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_hh_mm_ss_hh_mm_ss(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::hh_mm_ss<asc::std::chrono::seconds> value{asc::std::chrono::seconds{3661}};
-    return value.to_duration().count() == 3661;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Parts = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
+    const Parts parts{asc::std::chrono::milliseconds{input[row]}};
+    const Parts::precision interval = parts.to_duration();
+    output[row] = static_cast<int>(interval.count());
 }
 ```
 

@@ -46,16 +46,22 @@ using sys_seconds = sys_time<seconds>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Advance each system timeline boundary by one second. Inputs [-1, 0, 2] produce [0, 1, 3] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_sys_seconds(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::sys_seconds point{asc::std::chrono::seconds{7}};
-    return point.time_since_epoch().count() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Edge = asc::std::chrono::sys_seconds;
+    const Edge start{asc::std::chrono::seconds{input[row]}};
+    const auto end = start + asc::std::chrono::seconds{1};
+    output[row] = static_cast<int>(end.time_since_epoch().count());
 }
 ```
 

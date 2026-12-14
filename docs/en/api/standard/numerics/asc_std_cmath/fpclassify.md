@@ -118,14 +118,59 @@ The return type is determined per prototype (`int`). Returns the classification 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute classification masks for imported floating-point payloads
+
+Each SIMT thread processes one record. Example input [0, +∞, NaN, 2, 1.4013e-45] yields approximately [0, 0, 0, 1, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_fpclassify(const float* input, float* output, unsigned count)
 {
-    return asc::std::fpclassify(1.0F) == FP_NORMAL;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::fpclassify(x) == FP_NORMAL);
+}
+```
+
+### SIMD programming: Calibrate a contiguous channel tile
+
+Each vector core reads one channel coefficient and classifies its value or sign in control code. Apply the resulting gain to eight contiguous floats.
+
+```cpp
+#include <asc/std/cmath>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_fpclassify_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_fpclassify_gain(__gm__ float* input, __gm__ float* scales,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const float scale = scales[tile];
+    const float gain = asc::std::fpclassify(scale) == FP_NORMAL ? scale : 0.0f;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_fpclassify_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

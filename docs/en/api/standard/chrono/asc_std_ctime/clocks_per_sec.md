@@ -48,16 +48,26 @@ The device header supplies the default only when the macro is undefined. The val
 
 ## Example
 
-The kernel writes 2 integers to `out` in global memory. This numeric macro takes no arguments. Check that the declared ticks per second is positive, then convert twice that count back to two seconds in the declared units. The device header supplies 1000000000L when no prior definition exists. This calculation does not measure a hardware frequency. Expected output: `[1, 2]`.
+### Host · Convert host packing CPU time to seconds
+
+Read the process CPU clock around packing work, check the checksum, and convert ticks to seconds using `CLOCKS_PER_SEC`. Device hardware counters have their own time base.
 
 ```cpp
 #include <asc/std/ctime>
 
-extern "C" __global__ __vector__ void example_ctime_clocks_per_sec(__gm__ int* out)
+bool measure_pack_cpu()
 {
-    constexpr long ticks_per_second = CLOCKS_PER_SEC;
-    out[0] = ticks_per_second > 0;
-    out[1] = static_cast<int>((2 * ticks_per_second) / ticks_per_second);
+    const auto begin = asc::std::clock();
+    volatile unsigned checksum = 0;
+    for (unsigned i = 0; i < 64; ++i) {
+        checksum = checksum + i;
+    }
+    const auto end = asc::std::clock();
+    if (begin == static_cast<asc::std::clock_t>(-1) || end < begin) {
+        return false;
+    }
+    const double seconds = static_cast<double>(end - begin) / CLOCKS_PER_SEC;
+    return seconds >= 0.0 && checksum == 2016;
 }
 ```
 

@@ -66,18 +66,24 @@ Returns a result object containing the iterator after processing the specified n
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Adjust two control channels
+
+Increment only the first two channels and retain the rest. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[5, 1, 2, 4], [2, 4, 2, 1]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_for_each_n(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto action = [](int& value) { ++value; };
-    auto result = asc::std::ranges::for_each_n(values, 4, action);
-    auto empty_result = asc::std::ranges::for_each_n(values, -4, action);
-    return result.in == values + 4 && empty_result.in == values && values[0] == 2 && values[3] == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::ranges::for_each_n(values, 2, [](int& x) { ++x; });
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

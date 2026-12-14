@@ -46,15 +46,23 @@ template<class... Types> class tuple;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 组合张量行描述符
+
+用二元组保存行号和步长，输出相应行的起始偏移。 一维网格每线程处理一条。输入 `[[3,8],[0,4]]` 得到 `[[24],[0]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, float> values(7, 2.0F);
-    return asc::std::get<0>(values) == 7 && asc::std::get<1>(values) == 2.0F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const asc::std::tuple<int, int> location(row[0], row[1]);
+    output[i] = asc::std::get<0>(location) * asc::std::get<1>(location);
 }
 ```
 

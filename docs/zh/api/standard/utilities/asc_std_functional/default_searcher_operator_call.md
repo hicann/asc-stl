@@ -61,23 +61,34 @@ template<class ForwardIterator2> asc::std::pair<ForwardIterator2, ForwardIterato
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；输入范围和对象须在使用期间有效。
+### SIMT 编程：定位通道标签序列
+
+每个输入字保存四个从低位到高位排列的四位标签。搜索相邻的 A、B 标签，返回起始索引，未命中时返回 4。
 
 ```cpp
 #include <asc/std/functional>
 
-decltype(auto) example(int* pattern, int* values)
+namespace functional_default_searcher_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    asc::std::default_searcher<int*> searcher(pattern, pattern + 2);
-    return searcher(values, values + 4);
+    const unsigned word = static_cast<unsigned>(x);
+    unsigned tags[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        tags[j] = (word >> (4 * j)) & 15u;
+    }
+    const unsigned marker[] = {10, 11};
+    const asc::std::default_searcher<const unsigned*> search(marker, marker + 2);
+    const auto match = search(tags, tags + 4);
+    return static_cast<int>(match.first - tags);
+}
 }
 
-bool verify_example()
+__global__ void apply_default_searcher_operator_call(const int* input, const int* parameter, int* output, unsigned count)
 {
-    int pattern[] = {2, 3};
-    int values[] = {1, 2, 3, 4};
-    const auto result = example(pattern, values);
-    return result.first == values + 1 && result.second == values + 3;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_default_searcher_operator_call::apply(input[i], parameter[i]);
+    }
 }
 ```
 

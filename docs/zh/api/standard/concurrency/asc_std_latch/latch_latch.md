@@ -56,25 +56,39 @@ constexpr explicit latch(ptrdiff_t expected) noexcept;
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可写 3 个 int 的全局内存。storage 是另一块全局内存，至少有 sizeof(Counter) 字节并满足 alignof(Counter)。初值为 0 时等待条件立即成立。析构后在原处用最大允许值重新构造，条件为假。一次扣除全部到达数后恰好归零，条件变为真。预期写入 `[1, 0, 1]`。
+### SIMT 编程：用实际参与的通道数初始化
+
+`channels` 在 0 至 4 之间。线程 0 用实际通道数初始化计数，恰好这么多个线程复制各自的通道贡献并到达。输入 `[4,6,2]`、通道数为 3 时输出 12；通道数为 0 时初始计数即为零，输出 0。临时数组至少能容纳四个整数。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::latch)` 与 `alignof(asc::std::latch)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_latch(int* out, void* storage)
+__global__ void sum_active_channels(const int* input, int* output, int* partials, void* storage, unsigned channels)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(0);
-    out[0] = gate->try_wait();
-    gate->~Counter();
-    gate = ::new (storage) Counter(Counter::max());
-    out[1] = gate->try_wait();
-    gate->count_down(Counter::max());
-    out[2] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(channels);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane < channels) {
+        partials[lane] = input[lane];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->wait();
+        int total = 0;
+        for (unsigned c = 0; c < channels; ++c) {
+            total += partials[c];
+        }
+        output[0] = total;
+        gate->~latch();
+    }
 }
 ```
 

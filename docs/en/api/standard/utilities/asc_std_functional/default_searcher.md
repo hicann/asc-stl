@@ -46,18 +46,34 @@ template<class ForwardIterator, class BinaryPredicate = asc::std::equal_to<>> cl
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Locate a channel-tag sequence
+
+A packed input word stores four four-bit tags from low to high. Find adjacent A and B tags. Return a starting index or four when absent.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_default_searcher {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int values[] = {1, 2, 3, 4};
-    int pattern[] = {2, 3};
-    asc::std::default_searcher<int*> searcher(pattern, pattern + 2);
-    auto result = searcher(values, values + 4);
-    return result.first == values + 1 && result.second == values + 3;
+    const unsigned word = static_cast<unsigned>(x);
+    unsigned tags[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        tags[j] = (word >> (4 * j)) & 15u;
+    }
+    const unsigned marker[] = {10, 11};
+    const asc::std::default_searcher<const unsigned*> search(marker, marker + 2);
+    const auto match = search(tags, tags + 4);
+    return static_cast<int>(match.first - tags);
+}
+}
+
+__global__ void apply_default_searcher(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_default_searcher::apply(input[i], parameter[i]);
+    }
 }
 ```
 

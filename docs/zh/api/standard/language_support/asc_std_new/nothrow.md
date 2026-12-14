@@ -46,27 +46,82 @@ inline constexpr nothrow_t nothrow{};
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。常量对象 nothrow 的类型是 const nothrow_t。示例的查找函数以该标签选择“失败返回空指针”的调用形式。已有的两个槽位中，下标 1 存放 9，下标 2 和 −1 越界。该函数只查询已有存储。预期写入 `[9, 1, 1]`。
+### SIMD 编程：读取可选通道偏置
+
+nothrow 标签选择返回指针的查找函数。通道不存在时返回空指针并保留原始样本。函数只访问已有的局部偏置表。输入 [8,1,5,-1] 输出 [6,5]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
 
 ```cpp
 #include <asc/std/new>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API int* find_slot(int* base, int count, int index, s::nothrow_t) noexcept
+namespace nothrow_tiles_simd_detail {
+__aicore__ const int* lookup(const int* values, int channel, asc::std::nothrow_t)
 {
-    return index >= 0 && index < count ? base + index : nullptr;
+    return channel >= 0 && channel < 2 ? values + channel : nullptr;
 }
 
-extern "C" __global__ __vector__ void example_new_nothrow(__gm__ int* out)
+__aicore__ int process(int a, int b)
 {
-    static_assert(s::is_same_v<decltype(s::nothrow), const s::nothrow_t>);
-    int data[] = {4, 9};
-    int* found = find_slot(data, 2, 1, s::nothrow);
-    out[0] = *found;
-    out[1] = find_slot(data, 2, 2, s::nothrow) == nullptr;
-    out[2] = find_slot(data, 2, -1, s::nothrow) == nullptr;
+    const int bias[] = {3, -2};
+    const int* selected = lookup(bias, b, asc::std::nothrow);
+    return selected ? a + *selected : a;
+}
+}
+
+__global__ __vector__ void nothrow_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = nothrow_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT 编程：读取可选通道偏置
+
+nothrow 标签选择返回指针的查找函数。通道不存在时返回空指针并保留原始样本。函数只访问已有的局部偏置表。输入 [8,1,5,-1] 输出 [6,5]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
+
+```cpp
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+namespace nothrow_tiles_simt_detail {
+CANN_ASC_STL_SIMT_API const int* lookup(const int* values, int channel, asc::std::nothrow_t)
+{
+    return channel >= 0 && channel < 2 ? values + channel : nullptr;
+}
+
+CANN_ASC_STL_SIMT_API int process(int a, int b)
+{
+    const int bias[] = {3, -2};
+    const int* selected = lookup(bias, b, asc::std::nothrow);
+    return selected ? a + *selected : a;
+}
+}
+
+__global__ void nothrow_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = nothrow_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

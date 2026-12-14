@@ -56,38 +56,45 @@ The call registers one arrival and waits for the phase to finish. If more arriva
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 5 int values at out in global memory. Use a separate 256-byte GM allocation aligned for gate at storage. The completion callback increments the count at byte offset 128. Arrive_and_wait registers one arrival and then waits for that phase. A prior arrive supplies the first slot of phase one. A prior drop supplies the first slot of phase two. Each wait can therefore finish on this single thread. The third phase needs only one arrival. Expected output: `[0, 1, 1, 2, 3]`.
+### SIMT programming: Center two input pairs in separate phases
+
+In each phase thread 1 publishes the second sample and arrives. Thread 0 arrives and waits before subtracting the integer mean from the first sample. Input [6,10,15,5] gives [-2,5].
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::barrier<>)` bytes aligned to `alignof(asc::std::barrier<>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier_arrive_and_wait(int* out, void* storage)
+__global__ void normalize_pair_phases(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    auto first = b->arrive();
-    out[0] = *completed;
-    b->arrive_and_wait();
-    out[1] = *completed;
-    b->wait(s::move(first));
-    b->arrive_and_drop();
-    out[2] = *completed;
-    b->arrive_and_wait();
-    out[3] = *completed;
-    b->arrive_and_wait();
-    out[4] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    for (unsigned row = 0; row < 2; ++row) {
+        if (lane == 1) {
+            partials[0] = input[2 * row + 1];
+            gate->arrive();
+        }
+        asc_syncthreads();
+        if (lane == 0) {
+            const int first = input[2 * row];
+            gate->arrive_and_wait();
+            output[row] = first - (first + partials[0]) / 2;
+        }
+        asc_syncthreads();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 

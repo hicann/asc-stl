@@ -47,19 +47,36 @@ using value_type = typename Container::value_type;
 
 ## Example
 
-The following Host snippet explicitly provides a standard container as the underlying storage; on the device side, a container callable at the target location must be provided.
+Each thread schedules up to four tiles, ignoring zero and normalizing negative IDs by magnitude. Dispatch order is LIFO. Report the first ID to dispatch, or zero for an empty row. Input rows [2,5,0,3], [0,0,0,0], [-4,1,0,0] yield [3, 0, 1].
 
 ```cpp
 #include <asc/std/stack>
-#include <deque>
-#include <functional>
-#include <vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-using alias_type = typename asc::std::stack<int, ::std::deque<int>>::value_type;
-static_assert(::std::is_same_v<alias_type, int>);
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::stack<int, TileBuffer>;
+
+__global__ void dispatch_stack_value_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const Tasks::value_type tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.top();
+}
 ```
 
 ## Related APIs

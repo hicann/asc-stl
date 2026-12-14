@@ -69,17 +69,55 @@ template<class To, class From> [[nodiscard]] constexpr To bit_cast(const From& f
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. On this target, float and unsigned are both 32 bits. The first call reads the bits of 1.0f as an integer. The second reads the integer bits as 2.0f. Both comparisons succeed. Expected output in order: `[1, 1]`.
+### SIMT programming: Build radix-sort keys for floats
+
+Each thread reads the bit pattern of one finite 32-bit float. It complements all bits of a negative value and flips the sign bit of other values. Sorting the resulting unsigned keys places negative numbers first and negative zero before positive zero. Inputs `[-2, -0, +0, 2]` produce keys `[0x3fffffff, 0x7fffffff, 0x80000000, 0xc0000000]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_cast(__gm__ int* out)
+__global__ void float_sort_keys(const float* values, unsigned* keys, unsigned count)
 {
-    out[0] = s::bit_cast<unsigned>(1.0f) == 0x3f800000u;
-    out[1] = s::bit_cast<float>(0x40000000u) == 2.0f;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned bits = asc::std::bit_cast<unsigned>(values[i]);
+    const unsigned sign = 0x80000000u;
+    keys[i] = (bits & sign) != 0 ? ~bits : bits ^ sign;
+}
+```
+
+### SIMD programming: Fill a feature tile from its floating-point bit pattern
+
+Launch one core per output tile of eight floats and use a 32-byte-aligned output buffer. The 32-bit kernel parameter encodes the IEEE 754 bit pattern of the fill value. The control code restores the float, then the vector function broadcasts it before the tile is copied to global memory. With `0x3f000000u`, every output element is 0.5.
+
+```cpp
+#include <asc/std/bit>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_eight(__ubuf__ float* tile, float value)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values;
+    asc_duplicate_scalar(values, value, active);
+    asc_storealign(tile, values, active);
+}
+
+__global__ __vector__ void fill_tile_value(__gm__ float* output, unsigned pattern)
+{
+    asc_init();
+    __ubuf__ float tile[8];
+    const float value = asc::std::bit_cast<float>(pattern);
+    fill_eight(tile, value);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + block_idx * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

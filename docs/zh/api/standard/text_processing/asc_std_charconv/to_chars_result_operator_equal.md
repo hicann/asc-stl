@@ -60,17 +60,26 @@ friend constexpr bool operator==(const to_chars_result&, const to_chars_result&)
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程：标记恰好占满两字符槽位的键
+
+每线程格式化一个无符号键，用同一缓冲区的末尾指针和成功码构造期望结果。同时满足这两个条件时，键可以直接用作定宽字段。输入 `[7, 42, 100]` 的掩码为 `[0, 1, 0]`。100 的错误结果也指向槽位末尾，但错误码不同。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void mark_exact_key_width(const unsigned* keys, unsigned char* exact, unsigned count)
 {
-    char output[2]{};
-    asc::std::to_chars_result left{output, asc::std::errc{}};
-    asc::std::to_chars_result right{output, asc::std::errc{}};
-    return left == right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char slot[2];
+    const auto actual = asc::std::to_chars(slot, slot + 2, keys[i]);
+    const asc::std::to_chars_result full{slot + 2, asc::std::errc{}};
+    exact[i] = actual == full;
 }
 ```
 

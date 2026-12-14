@@ -57,28 +57,22 @@ inline constexpr bool treat_as_floating_point_v = treat_as_floating_point<Rep>::
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+排程以半秒单位给出，检查浮点计数类型能够表示分数秒，再转换为整毫秒。 输入 [1, 2, 5]，按行输出 [500, 1000, 2500]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-struct custom_rep {
-    float value;
-    constexpr custom_rep(float input) : value(input) {}
-};
-
-namespace asc::std::chrono {
-template <> struct treat_as_floating_point<custom_rep> : true_type {};
-}
-
-static_assert(!asc::std::is_floating_point_v<custom_rep>);
-static_assert(asc::std::chrono::treat_as_floating_point_v<custom_rep>);
-
-bool example()
+__global__ void schedule_chrono_treat_as_floating_point_v(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::duration<custom_rep> value(1.5F);
-    return value.count().value == 1.5F;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Interval = asc::std::chrono::duration<float>;
+    static_assert(asc::std::chrono::treat_as_floating_point_v<float>);
+    const Interval half{0.5f * input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::duration_cast<asc::std::chrono::milliseconds>(half).count());
 }
 ```
 

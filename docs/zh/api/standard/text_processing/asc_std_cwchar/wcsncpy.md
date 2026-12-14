@@ -65,24 +65,24 @@ wchar_t* wcsncpy(wchar_t* destination, const wchar_t* source, size_t count) noex
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 把短标签编码到两个码元的槽
+
+写满的槽可以没有终止符，短源则补零。按长度消费两个输出码元。 一维网格每线程处理一行。输入 `[65,0,0,90,89,0]` 得到 `[65,0,90,89]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void pack_short_tag(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsncpy(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = {};
-    const bool same = example(output, L"cd", 2) == output;
-    const wchar_t expected[] = L"cd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t packed[2];
+    asc::std::wcsncpy(packed, input + 3 * i, 2);
+    output[2 * i] = static_cast<int>(packed[0]);
+    output[2 * i + 1] = static_cast<int>(packed[1]);
 }
 ```
 

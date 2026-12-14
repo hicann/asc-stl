@@ -68,14 +68,22 @@ The return type is determined per prototype (`float`). Returns the input multipl
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute channel gains reconstructed from mantissas
+
+Each SIMT thread processes one record. Example input [-1, 0, 2.5] yields approximately [-4, 0, 10].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_scalblnf(const float* input, float* output, unsigned count)
 {
-    return asc::std::scalblnf(0.5F, 4) == 8.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::scalblnf(x,2L));
 }
 ```
 

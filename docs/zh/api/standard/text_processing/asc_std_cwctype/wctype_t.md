@@ -56,25 +56,28 @@ using wctype_t = unsigned int;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。wctype_t 保存分类名称对应的标识。以 digit 得到的标识检查宽字符，'9' 是最后一个十进制数字，紧邻的 ':' 是标点。未知名称返回零，应先检查再应用。预期写入 `[1, 1, 0, 1]`。
+### SIMT · 复用分类描述符检查整行
+
+每行有三个码元，描述符在行内复用，输出属于 alnum 类的码元数。每线程处理一条记录，输入 `[65,49,95,97,50,51]` 时输出 `[2,3]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctype_t(__gm__ int* out)
+__global__ void valid_name_row(const int* input, int* output, unsigned count)
 {
-    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
-    s::wctype_t category = s::wctype(digit);
-    out[0] = category != 0;
-    out[1] = s::iswctype(L'9', category) != 0;
-    out[2] = s::iswctype(L':', category) != 0;
-    const char missing[] = {'?', '\0'};
-    out[3] = s::wctype(missing) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wctype_t key_unit = asc::std::wctype("alnum");
+    int accepted = 0;
+    for (unsigned j = 0; j < 3; ++j) {
+        accepted += asc::std::iswctype(input[3 * i + j], key_unit) != 0;
+    }
+    output[i] = accepted;
 }
 ```
-
 
 ## 关联API
 

@@ -38,22 +38,35 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1。same_as 比较两个模板类型。两个 int 相同；int 与 const int 不同。C++17 也能将该谓词作为布尔值使用。预期写入 `[1, 0]`。
+只为整数通道宽度实例化双倍行距的计算。谓词分支在 C++17 也可用，备用分支保留具体 int 实现。 输入 [7, 2, 0]，输出 [14, 4, 0]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
 #include <asc/std/concepts>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_concept_predicates(__gm__ int* out)
+#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+template <class T>
+CANN_ASC_STL_API T doubled_pitch(T width)
 {
-    #if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
-    out[0] = s::same_as<int, int>;
-    out[1] = s::same_as<int, const int>;
-    #else
-    out[0] = -1;
-    #endif
+    static_assert(asc::std::integral<T>);
+    return width * 2;
+}
+#endif
+
+__global__ void select_has_concept_predicates(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+    output[row] = doubled_pitch(input[row]);
+#else
+    output[row] = input[row] * 2;
+#endif
 }
 ```
 

@@ -121,16 +121,23 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute block-floating mantissas
+
+Each SIMT thread processes one record. Example input [-8, 0, 6] yields approximately [-0.5, 0, 0.75].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_frexp(const float* input, float* output, unsigned count)
 {
-    int exponent = 0;
-    const auto fraction = asc::std::frexp(8.0F, &exponent);
-    return fraction == 0.5F && exponent == 4;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    int exponent;
+    output[i] = static_cast<T>(asc::std::frexp(x,&exponent));
 }
 ```
 

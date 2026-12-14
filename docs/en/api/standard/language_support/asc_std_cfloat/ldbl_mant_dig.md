@@ -40,17 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the digit count for long double. The second checks agreement with `numeric_limits<long double>::digits`. The expected 950PR output is `[53, 1]`.
+### SIMT programming: Choose channels with exactly representable counters
+
+Each descriptor gives the bit width of a nonnegative counter. For a binary format, every integer of that width converts exactly to long double when it uses at most LDBL_MANT_DIG bits. Emit a mask for the normalization stage. On the tested 950PR configuration, input `[0, 52, 53, 54]` produces `[0, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_ldbl_mant_dig(__gm__ int* out)
+__global__ void check_ldbl_mant_dig(const int* counter_bits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<long double>;
-    out[0] = LDBL_MANT_DIG;
-    out[1] = LDBL_MANT_DIG == limits::digits;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = FLT_RADIX == 2 && counter_bits[i] >= 1 && counter_bits[i] <= LDBL_MANT_DIG;
 }
 ```
 

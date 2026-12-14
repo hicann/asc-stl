@@ -49,14 +49,33 @@ inline constexpr bool is_base_of_v = is_base_of<Value, Dp>::value;
 
 ## Example
 
-The following Host snippet instantiates the type trait on this page with concrete type arguments.
+### SIMT programming: Read a channel-bias descriptor
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-struct sample_base {};
-struct sample_derived : sample_base {};
-static_assert((asc::std::is_base_of_v<sample_base, sample_derived>) == true);
+namespace traits_is_base_of_v {
+struct Base { int bias; };
+struct Channel : Base {};
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_base_of_v<Base, Channel>);
+    const Channel channel{{y}};
+    return x + channel.bias;
+}
+}
+
+__global__ void run_is_base_of_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_base_of_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

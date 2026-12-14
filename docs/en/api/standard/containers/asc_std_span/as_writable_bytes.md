@@ -69,30 +69,86 @@ The input `value` may have fixed or dynamic extent. In the return type, `N` is `
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. The element type must be writable. The span object itself may be const. The fixed and dynamic byte views update one byte each, so the original array now holds 255 and 0. Its empty suffix also admits a writable byte view. Expected output: `[255, 0, 2, 1]`.
+### SIMD programming
+
+Each core reads a padding value in [0, 255], writes it to all four bytes of a local unsigned object through a writable byte view, then broadcasts the resulting word over eight output elements. For inputs [0x7f, 0], the first row repeats 0x7f7f7f7f and the second is zero. The byte view refers to a local object in control code.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_as_writable_bytes(__gm__ int* out)
+__simd_vf__ inline void fill_padding(__ubuf__ unsigned* dst, unsigned value)
 {
-    unsigned char input[] = {0x11, 0x22};
-    s::span<unsigned char, 2> fixed(input);
-    s::span<unsigned char> dynamic = fixed;
-    const auto fixed_copy = fixed;
-    auto bytes = s::as_writable_bytes(fixed_copy);
-    auto runtime_bytes = s::as_writable_bytes(dynamic);
-    static_assert(s::is_same_v<decltype(bytes), s::span<s::byte, 2>>);
-    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<s::byte>>);
-    bytes.front() = s::byte{0xff};
-    runtime_bytes.back() = s::byte{0};
-    out[0] = input[0];
-    out[1] = input[1];
-    out[2] = bytes.size();
-    out[3] = s::as_writable_bytes(dynamic.last(0)).empty();
+    unsigned active_count = 8;
+    vector_bool mask = asc_update_mask_b32(active_count);
+    vector_uint32_t v;
+    asc_duplicate_scalar(v, value, mask);
+    asc_storealign(dst, v, mask);
+}
+
+__global__ __vector__ void make_byte_padding(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    unsigned pattern[] = {0};
+    const asc::std::span<unsigned, 1> word(pattern);
+    auto bytes = asc::std::as_writable_bytes(word);
+    const auto pad = static_cast<asc::std::byte>(input[row]);
+    for (auto& b : bytes) {
+        b = pad;
+    }
+    __ubuf__ unsigned staging[8];
+    fill_padding(staging, pattern[0]);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, staging, sizeof(staging));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread expands the four flag bytes of one packed word into byte masks. It copies the input word to its output slot, views that slot through a dynamic span, converts the span into a writable byte view, and replaces each nonzero byte with 0xff. Input [0x12003400, 0x00000001] yields [0xff00ff00, 0x000000ff].
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+__global__ void expand_flag_bytes(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = input[i];
+    const asc::std::span<unsigned> word(output + i, 1);
+    auto bytes = asc::std::as_writable_bytes(word);
+    for (auto& b : bytes) {
+        if (b != asc::std::byte{0}) {
+            b = asc::std::byte{0xff};
+        }
+    }
+}
+```
+
+### Read-only elements (expected compile failure)
+
+For const elements, as_writable_bytes rejects the request for writable access to the object representation.
+
+```cpp
+#include <asc/std/span>
+
+__global__ __vector__ void rejected_const_bytes(__gm__ unsigned* output)
+{
+    const unsigned value[] = {7};
+    auto bytes = asc::std::as_writable_bytes(asc::std::span(value));
+    output[0] = bytes.size();
 }
 ```
 

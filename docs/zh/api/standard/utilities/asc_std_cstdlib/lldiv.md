@@ -61,24 +61,24 @@ ASC-STL 将零除数替换为 1，结果为原被除数和余数 0。商必须�
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 6 个 `int`。函数接收两个 long long，返回 lldiv_t 对象，成员 quot 与 rem 都是 long long。long long 的 −7 除以 3 得到商 −2、余数 −1。被除数为 0 时两项都为 0。最后两项检查零除数的 ASC-STL 行为，−9 除以替代值 1 得到 −9 和 0。预期写入 `[-2, -1, 0, 0, -9, 0]`。
+### SIMT · 拆分长序列窗口号与窗口内位置
+
+输入是一个批次内的非负位置，先加上 `2^32` 的序列起点。输出绝对窗口号和窗口内位置。一维网格每线程处理一项。对输入 `[0, 15, 16, 35]`，连续输出 `[268435456, 0, 268435456, 15, 268435457, 0, 268435458, 3]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_lldiv(__gm__ int* out)
+__global__ void sequence_windows(const int* input, int* output, unsigned count)
 {
-    const s::lldiv_t r0 = s::lldiv(-7LL, 3LL);
-    const s::lldiv_t r1 = s::lldiv(0LL, 3LL);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r0.rem);
-    out[2] = static_cast<int>(r1.quot);
-    out[3] = static_cast<int>(r1.rem);
-    const auto zero = s::lldiv(-9LL, 0LL);
-    out[4] = static_cast<int>(zero.quot);
-    out[5] = static_cast<int>(zero.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long long position = (1LL << 32) + input[i];
+    const asc::std::lldiv_t location = asc::std::lldiv(position, 16LL);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
 }
 ```
 

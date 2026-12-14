@@ -91,13 +91,27 @@ template <class T1, class T2>
 
 ## Example
 
-The following Host example checks the concrete results of the specified-type and transparent forms respectively.
+### SIMT programming: Detect label changes
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-static_assert(asc::std::not_equal_to<int>{}(4, 2) == (true));
-static_assert(asc::std::not_equal_to<>{}(4L, 2) == (true));
+namespace functional_not_equal_to_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    return asc::std::not_equal_to<int>{}(x, y);
+}
+}
+
+__global__ void apply_not_equal_to_operator_call(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_not_equal_to_operator_call::apply(input[i], parameter[i]);
+    }
+}
 ```
 
 ## Related APIs

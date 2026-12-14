@@ -56,22 +56,23 @@ Exclude the most negative `long long` value. Its absolute value exceeds the maxi
 
 ## Example
 
-`out` points to global memory with room for 5 `int` values. llabs takes and returns long long. A negative value changes sign, while zero and positive values are preserved. The magnitude must fit in long long. The final checks use the float and double abs overloads available from the same header. The double comparison is evaluated at compile time. Expected output: `[7, 0, 7, 1, 1]`.
+### SIMT · Measure jitter in 64-bit sample times
+
+The reference clock exceeds 32 bits. Inputs are microsecond offsets within ±10000 of the reference. Output absolute errors. One thread per entry maps `[-15,0,8]` to `[15,0,8]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-constexpr bool double_case = s::abs(-2.5) == 2.5;
-
-extern "C" __global__ __vector__ void example_cstdlib_llabs(__gm__ int* out)
+__global__ void timestamp_jitter(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::llabs(-7LL));
-    out[1] = static_cast<int>(s::llabs(0LL));
-    out[2] = static_cast<int>(s::llabs(7LL));
-    out[3] = s::abs(-2.5f) == 2.5f;
-    out[4] = double_case;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr long long reference = 5000000000LL;
+    const long long observed = reference + input[i];
+    output[i] = static_cast<int>(asc::std::llabs(observed - reference));
 }
 ```
 

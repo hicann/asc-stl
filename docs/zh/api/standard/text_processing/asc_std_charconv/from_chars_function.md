@@ -72,17 +72,26 @@ constexpr from_chars_result from_chars(const char* first, const char* last, char
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程：读取 ASCII 通道编号
+
+每线程读取连续两个十进制 ASCII 字符，把 00 到 99 的通道编号解析到 `char`。输入值在有符号和无符号 char 上均可表示。完整字段写出其数值，含尾随字符或解析失败时写 −1。输入 `["07", "42", "4x"]`，输出 `[7, 42, -1]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void parse_channel_codes(const char* fields, int* channels, unsigned count)
 {
-    const char input[] = "42";
-    char value = 0;
-    const auto result = asc::std::from_chars(input, input + 2, value);
-    return result.ptr == input + 2 && result.ec == asc::std::errc{} && value == 42;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = fields + 2 * i;
+    char channel = 0;
+    const auto result = asc::std::from_chars(first, first + 2, channel);
+    channels[i] = first[0] >= '0' && first[0] <= '9' && result && result.ptr == first + 2 ? channel : -1;
 }
 ```
 

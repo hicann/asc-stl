@@ -60,21 +60,32 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。Record 和 int 都能默认初始化及复制。Count 只有带 int 实参的构造函数，缺少默认初始化。这个检查不需要为 Record 定义相等比较。预期写入 `[1, 0, 1]`。
+### SIMT 编程：保存可复制的候选状态
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-struct Count { CANN_ASC_STL_API explicit Count(int); };
-
-extern "C" __global__ __vector__ void example_concepts_semiregular(__gm__ int* out)
+namespace concept_semiregular {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::semiregular<Record>;
-    out[1] = s::semiregular<Count>;
-    out[2] = s::semiregular<int>;
+    static_assert(asc::std::semiregular<T>);
+    T candidate{};
+    candidate = x;
+    T snapshot(candidate);
+    return snapshot < y ? y : snapshot;
+}
+}
+
+__global__ void apply_semiregular(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_semiregular::select(left[i], right[i]);
+    }
 }
 ```
 

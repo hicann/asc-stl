@@ -90,16 +90,22 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+The Host supplies millisecond offsets from the epoch. Serialize the time point as a window boundary. Inputs [1500, 2500, -1500] produce [1500, 2500, -1500] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_time_point(const long long* input, long long* output, unsigned count)
 {
-    asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::seconds> value{asc::std::chrono::seconds{7}};
-    return value.time_since_epoch().count() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    const Stamp epoch{};
+    output[row] = static_cast<long long>((edge - epoch).count());
 }
 ```
 

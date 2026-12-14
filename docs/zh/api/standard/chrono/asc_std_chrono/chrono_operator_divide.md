@@ -742,17 +742,45 @@ constexpr year_month_weekday operator/(int left, const month_weekday& right) noe
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 时间窗
+
+分别输出半窗秒数和可容纳的完整三秒窗口数，结果向零取整。 输入 [2, 7, -2]，按行输出 [1, 0, 3, 2, -1, 0]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_divide(const int* input, int* output, unsigned count)
 {
-    const auto last_day = asc::std::chrono::year{2024} / asc::std::chrono::month{2}
-        / asc::std::chrono::last;
-    const auto ratio = asc::std::chrono::seconds{7} / asc::std::chrono::seconds{2};
-    return ratio == 3 && static_cast<unsigned>(last_day.day()) == 29;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto half = lag / 2;
+    const auto windows = lag / asc::std::chrono::seconds{3};
+    output[2 * row] = static_cast<int>(half.count());
+    output[2 * row + 1] = static_cast<int>(windows);
+}
+```
+
+### SIMT 日历排程
+
+每行由年和月构成。用日历组合重载构造月末规则，得到各账期最后一天。 输入 (2024,12)、(2024,2)、(2025,2) 得到 [31, 29, 28]。
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void calendar_divide(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto month = asc::std::chrono::year{input[2 * row]} / asc::std::chrono::month{static_cast<unsigned>(input[2 * row + 1])};
+    const auto closing = month / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(closing.day());
 }
 ```
 

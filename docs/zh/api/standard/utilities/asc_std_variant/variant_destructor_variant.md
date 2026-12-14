@@ -54,32 +54,27 @@
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+### SIMT · 在临时载荷析构前提取结果
+
+在局部作用域内消费活动分支，离开作用域后仅写出已保存的数值。 一维网格每线程处理一条。输入 `[[-2],[4]]` 得到 `[[-2],[4]]`。
 
 ```cpp
-#include <asc/std/new>
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-struct example_value {
-    static inline int alive = 0;
-    example_value() { ++alive; }
-    ~example_value() { --alive; }
-};
-
-using example_object = asc::std::variant<example_value, float>;
-void example(example_object* object)
+__global__ void tile_variant_destructor_variant(const int* input, int* output, unsigned count)
 {
-    // object 指向已构造对象；析构后不得再访问该对象。
-    object->~example_object();
-}
-
-bool verify_example()
-{
-    alignas(example_object) unsigned char storage[sizeof(example_object)];
-    auto* object = ::new (static_cast<void*>(storage)) example_object();
-    const bool constructed = example_value::alive == 1;
-    example(object);
-    return constructed && example_value::alive == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int decoded;
+    {
+        asc::std::variant<int, unsigned> temporary(raw);
+        decoded = asc::std::get<int>(temporary);
+    }
+    output[i] = decoded;
 }
 ```
 

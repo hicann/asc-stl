@@ -69,38 +69,40 @@ iterator find(const Key& key) noexcept;
 
 ## Example
 
-The following Host snippet uses an explicitly provided allocator; on the device side, an allocator callable at the target execution location must be used.
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Find label 2 and report its frequency, or zero on a miss. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 0].
 
 ```cpp
 #include <asc/std/unordered_map>
-#include <memory>
-#include <functional>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_map<int, int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
 
-bool example()
+__global__ void group_unordered_map_find(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::unordered_map<int, int, ::std::hash<int>, ::std::equal_to<int>,
-        example_allocator<::std::pair<const int, int>>>;
-    sequence values(example_allocator<::std::pair<const int, int>>{});
-    values.insert(typename sequence::value_type(7, 9));
-    const auto found = values.find(7);
-    return found != values.end() && found->first == 7 && found->second == 9 && values.find(8) == values.end();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    auto hit = bins.find(2);
+    output[row] = hit == bins.end() ? 0 : hit->second;
 }
 ```
 

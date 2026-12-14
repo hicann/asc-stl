@@ -45,12 +45,30 @@ static constexpr T value = V;
 
 ## 调用示例
 
-以下Host片段用具体类型实参实例化本页类型特征。
+### SIMT 编程：展开定宽描述符的索引
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::integral_constant<int, 3>::value) == 3);
+namespace traits_integral_constant_value {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Width = asc::std::integral_constant<unsigned, 4>;
+    return x * static_cast<T>(Width::value) + y;
+}
+}
+
+__global__ void run_integral_constant_value(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_integral_constant_value::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

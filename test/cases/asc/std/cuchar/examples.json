@@ -6,20 +6,20 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "c32rtomb.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "c8rtomb.md": {
       "standards": [
         20
       ],
-      "mode": "simd",
+      "mode": "simt",
       "header_standards": [
         17
       ]
@@ -29,20 +29,20 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "mbrtoc32.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "mbrtoc8.md": {
       "standards": [
         20
       ],
-      "mode": "simd",
+      "mode": "simt",
       "header_standards": [
         17
       ]
@@ -52,7 +52,7 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     }
   }
 }

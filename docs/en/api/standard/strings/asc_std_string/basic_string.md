@@ -59,23 +59,87 @@ The current phased regression places long-string objects and arenas in GM and tr
 
 ## Example
 
-The following Host example uses an explicit allocator and observes operations whose input comes from the string itself while the string is alive.
+### SIMT
+
+Each thread reads a four-byte ASCII tag, stopping at zero. Supply at least 64 × count bytes of GM workspace, with an independent 64-byte arena per row. Append a slash to each nonempty tag and append its own contents to form a two-segment path. Report the resulting length. For “ab”, a full-width “xyzz”, and an all-zero field, the outputs are [6, 10, 0].
 
 ```cpp
-#include <memory>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__global__ void labels_basic_string(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    ::std::allocator<char> allocator;
-    using S = asc::std::basic_string<char, asc::std::char_traits<char>, ::std::allocator<char>>;
-    S value("abcdefghijklmnopqrstuvwx", allocator);
-    value.append(value.data());
-    if (value.size() != 48) return false;
-    value = value.c_str();
-    if (value.size() != 48) return false;
-    value = value.data() + 1;
-    return value.size() == 47 && value.front() == 'b' && value.back() == 'x';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    Label tag{alloc};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    if (!tag.empty()) {
+        tag.push_back('/');
+        tag.append(tag.c_str());
+    }
+    output[row] = static_cast<int>(tag.size());
+}
+```
+
+### SIMD
+
+Each core reads four bytes, appends the prefix preceding the first zero to its label and broadcasts the length to eight downstream shards. Inputs “ab”, full-width “xyzz” and an all-zero field yield eight copies of 2, 4 and 0 respectively. Align the output to 32 bytes.
+
+```cpp
+#include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include "c_api/asc_simd.h"
+
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+
+__simd_vf__ inline void fill_widths(__ubuf__ int* dst, int width)
+{
+    unsigned lanes = 8;
+    vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, width, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void broadcast_label_width(__gm__ char* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    alignas(16) unsigned char bytes[64];
+    asc::monotonic_arena arena(bytes, sizeof(bytes));
+    Label tag{Alloc{arena}};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    __ubuf__ int widths[8];
+    fill_widths(widths, static_cast<int>(tag.size()));
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, widths, sizeof(widths));
+    asc_sync();
 }
 ```
 

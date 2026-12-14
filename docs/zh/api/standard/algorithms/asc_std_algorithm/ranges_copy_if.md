@@ -65,14 +65,25 @@ copy_if(range, output, predicate, projection = {});
 
 ## 调用示例
 
+### SIMT · 压紧非背景类别
+
+将非零类号稳定写到行首，其余槽用 -1 填充。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 2, 4, -1], [1, 3, 2, 1]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_copy_if(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4}, output[4]{};
-    auto result = asc::std::ranges::copy_if(values, output, [](int value) { return value % 2 == 0; });
-    return result.out == output + 2 && output[0] == 2 && output[1] == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 4 * i;
+    auto copied = asc::std::ranges::copy_if(values, dest, [](int x) { return x != 0; });
+    asc::std::fill(copied.out, dest + 4, -1);
 }
 ```
 

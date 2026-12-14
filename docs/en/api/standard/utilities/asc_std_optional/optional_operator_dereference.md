@@ -100,17 +100,29 @@ No parameters.
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT · Update an engaged extent
+
+Check engagement before incrementing the stored extent through dereference. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[1],[5],[-1]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_operator_dereference(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    int* selected = &*value;
-    *selected = 9;
-    return value.has_value() && *value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    if (extent) {
+        ++*extent;
+    }
+    output[i] = extent.value_or(-1);
 }
 ```
 

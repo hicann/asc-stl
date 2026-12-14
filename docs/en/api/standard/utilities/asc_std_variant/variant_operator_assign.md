@@ -92,16 +92,24 @@ Returns a reference to the current `variant` object, i.e. `*this`.
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+### SIMT · Replace a parameter with a new encoding
+
+Convert an input to a floating scale and assign it to an integer-initialized parameter. Assignment switches alternatives. One thread handles each record. Input `[[2],[8]]` gives `[[1],[4]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value(7);
-    value = 2.5F;
-    return value.index() == 1 && asc::std::get<1>(value) == 2.5F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<int, float> parameter(0);
+    parameter = static_cast<float>(raw) * 0.5f;
+    output[i] = static_cast<int>(asc::std::get<float>(parameter));
 }
 ```
 

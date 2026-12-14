@@ -60,23 +60,36 @@ concept derived_from = is_base_of_v<Base, Derived> && is_convertible_v<const vol
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。公有继承允许从子类指针转为基类指针。私有继承阻止该转换。同一非联合类 Base 满足自身的判断，两个 int 则不满足类继承条件。预期写入 `[1, 0, 1, 0]`。
+### SIMT 编程：通过公共元数据读取通道偏置
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
+namespace concept_derived_from {
+struct BaseWeights { int value; };
+struct KernelWeights : BaseWeights {
+    CANN_ASC_STL_API explicit KernelWeights(int bias) : BaseWeights{bias} {}
+};
 
-struct Base {};
-struct PublicChild : Base {};
-class HiddenChild : private Base {};
-
-extern "C" __global__ __vector__ void example_concepts_derived_from(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::derived_from<PublicChild, Base>;
-    out[1] = s::derived_from<HiddenChild, Base>;
-    out[2] = s::derived_from<Base, Base>;
-    out[3] = s::derived_from<int, int>;
+    static_assert(asc::std::derived_from<KernelWeights, BaseWeights>);
+    KernelWeights weights{x};
+    const BaseWeights& base = weights;
+    return base.value + y;
+}
+}
+
+__global__ void apply_derived_from(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_derived_from::select(left[i], right[i]);
+    }
 }
 ```
 

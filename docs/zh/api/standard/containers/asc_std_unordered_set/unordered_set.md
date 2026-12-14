@@ -56,52 +56,40 @@ template<class Key, class Hash, class Equal, class Allocator> class unordered_se
 
 ## 调用示例
 
-以下Host示例使用两个`id`相同、`cache`不同的相等键；自定义哈希只处理参与相等判断的`id`。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。输出本行不同标签的数量。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 2]。
 
 ```cpp
+#include <asc/std/unordered_set>
+#include <asc/std/cstddef>
 #include <asc/memory>
 #include <asc/std/functional>
-#include <asc/std/unordered_set>
 
-struct example_key {
-    int id;
-    int cache;
-    friend bool operator==(const example_key& left, const example_key& right) noexcept
-    {
-        return left.id == right.id;
-    }
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_set<int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
 
-struct example_hash {
-    asc::std::size_t operator()(const example_key& value) const noexcept
-    {
-        return asc::std::hash<int>{}(value.id);
-    }
-};
-
-struct example_equal {
-    bool operator()(const example_key& left, const example_key& right) const noexcept
-    {
-        return left == right;
-    }
-};
-
-bool example()
+__global__ void group_unordered_set(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    alignas(64) unsigned char storage[16384] = {};
-    asc::monotonic_arena arena(storage, sizeof(storage));
-    const example_key first{7, 1};
-    const example_key second{7, 99};
-    const example_hash key_hash;
-    using allocator = asc::arena_allocator<example_key>;
-    using set_type = asc::std::unordered_set<example_key, example_hash, example_equal, allocator>;
-    set_type values(allocator{arena});
-    const auto inserted = values.insert(first);
-    const auto duplicate = values.insert(second);
-    const auto found = values.find(second);
-    return first == second && first.cache != second.cache && key_hash(first) == key_hash(second)
-        && inserted.second && !duplicate.second && values.size() == 1 && found != values.end()
-        && found->id == 7 && found->cache == first.cache;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            bins.insert(id);
+        }
+    }
+    const auto count_bins = bins.size();
+    output[row] = static_cast<int>(count_bins);
 }
 ```
 

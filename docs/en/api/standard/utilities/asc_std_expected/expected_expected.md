@@ -189,17 +189,24 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Construct a payload or error in place
+
+Nonnegative inputs are usable tile IDs. Negative input indicates an invalid ID. Emit the selected value or diagnostic record. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[-7]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_expected(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> zero;
-    asc::std::expected<int, int> value(asc::std::in_place, 7);
-    asc::std::expected<int, int> error(asc::std::unexpect, 5);
-    return zero && *zero == 0 && value && *value == 7 && !error && error.error() == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Length = asc::std::expected<int, int>;
+    const Length n = raw >= 0 ? Length(asc::std::in_place, raw) : Length(asc::std::unexpect, 7);
+    output[i] = n ? *n : -n.error();
 }
 ```
 

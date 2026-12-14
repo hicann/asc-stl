@@ -26,9 +26,9 @@
 
 ## Description
 
-Header: `<asc/std/array>`.
+Include `<asc/std/array>` and use C++17 or later. The explicitly typed `asc::std::array<T, Size>` is available in host, AI Core SIMD and AI Core SIMT code.
 
-`asc::std::array` contiguously stores a fixed number of elements determined at compile time.
+An `array` stores a fixed number of contiguous elements inside the object. For example, an `asc::std::array<unsigned, 3>` can hold the three channels of a pixel or the order in which to copy three image planes.
 
 Standard semantics reference: [cppreference `array`](https://en.cppreference.com/w/cpp/header/array).
 
@@ -44,7 +44,16 @@ array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 } // namespace asc::std
 ```
 
+## Template parameters
+
+| Parameter | Meaning |
+| --- | --- |
+| `T` | Element type. For example, use `unsigned` for channel indices or `float` for pixel values. |
+| `Size` | Compile-time element count of type `asc::std::size_t`. Zero is allowed. |
+
 ## Constraints
+
+- Specify the type and length on the device, for example `asc::std::array<unsigned, 3> color{{10, 20, 30}};`. The deduction guide in this version is host-only and requires initializers of the same type.
 
 - `Size` is the number of elements determined at compile time and can be `0`. When `Size == 0`, there are no accessible elements, and the subscript, `front`, `back`, or `get` cannot be used to access elements.
 - When `Size > 0`, `T` must be usable as the element type of a built-in array; operations such as fill, comparison, and swap additionally require `T` to support the corresponding element operations.
@@ -53,53 +62,77 @@ array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 
 ## Example
 
-The kernel writes 13 integers to `out` in global memory. The template arguments explicitly set the element type to int and the extent to 3. Both forward and reverse iterator pairs span three elements. After writes through the mutable references, the const array reference reads 3, 5 and 8 from the same storage. Member swap exchanges the arrays and free swap exchanges them back. The zero-length array permits fill and swap and has no element to dereference. Expected output: `[3, 10, 3, 3, 3, 16, 16, 3, 3, 3, -1, 8, 1]`.
+Both kernels convert RGB to BGR. With planar input, each core can copy an entire plane. With interleaved input, each thread can load the three channels of one pixel and write them to a separate output buffer.
+
+### SIMD programming: reorder the channel planes of an image row
+
+A row has eight pixels stored as eight R values, eight G values and eight B values. Launch three vector cores, one per output plane. The control code indexes `source_plane` by output channel. The entries `{2, 1, 0}` select the B, G and R input planes in order. The calls to `asc_copy_gm2ub` and `asc_copy_ub2gm` move the data.
+
+Use separate, 32-byte-aligned global buffers for `rgb` and `bgr`, each holding 24 floats. Each core transfers 32 bytes. The event orders the outbound copy after the inbound copy has populated the on-chip buffer.
 
 ```cpp
 #include <asc/std/array>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array(__gm__ int* out)
+__global__ __vector__ void reorder_planes(__gm__ float* rgb, __gm__ float* bgr)
 {
-    s::array<int, 3> values{{2, 4, 6}};
-    const auto& read = values;
-    out[0] = values.max_size();
-    out[1] = read[0] + *read.cbegin() + *read.crbegin();
-    out[2] = read.end() - read.begin();
-    out[3] = read.cend() - read.cbegin();
-    out[4] = read.crend() - read.crbegin();
-    values.front() = 3;
-    values.back() = 8;
-    values[1] = 5;
-    out[5] = *values.begin() + *values.rbegin() + values.data()[1];
-    out[6] = read.front() + read.back() + read.data()[1];
-    out[7] = values.end() - values.begin();
-    out[8] = values.rend() - values.rbegin();
-    out[9] = read.rend() - read.rbegin();
-    s::array<int, 3> other{};
-    other.fill(-1);
-    values.swap(other);
-    out[10] = read.front();
-    s::swap(values, other);
-    out[11] = read.back();
-    s::array<int, 0> empty{}, also_empty{};
-    empty.fill(9);
-    empty.swap(also_empty);
-    out[12] = empty.empty() && empty.size() == 0 && empty.begin() == empty.end();
+    asc_init();
+    constexpr unsigned pixels = 8;
+    const asc::std::array<unsigned, 3> source_plane{{2, 1, 0}};
+    const unsigned plane = block_idx;
+    __ubuf__ float row[pixels];
+
+    asc_copy_gm2ub(row, rgb + source_plane[plane] * pixels, sizeof(row));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(bgr + plane * pixels, row, sizeof(row));
+    asc_sync();
 }
 ```
 
-Expected compilation failure. The array deduction guide is available only on the host in this version. An AI Core kernel must supply the element type and extent as in the example above.
+| Output positions | Input selected by `source_plane` | Eight output values |
+| --- | --- | --- |
+| `bgr[0..7]` | B plane | `[30, 31, 32, 33, 34, 35, 36, 37]` |
+| `bgr[8..15]` | G plane | `[20, 21, 22, 23, 24, 25, 26, 27]` |
+| `bgr[16..23]` | R plane | `[10, 11, 12, 13, 14, 15, 16, 17]` |
+
+The input planes in this example hold R values `10…17`, G values `20…27` and B values `30…37`. Pixel order within each plane is preserved.
+
+### SIMT programming: swap red and blue for each pixel
+
+The input stores three adjacent unsigned values per RGB pixel. Use a one-dimensional grid with at least `pixels` threads and global thread indices representable as `unsigned`. The separate `rgb` and `bgr` buffers each hold `3 × pixels` elements.
+
+Each active thread loads one pixel into its own `color` array. Here `front()` is R, `color[1]` is G and `back()` is B. The thread writes these in reverse order. Threads beyond the pixel count return before reading.
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
+__global__ void reorder_pixels(const unsigned* rgb, unsigned* bgr, unsigned pixels)
+{
+    const unsigned pixel = blockIdx.x * blockDim.x + threadIdx.x;
+    if (pixel >= pixels) {
+        return;
+    }
+    const auto base = static_cast<asc::std::size_t>(pixel) * 3;
+    const asc::std::array<unsigned, 3> color{{rgb[base], rgb[base + 1], rgb[base + 2]}};
+    bgr[base] = color.back();
+    bgr[base + 1] = color[1];
+    bgr[base + 2] = color.front();
+}
+```
+
+For `pixels = 2`, the input `[10, 20, 30, 4, 5, 6]` contains two pixels. Thread 0 writes `[30, 20, 10]` and thread 1 writes `[6, 5, 4]`, producing `[30, 20, 10, 6, 5, 4]`.
+
+### Device deduction restriction (expected compile failure)
+
+Specify the type and length on the device, for example `asc::std::array<int, 3>`. The following uses the host-only class template deduction guide.
+
+```cpp
+#include <asc/std/array>
 
 extern "C" __global__ __vector__ void rejected_example_array_array(__gm__ int* out)
 {
-    s::array values{2, 4, 6};
+    asc::std::array values{2, 4, 6};
     out[0] = values[0];
 }
 ```

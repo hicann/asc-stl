@@ -57,18 +57,29 @@ template<class If, class Then> struct conditional<false, If, Then>;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：选择累加器宽度
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_conditional {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 条件为真选第一实参，为假选第二实参
-    static_assert(asc::std::is_same_v<asc::std::conditional<true, int, long>::type, int>);
-    static_assert(asc::std::is_same_v<asc::std::conditional_t<false, int, long>, long>);
-    // 反例：真条件不会选择第二实参
-    static_assert(!asc::std::is_same_v<asc::std::conditional_t<true, int, long>, long>);
+    using Acc = typename asc::std::conditional<(sizeof(T) < sizeof(int)), int, T>::type;
+    return static_cast<Acc>(x) + static_cast<Acc>(y);
+}
+}
+
+__global__ void run_conditional(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_conditional::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -51,21 +51,28 @@ struct timespec {
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。设备结构的 tv_sec 类型是 time_t，tv_nsec 类型是 long。示例从 2 秒加 999999999 纳秒的位置前进 1 纳秒，按规范化表示写成 3 秒、0 纳秒。结构不会自动处理进位。预期写入 `[2, 999999999, 3]`。
+### SIMT · 为采样时刻加上 250 毫秒
+
+每个输入是同一秒内的毫秒，范围 0 至 999。线程为采样时刻加上 250 毫秒，规范化后输出秒和剩余毫秒。输入 `[0, 749, 750, 999]` 得到 `[10,250, 10,999, 11,0, 11,249]`。
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_timespec(__gm__ int* out)
+__global__ void normalize_deadlines(const int* input, int* output, unsigned count)
 {
-    s::timespec stamp{2, 999999999L};
-    out[0] = static_cast<int>(stamp.tv_sec);
-    out[1] = static_cast<int>(stamp.tv_nsec);
-    stamp.tv_sec += 1;
-    stamp.tv_nsec = 0;
-    out[2] = static_cast<int>(stamp.tv_sec);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::timespec deadline{10, static_cast<long>(input[i]) * 1000000L};
+    deadline.tv_nsec += 250000000L;
+    if (deadline.tv_nsec >= 1000000000L) {
+        ++deadline.tv_sec;
+        deadline.tv_nsec -= 1000000000L;
+    }
+    output[2 * i] = static_cast<int>(deadline.tv_sec);
+    output[2 * i + 1] = static_cast<int>(deadline.tv_nsec / 1000000L);
 }
 ```
 

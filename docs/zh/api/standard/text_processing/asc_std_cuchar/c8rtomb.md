@@ -65,25 +65,22 @@ size_t c8rtomb(char* output, char8_t value, mbstate_t* state) noexcept;
 
 ## 调用示例
 
-`out` 指向能容纳 7 个 `int` 的全局内存。char8_t 保存一个 UTF-8 码元，char* 指向一个可写字节，mbstate_t 保存转换状态。Device 使用固定 C 区域设置。0x7f 是可转换的最后一个值，写入一个字节；0x80 返回 size_t(-1)，先前的 127 保留。只查询 ASCII 字母 A 的长度时，输出指针可以为空，返回 1。另检查编码空字符时写一个零字节；设备即使省略输出与状态指针也仍检查 0x80 的取值范围。预期写入 `[1, 127, 1, 127, 1, 1, 1]`。
+### SIMT · 筛选可直接存入 ASCII 字段的码元
+
+C++20。每个线程用空输出指针查询一个 UTF-8 码元能否在设备固定区域设置中写为一个字节。输入 `[0x41, 0xc3, 0xa9, 0]` 得到 `[1, 0, 0, 1]`。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_c8rtomb(__gm__ int* out)
+__global__ void flag_ascii_keys(const char8_t* keys, unsigned char* encodable, unsigned count)
 {
-    s::mbstate_t state{};
-    char byte = '?';
-    out[0] = static_cast<int>(s::c8rtomb(&byte, static_cast<char8_t>(0x7f), &state));
-    out[1] = static_cast<unsigned char>(byte);
-    const auto rejected = s::c8rtomb(&byte, static_cast<char8_t>(0x80), &state);
-    out[2] = rejected == static_cast<s::size_t>(-1);
-    out[3] = static_cast<unsigned char>(byte);
-    out[4] = static_cast<int>(s::c8rtomb(nullptr, u8'A', &state));
-    out[5] = s::c8rtomb(&byte, static_cast<char8_t>(0), nullptr) == 1 && byte == 0;
-    out[6] = s::c8rtomb(nullptr, static_cast<char8_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto length = asc::std::c8rtomb(nullptr, keys[i], nullptr);
+    encodable[i] = length == 1;
 }
 ```
 

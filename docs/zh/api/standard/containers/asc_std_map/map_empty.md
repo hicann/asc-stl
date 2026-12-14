@@ -65,23 +65,39 @@ bool empty() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点仅在本行的 512 字节区间内分配。输出本行是否有命中。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [1, 0, 1]。
 
 ```cpp
-#include <asc/memory>
-#include <functional>
 #include <asc/std/map>
-#include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-bool example()
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
+};
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::map<int, int, asc::std::less<int>, Alloc>;
+
+__global__ void group_map_empty(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    alignas(64) unsigned char storage[16384] = {};
-    asc::monotonic_arena arena(storage, sizeof(storage));
-    using allocator = asc::arena_allocator<asc::std::pair<const int, int>>;
-    asc::std::map<int, int, ::std::less<int>, allocator> values(allocator{arena});
-    values[1] = 7;
-    values[3] = 9;
-    return !values.empty();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    output[row] = bins.empty() ? 0 : 1;
 }
 ```
 

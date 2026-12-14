@@ -8,6 +8,8 @@ Provides common scalar math functions and floating-point classification function
 #include <asc/std/cmath>
 ```
 
+Examples recover I/Q phase with [atan2](atan2.md), evaluate GELU with [erf](erf.md) and extract block-floating mantissas with [frexp](frexp.md). Execution support is specified per overload.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |
@@ -15,16 +17,16 @@ Provides common scalar math functions and floating-point classification function
 | [FP_ILOGB0](fp_ilogb0.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [FP_ILOGBNAN](fp_ilogbnan.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [FP_INFINITE](fp_infinite.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [FP_LLOGB0](fp_llogb0.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [FP_LLOGBNAN](fp_llogbnan.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [FP_LLOGB0](fp_llogb0.md) | Macro | C++17+ | Host | Ascend 950 |
+| [FP_LLOGBNAN](fp_llogbnan.md) | Macro | C++17+ | Host | Ascend 950 |
 | [FP_NAN](fp_nan.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [FP_NORMAL](fp_normal.md) | Macro | C++17+ | Host | Ascend 950 |
-| [FP_SUBNORMAL](fp_subnormal.md) | Macro | C++17+ | Host | Ascend 950 |
+| [FP_NORMAL](fp_normal.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [FP_SUBNORMAL](fp_subnormal.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [FP_ZERO](fp_zero.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [INFINITY](infinity.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [NAN](nan.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::abs](abs.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [asc::std::acos (function)](acos.md) | Function | C++17+ | See individual members or overloads | Ascend 950 |
+| [asc::std::acos (function)](acos.md) | Function | C++17+ | See individual overloads | Ascend 950 |
 | [asc::std::acos (function template)](acos_function_template.md) | Function template | C++17+ | Host | Ascend 950 |
 | [asc::std::acosf](acosf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::acosh](acosh.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
@@ -49,7 +51,7 @@ Provides common scalar math functions and floating-point classification function
 | [asc::std::cbrt](cbrt.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::cbrtf](cbrtf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::cbrtl](cbrtl.md) | Function | `C++17+` | Host | Ascend 950 |
-| [asc::std::ceil](ceil.md) | Function | C++17+ | Host | Ascend 950 |
+| [asc::std::ceil](ceil.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::ceilf](ceilf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::ceill](ceill.md) | Function | `C++17+` | Host | Ascend 950 |
 | [asc::std::copysign](copysign.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
@@ -67,7 +69,7 @@ Provides common scalar math functions and floating-point classification function
 | [asc::std::erfcf](erfcf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::erfcl](erfcl.md) | Function | `C++17+` | Host | Ascend 950 |
 | [asc::std::erff](erff.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [asc::std::erfl](erfl.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc::std::erfl](erfl.md) | Function | C++17+ | Host | Ascend 950 |
 | [asc::std::exp](exp.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::exp2](exp2.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::exp2f](exp2f.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
@@ -77,8 +79,8 @@ Provides common scalar math functions and floating-point classification function
 | [asc::std::expm1](expm1.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expm1f](expm1f.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expm1l](expm1l.md) | Function | `C++17+` | Host | Ascend 950 |
-| [asc::std::fabs](fabs.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [asc::std::fabsf](fabsf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc::std::fabs](fabs.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::fabsf](fabsf.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::fabsl](fabsl.md) | Function | `C++17+` | Host | Ascend 950 |
 | [asc::std::fdim](fdim.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::fdimf](fdimf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
@@ -99,7 +101,7 @@ Provides common scalar math functions and floating-point classification function
 | [asc::std::fmod](fmod.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::fmodf](fmodf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::fmodl](fmodl.md) | Function | `C++17+` | Host | Ascend 950 |
-| [asc::std::fpclassify](fpclassify.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc::std::fpclassify](fpclassify.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::frexp](frexp.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::frexpf](frexpf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::frexpl](frexpl.md) | Function | `C++17+` | Host | Ascend 950 |
@@ -109,15 +111,15 @@ Provides common scalar math functions and floating-point classification function
 | [asc::std::ilogb](ilogb.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::ilogbf](ilogbf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::ilogbl](ilogbl.md) | Function | `C++17+` | Host | Ascend 950 |
-| [asc::std::isfinite](isfinite.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc::std::isfinite](isfinite.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::isgreater](isgreater.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [asc::std::isgreaterequal](isgreaterequal.md) | Function | C++17+ | Host | Ascend 950 |
-| [asc::std::isinf](isinf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc::std::isgreaterequal](isgreaterequal.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc::std::isinf](isinf.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::isless](isless.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::islessequal](islessequal.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::islessgreater](islessgreater.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [asc::std::isnan](isnan.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [asc::std::isnormal](isnormal.md) | Function | C++17+ | Host | Ascend 950 |
+| [asc::std::isnan](isnan.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::isnormal](isnormal.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::isunordered](isunordered.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::ldexp](ldexp.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::ldexpf](ldexpf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
@@ -162,8 +164,8 @@ Provides common scalar math functions and floating-point classification function
 | [asc::std::nextafter](nextafter.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::nextafterf](nextafterf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::nextafterl](nextafterl.md) | Function | `C++17+` | Host | Ascend 950 |
-| [asc::std::nexttoward](nexttoward.md) | Function | `C++17+` | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [asc::std::nexttowardf](nexttowardf.md) | Function | `C++17+` | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::nexttoward](nexttoward.md) | Function | `C++17+` | Host | Ascend 950 |
+| [asc::std::nexttowardf](nexttowardf.md) | Function | `C++17+` | Host | Ascend 950 |
 | [asc::std::nexttowardl](nexttowardl.md) | Function | `C++17+` | Host | Ascend 950 |
 | [asc::std::pow](pow.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::powf](powf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
@@ -185,7 +187,7 @@ Provides common scalar math functions and floating-point classification function
 | [asc::std::scalbn](scalbn.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::scalbnf](scalbnf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::scalbnl](scalbnl.md) | Function | `C++17+` | Host | Ascend 950 |
-| [asc::std::signbit](signbit.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc::std::signbit](signbit.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::sin](sin.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::sinf](sinf.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::sinh](sinh.md) | Function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |

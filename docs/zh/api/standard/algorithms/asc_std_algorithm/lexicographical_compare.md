@@ -107,21 +107,22 @@ template <class InputIterator1, class InputIterator2>
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 比较双分量稀疏坐标
+
+行内前后两对整数为两个坐标，按字典序选择是否左项在前。一维网格每线程处理一行。输入行 `[1, 9, 2, 0], [3, 2, 3, 1]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_lexicographical_compare(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::lexicographical_compare(values, values + 8, other, other + 8);
-}
-
-bool verify_example()
-{
-    return example() == false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::lexicographical_compare(row, row + 2, row + 2, row + 4);
 }
 ```
 

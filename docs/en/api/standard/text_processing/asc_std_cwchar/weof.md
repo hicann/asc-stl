@@ -51,15 +51,23 @@ This prototype corresponds to the headers: `<asc/std/cwchar>`, `<asc/std/cwctype
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Distinguish end of input from a zero character
+
+Source value -1 encodes end of input. Compare with WEOF in wint_t so that a zero character remains valid. Use a one-dimensional grid, one thread per record. `[-1,0,65]` gives `[0,1,1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef WEOF
-#error "WEOF is required by this public Header"
-#endif
-static_assert(WEOF != static_cast<asc::std::wint_t>(L'A'));
+__global__ void detect_end_of_labels(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = static_cast<asc::std::wint_t>(input[i]);
+    output[i] = unit != WEOF;
+}
 ```
 
 ## Related APIs

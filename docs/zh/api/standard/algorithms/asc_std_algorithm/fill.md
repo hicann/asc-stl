@@ -75,17 +75,23 @@ constexpr void fill(ForwardIterator first, ForwardIterator last, const T& value)
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 展开分块零点
+
+每行输入一个初始化值，将其填入该行四个槽。一维网格每线程处理一行。输入行 `3, 9` 的结果为 `[3, 3, 3, 3], [9, 9, 9, 9]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void init_fill(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::fill(values, values + 8, 7);
-    for (int value : values) { if (value != 7) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 1 * i;
+    int* dest = output + 4 * i;
+    asc::std::fill(dest, dest + 4, row[0]);
 }
 ```
 

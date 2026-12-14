@@ -74,19 +74,55 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread reads four channel widths from one row. Zero marks a disabled channel. The caller provides a separate RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes, with room for four widths per row. Add one padding element to the first enabled channel and read its actual width through the const vector. An empty row yields zero. Rows [0,4,0,3], [1,0,2,0], [0,0,0,0] produce [5, 2, 0].
 
 ```cpp
-#include <memory>
 #include <asc/std/vector>
+#include <asc/std/cstddef>
 
-bool example()
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__global__ void widths_front(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    asc::std::vector<int, ::std::allocator<int>> values(::std::allocator<int>{});
-    values.push_back(1);
-    values.push_back(3);
-
-    return values.front() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    if (lengths.empty()) {
+        output[row] = 0;
+        return;
+    }
+    ++lengths.front();
+    const Lengths& padded = lengths;
+    output[row] = padded.front();
 }
 ```
 

@@ -20,29 +20,64 @@
 
 ## 调用示例
 
-使用一个 AI Core。`out` 指向全局内存，可写入 8 个 `int`。无实参构造得到 0+0i，传一个 float 得到 −2+0i。两个 float 按实部、虚部的顺序给出 3+4i。其共轭为 3−4i，两者相乘得到 25+0i。把标量 2 放在乘号任一侧均得到 6+8i；最后两项分别读取实部和虚部。预期写入 `[1, -2, 0, -4, 25, 0, 6, 8]`。
+### SIMD 编程：按通道响应校正功率谱
+
+每个向量核处理一个通道的 8 个 float 功率值。通道响应以两个 float 给出，核在控制代码中求模平方，再将整个连续块乘以同一功率增益。例如响应 1+2i 将各功率值乘以 5。每个通道的输入和输出均占 32 字节。
+
+```cpp
+#include <asc/std/ccomplex>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_channel_power_gain(__gm__ float* input, __gm__ float* iq,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const float real = iq[2 * tile];
+    const float imag = iq[2 * tile + 1];
+    const asc::std::complex<float> response(real, imag);
+    const float gain = asc::std::norm(response);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
+}
+```
+
+### SIMT 编程：互相关前逐频点相乘
+
+一维网格覆盖 `count` 个频点。输入和参考频谱均按实部、虚部交错排列。每个线程将一个频点乘以对应参考频点的共轭，写回两个分量。例如输入 3+4i、参考 1+2i，得到 11−2i。
 
 ```cpp
 #include <asc/std/ccomplex>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ccomplex_asc_std_ccomplex(__gm__ int* out)
+__global__ void correlate_iq(const float* samples, const float* reference,
+                             float* correlation, unsigned count)
 {
-    using Complex = s::complex<float>;
-    const Complex origin{};
-    const Complex real_only(-2.0f);
-    const Complex z(3.0f, 4.0f);
-    const Complex conjugate = s::conj(z);
-    const Complex product = z * conjugate;
-    out[0] = origin.real() == 0.0f && origin.imag() == 0.0f;
-    out[1] = static_cast<int>(real_only.real());
-    out[2] = static_cast<int>(real_only.imag());
-    out[3] = static_cast<int>(conjugate.imag());
-    out[4] = static_cast<int>(product.real());
-    out[5] = static_cast<int>(product.imag());
-    out[6] = static_cast<int>((z * 2.0f).real());
-    out[7] = static_cast<int>((2.0f * z).imag());
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> x(samples[2 * i], samples[2 * i + 1]);
+    const asc::std::complex<float> h(reference[2 * i], reference[2 * i + 1]);
+    const auto product = x * asc::std::conj(h);
+    correlation[2 * i] = product.real();
+    correlation[2 * i + 1] = product.imag();
 }
 ```
 

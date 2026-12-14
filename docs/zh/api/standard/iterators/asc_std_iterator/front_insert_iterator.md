@@ -47,19 +47,124 @@ template<class Container> class front_insert_iterator;
 
 ## 调用示例
 
-以下Host示例在对象有效期间检查调用结果。
+### SIMD 编程：逆序收集有效分块
+
+调用方 Packet 的 push_front 是设备可调用成员。筛选值至少为 4 的分块，最多写四项，按结果位置加权求和。头插会反转筛选顺序。矢量核控制端累加各分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [35]。
+
+启动一个矢量核，输入的 GM 首地址按 32 字节对齐。MTE2 每次搬运两条记录（8 个 int）到 UB，等待搬运结束后处理各记录。若最后只剩一条，直接读取它的四个元素。输出缓冲区至少有一个 int。
 
 ```cpp
 #include <asc/std/iterator>
-#include <deque>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace front_insert_iterator_tile_simd_detail {
+struct Packet {
+    using value_type = int;
+    int values[4]{};
+    int used = 0;
+    __aicore__ void push_front(int value)
+    {
+        for (int i = used; i > 0; --i) { values[i] = values[i - 1]; }
+        values[0] = value;
+        ++used;
+    }
+};
+
+__aicore__ int tile_score(int (&row)[4])
 {
-    ::std::deque<int> values;
-    asc::std::front_insert_iterator<::std::deque<int>> output(values);
-    *output = 7;
-    *output = 9;
-    return values.size() == 2 && values[0] == 9 && values[1] == 7;
+    using Writer = asc::std::front_insert_iterator<Packet>;
+    Packet packet{};
+    Writer out(packet);
+    for (unsigned i = 0; i < 4; ++i) {
+        if (row[i] >= 4) {
+            *out++ = row[i];
+        }
+    }
+    int checksum = 0;
+    for (int i = 0; i < packet.used; ++i) {
+        checksum += (i + 1) * packet.values[i];
+    }
+    return checksum;
+}
+}
+
+__global__ __vector__ void front_insert_iterator_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += front_insert_iterator_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += front_insert_iterator_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT 编程：逆序收集有效分块
+
+调用方 Packet 的 push_front 是设备可调用成员。筛选值至少为 4 的分块，最多写四项，按结果位置加权求和。头插会反转筛选顺序。每个线程写出自己分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [17,18]。
+
+网格覆盖 tiles 个分块，每个线程使用私有的四元素数组。 迭代器及其所引用的对象只在这次分块处理期间使用。
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace front_insert_iterator_tile_simt_detail {
+struct Packet {
+    using value_type = int;
+    int values[4]{};
+    int used = 0;
+    CANN_ASC_STL_SIMT_API void push_front(int value)
+    {
+        for (int i = used; i > 0; --i) { values[i] = values[i - 1]; }
+        values[0] = value;
+        ++used;
+    }
+};
+
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    using Writer = asc::std::front_insert_iterator<Packet>;
+    Packet packet{};
+    Writer out(packet);
+    for (unsigned i = 0; i < 4; ++i) {
+        if (row[i] >= 4) {
+            *out++ = row[i];
+        }
+    }
+    int checksum = 0;
+    for (int i = 0; i < packet.used; ++i) {
+        checksum += (i + 1) * packet.values[i];
+    }
+    return checksum;
+}
+}
+
+__global__ void front_insert_iterator_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = front_insert_iterator_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

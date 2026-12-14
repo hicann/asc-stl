@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the inverse
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute inverse tanh activations
+
+Generate the operator reference on the Host. Example input [-0.5, 0, 0.5] yields approximately [-0.54931, 0, 0.54931].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_atanhl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::atanhl(0.0L);
-    return result == 0.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::atanhl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-0.5), T(0), T(0.5)};
+    const T expected[] = {T(-0.54930614433405), T(0), T(0.54930614433405)};
+    T output[3];
+    calculate_atanhl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

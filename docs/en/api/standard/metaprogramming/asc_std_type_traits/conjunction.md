@@ -47,21 +47,29 @@ struct conjunction;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Constrain numeric types for residual processing
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_conjunction {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // When all predicates are true, the whole is true
-    static_assert(asc::std::conjunction<asc::std::true_type, asc::std::is_integral<int>>::value);
-    static_assert(asc::std::conjunction_v<asc::std::is_integral<int>, asc::std::true_type>);
-    // Counterexample: if any predicate is false, the whole is false
-    static_assert(!asc::std::conjunction_v<asc::std::true_type, asc::std::is_integral<double>>);
-    struct no_value {};
-    // The first argument is already false; the value of the remaining arguments is not instantiated.
-    static_assert(!asc::std::conjunction_v<asc::std::false_type, no_value>);
+    static_assert(asc::std::conjunction<asc::std::is_integral<T>, asc::std::is_signed<T>>::value);
+    return x - y;
+}
+}
+
+__global__ void run_conjunction(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_conjunction::evaluate(left[i], right[i]);
+    }
 }
 ```
 

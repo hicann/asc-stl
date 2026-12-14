@@ -61,20 +61,24 @@ constexpr byte operator|(byte lhs, byte rhs) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。两个操作数的类型都是 byte。结果 0xf3 表示至少一者置位的位。运算返回新的 byte，原值仍为 240。预期依次写入 `[243, 240]`。
+### SIMT 编程：合并两路激活掩码
+
+两条分支各生成一份按位打包的激活掩码。输入按对交错，每两个字节对应同一组 8 个通道。每个线程取两路的并集，任一路已激活的通道都进入输出。输入 `[0x05, 0x0c, 0x80, 0x01]`，输出 `[0x0d, 0x81]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `2 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_or(__gm__ int* out)
+__global__ void merge_activation_masks(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    const s::byte result = (value | mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte first{input[2 * i]};
+    const asc::std::byte second{input[2 * i + 1]};
+    output[i] = asc::std::to_integer<unsigned char>(first | second);
 }
 ```
 

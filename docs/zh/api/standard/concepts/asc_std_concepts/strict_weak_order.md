@@ -60,26 +60,84 @@ R 是二元判定函数的类型，T、U 是元素类型。检查使用 (T,T)、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。Less 使用两个 int 参数，short 也可参与。int* 不能转为 int，所以混合指针的调用失败。整数小于关系不会把任何数排在自身之前，同序比较具有传递性。编译器能检查调用形式，排序规则的这些性质还需由实现者保证。 LessEqual 在类型上通过检查，实际将 2 排在自身之前，违反严格弱序的反自反要求。预期写入 `[1, 0, 1, 1, 1]`。
+### SIMT 编程：按严格弱序选取候选
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
+namespace concept_strict_weak_order {
 struct Less {
-    CANN_ASC_STL_API bool operator()(int a, int b) const { return a < b; }
+    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
-struct LessEqual { CANN_ASC_STL_API bool operator()(int a, int b) const { return a <= b; } };
-
-extern "C" __global__ __vector__ void example_concepts_strict_weak_order(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::strict_weak_order<Less, int, short>;
-    out[1] = s::strict_weak_order<Less, int, int*>;
-    out[2] = s::strict_weak_order<Less, int, int>;
-    out[3] = s::strict_weak_order<LessEqual, int, int>;
-    out[4] = LessEqual{}(2, 2);
+    static_assert(asc::std::strict_weak_order<Less, T, T>);
+    return Less{}(x, y) ? x : y;
+}
+}
+
+__global__ void apply_strict_weak_order(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_strict_weak_order::select(left[i], right[i]);
+    }
+}
+```
+
+### SIMD 编程：根据通道描述符设置向量增益
+
+控制代码从每个通道的两个元数据字段计算增益，将同一增益应用到连续的 8 个 float。上面的泛型类型条件同时约束描述符的计算。
+
+```cpp
+#include <asc/std/concepts>
+
+namespace concept_strict_weak_order {
+struct Less {
+    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
+};
+
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
+{
+    static_assert(asc::std::strict_weak_order<Less, T, T>);
+    return Less{}(x, y) ? x : y;
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_strict_weak_order_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gate_strict_weak_order_tile(__gm__ float* input, __gm__ int* metadata,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const int first = metadata[2 * tile];
+    const int second = metadata[2 * tile + 1];
+    const float gain = static_cast<float>(concept_strict_weak_order::select(first, second));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_strict_weak_order_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

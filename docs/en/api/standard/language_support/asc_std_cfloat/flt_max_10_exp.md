@@ -40,17 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the exponent for float. The second checks agreement with `numeric_limits<float>::max_exponent10`. The expected 950PR output is `[38, 1]`.
+### SIMT programming: Validate the upper scaling exponent
+
+Each channel descriptor encodes the power of ten as an integer exponent. Each thread sets one validity mask element for the upper finite exponent. The descriptor producer validates the opposite end of the range. On the tested 950PR configuration, input `[37, 38, 39]` produces `[1, 1, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_max_10_exp(__gm__ int* out)
+__global__ void check_flt_max_10_exp(const int* scale_exponent, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    out[0] = FLT_MAX_10_EXP;
-    out[1] = FLT_MAX_10_EXP == limits::max_exponent10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = scale_exponent[i] <= FLT_MAX_10_EXP;
 }
 ```
 

@@ -40,17 +40,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。第一个输出是 long double 的指数，第二个输出检查它与 `numeric_limits<long double>::max_exponent` 是否相等。950PR 上预期依次写入 `[1024, 1]`。
+### SIMT 编程：检查缩放倍率的指数上界
+
+每条通道描述符用整数 e 编码缩放倍率 2 的 e 次幂。每个线程生成一个上溢筛选掩码，1 表示未超出最大指数。LDBL_MAX_EXP 采用尾数在 [0.5, 1) 的指数约定，纯二次幂的边界为宏值减一。 在本次 950PR 配置下，输入 `[1022, 1023, 1024]` 得到 `[1, 1, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_ldbl_max_exp(__gm__ int* out)
+__global__ void check_ldbl_max_exp(const int* scale_exponent, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<long double>;
-    out[0] = LDBL_MAX_EXP;
-    out[1] = LDBL_MAX_EXP == limits::max_exponent;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = scale_exponent[i] <= LDBL_MAX_EXP - 1;
 }
 ```
 

@@ -47,24 +47,24 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。宏没有参数，展开成与 uintmax_t 配套的格式片段。950PR 上与百分号拼接得到 %lu，共三个可见字符。Kernel 检查字符串本身。预期写入 `[3, 1]`。
+### SIMD 编程：打印布局中的无符号字节偏移
+
+调试张量布局时，用一个向量核在控制段打印指定行的起始字节偏移。`row` 和 `row_stride_bytes` 均为 32 位无符号数，先转换为 `uintmax_t` 再乘。将 `PRIuMAX` 与前面的百分号拼接，设备的 `printf` 便能输出完整的十进制偏移。
+
+启用设备调试输出并启动一个核。行号为 65537、行间距为 65536 字节时，日志正文为 `row_offset=4295032832`。
 
 ```cpp
 #include <asc/std/cinttypes>
+#include "utils/debug/asc_printf.h"
 
-namespace {
-constexpr char format_text[] = "%" PRIuMAX;
-constexpr int length = sizeof(format_text) - 1;
-constexpr bool matches = format_text[0] == '%' && format_text[1] == 'l' && format_text[2] == 'u';
-}
-
-extern "C" __global__ __vector__ void example_cinttypes_priumax(__gm__ int* out)
+__global__ __vector__ void trace_row_pitch(unsigned row, unsigned row_stride_bytes)
 {
-    out[0] = length;
-    out[1] = matches;
+    const asc::std::uintmax_t offset = static_cast<asc::std::uintmax_t>(row) * row_stride_bytes;
+    printf("row_offset=%" PRIuMAX "\n", offset);
 }
 ```
 
 ## 关联API
 
+- [用 SIMT 线程批量生成 64 位行偏移。](uintmax_t.md)
 - [本头文件的接口列表](asc_std_cinttypes.md)

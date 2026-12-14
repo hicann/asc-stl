@@ -67,15 +67,22 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：从正弦分量恢复主值相位
+
+每个 SIMT 线程处理一项记录。 输入示例 [-1, 0, 1]，输出约为 [-1.5708, 0, 1.5708]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_asinf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::asinf(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::asinf(x));
 }
 ```
 

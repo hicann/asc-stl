@@ -40,18 +40,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<long>::lowest()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过下界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：获取前一时间刻度
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。从每个时间戳取前一个时间刻度，最小可表示时间饱和到 `LONG_MIN`，避免在该值上执行减 1。输入 `[LONG_MIN,-1,0,1]` 得到 `[LONG_MIN,-2,-1,0]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_long_min(__gm__ int* out)
+__global__ void saturate_previous_tick(const long* ticks, long* previous, unsigned count)
 {
-    using T = long;
-    const T edge = LONG_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long tick = ticks[i];
+    previous[i] = (tick == LONG_MIN) ? LONG_MIN : tick - 1;
 }
 ```
 

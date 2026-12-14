@@ -57,22 +57,21 @@ constexpr long long abs(long long value) noexcept;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 5 个 `int`。前三项分别调用 int、long、long long 重载。后两项核对 float 与编译期 double 的绝对值。预期写入 `[3, 1, 1, 1, 1]`。
+### SIMT · 计算有符号像素残差的幅度
+
+输入是两张 8 位图像相减得到的整数残差，范围为 -255 到 255。每线程处理一项，`[-255,-2,0,17]` 得到 `[255,2,0,17]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-constexpr bool double_abs_ok = s::abs(-2.5) == 2.5;
-
-extern "C" __global__ __vector__ void example_cstdlib_abs(__gm__ int* out)
+__global__ void pixel_errors(const int* input, int* output, unsigned count)
 {
-    out[0] = s::abs(-3);
-    out[1] = s::abs(-4L) == 4L;
-    out[2] = s::abs(-5LL) == 5LL;
-    out[3] = s::abs(-1.5f) == 1.5f;
-    out[4] = double_abs_ok;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::abs(input[i]);
 }
 ```
 

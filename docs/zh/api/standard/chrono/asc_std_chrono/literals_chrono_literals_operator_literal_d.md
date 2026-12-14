@@ -59,15 +59,20 @@ constexpr chrono::day operator""d(unsigned long long value) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+以日字面量指定每年三月十五日的截止日期，输出纪元日序号。 输入 [2024, 2025]，按行输出 [19797, 20162]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_literals_chrono_literals_operator_literal_d(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return static_cast<unsigned>(asc::std::literals::chrono_literals::operator""d(15)) == 15;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto due = asc::std::chrono::year{input[row]} / asc::std::chrono::March / asc::std::literals::chrono_literals::operator"" d(15ULL);
+    output[row] = static_cast<int>(static_cast<asc::std::chrono::sys_days>(due).time_since_epoch().count());
 }
 ```
 

@@ -41,39 +41,53 @@ barrier& operator=(const barrier&) = delete;
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 4 个 int 的全局内存；storage 指向另一个能够存放 barrier<> 的对齐 GM 缓冲区。四个类型检查分别验证不支持拷贝构造、移动构造、拷贝赋值和移动赋值。通过引用在原对象上完成一次到达并销毁该对象。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：两个分块阶段共用同一屏障
+
+用静态断言检查屏障的复制和移动限制。线程 0 通过原对象的引用依次完成两个分块阶段，将每项加一。输入 [5,11] 输出 [6,12]。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::barrier<>)` 与 `alignof(asc::std::barrier<>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/type_traits>
+#include <asc/std/utility>
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_barrier_barrier_operator_assign(int* out, void* storage)
+__global__ void share_phase_reference(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<>;
-    auto* b = ::new (storage) gate(1);
-    gate& shared = *b;
-    out[0] = !s::is_copy_constructible_v<gate>;
-    out[1] = !s::is_move_constructible_v<gate>;
-    out[2] = !s::is_copy_assignable_v<gate>;
-    out[3] = !s::is_move_assignable_v<gate>;
-    shared.arrive_and_wait();
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(1);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    static_assert(!asc::std::is_copy_constructible_v<Gate> && !asc::std::is_move_constructible_v<Gate>);
+    static_assert(!asc::std::is_copy_assignable_v<Gate> && !asc::std::is_move_assignable_v<Gate>);
+    if (lane == 0) {
+        Gate& shared = *gate;
+        for (unsigned tile = 0; tile < 2; ++tile) {
+            shared.arrive_and_wait();
+            output[tile] = input[tile] + 1;
+        }
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 
-以下 SIMT Kernel 应在编译时被拒绝。两侧引用代表两个已构造的 barrier；对左值使用赋值会选中已删除的运算符。
+复制赋值被删除，以下示例应编译失败。
 
 ```cpp
 #include <asc/std/barrier>
 
-namespace s = asc::std;
-
 extern "C" __global__ void rejected_example_barrier_barrier_operator_assign(int* out, void* storage)
 {
-    using gate = s::barrier<>;
+    using gate = asc::std::barrier<>;
     auto* gates = static_cast<gate*>(storage);
     gates[0] = gates[1];
 }

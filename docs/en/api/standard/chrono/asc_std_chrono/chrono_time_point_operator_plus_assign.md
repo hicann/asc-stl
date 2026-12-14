@@ -61,17 +61,22 @@ constexpr time_point<Clock, Duration>& operator+=(const duration& value);
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+The Host supplies millisecond offsets from the epoch. Shift the boundary by 250 milliseconds. Inputs [1500, 2500, -1500] produce [1750, 2750, -1250] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_operator_plus_assign(const long long* input, long long* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::time_point<chrono::system_clock> value(chrono::system_clock::duration{100});
-    value += chrono::system_clock::duration{1};
-    return value.time_since_epoch().count() == 101;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    edge += Stamp::duration{250};
+    output[row] = static_cast<long long>(edge.time_since_epoch().count());
 }
 ```
 

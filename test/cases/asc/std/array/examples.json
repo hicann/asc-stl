@@ -6,112 +6,128 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "get.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "operator_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "operator_greater.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "operator_greater_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "operator_less.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "operator_less_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "operator_not_equal.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "to_array.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "tuple_element.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "tuple_size.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "array_member_types.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "array_element_access.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "array_iterators.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "array_capacity.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     },
     "array_modifiers.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     }
   }
 }

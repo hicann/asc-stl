@@ -57,16 +57,21 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each record supplies a known millisecond count. Flag nonnegative latency. Inputs [-20, 0, 30] produce [0, 1, 1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_values_zero(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration_values<int> value{};
-    return value.zero() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Bounds = asc::std::chrono::duration_values<int>;
+    const int lag = input[row];
+    output[row] = lag >= Bounds::zero();
 }
 ```
 

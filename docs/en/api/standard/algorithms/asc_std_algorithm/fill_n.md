@@ -78,16 +78,23 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Initialize four output slots
+
+Each row supplies one initialization value for four output slots. Use one thread per row in a one-dimensional grid. Input rows `3, 9` produce `[3, 3, 3, 3], [9, 9, 9, 9]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void init_fill_n(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::fill_n(values, 4, 7);
-    return result == values + 4 && values[0] == 7 && values[3] == 7 && values[4] == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 1 * i;
+    int* dest = output + 4 * i;
+    asc::std::fill_n(dest, 4, row[0]);
 }
 ```
 

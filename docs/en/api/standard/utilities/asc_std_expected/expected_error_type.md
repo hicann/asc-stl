@@ -47,16 +47,25 @@ using error_type = Error;
 
 ## Example
 
-The following Host example uses concrete types and an independent expectation to check an alias or marker result.
+### SIMT · Use the declared diagnostic field type
+
+Use the result type’s error alias for a diagnostic entry and clear the status on success. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[0],[2]]`.
 
 ```cpp
 #include <asc/std/expected>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_expected_error_type(const int* input, int* output, unsigned count)
 {
-    using alias_type = typename asc::std::expected<int, int>::error_type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    const Extent::error_type status = extent ? 0u : extent.error();
+    output[i] = static_cast<int>(status);
 }
 ```
 

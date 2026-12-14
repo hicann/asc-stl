@@ -60,18 +60,29 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Unsigned int passes and int fails. The condition asks for an integral type that is not signed, which also includes bool. Expected output: `[1, 0, 1]`.
+### SIMT programming: Intersect channel bit masks
+
+A one-dimensional grid processes paired unsigned masks. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_unsigned_integral(__gm__ int* out)
+namespace concept_unsigned_integral {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::unsigned_integral<unsigned int>;
-    out[1] = s::unsigned_integral<int>;
-    out[2] = s::unsigned_integral<bool>;
+    static_assert(asc::std::unsigned_integral<T>);
+    return x & y;
+}
+}
+
+__global__ void apply_unsigned_integral(const unsigned* left, const unsigned* right,
+                          unsigned* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_unsigned_integral::select(left[i], right[i]);
+    }
 }
 ```
 

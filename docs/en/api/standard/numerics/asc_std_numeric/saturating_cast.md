@@ -69,22 +69,58 @@ template<class U, class T> constexpr U saturating_cast(T value) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 7 `int` values. The source is int and the destination is 8-bit unsigned char. Values below range become 0, representable values are preserved, and values above range become 255. When the destination is signed char, 255U clamps to 127. −128 fits exactly, while −129 clamps to −128. A negative input converted to a wider unsigned type still clamps to zero. Expected output in order: `[0, 42, 255, 127, -128, -128, 1]`.
+### SIMT · Pack filtered values into an 8-bit image
+
+The filter produces int values and the destination image holds unsigned char pixels. One thread converts one element, saturating negative values to zero and values over 255 to 255. Input [-3, 0, 42, 255, 300] produces [0, 0, 42, 255, 255].
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_cast(__gm__ int* out)
+__global__ void pack_pixels(const int* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::saturating_cast<unsigned char>(-1);
-    out[1] = s::saturating_cast<unsigned char>(42);
-    out[2] = s::saturating_cast<unsigned char>(300);
-    out[3] = s::saturating_cast<signed char>(255U);
-    out[4] = s::saturating_cast<signed char>(-128);
-    out[5] = s::saturating_cast<signed char>(-129);
-    out[6] = s::saturating_cast<unsigned long long>(-1) == 0ULL;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::saturating_cast<unsigned char>(input[i]);
+}
+```
+
+### SIMD · Fill image border rows with their quantized zero points
+
+The input supplies one int zero point per row. Each vector core fills 32 unsigned 8-bit border pixels. The control code converts the zero point into [0, 255] with saturating_cast, and a vector function broadcasts the resulting byte over the row. Use a 32-byte-aligned output buffer. Zero points [-3, 127, 260] give three rows of 0, 127 and 255, respectively, each repeated 32 times.
+
+Launch `count` vector cores and use separate input and output buffers.
+
+```cpp
+#include <asc/std/numeric>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void broadcast_pad(__ubuf__ unsigned char* dst, unsigned char pad)
+{
+    unsigned length = 32;
+    vector_bool mask = asc_update_mask_b8(length);
+    vector_uint8_t pixels;
+    asc_duplicate_scalar(pixels, pad, mask);
+    asc_storealign(dst, pixels, mask);
+}
+
+__global__ __vector__ void pad_with_zero_point(__gm__ int* input, __gm__ unsigned char* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const unsigned char pad = asc::std::saturating_cast<unsigned char>(input[row]);
+    __ubuf__ unsigned char staging[32];
+    broadcast_pad(staging, pad);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 32 * row, staging, sizeof(staging));
+    asc_sync();
 }
 ```
 

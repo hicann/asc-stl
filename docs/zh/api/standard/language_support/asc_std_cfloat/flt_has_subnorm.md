@@ -40,17 +40,23 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。第一个输出是 float 的次正规支持标志，第二个输出检查它与 `numeric_limits<float>::has_denorm` 是否相等。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：识别查找表中的次正规条目
+
+输入是清除符号位的有限 IEEE 754 编码。仅在格式明确支持次正规数时，将介于零与最小正规编码之间的条目标为 1。此掩码用于数据导入，不依赖乘除指令对次正规数的行为。 在本次 950PR 配置下，输入 `[0x0, 0x1, 0x7fffff, 0x800000, 0x800001]` 得到 `[0, 1, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
+#include <asc/std/bit>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_has_subnorm(__gm__ int* out)
+__global__ void check_flt_has_subnorm(const unsigned* magnitude_bits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    out[0] = FLT_HAS_SUBNORM;
-    out[1] = FLT_HAS_SUBNORM == static_cast<int>(limits::has_denorm);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float boundary = static_cast<float>(FLT_MIN);
+    constexpr auto encoding = asc::std::bit_cast<unsigned>(boundary);
+    result[i] = FLT_HAS_SUBNORM == 1 && magnitude_bits[i] > 0 && magnitude_bits[i] < encoding;
 }
 ```
 

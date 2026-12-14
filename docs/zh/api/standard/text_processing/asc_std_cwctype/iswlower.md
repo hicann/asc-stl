@@ -60,23 +60,23 @@ int iswlower(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。小写字母从 a 到 z，紧接 z 的左花括号属于标点。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+00E9。设备的固定 C 分类返回 0。预期写入 `[1, 1, 0, 0, 0]`。
+### SIMT · 找出驼峰名称中的边界
+
+小写字母后跟大写字母时在后者位置写 1。输入是每项 1 个 `wint_t` 的连续字符序列，按设备固定 C 区域设置处理。每线程检查当前位置及其前一项（若有）。码元数值 `[109, 121, 71, 80, 85]` 对应输出 `[0, 0, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswlower(__gm__ int* out)
+__global__ void wide_mark_camel_boundaries(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswlower(L'a') != 0;
-    out[1] = s::iswlower(L'z') != 0;
-    out[2] = s::iswlower(L'{') != 0;
-    out[3] = s::iswlower(WEOF) != 0;
-    out[4] = s::iswlower(0xe9u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = i != 0 && asc::std::iswlower(input[i - 1]) && asc::std::iswupper(input[i]);
 }
 ```
-
 
 ## 关联API
 

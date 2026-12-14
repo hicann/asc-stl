@@ -61,20 +61,24 @@ constexpr byte& operator&=(byte& lhs, byte rhs) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。两个操作数的类型都是 byte。结果 0x30 表示两者都置位的位。复合赋值修改 value，返回指向同一对象的引用。预期依次写入 `[48, 1]`。
+### SIMT 编程：清除每行末字节的填充位
+
+每行只有 5 个有效像素，打包后占一个字节，有效像素放在低 5 位。每个线程处理一行，用 `&=` 清除局部字节中的三个填充位，再写入输出。输入 `[0xff, 0x2a, 0x00]`，输出 `[0x1f, 0x0a, 0x00]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_and_assign(__gm__ int* out)
+__global__ void trim_mask_tail(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    s::byte& result = (value &= mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte row{input[i]};
+    row &= asc::std::byte{0x1f};
+    output[i] = asc::std::to_integer<unsigned char>(row);
 }
 ```
 

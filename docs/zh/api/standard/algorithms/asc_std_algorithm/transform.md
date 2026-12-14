@@ -114,18 +114,23 @@ constexpr OutputIterator transform(InputIterator1 first1, InputIterator1 last1, 
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 为通道施加线性校准
+
+对每个通道计算两倍输入减一。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[17, 3, 11, 1], [-1, 5, -1, 7]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_transform(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto operation = [](int value) { return value * 2; };
-    auto result = asc::std::transform(values, values + 8, output, operation);
-    return result == output + 8 && output[0] == 2 && output[7] == 16;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::transform(row, row + 4, dest, [](int x) { return 2 * x - 1; });
 }
 ```
 

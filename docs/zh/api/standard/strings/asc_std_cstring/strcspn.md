@@ -63,21 +63,21 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。两个参数均为以零结尾的 const char*。前两个字符不属于排除集合，第三个字符 3 使计数停止。排除集合为空时返回整段长度 4。空输入的前缀长度为 0。预期写入 `[2, 4, 0]`。
+### SIMT 编程：查找标签字段的结束位置
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每个 8 字节槽内存一条零终止记录。冒号或逗号结束首字段。将遇到第一个分隔符前的字节数写入输出；没有分隔符时就是整串长度。`["x:4",",a","depth",""]` 得到 `[1,0,5,0]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcspn(__gm__ int* out)
+__global__ void field_prefix_bytes(const char* records, unsigned* prefix_lengths, unsigned count)
 {
-    const char text[] = {'a', 'b', '3', 'a', '\0'};
-    const char set[] = {'3', '\0'};
-    const char empty[] = {'\0'};
-    out[0] = static_cast<int>(s::strcspn(text, set));
-    out[1] = static_cast<int>(s::strcspn(text, empty));
-    out[2] = static_cast<int>(s::strcspn(empty, set));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto text = records + 8 * i;
+    prefix_lengths[i] = static_cast<unsigned>(asc::std::strcspn(text, ":,"));
 }
 ```
 

@@ -77,18 +77,24 @@ constexpr time_point<Clock, Duration> operator--(int unused);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+输入为 Host 提供的距纪元毫秒数。先后置再前置调整边界，输出快照和最终边界。 输入 [1500, 2500, -1500]，按行输出 [1500, 1498, 2500, 2498, -1500, -1502]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_operator_decrement(const long long* input, long long* output, unsigned count)
 {
-    using Duration = asc::std::chrono::duration<int>;
-    asc::std::chrono::time_point<asc::std::chrono::system_clock, Duration> value{Duration{2}};
-    const auto previous = value--;
-    auto& current = --value;
-    return previous.time_since_epoch().count() == 2 && value.time_since_epoch().count() == 0 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    const auto saved = edge--;
+    --edge;
+    output[2 * row] = static_cast<long long>(saved.time_since_epoch().count());
+    output[2 * row + 1] = static_cast<long long>(edge.time_since_epoch().count());
 }
 ```
 

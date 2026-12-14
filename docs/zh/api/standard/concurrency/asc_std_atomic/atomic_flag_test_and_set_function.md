@@ -64,17 +64,39 @@ bool atomic_flag_test_and_set(atomic_flag* object) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：检查分块预留标志
+
+两个线程分阶段使用同一标志。布尔输出中 0 为未预留，1 为已预留；末项为可以交给下个阶段的分块编号。输入 [8] 输出 [0,1,8]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。payload 另有两个全局 int 槽位。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_flag_test_and_set_function_kernel(const int* input, int* output, void* storage, int* payload)
 {
-    asc::std::atomic_flag flag{};
-    const bool before = asc::std::atomic_flag_test_and_set(&flag);
-    const bool after = asc::std::atomic_flag_test_and_set(&flag);
-    return !before && after;
+    using Cell = asc::std::atomic_flag;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = asc::std::atomic_flag_test_and_set(cell);
+        payload[0] = input[0];
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = asc::std::atomic_flag_test_and_set(cell);
+        output[2] = payload[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

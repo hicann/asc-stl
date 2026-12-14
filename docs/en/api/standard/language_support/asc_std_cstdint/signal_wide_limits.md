@@ -42,20 +42,25 @@ Interpret these values using the compilation target’s integer model. They desc
 
 ## Example
 
-The kernel writes 6 integers to `out` in global memory. On this 950PR target the sig_atomic_t bounds are −2147483648 and 2147483647. The wint_t bounds are 0 and 4294967295. The middle two checks use numeric_limits<wchar_t>. All six comparisons are true. Expected output is `[1, 1, 1, 1, 1, 1]`.
+### SIMT programming: Check diagnostic field ranges
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Classify 64-bit values before exporting device diagnostic records. Bits 0, 1 and 2 indicate that the value fits the target ranges of `sig_atomic_t`, `wchar_t` and `wint_t`, respectively. All six bounds fit `int64_t` on 950PR. `[-1,0,2147483647,4294967295,4294967296]` produces `[3,7,7,4,0]`. This tests field ranges. Character encoding, end-of-input sentinels and signal handling have separate semantics.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cstdint_signal_wide_limits(__gm__ int* out)
+__global__ void mark_exportable_fields(const asc::std::int64_t* values, asc::std::uint8_t* fields, unsigned count)
 {
-    out[0] = SIG_ATOMIC_MIN == (-2147483647 - 1);
-    out[1] = SIG_ATOMIC_MAX == 2147483647;
-    out[2] = WCHAR_MIN == asc::std::numeric_limits<wchar_t>::lowest();
-    out[3] = WCHAR_MAX == asc::std::numeric_limits<wchar_t>::max();
-    out[4] = WINT_MIN == 0;
-    out[5] = WINT_MAX == 4294967295U;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto value = values[i];
+    const bool status = value >= SIG_ATOMIC_MIN && value <= SIG_ATOMIC_MAX;
+    const bool wide_char = value >= WCHAR_MIN && value <= WCHAR_MAX;
+    const bool wide_io = value >= static_cast<asc::std::int64_t>(WINT_MIN)
+                      && value <= static_cast<asc::std::int64_t>(WINT_MAX);
+    fields[i] = static_cast<asc::std::uint8_t>(status | (wide_char << 1) | (wide_io << 2));
 }
 ```
 

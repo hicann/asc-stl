@@ -44,20 +44,33 @@ template<class T> struct is_floating_point;
 
 - 提供特征类及其对应的 _v辅助形式。
 
+已有反例中，`asc::std::is_floating_point_v<int>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：求双输入均值
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_floating_point {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：float 与 double（含 const 限定）都是浮点类型
-    static_assert(asc::std::is_floating_point<double>::value);
-    static_assert(asc::std::is_floating_point_v<const float>);
-    // 反例：int 不是浮点类型
-    static_assert(!asc::std::is_floating_point_v<int>);
+    static_assert(asc::std::is_floating_point<T>::value);
+    return (x + y) * T(0.5);
+}
+}
+
+__global__ void run_is_floating_point(const float* left, const float* right,
+                          float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_floating_point::evaluate(left[i], right[i]);
+    }
 }
 ```
 

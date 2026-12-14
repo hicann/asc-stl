@@ -70,20 +70,22 @@ template<class T> constexpr T saturating_div(T left, T right) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Dividing −128 by −1 exceeds the signed 8-bit maximum and yields 127. Dividing −7 by 2 truncates toward zero to −3. The divisor must be nonzero. The minimum divided by 1 stays at the lower bound. Unsigned 255/2 yields integer 127, and zero is a valid dividend. Expected output in order: `[127, -3, -128, 127, 0]`.
+### SIMT · Divide residuals by signed quantization scales
+
+Each thread reads an 8-bit signed residual and a nonzero scale of the same type. Division truncates toward zero. The mathematical quotient of -128 and -1 is 128 and saturates to 127. Pairs (-128, -1), (-7, 2), (8, -2) and (0, 3) produce [127, -3, -4, 0].
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_div(__gm__ int* out)
+__global__ void rescale_residual(const signed char* input, signed char* output, unsigned count)
 {
-    out[0] = s::saturating_div<signed char>(-128, -1);
-    out[1] = s::saturating_div<signed char>(-7, 2);
-    out[2] = s::saturating_div<signed char>(-128, 1);
-    out[3] = s::saturating_div<unsigned char>(255, 2);
-    out[4] = s::saturating_div<signed char>(0, -1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::saturating_div(input[2 * i], input[2 * i + 1]);
 }
 ```
 

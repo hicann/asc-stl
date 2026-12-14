@@ -64,15 +64,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：生成同相振荡分量
+
+Host 侧为算子生成参考输出。 输入示例 [0, 0.5, 1]，输出约为 [1, 0.87758, 0.5403]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_cosl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::cosl(0.0L);
-    return result == 1.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::cosl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0), T(0.5), T(1)};
+    const T expected[] = {T(1), T(0.87758256189037), T(0.54030230586814)};
+    T output[3];
+    calculate_cosl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

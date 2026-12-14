@@ -64,24 +64,29 @@ void* memmove(void* destination, const void* source, size_t count) noexcept;
 
 ## Example
 
-The kernel writes 9 integers to `out` in global memory. The four-byte array contains both source and destination. First shift three bytes one position right, returning b+1, then shift them left. Both copies overlap and each preserves the source bytes as they were at the start of that call. A zero-length move returns the destination. Moving the entire range onto itself also preserves the data. Expected output: `[1, 1, 2, 3, 1, 2, 3, 1, 1]`.
+### SIMT programming: Insert or remove a prefix within a slot
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each five-byte slot holds a four-byte payload. A `0xAA` prefix is removed by shifting left; an unprefixed record has one spare trailing byte and gains the prefix by shifting right. In both moves, the ranges overlap by three bytes inside one slot. The overall input and output buffers are separate. `[170,1,2,3,4]` becomes `[1,2,3,4,0]`, and `[5,6,7,8,0]` becomes `[170,5,6,7,8]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memmove(__gm__ int* out)
+__global__ void toggle_packet_prefix(const unsigned char* packets, unsigned char* normalized, unsigned count)
 {
-    unsigned char b[] = {1, 2, 3, 4};
-    void* shifted = s::memmove(b + 1, b, 3);
-    out[0] = shifted == b + 1;
-    out[1] = b[1]; out[2] = b[2]; out[3] = b[3];
-    s::memmove(b, b + 1, 3);
-    out[4] = b[0]; out[5] = b[1]; out[6] = b[2];
-    void* untouched = s::memmove(b, b + 1, 0);
-    out[7] = untouched == b && b[0] == 1;
-    out[8] = s::memmove(b, b, sizeof(b)) == b && b[3] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto input = packets + 5 * i;
+    auto slot = normalized + 5 * i;
+    asc::std::memcpy(slot, input, 5);
+    if (slot[0] == 0xaa) {
+        asc::std::memmove(slot, slot + 1, 4);
+        slot[4] = 0;
+    } else {
+        asc::std::memmove(slot + 1, slot, 4);
+        slot[0] = 0xaa;
+    }
 }
 ```
 

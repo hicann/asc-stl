@@ -48,16 +48,29 @@ template<class CharT> class char_traits;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+### SIMT Remove the namespace prefix from fixed-width tags
+
+Each input and output record holds six chars. One thread copies a row, finds its first colon, moves the suffix over the prefix and fills the remaining slots with spaces. move handles the overlap. Input "a:relu" produces "relu  ", while "linear" passes through unchanged.
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void strip_namespace(const char* input, char* output, unsigned count)
 {
-    using T = asc::std::char_traits<char>;
-    return T::length("abc") == 3 && T::eq('a', 'a') && T::lt('a', 'b') &&
-        asc::std::char_traits<char16_t>::compare(u"\u00FF", u"\u0100", 1) < 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Traits = asc::std::char_traits<char>;
+    char tag[6];
+    Traits::copy(tag, input + 6 * i, 6);
+    const char* colon = Traits::find(tag, 6, ':');
+    if (colon != nullptr) {
+        const auto length = (tag + 6) - (colon + 1);
+        Traits::move(tag, colon + 1, length);
+        Traits::assign(tag + length, 6 - length, ' ');
+    }
+    Traits::copy(output + 6 * i, tag, 6);
 }
 ```
 

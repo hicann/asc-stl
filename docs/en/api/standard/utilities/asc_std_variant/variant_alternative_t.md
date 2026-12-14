@@ -46,16 +46,25 @@ template<::std::size_t Index, class T> using variant_alternative_t = typename va
 
 ## Example
 
-The following Host example checks the alias or tag result with concrete types and an independent expectation.
+### SIMT · Compute a half scale using its declared alternative type
+
+Use alternative one’s type for the floating conversion before emitting an integer scale. One thread handles each record. Input `[[2],[8]]` gives `[[1],[4]]`.
 
 ```cpp
 #include <asc/std/variant>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-void use_type()
+__global__ void tile_variant_alternative_t(const int* input, int* output, unsigned count)
 {
-    using selected = asc::std::variant_alternative_t<0, asc::std::variant<int, float>>;
-    static_assert(asc::std::is_same_v<selected, int>);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Parameter = asc::std::variant<int, float>;
+    using Scale = asc::std::variant_alternative_t<1, Parameter>;
+    const Scale scale = static_cast<Scale>(raw) * 0.5f;
+    output[i] = static_cast<int>(scale);
 }
 ```
 

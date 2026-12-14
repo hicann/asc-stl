@@ -61,18 +61,32 @@ T 和 U 是要用同一种引用或值来表示的两个类型；请保留实际
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。int& 和 const int& 都能转为 const int&。int& 与 int* 没有共同表示。最后一组可以用 const int* 表示同一指针值。预期写入 `[1, 0, 1]`。
+### SIMT 编程：以共享引用读取较小分量
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
+#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_common_reference_with(__gm__ int* out)
+namespace concept_common_reference_with {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::common_reference_with<int&, const int&>;
-    out[1] = s::common_reference_with<int&, int*>;
-    out[2] = s::common_reference_with<int*&, const int*>;
+    static_assert(asc::std::common_reference_with<T&, const T&>);
+    using Ref = asc::std::common_reference_t<T&, const T&>;
+    Ref selected = x < y ? x : y;
+    return selected;
+}
+}
+
+__global__ void apply_common_reference_with(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_common_reference_with::select(left[i], right[i]);
+    }
 }
 ```
 

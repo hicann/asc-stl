@@ -146,16 +146,27 @@ template<size_t Index, class ...Types> [[nodiscard]] constexpr add_pointer_t<var
 
 ## 调用示例
 
-以下Host示例在被引用对象仍存活时检查结果。
+### SIMT · 探测可用的浮点尺度
+
+仅当浮点分支活动时读出尺度，否则返回默认值 1。 一维网格每线程处理一条。输入 `[[0],[4]]` 得到 `[[1],[4]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_get_if(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, long> value(asc::std::in_place_index<0>, 7);
-    int* selected = asc::std::get_if<0>(&value);
-    return selected != nullptr && *selected == 7 && asc::std::get_if<1>(&value) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<int, float> scale(0);
+    if (raw > 0) {
+        scale.emplace<1>(static_cast<float>(raw));
+    }
+    const float* active = asc::std::get_if<float>(&scale);
+    output[i] = active ? static_cast<int>(*active) : 1;
 }
 ```
 

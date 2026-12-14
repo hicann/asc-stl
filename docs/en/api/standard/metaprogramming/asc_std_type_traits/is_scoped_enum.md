@@ -47,21 +47,31 @@ template<class T> struct is_scoped_enum;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Combine features according to an enum mode
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_scoped_enum {
+enum class Blend : unsigned { add, subtract };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    enum class scoped { yes };
-    enum unscoped { no };
-    // Positive example: enum class defines a scoped enumeration
-    static_assert(asc::std::is_scoped_enum<scoped>::value);
-    static_assert(asc::std::is_scoped_enum_v<scoped>);
-    // Counterexample: unscoped enumerations and int are not scoped enumerations
-    static_assert(!asc::std::is_scoped_enum_v<unscoped>);
-    static_assert(!asc::std::is_scoped_enum_v<int>);
+    static_assert(asc::std::is_scoped_enum<Blend>::value);
+    const auto mode = x < 0 ? Blend::subtract : Blend::add;
+    return mode == Blend::add ? x + y : x - y;
+}
+}
+
+__global__ void run_is_scoped_enum(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_scoped_enum::evaluate(left[i], right[i]);
+    }
 }
 ```
 

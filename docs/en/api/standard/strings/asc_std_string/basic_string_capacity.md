@@ -60,19 +60,40 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread reads a four-byte ASCII tag, stopping at zero. String objects, allocator state and the 64-byte payload all reside in GM. Supply RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes. Reserve 32 characters and report space for additional content, excluding the terminator. For “ab”, a full-width “xyzz”, and an all-zero field, the outputs are [30, 28, 32].
 
 ```cpp
-#include <memory>
-#include <string>
 #include <asc/std/string>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-bool example()
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
+struct RowStorage {
+    alignas(16) unsigned char bytes[64];
+    asc::monotonic_arena arena;
+    alignas(Label) unsigned char object[sizeof(Label)];
+};
+
+__global__ void labels_basic_string_capacity(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using string_type = asc::std::basic_string<char, ::std::char_traits<char>, ::std::allocator<char>>;
-    string_type text(::std::allocator<char>{});
-    text += "hi";
-    return text.capacity() >= 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    auto& tag = *::new (storage->object) Label{Alloc{storage->arena}};
+    tag.reserve(32);
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    output[row] = static_cast<int>(tag.capacity() - tag.size());
+    tag.~Label();
 }
 ```
 

@@ -38,25 +38,28 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. A named int[2] selects the lvalue-array overload and a temporary array in braces selects the rvalue overload. Both results own two elements. Expected output: `[4, 5]`.
+Copy the two shard widths to an owning array and report their combined pitch. Inputs [2, 0, 7] produce [4, 0, 14].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_TO_ARRAY
 #include <asc/std/array>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_to_array(__gm__ int* out)
+__global__ void select_has_to_array(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_TO_ARRAY
-    int cells[]{2, 4};
-    auto copied = s::to_array(cells);
-    auto temporary = s::to_array({3, 5});
-    out[0] = copied[1];
-    out[1] = temporary[1];
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int parts[] = {input[row], input[row]};
+#if CANN_ASC_STL_HAS_TO_ARRAY
+    const auto dimensions = asc::std::to_array(parts);
+    output[row] = dimensions.front() + dimensions.back();
+#else
+    output[row] = parts[0] + parts[1];
+#endif
 }
 ```
 

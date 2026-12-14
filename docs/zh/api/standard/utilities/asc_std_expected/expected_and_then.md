@@ -82,22 +82,27 @@ constexpr auto and_then(Fun&& function) const&&;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 串联长度校验和字节换算
+
+仅成功时将最多 64 个元素换算为字节。非法原始长度直接保留原有错误。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[16],[-2]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_and_then(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    auto next = value.and_then([](int input) { return asc::std::expected<int, int>(input + 1); });
-    return next;
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.has_value() && *result == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    const auto bytes = extent.and_then([](int n) {
+        return n <= 64 ? Extent(n * 4) : Extent(asc::std::unexpect, 3u);
+    });
+    output[i] = bytes ? *bytes : -static_cast<int>(bytes.error());
 }
 ```
 

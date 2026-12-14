@@ -66,18 +66,25 @@ template<class T> [[nodiscard]] constexpr T bit_floor(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。0 返回 0。8 与 15 的结果都是 8，即不超过输入的最大 2 的幂。预期依次写入 `[0, 8, 8]`。
+### SIMT 编程：拆出当前行最大的二次幂分段
+
+分段归约先取不超过当前行长度的最大二次幂分段，剩余元素留给下一轮。每个线程处理一个行长，将分段长度和余量相邻写出。输入 `[0, 8, 15]`，输出三对结果 `[(0, 0), (8, 0), (8, 7)]`。输出需容纳 `2 × count` 个无符号整数。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_floor(__gm__ int* out)
+__global__ void split_dyadic_prefix(const unsigned* lengths, unsigned* segments, unsigned count)
 {
-    out[0] = s::bit_floor(static_cast<unsigned char>(0));
-    out[1] = s::bit_floor(static_cast<unsigned char>(8));
-    out[2] = s::bit_floor(static_cast<unsigned char>(15));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned width = asc::std::bit_floor(lengths[i]);
+    segments[2 * i] = width;
+    segments[2 * i + 1] = lengths[i] - width;
 }
 ```
 

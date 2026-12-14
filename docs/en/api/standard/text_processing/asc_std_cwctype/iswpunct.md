@@ -60,24 +60,24 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The device uses the C locale and takes a wint_t value. Exclamation mark and tilde are punctuation. The digit 9 and the space character are outside that category. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+2014. The fixed device C locale returns zero for it. Expected output: `[1, 1, 0, 0, 0, 0]`.
+### SIMT · mark punctuation delimiters
+
+Keep underscores and mark other ASCII punctuation as separators. Each item contains 1 wide character value of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[97, 95, 44, 65281]` yield `[0, 0, 1, 0]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswpunct(__gm__ int* out)
+__global__ void wide_mark_token_delimiters(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswpunct(L'!') != 0;
-    out[1] = s::iswpunct(L'~') != 0;
-    out[2] = s::iswpunct(L'9') != 0;
-    out[3] = s::iswpunct(L' ') != 0;
-    out[4] = s::iswpunct(WEOF) != 0;
-    out[5] = s::iswpunct(0x2014u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = input[i];
+    output[i] = unit != '_' && asc::std::iswpunct(unit);
 }
 ```
-
 
 ## Related APIs
 

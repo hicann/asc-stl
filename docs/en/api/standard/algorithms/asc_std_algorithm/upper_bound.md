@@ -111,16 +111,23 @@ equivalent element, it equals `lower_bound`, and can be inside the range. Use
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Skip boundaries equal to a threshold
+
+Each row is sorted. Return the first position strictly greater than 5. Use one thread per row in a one-dimensional grid. Input rows `[1, 5, 5, 8], [6, 7, 8, 9]` produce `3, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_upper_bound(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::upper_bound(values, values + 8, 5);
-    return result == values + 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::upper_bound(row, row + 4, 5);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

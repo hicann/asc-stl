@@ -107,16 +107,24 @@ Returns a reference to the newly constructed alternative object; `T&` for the by
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+### SIMT · Emplace a floating threshold
+
+Replace the original integer with a floating threshold at half range. Use the returned reference while it is active. One thread handles each record. Input `[[4],[8]]` gives `[[2],[4]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_emplace(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value(7);
-    auto& result = value.emplace<float>(2.5F);
-    return value.index() == 1 && &result == &asc::std::get<1>(value) && result == 2.5F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<int, float> threshold(0);
+    const float& half = threshold.emplace<1>(static_cast<float>(raw) * 0.5f);
+    output[i] = static_cast<int>(half);
 }
 ```
 

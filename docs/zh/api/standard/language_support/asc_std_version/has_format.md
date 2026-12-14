@@ -38,22 +38,31 @@ C++17 下为 0。C++20 及以上模式中，编译器支持 `consteval`（标准
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 1 个 `int`。能力宏由编译器是否可在编译期强制校验格式串决定。C++20 启用该能力时，示例检查单个 int 参数的格式串类型。C++17 走备用分支，仍能使用格式化结果记录类型；两条路径都写入 1。预期写入 `[1]`。
+将单数字分块号编码为 T 后跟一位十进制数字。C++20 走有界格式化，C++17 直接写同一位数字。输出标签第二个字节的 ASCII 值。 输入 [0, 3, 9]，输出 [48, 51, 57]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_FORMAT
 #include <asc/std/format>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_format(__gm__ int* out)
+__global__ void select_has_format(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_FORMAT
-    using F = s::format_string<int>;
-    out[0] = sizeof(F) > 0;
-    #else
-    out[0] = !CANN_ASC_STL_HAS_FORMAT && CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int id = input[row];
+    char tag[2];
+#if CANN_ASC_STL_HAS_FORMAT
+    asc::std::format_to_n(tag, 2, "T{}", id);
+    output[row] = tag[1];
+#else
+    tag[0] = 'T';
+    tag[1] = static_cast<char>('0' + id);
+    output[row] = tag[1];
+#endif
 }
 ```
 

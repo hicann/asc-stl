@@ -64,26 +64,21 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 
 ## 调用示例
 
-`out` 指向能容纳 6 个 `int` 的全局内存。可写目标有五个 char。上限为 1 时只复制 x，没有附加结束符；上限为 4 时复制 xy，并用零补足到四个字符。最后一个位置不在写入范围。长度为零的调用保留目标的首尾字符。预期写入 `[1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：编码四字节定宽标签
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。输入每槽 8 字节并含终止符，输出是独立的 4 字节定宽字段。短名字自动补零，至少四个字符的名字只保留前四字节，结果可无终止符。输入 `"AB"`、`"depth"`、`""` 分别得到 `[{A,B,0,0},{d,e,p,t},{0,0,0,0}]`。下游按四字节读取。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strncpy(__gm__ int* out)
+__global__ void pack_fixed_labels(const char* names, char* fields, unsigned count)
 {
-    const char src[] = {'x', 'y', '\0'};
-    char dst[] = {'?', '?', '?', '?', '?'};
-    char* result = s::strncpy(dst, src, 1);
-    out[0] = result == dst;
-    out[1] = dst[0] == 'x' && dst[1] == '?';
-    s::strncpy(dst, src, 4);
-    out[2] = dst[0] == 'x' && dst[1] == 'y';
-    out[3] = dst[2] == '\0' && dst[3] == '\0';
-    out[4] = dst[4] == '?';
-    s::strncpy(dst, src, 0);
-    out[5] = dst[0] == 'x' && dst[4] == '?';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto name = names + 8 * i;
+    asc::std::strncpy(fields + 4 * i, name, 4);
 }
 ```
 

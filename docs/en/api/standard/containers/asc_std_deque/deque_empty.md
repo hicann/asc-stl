@@ -62,20 +62,63 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Build one work queue per thread from four signed tile IDs. Ignore zero, prepend the magnitude of each negative ID as urgent work, and append positive IDs in arrival order. Supply RowArena-aligned GM workspace of at least count × sizeof(RowArena) bytes. Report whether this row needs dispatch. Rows [-3,5,0,2], [0,0,0,0], [1,-4,-2,0] produce [1, 0, 1].
 
 ```cpp
-#include <asc/memory>
 #include <asc/std/deque>
+#include <asc/std/cstddef>
 
-bool example()
+struct RowArena {
+    alignas(16) unsigned char bytes[512];
+    asc::std::size_t next;
+    unsigned live;
+};
+
+template <class T>
+struct RowAllocator {
+    using value_type = T;
+    using pointer = T*;
+    using size_type = asc::std::size_t;
+    template <class U>
+    struct rebind { using other = RowAllocator<U>; };
+
+    RowArena* row;
+    CANN_ASC_STL_API explicit RowAllocator(RowArena* r) : row(r) {}
+    template <class U>
+    CANN_ASC_STL_API RowAllocator(const RowAllocator<U>& other) : row(other.row) {}
+    CANN_ASC_STL_API T* allocate(size_type n) noexcept
+    {
+        static_assert(alignof(T) <= alignof(RowArena));
+        const auto start = (row->next + alignof(T) - 1) & ~(alignof(T) - 1);
+        if (start > sizeof(row->bytes) || n > (sizeof(row->bytes) - start) / sizeof(T)) {
+            return nullptr;
+        }
+        row->next = start + n * sizeof(T);
+        ++row->live;
+        return reinterpret_cast<T*>(row->bytes + start);
+    }
+    CANN_ASC_STL_API void deallocate(T*, size_type) noexcept { --row->live; }
+};
+using Queue = asc::std::deque<int, RowAllocator<int>>;
+
+__global__ void tiles_empty(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    alignas(64) unsigned char storage[16384] = {};
-    asc::monotonic_arena arena(storage, sizeof(storage));
-    asc::std::deque<int, asc::arena_allocator<int>> values(asc::arena_allocator<int>{arena});
-    values.push_back(1);
-    values.push_back(3);
-    return !values.empty();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* arena = ::new (workspace + row * sizeof(RowArena)) RowArena{};
+    Queue tasks{RowAllocator<int>{arena}};
+    for (unsigned col = 0; col < 4; ++col) {
+        const int tile = input[4 * row + col];
+        if (tile < 0) {
+            tasks.push_front(-tile);
+        } else if (tile > 0) {
+            tasks.push_back(tile);
+        }
+    }
+    int pending = tasks.empty() ? 0 : 1;
+    output[row] = static_cast<int>(pending);
 }
 ```
 

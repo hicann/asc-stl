@@ -67,18 +67,27 @@ template <class T> struct hash<optional<T>> { size_t operator()(const optional<T
 
 ## 调用示例
 
-以下Host示例检查空值和有值时的哈希规则。
+### SIMT · 为可选通道键选择散列桶
+
+用 optional 的散列值对 8 取模，作为本目标整数键的桶编号。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[0]]`。
 
 ```cpp
 #include <asc/std/optional>
-#include <asc/std/functional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_hash(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> empty;
-    asc::std::optional<int> value(7);
-    asc::std::hash<asc::std::optional<int>> hasher;
-    return hasher(empty) == 0 && hasher(value) == asc::std::hash<int>{}(7);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    const auto hash = asc::std::hash<asc::std::optional<int>>{}(extent);
+    output[i] = static_cast<int>(hash % 8);
 }
 ```
 

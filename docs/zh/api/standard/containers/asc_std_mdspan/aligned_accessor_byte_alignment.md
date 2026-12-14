@@ -46,18 +46,23 @@ static constexpr size_t byte_alignment = ByteAlignment;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个线程处理一个分块。输入的每行有 4 个 int 特征，提取第 3 个通道写入稀疏特征流。输入首地址按 16 字节对齐，每行跨度也为 16 字节。 输入 [10,20,30,40], [50,60,70,80] 时输出 [30, 70]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_aligned_accessor_byte_alignment(const int* input, int* output, unsigned count)
 {
-    alignas(16) int values[4] = {1, 2, 3, 4};
-    asc::std::aligned_accessor<int, 16> accessor;
-    static_assert(decltype(accessor)::byte_alignment == 16);
-    return accessor.access(values, 1) == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::aligned_accessor<const int, 16>;
+    Features access;
+    const int* first = input + 4 * row;
+    static_assert(Features::byte_alignment == 4 * sizeof(int));
+    output[row] = access.access(first, 2);
 }
 ```
 

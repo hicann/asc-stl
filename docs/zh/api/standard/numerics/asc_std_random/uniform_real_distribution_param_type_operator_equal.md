@@ -56,15 +56,75 @@ friend constexpr bool operator==(const param_type& left, const param_type& right
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：生成通道增益
+
+按记录种子在 [0.5,1.5) 内抽取连续幅值因子。 若当前通道请求的区间与基准配置不同，就保留原幅值。 每个线程读取一条记录的 token 和输入值，将处理结果写到同一位置。
 
 ```cpp
 #include <asc/std/random>
 
-bool example()
+__global__ void process_uniform_real_distribution_param_type_operator_equal(const unsigned* tokens, const float* input,
+                               float* output, unsigned count)
 {
-    asc::std::uniform_real_distribution<float>::param_type left(1.0f, 2.0f), right(1.0f, 2.0f);
-    return left == right;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned token = tokens[i];
+    const float value = input[i];
+    using Engine = asc::std::minstd_rand;
+    using Distribution = asc::std::uniform_real_distribution<float>;
+    Engine engine(token);
+    Distribution distribution(0.5f, 1.5f);
+    const auto baseline = distribution.param();
+    Distribution requested(0.5f, token % 2 ? 1.5f : 2.0f);
+    const bool same = baseline == requested.param();
+    const float gain = same ? static_cast<float>(distribution(engine)) : 1.0f;
+    output[i] = value * gain;
+}
+```
+
+### SIMD 编程：生成通道增益并应用于整块
+
+按记录种子在 [0.5,1.5) 内抽取连续幅值因子。 若当前通道请求的区间与基准配置不同，就保留原幅值。 每个向量核使用一个通道 token 生成共享增益，向量乘法处理该通道连续 8 个 float。
+
+```cpp
+#include <asc/std/random>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_uniform_real_distribution_param_type_operator_equal_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void augment_uniform_real_distribution_param_type_operator_equal_tile(__gm__ float* input, __gm__ unsigned* tokens,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const unsigned token = tokens[tile];
+    using Engine = asc::std::minstd_rand;
+    using Distribution = asc::std::uniform_real_distribution<float>;
+    Engine engine(token);
+    Distribution distribution(0.5f, 1.5f);
+    const auto baseline = distribution.param();
+    Distribution requested(0.5f, token % 2 ? 1.5f : 2.0f);
+    const bool same = baseline == requested.param();
+    const float gain = same ? static_cast<float>(distribution(engine)) : 1.0f;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_uniform_real_distribution_param_type_operator_equal_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

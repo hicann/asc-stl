@@ -67,19 +67,25 @@ template<class T> constexpr asc::std::conditional_t<asc::std::is_nothrow_move_co
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Select how to transfer a staged descriptor
+
+Hand a descriptor with a nonthrowing move constructor to the publishing step and read its width. One thread handles each record. Input `[[0],[5]]` gives `[[0],[5]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_move_if_noexcept(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    auto&& reference = asc::std::move_if_noexcept(value);
-    static_assert(asc::std::is_same_v<decltype(reference), int&&>);
-    // Check the reference while value is still alive; the function only returns a boolean value.
-    return &reference == &value && reference == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Tile { int width; };
+    Tile pending{raw};
+    const Tile published(asc::std::move_if_noexcept(pending));
+    output[i] = published.width;
 }
 ```
 

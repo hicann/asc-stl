@@ -137,17 +137,24 @@ constexpr ForwardIterator1 search(
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Locate the first marker pair
+
+Find the first occurrence of [1, 2] or return four on a miss. Use one thread per row in a one-dimensional grid. Input rows `[1, 2, 1, 2], [2, 3, 4, 5]` produce `0, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_search(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::search(values, values + 8, other, other + 3);
-    return result == values;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const int marker[] = {1, 2};
+    const auto found = asc::std::search(row, row + 4, marker, marker + 2);
+    output[i] = static_cast<int>(found - row);
 }
 ```
 

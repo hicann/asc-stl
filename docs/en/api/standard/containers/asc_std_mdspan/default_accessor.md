@@ -46,17 +46,22 @@ template<class Element> struct default_accessor;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+One thread handles each tile. Each input row holds four integer features. Extract the third channel into a sparse feature stream.  Inputs [10,20,30,40], [50,60,70,80] yield [30, 70].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_default_accessor(const int* input, int* output, unsigned count)
 {
-    int values[2] = {1, 2};
-    asc::std::default_accessor<int> accessor;
-    accessor.access(values, 1) = 7;
-    return values[1] == 7 && accessor.offset(values, 1) == values + 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::default_accessor<const int>;
+    Features access;
+    const int* first = input + 4 * row;
+    output[row] = access.access(first, 2);
 }
 ```
 

@@ -58,22 +58,39 @@ constexpr explicit operator bool() const;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：为借用的采样窗口提供视图接口
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 取所选视图的首样本，视图为空时写 0。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
 #include <asc/std/ranges>
 
-template <class Object, class... Args>
-decltype(auto) example(Object& object, Args&&... args)
+namespace row_view_interface_operator_bool {
+struct Row : asc::std::ranges::view_interface<Row> {
+    int* start;
+    int* finish;
+    CANN_ASC_STL_API Row(int* a, int* b) : start(a), finish(b) {}
+    CANN_ASC_STL_API int* begin() const { return start; }
+    CANN_ASC_STL_API int* end() const { return finish; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    return object.operator bool(static_cast<Args&&>(args)...);
+    Row view(data, data + length);
+    return static_cast<bool>(view) ? view.front() : 0;
+}
 }
 
-bool verify_example()
+__global__ void process_view_interface_operator_bool(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
 {
-    int values[] = {1, 2};
-    asc::std::ranges::ref_view<int[2]> view(values);
-    return example(view);
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_view_interface_operator_bool::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

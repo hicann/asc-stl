@@ -46,15 +46,23 @@ template<class... Types> class tuple;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Combine a tensor row descriptor
+
+Store row and stride in a tuple and compute the row offset. One thread handles each record. Input `[[3,8],[0,4]]` gives `[[24],[0]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, float> values(7, 2.0F);
-    return asc::std::get<0>(values) == 7 && asc::std::get<1>(values) == 2.0F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const asc::std::tuple<int, int> location(row[0], row[1]);
+    output[i] = asc::std::get<0>(location) * asc::std::get<1>(location);
 }
 ```
 

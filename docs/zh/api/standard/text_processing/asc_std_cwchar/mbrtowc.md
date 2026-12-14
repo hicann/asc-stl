@@ -67,22 +67,24 @@ size_t mbrtowc(wchar_t* output, const char* input, size_t count, mbstate_t* stat
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 将字节输入展开为宽字符
+
+每项一个字节。先把目的码元置为问号，设备遇到非法字节时保持替代值。 一维网格每线程处理一条。`[65,0,128]` 对应 `[65,0,63]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * output, const char * input, asc::std::size_t count, asc::std::mbstate_t * state)
+__global__ void decode_token_unit(const int* input, int* output, unsigned count)
 {
-    return asc::std::mbrtowc(output, input, count, state);
-}
-
-bool verify_example()
-{
-    asc::std::mbstate_t state{};
-    wchar_t output = 0;
-    return example(&output, "A", 1, &state) == 1 && output == L'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char byte = static_cast<char>(input[i]);
+    wchar_t unit = L'?';
+    asc::std::mbrtowc(&unit, &byte, 1, nullptr);
+    output[i] = static_cast<int>(unit);
 }
 ```
 

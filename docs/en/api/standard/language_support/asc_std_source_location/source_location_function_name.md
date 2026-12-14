@@ -56,29 +56,30 @@ The default name points to an empty string. Check for null before reading charac
 
 ## Example
 
-The kernel writes 2 integer values to `out` in global memory. function_name() takes no arguments and returns a const char*. The example compares the captured characters with the compiler’s name for this kernel and checks that the name is nonempty. Passing a null second argument makes the returned pointer null. Expected output: `[1, 1]`.
+### SIMT · Write the validator name in failed records
+
+Allocate a 16-byte diagnostic slot per gain. A positive gain writes the empty string. A nonpositive gain writes at most 15 characters of the compiler-provided function name and a terminator. With BiSheng, `[2, 0]` produces `""` and `"check_gain"` for this kernel. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API constexpr bool same_name(const char* a, const char* b)
+__global__ void check_gain(const int* values, char* names, unsigned count)
 {
-    while (*a && *a == *b) {
-        ++a;
-        ++b;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    return *a == *b;
-}
-
-extern "C" __global__ __vector__ void example_source_location_source_location_function_name(__gm__ int* out)
-{
-    constexpr auto captured = s::source_location::current();
-    constexpr auto omitted = s::source_location::current(nullptr, nullptr);
-    constexpr bool matches = same_name(captured.function_name(), __builtin_FUNCTION());
-    out[0] = matches && captured.function_name()[0] != '\0';
-    out[1] = omitted.function_name() == nullptr;
+    char* slot = names + 16 * i;
+    const char* name = asc::std::source_location::current().function_name();
+    unsigned written = 0;
+    if (values[i] <= 0) {
+        while (written < 15 && name[written]) {
+            slot[written] = name[written];
+            ++written;
+        }
+    }
+    slot[written] = '\0';
 }
 ```
 

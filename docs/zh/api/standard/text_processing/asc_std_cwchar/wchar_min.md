@@ -55,15 +55,23 @@ Host的宏定义由系统`<cwchar>`提供。Device仅在工具链未预先定义
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 检查宽字符序号是否可回退
+
+输入为本目标有符号宽字符序号，先与下边界比较，再决定是否允许将序号减一。 一维网格每线程处理一条。`[-2147483648,-1,0]` 对应 `[0,1,1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef WCHAR_MIN
-#error "WCHAR_MIN is required by this public Header"
-#endif
-static_assert(WCHAR_MIN <= 0);
+__global__ void can_decrement_code(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto symbol = static_cast<wchar_t>(input[i]);
+    output[i] = symbol > WCHAR_MIN;
+}
 ```
 
 ## 关联API

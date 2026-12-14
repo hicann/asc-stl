@@ -102,15 +102,21 @@ template <class Rep2, class Period2>
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Extract the signed remainder within a three-second cycle. Inputs [2, 7, -2] produce [2, 1, -2] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_modulo(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::seconds value{7};
-    return (value % 3).count() == 1 && (value % asc::std::chrono::seconds{3}).count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto phase = lag % asc::std::chrono::seconds{3};
+    output[row] = static_cast<int>(phase.count());
 }
 ```
 

@@ -71,16 +71,25 @@ constexpr T exchange(T& object, U&& new_value)
 
 ## Example
 
-The following snippet demonstrates the call on this page with concrete values.
+### SIMT · Reset a counter while retaining the old value
+
+Reset the staged work count to zero and publish the previous and new counts separately. One thread handles each record. Input `[[0],[5]]` gives `[[0,0],[5,0]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_exchange(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    const int previous = asc::std::exchange(value, 4);
-    return previous == 3 && value == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int remaining = raw;
+    const int consumed = asc::std::exchange(remaining, 0);
+    output[2 * i] = consumed;
+    output[2 * i + 1] = remaining;
 }
 ```
 

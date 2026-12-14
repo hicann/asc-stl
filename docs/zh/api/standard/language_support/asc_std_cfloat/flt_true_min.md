@@ -36,23 +36,27 @@
 
 ## 约束说明
 
-示例在编译时比较 `float` 常量，Kernel 将结果写为 `int`。
+比较阈值取自目标浮点格式。位编码输入的布局见下方示例。
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。编译时检查常量与 `numeric_limits<float>::denorm_min()` 相同，并检查它为正且小于最小正正规值。Kernel 只写入两个整数比较结果。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：标记量化表中的最小步长
+
+查找表以无符号 IEEE 754 幅值编码传输。标记恰好占一个最小正步长的条目，供校准阶段统计分辨率下限上的样本。整数编码比较保留了次正规载荷。 在本次 950PR 配置下，输入 `[0x0, 0x1, 0x2, 0x800000]` 得到 `[0, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
+#include <asc/std/bit>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_true_min(__gm__ int* out)
+__global__ void check_flt_true_min(const unsigned* magnitude_bits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    constexpr bool matches = FLT_TRUE_MIN == limits::denorm_min();
-    constexpr bool in_range = FLT_TRUE_MIN > 0 && FLT_TRUE_MIN < FLT_MIN;
-    out[0] = matches;
-    out[1] = in_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float boundary = static_cast<float>(FLT_TRUE_MIN);
+    constexpr auto encoding = asc::std::bit_cast<unsigned>(boundary);
+    result[i] = magnitude_bits[i] == encoding;
 }
 ```
 

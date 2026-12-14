@@ -54,18 +54,40 @@ struct format_to_n_result {
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程 · 根据实际长度标记截断的三字符字段
+
+每条上游记录带有 0 到 4 的正文长度，目标槽最多能保存 3 个字符。C++20 分支用 `format_to_n` 得到结果；C++17 分支显式复制有界前缀，构造同一结果类型。调用方比较实际字数与完整长度，给下游返回截断标记。
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void flag_short_slots(const unsigned char* lengths, char* slots, unsigned char* truncated,
+                                 unsigned count)
 {
-    char output[3] = {};
-    asc::std::format_to_n_result<char*> result{output + 2, 5};
-    return result.out == output + 2 && result.size == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned length = lengths[i];
+    char text[5] = "ABCD";
+    text[length] = '\0';
+    char* first = slots + 4 * i;
+#if __cplusplus >= 202002L
+    asc::std::format_to_n_result<char*> result = asc::std::format_to_n(first, 3, "{}", text);
+#else
+    const unsigned written = length < 3 ? length : 3;
+    for (unsigned j = 0; j < written; ++j) {
+        first[j] = text[j];
+    }
+    asc::std::format_to_n_result<char*> result{first + written, static_cast<asc::std::ptrdiff_t>(length)};
+#endif
+    *result.out = '\0';
+    truncated[i] = result.out - first < result.size;
 }
 ```
+
+一维网格覆盖 `count` 条记录，`slots` 有 `4 × count` 个字符，`truncated` 有 `count` 项。输入 `[0, 3, 4]` 时，槽中分别为 `""`、`"ABC"`、`"ABC"`，标记为 `[0, 0, 1]`。
 
 ## 关联API
 

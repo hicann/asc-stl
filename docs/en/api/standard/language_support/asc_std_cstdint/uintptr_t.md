@@ -46,22 +46,21 @@ For an object pointer, convert to `void*` before the round trip. An integer addr
 
 ## Example
 
-The kernel writes 2 integers to `out` in global memory. Convert a void pointer to a kernel-local int into uintptr_t, then back to a void pointer. The reconstructed address compares equal to the original. Converting −1 to the unsigned integer type gives its maximum. Expected output: `[1, 1]`.
+### SIMT programming: Mark aligned addresses
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Mark 16-byte-aligned starting positions before a grouped load. Convert each valid `uint32_t` address to `uintptr_t` and test its remainder modulo 16 without reading the sample. Starting from a 16-byte-aligned buffer, the first eight flags are `[1,0,0,0,1,0,0,0]`. The caller must also check the remaining readable length.
 
 ```cpp
 #include <asc/std/cstdint>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_uintptr_t(__gm__ int* out)
+__global__ void mark_aligned_samples(const asc::std::uint32_t* samples, asc::std::uint8_t* aligned, unsigned count)
 {
-    using T = s::uintptr_t;
-    int sample = 7;
-    void* address = &sample;
-    T saved = reinterpret_cast<T>(address);
-    void* restored = reinterpret_cast<void*>(saved);
-    out[0] = restored == address;
-    out[1] = static_cast<T>(-1) > 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto address = reinterpret_cast<asc::std::uintptr_t>(samples + i);
+    aligned[i] = (address % 16 == 0);
 }
 ```
 

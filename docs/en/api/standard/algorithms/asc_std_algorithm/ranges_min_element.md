@@ -85,16 +85,24 @@ Returns the position of the minimum element; returns the end position for an emp
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Choose the first minimum-cost candidate
+
+Use the index of the first minimum as the candidate identifier. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `1, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_min_element(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    return asc::std::ranges::min_element(values, values + 4) == values &&
-        asc::std::ranges::min_element(values) == values;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const auto best = asc::std::ranges::min_element(values);
+    output[i] = static_cast<int>(best - values);
 }
 ```
 

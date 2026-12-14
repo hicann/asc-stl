@@ -90,16 +90,25 @@ template<class... Other, enable_if_t<sizeof...(Other) == sizeof...(Types), int> 
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete numeric types; the state and parameters must satisfy the constraints on this page.
+### SIMT · Replace a preset sampling interval
+
+Assign a decoded descriptor to the active interval and emit its length. One thread handles each record. Input `[[2,8],[4,4]]` gives `[[6],[0]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::tuple<int, int> target(1, 2), source(3, 4);
-    target = source;
-    return asc::std::get<0>(target) == 3 && asc::std::get<1>(target) == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::tuple<int, int> current{};
+    const asc::std::tuple<int, int> decoded(row[0], row[1]);
+    current = decoded;
+    output[i] = asc::std::get<1>(current) - asc::std::get<0>(current);
 }
 ```
 

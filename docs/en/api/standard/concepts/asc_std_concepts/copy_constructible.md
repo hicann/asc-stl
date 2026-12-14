@@ -62,26 +62,30 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Both int and const int can be constructed from an existing value. Handle allows moves but deletes its copy constructor. Expected output: `[1, 0, 1]`.
+### SIMT programming: Copy a candidate for lower-bound selection
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Handle {
-    Handle() = default;
-    Handle(Handle&&) = default;
-    Handle& operator=(Handle&&) = default;
-    Handle(const Handle&) = delete;
-    Handle& operator=(const Handle&) = delete;
-};
-
-extern "C" __global__ __vector__ void example_concepts_copy_constructible(__gm__ int* out)
+namespace concept_copy_constructible {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::copy_constructible<int>;
-    out[1] = s::copy_constructible<Handle>;
-    out[2] = s::copy_constructible<const int>;
+    static_assert(asc::std::copy_constructible<T>);
+    T candidate(x);
+    return candidate < y ? candidate : y;
+}
+}
+
+__global__ void apply_copy_constructible(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_copy_constructible::select(left[i], right[i]);
+    }
 }
 ```
 

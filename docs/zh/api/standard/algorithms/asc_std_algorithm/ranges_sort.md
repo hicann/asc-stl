@@ -64,14 +64,24 @@ sort(range, compare = {}, projection = {});
 
 ## 调用示例
 
+### SIMT · 对局部候选范围排序
+
+对每行四个候选的分数升序排列。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[0, 2, 4, 4], [1, 1, 2, 3]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_sort(const int* input, int* output, unsigned count)
 {
-    int values[] = {3, 1, 4};
-    auto result = asc::std::ranges::sort(values);
-    return result == values + 3 && values[0] == 1 && values[1] == 3 && values[2] == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::ranges::sort(values);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

@@ -47,18 +47,21 @@ using dynamic_shape_type = asc::std::dextents<IndexType, Rank>;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一个分块。每行输入是一块张量的实际高度，宽度为 3。构造形状并计算该块元素数，高度为 0 时跳过。 输入 [2,0,3] 时输出 [6, 0, 9]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-using shape_type = asc::std::dextents<int, 3>;
-static_assert(shape_type::rank() == 3 && shape_type::rank_dynamic() == 3);
-
-bool example()
+__global__ void tensor_dextents(const int* input, int* output, unsigned count)
 {
-    const shape_type shape(2, 3, 4);
-    return shape.extent(0) == 2 && shape.extent(1) == 3 && shape.extent(2) == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::dextents<int, 2>;
+    Shape shape(input[row], 3);
+    output[row] = static_cast<int>(shape.extent(0) * shape.extent(1));
 }
 ```
 

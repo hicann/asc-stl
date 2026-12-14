@@ -8,6 +8,8 @@ Provides wide character types, conversion, and wide string operations.
 #include <asc/std/cwchar>
 ```
 
+[wcstok](wcstok.md) parses a thread-local copy of a tag and [wmemmove](wmemmove.md) handles overlap. Device [byte conversion](mbrtowc.md) follows fixed C-locale rules for valid bytes, null characters and invalid input.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

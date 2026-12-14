@@ -8,9 +8,7 @@ Provides C-compatible date and time types and functions
 #include <asc/std/ctime>
 ```
 
-Read local ticks with [clock](clock.md), or subtract two supplied times in seconds with [difftime](difftime.md). Query the current calendar time on the Host using [time](time.md) or [timespec_get](timespec_get.md).
-
-The Host imports clock_t, time_t, size_t and timespec from <time.h>. Device compilation defines these types separately. The fields tv_sec and tv_nsec hold whole seconds and remaining nanoseconds. TIME_UTC and CLOCKS_PER_SEC are global macros. Devices can process supplied timestamps. This header’s calendar queries, time and timespec_get, are available on the Host.
+[clock](clock.md) samples local device ticks. [difftime](difftime.md) subtracts supplied timestamps in seconds. Capture a calendar timestamp on the host with [timespec_get](timespec_get.md).
 
 ## API List
 

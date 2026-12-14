@@ -57,16 +57,26 @@ constexpr void reset() noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 使零宽度任务的计划失效
+
+每条记录提供一个非负的工作参数；输出保存本次配置操作后的结果。 一维网格每线程处理一条。输入 `[[0],[4],[8]]` 得到 `[[-1],[4],[8]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_reset(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    value.reset();
-    return !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> plan(raw);
+    if (raw == 0) {
+        plan.reset();
+    }
+    output[i] = plan.value_or(-1);
 }
 ```
 

@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the square root.
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute standard deviations from nonnegative variances
+
+Each SIMT thread processes one record. Example input [0, 1, 9] yields approximately [0, 1, 3].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_sqrtf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::sqrtf(4.0F);
-    return result == 2.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::sqrtf(x));
 }
 ```
 

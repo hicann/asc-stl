@@ -113,34 +113,44 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-For a single-core launch, `out` must hold at least 12 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. Each position receives the accumulator before the current input is included. The first position therefore receives 10 for addition or 1 for multiplication. With the same input and output storage, each result excludes the original value at its own position. The three outputs are 4, 2 and 5. Empty input returns the output start. Expected output in order: `[3, 10, 12, 15, 3, 1, 2, 6, 4, 2, 5, 1]`.
+### SIMT · Compute starting positions of variable-length fields
+
+Each record holds a base offset and three nonnegative field lengths. One thread uses the base as the initial value of an exclusive sum. Each output is the base plus the combined lengths of preceding fields. Input [10, 2, 0, 3] yields [10, 12, 12]. Offsets and cumulative lengths must fit in int.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_exclusive_scan(__gm__ int* out)
+__global__ void field_positions(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::exclusive_scan(data, data + 3, result, 10);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::exclusive_scan(data, data + 3, result, 1, s::multiplies<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int same[] = {-2, 3, -5};
-    s::exclusive_scan(same, same + 3, same, 4);
-    out[8] = same[0];
-    out[9] = same[1];
-    out[10] = same[2];
-    out[11] = s::exclusive_scan(same, same, same, 4) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 4 * i;
+    asc::std::exclusive_scan(record + 1, record + 4, output + 3 * i, record[0]);
+}
+```
+
+### SIMT · Compute column-major tensor strides
+
+Each triple is the shape of a rank-three tensor with positive dimensions. Each thread uses multiplication in an exclusive scan starting at 1, the first dimension’s element stride. Shape [2, 3, 4] gives strides [1, 2, 6]. The product of dimensions must fit in int.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void column_major_strides(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* shape = input + 3 * i;
+    auto product = [](int stride, int dimension) { return stride * dimension; };
+    asc::std::exclusive_scan(shape, shape + 3, output + 3 * i, 1, product);
 }
 ```
 

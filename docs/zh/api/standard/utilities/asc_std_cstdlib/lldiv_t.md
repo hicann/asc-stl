@@ -49,21 +49,24 @@ struct lldiv_t {
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 4 个 `int`。函数接收两个 long long，返回 lldiv_t 对象，成员 quot 与 rem 都是 long long。long long 的 −7 除以 3 得到商 −2、余数 −1。被除数为 0 时两项都为 0。预期写入 `[-2, -1, 0, 0]`。
+### SIMT · 定位训练步对应的快照区间
+
+训练步起点为 `2^32`，每隔 64 步保存快照。保存 `lldiv_t` 中的区间编号和距上次快照的步数。一维网格每线程处理一项。对输入 `[0, 63, 64, 130]`，连续输出 `[67108864, 0, 67108864, 63, 67108865, 0, 67108866, 2]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_lldiv_t(__gm__ int* out)
+__global__ void split_checkpoints(const int* input, int* output, unsigned count)
 {
-    const s::lldiv_t r0 = s::lldiv(-7LL, 3LL);
-    const s::lldiv_t r1 = s::lldiv(0LL, 3LL);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r0.rem);
-    out[2] = static_cast<int>(r1.quot);
-    out[3] = static_cast<int>(r1.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long long position = (1LL << 32) + input[i];
+    const asc::std::lldiv_t location = asc::std::lldiv(position, 64LL);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
 }
 ```
 

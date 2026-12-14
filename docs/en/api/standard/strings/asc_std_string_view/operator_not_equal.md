@@ -65,16 +65,23 @@ Returns `bool`, which is `true` when the comparison relation holds and `false` o
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT Mark changes in sensor classes
+
+Each record holds the preceding and current two-character classes. `"??"` denotes missing data. A change flag is set only when both keys are valid and distinct. Pairs `(A1,B2)`, `(A1,A1)`, `(??,B2)`, `(A1,??)` produce [1, 0, 0, 0].
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void changed_sensor(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("3");
-    return (left != right) && (left != "3") && ("2" != right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* pair = input + 4 * i;
+    const asc::std::string_view before(pair, 2);
+    const asc::std::string_view after(pair + 2, 2);
+    output[i] = before != "??" && "??" != after && before != after;
 }
 ```
 

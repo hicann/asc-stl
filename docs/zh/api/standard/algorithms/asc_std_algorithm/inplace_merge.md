@@ -102,17 +102,35 @@ constexpr void inplace_merge(BidirectionalIterator first, BidirectionalIterator 
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMD · 原地合并两个有序子段
+
+每行有两段分别升序的三项候选，暂存后在同一范围中合并。每个向量核在控制段处理一条记录，以一次 DMA 写出八字结果，前 6 个整数为有效载荷，剩余补零。输出首地址按 32 字节对齐，启动 `count` 个核。首个示例输入 `[1,3,4,2,3,5]` 写出 `[1,2,3,3,4,5,0,0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-bool example()
+__global__ __vector__ void emit_inplace_merge(__gm__ int* input, __gm__ int* output, unsigned count)
 {
-    int values[8] = {1, 3, 5, 7, 2, 4, 6, 8};
-    asc::std::inplace_merge(values, values + 4, values + 8);
-    for (int index = 0; index < 8; ++index) { if (values[index] != index + 1) return false; }
-    return true;
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    int values[6];
+    for (unsigned j = 0; j < 6; ++j) {
+        values[j] = input[6 * tile + j];
+    }
+    asc::std::inplace_merge(values, values + 3, values + 6);
+    __ubuf__ int record[8];
+    for (unsigned j = 0; j < 8; ++j) {
+        record[j] = j < 6 ? values[j] : 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, record, sizeof(record));
+    asc_sync();
 }
 ```
 

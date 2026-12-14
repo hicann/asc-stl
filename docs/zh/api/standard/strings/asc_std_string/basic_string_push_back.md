@@ -62,36 +62,33 @@ void push_back(CharT value);
 
 ## 调用示例
 
-以下Host片段使用显式提供的分配器；设备端须使用在目标执行位置可调用的分配器。
+每线程读取一个 4 字节 ASCII 标签，遇到零就结束。每线程使用独立的 64 字节 GM 工作区，调用者须提供至少 64 × count 字节。按有效字节逐个追加，构造后记录输出宽度。 输入 “ab”、填满字段的 “xyzz”、全零字段，得到 [2, 4, 0]。
 
 ```cpp
 #include <asc/std/string>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U> struct rebind { using other = example_allocator<U>; };
-    example_allocator() = default;
-    template <class U> example_allocator(const example_allocator<U>&) noexcept {}
-};
+using Alloc = asc::arena_allocator<char>;
+using Label = asc::std::basic_string<char, asc::std::char_traits<char>, Alloc>;
 
-void example(asc::std::basic_string<char, ::std::char_traits<char>, example_allocator<char>>& value)
+__global__ void labels_basic_string_push_back(const char* input, int* output, unsigned char* workspace, unsigned count)
 {
-    value.push_back('a');
-}
-
-bool verify_example()
-{
-    asc::std::basic_string<char, ::std::char_traits<char>, example_allocator<char>> value(example_allocator<char>{});
-    example(value);
-    return value.size() == 1 && value[0] == 'a';
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    asc::monotonic_arena arena(workspace + 64 * row, 64);
+    Alloc alloc{arena};
+    Label tag{alloc};
+    for (unsigned k = 0; k < 4; ++k) {
+        const char c = input[4 * row + k];
+        if (c == 0) {
+            break;
+        }
+        tag.push_back(c);
+    }
+    output[row] = static_cast<int>(tag.length());
 }
 ```
 

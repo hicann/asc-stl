@@ -46,21 +46,30 @@ template<class T> struct add_rvalue_reference;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Build an access type for a calibration sample
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_add_rvalue_reference {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Add an rvalue reference to a referenceable type
-    static_assert(asc::std::is_same_v<asc::std::add_rvalue_reference<int>::type, int&&>);
-    // Reference collapsing: adding an rvalue reference to an lvalue reference is still an lvalue reference
-    static_assert(asc::std::is_same_v<asc::std::add_rvalue_reference_t<int&>, int&>);
-    // void cannot be referenced and stays unchanged
-    static_assert(asc::std::is_same_v<asc::std::add_rvalue_reference_t<void>, void>);
-    // Counterexample: int with an rvalue reference added is not an lvalue reference
-    static_assert(!asc::std::is_same_v<asc::std::add_rvalue_reference_t<int>, int&>);
+    using View = typename asc::std::add_rvalue_reference<T>::type;
+    View value = static_cast<T&&>(x);
+    return value - y;
+}
+}
+
+__global__ void run_add_rvalue_reference(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_add_rvalue_reference::evaluate(left[i], right[i]);
+    }
 }
 ```
 

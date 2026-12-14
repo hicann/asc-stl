@@ -56,25 +56,26 @@ using wctrans_t = unsigned int;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。wctrans_t 用于保存可传给 towctrans 的转换标识。toupper 选择转大写，z 变成 Z，问号保持原值。未知名称返回零，应先检查再应用。预期写入 `[1, 1, 1, 1]`。
+### SIMT · 复用转换描述符规范化前缀
+
+每行两个码元共用一个转换描述符，输出规范化后的前缀。每线程处理一条记录，输入 `[97,122,946,98]` 时输出 `[65,90,946,66]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctrans_t(__gm__ int* out)
+__global__ void uppercase_prefix(const int* input, int* output, unsigned count)
 {
-    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
-    s::wctrans_t operation = s::wctrans(upper);
-    out[0] = operation != 0;
-    out[1] = s::towctrans(L'z', operation) == L'Z';
-    out[2] = s::towctrans(L'?', operation) == L'?';
-    const char missing[] = {'?', '\0'};
-    out[3] = s::wctrans(missing) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wctrans_t upper = asc::std::wctrans("toupper");
+    for (unsigned j = 0; j < 2; ++j) {
+        output[2 * i + j] = static_cast<int>(asc::std::towctrans(input[2 * i + j], upper));
+    }
 }
 ```
-
 
 ## 关联API
 

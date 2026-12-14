@@ -139,18 +139,25 @@ constexpr explicit variant(in_place_type_t<T>, ::std::initializer_list<Up> list,
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+### SIMT · 按分支索引构造量化参数
+
+显式选择有符号零点或无符号尺度分支，构造后按索引写回。 一维网格每线程处理一条。输入 `[[0,-2],[1,8]]` 得到 `[[-2],[8]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_variant(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> zero;
-    asc::std::variant<int, float> selected(asc::std::in_place_index<1>, 2.5F);
-    const auto copied = selected;
-    return zero.index() == 0 && asc::std::get<0>(zero) == 0 &&
-        copied.index() == 1 && asc::std::get<1>(copied) == 2.5F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Parameter = asc::std::variant<int, unsigned>;
+    const Parameter parameter = row[0] == 0 ? Parameter(asc::std::in_place_index<0>, row[1])
+        : Parameter(asc::std::in_place_index<1>, static_cast<unsigned>(row[1]));
+    output[i] = parameter.index() == 0 ? asc::std::get<0>(parameter) : static_cast<int>(asc::std::get<1>(parameter));
 }
 ```
 

@@ -60,20 +60,29 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。int 的相等与不等比较都有效。Record 只有数据成员，没有声明比较运算；指向只读 int 的指针仍可比较地址。预期写入 `[1, 0, 1]`。
+### SIMT 编程：标记相邻标签相同的位置
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-
-extern "C" __global__ __vector__ void example_concepts_equality_comparable(__gm__ int* out)
+namespace concept_equality_comparable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::equality_comparable<int>;
-    out[1] = s::equality_comparable<Record>;
-    out[2] = s::equality_comparable<const int*>;
+    static_assert(asc::std::equality_comparable<T>);
+    return x == y ? 1 : 0;
+}
+}
+
+__global__ void apply_equality_comparable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_equality_comparable::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -103,22 +103,29 @@ template<class InputIterator, class T> [[nodiscard]] constexpr T accumulate(Inpu
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。按顺序合并三个 int。以 10 为初值相加得到 19，以 1 为初值相乘得到 24。两个指针相等时没有元素可读，直接返回初值 10。另以 short 元素和 long 初值 20 累加，结果类型由初值决定，得到 22。预期依次写入 `[19, 24, 10, 22]`。
+### SIMT · 按窗口计算灰度和与绝对偏差
+
+每个线程处理一条四像素记录，灰度为 0 到 255 的整数。默认加法求窗口和，除以 4 得到整数均值。第二次调用传入自定义累加函数，将各像素到均值的绝对距离累加。每条记录输出窗口和、绝对偏差和。输入 (2, 4, 6, 8)、(3, 3, 3, 3) 得到 (20, 8)、(12, 0)。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_accumulate(__gm__ int* out)
+__global__ void window_contrast(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    out[0] = s::accumulate(data, data + 3, 10);
-    out[1] = s::accumulate(data, data + 3, 1, s::multiplies<int>{});
-    out[2] = s::accumulate(data, data, 10);
-    const short samples[] = {-4, 6};
-    out[3] = s::accumulate(samples, samples + 2, 20L);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* first = input + 4 * i;
+    const int total = asc::std::accumulate(first, first + 4, 0);
+    const int mean = total / 4;
+    const auto add_deviation = [mean](int sum, int pixel) {
+        return sum + (pixel >= mean ? pixel - mean : mean - pixel);
+    };
+    output[2 * i] = total;
+    output[2 * i + 1] = asc::std::accumulate(first, first + 4, 0, add_deviation);
 }
 ```
 

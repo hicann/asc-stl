@@ -63,18 +63,64 @@ Returns `bool`, which is `true` when the comparison relation holds and `false` o
 - The character range referenced by the view must be readable and remain alive for the duration of the call; a string literal conversion determines the length by its terminator.
 - In AI Core SIMD programming, plain character pointers apply to the local or generic address space.
 
+- In an AIV kernel built with CANN 9.2.2, the literal `"OK"` resides in GM. The SIMD example constructs both views over local character arrays to satisfy the comparison’s address-space requirements.
+
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMD Expand a tile tag to an element mask
+
+Each input tag has two chars without a terminator. Each output tile holds eight unsigned values. One core copies its tag into a local array and compares it with "OK" in control code. A vector function broadcasts the resulting flag over the tile. Input tags "OK", "NO" produce eight ones followed by eight zeros. Align the output to 32 bytes.
+
+```cpp
+#include <asc/std/string_view>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_mask(__ubuf__ unsigned* dst, unsigned flag)
+{
+    unsigned length = 8;
+    vector_bool active = asc_update_mask_b32(length);
+    vector_uint32_t v;
+    asc_duplicate_scalar(v, flag, active);
+    asc_storealign(dst, v, active);
+}
+
+__global__ __vector__ void expand_tile_tag(__gm__ char* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const char label[] = {input[2 * row], input[2 * row + 1]};
+    const asc::std::string_view tag(label, 2);
+    const char accepted[] = {'O', 'K'};
+    const unsigned flag = tag == asc::std::string_view(accepted, 2);
+    __ubuf__ unsigned mask[8];
+    fill_mask(mask, flag);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, mask, sizeof(mask));
+    asc_sync();
+}
+```
+
+### SIMT Match class keys with a wildcard
+
+Each record holds two adjacent two-character class keys. A pair matches if the views are equal or either key equals the literal `"**"`. Pairs `(A1,A1)`, `(A1,B2)`, `(**,B2)`, `(A1,**)` produce [1, 0, 1, 1]. No terminator is needed for the two-character fields.
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void match_class_keys(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("2");
-    return (left == right) && (left == "2") && ("2" == right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* keys = input + 4 * i;
+    const asc::std::string_view left(keys, 2);
+    const asc::std::string_view right(keys + 2, 2);
+    output[i] = left == right || left == "**" || "**" == right;
 }
 ```
 

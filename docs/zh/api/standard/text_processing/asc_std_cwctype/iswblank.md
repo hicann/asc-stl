@@ -60,23 +60,27 @@ int iswblank(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。空格和水平制表符可在同一行留出空白。换行符属于空白字符，但不会通过此项检查。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+00A0。设备的固定 C 分类返回 0。预期写入 `[1, 1, 0, 0, 0]`。
+### SIMT · 跳过标签前的横向空白
+
+输出第一个非空格、非制表符的位置，整个字段为空白时写 4。输入是每项 4 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[32, 32, 52, 50, 9, 88, 32, 32, 12288, 49, 50, 51]` 对应输出 `[2, 1, 0]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswblank(__gm__ int* out)
+__global__ void wide_skip_field_padding(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswblank(L' ') != 0;
-    out[1] = s::iswblank(L'\t') != 0;
-    out[2] = s::iswblank(L'\n') != 0;
-    out[3] = s::iswblank(WEOF) != 0;
-    out[4] = s::iswblank(0xa0u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    unsigned offset = 0;
+    while (offset < 4 && asc::std::iswblank(input[4 * i + offset])) {
+        ++offset;
+    }
+    output[i] = static_cast<int>(offset);
 }
 ```
-
 
 ## 关联API
 

@@ -83,17 +83,25 @@ The no-argument overload takes no arguments and returns `tuple<>`.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result while the objects are still valid.
+### SIMT · Join dimension and stride tuples
+
+Join two separately generated one-field tuples and compute the row offset. One thread handles each record. Input `[[2,8],[4,3]]` gives `[[16],[12]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_cat_function_template(const int* input, int* output, unsigned count)
 {
-    const auto left = asc::std::make_tuple(1, 2);
-    const auto right = asc::std::make_tuple(3);
-    const auto joined = asc::std::tuple_cat(left, right);
-    return asc::std::get<0>(joined) == 1 && asc::std::get<2>(joined) == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const auto coord = asc::std::make_tuple(row[0]);
+    const auto stride = asc::std::make_tuple(row[1]);
+    const auto fields = asc::std::tuple_cat(coord, stride);
+    output[i] = asc::std::get<0>(fields) * asc::std::get<1>(fields);
 }
 ```
 

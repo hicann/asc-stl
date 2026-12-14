@@ -49,15 +49,24 @@ The Host definition comes from the system standard library and its exact expansi
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Mark records containing an optional separator
+
+Each record holds two characters. Terminate them locally and search for a colon. Compare the returned pointer with NULL to produce a presence flag. [65,58,65,66] yields [1,0].
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef NULL
-#error "NULL is required by this public Header"
-#endif
-static_assert(static_cast<const void*>(NULL) == nullptr);
+__global__ void find_optional_marker(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t key[] = {static_cast<wchar_t>(input[2 * i]), static_cast<wchar_t>(input[2 * i + 1]), 0};
+    const wchar_t* marker = asc::std::wcschr(key, L':');
+    output[i] = marker != NULL;
+}
 ```
 
 ## Related APIs

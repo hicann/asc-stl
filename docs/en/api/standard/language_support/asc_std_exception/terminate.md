@@ -55,20 +55,92 @@ The return type is `void`. Once the function is entered, control never reaches t
 
 ## Example
 
-Run on one AI Core with space for 1 int value at out in global memory. Initialize out[0] with an integer readiness flag. Any nonzero value means the data is ready, so the kernel writes 1. A zero calls the parameterless terminate() and ends device execution before the assignment. The zero-input path does not return normally. For a nonzero input, the expected output is `[1]`.
+### SIMT
+
+Each descriptor contains an offset, length and four payload values. An invalid range calls terminate() before any payload read. Offset four with zero length represents a valid empty tile. Each thread processes one descriptor. (1,2,[10,20,30,40]), (4,0,[10,20,30,40]) and (0,4,[1,2,3,4]) yield [50,0,10].
+
+```cpp
+#include <asc/std/exception>
+#include <asc/std/cstddef>
+
+__global__ void sum_checked_tile(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto base = row * 6;
+    const int begin = input[base];
+    const int length = input[base + 1];
+    if (begin < 0 || begin > 4 || length < 0 || length > 4 - begin) {
+        asc::std::terminate();
+    }
+    int sum = 0;
+    for (int j = 0; j < length; ++j) {
+        sum += input[base + 2 + begin + j];
+    }
+    output[row] = sum;
+}
+```
+
+### SIMD
+
+Each descriptor contains an offset, length and four payload values. An invalid range calls terminate() before any payload read. Offset four with zero length represents a valid empty tile. Each core validates a row and broadcasts its slice sum to eight consumer shards. The three records above produce eight copies of 50, 0 and 10 respectively. Align the output to 32 bytes.
+
+```cpp
+#include <asc/std/exception>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_shards(__ubuf__ int* dest, int sum)
+{
+    unsigned lanes = 8;
+    const vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t values;
+    asc_duplicate_scalar(values, sum, mask);
+    asc_storealign(dest, values, mask);
+}
+
+__global__ __vector__ void publish_checked_tile(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const auto base = row * 6;
+    const int begin = input[base];
+    const int length = input[base + 1];
+    if (begin < 0 || begin > 4 || length < 0 || length > 4 - begin) {
+        asc::std::terminate();
+    }
+    int sum = 0;
+    for (int j = 0; j < length; ++j) {
+        sum += input[base + 2 + begin + j];
+    }
+    __ubuf__ int shards[8];
+    fill_shards(shards, sum);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, shards, sizeof(shards));
+    asc_sync();
+}
+```
+
+### HOST
+
+The Host packs a descriptor for a tile of capacity four. Widths 0, 2 and 4 become 0, 8 and 16 bytes. An upstream width of -1 or 5 invokes the current process’s installed terminate handler.
 
 ```cpp
 #include <asc/std/exception>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_exception_terminate(__gm__ int* out)
+long long prepare_host_tile(int width)
 {
-    static_assert(noexcept(s::terminate()));
-    if (out[0] == 0) {
-        s::terminate();
+    static_assert(noexcept(asc::std::terminate()));
+    if (width < 0 || width > 4) {
+        asc::std::terminate();
     }
-    out[0] = 1;
+    return static_cast<long long>(width) * sizeof(int);
 }
 ```
 

@@ -88,21 +88,23 @@ wchar_t* wmemchr(wchar_t* input, wchar_t value, size_t count) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 查找定宽数组中的第一个零码元
+
+每行恰好三个码元，按长度搜索，可以读到数组末尾。 一维网格每线程处理一行。输入 `[65,0,66,65,66,67]` 得到 `[1,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, wchar_t value, asc::std::size_t count)
+__global__ void find_zero_unit(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wmemchr(input, value, count);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"aba";
-    return example(input, L'b', 3) == input + 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 3 * i;
+    const wchar_t* zero = asc::std::wmemchr(row, wchar_t{}, 3);
+    output[i] = zero ? static_cast<int>(zero - row) : -1;
 }
 ```
 

@@ -77,16 +77,25 @@ template <class ForwardIterator, class T>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 压紧有效通道编号
+
+0 表示禁用的通道。将有效前缀写到各自的四槽输出，再用 -1 填满尾部。一维网格每线程处理一行。输入行 `[0, 3, 0, 2], [0, 0, 0, 0]` 的结果为 `[3, 2, -1, -1], [-1, -1, -1, -1]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void compact_remove(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::remove(values, values + 8, 3);
-    return result == values + 7 && values[2] == 4 && values[6] == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::copy_n(row, 4, dest);
+    auto end = asc::std::remove(dest, dest + 4, 0);
+    asc::std::fill(end, dest + 4, -1);
 }
 ```
 

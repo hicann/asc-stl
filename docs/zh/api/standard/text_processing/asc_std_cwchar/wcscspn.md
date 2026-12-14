@@ -64,19 +64,21 @@ size_t wcscspn(const wchar_t* input, const wchar_t* rejected) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 提取范围名的前缀长度
+
+行内带终止符。遇到点号或冒号时停止，前缀长度供下游切片。 一维网格每线程处理一行。输入 `[65,58,66,0,65,66,67,0]` 得到 `[1,3]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * rejected)
+__global__ void take_scope_name(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscspn(input, rejected);
-}
-
-bool verify_example()
-{
-    return example(L"abcdef", L"dx") == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<int>(asc::std::wcscspn(input + 4 * i, L".:"));
 }
 ```
 

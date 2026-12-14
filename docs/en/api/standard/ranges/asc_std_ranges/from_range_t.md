@@ -45,17 +45,43 @@ struct from_range_t;
 
 ## Example
 
-`from_range_t` is the marker type that distinguishes the construct-from-range overload. The following checks the type of the public marker object; whether a container supports this overload is governed by the corresponding container prototype.
+### SIMT programming: Construct a first moment from a valid input range
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/type_traits>
 
-bool example()
+namespace row_from_range_t {
+struct RowMoment {
+    int result = 0;
+    template<class R>
+    CANN_ASC_STL_API RowMoment(asc::std::from_range_t, R&& row)
+    {
+        int weight = 1;
+        for (int value : row) {
+            result += weight++ * value;
+        }
+    }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    static_assert(asc::std::is_empty_v<asc::std::from_range_t>);
-    static_assert(asc::std::is_same_v<decltype(asc::std::from_range), const asc::std::from_range_t>);
-    return true;
+    asc::std::ranges::subrange<int*> view(data, data + length);
+    return RowMoment(asc::std::from_range_t{}, view).result;
+}
+}
+
+__global__ void process_from_range_t(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_from_range_t::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

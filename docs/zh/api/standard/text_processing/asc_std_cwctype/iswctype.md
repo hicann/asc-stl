@@ -61,25 +61,24 @@ int iswctype(wint_t value, wctype_t descriptor) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。第一个参数是 wint_t 字符编码，第二个是 wctype_t 分类标识。digit 匹配 '0'，字母 A 和结束标记 WEOF 都不匹配。设备对未知名称的零描述符返回 0；可移植代码先检查描述符是否有效。预期写入 `[1, 0, 0, 0]`。
+### SIMT · 按字符类生成十六进制掩码
+
+用 xdigit 描述符标记可以进入十六进制解码器的码元。每线程处理一条记录，输入 `[48,102,103,65318]` 时输出 `[1,1,0,0]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswctype(__gm__ int* out)
+__global__ void wide_hex_mask(const int* input, int* output, unsigned count)
 {
-    const char digit[] = {'d', 'i', 'g', 'i', 't', '\0'};
-    const s::wctype_t category = s::wctype(digit);
-    out[0] = s::iswctype(L'0', category) != 0;
-    out[1] = s::iswctype(L'A', category) != 0;
-    out[2] = s::iswctype(WEOF, category) != 0;
-    const char missing[] = {'?', '\0'};
-    out[3] = s::iswctype(L'9', s::wctype(missing)) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto hex = asc::std::wctype("xdigit");
+    output[i] = asc::std::iswctype(input[i], hex) != 0;
 }
 ```
-
 
 ## 关联API
 

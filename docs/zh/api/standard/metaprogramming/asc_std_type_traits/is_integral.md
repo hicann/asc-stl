@@ -44,21 +44,33 @@ template<class T> struct is_integral;
 
 - 提供特征类及其对应的 _v辅助形式。
 
+已有反例中，`asc::std::is_integral_v<float>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：匹配紧凑通道标签
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_integral {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：int、unsigned long 与 const char 都是整数类型
-    static_assert(asc::std::is_integral<int>::value);
-    static_assert(asc::std::is_integral_v<unsigned long>);
-    static_assert(asc::std::is_integral_v<const char>);
-    // 反例：float 不是整数类型
-    static_assert(!asc::std::is_integral_v<float>);
+    static_assert(asc::std::is_integral<T>::value);
+    return (x & 3) == (y & 3) ? 1 : 0;
+}
+}
+
+__global__ void run_is_integral(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_integral::evaluate(left[i], right[i]);
+    }
 }
 ```
 

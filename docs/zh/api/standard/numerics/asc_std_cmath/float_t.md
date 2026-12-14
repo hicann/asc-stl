@@ -48,17 +48,22 @@ using float_t = float;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：验证导入系数的符号
+
+每个 SIMT 线程处理一项记录。 输入示例 [-1, -0, 3]，输出约为 [1, 1, 0]。
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/type_traits>
 
-bool example()
+__global__ void calculate_float_t(const float* input, float* output, unsigned count)
 {
-    static_assert(asc::std::is_floating_point_v<asc::std::float_t>);
-    asc::std::float_t half = 0.5;
-    return half + half == 1.0;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::signbit(static_cast<asc::std::float_t>(x)));
 }
 ```
 

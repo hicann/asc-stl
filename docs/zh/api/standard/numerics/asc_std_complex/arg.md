@@ -105,15 +105,25 @@ template<class T> [[nodiscard]] double arg(T value) noexcept;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+### SIMT 编程：提取相位角
+
+每个 SIMT 线程读一个由两个 float 组成的记录，只输出一个实数。
 
 ```cpp
 #include <asc/std/complex>
 
-bool example()
+__global__ void arg_per_sample(const float* iq, float* output, unsigned count)
 {
-    const asc::std::complex<float> value(1.0F, 0.0F);
-    return asc::std::arg(value) == 0.0F && asc::std::arg(2.0) == 0.0;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const Complex adjusted(asc::std::arg(x));
+    output[i] = adjusted.real();
 }
 ```
 

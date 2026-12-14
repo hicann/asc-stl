@@ -69,18 +69,26 @@ No return value.
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+### SIMT · Exchange active parameter encodings
+
+Swap a queued floating scale with an active integer zero point. Read both alternatives after the exchange. One thread handles each record. Input `[[3,8],[2,9]]` gives `[[8,3],[9,2]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_swap(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> left(7);
-    asc::std::variant<int, float> right(2.5F);
-    left.swap(right);
-    return left.index() == 1 && right.index() == 0 &&
-        asc::std::get<1>(left) == 2.5F && asc::std::get<0>(right) == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::variant<int, float> active(row[0]);
+    asc::std::variant<int, float> queued(static_cast<float>(row[1]));
+    active.swap(queued);
+    output[2 * i] = static_cast<int>(asc::std::get<float>(active));
+    output[2 * i + 1] = asc::std::get<int>(queued);
 }
 ```
 

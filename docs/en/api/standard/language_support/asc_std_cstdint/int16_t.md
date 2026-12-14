@@ -48,22 +48,60 @@ The platform must provide an integer type exactly 16 bits wide. The minimum-widt
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. int16_t is an exactly 16-bit signed integer type. Multiply the size in bytes by CHAR_BIT to recover the width in bits. The minimum is negative, and adding the maximum to it gives −1. Expected output: `[16, 1, 1]`.
+### SIMT programming: Decode little-endian PCM
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Decode little-endian PCM16 samples from `2 × count` bytes. Combine each pair as a nonnegative `int`, then interpret its sign bit before storing an `int16_t`. Hexadecimal pairs `[00,80]`, `[34,12]`, `[FF,FF]` produce `[-32768,4660,-1]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_int16_t(__gm__ int* out)
+__global__ void decode_audio_samples(const asc::std::uint8_t* little_endian, asc::std::int16_t* samples, unsigned count)
 {
-    using T = s::int16_t;
-    constexpr T low = INT16_MIN;
-    constexpr T high = INT16_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low < 0;
-    out[2] = low + high == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int word = int(little_endian[2 * i]) | (int(little_endian[2 * i + 1]) << 8);
+    const int signed_value = word < 32768 ? word : word - 65536;
+    samples[i] = static_cast<asc::std::int16_t>(signed_value);
+}
+```
+
+### SIMD programming: compute saturating PCM16 magnitudes
+
+Clamp decoded samples to at least −32767, then take absolute values so the magnitude of −32768 saturates to a representable `int16_t`. `[-32768,-7,0,9]` at the start of a tile produces `[32767,7,0,9]`. Launch one core per complete tile of 16 elements. Input and output each occupy 32 bytes per tile in separate 32-byte-aligned GM buffers.
+
+```cpp
+#include <asc/std/cstdint>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void audio_magnitudes_vf(__ubuf__ asc::std::int16_t* tile)
+{
+    unsigned lanes = 16;
+    const auto active = asc_update_mask_b16(lanes);
+    vector_int16_t values, result;
+    asc_loadalign(values, tile);
+    vector_int16_t constant;
+    asc_duplicate_scalar(constant, asc::std::int16_t{-32767}, active);
+    asc_max(values, values, constant, active);
+    asc_abs(result, values, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void audio_magnitudes(__gm__ asc::std::int16_t* input, __gm__ asc::std::int16_t* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 16;
+    const auto offset = static_cast<asc::std::uint64_t>(block_idx) * tile_size;
+    __ubuf__ asc::std::int16_t tile[tile_size];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    audio_magnitudes_vf(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

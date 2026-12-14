@@ -48,22 +48,57 @@ using ::uint8_t;
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。uint8_t 是恰好 8 位的无符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。下限为 0。最大值加 1 后显式转回该宽度，结果回到 0。预期写入 `[8, 1, 1]`。
+### SIMT 编程：拆出像素标志
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。每个描述字节的低 4 位是像素标志，高 4 位是版本号。用精确 8 位的无符号类型读取字节，并屏蔽高位。输入 `[0x00,0xAB,0xF0,0xFF]` 得到 `[0,11,0,15]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_uint8_t(__gm__ int* out)
+__global__ void extract_low_flags(const asc::std::uint8_t* descriptors, asc::std::uint8_t* flags, unsigned count)
 {
-    using T = s::uint8_t;
-    constexpr T low = 0;
-    constexpr T high = UINT8_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low == 0;
-    out[2] = static_cast<T>(high + 1u) == 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    flags[i] = static_cast<asc::std::uint8_t>(descriptors[i] & 0x0fu);
+}
+```
+
+### SIMD 编程：反转压缩二值掩码
+
+每个 `uint8_t` 包含八个有效位置，按位翻转整块掩码即可交换前景与背景。若一块的前四字节为 `[0x00,0xAA,0x81,0xFF]`，写出的前四字节为 `[0xFF,0x55,0x7E,0x00]`。 启动核数等于完整块数，每个核处理 32 个连续元素。输入和输出各占每块 32 字节，使用独立、32 字节对齐的 GM 缓冲区。
+
+```cpp
+#include <asc/std/cstdint>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void invert_bitmap_vf(__ubuf__ asc::std::uint8_t* tile)
+{
+    unsigned lanes = 32;
+    const auto active = asc_update_mask_b8(lanes);
+    vector_uint8_t values, result;
+    asc_loadalign(values, tile);
+    vector_uint8_t constant;
+    asc_duplicate_scalar(constant, asc::std::uint8_t{0xff}, active);
+    asc_xor(result, values, constant, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void invert_bitmap(__gm__ asc::std::uint8_t* input, __gm__ asc::std::uint8_t* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 32;
+    const auto offset = static_cast<asc::std::uint64_t>(block_idx) * tile_size;
+    __ubuf__ asc::std::uint8_t tile[tile_size];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    invert_bitmap_vf(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

@@ -50,19 +50,28 @@ template<class OffsetType, class ExtentType, class StrideType> struct strided_sl
 
 ## 调用示例
 
-以下Host示例每隔一个元素采样一次，并检查结果维度和元素值。
+每个线程处理一个分块。每个分块为 2×3，物理行跨度为 4 个 int，末尾的 99 或 88 是填充，不能进入计算。用步长 2 从第 1 行开始采样，求采样行的边界通道和。 输入 [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] 时输出 [10, 100]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_strided_slice(const int* input, int* output, unsigned count)
 {
-    int values[6] = {10, 11, 12, 13, 14, 15};
-    asc::std::mdspan<int, asc::std::extents<int, 6>> source(values);
-    auto sampled = asc::std::submdspan(source, asc::std::strided_slice<int, int, int>{1, 5, 2});
-    auto empty = asc::std::submdspan(source, asc::std::strided_slice<int, int, int>{6, 0, 2});
-    return sampled.extent(0) == 3 && sampled(0) == 11 && sampled(1) == 13 &&
-        sampled(2) == 15 && sampled.stride(0) == 2 && empty.empty();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    const auto odd_rows = asc::std::submdspan(tile,
+        asc::std::strided_slice<int, int, int>{1, 1, 2}, asc::std::full_extent);
+    output[row] = odd_rows(0, 0) + odd_rows(0, 2);
 }
 ```
 

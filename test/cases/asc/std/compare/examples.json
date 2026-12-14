@@ -6,20 +6,20 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "compare_strong_order_fallback.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "compare_three_way.md": {
       "standards": [
         20
       ],
-      "mode": "simd",
+      "mode": "simt",
       "header_standards": [
         17
       ]
@@ -29,70 +29,70 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_eq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_gt.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_gteq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_lt.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_lteq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "is_neq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "partial_ordering.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "strong_ordering.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "weak_ordering.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     }
   }
 }

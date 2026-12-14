@@ -76,18 +76,23 @@ template<class OtherElement> constexpr default_accessor(default_accessor<OtherEl
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个线程处理一个分块。输入的每行有 4 个 int 特征，提取第 3 个通道写入稀疏特征流。 输入 [10,20,30,40], [50,60,70,80] 时输出 [30, 70]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_default_accessor_default_accessor(const int* input, int* output, unsigned count)
 {
-    int values[] = {2, 4};
-    asc::std::default_accessor<int> accessor;
-    accessor.access(values, 1) = 7;
-    return values[1] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::default_accessor<const int>;
+    asc::std::default_accessor<int> writable_policy;
+    Features access(writable_policy);
+    const int* first = input + 4 * row;
+    output[row] = access.access(first, 2);
 }
 ```
 

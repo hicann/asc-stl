@@ -40,18 +40,21 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<char>::max()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过上界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：检查紧凑类别编号
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。将非负类别编号装入普通 `char` 字段前，用 `CHAR_MAX` 筛出能表示的编号。`ids` 与 `fits` 各有 `count` 项。输入 `[0,127,128,255,256]` 时，若普通 `char` 为有符号 8 位，输出 `[1,1,0,0,0]`；若为无符号 8 位，输出 `[1,1,1,1,0]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_char_max(__gm__ int* out)
+__global__ void mark_compact_ids(const unsigned* ids, unsigned* fits, unsigned count)
 {
-    using T = char;
-    const T edge = CHAR_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    fits[i] = ids[i] <= static_cast<unsigned>(CHAR_MAX);
 }
 ```
 

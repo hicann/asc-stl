@@ -46,19 +46,30 @@ template<class T> struct decay;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：推导局部样本值类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_decay {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 移除引用与顶层 cv 限定
-    static_assert(asc::std::is_same_v<asc::std::decay<const int&>::type, int>);
-    // 数组退化为元素指针
-    static_assert(asc::std::is_same_v<asc::std::decay_t<int[2]>, int*>);
-    // 反例：引用与 cv 不会被保留
-    static_assert(!asc::std::is_same_v<asc::std::decay_t<const int&>, const int&>);
+    using Sample = typename asc::std::decay<const T&>::type;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_decay(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_decay::evaluate(left[i], right[i]);
+    }
 }
 ```
 

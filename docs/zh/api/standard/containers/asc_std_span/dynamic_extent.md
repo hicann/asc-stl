@@ -53,37 +53,59 @@ constexpr span& operator=(span&&) noexcept = default;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 7 个 `int`。两个等长数组上的视图具有相同静态类型。动态视图先复制，再以左值和右值赋值；每次重绑都检查底层地址和当前长度。固定长度视图赋值也可换到另一个同长度数组。 固定长度视图也分别经过复制构造、移动构造和移动赋值，最终仍指向原数组。预期写入 `[1, 1, 1, 1, 1, 1, 1]`。
+### SIMD 编程
+
+将 count 个连续的 unsigned 搬到输出，核号决定起点，每核最多搬 8 项。dynamic_extent 表示视图的实际长度由构造参数决定；末核把剩余的元素数乘 sizeof(unsigned) 后交给支持字节长度的搬运接口。输入 1…11 时，第 0 核复制 1…8，第 1 核只复制 9…11。启动能覆盖 count 个元素的核数，即向上取整 count/8。
+
+输入和输出是独立、32 字节对齐的 GM 缓冲区，各至少容纳 count 个元素。执行到尾块时只写有效字节。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_dynamic_extent(__gm__ int* out)
+__global__ __vector__ void copy_partial_tile(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
 {
-    int a[] = {2, 3};
-    int b[] = {7, 11};
-    s::span<int, 2> fixed(a);
-    s::span<int> first(fixed);
-    s::span<int> another(b, 1);
-    s::span<int> copied(first);
-    out[0] = decltype(fixed)::extent == 2;
-    out[1] = decltype(copied)::extent == static_cast<s::size_t>(-1);
-    out[2] = s::span<int, 0>::extent == 0;
-    s::span<int> moved(static_cast<s::span<int>&&>(copied));
-    out[3] = moved.data() == a && moved.size() == 2;
-    auto& target = (copied = another);
-    out[4] = &target == &copied && copied.size() == 1 && copied.data() == b;
-    copied = s::span<int>(a, 2);
-    out[5] = copied.size() == 2 && copied.back() == 3;
-    s::span<int, 2> second(b);
-    second = fixed;
-    s::span<int, 2> fixed_copy(second);
-    s::span<int, 2> fixed_move(static_cast<s::span<int, 2>&&>(fixed_copy));
-    fixed_copy = static_cast<s::span<int, 2>&&>(fixed_move);
-    out[6] = second.data() == a && second.size() == 2 && fixed_copy.data() == a && fixed_copy.size() == 2;
+    asc_init();
+    constexpr unsigned width = 8;
+    const auto offset = static_cast<asc::std::size_t>(block_idx) * width;
+    if (offset >= count) {
+        return;
+    }
+    const unsigned remaining = count - offset;
+    const unsigned length = remaining < width ? remaining : width;
+    asc::std::span<__gm__ unsigned, asc::std::dynamic_extent> tile(input + offset, length);
+    __ubuf__ unsigned staging[width];
+    asc_copy_gm2ub_align(staging, tile.data(), tile.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + offset, staging, tile.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每组输入有一个有效长度和四个采样槽位。一个线程读取一组，把有效长度截到 4 后构造动态 span，遍历有效前缀求和。长度为 0 时和为 0。输入两组 [2, 3, 5, 9, 9]、[0, 8, 7, 6, 5]，输出 [8, 0]。求和使用 unsigned 运算。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
+
+```cpp
+#include <asc/std/span>
+
+__global__ void sum_valid_samples(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* record = input + 5 * i;
+    const unsigned length = record[0] < 4 ? record[0] : 4;
+    const asc::std::span<const unsigned, asc::std::dynamic_extent> values(record + 1, length);
+    unsigned sum = 0;
+    for (unsigned v : values) {
+        sum += v;
+    }
+    output[i] = sum;
 }
 ```
 

@@ -49,12 +49,28 @@ inline constexpr bool is_abstract_v = is_abstract<T>::value;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### Host 编程：管理 Host 侧校准策略
+
+在 Host 建立算子前检查多态策略接口，然后通过基类调用具体校准策略。
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_abstract_v<int>) == false);
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
+{
+    struct Bias final : Policy {
+        int apply(int x) const override { return x + 2; }
+    };
+    static_assert(asc::std::is_abstract_v<Policy>);
+    const Bias policy{};
+    const Policy& active = policy;
+    return active.apply(3) == 5 && active.apply(-2) == 0;
+}
 ```
 
 ## 关联API

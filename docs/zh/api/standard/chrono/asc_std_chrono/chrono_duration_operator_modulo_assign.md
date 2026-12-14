@@ -84,16 +84,22 @@ constexpr duration<Rep, Period>& operator%=(const rep& scalar);
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+每条记录读取一个已知毫秒数。输出相对整秒的有符号余量。 输入 [1500, 2500, -1500]，按行输出 [500, 500, -500]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_operator_modulo_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{7};
-    auto& updated = (value %= 3);
-    return &updated == &value && value.count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    ticks %= Window{1000};
+    output[row] = static_cast<int>(ticks.count());
 }
 ```
 

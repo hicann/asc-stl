@@ -153,21 +153,28 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete capacities or dimensions; the object and indices must satisfy the constraints on this page.
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Sum the two entries in the final column. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [9, 90].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
-#include <cstddef>
-#include <type_traits>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_mdspan_operator_subscript(const int* input, int* output, unsigned count)
 {
-    int data[4] = {1, 2, 3, 4};
-    asc::std::mdspan<int, asc::std::extents<::std::size_t, 4>> value(data);
-    value[1] = 9;
-    const auto& observed = value;
-    return data[1] == 9 && observed[0] == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    auto column = asc::std::submdspan(tile, asc::std::full_extent, 2);
+    const asc::std::array<int, 2> last{{1, 2}};
+    output[row] = column[0] + tile[last];
 }
 ```
 

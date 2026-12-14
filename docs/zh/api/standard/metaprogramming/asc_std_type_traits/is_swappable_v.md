@@ -49,12 +49,34 @@ inline constexpr bool is_swappable_v = is_swappable<T>::value;
 
 ## 调用示例
 
-以下Host片段用具体类型实参实例化本页类型特征。
+### SIMT 编程：交换区间边界
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较小候选值。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/utility>
 
-static_assert((asc::std::is_swappable_v<int>) == true);
+namespace traits_is_swappable_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_swappable_v<T>);
+    if (y < x) {
+        asc::std::swap(x, y);
+    }
+    return x;
+}
+}
+
+__global__ void run_is_swappable_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_swappable_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

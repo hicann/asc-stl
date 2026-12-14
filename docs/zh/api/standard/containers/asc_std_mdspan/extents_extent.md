@@ -61,18 +61,22 @@ constexpr index_type extent(rank_type index) const noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；指针、范围和索引须满足本页约束。
+每个线程处理一个分块。每行输入是一块张量的实际高度，宽度为 3。构造形状并计算该块元素数，高度为 0 时跳过。 输入 [2,0,3] 时输出 [6, 0, 9]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/array>
-#include <cstddef>
-#include <type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_extents_extent(const int* input, int* output, unsigned count)
 {
-    asc::std::extents<int, 2, 3> shape;
-    return shape.extent(0) == 2 && shape.extent(1) == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const int height = input[row];
+    Shape shape(height);
+    output[row] = static_cast<int>(shape.extent(0) * shape.extent(1));
 }
 ```
 

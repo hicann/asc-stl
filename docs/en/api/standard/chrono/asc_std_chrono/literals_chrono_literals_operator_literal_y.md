@@ -59,15 +59,20 @@ constexpr chrono::year operator""y(unsigned long long value) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Fix the settlement year with a year literal and compute the closing day for each supplied month. Inputs [2, 4, 12] produce [29, 30, 31] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_literals_chrono_literals_operator_literal_y(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return static_cast<int>(asc::std::literals::chrono_literals::operator""y(2024)) == 2024;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto due = asc::std::literals::chrono_literals::operator"" y(2024ULL) / asc::std::chrono::month{static_cast<unsigned>(input[row])} / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(due.day());
 }
 ```
 

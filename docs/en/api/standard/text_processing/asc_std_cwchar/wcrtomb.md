@@ -66,21 +66,23 @@ size_t wcrtomb(char* output, wchar_t input, mbstate_t* state) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Encode a wide tag with byte substitution
+
+Try to emit one byte per wide tag. Publish the preset question mark on a conversion failure. Use a one-dimensional grid, one thread per record. `[90,9733,0]` gives `[90,63,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(char * output, wchar_t input, asc::std::mbstate_t * state)
+__global__ void encode_one_tag(const int* input, int* output, unsigned count)
 {
-    return asc::std::wcrtomb(output, input, state);
-}
-
-bool verify_example()
-{
-    asc::std::mbstate_t state{};
-    char output[8] = {};
-    return example(output, L'A', &state) == 1 && output[0] == 'A';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char byte = '?';
+    asc::std::wcrtomb(&byte, static_cast<wchar_t>(input[i]), nullptr);
+    output[i] = static_cast<unsigned char>(byte);
 }
 ```
 

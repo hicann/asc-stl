@@ -42,15 +42,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 1 个 `int`。该整数描述浮点表达式的中间计算精度。0 表示按表达式类型求值，1 表示 float 和 double 至少用 double，2 表示使用 long double，−1 表示无法确定。输出是设备编译器选择的模式。950PR 本次编译配置预期写入 `[0]`。
+### SIMT 编程：核验校准记录的求值约定
+
+校准元数据给出生成每组系数时采用的浮点评估方式。逐组筛选与当前目标一致且已知的方式，供重放阶段选择系数。 在本次 950PR 配置下，输入 `[-1, 0, 1, 2]` 得到 `[0, 1, 0, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
 
-extern "C" __global__ __vector__ void example_flt_eval_method(__gm__ int* out)
+__global__ void check_flt_eval_method(const int* expected_method, int* result, unsigned count)
 {
-    const int mode = FLT_EVAL_METHOD;
-    out[0] = mode;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = FLT_EVAL_METHOD >= 0 && expected_method[i] == FLT_EVAL_METHOD;
 }
 ```
 

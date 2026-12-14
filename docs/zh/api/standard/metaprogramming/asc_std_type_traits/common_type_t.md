@@ -46,13 +46,30 @@ template<class ...T> using common_type_t = typename common_type<T...>::type;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：提升混合输入的累加类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = asc::std::common_type_t<int, double>;
-static_assert(asc::std::is_same_v<result_type, double>);
+namespace traits_common_type_t {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Acc = asc::std::common_type_t<short, T>;
+    return static_cast<Acc>(static_cast<short>(x)) + y;
+}
+}
+
+__global__ void run_common_type_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_common_type_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

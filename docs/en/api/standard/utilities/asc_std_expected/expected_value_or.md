@@ -72,20 +72,24 @@ Returns Value. When there is a value, the success value is copied or moved; othe
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; confirm the object is in the value state before accessing the value.
+### SIMT · Supply a default tile extent
+
+Use eight when there is no valid extent. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[8]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_value_or(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    return value.value_or(0);
-}
-
-bool verify_example()
-{
-    return example() == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = extent.value_or(8);
 }
 ```
 

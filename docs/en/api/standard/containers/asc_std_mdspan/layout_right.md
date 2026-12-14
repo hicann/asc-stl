@@ -46,18 +46,23 @@ struct layout_right;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One thread handles each tile. Each input gives the tile height. Width is three. Compute the physical element offset for logical coordinate (1,1). Use row-major layout. Inputs [2,3] yield [4, 4].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
-#include <asc/std/array>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_layout_right(const int* input, int* output, unsigned count)
 {
-    using Extents = asc::std::extents<int, 2, 3>;
-    asc::std::layout_right::mapping<Extents> mapping;
-    return mapping(1, 2) == 5;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_right::mapping<Shape>;
+    const Shape shape(input[row]);
+    const Mapping mapping(shape);
+    output[row] = mapping(1, 1);
 }
 ```
 

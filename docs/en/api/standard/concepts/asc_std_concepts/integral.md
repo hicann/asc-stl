@@ -60,29 +60,29 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. Top-level const leaves int integral. Float is floating-point. Bool is an integral type despite having only two values. The helper twice uses this condition as a constrained template parameter when native concepts are available and with enable_if_t in C++17. Passing the int value 4 writes 8. Expected output: `[1, 0, 1, 8]`.
+### SIMT programming: Match low-bit channel tags
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-#if defined(__cpp_concepts) && __cpp_concepts >= 201907L
-template <s::integral T>
-#else
-template <class T, s::enable_if_t<s::integral<T>, int> = 0>
-#endif
-CANN_ASC_STL_API constexpr T twice(T value)
+namespace concept_integral {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    return value + value;
+    static_assert(asc::std::integral<T>);
+    return (x & 3) == (y & 3) ? 1 : 0;
+}
 }
 
-extern "C" __global__ __vector__ void example_concepts_integral(__gm__ int* out)
+__global__ void apply_integral(const int* left, const int* right,
+                          int* result, unsigned count)
 {
-    out[0] = s::integral<const int>;
-    out[1] = s::integral<float>;
-    out[2] = s::integral<bool>;
-    out[3] = twice(4);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_integral::select(left[i], right[i]);
+    }
 }
 ```
 

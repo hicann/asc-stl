@@ -73,17 +73,86 @@ The above are the C++17 and Device selection forms; Host C++20 expresses the sam
 
 ## Example
 
-The following Host example checks the result of the call while the object is valid.
+### SIMD programming: Read samples within the valid tile count
+
+Read two logical positions in the tile and combine them with weights one and two. A zero remaining count marks the end. The compound subtraction moves the same cursor to an earlier logical position. The vector-core controller sums the tile results. Input [6,2,5,3,1,7,4,2] gives [27].
+
+Launch one vector core with a 32-byte aligned GM input address. MTE2 transfers two records (eight integers) into UB, and the scalar controller waits before consuming them. If one record remains, read its four elements directly. Provide one output integer.
 
 ```cpp
 #include <asc/std/iterator>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace counted_iterator_operator_minus_assign_tile_simd_detail {
+__aicore__ int tile_score(int (&row)[4])
 {
-    int values[] = {2, 4, 6, 8};
-    asc::std::counted_iterator<int*> iterator(values + 1, 3);
-    auto& result = (iterator -= 1);
-    return &result == &iterator && *iterator == 2;
+    using Cursor = asc::std::counted_iterator<int*>;
+    Cursor first = asc::std::counted_iterator<int*>(row + 0, 4);
+    auto cursor = first + 2;
+    const int before = *cursor;
+    cursor -= 1;
+    return *cursor + 2 * before;
+}
+}
+
+__global__ __vector__ void counted_iterator_operator_minus_assign_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += counted_iterator_operator_minus_assign_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += counted_iterator_operator_minus_assign_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT programming: Read samples within the valid tile count
+
+Read two logical positions in the tile and combine them with weights one and two. A zero remaining count marks the end. The compound subtraction moves the same cursor to an earlier logical position. Each thread writes its own tile result. Input [6,2,5,3,1,7,4,2] gives [12,15].
+
+Launch enough threads to cover tiles; each owns a private four-element array. Use the iterators only during the lifetime of that tile’s local data.
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace counted_iterator_operator_minus_assign_tile_simt_detail {
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    using Cursor = asc::std::counted_iterator<int*>;
+    Cursor first = asc::std::counted_iterator<int*>(row + 0, 4);
+    auto cursor = first + 2;
+    const int before = *cursor;
+    cursor -= 1;
+    return *cursor + 2 * before;
+}
+}
+
+__global__ void counted_iterator_operator_minus_assign_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = counted_iterator_operator_minus_assign_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

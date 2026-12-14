@@ -47,15 +47,39 @@ Standard semantics reference: [cppreference `atomic`](https://en.cppreference.co
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Inspect a tile reservation
+
+Two threads use the same reservation flag in successive phases. Boolean outputs encode clear as 0 and set as 1. The last output is the tile identifier available to the next stage. Input [8] gives [0,1,8].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Provide two additional global integers for payload. Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void cann_asc_stl_atomic_flag_init_kernel(const int* input, int* output, void* storage, int* payload)
 {
-    asc::std::atomic_flag value = CANN_ASC_STL_ATOMIC_FLAG_INIT;
-    return !value.test_and_set();
+    using Cell = asc::std::atomic_flag;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell CANN_ASC_STL_ATOMIC_FLAG_INIT;
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = cell->test_and_set();
+        payload[0] = input[0];
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = cell->test_and_set(asc::std::memory_order_acquire);
+        output[2] = payload[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

@@ -48,16 +48,29 @@ using difference_type = ptrdiff_t;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每个线程处理一行 4 个候选路由分数，负数表示无效。用有效区间的迭代器距离得到调度条数。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [3, 0, 3]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::inplace_vector<int, 8>::difference_type;
-static_assert(::std::is_same_v<alias_type, ::std::ptrdiff_t>);
+__global__ void route_difference_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    const Candidates::difference_type active = scores.end() - scores.begin();
+    output[row] = static_cast<int>(active);
+}
 ```
 
 ## 关联API

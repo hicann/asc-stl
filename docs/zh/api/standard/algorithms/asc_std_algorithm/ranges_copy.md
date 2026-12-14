@@ -63,14 +63,25 @@ copy(range, out);
 
 ## 调用示例
 
+### SIMT · 复制定宽特征并记录写入量
+
+前四槽存数据，第五槽用返回的输出迭代器计算写入量。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 0, 2, 4, 4], [1, 3, 2, 1, 4]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_copy(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3}, output[3]{};
-    auto result = asc::std::ranges::copy(values, output);
-    return result.in == values + 3 && result.out == output + 3 && output[1] == 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 5 * i;
+    const auto copied = asc::std::ranges::copy(values, dest);
+    dest[4] = static_cast<int>(copied.out - dest);
 }
 ```
 

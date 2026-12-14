@@ -128,23 +128,26 @@ constexpr Result visit(Visitor&& visitor, Variants&&... variants);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 统一消费两种参数类型
+
+以整型或浮点型保存值。访问器以同一个返回类型写出两倍增益。 一维网格每线程处理一条。输入 `[[0,3],[1,3]]` 得到 `[[6],[3]]`。
 
 ```cpp
 #include <asc/std/variant>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-struct value_reference {
-    int& operator()(int& value) const { return value; }
-};
-
-bool example()
+__global__ void tile_variant_visit(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int> value(7);
-    static_assert(asc::std::is_same_v<decltype(asc::std::visit(value_reference{}, value)), int>);
-    const auto result = asc::std::visit(value_reference{}, value);
-    const long converted = asc::std::visit<long>(value_reference{}, value);
-    return result == 7 && converted == 7L;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::variant<int, float> parameter(row[1]);
+    if (row[0]) {
+        parameter.emplace<1>(static_cast<float>(row[1]) * 0.5f);
+    }
+    output[i] = asc::std::visit([](auto x) { return static_cast<int>(x * 2); }, parameter);
 }
 ```
 

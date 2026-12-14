@@ -60,24 +60,29 @@ T is the target type. Args... lists zero or more constructor argument types in o
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Direct construction accepts Count's explicit int constructor. Omitting the argument fails because Count has no default constructor. An int reference can be initialized from an int lvalue. Pair takes int followed by const int*. Supplying these argument types in order succeeds. Reversing them fails. Expected output: `[1, 0, 1, 1, 0]`.
+### SIMT programming: Construct sample indices
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record. All compact values in the example fit in short.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Count { CANN_ASC_STL_API explicit Count(int); };
-
-struct Pair { CANN_ASC_STL_API Pair(int, const int*); };
-
-extern "C" __global__ __vector__ void example_concepts_constructible_from(__gm__ int* out)
+namespace concept_constructible_from {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::constructible_from<Count, int>;
-    out[1] = s::constructible_from<Count>;
-    out[2] = s::constructible_from<int&, int&>;
-    out[3] = s::constructible_from<Pair, int, const int*>;
-    out[4] = s::constructible_from<Pair, const int*, int>;
+    static_assert(asc::std::constructible_from<T, short>);
+    return T(static_cast<short>(x));
+}
+}
+
+__global__ void apply_constructible_from(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_constructible_from::select(left[i], right[i]);
+    }
 }
 ```
 

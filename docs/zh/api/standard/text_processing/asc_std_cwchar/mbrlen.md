@@ -66,21 +66,30 @@ size_t mbrlen(const char* input, size_t count, mbstate_t* state) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 检查定宽字段首字节的可读长度
+
+每行保存字节值和可读长度（0 或 1），输出消费长度，非法和不足分别编码为 -1 和 -2。 一维网格每线程处理一条。`[65,1,0,1,128,1,65,0]` 对应 `[1,0,-1,-2]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const char * input, asc::std::size_t count, asc::std::mbstate_t * state)
+__global__ void inspect_token_width(const int* input, int* output, unsigned count)
 {
-    return asc::std::mbrlen(input, count, state);
-}
-
-bool verify_example()
-{
-    asc::std::mbstate_t state{};
-    return example("A", 1, &state) == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char first = static_cast<char>(input[2 * i]);
+    const unsigned length = static_cast<unsigned>(input[2 * i + 1]);
+    const auto used = asc::std::mbrlen(&first, length, nullptr);
+    if (used == static_cast<asc::std::size_t>(-1)) {
+        output[i] = -1;
+    } else if (used == static_cast<asc::std::size_t>(-2)) {
+        output[i] = -2;
+    } else {
+        output[i] = static_cast<int>(used);
+    }
 }
 ```
 

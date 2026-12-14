@@ -50,19 +50,123 @@ template<class T, class Allocator> class vector;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT
+
+每线程读取一行 4 个通道宽度，0 表示通道未启用。Host 提供至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的独立工作区，每行最多存 4 个宽度。收集启用通道的宽度并求和，得到打包后的行宽。 三行输入 [0,4,0,3]、[1,0,2,0]、[0,0,0,0] 的输出为 [7, 3, 0]。
 
 ```cpp
-#include <memory>
 #include <asc/std/vector>
+#include <asc/std/cstddef>
 
-bool example()
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__global__ void packed_widths(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    asc::std::vector<int, ::std::allocator<int>> values(::std::allocator<int>{});
-    values.push_back(1);
-    values.push_back(3);
-    values[1] = 7;
-    return values.size() == 2 && values[0] == 1 && values[1] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    int packed = 0;
+    for (int width : lengths) {
+        packed += width;
+    }
+    output[row] = packed;
+}
+```
+
+### SIMD
+
+每核从 GM 行读取 4 个通道宽度，在局部四槽分配器上收集启用通道。向量函数将打包宽度广播给下游的 8 个分片描述符。输入 [0,4,0,3]、[1,0,2,0]、[0,0,0,0] 得到三块输出，各含 8 个 7、3、0。输出按 32 字节对齐。
+
+```cpp
+#include <asc/std/vector>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__simd_vf__ inline void fill_lengths(__ubuf__ int* dst, int width)
+{
+    unsigned valid = 8;
+    vector_bool mask = asc_update_mask_b32(valid);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, width, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void broadcast_row_width(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    RowStorage storage{};
+    Lengths lengths{RowAllocator{&storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    int total = 0;
+    for (int width : lengths) {
+        total += width;
+    }
+    __ubuf__ int metadata[8];
+    fill_lengths(metadata, total);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, metadata, sizeof(metadata));
+    asc_sync();
 }
 ```
 

@@ -72,16 +72,25 @@ template<class... Args> constexpr size_t formatted_size(format_string<Args...> f
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程 · 为变长文本计算输出容量
+
+每个线程为一条记录计算完整 ASCII 标签的缓冲区需求，供后续前缀和分配互不重叠的输出段。`formatted_size` 只计正文，示例再加 1 为结尾空字符留位。
 
 ```cpp
 #include <asc/std/format>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void size_tile_labels(const unsigned char* input, unsigned* output, unsigned count)
 {
-    return asc::std::formatted_size("{}", 123) == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<unsigned>(asc::std::formatted_size("tile/{}", static_cast<unsigned>(input[i]))) + 1;
 }
 ```
+
+输入和输出各有 `count` 项。对 `[0, 42, 255]`，正文分别为 `tile/0`、`tile/42`、`tile/255`，所需容量为 `[7, 8, 9]` 字节。
 
 ## 关联API
 

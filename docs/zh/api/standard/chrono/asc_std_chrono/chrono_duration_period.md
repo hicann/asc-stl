@@ -47,15 +47,22 @@ using period = typename Period::type;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每条记录读取一个已知毫秒数。用 period 给出的每刻度秒数，求向零截断的整秒数。 输入 [1500, 2500, -1500]，按行输出 [1, 2, -1]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using actual_type = asc::std::chrono::duration<int>::period;
-using expected_type = asc::std::ratio<1>;
-static_assert(asc::std::is_same_v<actual_type, expected_type>);
+__global__ void schedule_chrono_duration_period(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    output[row] = static_cast<int>(ticks.count() * Window::period::num / Window::period::den);
+}
 ```
 
 ## 关联API

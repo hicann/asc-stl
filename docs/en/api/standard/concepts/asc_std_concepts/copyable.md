@@ -61,26 +61,33 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. An int supports both copy construction and copy assignment. A const int can be copy-constructed but cannot be assigned afterward. Handle deletes copying. Expected output: `[1, 0, 0]`.
+### SIMT programming: Maintain a local maximum
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Handle {
-    Handle() = default;
-    Handle(Handle&&) = default;
-    Handle& operator=(Handle&&) = default;
-    Handle(const Handle&) = delete;
-    Handle& operator=(const Handle&) = delete;
-};
-
-extern "C" __global__ __vector__ void example_concepts_copyable(__gm__ int* out)
+namespace concept_copyable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::copyable<int>;
-    out[1] = s::copyable<const int>;
-    out[2] = s::copyable<Handle>;
+    static_assert(asc::std::copyable<T>);
+    T candidate(x);
+    if (candidate < y) {
+        candidate = y;
+    }
+    return candidate;
+}
+}
+
+__global__ void apply_copyable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_copyable::select(left[i], right[i]);
+    }
 }
 ```
 

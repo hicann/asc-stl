@@ -67,23 +67,26 @@ size_t mbsrtowcs(wchar_t* destination, const char** source, size_t count, mbstat
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 逐行展开以零结尾的双字节标签
+
+两个字节后追加终止符。输出写入的宽字符数，遇到非法字节时输出 -1。 一维网格每线程处理一条。`[65,66,65,0,65,128]` 对应 `[2,1,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const char ** source, asc::std::size_t count, asc::std::mbstate_t * state)
+__global__ void widen_code_pair(const int* input, int* output, unsigned count)
 {
-    return asc::std::mbsrtowcs(destination, source, count, state);
-}
-
-bool verify_example()
-{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char text[] = {static_cast<char>(input[2 * i]), static_cast<char>(input[2 * i + 1]), 0};
+    const char* next = text;
+    wchar_t label[3]{};
     asc::std::mbstate_t state{};
-    const char* source = "AB";
-    wchar_t output[4] = {};
-    return example(output, &source, 4, &state) == 2 && source == nullptr && output[0] == L'A' && output[1] == L'B' && output[2] == 0;
+    const auto used = asc::std::mbsrtowcs(label, &next, 3, &state);
+    output[i] = used == static_cast<asc::std::size_t>(-1) ? -1 : static_cast<int>(used);
 }
 ```
 

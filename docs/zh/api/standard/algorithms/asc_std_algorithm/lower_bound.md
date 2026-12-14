@@ -110,16 +110,23 @@ template <class ForwardIterator, class T>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 在有序桶边界中定位下界
+
+输入行升序排列，返回第一个不小于阈值 5 的下标。一维网格每线程处理一行。输入行 `[1, 5, 5, 8], [1, 2, 3, 4]` 的结果为 `1, 4`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_lower_bound(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::lower_bound(values, values + 8, 5);
-    return result == values + 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::lower_bound(row, row + 4, 5);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

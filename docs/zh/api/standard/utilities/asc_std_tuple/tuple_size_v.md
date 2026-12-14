@@ -46,15 +46,23 @@ template<class T> inline constexpr size_t tuple_size_v = tuple_size<T>::value;
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT · 由描述符字段数选择行起点
+
+每行两个字段，用 tuple_size_v 计算源偏移，写出第二个字段。 一维网格每线程处理一条。输入 `[[2,8],[4,3]]` 得到 `[[8],[3]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_size_v(const int* input, int* output, unsigned count)
 {
-    static_assert(asc::std::tuple_size_v<asc::std::tuple<int, char>> == 2);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Fields = asc::std::tuple<int, unsigned>;
+    constexpr auto width = asc::std::tuple_size_v<Fields>;
+    output[i] = input[width * i + 1];
 }
 ```
 

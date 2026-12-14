@@ -71,25 +71,79 @@ template<class InputIterator, class Size, class ForwardIterator> ForwardIterator
 
 ## Example
 
-The following Host snippet completes construction, result verification, and destruction inside the function, and does not return pointers to local storage out of the function.
+### SIMD programming: Build staged tile values
+
+Copy two adjacent lengths into aligned uninitialized storage and check the returned end iterator. The resulting count determines how many input elements to publish for the row.
+
+Assign one vector core per row. Each input and output row occupies eight integers (32 bytes). The separate buffers start on 32-byte boundaries. Store two nonnegative lengths per row in lengths, with a sum of at most eight. For [5,3] the core transfers all 32 bytes. For [1,2] it transfers the first 12 bytes, and for [0,0] it skips the row. Other output elements retain their previous values.
 
 ```cpp
 #include <asc/std/memory>
+#include "c_api/asc_simd.h"
 
-bool copy_elements()
+namespace uninitialized_copy_n_record_simd_detail {
+__aicore__ int valid_length(int a, int b)
 {
-    alignas(int) unsigned char storage[sizeof(int) * 4];
-    int* output = reinterpret_cast<int*>(storage);
-    const int input[4] = {1, 2, 3, 4};
+    const int source[2] = {a, b};
+    alignas(int) unsigned char bytes[2 * sizeof(int)];
+    auto* dst = reinterpret_cast<int*>(bytes);
+    auto end = asc::std::uninitialized_copy_n(source, 2, dst);
+    const bool complete = end == dst + 2;
+    const int result = complete ? dst[0] + dst[1] : -1;
+    asc::std::destroy_n(dst, 2);
+    return result;
+}
+}
 
-    // Control construction by element count; the return value is the position past the last fully constructed object
-    int* result = asc::std::uninitialized_copy_n(input, 4, output);
-    bool ok = result == output + 4;
-    for (int i = 0; i < 4; ++i) {
-        ok = ok && output[i] == input[i];
+__global__ __vector__ void uninitialized_copy_n_record_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = uninitialized_copy_n_record_simd_detail::valid_length(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
+}
+```
+
+### SIMT programming: Build staged tile values
+
+Copy two adjacent lengths into aligned uninitialized storage and check the returned end iterator. Each thread writes the valid length of its tile. Input [4,3,5,1] gives [7,6].
+
+Launch enough threads to cover tiles. Each thread manages its own local storage. Each tile takes two adjacent nonnegative lengths. Use separate input and output buffers.
+
+```cpp
+#include <asc/std/memory>
+#include "simt_api/asc_simt.h"
+
+namespace uninitialized_copy_n_record_simt_detail {
+CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+{
+    const int source[2] = {a, b};
+    alignas(int) unsigned char bytes[2 * sizeof(int)];
+    auto* dst = reinterpret_cast<int*>(bytes);
+    auto end = asc::std::uninitialized_copy_n(source, 2, dst);
+    const bool complete = end == dst + 2;
+    const int result = complete ? dst[0] + dst[1] : -1;
+    asc::std::destroy_n(dst, 2);
+    return result;
+}
+}
+
+__global__ void uninitialized_copy_n_record_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = uninitialized_copy_n_record_simt_detail::valid_length(input[2 * tile], input[2 * tile + 1]);
     }
-    asc::std::destroy_n(output, 4);  // 4 objects were constructed, so destroy 4
-    return ok;
 }
 ```
 

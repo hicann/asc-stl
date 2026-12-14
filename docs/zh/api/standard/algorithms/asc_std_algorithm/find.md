@@ -78,16 +78,23 @@ template <class InputIterator, class T>
 
 ## 调用示例
 
-以下示例在整数数组中查找值3，并检查返回位置和元素值。
+### SIMT · 定位指定类号
+
+查找类号 3 的第一处位置，未命中写 4。一维网格每线程处理一行。输入行 `[1, 3, 2, 3], [0, 1, 2, 4]` 的结果为 `1, 4`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_find(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4, 5};
-    const auto result = asc::std::find(values, values + 5, 3);
-    return result == values + 2 && *result == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::find(row, row + 4, 3);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

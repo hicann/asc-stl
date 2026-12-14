@@ -89,20 +89,35 @@ constexpr auto size() const;
 
 ## 调用示例
 
-本例使用不同类型的迭代器与哨兵；common_view将它们转换为可用同一种类型表示的起止位置。
+### SIMT 编程：归约以计数哨兵结束的采样行
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 取所选视图的首样本，视图为空时写 0。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/iterator>
 
-bool example()
+namespace row_common_view_size {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {2, 4, 6};
-    using Iterator = asc::std::counted_iterator<int*>;
-    using Base = asc::std::ranges::subrange<Iterator, asc::std::default_sentinel_t>;
-    Base base(Iterator(values, 3), asc::std::default_sentinel);
-    asc::std::ranges::common_view<Base> view(base);
-    return view.size() == 3;
+    using Counted = asc::std::counted_iterator<int*>;
+    using CountedRow = asc::std::ranges::subrange<Counted, asc::std::default_sentinel_t>;
+    CountedRow row(Counted(data, length), asc::std::default_sentinel_t{});
+    asc::std::ranges::common_view<CountedRow> view(row);
+    return view.size() == 0 ? 0 : *view.begin();
+}
+}
+
+__global__ void process_common_view_size(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_common_view_size::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

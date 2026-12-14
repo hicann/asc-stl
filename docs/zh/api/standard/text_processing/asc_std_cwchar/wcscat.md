@@ -64,23 +64,23 @@ wchar_t* wcscat(wchar_t* destination, const wchar_t* source) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 为轴标签追加后缀
+
+每行前三个宽字符构成标签，局部数组预留后缀和终止符，输出拼接后的标签长度。 一维网格每线程处理一行。输入 `[65,66,0,937,88,89]` 得到 `[4,5]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source)
+__global__ void append_axis_suffix(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscat(destination, source);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = L"ab";
-    const bool same = example(output, L"cd") == output;
-    const wchar_t expected[] = L"abcd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t row[6] = {input[3 * i], input[3 * i + 1], input[3 * i + 2], 0};
+    asc::std::wcscat(row, L":v");
+    output[i] = static_cast<int>(asc::std::wcslen(row));
 }
 ```
 

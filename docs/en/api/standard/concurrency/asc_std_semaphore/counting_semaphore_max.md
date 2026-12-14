@@ -56,19 +56,24 @@ Call the static member `max()` directly in host or AI Core SIMT code. No synchro
 
 ## Example
 
-Launch one SIMT thread with room for four ints in global memory at out. max() returns long long. The binary alias has capacity one. Explicit template arguments 3 and 0 give capacities three and zero. Omitting the template argument selects INT_MAX, so the last comparison writes one. Expected output: `[1, 3, 0, 1]`.
+### SIMT programming: Limit the number of in-flight tiles
+
+Each thread clamps one nonnegative batch size to the capacity of a three-permit semaphore. Input [0,1,3,8] gives [0,1,3,3].
+
+Launch a one-dimensional grid covering the job count and use separate input and output buffers.
 
 ```cpp
 #include <asc/std/semaphore>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore_max(int* out)
+__global__ void limit_inflight_tiles(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::binary_semaphore::max());
-    out[1] = static_cast<int>(s::counting_semaphore<3>::max());
-    out[2] = static_cast<int>(s::counting_semaphore<0>::max());
-    out[3] = s::counting_semaphore<>::max() == INT_MAX;
+    const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < count) {
+        constexpr auto capacity = asc::std::counting_semaphore<3>::max();
+        output[i] = input[i] <= capacity ? input[i] : static_cast<int>(capacity);
+    }
 }
 ```
 

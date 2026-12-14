@@ -66,15 +66,24 @@ constexpr const Error&& error() const&& noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 生成错误码表
+
+只在错误分支读取 error，正常记录写 0。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[0],[2]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_error(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> result(asc::std::unexpect, 7);
-    return !result.has_value() && result.error() == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = extent ? 0 : static_cast<int>(extent.error());
 }
 ```
 

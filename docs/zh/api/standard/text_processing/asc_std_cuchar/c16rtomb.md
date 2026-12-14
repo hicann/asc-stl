@@ -63,25 +63,24 @@ size_t c16rtomb(char* output, char16_t value, mbstate_t* state) noexcept;
 
 ## 调用示例
 
-`out` 指向能容纳 7 个 `int` 的全局内存。char16_t 保存一个 UTF-16 码元，char* 指向一个可写字节，mbstate_t 保存转换状态。Device 使用固定 C 区域设置。0x7f 是可转换的最后一个值，写入一个字节；0x80 返回 size_t(-1)，先前的 127 保留。只查询 ASCII 字母 A 的长度时，输出指针可以为空，返回 1。另检查编码空字符时写一个零字节；设备即使省略输出与状态指针也仍检查 0x80 的取值范围。预期写入 `[1, 127, 1, 127, 1, 1, 1]`。
+### SIMT · 将 UTF-16 轴名压缩为单字节标签
+
+输入与输出各有一个码元或字节对应一条轴记录。先填入替代字符，设备转换失败会保留它。输入 `[0x4e, 0x03b2, 0]` 得到 `[0x4e, 0x3f, 0]`，空字符作为记录值保留。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_c16rtomb(__gm__ int* out)
+__global__ void pack_axis_units(const char16_t* units, char* tags, unsigned count)
 {
-    s::mbstate_t state{};
-    char byte = '?';
-    out[0] = static_cast<int>(s::c16rtomb(&byte, static_cast<char16_t>(0x7f), &state));
-    out[1] = static_cast<unsigned char>(byte);
-    const auto rejected = s::c16rtomb(&byte, static_cast<char16_t>(0x80), &state);
-    out[2] = rejected == static_cast<s::size_t>(-1);
-    out[3] = static_cast<unsigned char>(byte);
-    out[4] = static_cast<int>(s::c16rtomb(nullptr, u'A', &state));
-    out[5] = s::c16rtomb(&byte, static_cast<char16_t>(0), nullptr) == 1 && byte == 0;
-    out[6] = s::c16rtomb(nullptr, static_cast<char16_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char tag = '?';
+    asc::std::mbstate_t state{};
+    asc::std::c16rtomb(&tag, units[i], &state);
+    tags[i] = tag;
 }
 ```
 

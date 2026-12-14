@@ -44,21 +44,34 @@ template<class T> struct is_function;
 
 - 提供特征类及其对应的 _v辅助形式。
 
+已有反例中，`asc::std::is_function_v<int>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：绑定标量校准函数
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_function {
+CANN_ASC_STL_API int subtract(int a, int b) { return a - b; }
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：函数类型
-    static_assert(asc::std::is_function<void(int)>::value);
-    static_assert(asc::std::is_function_v<int(double)>);
-    // 反例：函数指针与 int 都不是函数类型
-    static_assert(!asc::std::is_function_v<void(*)(int)>);
-    static_assert(!asc::std::is_function_v<int>);
+    static_assert(asc::std::is_function<decltype(subtract)>::value);
+    return subtract(x, y);
+}
+}
+
+__global__ void run_is_function(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_function::evaluate(left[i], right[i]);
+    }
 }
 ```
 

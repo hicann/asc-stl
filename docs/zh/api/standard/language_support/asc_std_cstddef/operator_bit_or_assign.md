@@ -61,20 +61,28 @@ constexpr byte& operator|=(byte& lhs, byte rhs) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。两个操作数的类型都是 byte。结果 0xf3 表示至少一者置位的位。复合赋值修改 value，返回指向同一对象的引用。预期依次写入 `[243, 1]`。
+### SIMT 编程：把八个阈值判断打包成一个字节
+
+每行有 8 个 `unsigned char` 像素，每个线程处理一行。像素大于等于 128 时，用 `|=` 置位，列 0 对应位 0。输入行 `[128, 127, 255, 0, 128, 0, 0, 128]` 输出 `0x95`。
+
+按一维网格启动至少 `count` 个线程。输入有 `8 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_or_assign(__gm__ int* out)
+__global__ void pack_binary_row(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    s::byte& result = (value |= mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte mask{};
+    for (unsigned col = 0; col < 8; ++col) {
+        if (input[8 * i + col] >= 128) {
+            mask |= asc::std::byte{1} << col;
+        }
+    }
+    output[i] = asc::std::to_integer<unsigned char>(mask);
 }
 ```
 

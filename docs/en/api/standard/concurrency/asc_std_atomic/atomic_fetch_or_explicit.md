@@ -72,16 +72,38 @@ template<class T> T atomic_fetch_or_explicit(atomic<T>* object, T value, memory_
 
 ## Example
 
-The following Host snippet uses a concrete integer atomic object; device-side objects must be located in accessible global memory.
+### SIMT programming: Publish ready-channel bits
+
+Threads 0 and 1 update the same global state in successive rounds. The first two outputs are the values before each update and the last is the final state. Input [0,3,12] gives [0,3,15].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_fetch_or_explicit_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{5};
-    const auto before = asc::std::atomic_fetch_or_explicit(&value, 3, asc::std::memory_order_relaxed);
-    return before == 5 && value.load() == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = asc::std::atomic_fetch_or_explicit(cell, input[1], asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = asc::std::atomic_fetch_or_explicit(cell, input[2], asc::std::memory_order_relaxed);
+        output[2] = cell->load();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

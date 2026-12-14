@@ -60,25 +60,26 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The function takes an int code representable by unsigned char. The uppercase interval includes A and Z. The opening bracket has the next code after Z. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT programming · validate uppercase operator tags
+
+Operator tags must consist of three uppercase ASCII letters. Each thread validates one tag and writes an acceptance flag. Cover `count` items with a one-dimensional grid. The input has `3 × count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isupper(__gm__ int* out)
+__global__ void validate_op_tags(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isupper('A') != 0;
-    out[1] = s::isupper('Z') != 0;
-    out[2] = s::isupper('[') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::isupper(high_byte) != 0;
-    out[4] = s::isupper(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned char* tag = input + 3 * i;
+    output[i] = asc::std::isupper(tag[0]) && asc::std::isupper(tag[1]) && asc::std::isupper(tag[2]);
 }
 ```
 
+`"ADD"`, `"aDD"`, `"R2D"` → `[1, 0, 0]`.
 
 ## Related APIs
 

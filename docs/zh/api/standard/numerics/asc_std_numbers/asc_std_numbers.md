@@ -10,6 +10,8 @@
 
 13 个数学常量各包含三项声明。每个常量都有一个独立取整的双精度命名对象，以及位于 `asc::std` 和 `asc::std::numbers` 的两个单精度变量模板。两种语言模式 C++17、C++20 均支持这些声明。单精度模板只接受 `float`。950 的 AI Core 可在编译期读取命名 double 并写出整数结果；设备运行时 FP64 乘法受编译器限制。 [公开声明](../../../../../../include/asc/std/numbers) · [常量精度核对](../../../../../../test/cases/asc/std/numbers/constants.pass.cpp)
 
+[pi_v](pi_v.md) 展示相位单位换算，[ln2](numbers_ln2.md) 将熵从比特换成奈特，[inv_sqrt3](numbers_inv_sqrt3.md) 则将均匀噪声的半宽换算为标准差。各页给出按索引取样和连续向量块两种数据布局。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -49,15 +49,21 @@ using wstring_view = asc::std::basic_string_view<wchar_t>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT Classify wide-character file suffixes
+
+One thread handles a file name field of six wchar_t elements. Match the wide literal .bin case-sensitively and return 1 or 0. Names L"aa.bin" and L"aa.txt" produce [1, 0]. Lengths count wchar_t elements.
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void wide_file_tag(const wchar_t* input, unsigned* output, unsigned count)
 {
-    asc::std::wstring_view text(L"abc");
-    return text.size() == 3 && text[1] == L'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::wstring_view filename(input + 6 * i, 6);
+    output[i] = filename.ends_with(L".bin");
 }
 ```
 

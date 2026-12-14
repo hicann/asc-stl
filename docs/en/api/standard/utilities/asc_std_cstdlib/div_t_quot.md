@@ -46,21 +46,23 @@ Access the field by name. The quotient truncates toward zero.
 
 ## Example
 
-`out` points to global memory with room for 3 `int` values. The function takes two int values and returns a div_t object. Both quot and rem have type int. The quotient truncates toward zero. Opposite signs give a negative quotient here, two negative operands give a positive quotient, and a zero numerator gives zero. Expected output: `[-2, 2, 0]`.
+### SIMT · Index three-row pooling windows
+
+Three successive input rows share one output window. Read `quot` as the window index. Each thread handles one record in a one-dimensional grid. Input `[0, 2, 3, 8]` produces consecutive output words `[0, 0, 1, 2]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_div_t_quot(__gm__ int* out)
+__global__ void row_groups(const int* input, int* output, unsigned count)
 {
-    const s::div_t r0 = s::div(7, -3);
-    const s::div_t r1 = s::div(-7, -3);
-    const s::div_t r2 = s::div(0, 3);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r1.quot);
-    out[2] = static_cast<int>(r2.quot);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int position = input[i];
+    const asc::std::div_t location = asc::std::div(position, 3);
+    output[i] = static_cast<int>(location.quot);
 }
 ```
 

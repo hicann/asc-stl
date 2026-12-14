@@ -57,15 +57,23 @@ static constexpr size_t size() noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 用通道数计算描述符宽度
+
+访问三通道记录的最后一个通道，静态 size() 给出每条记录的元素数。 一维网格每线程处理一条。输入 `[[2,3,5],[1,4,7]]` 得到 `[[5],[7]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_integer_sequence_size(const int* input, int* output, unsigned count)
 {
-    static_assert(asc::std::integer_sequence<int, 1, 2, 3>::size() == 3);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Channels = asc::std::integer_sequence<int, 0, 1, 2>;
+    constexpr auto width = Channels::size();
+    output[i] = input[width * i + width - 1];
 }
 ```
 

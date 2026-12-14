@@ -79,20 +79,26 @@ friend constexpr bool operator!=(const OtherMapping& left, const mapping& right)
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+One thread handles each tile. A cached mapping describes two rows of three channels. Compare the incoming tile height to determine whether the mapping must be updated. Inputs [2,1] yield [0, 1].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_layout_stride_mapping_operator_not_equal(const int* input, int* output, unsigned count)
 {
-    using shape_type = asc::std::extents<asc::std::size_t, 2, 3>;
-    using mapping_type = asc::std::layout_stride::mapping<shape_type>;
-    const asc::std::array<asc::std::size_t, 2> strides{{3, 1}};
-    const mapping_type first(shape_type{}, strides);
-    const mapping_type second(shape_type{}, strides);
-    return !(first != second);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_stride::mapping<Shape>;
+    const Shape original(2), incoming(input[row]);
+    const asc::std::array<int, 2> pitch{{4, 1}};
+    const Mapping first(original, pitch), second(incoming, pitch);
+    output[row] = first != second;
 }
 ```
 

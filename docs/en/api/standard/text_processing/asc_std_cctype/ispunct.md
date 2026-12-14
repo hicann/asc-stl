@@ -60,26 +60,26 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The function takes an int code representable by unsigned char. Exclamation mark and tilde are punctuation. The digit 9 and the space character are outside that category. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 0, 0, 0, 0]`.
+### SIMT programming · mark punctuation delimiters
+
+Identifiers may include underscores. Mark other ASCII punctuation for a later token split. Whitespace is handled by a separate rule. Cover `count` items with a one-dimensional grid. The input has `count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_ispunct(__gm__ int* out)
+__global__ void mark_token_delimiters(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::ispunct('!') != 0;
-    out[1] = s::ispunct('~') != 0;
-    out[2] = s::ispunct('9') != 0;
-    out[3] = s::ispunct(' ') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::ispunct(high_byte) != 0;
-    out[5] = s::ispunct(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned char byte = input[i];
+    output[i] = byte != '_' && asc::std::ispunct(byte);
 }
 ```
 
+`"a_b,c!"` → `[0, 0, 0, 1, 0, 1]`.
 
 ## Related APIs
 

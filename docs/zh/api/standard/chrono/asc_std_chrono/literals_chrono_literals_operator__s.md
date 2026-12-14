@@ -64,15 +64,39 @@ constexpr chrono::duration<double, ratio<1>> operator"" s(long double value) noe
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT
+
+每批预留两个 s 单位，SIMT 按输入批数计算整型预算。 输入 [1, 2, 5]，按行输出 [2, 4, 10]。
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void schedule_literals_chrono_literals_operator__s(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using asc::std::literals::chrono_literals::operator"" s;
+    constexpr auto per_batch = 2s;
+    const auto total = per_batch * input[row];
+    output[row] = static_cast<int>(total.count());
+}
+```
+
+### HOST
+
+Host 为每批在完整单位之外增加半单位保护间隔。用整数和浮点字面量计算排程预算，再以半个 s 为单位输出整型描述符。批数 1、2、5 返回 3、6、15。
 
 ```cpp
 #include <asc/std/chrono>
 
-bool example()
+long long prepare_host_s(int batches)
 {
-    constexpr auto value = asc::std::literals::chrono_literals::operator"" s(1.5L);
-    return value.count() == 1.5;
+    using asc::std::literals::chrono_literals::operator"" s;
+    constexpr auto per_batch = 1s + 0.5s;
+    return static_cast<long long>(per_batch.count() * 2) * batches;
 }
 ```
 

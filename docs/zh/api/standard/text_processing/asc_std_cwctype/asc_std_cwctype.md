@@ -8,7 +8,7 @@
 #include <asc/std/cwctype>
 ```
 
-通过 [wint_t](wint_t.md) 保存宽字符和 [WEOF](weof.md)。[iswalnum](iswalnum.md) 展示设备如何区分数字、英文字母和输入结束标记。分类描述符见 [wctype](wctype.md)，大小写转换描述符见 [wctrans](wctrans.md)。
+[iswctype](iswctype.md) 和 [towctrans](towctrans.md) 分别用描述符选择字符类别和转换规则。[WEOF](weof.md) 展示如何在定宽设备记录中保留结束标记。
 
 ## API列表
 

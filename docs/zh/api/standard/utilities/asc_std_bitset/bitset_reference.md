@@ -47,21 +47,27 @@ using reference = typename base::reference;
 
 ## 调用示例
 
-以下Host示例在被引用对象仍存活时检查结果。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。用通道 0 的实际可用位更新请求中的对应位，再通过只读位集回读。 输入 (15,6)、(255,255)、(0,1) 得到 [0, 1, 1]。
 
 ```cpp
 #include <asc/std/bitset>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void channels_bitset_reference(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> bits;
-    using proxy = typename asc::std::bitset<8>::reference;
-    proxy selected = bits[2];
-    selected = true;
-    if (!bits[2]) return false;
-    selected.flip();
-    return !bits[2];
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    Channels::reference first = selected[0];
+    first = available[0];
+    const Channels& committed = selected;
+    Channels::const_reference bit = committed[0];
+    output[row] = bit ? 1 : 0;
 }
 ```
 

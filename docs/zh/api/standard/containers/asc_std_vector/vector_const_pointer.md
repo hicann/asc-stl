@@ -48,36 +48,56 @@ using const_pointer = const T*;
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+每线程读取一行 4 个通道宽度，0 表示通道未启用。Host 提供至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的独立工作区，每行最多存 4 个宽度。输出首个有效通道的宽度。空行写 0。 三行输入 [0,4,0,3]、[1,0,2,0]、[0,0,0,0] 的输出为 [4, 1, 0]。
 
 ```cpp
 #include <asc/std/vector>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
+#include <asc/std/cstddef>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    int slots[4];
+    bool used;
 };
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
 
-using alias_type = typename asc::std::vector<int, example_allocator<int>>::const_pointer;
-static_assert(::std::is_same_v<alias_type, const int*>);
+__global__ void widths_const_pointer(const int* input, int* output, unsigned char* workspace, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    const Lengths& packed = lengths;
+    if (lengths.empty()) {
+        output[row] = 0;
+        return;
+    }
+    Lengths::const_pointer ptr = packed.data();
+    output[row] = *ptr;
+}
 ```
 
 对应完整工程使用`C++17`，并通过Host编译与运行验证。

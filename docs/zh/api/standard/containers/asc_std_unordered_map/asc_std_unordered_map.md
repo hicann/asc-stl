@@ -8,6 +8,8 @@
 #include <asc/std/unordered_map>
 ```
 
+SIMT 分组算子为每条记录分配独立 GM 行工作区，使用 asc::monotonic_arena 和 asc::arena_allocator 创建容器，合并重复标签。哈希表遍历示例使用与顺序无关的统计量。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -42,28 +42,25 @@
 
 ## 调用示例
 
-`out` 指向能容纳 8 个 `int` 的全局内存。按 8、16、32、64 位分组，每组先检查有符号类型，再检查无符号类型。每一项同时核对符号性及可表示位数；对有符号类型，将符号位加回 numeric_limits 的有效值位数。预期输出 `[1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：计算局部通道能量
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。每四个 int8 通道求平方和。局部计算用 `int_fast32_t` 和 `uint_fast32_t`，输出仍用精确宽度 `uint32_t`，保持张量布局。平方和最多为 65536。输入为 `4 × count` 项，组 `[-128,-128,-128,-128]` 和 `[0,1,-2,3]` 得到 `[65536,14]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-template <class T, int Width, bool Signed>
-inline constexpr bool fits_width =
-    s::numeric_limits<T>::is_integer && s::numeric_limits<T>::is_signed == Signed &&
-    s::numeric_limits<T>::digits + (Signed ? 1 : 0) >= Width;
-
-extern "C" __global__ __vector__ void example_cstdint_fast_width_types(__gm__ int* out)
+__global__ void energy_of_four(const asc::std::int8_t* channels, asc::std::uint32_t* energy, unsigned count)
 {
-    out[0] = fits_width<s::int_fast8_t, 8, true>;
-    out[1] = fits_width<s::uint_fast8_t, 8, false>;
-    out[2] = fits_width<s::int_fast16_t, 16, true>;
-    out[3] = fits_width<s::uint_fast16_t, 16, false>;
-    out[4] = fits_width<s::int_fast32_t, 32, true>;
-    out[5] = fits_width<s::uint_fast32_t, 32, false>;
-    out[6] = fits_width<s::int_fast64_t, 64, true>;
-    out[7] = fits_width<s::uint_fast64_t, 64, false>;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::uint_fast32_t sum = 0;
+    for (unsigned c = 0; c < 4; ++c) {
+        const asc::std::int_fast32_t sample = channels[4 * i + c];
+        sum += static_cast<asc::std::uint_fast32_t>(sample * sample);
+    }
+    energy[i] = static_cast<asc::std::uint32_t>(sum);
 }
 ```
 

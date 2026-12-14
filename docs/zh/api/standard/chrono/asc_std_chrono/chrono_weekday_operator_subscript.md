@@ -81,17 +81,23 @@
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+每条排程按顺序读取星期（周日为 0）。生成第二个星期和最后一个星期的两条规则，输出前者周次与后者星期。 输入 [4, 5, 0]，按行输出 [2, 4, 2, 5, 2, 0]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_subscript(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::weekday value{3};
-    const auto second = value[2];
-    return second.weekday().c_encoding() == 3 && second.index() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    output[2 * row] = rule[2].index();
+    output[2 * row + 1] = rule[asc::std::chrono::last].weekday().c_encoding();
 }
 ```
 

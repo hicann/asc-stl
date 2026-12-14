@@ -40,17 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the digit count for long double. The second checks agreement with `numeric_limits<long double>::digits10`. The expected 950PR output is `[15, 1]`.
+### SIMT programming: Validate decimal precision before importing quantization parameters
+
+For each parameter, validate the requested significant-digit count before converting its decimal value to long double. For values in range, up to LDBL_DIG decimal digits survive the round trip through the floating-point format. On the tested 950PR configuration, input `[0, 14, 15, 16]` produces `[0, 1, 1, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_ldbl_dig(__gm__ int* out)
+__global__ void check_ldbl_dig(const int* significant_digits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<long double>;
-    out[0] = LDBL_DIG;
-    out[1] = LDBL_DIG == limits::digits10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = significant_digits[i] >= 1 && significant_digits[i] <= LDBL_DIG;
 }
 ```
 

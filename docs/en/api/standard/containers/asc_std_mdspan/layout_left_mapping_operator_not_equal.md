@@ -72,19 +72,23 @@ friend constexpr bool operator!=(const mapping& left, const mapping<OtherExtents
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+One thread handles each tile. A cached mapping describes two rows of three channels. Compare the incoming tile height to determine whether the mapping must be updated. Inputs [2,1] yield [0, 1].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/array>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_layout_left_mapping_operator_not_equal(const int* input, int* output, unsigned count)
 {
-    using shape_type = asc::std::extents<asc::std::size_t, 2, 3>;
-    using mapping_type = asc::std::layout_left::mapping<shape_type>;
-    const mapping_type first(shape_type{});
-    const mapping_type second(shape_type{});
-    return !(first != second);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_left::mapping<Shape>;
+    const Shape original(2), incoming(input[row]);
+    const Mapping first(original), second(incoming);
+    output[row] = first != second;
 }
 ```
 

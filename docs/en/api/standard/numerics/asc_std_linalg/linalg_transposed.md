@@ -71,19 +71,74 @@ template<class ElementType, class Extents, class Layout, class Accessor> constex
 
 ## Example
 
-The following Host example provides concrete inputs and checks the results while the object and the underlying storage are still valid.
+### SIMT programming: Read channel mixing matrices per record
+
+Each descriptor stores a row-major 2×2 mixing matrix. Read (0,1) of its transpose, corresponding to (1,0) in the original, for the inter-channel coupling coefficient. Each thread scales one record using its descriptor.
 
 ```cpp
 #include <asc/std/linalg>
 
-bool example()
+__global__ void mix_transposed(const float* tables, const float* samples,
+                              float* output, unsigned count)
 {
-    int values[6] = {1, 2, 3, 4, 5, 6};
-    using E = asc::std::extents<int, 2, 3>;
-    asc::std::mdspan<int, E> view(values);
-    const auto result = asc::std::linalg::transposed(view);
-    return result.extent(0) == 3 && result.extent(1) == 2 &&
-        result.accessor().access(result.data_handle(), result.mapping()(2, 1)) == 6;
+    const auto chan = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (chan >= count) {
+        return;
+    }
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    float matrix[] = {a, b, c, d};
+    using Shape = asc::std::extents<unsigned, 2, 2>;
+    asc::std::mdspan<float, Shape> weights(matrix);
+    const auto transposed = asc::std::linalg::transposed(weights);
+    const float coefficient = transposed(0, 1);
+    output[chan] = samples[chan] * coefficient;
+}
+```
+
+### SIMD programming: Reuse channel mixing matrices across a tile
+
+Each descriptor stores a row-major 2×2 mixing matrix. Read (0,1) of its transpose, corresponding to (1,0) in the original, for the inter-channel coupling coefficient. Each core reads one channel descriptor and scales eight contiguous samples by that coefficient in vector registers.
+
+```cpp
+#include <asc/std/linalg>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_transposed_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void mix_transposed_tile(__gm__ float* input, __gm__ float* tables,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned chan = block_idx;
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    float matrix[] = {a, b, c, d};
+    using Shape = asc::std::extents<unsigned, 2, 2>;
+    asc::std::mdspan<float, Shape> weights(matrix);
+    const auto transposed = asc::std::linalg::transposed(weights);
+    const float coefficient = transposed(0, 1);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * chan, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_transposed_tile(values, coefficient);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * chan, values, sizeof(values));
+    asc_sync();
 }
 ```
 

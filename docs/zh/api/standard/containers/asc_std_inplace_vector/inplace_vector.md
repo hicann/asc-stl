@@ -51,17 +51,76 @@ template<class T, asc::std::size_t Capacity> class inplace_vector;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT
+
+每个线程处理一行 4 个候选路由分数，负数表示无效。累加有效分数，作为本行的归一化分母。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [20, 0, 5]。
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_class(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(1)) return false;
-    if (!values.try_push_back(3)) return false;
-    return values.size() == 2 && values[0] == 1 && values[1] == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    const Candidates& active = scores;
+    int total = 0;
+    for (auto it = active.begin(); it != active.end(); ++it) {
+        total += *it;
+    }
+    output[row] = total;
+}
+```
+
+### SIMD
+
+每核从 4 个 GM 分数中收集非负的路由，再将路由数广播给同一行的 8 个消费分片。输出按 32 字节对齐。三行 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1] 分别得到 8 个 3、0、3。
+
+```cpp
+#include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_counts(__ubuf__ int* dst, int count)
+{
+    unsigned valid = 8;
+    vector_bool mask = asc_update_mask_b32(valid);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, count, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void broadcast_route_count(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    __ubuf__ int counts[8];
+    fill_counts(counts, static_cast<int>(scores.size()));
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, counts, sizeof(counts));
+    asc_sync();
 }
 ```
 

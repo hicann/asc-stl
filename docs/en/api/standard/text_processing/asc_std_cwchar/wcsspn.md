@@ -64,19 +64,21 @@ size_t wcsspn(const wchar_t* input, const wchar_t* accepted) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Skip the numeric prefix of a feature key
+
+A four-unit record contains a terminator. Output the first nondigit position. Use a one-dimensional grid with one thread per row. `[49,50,65,0,65,50,0,0]` gives `[2,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * accepted)
+__global__ void skip_digits(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsspn(input, accepted);
-}
-
-bool verify_example()
-{
-    return example(L"abcde", L"abc") == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<int>(asc::std::wcsspn(input + 4 * i, L"0123456789"));
 }
 ```
 

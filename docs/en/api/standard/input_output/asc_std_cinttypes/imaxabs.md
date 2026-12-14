@@ -58,25 +58,26 @@ The mathematical magnitude must fit intmax_t. On 950PR, exclude or separately ha
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. The magnitudes of −17, zero, and 17 are 17, 0, and 17. Negating the largest positive value still leaves an input whose magnitude is representable. The next smaller input on this device is the most negative value. Its magnitude does not fit, so the example excludes it. Expected output: `[17, 0, 17, 1]`.
+### SIMT programming: match sample positions
+
+When aligning two sets of samples, each thread compares one pair of signed 32-bit x coordinates. Widening before subtraction keeps the absolute difference, at most 4294967295, representable in `asc::std::intmax_t` on 950PR. A distance at most `radius` produces 1, otherwise 0.
+
+The `actual`, `expected` and `match` buffers each hold `count` elements. Launch a one-dimensional grid covering all samples. Extra threads return before reading. For `actual = [-3, 12, 5]`, `expected = [0, 10, 5]` and `radius = 2`, the absolute differences are `[3, 2, 0]` and `match` is `[0, 1, 1]`.
 
 ```cpp
 #include <asc/std/cinttypes>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_imaxabs(__gm__ int* out)
+__global__ void match_sample_positions(const int* actual, const int* expected, unsigned* match,
+                                       unsigned count, unsigned radius)
 {
-    using T = s::intmax_t;
-    constexpr T highest = s::numeric_limits<T>::max();
-    out[0] = static_cast<int>(s::imaxabs(T{-17}));
-    out[1] = static_cast<int>(s::imaxabs(T{0}));
-    out[2] = static_cast<int>(s::imaxabs(T{17}));
-    out[3] = s::imaxabs(-highest) == highest;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::intmax_t delta = static_cast<asc::std::intmax_t>(actual[i]) - expected[i];
+    match[i] = asc::std::imaxabs(delta) <= radius;
 }
 ```
-
 
 ## Related APIs
 

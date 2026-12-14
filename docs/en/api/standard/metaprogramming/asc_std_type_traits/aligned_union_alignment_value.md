@@ -49,12 +49,35 @@ static_assert(storage::alignment_value == (alignof(int) > alignof(float) ? align
 
 ## Example
 
-The following Host snippet instantiates the type trait on this page with concrete type arguments.
+### SIMT programming: Stage a fixed-width descriptor by its byte representation
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the intersected masks.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-static_assert((asc::std::aligned_union<16, int, float>::alignment_value) == (alignof(int) > alignof(float) ? alignof(int) : alignof(float)));
+namespace traits_aligned_union_alignment_value {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Storage = asc::std::aligned_union<sizeof(T), T, float>;
+    alignas(Storage::alignment_value) unsigned char bytes[sizeof(T)];
+    asc::std::memcpy(&bytes, &x, sizeof(T));
+    T restored{};
+    asc::std::memcpy(&restored, &bytes, sizeof(T));
+    return restored & y;
+}
+}
+
+__global__ void run_aligned_union_alignment_value(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_aligned_union_alignment_value::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

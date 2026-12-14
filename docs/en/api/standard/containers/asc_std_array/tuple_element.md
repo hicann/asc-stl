@@ -140,39 +140,61 @@ struct tuple_element<1, const ranges::subrange<Iter, Sent, Kind>>;
 
 ## Example
 
-The kernel writes 12 integers to `out` in global memory. Indices start at zero. Array element types acquire the array’s const/volatile qualifiers. An int& inside a const tuple remains int&. The const integer sequence still yields int and the const subrange’s sentinel type is still int*. The final comparison is false because the pair’s second type is short. Expected output: `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]`.
+### SIMD programming
+
+Four source tiles form two groups of two. The descriptor stores the group and the within-group offset. The control code obtains the offset type from tuple_element_t. Emit the second group first, yielding tile order 2, 3, 0, 1.
+
+Each tile contains eight adjacent unsigned values. Launch four cores with separate 32-byte-aligned input and output buffers of 32 elements each.
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/tuple>
-#include <asc/std/utility>
-#include <asc/std/complex>
-#include <asc/std/ranges>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_tuple_element(__gm__ int* out)
+__global__ __vector__ void unpack_tile_descriptor(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    using A = s::array<int, 2>;
-    using T = s::tuple<char, int&>;
-    using P = s::pair<int, short>;
-    using Seq = s::integer_sequence<int, 8, 13>;
-    using R = s::ranges::subrange<int*>;
-    out[0] = s::is_same_v<s::tuple_element_t<1, A>, int>;
-    out[1] = s::is_same_v<s::tuple_element_t<0, const A>, const int>;
-    out[2] = s::is_same_v<s::tuple_element_t<0, volatile A>, volatile int>;
-    out[3] = s::is_same_v<s::tuple_element_t<0, const volatile A>, const volatile int>;
-    out[4] = s::is_same_v<s::tuple_element_t<1, const T>, int&>;
-    out[5] = s::is_same_v<s::tuple_element_t<1, P>, short>;
-    out[6] = s::is_same_v<s::tuple_element_t<1, const Seq>, int>;
-    out[7] = s::is_same_v<s::tuple_element_t<0, Seq>, int>;
-    out[8] = s::is_same_v<s::tuple_element_t<1, s::complex<float>>, float>;
-    out[9] = s::is_same_v<s::tuple_element_t<0, R>, int*>;
-    out[10] = s::is_same_v<s::tuple_element_t<1, const R>, int*>;
-    out[11] = s::is_same_v<s::tuple_element_t<1, P>, int>;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    using Tile = asc::std::array<unsigned, 2>;
+    const Tile position{{1 - tile / 2, tile % 2}};
+    using Offset = asc::std::tuple_element_t<1, Tile>;
+    const Offset source = position[0] * 2 + position[1];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
 }
 ```
+
+### SIMT programming
+
+Each thread computes the peak-to-peak range of two samples. The helper derives its return type from the window type and subtracts the smaller value from the larger. Inputs (3, 9), (8, 2), (7, 7) yield [6, 6, 0].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
+
+```cpp
+#include <asc/std/array>
+
+template <class Window>
+CANN_ASC_STL_API asc::std::tuple_element_t<0, Window> amplitude(const Window& w)
+{
+    return w[0] < w[1] ? w[1] - w[0] : w[0] - w[1];
+}
+
+__global__ void peak_to_peak(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::array<unsigned, 2> window{{input[2 * i], input[2 * i + 1]}};
+    output[i] = amplitude(window);
+}
+```
+
+When the window type changes, its specialization supplies the element type. For example, `asc::std::tuple_element_t<1, asc::std::pair<unsigned, short>>` is `short`. Both complex components have the scalar type, an integer sequence uses its integer type, and subrange indices 0 and 1 denote its iterator and sentinel types. The element of a const-qualified `asc::std::tuple<int&>` is still `int&`.
 
 ## Related APIs
 

@@ -49,21 +49,24 @@ The declaration shows the members when the library supplies its own result struc
 
 ## Example
 
-`out` points to global memory with room for 4 `int` values. The function takes two int values and returns a div_t object. Both quot and rem have type int. For int values, −7 divided by 3 has quotient −2 and remainder −1. A zero numerator yields zero in both fields. Expected output: `[-2, -1, 0, 0]`.
+### SIMT · Split a work item into tile and lane
+
+Each tile handles four items. Store the returned `div_t` and write its tile and lane indices. Each thread handles one record in a one-dimensional grid. Input `[0, 3, 4, 11]` produces consecutive output words `[0, 0, 0, 3, 1, 0, 2, 3]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_div_t(__gm__ int* out)
+__global__ void tile_and_lane(const int* input, int* output, unsigned count)
 {
-    const s::div_t r0 = s::div(-7, 3);
-    const s::div_t r1 = s::div(0, 3);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r0.rem);
-    out[2] = static_cast<int>(r1.quot);
-    out[3] = static_cast<int>(r1.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int position = input[i];
+    const asc::std::div_t location = asc::std::div(position, 4);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
 }
 ```
 

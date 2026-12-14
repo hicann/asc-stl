@@ -99,33 +99,53 @@ template<typename T, size_t Size> constexpr array<remove_cv_t<T>, Size> to_array
 
 ## Example
 
-The kernel writes 5 integers to `out` in global memory. The lvalue overload copies const int[2] into writable array<int,2>. Updating that copy leaves the source element at 3. The rvalue overload moves each item. This example’s move constructor sets its source to −1, making the move visible. Expected output: `[3, -2, 2, 9, -1]`.
+### SIMD programming
+
+Convert a built-in channel map to a fixed-size array. Map {1, 2, 0} directs the three cores to copy the G, B and R input planes in that order. The lvalue overload copies the const unsigned[3] into an independent array<unsigned, 3>.
+
+Each tile contains eight consecutive unsigned values. Use separate 32-byte-aligned buffers and launch one core per output tile. MTE3 writes the tile after the input transfer completes.
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void rotate_channel_order(__gm__ unsigned* input, __gm__ unsigned* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    const unsigned mapping[] = {1, 2, 0};
+    const auto order = asc::std::to_array(mapping);
+    const unsigned source = order[tile];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread passes a local built-in RGB array to the rvalue overload of to_array, then computes an integer weighted average with weights [1, 2, 1]. The overload constructs each destination element from the corresponding moved source element. Channels are unsigned values in [0, 255]. Pixels (8, 16, 24) and (4, 12, 20) produce [16, 12].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
 
 ```cpp
 #include <asc/std/array>
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct item {
-    int value;
-    CANN_ASC_STL_API explicit item(int n) : value(n) {}
-    item(const item&) = delete;
-    CANN_ASC_STL_API item(item&& other) : value(other.value) { other.value = -1; }
-};
-
-extern "C" __global__ __vector__ void example_array_to_array(__gm__ int* out)
+__global__ void gray_from_rgb(const unsigned* input, unsigned* output, unsigned count)
 {
-    const int input[] = {3, 8};
-    auto copy = s::to_array(input);
-    copy[0] = -2;
-    item moving[] = {item(5), item(9)};
-    auto moved = s::to_array(s::move(moving));
-    out[0] = input[0];
-    out[1] = copy[0];
-    out[2] = copy.size();
-    out[3] = moved.back().value;
-    out[4] = moving[1].value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* p = input + 3 * i;
+    unsigned channels[] = {p[0], p[1], p[2]};
+    const auto rgb = asc::std::to_array(asc::std::move(channels));
+    output[i] = (rgb[0] + 2 * rgb[1] + rgb[2]) / 4;
 }
 ```
 

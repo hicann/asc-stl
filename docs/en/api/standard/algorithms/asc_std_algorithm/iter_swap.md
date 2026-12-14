@@ -71,16 +71,25 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Exchange the first and final channels
+
+Exchange the indicated positions using iterators, retaining the middle channels. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[1, 2, 6, 9], [4, 3, 0, 0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_iter_swap(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::iter_swap(values, values + 1);
-    return values[0] == 3 && values[1] == 8 && values[2] == 6;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::iter_swap(values, values + 3);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

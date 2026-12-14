@@ -176,21 +176,22 @@ template <class InputIterator1, class InputIterator2>
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 校验通道尺寸对
+
+前两个尺寸与后两个尺寸逐项对应，完全相同时写 1。一维网格每线程处理一行。输入行 `[1, 2, 1, 2], [1, 3, 1, 2]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_equal(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::equal(values, values + 8, other);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::equal(row, row + 2, row + 2);
 }
 ```
 

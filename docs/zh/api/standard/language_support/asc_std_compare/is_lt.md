@@ -60,22 +60,24 @@ constexpr bool is_lt(partial_ordering value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数类型是 partial_ordering。依次检查 less、equivalent、greater、unordered 是否表示“小于”。unordered 的结果是 0。最后两个参数分别由 strong_ordering 和 weak_ordering 转换为 partial_ordering。预期写入 `[1, 0, 0, 0, 0, 0]`。
+### SIMT 编程：选择距离严格更小的候选项
+
+每个线程读取当前最近距离和一个新候选的距离。只有新候选严格更近时才写 1，距离相同保留旧候选。输入距离均非负；新候选含 NaN 时也保留旧项。输入 `[(4,3), (4,4), (4,5), (4,NaN)]` 得到 `[1,0,0,0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_lt(__gm__ int* out)
+__global__ void choose_closer_candidate(const float* distances, unsigned char* replace, unsigned count)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_lt(P::less);
-    out[1] = s::is_lt(P::equivalent);
-    out[2] = s::is_lt(P::greater);
-    out[3] = s::is_lt(P::unordered);
-    out[4] = s::is_lt(s::strong_ordering::equal);
-    out[5] = s::is_lt(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(distances[2 * i + 1], distances[2 * i]);
+    replace[i] = asc::std::is_lt(order);
 }
 ```
 

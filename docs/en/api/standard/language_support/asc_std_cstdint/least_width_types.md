@@ -42,28 +42,26 @@ The suffix is a minimum-width requirement. Use intN_t or uintN_t when an exact s
 
 ## Example
 
-The kernel writes 8 integers to `out` in global memory. The outputs follow widths 8, 16, 32 and 64, with the signed type first in each pair. Every slot checks signedness and the minimum number of representable bits. For a signed type the check adds the sign bit to the value-bit count from numeric_limits. Expected output is `[1, 1, 1, 1, 1, 1, 1, 1]`.
+### SIMT programming: Count a tile’s active prefix
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. For each 300-pixel mask row, count consecutive active pixels from its start. A count can exceed 255, so choose the smallest unsigned integer type with at least 16 bits. The input has `300 × count` entries. Allocate `count` output elements using the target `sizeof(asc::std::uint_least16_t)`. A fully active row, a row with two leading active entries and a row starting with zero produce `[300,2,0]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-template <class T, int Width, bool Signed>
-inline constexpr bool fits_width =
-    s::numeric_limits<T>::is_integer && s::numeric_limits<T>::is_signed == Signed &&
-    s::numeric_limits<T>::digits + (Signed ? 1 : 0) >= Width;
-
-extern "C" __global__ __vector__ void example_cstdint_least_width_types(__gm__ int* out)
+__global__ void run_lengths(const asc::std::uint8_t* active, asc::std::uint_least16_t* lengths, unsigned count)
 {
-    out[0] = fits_width<s::int_least8_t, 8, true>;
-    out[1] = fits_width<s::uint_least8_t, 8, false>;
-    out[2] = fits_width<s::int_least16_t, 16, true>;
-    out[3] = fits_width<s::uint_least16_t, 16, false>;
-    out[4] = fits_width<s::int_least32_t, 32, true>;
-    out[5] = fits_width<s::uint_least32_t, 32, false>;
-    out[6] = fits_width<s::int_least64_t, 64, true>;
-    out[7] = fits_width<s::uint_least64_t, 64, false>;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr unsigned width = 300;
+    const auto first = active + width * i;
+    asc::std::uint_least16_t run = 0;
+    while (run < width && first[run] != 0) {
+        ++run;
+    }
+    lengths[i] = run;
 }
 ```
 

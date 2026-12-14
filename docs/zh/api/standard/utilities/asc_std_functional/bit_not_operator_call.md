@@ -88,13 +88,27 @@ constexpr auto operator()(T1&& x) const noexcept(noexcept(~::asc::std::forward<T
 
 ## 调用示例
 
-以下Host示例分别检查指定类型和透明形式的具体结果。
+### SIMT 编程：反转屏蔽位
+
+ 每个样本分别应用该函数对象。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
 
-static_assert(asc::std::bit_not<int>{}(4) == (~4));
-static_assert(asc::std::bit_not<>{}(4L) == (~4));
+namespace functional_bit_not_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    return asc::std::bit_not<int>{}(x);
+}
+}
+
+__global__ void apply_bit_not_operator_call(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_bit_not_operator_call::apply(input[i], parameter[i]);
+    }
+}
 ```
 
 ## 关联API

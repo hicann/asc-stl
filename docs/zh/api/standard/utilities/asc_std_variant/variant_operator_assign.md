@@ -92,16 +92,24 @@ constexpr variant& operator=(T&& value);
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+### SIMT · 用新编码覆盖原有参数
+
+将输入转换为浮点尺度并赋给已有整型参数。赋值使活动分支随类型切换。 一维网格每线程处理一条。输入 `[[2],[8]]` 得到 `[[1],[4]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_operator_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value(7);
-    value = 2.5F;
-    return value.index() == 1 && asc::std::get<1>(value) == 2.5F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<int, float> parameter(0);
+    parameter = static_cast<float>(raw) * 0.5f;
+    output[i] = static_cast<int>(asc::std::get<float>(parameter));
 }
 ```
 

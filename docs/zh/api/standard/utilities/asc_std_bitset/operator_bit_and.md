@@ -40,7 +40,6 @@ template<size_t Size> bitset<Size> operator&(const bitset<Size>& lhs, const bits
 } // namespace asc::std
 ```
 
-
 ## 参数说明
 
 **模板参数**
@@ -68,21 +67,23 @@ template<size_t Size> bitset<Size> operator&(const bitset<Size>& lhs, const bits
 
 ## 调用示例
 
-以下片段用具体类型展示调用；declval仅用于不求值的类型表达式。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。输出两个掩码共同启用的通道。 输入 (15,6)、(255,255)、(0,1) 得到 [6, 255, 0]。
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void channels_operator_bit_and(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> left(3u);
-    asc::std::bitset<8> right(5u);
-    return asc::std::operator&(left, right);
-}
-
-bool verify_example()
-{
-    return example().to_ulong() == 1u;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    const Channels selected = requested & available;
+    output[row] = selected.to_ulong();
 }
 ```
 

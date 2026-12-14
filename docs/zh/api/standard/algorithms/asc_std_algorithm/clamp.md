@@ -101,28 +101,22 @@ template<class T> [[nodiscard]] constexpr const T& clamp(const T& value, const T
 
 ## 调用示例
 
-以下示例分别处理小于下界、位于区间内和大于上界的输入，并检查返回值及其引用的对象。
+### SIMT · 截断量化残差
+
+将残差限制在 -2 到 3 的闭区间。一维网格每线程处理一行。输入行 `-4, 1, 9` 的结果为 `-2, 1, 3`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_clamp(const int* input, int* output, unsigned count)
 {
-    const int lower = 0;
-    const int upper = 10;
-    const int below = -3;
-    const int middle = 4;
-    const int above = 12;
-
-    const int& lower_result = asc::std::clamp(below, lower, upper);
-    const int& middle_result = asc::std::clamp(middle, lower, upper);
-    const int& upper_result = asc::std::clamp(above, lower, upper);
-
-    // 小于下界时引用 lower；位于区间内时引用原值；
-    // 大于上界时引用 upper。
-    return lower_result == 0 && &lower_result == &lower
-        && middle_result == 4 && &middle_result == &middle
-        && upper_result == 10 && &upper_result == &upper;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 1 * i;
+    output[i] = asc::std::clamp(row[0], -2, 3);
 }
 ```
 

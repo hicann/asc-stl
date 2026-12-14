@@ -61,15 +61,21 @@ namespace asc::std::chrono {
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Convert each pair of a 12-hour clock value and its PM flag to a 24-hour window number. Inputs [12, 0, 12, 1, 1, 1, 11, 1] produce [0, 12, 13, 23] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_make24(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::make24(chrono::hours{1}, true).count() == 13 && chrono::make24(chrono::hours{1}, false).count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::hours tick{input[2 * row]};
+    const bool pm = input[2 * row + 1] != 0;
+    output[row] = static_cast<int>(asc::std::chrono::make24(tick, pm).count());
 }
 ```
 

@@ -135,23 +135,29 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The two int pointers bound three elements. With no initial value, addition starts at zero and gives 9. Supplying 10 gives 19. Supplying 1 and multiplication gives 24. The last three calls use an empty range. With no initial value the result is value-initialized int (0). The other forms preserve −7 and 5 respectively. Expected output in order: `[9, 19, 24, 0, -7, 5]`.
+### SIMT · Compute cumulative counts and peaks across histogram bins
+
+Each record holds six integers: the previous cumulative count, the number of valid bins (0 to 4) and four nonnegative bin counts. One thread handles one group. The overload without an initial value sums bins when the previous count is zero. The initial-value overload carries an earlier total forward. A custom maximum operation gives the largest count in the group. Counts and totals must fit in int. Record [5, 3, 2, 7, 1, 9] produces [15, 7], while empty group [4, 0, 0, 0, 0, 0] produces [4, 0].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_reduce(__gm__ int* out)
+__global__ void summarize_bins(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    out[0] = s::reduce(data, data + 3);
-    out[1] = s::reduce(data, data + 3, 10);
-    out[2] = s::reduce(data, data + 3, 1, s::multiplies<int>{});
-    out[3] = s::reduce(data, data);
-    out[4] = s::reduce(data, data, -7);
-    out[5] = s::reduce(data, data, 5, s::multiplies<int>{});
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 6 * i;
+    const int* first = record + 2;
+    const int* last = first + record[1];
+    const int previous = record[0];
+    output[2 * i] = previous == 0 ? asc::std::reduce(first, last)
+                                  : asc::std::reduce(first, last, previous);
+    auto maximum = [](int a, int b) { return a < b ? b : a; };
+    output[2 * i + 1] = asc::std::reduce(first, last, 0, maximum);
 }
 ```
 

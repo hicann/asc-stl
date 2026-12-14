@@ -63,21 +63,21 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。两个参数均为以零结尾的 const char*。前两个字符 a 和 b 在允许集合中，第三个字符 3 不在。允许集合为空时无法匹配首字符。空输入的前缀长度为 0。预期写入 `[2, 0, 0]`。
+### SIMT 编程：统计要跳过的空白前缀
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。解析标签前计算开头连续空格或制表符的字节数，每个标签保存在已终止的 8 字节槽内。输入为两个空格加一个制表符再接 `"X"` 时返回 3；以 `"X"` 开头和空串均返回 0，三个空格返回 3。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strspn(__gm__ int* out)
+__global__ void count_padding_prefix(const char* labels, unsigned* skip_bytes, unsigned count)
 {
-    const char text[] = {'a', 'b', '3', 'a', '\0'};
-    const char set[] = {'b', 'a', '\0'};
-    const char empty[] = {'\0'};
-    out[0] = static_cast<int>(s::strspn(text, set));
-    out[1] = static_cast<int>(s::strspn(text, empty));
-    out[2] = static_cast<int>(s::strspn(empty, set));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto label = labels + 8 * i;
+    skip_bytes[i] = static_cast<unsigned>(asc::std::strspn(label, " \t"));
 }
 ```
 

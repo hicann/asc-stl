@@ -67,21 +67,35 @@ constexpr const_iterator end() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个线程处理一行 4 个候选路由分数，负数表示无效。先为边界候选加 1，再用常量视图迭代求校正后的总分。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [21, 0, 6]。
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_end(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(1)) return false;
-    if (!values.try_push_back(3)) return false;
-    auto last = values.end();
-    auto current = values.begin();
-    unsigned int count = 0;
-    for (; current != last; ++current) ++count;
-    return count == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    if (!scores.empty()) {
+        ++*(scores.end() - 1);
+    }
+    const Candidates& active = scores;
+    int total = 0;
+    for (auto it = active.begin(); it != active.end(); ++it) {
+        total += *it;
+    }
+    output[row] = total;
 }
 ```
 

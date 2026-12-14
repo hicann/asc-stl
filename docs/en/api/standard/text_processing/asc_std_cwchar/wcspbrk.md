@@ -86,20 +86,23 @@ wchar_t* wcspbrk(wchar_t* input, const wchar_t* accepted) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Find the first requested axis
+
+Each row holds up to three characters and a terminator. Return the first X or Y position, or -1 if absent. Use a one-dimensional grid with one thread per row. `[65,89,88,0,65,66,0,0]` gives `[1,-1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * accepted)
+__global__ void first_named_axis(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcspbrk(input, accepted);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"abcdef";
-    return example(input, L"ed") == input + 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const auto* match = asc::std::wcspbrk(row, L"XY");
+    output[i] = match ? static_cast<int>(match - row) : -1;
 }
 ```
 

@@ -60,22 +60,57 @@ constexpr bool is_gteq(partial_ordering value) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The parameter is a partial_ordering. The first four calls ask whether less, equivalent, greater and unordered mean “greater or equivalent”. For unordered the result is 0. The last two calls implicitly convert a strong equal and a weak greater result to partial_ordering. Expected output: `[0, 1, 1, 0, 1, 1]`.
+### SIMT programming: Keep detections meeting a confidence threshold
+
+A thread checks one detection score. It writes 1 when the score meets or exceeds the threshold and 0 for an unordered comparison such as NaN. At threshold 0.5, scores `[0.25,0.5,0.75,NaN]` give `[0,1,1,0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_gteq(__gm__ int* out)
+__global__ void keep_detection_scores(const float* scores, unsigned char* keep, unsigned count, float threshold)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_gteq(P::less);
-    out[1] = s::is_gteq(P::equivalent);
-    out[2] = s::is_gteq(P::greater);
-    out[3] = s::is_gteq(P::unordered);
-    out[4] = s::is_gteq(s::strong_ordering::equal);
-    out[5] = s::is_gteq(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(scores[i], threshold);
+    keep[i] = asc::std::is_gteq(order);
+}
+```
+
+### SIMD programming: Generate a confidence mask per tile
+
+Each vector core compares one tile-level confidence score with the threshold. The scalar decision selects a uniform fill value and the vector function broadcasts it into eight positions. Launch one core per tile and allocate a separate 32-byte-aligned output of eight floats per tile. At threshold 0.5, scores `[0.5,0.25,NaN]` give tiles filled with 1, 0 and 0.
+
+```cpp
+#include <asc/std/compare>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_confidence_tile(__ubuf__ float* tile, float flag)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values;
+    asc_duplicate_scalar(values, flag, active);
+    asc_storealign(tile, values, active);
+}
+
+__global__ __vector__ void make_confident_tiles(__gm__ const float* scores, __gm__ float* mask,
+                                                float threshold)
+{
+    asc_init();
+    const asc::std::size_t row = block_idx;
+    const auto order = asc::std::compare_partial_order_fallback{}(scores[row], threshold);
+    __ubuf__ float tile[8];
+    fill_confidence_tile(tile, asc::std::is_gteq(order) ? 1.0f : 0.0f);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(mask + 8 * row, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

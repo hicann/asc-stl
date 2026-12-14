@@ -44,20 +44,31 @@ template<class T> struct is_abstract;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_abstract_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### Host programming: Manage Host calibration policies
+
+Check the policy interface before building the operator on the Host, then invoke a concrete calibration policy through its base.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
 {
-    struct Abstract { virtual void draw() const = 0; }; // local abstract class
-    static_assert(asc::std::is_abstract<Abstract>::value);
-    static_assert(asc::std::is_abstract_v<Abstract>);
-    // Counterexample: int is not an abstract class
-    static_assert(!asc::std::is_abstract_v<int>);
+    struct Bias final : Policy {
+        int apply(int x) const override { return x + 2; }
+    };
+    static_assert(asc::std::is_abstract<Policy>::value);
+    const Bias policy{};
+    const Policy& active = policy;
+    return active.apply(3) == 5 && active.apply(-2) == 0;
 }
 ```
 

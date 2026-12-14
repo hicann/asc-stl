@@ -51,30 +51,61 @@ constexpr const_reverse_iterator crend() const noexcept;
 
 ## 调用示例
 
-单个 AI Core 执行，out 指向全局内存中 8 个可写 int。通过可写的正向和反向起点分别把首尾元素改为 5 和 9。四次计算距离均得到 3。反向迭代器的 base() 分别对应正向范围的两个相反端点。零长度数组的四组范围均为空。预期输出为 `[5, 9, 3, 3, 3, 3, 1, 1]`。
+### SIMD 编程
+
+三个输入块原来按深度从前到后存放。控制段从只读映射表的反向起点按核号取源块，三个核写出后、中、前三块；crend() 表示反向区间的终点。
+
+每个块有 8 个连续的 `unsigned`。输入和输出是独立的 32 字节对齐缓冲区，每个输出块启动一个核。搬入完成后才由 MTE3 写回该块。
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void flip_tile_stack(__gm__ unsigned* input, __gm__ unsigned* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    const asc::std::array<unsigned, 3> order{{0, 1, 2}};
+    if (tile >= order.crend() - order.crbegin()) {
+        return;
+    }
+    const unsigned source = *(order.crbegin() + tile);
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每个线程翻转一组三个相邻采样点，用可写正向迭代器读入，用只读反向迭代器写出。输入 [2, 5, 9, 1, 3, 8] 得到 [9, 5, 2, 8, 3, 1]。end() 和 rend() 都是遍历终点。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_iterators(__gm__ int* out)
+__global__ void mirror_triplets(const unsigned* input, unsigned* output, unsigned count)
 {
-    s::array<int, 3> values{{2, 4, 6}};
-    const auto& read = values;
-    *values.begin() = 5;
-    *values.rbegin() = 9;
-    out[0] = *read.cbegin();
-    out[1] = *read.crbegin();
-    out[2] = read.end() - read.begin();
-    out[3] = values.cend() - values.cbegin();
-    out[4] = read.rend() - read.rbegin();
-    out[5] = values.crend() - values.crbegin();
-    out[6] = values.rbegin().base() == values.end() && values.rend().base() == values.begin();
-    s::array<int, 0> empty{};
-    const auto& e = empty;
-    out[7] = empty.begin() == empty.end() && e.cbegin() == e.cend() &&
-             empty.rbegin() == empty.rend() && e.crbegin() == e.crend();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 3> window{};
+    const auto base = i * window.size();
+    const unsigned* src = input + base;
+    for (auto it = window.begin(); it != window.end(); ++it) {
+        *it = *src++;
+    }
+    const auto& read = window;
+    unsigned* dst = output + base;
+    for (auto it = read.rbegin(); it != read.rend(); ++it) {
+        *dst++ = *it;
+    }
 }
 ```
 

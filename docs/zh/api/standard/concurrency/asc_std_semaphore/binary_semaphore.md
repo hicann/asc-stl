@@ -48,23 +48,39 @@ using binary_semaphore = counting_semaphore<1>;
 
 ## 调用示例
 
-用一个 SIMT 线程执行。`out` 指向可写入 3 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。binary_semaphore 是 counting_semaphore<1> 的别名。初始的一个许可可领取一次，再领取会失败。归还一个许可后又能领取一次。预期写入 `[1, 0, 1]`。
+### SIMT 编程：移交一行的均值
+
+线程 0 写入两个输入的整数均值并发布唯一许可。线程 1 消费许可后用该均值中心化第一个输入。输入 [6,10] 输出 -2。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::binary_semaphore)` 与 `alignof(asc::std::binary_semaphore)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_binary_semaphore(int* out, void* storage)
+__global__ void publish_row_mean(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::binary_semaphore;
-    auto* gate = ::new (storage) Counter(1);
-    out[0] = gate->try_acquire();
-    out[1] = gate->try_acquire();
-    gate->release();
-    out[2] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::binary_semaphore;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        partials[0] = (input[0] + input[1]) / 2;
+        slots->release();
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        slots->acquire();
+        output[0] = input[0] - partials[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

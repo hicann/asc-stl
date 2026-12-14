@@ -60,15 +60,20 @@ namespace asc::std::chrono {
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Convert each 24-hour schedule field to its 12-hour representation. Inputs [0, 12, 13, 23] produce [12, 12, 1, 11] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_make12(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::make12(chrono::hours{13}).count() == 1 && chrono::make12(chrono::hours{0}).count() == 12;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::hours tick{input[row]};
+    output[row] = static_cast<int>(asc::std::chrono::make12(tick).count());
 }
 ```
 

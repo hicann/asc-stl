@@ -135,23 +135,29 @@ template<class InputIterator> [[nodiscard]] constexpr typename iterator_traits<I
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。两个 int 指针界定三个元素。省略初值时从 0 开始相加得到 9。传入初值 10 得到 19。再传入乘法并把初值改为 1，结果为 24。另外三次均传入空区间。未给初值时返回值初始化的 int（0），指定初值时分别保留 −7 和 5。预期依次写入 `[9, 19, 24, 0, -7, 5]`。
+### SIMT · 统计直方图分组的累计计数和峰值
+
+每条记录有六个整数，依次为此前累计数、本组有效桶数（0 到 4）、四个非负桶计数。一个线程处理一组。起始累计数为 0 时使用无初值重载，有此前计数时使用带初值的加法重载。自定义最大值运算给出本组最高桶的计数。所有计数及其和须能用 int 表示。输入 [5, 3, 2, 7, 1, 9] 输出 [15, 7]。空组 [4, 0, 0, 0, 0, 0] 输出 [4, 0]。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_reduce(__gm__ int* out)
+__global__ void summarize_bins(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    out[0] = s::reduce(data, data + 3);
-    out[1] = s::reduce(data, data + 3, 10);
-    out[2] = s::reduce(data, data + 3, 1, s::multiplies<int>{});
-    out[3] = s::reduce(data, data);
-    out[4] = s::reduce(data, data, -7);
-    out[5] = s::reduce(data, data, 5, s::multiplies<int>{});
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 6 * i;
+    const int* first = record + 2;
+    const int* last = first + record[1];
+    const int previous = record[0];
+    output[2 * i] = previous == 0 ? asc::std::reduce(first, last)
+                                  : asc::std::reduce(first, last, previous);
+    auto maximum = [](int a, int b) { return a < b ? b : a; };
+    output[2 * i + 1] = asc::std::reduce(first, last, 0, maximum);
 }
 ```
 

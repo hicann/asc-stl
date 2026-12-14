@@ -51,30 +51,61 @@ A nonempty range supports iterator subtraction in its direction of traversal. Fo
 
 ## Example
 
-The kernel writes 8 integers to `out` in global memory. Writes through the two mutable starts change the first and last values to 5 and 9. The four distance checks each span three elements. The reverse iterator base addresses mark opposite forward endpoints. All four empty ranges compare equal at their endpoints. Expected output `[5, 9, 3, 3, 3, 3, 1, 1]`.
+### SIMD programming
+
+Reverse three tiles along the depth axis. Each core advances from the const reverse beginning of the tile map. crend() marks the end of the reversed range. The output order is back, middle, front.
+
+Each tile contains eight consecutive unsigned values. Use separate 32-byte-aligned buffers and launch one core per output tile. MTE3 writes the tile after the input transfer completes.
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void flip_tile_stack(__gm__ unsigned* input, __gm__ unsigned* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    const asc::std::array<unsigned, 3> order{{0, 1, 2}};
+    if (tile >= order.crend() - order.crbegin()) {
+        return;
+    }
+    const unsigned source = *(order.crbegin() + tile);
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread mirrors a triplet of neighboring samples. It loads through mutable forward iterators and writes through const reverse iterators. end() and rend() mark the ends of their ranges. Input [2, 5, 9, 1, 3, 8] becomes [9, 5, 2, 8, 3, 1].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_iterators(__gm__ int* out)
+__global__ void mirror_triplets(const unsigned* input, unsigned* output, unsigned count)
 {
-    s::array<int, 3> values{{2, 4, 6}};
-    const auto& read = values;
-    *values.begin() = 5;
-    *values.rbegin() = 9;
-    out[0] = *read.cbegin();
-    out[1] = *read.crbegin();
-    out[2] = read.end() - read.begin();
-    out[3] = values.cend() - values.cbegin();
-    out[4] = read.rend() - read.rbegin();
-    out[5] = values.crend() - values.crbegin();
-    out[6] = values.rbegin().base() == values.end() && values.rend().base() == values.begin();
-    s::array<int, 0> empty{};
-    const auto& e = empty;
-    out[7] = empty.begin() == empty.end() && e.cbegin() == e.cend() &&
-             empty.rbegin() == empty.rend() && e.crbegin() == e.crend();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 3> window{};
+    const auto base = i * window.size();
+    const unsigned* src = input + base;
+    for (auto it = window.begin(); it != window.end(); ++it) {
+        *it = *src++;
+    }
+    const auto& read = window;
+    unsigned* dst = output + base;
+    for (auto it = read.rbegin(); it != read.rend(); ++it) {
+        *dst++ = *it;
+    }
 }
 ```
 

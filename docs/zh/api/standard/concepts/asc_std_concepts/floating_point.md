@@ -60,18 +60,76 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。const float 仍是浮点类型。int 是整数。double& 是引用类型，即使它引用的是浮点值，也不会通过此项类型判断。预期写入 `[1, 0, 0]`。
+### SIMT 编程：求两个特征的均值
+
+一维网格逐项处理两组单精度特征。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_floating_point(__gm__ int* out)
+namespace concept_floating_point {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::floating_point<const float>;
-    out[1] = s::floating_point<int>;
-    out[2] = s::floating_point<double&>;
+    static_assert(asc::std::floating_point<T>);
+    return (x + y) * T(0.5);
+}
+}
+
+__global__ void apply_floating_point(const float* left, const float* right,
+                          float* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_floating_point::select(left[i], right[i]);
+    }
+}
+```
+
+### SIMD 编程：根据通道描述符设置向量增益
+
+控制代码从每个通道的两个元数据字段计算增益，将同一增益应用到连续的 8 个 float。上面的泛型类型条件同时约束描述符的计算。
+
+```cpp
+#include <asc/std/concepts>
+
+namespace concept_floating_point {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
+{
+    static_assert(asc::std::floating_point<T>);
+    return (x + y) * T(0.5);
+}
+}
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_floating_point_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void gate_floating_point_tile(__gm__ float* input, __gm__ float* metadata,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const float first = metadata[2 * tile];
+    const float second = metadata[2 * tile + 1];
+    const float gain = static_cast<float>(concept_floating_point::select(first, second));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_floating_point_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

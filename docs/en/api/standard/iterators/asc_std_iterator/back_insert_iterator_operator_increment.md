@@ -76,21 +76,116 @@ The prefix form returns a reference to the current adaptor; the postfix form ret
 
 ## Example
 
-The following Host example checks the result of the call while the object is valid.
+### SIMD programming: Collect accepted tiles
+
+The caller-supplied Packet implements device-callable push_back. It accepts up to four entries of value 4 or higher, then computes a position-weighted checksum. The adaptor preserves the selected order. Postincrement and preincrement expose the positions used by the following operation. The vector-core controller sums the tile results. Input [6,2,5,3,1,7,4,2] gives [31].
+
+Launch one vector core with a 32-byte aligned GM input address. MTE2 transfers two records (eight integers) into UB, and the scalar controller waits before consuming them. If one record remains, read its four elements directly. Provide one output integer.
 
 ```cpp
 #include <asc/std/iterator>
-#include <vector>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace back_insert_iterator_operator_increment_tile_simd_detail {
+struct Packet {
+    using value_type = int;
+    int values[4]{};
+    int used = 0;
+    __aicore__ void push_back(int value) { values[used++] = value; }
+};
+
+__aicore__ int tile_score(int (&row)[4])
 {
-    ::std::vector<int> values;
-    asc::std::back_insert_iterator<::std::vector<int>> output(values);
-    auto& prefix = ++output;
-    auto postfix = output++;
-    bool unchanged = &prefix == &output && values.empty();
-    *postfix = 7;
-    return unchanged && values.size() == 1 && values.front() == 7;
+    using Writer = asc::std::back_insert_iterator<Packet>;
+    Packet packet{};
+    Writer out(packet);
+    for (unsigned i = 0; i < 4; ++i) {
+        if (row[i] >= 4) {
+            if (i % 2 == 0) { *++out = row[i]; }
+            else { *out++ = row[i]; }
+        }
+    }
+    int checksum = 0;
+    for (int i = 0; i < packet.used; ++i) {
+        checksum += (i + 1) * packet.values[i];
+    }
+    return checksum;
+}
+}
+
+__global__ __vector__ void back_insert_iterator_operator_increment_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += back_insert_iterator_operator_increment_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += back_insert_iterator_operator_increment_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT programming: Collect accepted tiles
+
+The caller-supplied Packet implements device-callable push_back. It accepts up to four entries of value 4 or higher, then computes a position-weighted checksum. The adaptor preserves the selected order. Postincrement and preincrement expose the positions used by the following operation. Each thread writes its own tile result. Input [6,2,5,3,1,7,4,2] gives [16,15].
+
+Launch enough threads to cover tiles; each owns a private four-element array. Use the iterators only during the lifetime of that tile’s local data.
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace back_insert_iterator_operator_increment_tile_simt_detail {
+struct Packet {
+    using value_type = int;
+    int values[4]{};
+    int used = 0;
+    CANN_ASC_STL_SIMT_API void push_back(int value) { values[used++] = value; }
+};
+
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    using Writer = asc::std::back_insert_iterator<Packet>;
+    Packet packet{};
+    Writer out(packet);
+    for (unsigned i = 0; i < 4; ++i) {
+        if (row[i] >= 4) {
+            if (i % 2 == 0) { *++out = row[i]; }
+            else { *out++ = row[i]; }
+        }
+    }
+    int checksum = 0;
+    for (int i = 0; i < packet.used; ++i) {
+        checksum += (i + 1) * packet.values[i];
+    }
+    return checksum;
+}
+}
+
+__global__ void back_insert_iterator_operator_increment_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = back_insert_iterator_operator_increment_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

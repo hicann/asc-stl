@@ -78,18 +78,25 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Apply a channel zero-point adjustment
+
+Add one to each staged value and write to separate output storage. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[10, 3, 7, 2], [1, 4, 1, 5]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_for_each(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::for_each(values, values + 8, [](int& value) { ++value; });
-    const int expected[8] = {9, 4, 7, 2, 8, 3, 6, 5};
-    for (int index = 0; index < 8; ++index) { if (values[index] != expected[index]) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::for_each(values, values + 4, [](int& x) { ++x; });
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

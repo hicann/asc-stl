@@ -56,20 +56,56 @@
 
 ## 调用示例
 
-`out` 指向可容纳 2 个 `int` 的全局内存。line() 无参数，返回能表示至少 32 位无符号整数的行号类型。第一项核对调用所在的行，即使代码移到另一个文件也成立。第二项说明显式传入行号 0 会原样保留。预期写入 `[1, 0]`。
+### SIMT · 标出直方图计数截断的源码行
+
+输入计数为非负整数。输出计数和诊断各占一个无符号整数。`[4, 255, 300]` 得到计数 `[4, 255, 255]`、行号 `[0, 0, L]`，`L` 是定义 `upper_limit` 的行号。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_line(__gm__ int* out)
+__global__ void trace_clipped_bins(const int* values, unsigned* bins, unsigned* lines, unsigned count)
 {
-    constexpr unsigned expected = __LINE__ + 1;
-    constexpr auto captured = s::source_location::current();
-    constexpr auto zero = s::source_location::current(nullptr, nullptr, 0);
-    out[0] = captured.line() == expected;
-    out[1] = zero.line();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto upper_limit = asc::std::source_location::current();
+    const bool clipped = values[i] > 255;
+    bins[i] = static_cast<unsigned>(clipped ? 255 : values[i]);
+    lines[i] = clipped ? upper_limit.line() : 0;
+}
+```
+
+### SIMD · 为越界分块写出诊断记录
+
+每个向量核审核一个 8 元素分块，随后以一次 32 字节搬运写出分块号、宽度、输入总长和诊断行号，余下 4 个字填零。分配 `32 × count` 字节并按 32 字节对齐，启动 `count` 个核。总长为 12、分块数为 2 时，记录前四项为 `[0, 8, 12, 0]` 和 `[1, 8, 12, L]`。`L` 指向范围检查的标记行。
+
+```cpp
+#include <asc/std/source_location>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void emit_tile_range(__gm__ unsigned* records, unsigned elements, unsigned count)
+{
+    asc_init();
+    const auto tile = static_cast<unsigned>(block_idx);
+    if (tile >= count) {
+        return;
+    }
+    constexpr auto range_check = asc::std::source_location::current();
+    __ubuf__ unsigned entry[8];
+    entry[0] = tile;
+    entry[1] = 8;
+    entry[2] = elements;
+    entry[3] = tile >= elements / 8 ? range_check.line() : 0;
+    for (unsigned j = 4; j < 8; ++j) {
+        entry[j] = 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(records + 8 * static_cast<asc::std::size_t>(tile), entry, sizeof(entry));
+    asc_sync();
 }
 ```
 

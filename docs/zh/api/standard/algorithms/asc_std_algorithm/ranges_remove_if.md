@@ -64,14 +64,25 @@ remove_if(range, pred, projection = {});
 
 ## 调用示例
 
+### SIMT · 截断压紧后的逻辑尾部
+
+删除零标签，仅消费返回子范围之前的有效前缀。填充尾部后整行写出。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 2, 4, -1], [1, 3, 2, 1]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_remove_if(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto tail = asc::std::ranges::remove_if(values, [](int value) { return value % 2 == 0; });
-    return tail.begin() == values + 2 && tail.end() == values + 4 && values[0] == 1 && values[1] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::copy_n(row, 4, dest);
+    const auto tail = asc::std::ranges::remove_if(dest, dest + 4, [](int x) { return x == 0; });
+    asc::std::fill(tail.begin(), tail.end(), -1);
 }
 ```
 

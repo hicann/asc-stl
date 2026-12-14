@@ -8,6 +8,8 @@ Provides iterators, iterator adaptors, iterator properties, and traversal helper
 #include <asc/std/iterator>
 ```
 
+[counted_iterator](counted_iterator.md) pairs with a sentinel to bound input, [reverse_iterator](reverse_iterator.md) reads tiles from the tail, and [back_inserter](back_inserter.md) writes selected samples into a caller-defined fixed-capacity device container. [ranges::advance](ranges_advance.md) illustrates bounded traversal and its unconsumed distance. The SIMD path moves record pairs into UB and handles an odd tail with four exact reads. The SIMT path assigns records to individual threads.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

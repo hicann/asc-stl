@@ -46,13 +46,31 @@ template<class T> using remove_extent_t = typename remove_extent<T>::type;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：推导局部样本值类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = asc::std::remove_extent_t<int[2][3]>;
-static_assert(asc::std::is_same_v<result_type, int[3]>);
+namespace traits_remove_extent_t {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Sample = asc::std::remove_extent_t<T[2]>;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_remove_extent_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_remove_extent_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

@@ -57,16 +57,23 @@ template<class, class> class pair;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 保存半开区间的两个端点
+
+输入起止位置满足起点不大于终点，输出区间长度。 一维网格每线程处理一条。输入 `[[2,5],[8,8]]` 得到 `[[3],[0]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, float> values(7, 2.0F);
-    values.first = 9;
-    return values.first == 9 && values.second == 2.0F;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const asc::std::pair<int, int> extent{row[0], row[1]};
+    output[i] = extent.second - extent.first;
 }
 ```
 

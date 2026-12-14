@@ -42,17 +42,21 @@ Converting an integer to an unsigned type reduces it modulo the number of values
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. ULLONG_MAX is the maximum of unsigned long long. Converting −1 to that unsigned type gives the same value. Adding one and converting back gives zero, so both checks write 1. Expected output in order: `[1, 1]`.
+### SIMT programming: Count remaining sequence IDs
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Compute how many higher 64-bit sequence IDs remain in each stream after the last assigned ID. Subtract the last ID from `ULLONG_MAX`, avoiding an increment that could wrap. `[0,ULLONG_MAX-2,ULLONG_MAX]` produces `[ULLONG_MAX,2,0]`.
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_ullong_max(__gm__ int* out)
+__global__ void remaining_sequence_ids(const unsigned long long* last_ids, unsigned long long* remaining, unsigned count)
 {
-    using T = unsigned long long;
-    const T largest = ULLONG_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    remaining[i] = ULLONG_MAX - last_ids[i];
 }
 ```
 

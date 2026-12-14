@@ -74,18 +74,27 @@ Returns an mdspan with the corresponding element type, result dimensions, result
 
 ## Example
 
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Sum the two entries in the final column. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [9, 90].
+
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_submdspan(const int* input, int* output, unsigned count)
 {
-    int values[6] = {1, 2, 3, 4, 5, 6};
-    asc::std::mdspan<int, asc::std::extents<int, 2, 3>> view(values);
-    auto row = asc::std::submdspan(view, 1, asc::std::full_extent);
-    auto column = asc::std::submdspan(view, asc::std::full_extent, 1);
-    column(1) = 9;
-    return row.extent(0) == 3 && row(0) == 4 &&
-        column.extent(0) == 2 && column(0) == 2 && values[4] == 9;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    const auto channel = asc::std::submdspan(tile, asc::std::full_extent, 2);
+    output[row] = channel(0) + channel(1);
 }
 ```
 

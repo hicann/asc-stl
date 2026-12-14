@@ -120,17 +120,23 @@ T是所属optional的值类型；U是值或来源optional的元素类型，Args.
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 使用原位参数构造工作区长度
+
+每条记录提供一个非负的工作参数；输出保存本次配置操作后的结果。 一维网格每线程处理一条。输入 `[[0],[4],[8]]` 得到 `[[0],[4],[8]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_optional(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> empty;
-    asc::std::optional<int> value = 7;
-    asc::std::optional<int> placed(asc::std::in_place, 9);
-    return !empty && value && *value == 7 && placed && *placed == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::optional<int> capacity(asc::std::in_place, raw);
+    output[i] = capacity.value_or(0);
 }
 ```
 

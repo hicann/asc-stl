@@ -69,37 +69,42 @@ iterator find(const Key& key) noexcept;
 
 ## Example
 
-The following Host snippet uses an explicitly provided allocator; on the device side, an allocator callable at the target execution location must be used.
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Find label 2 and report its ID, or zero on a miss. Each four-label row is followed by the lookup key, which is 2 in this example. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 0].
 
 ```cpp
 #include <asc/std/unordered_set>
-#include <memory>
-#include <functional>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_set<int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
+    alignas(Table) unsigned char table[sizeof(Table)];
 };
 
-bool example()
+__global__ void group_unordered_set_find(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::unordered_set<int, ::std::hash<int>, ::std::equal_to<int>, example_allocator<int>>;
-    sequence values(example_allocator<int>{});
-    values.insert(7);
-    const auto found = values.find(7);
-    return found != values.end() && *found == 7 && values.find(8) == values.end();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    auto& bins = *::new (storage->table) Table{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[5 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            bins.insert(id);
+        }
+    }
+    auto hit = bins.find(input[5 * row + 4]);
+    output[row] = hit == bins.end() ? 0 : *hit;
+    bins.~Table();
 }
 ```
 

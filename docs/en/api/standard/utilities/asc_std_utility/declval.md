@@ -61,14 +61,29 @@ template<class T> asc::std::add_rvalue_reference_t<T> declval() noexcept;
 
 ## Example
 
-The following snippet demonstrates the call with concrete types; declval is used only in unevaluated type expressions.
+### SIMT · Infer the type of a tile span
+
+Use declval only in an unevaluated decltype expression and store the extent in the accessor’s return type. One thread handles each record. Input `[[0],[5]]` gives `[[0],[5]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using result = decltype(asc::std::declval<int>());
-static_assert(asc::std::is_same_v<result, int&&>);
+__global__ void tile_utility_declval(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Layout {
+        int extent;
+        CANN_ASC_STL_API int width() const { return extent; }
+    };
+    using Count = decltype(asc::std::declval<const Layout&>().width());
+    const Count length = raw;
+    output[i] = length;
+}
 ```
 
 ## Related APIs

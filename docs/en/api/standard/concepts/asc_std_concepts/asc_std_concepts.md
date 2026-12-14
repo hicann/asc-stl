@@ -10,6 +10,8 @@ The 32 compile-time conditions accept types as template arguments. They are Bool
 
 See [assignable_from](assignable_from.md) for a kernel call and its output. Assignment from short into an int lvalue returns int&. A const int reference cannot receive the new value, and plain int is not an lvalue reference.
 
+Use [predicate](predicate.md) for feature gating, [common_with](common_with.md) for mixed-input accumulation and [ranges::swap](ranges_swap.md) to exchange thread-local interval endpoints.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

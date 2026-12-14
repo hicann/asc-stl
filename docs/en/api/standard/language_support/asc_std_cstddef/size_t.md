@@ -48,18 +48,50 @@ Check representability before converting wider or signed values. The underlying 
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 1 `int`. sizeof returns an unsigned size in bytes. Dividing the array size by the size of an int produces a size_t count of three elements. Expected output in order: `[3]`.
+### SIMT programming: Compute a row offset in a two-dimensional tensor
+
+The input is a contiguous integer tensor of shape `[count, 3]`. A thread reads the last element of a row. The offset is measured in elements. The row index `i` already has type `asc::std::size_t` when multiplied by the width. Rows `[1, 3, 5]` and `[2, 4, 8]` give `[5, 8]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `3 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_size_t(__gm__ int* out)
+__global__ void read_last_column(const int* input, int* output, unsigned count)
 {
-    int data[3] = {};
-    s::size_t count = sizeof(data) / sizeof(data[0]);
-    out[0] = static_cast<int>(count);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::size_t width = 3;
+    const asc::std::size_t base = i * width;
+    output[i] = input[base + width - 1];
+}
+```
+
+### SIMD programming: Copy fixed-width feature rows
+
+Launch one core per row of eight consecutive unsigned values. The input and output each contain `rows × 8` elements, are 32-byte aligned and do not overlap. The control code uses `size_t` for the element offset of the row. The transfers take a byte count, supplied by `sizeof(tile)`. Input rows `10…17` and `18…25` are copied in the same order.
+
+```cpp
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_feature_rows(__gm__ unsigned* input, __gm__ unsigned* output, unsigned rows)
+{
+    asc_init();
+    const asc::std::size_t row = block_idx;
+    if (row >= rows) {
+        return;
+    }
+    constexpr asc::std::size_t width = 8;
+    const asc::std::size_t offset = row * width;
+    __ubuf__ unsigned tile[width];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

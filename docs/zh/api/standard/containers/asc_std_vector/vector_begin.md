@@ -74,19 +74,57 @@ iterator begin() noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每线程读取一行 4 个通道宽度，0 表示通道未启用。Host 提供至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的独立工作区，每行最多存 4 个宽度。为边界通道加 1 个填充位，再从只读容器的首迭代到尾后，求下一行起点。 三行输入 [0,4,0,3]、[1,0,2,0]、[0,0,0,0] 的输出为 [8, 4, 0]。
 
 ```cpp
-#include <memory>
 #include <asc/std/vector>
+#include <asc/std/cstddef>
 
-bool example()
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__global__ void widths_begin(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    asc::std::vector<int, ::std::allocator<int>> values(::std::allocator<int>{});
-    values.push_back(1);
-    values.push_back(3);
-
-    return *values.begin() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    if (!lengths.empty()) {
+        ++*lengths.begin();
+    }
+    const Lengths& packed = lengths;
+    int offset = 0;
+    for (auto it = packed.begin(); it != packed.end(); ++it) {
+        offset += *it;
+    }
+    output[row] = offset;
 }
 ```
 

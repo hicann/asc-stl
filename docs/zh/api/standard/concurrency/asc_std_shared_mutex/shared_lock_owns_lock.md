@@ -41,7 +41,7 @@ bool owns_lock() const noexcept;
 explicit operator bool() const noexcept;
 ```
 
-显式布尔转换可用于条件判断或 static_cast<bool>。用包装器直接拷贝初始化一个 bool 不会触发这个转换。
+显式布尔转换可用于条件判断或 `static_cast<bool>`。用包装器直接拷贝初始化一个 bool 不会触发这个转换。
 
 ## 参数说明
 
@@ -59,47 +59,125 @@ explicit operator bool() const noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 7 个 `int` 的全局内存。ReaderState 是单线程示例类型，用计数记录加锁和解锁。owns_lock() 和显式转 bool 都检查共享锁所有权。空状态和只关联状态都为假，成功加锁后两种观察都为真，解锁后为假。 最后两项检查 const 包装器可显式转 bool，但不会隐式转 bool。预期写入 `[0, 0, 1, 1, 0, 1, 0]`。
+### SIMT 编程：处理配置正在更新的情况
+
+检查 owns_lock 和 bool 转换，若配置已被写者预留则保留原样本。线程 0 和 1 分别读取同一系数，缩放各自样本。输入 [3,4,2,0] 输出 [6,8,0,0]。输入 [3,4,2,1] 输出 [3,4,0,-1]。
+
+使用一个含 32 个线程的一维线程块。 `state` 为两个对齐 int 的独立全局存储。状态为 -1 表示已为写者预留，非负数表示读者数。本例只读取配置，输出末两项记录所有守卫退出后的状态。
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <asc/std/type_traits>
+#include <asc/std/utility>
+#include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-struct ReaderState {
-    int readers = 0;
-    int unlocks = 0;
-    bool available = true;
-    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
-    CANN_ASC_STL_API bool try_lock_shared() noexcept
+namespace shared_lock_owns_lock_coeff_simt_detail {
+struct Readers {
+    int* state;
+    CANN_ASC_STL_SIMT_API bool try_lock_shared() noexcept
     {
-        if (!available) return false;
-        ++readers;
-        return true;
+        asc::std::atomic_ref<int> count(*state);
+        int observed = count.load(asc::std::memory_order_relaxed);
+        while (observed >= 0) {
+            if (count.compare_exchange_strong(observed, observed + 1,
+                                              asc::std::memory_order_acquire,
+                                              asc::std::memory_order_relaxed)) {
+                return true;
+            }
+        }
+        return false;
     }
-    CANN_ASC_STL_API void unlock_shared() noexcept
+    CANN_ASC_STL_SIMT_API void lock_shared() noexcept
     {
-        --readers;
-        ++unlocks;
+        while (!try_lock_shared()) {}
+    }
+    CANN_ASC_STL_SIMT_API void unlock_shared() noexcept
+    {
+        asc::std::atomic_ref<int>(*state).fetch_sub(1, asc::std::memory_order_release);
     }
 };
-using Guard = s::shared_lock<ReaderState>;
 
-extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_owns_lock(__gm__ int* out)
+CANN_ASC_STL_SIMT_API int calibrated(Readers& primary, Readers& spare, const int* coefficient, int sample)
 {
-    ReaderState state;
-    Guard empty;
-    Guard guard(state, s::defer_lock);
-    out[0] = empty.owns_lock();
-    out[1] = static_cast<bool>(guard);
-    guard.lock();
-    out[2] = guard.owns_lock();
-    out[3] = static_cast<bool>(guard);
-    guard.unlock();
-    out[4] = guard.owns_lock();
-    out[5] = s::is_constructible_v<bool, const Guard&>;
-    out[6] = s::is_convertible_v<const Guard&, bool>;
+    asc::std::shared_lock<Readers> read(spare, asc::std::try_to_lock);
+    return read.owns_lock() && static_cast<bool>(read) ? sample * *coefficient : sample;
+}
+}
+
+__global__ void shared_lock_owns_lock_coeff_simt(const int* input, int* output, int* state)
+{
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        state[0] = 0;
+        state[1] = input[3] ? -1 : 0;
+    }
+    asc_syncthreads();
+    if (lane < 2) {
+        shared_lock_owns_lock_coeff_simt_detail::Readers primary{state}, spare{state + 1};
+        output[lane] = shared_lock_owns_lock_coeff_simt_detail::calibrated(primary, spare, input + 2, input[lane]);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[2] = state[0];
+        output[3] = state[1];
+    }
+}
+```
+
+### SIMD 编程：处理配置正在更新的情况
+
+检查 owns_lock 和 bool 转换，若配置已被写者预留则保留原样本。一个矢量核的标量控制端先按行汇总两个输入，再取得受保护的行和校准系数。输入 [4,3,-1,2,5,0] 输出 [35,5,0,0]。输入 [4,3,-1,2,5,1] 输出 [7,1,0,-1]。
+
+启动一个矢量核。 `state` 为两个对齐 int 的独立全局存储。状态为 -1 表示已为写者预留，非负数表示读者数。本例只读取配置，输出末两项记录所有守卫退出后的状态。
+
+```cpp
+#include <asc/std/shared_mutex>
+#include <asc/std/utility>
+#include "c_api/asc_simd.h"
+
+namespace shared_lock_owns_lock_coeff_simd_detail {
+struct Readers {
+    __gm__ int* state;
+    __aicore__ bool try_lock_shared() noexcept
+    {
+        int observed = asc_atomic_add(state, 0);
+        while (observed >= 0) {
+            const int prior = asc_atomic_cas(state, observed, observed + 1);
+            if (prior == observed) {
+                return true;
+            }
+            observed = prior;
+        }
+        return false;
+    }
+    __aicore__ void lock_shared() noexcept
+    {
+        while (!try_lock_shared()) {}
+    }
+    __aicore__ void unlock_shared() noexcept
+    {
+        asc_atomic_sub(state, 1);
+    }
+};
+
+__aicore__ int calibrated(Readers& primary, Readers& spare, __gm__ const int* coefficient, int sample)
+{
+    asc::std::shared_lock<Readers> read(spare, asc::std::try_to_lock);
+    return read.owns_lock() && static_cast<bool>(read) ? sample * *coefficient : sample;
+}
+}
+
+__global__ __vector__ void shared_lock_owns_lock_coeff_simd(__gm__ const int* input, __gm__ int* output, __gm__ int* state)
+{
+    asc_atomic_exch(state, 0);
+    asc_atomic_exch(state + 1, input[5] ? -1 : 0);
+    shared_lock_owns_lock_coeff_simd_detail::Readers primary{state}, spare{state + 1};
+    for (unsigned row = 0; row < 2; ++row) {
+        const int sum = input[2 * row] + input[2 * row + 1];
+        output[row] = shared_lock_owns_lock_coeff_simd_detail::calibrated(primary, spare, input + 4, sum);
+    }
+    output[2] = asc_atomic_add(state, 0);
+    output[3] = asc_atomic_add(state + 1, 0);
 }
 ```
 

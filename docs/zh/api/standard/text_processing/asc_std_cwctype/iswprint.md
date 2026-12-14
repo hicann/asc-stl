@@ -60,24 +60,24 @@ int iswprint(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。空格和波浪号是可打印 ASCII 范围的两个端点。范围外相邻的 0x1f、0x7f 均为控制码。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+00E9。设备的固定 C 分类返回 0。预期写入 `[0, 1, 1, 0, 0, 0]`。
+### SIMT · 生成可打印的宽字符预览
+
+不可打印字符用句点替换。输入是每项 1 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[65, 0, 32, 9733]` 对应输出 `[65, 46, 32, 46]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswprint(__gm__ int* out)
+__global__ void wide_render_debug_preview(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswprint(0x1f) != 0;
-    out[1] = s::iswprint(L' ') != 0;
-    out[2] = s::iswprint(L'~') != 0;
-    out[3] = s::iswprint(0x7f) != 0;
-    out[4] = s::iswprint(WEOF) != 0;
-    out[5] = s::iswprint(0xe9u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = input[i];
+    output[i] = asc::std::iswprint(unit) ? unit : '.';
 }
 ```
-
 
 ## 关联API
 

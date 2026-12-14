@@ -62,20 +62,33 @@ T asc::std::atomic_ref::fetch_xor(T value, asc::std::memory_order order = asc::s
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Toggle global buffer-selection bits
+
+Threads 0 and 1 create separate atomic_ref views of the same global word. The first two outputs are the operation results and the last is the final state. Input [3,1,6] gives [3,2,4].
+
+Use one one-dimensional block of 32 threads and one separate, naturally aligned global int for state. After initialization all concurrent access uses atomic_ref.
 
 ```cpp
 #include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_ref_fetch_xor_kernel(const int* input, int* output, int* state)
 {
-    alignas(int) int storage = 5;
-    int before = 0;
-    {
-        asc::std::atomic_ref<int> value(storage);
-        before = value.fetch_xor(3, asc::std::memory_order_relaxed);
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        *state = input[0];
     }
-    return before == 5 && storage == 6;
+    asc_syncthreads();
+    if (lane == 0) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[0] = word.fetch_xor(input[1]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[1] = word.fetch_xor(input[2], asc::std::memory_order_relaxed);
+        output[2] = word.load();
+    }
 }
 ```
 

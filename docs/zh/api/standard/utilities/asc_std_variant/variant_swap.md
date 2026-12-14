@@ -69,18 +69,26 @@ constexpr void swap(variant& other) noexcept(
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+### SIMT · 交换两种编码的活动参数
+
+将待用浮点尺度与当前整数零点交换，按交换后的类型读取两项。 一维网格每线程处理一条。输入 `[[3,8],[2,9]]` 得到 `[[8,3],[9,2]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_swap(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> left(7);
-    asc::std::variant<int, float> right(2.5F);
-    left.swap(right);
-    return left.index() == 1 && right.index() == 0 &&
-        asc::std::get<1>(left) == 2.5F && asc::std::get<0>(right) == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    asc::std::variant<int, float> active(row[0]);
+    asc::std::variant<int, float> queued(static_cast<float>(row[1]));
+    active.swap(queued);
+    output[2 * i] = static_cast<int>(asc::std::get<float>(active));
+    output[2 * i + 1] = asc::std::get<int>(queued);
 }
 ```
 

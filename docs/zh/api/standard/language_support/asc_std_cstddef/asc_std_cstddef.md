@@ -8,7 +8,9 @@
 #include <asc/std/cstddef>
 ```
 
-Kernel 示例见 [operator_shift_left_assign](operator_shift_left_assign.md)。左操作数为 byte，移位数为 int。结果 0xc0 表示左移两位后保留的低八位。复合赋值修改 value，返回指向同一对象的引用。
+SIMT 示例把一组 `[1, 2, 0, 3]` 两位标签按列打包为字节 `0x63`。[打包四个标签](operator_shift_left_assign.md)
+
+SIMD 示例用 `size_t` 计算行首的元素偏移，将每个核负责的 32 字节从输入搬至输出。[按行搬运特征](size_t.md)
 
 ## API列表
 

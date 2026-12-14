@@ -60,24 +60,29 @@ T 是要构造的类型，Args... 是按构造顺序列出的零个或多个参�
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。Count 能用 int 直接构造，即使构造函数标为 explicit。省略该实参时没有默认构造函数。引用也可由可绑定的左值初始化。 Pair 有两个参数，顺序是 int、const int*。按原顺序查询成功，交换顺序失败。预期写入 `[1, 0, 1, 1, 0]`。
+### SIMT 编程：构造采样索引
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。 示例中所有窄格式值均位于 short 的表示范围内。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Count { CANN_ASC_STL_API explicit Count(int); };
-
-struct Pair { CANN_ASC_STL_API Pair(int, const int*); };
-
-extern "C" __global__ __vector__ void example_concepts_constructible_from(__gm__ int* out)
+namespace concept_constructible_from {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::constructible_from<Count, int>;
-    out[1] = s::constructible_from<Count>;
-    out[2] = s::constructible_from<int&, int&>;
-    out[3] = s::constructible_from<Pair, int, const int*>;
-    out[4] = s::constructible_from<Pair, const int*, int>;
+    static_assert(asc::std::constructible_from<T, short>);
+    return T(static_cast<short>(x));
+}
+}
+
+__global__ void apply_constructible_from(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_constructible_from::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -60,21 +60,30 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 4 `int` values. An int and an int reference satisfy the constraint. Risky declares a potentially throwing destructor and fails the no-throw requirement. Void has no object to destroy. Expected output: `[1, 0, 1, 0]`.
+### SIMT programming: Constrain the lifetime of a local candidate
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Risky { CANN_ASC_STL_API ~Risky() noexcept(false); };
-
-extern "C" __global__ __vector__ void example_concepts_destructible(__gm__ int* out)
+namespace concept_destructible {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::destructible<int>;
-    out[1] = s::destructible<Risky>;
-    out[2] = s::destructible<int&>;
-    out[3] = s::destructible<void>;
+    static_assert(asc::std::destructible<T>);
+    T local(x);
+    return local < y ? local : y;
+}
+}
+
+__global__ void apply_destructible(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_destructible::select(left[i], right[i]);
+    }
 }
 ```
 

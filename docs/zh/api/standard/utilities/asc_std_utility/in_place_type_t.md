@@ -46,16 +46,25 @@ template<class T> struct in_place_type_t;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 按分支类型构造尺度
+
+使用公开构造标签确定浮点分支。将输入编码除以二，读取原位构造的尺度。 一维网格每线程处理一条。输入 `[[2],[8]]` 得到 `[[1],[4]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 #include <asc/std/variant>
 
-bool example()
+__global__ void tile_utility_in_place_type_t(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> value(asc::std::in_place_type_t<int>{}, 7);
-    return value.index() == 0 && *asc::std::get_if<int>(&value) == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    constexpr asc::std::in_place_type_t<float> tag{};
+    const asc::std::variant<int, float> scale(tag, static_cast<float>(raw) * 0.5f);
+    output[i] = static_cast<int>(asc::std::get<float>(scale));
 }
 ```
 

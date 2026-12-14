@@ -49,17 +49,26 @@ using u8string_view = basic_string_view<char8_t>;
 - 提供构造、迭代和除at外的访问接口，以及remove_prefix、remove_suffix、swap、data、size、starts_with、ends_with和非抛出的比较/查找接口。
 - AI Core SIMD编程 仅支持local或generic地址空间的普通字符指针。
 
+- `asc::std::u8string_view` 使用 C++20 的 `char8_t`。C++17 可以包含本头文件，使用这个别名需要启用 C++20。
+
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 定位 UTF-8 路径字段的字节边界
+
+每条记录占 5 个 char8_t 码元，指针加长度构造，无需终止符。各线程返回首个 ASCII 斜杠的码元下标，没有斜杠时返回 5。猫的 UTF-8 编码占 3 个码元，因此“猫/X”得到 3；“abcde”得到 5。该示例使用 C++20。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void utf8_field_end(const char8_t* input, unsigned* output, unsigned count)
 {
-    asc::std::u8string_view text(u8"abc");
-    return text.size() == 3 && text[1] == u8'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::u8string_view path(input + 5 * i, 5);
+    const auto end = path.find(u8'/');
+    output[i] = static_cast<unsigned>(end == asc::std::u8string_view::npos ? path.size() : end);
 }
 ```
 

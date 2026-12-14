@@ -77,17 +77,25 @@ constexpr day operator++(int unused) noexcept;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查结果。
+每条排程按顺序读取日。按一个日单位移动排程。先后置再前置，输出原值和两次移动后的值。 输入 [29, 14, 2]，按行输出 [29, 31, 14, 16, 2, 4]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_day_operator_increment(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::day value{2};
-    const auto previous = value++;
-    auto& current = ++value;
-    return static_cast<unsigned>(previous) == 2 && static_cast<unsigned>(value) == 4 && &current == &value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned day = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::day;
+    Rule rule{asc::std::chrono::day{day}};
+    const auto first = rule++;
+    ++rule;
+    output[2 * row + 1] = static_cast<int>(static_cast<unsigned>(rule));
+    output[2 * row] = static_cast<int>(static_cast<unsigned>(first));
 }
 ```
 

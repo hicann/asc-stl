@@ -58,20 +58,26 @@ constexpr explicit operator bool() const noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 按配置存在状态分派
+
+仅在布尔判断通过时取值并生成末尾位置。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[8],[12],[0]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_optional_operator_bool(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    return static_cast<bool>(value);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    output[i] = extent ? 8 + *extent : 0;
 }
 ```
 

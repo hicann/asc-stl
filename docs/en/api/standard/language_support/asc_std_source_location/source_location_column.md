@@ -56,19 +56,24 @@ A default-constructed location returns zero. Explicit values are preserved. If t
 
 ## Example
 
-The kernel writes 2 integer values to `out` in global memory. Record the same line, 17, with two unsigned columns. column() takes no arguments and returns the first column (1) or the unknown column (0). Explicit column values are independent of indentation. Expected output: `[1, 0]`.
+### SIMT · Map rule failures to columns in a model description
+
+The generated operator retains the original columns of two constraints on line 18 of a rule file. Status codes `[0, 2, 1]` produce columns `[0, 19, 7]`, with 0 indicating success. These columns are supplied explicitly. Compiler support determines the column available from default capture. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_column(__gm__ int* out)
+__global__ void map_rule_columns(const int* values, unsigned* audit, unsigned count)
 {
-    constexpr auto at_start = s::source_location::current(nullptr, nullptr, 17, 1);
-    constexpr auto unknown = s::source_location::current(nullptr, nullptr, 17, 0);
-    out[0] = at_start.column();
-    out[1] = unknown.column();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto pad_rule = asc::std::source_location::current("tile.rules", "pad", 18, 7);
+    constexpr auto stride_rule = asc::std::source_location::current("tile.rules", "stride", 18, 19);
+    const int code = values[i];
+    audit[i] = code == 1 ? pad_rule.column() : (code == 2 ? stride_rule.column() : 0);
 }
 ```
 

@@ -61,17 +61,23 @@ constexpr year& operator-=(const years& value) noexcept;
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+每条排程按顺序读取年。按一个年单位移动排程。输出移动后的字段。 输入 [2024, 2025, 2025]，按行输出 [2023, 2024, 2024]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_operator_minus_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::year value = chrono::year{2024};
-    value -= chrono::years{1};
-    return static_cast<int>(value) == 2023;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    rule -= asc::std::chrono::years{1};
+    output[row] = static_cast<int>(static_cast<int>(rule));
 }
 ```
 

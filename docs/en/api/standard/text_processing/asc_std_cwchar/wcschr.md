@@ -86,20 +86,29 @@ wchar_t* wcschr(wchar_t* input, wchar_t value) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Locate and remove the first scope delimiter
+
+Find the first colon in a read-only tag, then terminate a mutable copy at the same delimiter. Output the offset and prefix length. Each row is null-terminated. Use a one-dimensional grid with one thread per row. `[65,58,90,0,65,66,67,0]` gives `[1,1,-1,3]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, wchar_t value)
+__global__ void first_scope(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcschr(input, value);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"aba";
-    return example(input, L'b') == input + 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const wchar_t* first = asc::std::wcschr(row, L':');
+    wchar_t key[4];
+    asc::std::wmemcpy(key, row, 4);
+    if (wchar_t* split = asc::std::wcschr(key, L':')) {
+        *split = 0;
+    }
+    output[2 * i] = first ? static_cast<int>(first - row) : -1;
+    output[2 * i + 1] = static_cast<int>(asc::std::wcslen(key));
 }
 ```
 

@@ -46,16 +46,22 @@ class month_day_last;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取月。取排程的月份作为路由字段。 输入 [2, 2, 11]，按行输出 [2, 2, 11]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_day_last(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::month_day_last value{asc::std::chrono::month{2}};
-    return static_cast<unsigned int>(value.month()) == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month_day_last;
+    Rule rule{asc::std::chrono::month{month} / asc::std::chrono::last};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule.month()));
 }
 ```
 

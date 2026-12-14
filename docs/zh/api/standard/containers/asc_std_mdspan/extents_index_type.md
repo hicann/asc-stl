@@ -47,16 +47,27 @@ using index_type = IndexType;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每个线程处理一个分块。每行输入是一块张量的实际高度，宽度为 3。构造形状并计算该块元素数，高度为 0 时跳过。 输入 [2,0,3] 时输出 [6, 0, 9]。
 
 ```cpp
 #include <asc/std/mdspan>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::extents<int, 2, 3>::index_type;
-static_assert(::std::is_same_v<alias_type, int>);
+__global__ void tensor_extents_index_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    const int height = input[row];
+    Shape shape(height);
+    Shape::index_type elements = 1;
+    for (Shape::rank_type axis = 0; axis < Shape::rank(); ++axis) {
+        elements *= shape.extent(axis);
+    }
+    output[row] = static_cast<int>(elements);
+}
 ```
 
 ## 关联API

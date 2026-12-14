@@ -40,18 +40,23 @@ Compare directly with `SHRT_MAX` when checking this bound. Keep signed arithmeti
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<short>::max()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Apply gain to sensor samples
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Apply a gain of two to signed 16-bit samples. Multiply in `int`, then clamp to the range of `short` before writing the result. `[-100,0,16383,20000]` produces `[-200,0,32766,32767]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_climits_shrt_max(__gm__ int* out)
+__global__ void saturate_sensor_gain(const short* samples, short* output, unsigned count)
 {
-    using T = short;
-    const T edge = SHRT_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int scaled = int(samples[i]) * 2;
+    output[i] = static_cast<short>(asc::std::clamp(scaled, int(SHRT_MIN), int(SHRT_MAX)));
 }
 ```
 

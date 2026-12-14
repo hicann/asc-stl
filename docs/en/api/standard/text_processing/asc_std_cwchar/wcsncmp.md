@@ -65,20 +65,21 @@ int wcsncmp(const wchar_t* left, const wchar_t* right, size_t count) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Dispatch by a two-unit prefix
+
+Compare the two readable units of each row with the designated prefix. Use a one-dimensional grid with one thread per row. `[111,112,111,113]` gives `[1,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right, asc::std::size_t count)
+__global__ void match_prefix(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsncmp(left, right, count);
-}
-
-bool verify_example()
-{
-    return example(L"abc", L"abd", 2) == 0 && example(L"abc", L"abd", 3) < 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::wcsncmp(input + 2 * i, L"op", 2) == 0;
 }
 ```
 

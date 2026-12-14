@@ -63,18 +63,31 @@ Lhs is the reference type of the assignment target. Rhs is the type of the sourc
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Assignment from short into an int lvalue returns int&. A const int reference cannot receive the new value, and plain int is not an lvalue reference. Expected output: `[1, 0, 0]`.
+### SIMT programming: Load narrow samples before scaling
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record. All compact values in the example fit in short.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_assignable_from(__gm__ int* out)
+namespace concept_assignable_from {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::assignable_from<int&, short>;
-    out[1] = s::assignable_from<const int&, int>;
-    out[2] = s::assignable_from<int, int>;
+    static_assert(asc::std::assignable_from<T&, short>);
+    T value{};
+    value = static_cast<short>(x);
+    return value;
+}
+}
+
+__global__ void apply_assignable_from(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_assignable_from::select(left[i], right[i]);
+    }
 }
 ```
 

@@ -69,21 +69,91 @@ template<class InputIterator, class Size, class ForwardIterator> pair<InputItera
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMD 编程：构建分块暂存值
+
+将两个仅移动的分块记录移入未初始化存储，检查源记录已转为空状态。由此得到该行需要从输入发布到输出的有效元素数。
+
+每个矢量核处理一行。输入和输出行均占 8 个 int（32 字节），首地址按 32 字节对齐且缓冲区独立。lengths 中每行两个非负长度，和不超过 8。例如 [5,3] 搬运完整的 32 字节，[1,2] 只搬运前 12 字节，[0,0] 跳过该行。输出行中其余元素保留调用前的值。
 
 ```cpp
 #include <asc/std/memory>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace uninitialized_move_n_record_simd_detail {
+struct Item {
+    int length;
+    __aicore__ explicit Item(int value) : length(value) {}
+    __aicore__ Item(Item&& other) noexcept : length(other.length) { other.length = 0; }
+};
+
+__aicore__ int valid_length(int a, int b)
 {
-    alignas(int) unsigned char storage[sizeof(int) * 4];
-    int* output = reinterpret_cast<int*>(storage);
-    int input[4] = {1, 2, 3, 4};
-    const auto ends = asc::std::uninitialized_move_n(input, 4, output);
-    const bool valid = ends.first == input + 4 && ends.second == output + 4
-        && output[0] == 1 && output[3] == 4;
-    asc::std::destroy_n(output, 4);
-    return valid;
+    Item source[2] = {Item(a), Item(b)};
+    alignas(Item) unsigned char bytes[2 * sizeof(Item)];
+    auto* dst = reinterpret_cast<Item*>(bytes);
+    auto end = asc::std::uninitialized_move_n(source, 2, dst);
+    const bool complete = end.first == source + 2 && end.second == dst + 2;
+    const int result = complete && source[0].length == 0 && source[1].length == 0 ? dst[0].length + dst[1].length : -1;
+    asc::std::destroy_n(dst, 2);
+    return result;
+}
+}
+
+__global__ __vector__ void uninitialized_move_n_record_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = uninitialized_move_n_record_simd_detail::valid_length(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
+}
+```
+
+### SIMT 编程：构建分块暂存值
+
+将两个仅移动的分块记录移入未初始化存储，检查源记录已转为空状态。每个线程写出自身分块的有效长度。输入 [4,3,5,1] 输出 [7,6]。
+
+网格至少覆盖 tiles 个线程，每个线程独立管理自身局部存储。 每块输入为相邻的两个非负长度，输出与输入分开存放。
+
+```cpp
+#include <asc/std/memory>
+#include "simt_api/asc_simt.h"
+
+namespace uninitialized_move_n_record_simt_detail {
+struct Item {
+    int length;
+    CANN_ASC_STL_SIMT_API explicit Item(int value) : length(value) {}
+    CANN_ASC_STL_SIMT_API Item(Item&& other) noexcept : length(other.length) { other.length = 0; }
+};
+
+CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+{
+    Item source[2] = {Item(a), Item(b)};
+    alignas(Item) unsigned char bytes[2 * sizeof(Item)];
+    auto* dst = reinterpret_cast<Item*>(bytes);
+    auto end = asc::std::uninitialized_move_n(source, 2, dst);
+    const bool complete = end.first == source + 2 && end.second == dst + 2;
+    const int result = complete && source[0].length == 0 && source[1].length == 0 ? dst[0].length + dst[1].length : -1;
+    asc::std::destroy_n(dst, 2);
+    return result;
+}
+}
+
+__global__ void uninitialized_move_n_record_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = uninitialized_move_n_record_simt_detail::valid_length(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

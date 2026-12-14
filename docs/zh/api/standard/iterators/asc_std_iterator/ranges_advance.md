@@ -51,18 +51,84 @@ using advance_object_type = decltype(::asc::std::ranges::advance);
 
 ## 调用示例
 
-以下Host示例在对象有效期间检查调用结果。
+### SIMD 编程：在分块内移动游标
+
+分别按距离、终点以及受限距离前移。最后一次请求五步，只剩两步可走，返回未消耗的三步。矢量核控制端累加各分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [5]。
+
+启动一个矢量核，输入的 GM 首地址按 32 字节对齐。MTE2 每次搬运两条记录（8 个 int）到 UB，等待搬运结束后处理各记录。若最后只剩一条，直接读取它的四个元素。输出缓冲区至少有一个 int。
 
 ```cpp
 #include <asc/std/iterator>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace ranges_advance_tile_simd_detail {
+__aicore__ int tile_score(int (&row)[4])
 {
-    int values[] = {2, 4, 6, 8};
-    int* iterator = values;
-    asc::std::ranges::advance(iterator, 2);
-    auto remaining = asc::std::ranges::advance(iterator, 3, values + 4);
-    return iterator == values + 4 && remaining == 1;
+    int* cursor = row;
+    asc::std::ranges::advance(cursor, 1);
+    asc::std::ranges::advance(cursor, row + 2);
+    const auto unused = asc::std::ranges::advance(cursor, 5, row + 4);
+    return unused == 3 && cursor == row + 4 ? cursor[-1] : -1;
+}
+}
+
+__global__ __vector__ void ranges_advance_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += ranges_advance_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += ranges_advance_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT 编程：在分块内移动游标
+
+分别按距离、终点以及受限距离前移。最后一次请求五步，只剩两步可走，返回未消耗的三步。每个线程写出自己分块的结果。输入 [6,2,5,3,1,7,4,2] 输出 [3,2]。
+
+网格覆盖 tiles 个分块，每个线程使用私有的四元素数组。 迭代器及其所引用的对象只在这次分块处理期间使用。
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace ranges_advance_tile_simt_detail {
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    int* cursor = row;
+    asc::std::ranges::advance(cursor, 1);
+    asc::std::ranges::advance(cursor, row + 2);
+    const auto unused = asc::std::ranges::advance(cursor, 5, row + 4);
+    return unused == 3 && cursor == row + 4 ? cursor[-1] : -1;
+}
+}
+
+__global__ void ranges_advance_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = ranges_advance_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

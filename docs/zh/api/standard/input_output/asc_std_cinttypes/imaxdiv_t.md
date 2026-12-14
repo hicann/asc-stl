@@ -47,26 +47,34 @@ quot 保存向零截断的商；rem 保存带符号余数。对可表示的商�
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 5 个 `int`。quot 与 rem 都是 intmax_t 字段。−17 除以 5 得到商 −3、余数 −2，代回 (−3)×5−2 等于 −17。12 可以被 4 整除，此时商为 3 且 rem 为 0。预期写入 `[-3, -2, 1, 3, 0]`。
+### SIMD 编程：重排二维网格中的数据块
+
+输入是两行三列的数据块，每块有 8 个连续的 `float`。启动 6 个向量核，各负责一个输入块。核在控制段把自己的块号除以 3，`asc::std::imaxdiv_t` 的 `quot` 是原来的行号，`rem` 是列号。输出改为三行两列，块号变为 `rem * 2 + quot`。接着通过 UB 将整块搬到该位置。
+
+`input` 和 `output` 是独立且 32 字节对齐的 GM 缓冲区，各有 48 个 `float`。若输入块依次为 A、B、C、D、E、F，输出块依次为 A、D、B、E、C、F；块内的 8 个值保留原顺序。
 
 ```cpp
 #include <asc/std/cinttypes>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_imaxdiv_t(__gm__ int* out)
+__global__ __vector__ void transpose_tile_grid(__gm__ float* input, __gm__ float* output)
 {
-    const s::imaxdiv_t parts = s::imaxdiv(s::intmax_t{-17}, s::intmax_t{5});
-    const s::imaxdiv_t exact = s::imaxdiv(s::intmax_t{12}, s::intmax_t{4});
-    out[0] = static_cast<int>(parts.quot);
-    out[1] = static_cast<int>(parts.rem);
-    out[2] = parts.quot * 5 + parts.rem == -17;
-    out[3] = static_cast<int>(exact.quot);
-    out[4] = static_cast<int>(exact.rem);
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    const asc::std::imaxdiv_t cell = asc::std::imaxdiv(tile, 3);
+    const auto target = cell.rem * 2 + cell.quot;
+
+    __ubuf__ float values[tile_size];
+    asc_copy_gm2ub(values, input + tile * tile_size, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + target * tile_size, values, sizeof(values));
+    asc_sync();
 }
 ```
 
-
 ## 关联API
 
+- [SIMT 线程使用同一结果类型的 quot 和 rem 定位单个像素。](imaxdiv.md)
 - [本头文件的接口列表](asc_std_cinttypes.md)

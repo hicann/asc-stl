@@ -47,31 +47,30 @@ using void_t = void;
 
 ## 调用示例
 
-以下Host片段用`static_assert`验证特征结果，并以检测惯用法演示`void_t`的典型用途。
+### SIMT 编程：检测描述符的分量类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-template <class T, class = asc::std::void_t<>>
-struct has_value_type : asc::std::false_type
-{};
-
-template <class T>
-struct has_value_type<T, asc::std::void_t<typename T::value_type>> : asc::std::true_type
-{};
-
-void use_void_t()
+namespace traits_void_t {
+struct Channel { using value_type = int; };
+template<class T, class ChannelType = Channel, class = asc::std::void_t<typename ChannelType::value_type>>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // void_t 的结果就是 void
-    static_assert(asc::std::is_same_v<asc::std::void_t<int>, void>);
+    typename ChannelType::value_type residual = x - y;
+    return residual;
+}
+}
 
-    // 检测惯用法：void_t 让“表达式合法”的实参走真分支，成员不存在时落入 false_type
-    struct with_value_type
-    {
-        using value_type = int;
-    };
-    static_assert(has_value_type<with_value_type>::value);
-    static_assert(!has_value_type<int>::value);
+__global__ void run_void_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_void_t::evaluate(left[i], right[i]);
+    }
 }
 ```
 

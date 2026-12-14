@@ -55,17 +55,22 @@ template<class Clock, class Duration = typename Clock::duration> class time_poin
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+输入为 Host 提供的距纪元毫秒数。将时间点序列化成窗口边界。 输入 [1500, 2500, -1500]，按行输出 [1500, 2500, -1500]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point(const long long* input, long long* output, unsigned count)
 {
-    using point = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::seconds>;
-    point start(asc::std::chrono::seconds(3));
-    const point end = start + asc::std::chrono::seconds(2);
-    return start.time_since_epoch().count() == 3 && (end - start).count() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    const Stamp epoch{};
+    output[row] = static_cast<long long>((edge - epoch).count());
 }
 ```
 

@@ -8,7 +8,7 @@
 #include <asc/std/barrier>
 ```
 
-Kernel 调用与输出见 [barrier](barrier.md)。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。expected=2 表示每个阶段需登记两次到达。第一次 arrive 后尚缺一次，回调次数仍是 0；arrive_and_wait 补足并完成第一阶段。第二阶段由一次 arrive(2) 登记两份。两个令牌都在对应阶段刚完成时等待。
+[barrier](barrier.md) 在两个线程完成部分和后调用完成函数。[arrive](barrier_arrive.md) 按逻辑分片数累计到达，[arrive_and_drop](barrier_arrive_and_drop.md) 处理某一路输入提前结束的情况。
 
 ## API列表
 

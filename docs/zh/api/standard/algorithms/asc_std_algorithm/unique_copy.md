@@ -109,17 +109,24 @@ constexpr OutputIterator unique_copy(InputIterator first, InputIterator last, Ou
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 压缩相邻重复的状态字
+
+每段相同状态只保留一个代表。将有效前缀写到各自的四槽输出，再用 -1 填满尾部。一维网格每线程处理一行。输入行 `[1, 1, 2, 2], [3, 1, 3, 3]` 的结果为 `[1, 2, -1, -1], [3, 1, 3, -1]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void compact_unique_copy(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::unique_copy(values, values + 8, output);
-    return result == output + 8 && output[0] == 1 && output[7] == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    auto end = asc::std::unique_copy(row, row + 4, dest);
+    asc::std::fill(end, dest + 4, -1);
 }
 ```
 

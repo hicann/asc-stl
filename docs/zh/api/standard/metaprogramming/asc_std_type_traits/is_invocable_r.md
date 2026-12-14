@@ -46,19 +46,30 @@ template<class Ret, class Fn, class ...Args> struct is_invocable_r;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：调用通道中心化策略
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_invocable_r {
+struct Center { CANN_ASC_STL_API int operator()(int a, int b) const noexcept { return a - b; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    using fn = int (*)(int);
-    // 正例：返回的 int 可转换为 long；R 为 void 时仅要求可调用
-    static_assert(asc::std::is_invocable_r<long, fn, int>::value);
-    static_assert(asc::std::is_invocable_r_v<void, fn, int>);
-    // 反例：返回的 int 不能转换为 void*
-    static_assert(!asc::std::is_invocable_r_v<void*, fn, int>);
+    static_assert(asc::std::is_invocable_r<T, Center, T, T>::value);
+    return Center{}(x, y);
+}
+}
+
+__global__ void run_is_invocable_r(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_invocable_r::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -50,33 +50,67 @@ front() and back() require at least one element. operator[] requires index < siz
 
 ## Example
 
-Run on one AI Core with room for 11 int values at out in global memory. The two views share an array. Writing 11 through the mutable element type is visible through the read-only view. Forward distance, reverse traversal, byte count and the empty slice are checked explicitly. The last check combines element positions, byte counts and forward and reverse traversal across both view types, as well as an empty slice. Expected output: `[1, 3, 11, 7, 3, 1, 0, 3, 7, 1, 1]`.
+### SIMD programming
+
+Each core adds one to a row of eight unsigned values. The control code uses data() and size_bytes() for GM/UB transfers and size() for the vector mask. For input rows 0…7 and 8…15 the output rows are 1…8 and 9…16.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_span_access(__gm__ int* out)
+__simd_vf__ inline void add_one(__ubuf__ unsigned* data, unsigned elements)
 {
-    int a[] = {3, 5, 7};
-    const s::span<int, 3> fixed(a);
-    const s::span<const int> read(fixed);
-    fixed[1] = 11;
-    out[0] = read.data() == a;
-    out[1] = read.front();
-    out[2] = read[1];
-    out[3] = read.back();
-    out[4] = static_cast<int>(fixed.size());
-    out[5] = read.size_bytes() == 3 * sizeof(int);
-    out[6] = fixed.empty();
-    out[7] = static_cast<int>(fixed.end() - fixed.begin());
-    out[8] = *read.rbegin();
-    out[9] = read.rend().base() == read.begin();
-    out[10] = fixed.first(0).empty() && fixed.data() == a && fixed.front() == 3 && fixed.back() == 7
-        && fixed.size_bytes() == sizeof(a) && *fixed.rbegin() == 7 && fixed.rend().base() == a
-        && !read.empty() && read.size() == 3 && read.end() - read.begin() == 3;
+    vector_bool mask = asc_update_mask_b32(elements);
+    vector_uint32_t values;
+    asc_loadalign(values, data);
+    asc_add_scalar(values, values, 1u, mask);
+    asc_storealign(data, values, mask);
+}
+
+__global__ __vector__ void add_row_bias(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const asc::std::span<__gm__ unsigned, 8> src(input + 8 * row, 8);
+    __ubuf__ unsigned staging[8];
+    const asc::std::span<__ubuf__ unsigned, 8> local(staging, 8);
+    asc_copy_gm2ub(local.data(), src.data(), src.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    add_one(local.data(), local.size());
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, local.data(), local.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread mirrors a row of three adjacent samples. rbegin() begins at the last input element and rend() marks the end of the traversal. begin() supplies the first writable output position. Input [1, 2, 3, 7, 8, 9] produces [3, 2, 1, 9, 8, 7].
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+__global__ void flip_scanlines(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::span<const unsigned, 3> src(input + 3 * i, 3);
+    const asc::std::span<unsigned> dst(output + 3 * i, src.size());
+    auto next = dst.begin();
+    for (auto it = src.rbegin(); it != src.rend(); ++it) {
+        *next++ = *it;
+    }
 }
 ```
 

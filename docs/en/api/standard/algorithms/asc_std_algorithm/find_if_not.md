@@ -80,17 +80,23 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Locate the first invalid quantized value
+
+Valid unsigned 4-bit codes range from 0 to 15. Find the first out-of-range entry. Use one thread per row in a one-dimensional grid. Input rows `[1, 15, 16, 3], [0, 1, 2, 3]` produce `2, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_find_if_not(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    auto result = asc::std::find_if_not(values, values + 8, predicate);
-    return result == values;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::find_if_not(row, row + 4, [](int x) { return x >= 0 && x <= 15; });
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

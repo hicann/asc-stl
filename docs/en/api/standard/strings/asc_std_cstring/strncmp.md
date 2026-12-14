@@ -64,21 +64,22 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. The two const char* inputs point to ab and ac. Their second characters determine the order, so check only the sign of the result. A limit of one or zero characters hides the differing position. Expected output: `[1, 1, 0, 0]`.
+### SIMT programming: Route records by protocol prefix
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each binary header has six readable bytes and need not be null-terminated. Compare only the first three bytes against `"V2:"` and `"V1:"`. Headers `"V2:abc"`, `"V2x123"` and `"V1:abc"` produce `[2,0,1]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strncmp(__gm__ int* out)
+__global__ void select_packet_version(const char* headers, unsigned* version, unsigned count)
 {
-    const char a[] = {'a', 'b', '\0'};
-    const char b[] = {'a', 'c', '\0'};
-    out[0] = s::strncmp(a, b, 2) < 0;
-    out[1] = s::strncmp(b, a, 2) > 0;
-    out[2] = s::strncmp(a, b, 1);
-    out[3] = s::strncmp(a, b, 0);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto header = headers + 6 * i;
+    version[i] = asc::std::strncmp(header, "V2:", 3) == 0 ? 2u
+               : asc::std::strncmp(header, "V1:", 3) == 0 ? 1u : 0u;
 }
 ```
 

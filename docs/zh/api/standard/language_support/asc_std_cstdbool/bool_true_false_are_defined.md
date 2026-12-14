@@ -44,21 +44,25 @@ C++20 下仍可包含该头文件，但头文件不会新增此宏。如果包�
 
 ## 调用示例
 
-`out` 指向可写 3 个 `int` 的全局内存。第一个输出读取兼容宏，缺少该宏时写入 0。后两个输出将 bool 值 true 和它的逻辑非转换为 int，分别得到 1 和 0。若包含头文件前没有定义此宏，C++20 预期写入 `[0, 1, 0]`；C++17 预期写入 `[1, 1, 0]`。
+### SIMT · 将布尔配置展开为逐任务使能位
+
+每个输入是从 C 配置记录读出的整数，非零表示启用。编译期在兼容宏存在时检查约定，设备逻辑在两档 C++ 标准下都用 `bool`。一维网格每线程写出一项整数掩码，输入 `[0, 7, -1]` 得到 `[0, 1, 1]`。
 
 ```cpp
 #include <asc/std/cstdbool>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cstdbool_bool_true_false_are_defined(__gm__ int* out)
+__global__ void unpack_enable_flags(const int* input, int* output, unsigned count)
 {
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
 #if defined(__bool_true_false_are_defined)
-    out[0] = __bool_true_false_are_defined;
-#else
-    out[0] = 0;
+    static_assert(__bool_true_false_are_defined == 1);
 #endif
-    const bool enabled = true;
-    out[1] = static_cast<int>(enabled);
-    out[2] = static_cast<int>(!enabled);
+    const bool enabled = input[i] != 0;
+    output[i] = enabled ? 1 : 0;
 }
 ```
 

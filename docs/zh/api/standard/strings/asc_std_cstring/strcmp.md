@@ -63,20 +63,60 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。两个 const char* 指向 ab 与 ac。第二个字符决定顺序，只比较返回值的正负。字符串与自身比较返回 0。预期写入 `[1, 1, 0]`。
+### SIMT 编程：按完整布局名选择处理路径
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每条记录是 8 字节槽位中的零终止布局名。只有整串相等才选择对应布局路径；未知名称写 0。输入 `["NCHW","NHWC","NCH",""]` 得到 `[1,2,0,0]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcmp(__gm__ int* out)
+__global__ void route_tensor_layout(const char* layouts, unsigned* routes, unsigned count)
 {
-    const char a[] = {'a', 'b', '\0'};
-    const char b[] = {'a', 'c', '\0'};
-    out[0] = s::strcmp(a, b) < 0;
-    out[1] = s::strcmp(b, a) > 0;
-    out[2] = s::strcmp(a, a);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto layout = layouts + 8 * i;
+    routes[i] = asc::std::strcmp(layout, "NCHW") == 0 ? 1u
+              : asc::std::strcmp(layout, "NHWC") == 0 ? 2u : 0u;
+}
+```
+
+### SIMD 编程：按块标签选择激活下界
+
+每个完整输入块有 8 个 `float` 和一个两字节标记。控制段将标记读入零终止的局部字符数组，与 `"R+"` 比较，为该块选择下界 0 或 −1。向量函数对整块执行逐元素最大值。输入、输出均为独立的 32 字节对齐缓冲区，每块启动一个核。同一输入 `[-2,-1,0,2,…]` 遇到 `"R+"` 得到 `[0,0,0,2,…]`，其他标记得到 `[-1,-1,0,2,…]`。
+
+```cpp
+#include <asc/std/cstring>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void floor_tile(__ubuf__ float* tile, float floor)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values, minimum, result;
+    asc_loadalign(values, tile);
+    asc_duplicate_scalar(minimum, floor, active);
+    asc_max(result, values, minimum, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void apply_tagged_floor(__gm__ float* input, __gm__ char* tags, __gm__ float* output)
+{
+    asc_init();
+    const unsigned id = block_idx;
+    const char tag[] = {tags[2 * id], tags[2 * id + 1], '\0'};
+    const char relu[] = {'R', '+', '\0'};
+    const float floor = asc::std::strcmp(tag, relu) == 0 ? 0.0f : -1.0f;
+    __ubuf__ float tile[8];
+    asc_copy_gm2ub(tile, input + 8 * id, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    floor_tile(tile, floor);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * id, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

@@ -45,16 +45,42 @@ template<class T> inline constexpr const empty_view<T> empty;
 
 ## Example
 
-The following snippet reads the interface value with concrete template arguments.
+### SIMT programming: Handle an absent channel as an empty row
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
 
-inline constexpr auto example = asc::std::ranges::views::empty<int>;
-
-bool verify_example()
+namespace row_views_empty {
+template<class It, class End>
+CANN_ASC_STL_API int moment(It first, End last)
 {
-    return example.empty() && example.size() == 0 && example.begin() == example.end();
+    int total = 0;
+    int weight = 1;
+    for (; first != last; ++first) {
+        total += weight++ * *first;
+    }
+    return total;
+}
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    auto view = asc::std::ranges::views::empty<int>;
+    return length == 0 ? moment(view.begin(), view.end()) : moment(data, data + length);
+}
+}
+
+__global__ void process_views_empty(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_empty::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

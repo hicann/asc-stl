@@ -46,26 +46,34 @@ template<class T> struct is_error_code_enum : false_type {};
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。模板参数是要检查的类型。普通枚举以及本库的 errc 都没有注册为错误码枚举，因此前两项为 0。errc 中的参数错误和超出范围仍可直接区分。预期写入 `[0, 0, 1]`。
+### SIMT 编程 · 汇总采样算子的错误码
+
+算子把每个采样点的处理结果存为自定义枚举 `SampleCode`，其中零表示成功。为这个自有类型特化 `is_error_code_enum` 后，通用 Kernel 可在编译时约束输入类型。该登记仅影响类型查询。每个线程将一个采样错误码转换成失败标记。
 
 ```cpp
+#include <asc/std/cstddef>
 #include <asc/std/system_error>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
+enum class SampleCode : int { ok = 0, index_outside = 1, missing_channel = 2 };
 
-extern "C" __global__ __vector__ void example_system_error_is_error_code_enum(__gm__ int* out)
+namespace asc::std {
+template<>
+struct is_error_code_enum<SampleCode> : true_type {};
+}
+
+template<class Code>
+__global__ void mark_failed_samples(const Code* codes, unsigned* failed, unsigned count)
 {
-    enum class LocalCode { missing };
-    using Trait = s::is_error_code_enum<s::errc>;
-    static_assert(s::is_same_v<Trait::value_type, bool>);
-    static_assert(s::is_same_v<Trait::type, s::false_type>);
-    static_assert(Trait{}() == Trait::value);
-    out[0] = s::is_error_code_enum<LocalCode>::value;
-    out[1] = static_cast<bool>(Trait{});
-    out[2] = s::errc::invalid_argument != s::errc::result_out_of_range;
+    static_assert(asc::std::is_error_code_enum<Code>::value, "expected a registered error code");
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    failed[i] = static_cast<int>(codes[i]) != 0;
 }
 ```
+
+以 `SampleCode` 实例化，一维网格覆盖 `count` 个点；两个缓冲区各有 `count` 项。输入 `[ok, index_outside, missing_channel]` 得到 `[0, 1, 1]`。此接口约定零为成功；特征类本身不规定错误码的取值。
 
 ## 关联API
 

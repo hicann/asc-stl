@@ -67,22 +67,23 @@ template<class Integer> constexpr byte operator>>(byte lhs, Integer shift) noexc
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 4 个 `int`。左操作数为 byte，移位数为 int。结果 0x3c 表示向右移动两位后的值。运算返回新的 byte，原值仍为 240。另以 unsigned int 传入位移量 0、8。0 保留 129；8 在 unsigned int 的有效位宽内，转换回一个 8 位字节后结果为 0。预期依次写入 `[60, 240, 129, 0]`。
+### SIMT 编程：取出打包字节中的高四位量化值
+
+每个输入字节保存两个无符号四位量化值。一个线程读取一个字节，右移 4 位取得高位通道，用一个字节写回该通道的值。输入 `[0xa3, 0x0f, 0xf0]`，输出 `[10, 0, 15]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_shift_right(__gm__ int* out)
+__global__ void decode_uint4_high(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte result = (value >> 2);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
-    s::byte edge{0x81};
-    out[2] = s::to_integer<int>(edge >> 0u);
-    out[3] = s::to_integer<int>(edge >> 8u);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte packed{input[i]};
+    output[i] = asc::std::to_integer<unsigned char>(packed >> 4);
 }
 ```
 

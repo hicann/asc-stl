@@ -54,25 +54,35 @@ A Host object uses ordinary memory. On Ascend 950, construct the object in align
 
 ## Example
 
-Launch one SIMT thread with space for four ints in global memory at out. Use separate global memory at storage aligned for Counter and at least sizeof(Counter) bytes long. Initialize the first object with zero permits and try once. Destroy it before constructing a new one at capacity two in the same storage. Two attempts succeed and the third finds it empty. Expected output: `[0, 1, 1, 0]`.
+### SIMT programming: Initialize permits from the ready tile count
+
+The first input gives the ready prefix length from 0 to 2, followed by two tile values. Thread 0 attempts to claim tiles in order and writes -1 for each unavailable tile. Inputs [2,8,13] and [0,8,13] give [8,13] and [-1,-1].
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::counting_semaphore<2>)` bytes aligned to `alignof(asc::std::counting_semaphore<2>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore_counting_semaphore(int* out, void* storage)
+__global__ void admit_ready_tiles(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::counting_semaphore<2>;
-    auto* gate = ::new (storage) Counter(0);
-    out[0] = gate->try_acquire();
-    gate->~Counter();
-    gate = ::new (storage) Counter(Counter::max());
-    out[1] = gate->try_acquire();
-    out[2] = gate->try_acquire();
-    out[3] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::counting_semaphore<2>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(input[0]);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        for (unsigned tile = 0; tile < 2; ++tile) {
+            output[tile] = slots->try_acquire() ? input[1 + tile] : -1;
+        }
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

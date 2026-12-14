@@ -53,24 +53,35 @@ enum class errc {
 
 ## 调用示例
 
-以一个 AI Core 执行，out 指向可写 6 个 int 的全局内存。前四项依次读取零值和三个错误条件。后两项检查零值是否与成功值相等，以及输入错误是否与范围错误不同。预期写入 `[0, 22, 34, 75, 1, 1]`。
+### SIMT 编程 · 解析定宽像素字段
+
+每个线程把 3 个 ASCII 字节解析为一个 8 位像素。输入占 `3 × count` 字节，每项不带结束符。`from_chars` 返回 `errc`，Kernel 还检查是否读完整个字段。结果和整型状态各占 `count` 项，使用一维网格覆盖所有字段。
 
 ```cpp
+#include <asc/std/charconv>
+#include <asc/std/cstddef>
 #include <asc/std/system_error>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_system_error_errc(__gm__ int* out)
+__global__ void parse_pixels(const char* fields, unsigned char* pixels, int* status, unsigned count)
 {
-    using E = s::errc;
-    constexpr E conditions[] = {E{}, E::invalid_argument, E::result_out_of_range, E::value_too_large};
-    for (int i = 0; i < 4; ++i) {
-        out[i] = static_cast<int>(conditions[i]);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    out[4] = conditions[0] == E{};
-    out[5] = conditions[1] != conditions[2];
+    const char* first = fields + 3 * i;
+    const char* last = first + 3;
+    unsigned char pixel = 0;
+    const auto parsed = asc::std::from_chars(first, last, pixel);
+    auto ec = parsed.ec;
+    if (ec == asc::std::errc{} && parsed.ptr != last) {
+        ec = asc::std::errc::invalid_argument;
+    }
+    pixels[i] = ec == asc::std::errc{} ? pixel : 0;
+    status[i] = static_cast<int>(ec);
 }
 ```
+
+字段 `"012"`、`"12x"`、`"256"` 得到像素 `[12, 0, 0]`、状态 `[0, 22, 34]`。第二项只解析了前两位，第三项超过 255。
 
 ## 关联API
 

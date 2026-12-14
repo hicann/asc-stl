@@ -85,15 +85,23 @@ min(range, compare, projection);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 取得窗口的最小代价
+
+用范围重载从四项代价中取最小值。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `0, 1`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_min(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    return asc::std::ranges::min(values[0], values[1]) == 1 && asc::std::ranges::min(values) == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    output[i] = asc::std::ranges::min(values);
 }
 ```
 

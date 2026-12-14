@@ -67,22 +67,24 @@ The count must be integral, at least zero, and smaller than the width of unsigne
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 4 `int`. The left operand is a byte and the shift count is an int. The result 0xc0 contains the low eight bits after shifting left twice. The operator returns a new byte and leaves the original value at 240. Unsigned shift counts 0 and 8 show the boundaries of one byte. Zero leaves 129 unchanged. Eight is within the width of unsigned int, and converting the result back to an eight-bit byte gives zero. Expected output in order: `[192, 240, 129, 0]`.
+### SIMT programming: Pack a pair of unsigned four-bit values
+
+Each thread handles two consecutive quantized values in the range 0 to 15. The first value occupies the high four bits of the output byte and the second occupies the low four bits. Input `[10, 3, 0, 15]` gives `[0xa3, 0x0f]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `2 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_shift_left(__gm__ int* out)
+__global__ void pack_uint4_pair(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte result = (value << 2);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
-    s::byte edge{0x81};
-    out[2] = s::to_integer<int>(edge << 0u);
-    out[3] = s::to_integer<int>(edge << 8u);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte high{input[2 * i]};
+    const asc::std::byte low{input[2 * i + 1]};
+    output[i] = asc::std::to_integer<unsigned char>((high << 4) | low);
 }
 ```
 

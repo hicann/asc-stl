@@ -40,16 +40,22 @@ A string terminator takes one additional byte.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The array reserves room for one multibyte character. The kernel writes its size in bytes and checks that it can hold at least one byte. A string terminator would require an additional byte. The expected 950PR output is `[16, 1]`.
+### SIMT programming: Check encoded character lengths
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. In text preprocessing, each encoded character occupies a fixed-capacity slot of `MB_LEN_MAX` bytes. Check its runtime byte length before packing. Zero means no character. The mask describes capacity; the upstream encoder validates the encoding. With the 16-byte limit on 950PR, lengths `[0,1,4,16,17]` produce `[0,1,1,1,0]`.
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_mb_len_max(__gm__ int* out)
+__global__ void mark_storable_symbols(const unsigned* encoded_lengths, unsigned* fits, unsigned count)
 {
-    char character[MB_LEN_MAX];
-    out[0] = static_cast<int>(sizeof(character));
-    out[1] = sizeof(character) >= 1;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned length = encoded_lengths[i];
+    fits[i] = length != 0 && length <= MB_LEN_MAX;
 }
 ```
 

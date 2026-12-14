@@ -8,6 +8,8 @@ Provides a contiguous sequence with fixed capacity and a changeable current leng
 #include <asc/std/inplace_vector>
 ```
 
+Use the fixed capacity when routing has a known per-row candidate bound. SIMT examples collect row-local candidates and handle empty or full lists. The SIMD example broadcasts the selected count to downstream shards.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

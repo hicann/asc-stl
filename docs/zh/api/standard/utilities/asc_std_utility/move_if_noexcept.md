@@ -67,19 +67,25 @@ template<class T> constexpr asc::std::conditional_t<asc::std::is_nothrow_move_co
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 选择暂存描述符的转移方式
+
+用 noexcept 移动构造的简单描述符交接到发布步骤，读取目标对象的宽度。 一维网格每线程处理一条。输入 `[[0],[5]]` 得到 `[[0],[5]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_move_if_noexcept(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    auto&& reference = asc::std::move_if_noexcept(value);
-    static_assert(asc::std::is_same_v<decltype(reference), int&&>);
-    // 在value仍存活时检查引用；函数只返回布尔值。
-    return &reference == &value && reference == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Tile { int width; };
+    Tile pending{raw};
+    const Tile published(asc::std::move_if_noexcept(pending));
+    output[i] = published.width;
 }
 ```
 

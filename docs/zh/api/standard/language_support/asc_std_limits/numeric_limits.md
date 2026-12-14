@@ -68,7 +68,7 @@ static constexpr type denorm_min() noexcept;
 | `radix`, `digits`, `digits10`, `max_digits10` | 表示基数、有效基数位数、能原样转入的十进制有效位数，以及把浮点值转为十进制后再读回所需的有效位数。 |
 | `min_exponent`, `max_exponent`, `min_exponent10`, `max_exponent10` | 正规浮点数的指数边界。以基数表示时，最小正规值等于 radix 的 min_exponent−1 次方；最大有限值小于 radix 的 max_exponent 次方。 |
 | `epsilon()`, `round_error()`, `round_style` | 1 到下一可表示值的间隔、以最低有效位为单位的舍入误差界和舍入方式。 |
-| `has_infinity`, `has_quiet_NaN`, `has_signaling_NaN`, `infinity()`, `quiet_NaN()`, `signaling_NaN()` | 先查标志，再取对应的无穷或 NaN 值。示例只读取 NaN 位型，不对它们做浮点运算。 |
+| `has_infinity`, `has_quiet_NaN`, `has_signaling_NaN`, `infinity()`, `quiet_NaN()`, `signaling_NaN()` | 先查标志，再取对应的无穷或 NaN 值。 |
 | `has_denorm`, `denorm_min()`, `has_denorm_loss`, `tinyness_before` | 次正规数支持状态、最小正次正规表示（浮点格式不支持时返回该格式的最小正值，整数返回 0）、是否报告精度损失，以及是否在舍入前检测下溢。 |
 | `is_iec559`, `traps` | 是否遵从 IEC 60559 浮点表示，以及该类型是否报告可能触发陷阱的算术操作。 |
 
@@ -82,86 +82,59 @@ C++17 和 C++20 下，标准整数、bool、float、double、long double 及其 
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 27 个 `int`。模板参数决定查询哪种类型。float 的 min() 是最小正规正数，lowest() 是最负有限值。8 位 unsigned char 的上下限是 0 和 255。epsilon() 给出 1 与其后一个可表示数的间距。bool、int、unsigned char 和未特化的 sample 分别说明整数标志与默认值。float 的基数为 2，尾数精度为 24 位；十进制输入与往返精度分别为 6 和 9 位。指数界、次正规最小值、无穷及两种 NaN 均逐项读取。double 和 long double 的界限在编译期求值，Kernel 最后只写出整数判断。当工具链提供 half 时，最后一项读取其最大有限值并检查 16 位编码 0x7bff；其他配置改查 float 最大有限值的 32 位编码。预期写入 `[1, 0, 255, 1, 1, 1, 1, 0, 1, 2, 24, 6, 9, -125, 128, -37, 38, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMD 编程 · 初始化分块最大值
+
+最大池化处理有限 `float` 时，可以用 `lowest()` 初始化每个通道的最大值，负数输入也能正确更新。每个向量核负责 8 个通道，输出按 32 字节对齐，为每个核分配 8 个 `float`。
 
 ```cpp
 #include <asc/std/limits>
-#include <asc/std/type_traits>
-#include <asc/std/bit>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-namespace {
-struct sample { int member; };
-using D = s::numeric_limits<double>;
-using L = s::numeric_limits<long double>;
-constexpr bool double_bounds = D::min() > 0 && D::lowest() == -D::max() && D::epsilon() > 0;
-constexpr bool long_double_bounds = L::min() > 0 && L::lowest() == -L::max() && L::epsilon() > 0;
-
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
-static_assert(s::numeric_limits<half>::digits == 11);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
-static_assert(s::numeric_limits<bfloat16_t>::digits == 8);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
-static_assert(!s::numeric_limits<float8_e4m3_t>::has_infinity);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
-static_assert(s::numeric_limits<float8_e5m2_t>::has_infinity);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
-static_assert(!s::numeric_limits<float8_e8m0_t>::is_signed);
-#endif
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
-static_assert(s::numeric_limits<__float128>::digits == 113);
-#endif
+__simd_vf__ inline void fill_max_seed(__ubuf__ float* tile)
+{
+    unsigned lanes = 8;
+    vector_bool active = asc_update_mask_b32(lanes);
+    vector_float seed;
+    asc_duplicate_scalar(seed, asc::std::numeric_limits<float>::lowest(), active);
+    asc_storealign(tile, seed, active);
 }
 
-extern "C" __global__ __vector__ void example_limits_numeric_limits(__gm__ int* out)
+__global__ __vector__ void init_channel_max(__gm__ float* output)
 {
-    using F = s::numeric_limits<float>;
-    using U = s::numeric_limits<unsigned char>;
-    out[0] = F::min() > 0.0f && F::lowest() < 0.0f;
-    out[1] = U::min();
-    out[2] = U::max();
-    out[3] = F::epsilon() > 0.0f && F::has_infinity;
-    using I = s::numeric_limits<int>;
-    using B = s::numeric_limits<bool>;
-    using X = s::numeric_limits<sample>;
-    static_assert(s::is_same_v<typename s::numeric_limits<const volatile int>::type, int>);
-    out[4] = B::is_specialized && B::min() == false && B::max() == true && B::digits == 1;
-    out[5] = I::is_integer && I::is_exact && I::is_signed && I::is_bounded;
-    out[6] = U::is_modulo && !I::is_modulo;
-    out[7] = X::is_specialized;
-    out[8] = X::digits == 0 && X::max().member == 0;
-    out[9] = F::radix;
-    out[10] = F::digits;
-    out[11] = F::digits10;
-    out[12] = F::max_digits10;
-    out[13] = F::min_exponent;
-    out[14] = F::max_exponent;
-    out[15] = F::min_exponent10;
-    out[16] = F::max_exponent10;
-    out[17] = F::round_error() == 0.5F && F::round_style == s::round_to_nearest;
-    out[18] = F::has_denorm == s::denorm_present && s::bit_cast<unsigned>(F::denorm_min()) == 1U;
-    out[19] = F::is_iec559 && !F::has_denorm_loss && !F::tinyness_before && !F::traps;
-    out[20] = F::has_infinity && s::bit_cast<unsigned>(F::infinity()) == 0x7f800000U;
-    const unsigned quiet = s::bit_cast<unsigned>(F::quiet_NaN());
-    const unsigned signal = s::bit_cast<unsigned>(F::signaling_NaN());
-    out[21] = F::has_quiet_NaN && (quiet & 0x7fc00000U) == 0x7fc00000U;
-    out[22] = F::has_signaling_NaN && (signal & 0x7fc00000U) == 0x7f800000U &&
-              (signal & 0x003fffffU) != 0;
-    out[23] = s::numeric_limits<const int>::digits == 31 && s::numeric_limits<volatile int>::digits == 31;
-    out[24] = double_bounds && D::digits == 53;
-    out[25] = long_double_bounds && L::digits >= D::digits;
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
-    out[26] = s::bit_cast<unsigned short>(s::numeric_limits<half>::max()) == 0x7bffU;
-#else
-    out[26] = s::bit_cast<unsigned>(F::max()) == 0x7f7fffffU;
-#endif
+    asc_init();
+    __ubuf__ float tile[8];
+    fill_max_seed(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + block_idx * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
+
+启动 2 个核时，16 个输出位置都写入最小有限 `float`。`min()` 对浮点类型给出最小正规正数，用作初值会使全负输入的最大值出错。
+
+### SIMT 编程 · 将整型像素饱和到字节
+
+每个线程处理一个 `int` 像素。目标类型的 `min()` 和 `max()` 给出可以直接转换的闭区间。输入和输出分别容纳 `count` 个元素，一维网格覆盖所有像素。
+
+```cpp
+#include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include <asc/std/limits>
+
+__global__ void saturate_pixels(const int* input, unsigned char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr int lo = asc::std::numeric_limits<unsigned char>::min();
+    constexpr int hi = asc::std::numeric_limits<unsigned char>::max();
+    output[i] = static_cast<unsigned char>(asc::std::clamp(input[i], lo, hi));
+}
+```
+
+输入 `[-3, 0, 128, 255, 300]` 得到 `[0, 0, 128, 255, 255]`。
 
 ## 关联API
 

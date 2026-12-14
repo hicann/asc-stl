@@ -42,15 +42,20 @@ This macro describes how intermediate results are evaluated. The declared types 
 
 ## Example
 
-`out` points to global memory with room for one `int`. This integer describes intermediate evaluation precision. Zero uses the expression type, 1 evaluates float and double at double precision, 2 uses long double, and −1 means indeterminate. The output is the device compiler's mode. The expected output for this 950PR build is `[0]`.
+### SIMT programming: Match calibration evaluation settings
+
+Calibration metadata records the evaluation method used to generate each coefficient set. Select sets with a known evaluation method matching the current target for replay. On the tested 950PR configuration, input `[-1, 0, 1, 2]` produces `[0, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
 
-extern "C" __global__ __vector__ void example_flt_eval_method(__gm__ int* out)
+__global__ void check_flt_eval_method(const int* expected_method, int* result, unsigned count)
 {
-    const int mode = FLT_EVAL_METHOD;
-    out[0] = mode;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = FLT_EVAL_METHOD >= 0 && expected_method[i] == FLT_EVAL_METHOD;
 }
 ```
 

@@ -56,21 +56,22 @@ Exclude the most negative `long` value. Its absolute value exceeds the maximum o
 
 ## Example
 
-`out` points to global memory with room for 6 `int` values. labs takes and returns long. A negative value changes sign, while zero and positive values are preserved. The magnitude must fit in long. The final three checks select the int, long and long long abs overloads from the same header. Expected output: `[7, 0, 7, 1, 1, 1]`.
+### SIMT · Measure the distance to an anchor row
+
+Sample row indices range from 0 to 65535. The anchor is row 12. Form a signed difference to include positions on either side. One thread per entry maps `[0,11,12,30]` to `[12,1,0,18]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_labs(__gm__ int* out)
+__global__ void distance_to_anchor(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::labs(-7L));
-    out[1] = static_cast<int>(s::labs(0L));
-    out[2] = static_cast<int>(s::labs(7L));
-    out[3] = s::abs(-7) == 7;
-    out[4] = s::abs(-7L) == 7L;
-    out[5] = s::abs(-7LL) == 7LL;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long distance = asc::std::labs(static_cast<long>(input[i]) - 12L);
+    output[i] = static_cast<int>(distance);
 }
 ```
 

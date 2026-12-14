@@ -47,19 +47,41 @@ using const_reference = typename Container::const_reference;
 
 ## 调用示例
 
-以下Host片段显式提供标准容器作为底层存储；设备端须提供可在目标位置调用的容器。
+每线程调度最多 4 个分块。忽略编号 0；负编号取绝对值。本页按先入后出派发。输出本次派发的首个编号；空行写 0。 三行 [2,5,0,3]、[0,0,0,0]、[-4,1,0,0] 的输出为 [3, 0, 1]。
 
 ```cpp
 #include <asc/std/stack>
-#include <deque>
-#include <functional>
-#include <vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-using alias_type = typename asc::std::stack<int, ::std::deque<int>>::const_reference;
-static_assert(::std::is_same_v<alias_type, const int&>);
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::stack<int, TileBuffer>;
+
+__global__ void dispatch_stack_const_reference(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    if (tasks.empty()) {
+        output[row] = 0;
+        return;
+    }
+    Tasks::const_reference next = tasks.top();
+    output[row] = next;
+}
 ```
 
 ## 关联API

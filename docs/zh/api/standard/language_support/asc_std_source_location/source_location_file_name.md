@@ -56,29 +56,37 @@
 
 ## 调用示例
 
-`out` 指向可容纳 2 个 `int` 的全局内存。file_name() 返回指向文件名的 const char*。示例在编译期逐字符比较捕获的名称和 BiSheng 在同一文件中给出的名称，因而不依赖路径或临时文件名。显式传入 nullptr 后，读取的也是 nullptr。预期写入 `[1, 1]`。
+### SIMT · 在坏行记录中附上源码文件标识
+
+诊断表为每条记录预留一个 32 位无符号整数。对负行号，写入当前源文件基本名的 FNV-1a 值，便于 Host 使用同一构建的文件表定位；其他记录写 0。如有哈希碰撞，文件表需要进一步消歧。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-CANN_ASC_STL_API constexpr bool same_name(const char* a, const char* b)
+CANN_ASC_STL_API constexpr unsigned basename_hash(const char* path)
 {
-    while (*a && *a == *b) {
-        ++a;
-        ++b;
+    unsigned hash = 2166136261u;
+    while (*path) {
+        const char c = *path++;
+        if (c == '/' || c == '\\') {
+            hash = 2166136261u;
+        } else {
+            hash = (hash ^ static_cast<unsigned char>(c)) * 16777619u;
+        }
     }
-    return *a == *b;
+    return hash;
 }
 
-extern "C" __global__ __vector__ void example_source_location_source_location_file_name(__gm__ int* out)
+__global__ void tag_bad_rows(const int* values, unsigned* audit, unsigned count)
 {
-    constexpr auto captured = s::source_location::current();
-    constexpr auto omitted = s::source_location::current(nullptr);
-    constexpr bool matches = same_name(captured.file_name(), __builtin_FILE());
-    out[0] = matches;
-    out[1] = omitted.file_name() == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto site = asc::std::source_location::current();
+    constexpr unsigned file_id = basename_hash(site.file_name());
+    audit[i] = values[i] < 0 ? file_id : 0;
 }
 ```
 

@@ -48,15 +48,34 @@ inline constexpr size_t variant_npos = static_cast<size_t>(-1);
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### Host · 处理 Host 描述符切换失败
+
+在 Host 将整型布局切换为经过校验的宽度对象。宽度 0 触发构造异常。捕获后检查无活动分支的索引，再恢复到可用的整型布局。
 
 ```cpp
 #include <asc/std/variant>
 
-bool example()
+struct InvalidLayout {};
+struct CheckedWidth {
+    explicit CheckedWidth(int width)
+    {
+        if (width <= 0) {
+            throw InvalidLayout{};
+        }
+    }
+};
+
+bool recover_host_layout_variant_npos()
 {
-    static_assert(asc::std::variant_npos == static_cast<asc::std::size_t>(-1));
-    return true;
+    asc::std::variant<int, CheckedWidth> layout(8);
+    try {
+        layout.emplace<1>(0);
+        return false;
+    } catch (const InvalidLayout&) {
+        const bool missing = layout.valueless_by_exception() && layout.index() == asc::std::variant_npos;
+        layout.emplace<0>(4);
+        return missing && asc::std::get<int>(layout) == 4;
+    }
 }
 ```
 

@@ -47,18 +47,27 @@ inline namespace string_view_literals {}
 - Organizes the sv literal operators; the literal for each character type produces the corresponding basic_string_view, and no view member functions are provided. The view borrows the static storage of the string literal.
 - AI Core SIMD programming supports only plain character pointers in the local or generic address space.
 
+- Use `"A"sv`, `L"A"sv`, `u"A"sv` and `U"A"sv` for narrow, wide, UTF-16 and UTF-32 literals. In C++20, `u8"A"sv` returns `asc::std::u8string_view`. The suffix receives the code-unit count excluding the implicit trailing terminator.
+
 ## Example
 
-The following Host example provides concrete inputs and checks the result; the underlying objects and storage remain valid during the check.
+### SIMT Match a four-character tag containing a zero byte
+
+Input is grouped into four-byte tags. The target consists of A, a zero byte, B and !. The sv suffix constructs a view from the literal’s full length, including the embedded zero. Each thread returns a match flag. Records [65, 0, 66, 33] and [65, 0, 67, 33] produce [1, 0].
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void match_binary_tag(const char* input, unsigned* output, unsigned count)
 {
-    constexpr auto value = asc::std::literals::string_view_literals::operator""sv("abc", 3);
-    static_assert(value.size() == 3 && value[1] == 'b');
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using asc::std::literals::string_view_literals::operator""sv;
+    const auto target = "A\0B!"sv;
+    const asc::std::string_view tag(input + 4 * i, 4);
+    output[i] = tag == target;
 }
 ```
 

@@ -41,7 +41,6 @@
 constexpr bool none() const noexcept;
 ```
 
-
 ## 参数说明
 
 无参数。
@@ -58,15 +57,23 @@ constexpr bool none() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每线程读取一行两个无符号字，仅使用各字低 8 位，位 0 对应通道 0。标记需要走空行路径的行。 输入 (15,6)、(255,255)、(0,1) 得到 [0, 0, 1]。
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void channels_bitset_none(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> bits(5);
-    return !bits.none();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested & available;
+    output[row] = static_cast<unsigned>(selected.none());
 }
 ```
 

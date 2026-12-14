@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the base-2 expone
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute linear gains from binary logarithms
+
+Each SIMT thread processes one record. Example input [-1, 0, 3] yields approximately [0.5, 1, 8].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_exp2f(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::exp2f(3.0F);
-    return result == 8.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::exp2f(x));
 }
 ```
 

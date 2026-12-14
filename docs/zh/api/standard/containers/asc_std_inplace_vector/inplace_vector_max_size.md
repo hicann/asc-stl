@@ -60,17 +60,27 @@ static constexpr size_type max_size() noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每个线程处理一行 4 个候选路由分数，负数表示无效。从类型的固定上限减去有效元素数，计算余量。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [1, 4, 1]。
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_max_size(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(1)) return false;
-    if (!values.try_push_back(3)) return false;
-    return values.max_size() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    output[row] = static_cast<int>(Candidates::max_size() - scores.size());
 }
 ```
 

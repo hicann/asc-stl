@@ -64,29 +64,66 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Build one work queue per thread from four signed tile IDs. Ignore zero, prepend the magnitude of each negative ID as urgent work, and append positive IDs in arrival order. Supply RowArena-aligned GM workspace of at least count × sizeof(RowArena) bytes. Encode traversal order as decimal digits. The example IDs are in [1,9]. Rows [-3,5,0,2], [0,0,0,0], [1,-4,-2,0] produce [352, 0, 241].
 
 ```cpp
-#include <memory>
 #include <asc/std/list>
+#include <asc/std/cstddef>
 
-template<class T>
-struct ExampleAllocator : ::std::allocator<T> {
-    using pointer = T*;
-    using const_pointer = const T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template<class U> struct rebind { using other = ExampleAllocator<U>; };
-    ExampleAllocator() = default;
-    template<class U> ExampleAllocator(const ExampleAllocator<U>&) noexcept {}
+struct RowArena {
+    alignas(16) unsigned char bytes[512];
+    asc::std::size_t next;
+    unsigned live;
 };
 
-bool example()
+template <class T>
+struct RowAllocator {
+    using value_type = T;
+    using pointer = T*;
+    using size_type = asc::std::size_t;
+    template <class U>
+    struct rebind { using other = RowAllocator<U>; };
+
+    RowArena* row;
+    CANN_ASC_STL_API explicit RowAllocator(RowArena* r) : row(r) {}
+    template <class U>
+    CANN_ASC_STL_API RowAllocator(const RowAllocator<U>& other) : row(other.row) {}
+    CANN_ASC_STL_API T* allocate(size_type n) noexcept
+    {
+        static_assert(alignof(T) <= alignof(RowArena));
+        const auto start = (row->next + alignof(T) - 1) & ~(alignof(T) - 1);
+        if (start > sizeof(row->bytes) || n > (sizeof(row->bytes) - start) / sizeof(T)) {
+            return nullptr;
+        }
+        row->next = start + n * sizeof(T);
+        ++row->live;
+        return reinterpret_cast<T*>(row->bytes + start);
+    }
+    CANN_ASC_STL_API void deallocate(T*, size_type) noexcept { --row->live; }
+};
+using Queue = asc::std::list<int, RowAllocator<int>>;
+
+__global__ void tiles_begin(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    asc::std::list<int, ExampleAllocator<int>> values(ExampleAllocator<int>{});
-    values.push_back(1);
-    values.push_back(3);
-    return *values.begin() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* arena = ::new (workspace + row * sizeof(RowArena)) RowArena{};
+    Queue tasks{RowAllocator<int>{arena}};
+    for (unsigned col = 0; col < 4; ++col) {
+        const int tile = input[4 * row + col];
+        if (tile < 0) {
+            tasks.push_front(-tile);
+        } else if (tile > 0) {
+            tasks.push_back(tile);
+        }
+    }
+    int digest = 0;
+    for (auto it = tasks.begin(); it != tasks.end(); ++it) {
+        digest = digest * 10 + *it;
+    }
+    output[row] = digest;
 }
 ```
 

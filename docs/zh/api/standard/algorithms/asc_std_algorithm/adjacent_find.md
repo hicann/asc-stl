@@ -106,16 +106,23 @@ template <class ForwardIterator>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 定位连续重复的标签
+
+相邻标签相同则报告第一个的位置，未命中写 4。一维网格每线程处理一行。输入行 `[1, 2, 2, 4], [1, 2, 3, 4]` 的结果为 `1, 4`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_adjacent_find(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::adjacent_find(values, values + 8);
-    return result == values + 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::adjacent_find(row, row + 4);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

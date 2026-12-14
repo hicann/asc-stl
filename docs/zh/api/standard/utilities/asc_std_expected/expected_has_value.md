@@ -57,15 +57,55 @@ constexpr bool has_value() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 标记可进入分块计算的记录
+
+将可取值状态写入逐记录标志表。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[1],[1],[0]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_has_value(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    return value.has_value() && *value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = extent.has_value();
+}
+```
+
+### SIMD · 按已校验的控制字段搬运分块
+
+每条记录有 16 个整数。首字段是通道索引（0 到 3），后八个整数为载荷。向量核在控制段解析通道，合法时写出八个整数，无效时保留已有输出槽。按 32 字节对齐输入输出并按记录数启动核。
+
+```cpp
+#include <asc/std/expected>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_expected_rows(__gm__ int* records, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const int field = records[16 * row];
+    using Channel = asc::std::expected<int, unsigned>;
+    const Channel tag = field >= 0 && field < 4 ? Channel(field) : Channel(asc::std::unexpect, 1u);
+    if (!tag.has_value()) {
+        return;
+    }
+    __ubuf__ int payload[8];
+    asc_copy_gm2ub(payload, records + 16 * row + 8, sizeof(payload));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, payload, sizeof(payload));
+    asc_sync();
 }
 ```
 

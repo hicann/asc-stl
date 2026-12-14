@@ -432,18 +432,43 @@ Located in the `asc::std::chrono` namespace.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT time windows
+
+Adjust each window edge for a 250 ms guard interval and report milliseconds. Inputs [2, 7, -2] produce [1750, 6750, -2250] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_minus(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::sys_seconds end{asc::std::chrono::seconds{7}};
-    const asc::std::chrono::sys_seconds begin{asc::std::chrono::seconds{2}};
-    const auto difference = end - begin;
-    const auto previous = asc::std::chrono::month{1} - asc::std::chrono::months{1};
-    return difference.count() == 5 && static_cast<unsigned>(previous) == 12;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto adjusted = lag - asc::std::chrono::milliseconds{250};
+    output[row] = static_cast<int>(adjusted.count());
+}
+```
+
+### SIMT calendar scheduling
+
+Each record is a year/month pair. Roll the settlement period across a month boundary and emit its YYYYMM key. (2024,12), (2024,2), (2025,2) yield [202411, 202401, 202501].
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void calendar_minus(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto month = asc::std::chrono::year{input[2 * row]} / asc::std::chrono::month{static_cast<unsigned>(input[2 * row + 1])};
+    const auto moved = month - asc::std::chrono::months{1};
+    output[row] = 100 * static_cast<int>(moved.year()) + static_cast<unsigned>(moved.month());
 }
 ```
 

@@ -44,19 +44,26 @@ enum class chars_format { scientific = 0x1, fixed = 0x2, hex = 0x4, general = fi
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Filter format tags for decimal fields
+
+Each row supplies a 32-bit format tag. A decimal feature export accepts fixed, scientific and their combination, general. Each thread writes 1 for a nonempty tag containing only accepted bits. Tags `[1, 2, 3, 4, 5, 0]` give `[1, 1, 1, 0, 0, 0]`. This uses the enum’s bit operations. The current public header provides integer text conversion.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void accept_decimal_formats(const unsigned* tags, unsigned char* accepted, unsigned count)
 {
-    return asc::std::chars_format();
-}
-
-bool verify_example()
-{
-    return static_cast<int>(example()) == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto format = static_cast<asc::std::chars_format>(tags[i]);
+    constexpr auto allowed = asc::std::chars_format::fixed | asc::std::chars_format::scientific;
+    const auto empty = asc::std::chars_format{};
+    accepted[i] = format != empty && (format & ~allowed) == empty;
 }
 ```
 

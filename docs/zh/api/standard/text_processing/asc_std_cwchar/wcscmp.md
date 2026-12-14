@@ -64,19 +64,53 @@ int wcscmp(const wchar_t* left, const wchar_t* right) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 比较零结尾的轴标签
+
+每行含两个长度为 3 的槽，均包含终止符。输出 -1、0 或 1 表示两个键的次序。 一维网格每线程处理一行。输入 `[65,66,0,65,67,0,90,0,0,65,0,0]` 得到 `[-1,1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right)
+__global__ void sort_axis_tags(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscmp(left, right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* pair = input + 6 * i;
+    const int order = asc::std::wcscmp(pair, pair + 3);
+    output[i] = (order > 0) - (order < 0);
 }
+```
 
-bool verify_example()
+### SIMD · 按宽字符标签选择向量核搬运的通道
+
+每条记录 16 个整数，首字为轴标签，位置 8 至 15 为载荷。在控制段将标签与 X 比较，仅搬运匹配的八个整数。输入和输出首地址按 32 字节对齐，每个向量核处理一行。
+
+```cpp
+#include <asc/std/cwchar>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_matching_axis(__gm__ int* records, __gm__ int* out, unsigned count)
 {
-    return example(L"abc", L"abd") < 0 && example(L"abc", L"abc") == 0;
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const wchar_t tag[2] = {static_cast<wchar_t>(records[16 * row]), 0};
+    const wchar_t x_axis[2] = {L'X', 0};
+    if (asc::std::wcscmp(tag, x_axis) != 0) {
+        return;
+    }
+    __ubuf__ int local[8];
+    asc_copy_gm2ub(local, records + 16 * row + 8, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(out + 8 * row, local, sizeof(local));
+    asc_sync();
 }
 ```
 

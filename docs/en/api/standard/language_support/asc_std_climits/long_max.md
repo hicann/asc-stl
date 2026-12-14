@@ -40,18 +40,22 @@ Compare directly with `LONG_MAX` when checking this bound. Keep signed arithmeti
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<long>::max()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Convert to signed offsets
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Some indexing interfaces accept `long` and reserve −1 for invalid entries. Compare each unsigned byte offset with `LONG_MAX` before converting. `[0,LONG_MAX,ULONG_MAX]` produces `[0,LONG_MAX,-1]`. `long` is 64-bit on the 950PR LP64 target.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_long_max(__gm__ int* out)
+__global__ void fit_signed_offsets(const unsigned long* byte_offsets, long* signed_offsets, unsigned count)
 {
-    using T = long;
-    const T edge = LONG_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto byte = byte_offsets[i];
+    signed_offsets[i] = byte <= static_cast<unsigned long>(LONG_MAX) ? static_cast<long>(byte) : -1L;
 }
 ```
 

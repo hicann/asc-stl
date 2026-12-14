@@ -46,21 +46,23 @@ Access the field by name. A nonzero remainder has the numerator’s sign.
 
 ## Example
 
-`out` points to global memory with room for 3 `int` values. The function takes two int values and returns a div_t object. Both quot and rem have type int. A nonzero remainder has the numerator’s sign. The remainders of 7/−3 and −7/3 are 1 and −1, respectively, and exact division has remainder zero. Expected output: `[1, -1, 0]`.
+### SIMT · Find channels in interleaved pixels
+
+Four consecutive components form one pixel. Use `rem` to select its RGBA channel. Each thread handles one record in a one-dimensional grid. Input `[0, 3, 4, 11]` produces consecutive output words `[0, 3, 0, 3]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_div_t_rem(__gm__ int* out)
+__global__ void rgba_channels(const int* input, int* output, unsigned count)
 {
-    const s::div_t r0 = s::div(7, -3);
-    const s::div_t r1 = s::div(-7, 3);
-    const s::div_t r2 = s::div(6, 3);
-    out[0] = static_cast<int>(r0.rem);
-    out[1] = static_cast<int>(r1.rem);
-    out[2] = static_cast<int>(r2.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int position = input[i];
+    const asc::std::div_t location = asc::std::div(position, 4);
+    output[i] = static_cast<int>(location.rem);
 }
 ```
 

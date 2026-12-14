@@ -8,11 +8,7 @@
 #include <asc/std/cstdlib>
 ```
 
-[div 的 Kernel 示例](div.md)覆盖 int、long、long long 三种参数类型，并给出零除数由本实现替换为 1 时的结果。
-
-`abs` 在本头中提供 `int`、`long`、`long long` 及适用的浮点重载。参见 [整数示例](labs.md)、[浮点示例](llabs.md) 和 [各重载的执行位置](../../numerics/asc_std_cmath/abs.md)。`aligned_alloc` 的声明仅在 Host 编译时可见。
-
-该头也引入 [size_t](../../language_support/asc_std_cstddef/size_t.md)，用于表示字节数和对齐量。
+[div](div.md) 用商、余数定位像素，[fabs](fabs.md) 按浮点残差生成掩码。Host 侧可用 [aligned_alloc](aligned_alloc.md) 准备对齐的分块缓冲区。
 
 ## API列表
 

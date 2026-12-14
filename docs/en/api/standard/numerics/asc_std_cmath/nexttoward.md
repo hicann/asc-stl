@@ -88,15 +88,36 @@ The return type is determined per prototype (`float`, `double`, `long double`). 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute endpoints stepped toward an extended-precision target and flag movement
+
+Generate the operator reference on the Host. Example input [-2, 0, 4] yields approximately [1, 0, 1].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_nexttoward(const double* input, double* output, unsigned count)
 {
-    const auto value = asc::std::nexttoward(1.0F, 2.0L);
-    return value > 1.0F && value < 2.0F;
+    using T = double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>((asc::std::nexttoward(x,0.0L) == x ? T(0) : T(1)));
+    }
+}
+
+bool verify_example()
+{
+    using T = double;
+    const T input[] = {T(-2), T(0), T(4)};
+    const T expected[] = {T(1), T(0), T(1)};
+    T output[3];
+    calculate_nexttoward(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

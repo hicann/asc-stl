@@ -36,22 +36,29 @@
 
 ## 约束说明
 
-示例在编译时比较 `long double` 常量，Kernel 将结果写为 `int`。
+比较阈值取自目标浮点格式。位编码输入的布局见下方示例。
 
 ## 调用示例
 
-用一个 AI Core 执行，out 指向可写两个 int 的全局内存。本次 950PR 设备编译的 long double 采用 binary64。第一个检查在命名空间作用域将宏与该格式的精确十六进制值 `0x1p-52L` 比较；第二个检查它大于 0 且小于 1。Kernel 将两个编译期结果依次写回，预期输出 `[1, 1]`。
+### SIMT 编程：筛选单位尺度上的校准残差
+
+输入是有限且非负的归一化残差，使用 IEEE 754 位编码传输。把残差与 1 到下一个可表示数的间距比较并输出收敛掩码。这里的尺度为 1。 此内核只接受目标 long double 与 binary64 精度和指数范围一致的配置。 在本次 950PR 配置下，输入 `[0x0, 0x3cafffffffffffff, 0x3cb0000000000000, 0x3cb0000000000001, 0x10000000000000]` 得到 `[1, 1, 1, 0, 1]`。
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool ldbl_epsilon_exact = LDBL_EPSILON == 0x1p-52L;
-constexpr bool ldbl_epsilon_range = LDBL_EPSILON > 0 && LDBL_EPSILON < 1;
-
-extern "C" __global__ __vector__ void example_cfloat_ldbl_epsilon(__gm__ int* out)
+__global__ void check_ldbl_epsilon(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = ldbl_epsilon_exact;
-    out[1] = ldbl_epsilon_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP &&
+                  LDBL_MIN_EXP == DBL_MIN_EXP);
+    constexpr double boundary = static_cast<double>(LDBL_EPSILON);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] <= encoding;
 }
 ```
 

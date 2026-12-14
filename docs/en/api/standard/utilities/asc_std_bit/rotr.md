@@ -67,19 +67,23 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is the 8-bit pattern 10000001 and the count is an int. Positive counts rotate right with wraparound. A negative count reverses direction, and a full eight positions restores 129. Expected output in order: `[192, 3, 129]`.
+### SIMT programming: Align a circular channel mask to its reference phase
+
+A channel group has eight circular sample positions. Bit k marks a threshold crossing at position k. A thread rotates the mask right to undo the offset of the sample origin relative to a reference. For mask `0x81`, phase offsets +1, −1 and 8 give `0xc0`, `0x03` and `0x81`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_rotr(__gm__ int* out)
+__global__ void align_phase_masks(const unsigned char* input, unsigned char* output, unsigned count, int phase)
 {
-    const unsigned char bits = 0x81;
-    out[0] = s::rotr(bits, 1);
-    out[1] = s::rotr(bits, -1);
-    out[2] = s::rotr(bits, 8);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::rotr(input[i], phase);
 }
 ```
 

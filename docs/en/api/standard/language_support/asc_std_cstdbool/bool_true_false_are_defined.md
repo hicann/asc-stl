@@ -44,21 +44,25 @@ In C++20 you can still include the header. It leaves the macro undefined unless 
 
 ## Example
 
-`out` points to global memory with space for 3 `int` values. The first slot receives the marker value, or zero if the marker is absent. The other two convert the bool value true and its logical negation to int, yielding 1 and 0. With no definition before inclusion, the C++20 output is `[0, 1, 0]`. The C++17 output is `[1, 1, 0]`.
+### SIMT · Expand Boolean configuration into task enable bits
+
+Each input is an integer from a C configuration record, where any nonzero value enables the task. Check the compatibility macro at compile time when present. The device uses `bool` in both C++ standards. Each thread writes one mask in a one-dimensional grid. `[0, 7, -1]` yields `[0, 1, 1]`.
 
 ```cpp
 #include <asc/std/cstdbool>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cstdbool_bool_true_false_are_defined(__gm__ int* out)
+__global__ void unpack_enable_flags(const int* input, int* output, unsigned count)
 {
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
 #if defined(__bool_true_false_are_defined)
-    out[0] = __bool_true_false_are_defined;
-#else
-    out[0] = 0;
+    static_assert(__bool_true_false_are_defined == 1);
 #endif
-    const bool enabled = true;
-    out[1] = static_cast<int>(enabled);
-    out[2] = static_cast<int>(!enabled);
+    const bool enabled = input[i] != 0;
+    output[i] = enabled ? 1 : 0;
 }
 ```
 

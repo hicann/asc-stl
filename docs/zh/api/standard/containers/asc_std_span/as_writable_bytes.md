@@ -69,30 +69,86 @@ constexpr auto as_writable_bytes(span<T, Extent> value) noexcept
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。输入 span 的元素须可写；视图对象本身可加 const。固定长度和动态长度的结果各改一个字节，原数组变为 255、0。零长尾段仍是合法的可写字节视图。预期写入 `[255, 0, 2, 1]`。
+### SIMD 编程
+
+每核读一个 0 到 255 的填充值，借助可写字节视图将它写入局部 unsigned 的全部四个字节，再把这个 32 位模式填满输出行。每行输出 8 个 unsigned。输入 [0x7f, 0] 时，第 0 行重复 0x7f7f7f7f，第 1 行全为 0。字节视图操作的是控制段局部对象。
+
+一行启动一个向量核，count 为输出行数。输入、输出使用独立且 32 字节对齐的 GM 缓冲区。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_as_writable_bytes(__gm__ int* out)
+__simd_vf__ inline void fill_padding(__ubuf__ unsigned* dst, unsigned value)
 {
-    unsigned char input[] = {0x11, 0x22};
-    s::span<unsigned char, 2> fixed(input);
-    s::span<unsigned char> dynamic = fixed;
-    const auto fixed_copy = fixed;
-    auto bytes = s::as_writable_bytes(fixed_copy);
-    auto runtime_bytes = s::as_writable_bytes(dynamic);
-    static_assert(s::is_same_v<decltype(bytes), s::span<s::byte, 2>>);
-    static_assert(s::is_same_v<decltype(runtime_bytes), s::span<s::byte>>);
-    bytes.front() = s::byte{0xff};
-    runtime_bytes.back() = s::byte{0};
-    out[0] = input[0];
-    out[1] = input[1];
-    out[2] = bytes.size();
-    out[3] = s::as_writable_bytes(dynamic.last(0)).empty();
+    unsigned active_count = 8;
+    vector_bool mask = asc_update_mask_b32(active_count);
+    vector_uint32_t v;
+    asc_duplicate_scalar(v, value, mask);
+    asc_storealign(dst, v, mask);
+}
+
+__global__ __vector__ void make_byte_padding(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    unsigned pattern[] = {0};
+    const asc::std::span<unsigned, 1> word(pattern);
+    auto bytes = asc::std::as_writable_bytes(word);
+    const auto pad = static_cast<asc::std::byte>(input[row]);
+    for (auto& b : bytes) {
+        b = pad;
+    }
+    __ubuf__ unsigned staging[8];
+    fill_padding(staging, pattern[0]);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, staging, sizeof(staging));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每线程把一个打包标志字的四个字节分别转为二进制掩码。将输入字复制到对应的输出位置，用动态 span 查看这个输出字并转为可写字节视图，把非零字节替换为 0xff，零字节保留为零。输入 [0x12003400, 0x00000001] 得到 [0xff00ff00, 0x000000ff]。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
+
+```cpp
+#include <asc/std/span>
+
+__global__ void expand_flag_bytes(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = input[i];
+    const asc::std::span<unsigned> word(output + i, 1);
+    auto bytes = asc::std::as_writable_bytes(word);
+    for (auto& b : bytes) {
+        if (b != asc::std::byte{0}) {
+            b = asc::std::byte{0xff};
+        }
+    }
+}
+```
+
+### 只读元素（预期编译失败）
+
+元素带 const 时，as_writable_bytes 拒绝创建可以写入其对象表示的视图。
+
+```cpp
+#include <asc/std/span>
+
+__global__ __vector__ void rejected_const_bytes(__gm__ unsigned* output)
+{
+    const unsigned value[] = {7};
+    auto bytes = asc::std::as_writable_bytes(asc::std::span(value));
+    output[0] = bytes.size();
 }
 ```
 

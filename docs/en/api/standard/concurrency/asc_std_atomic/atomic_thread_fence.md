@@ -61,27 +61,41 @@ No return value.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Publish or combine tile state
+
+The pure SIMT example uses the supported relaxed compiler barrier and release device fence. Acquisition occurs on the consumer’s ready-flag load. Thread 0 writes a partial sum and publishes readiness. Thread 1 checks the ready state before reading and combining the data. Input [6,3] gives [9].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Provide two additional global integers for payload. Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
-#include <thread>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_thread_fence_kernel(const int* input, int* output, void* storage, int* payload)
 {
-    int payload = 0;
-    asc::std::atomic<bool> ready{false};
-    ::std::thread producer([&] {
-        payload = 42;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        asc::std::atomic_thread_fence(asc::std::memory_order_relaxed);
+        payload[0] = input[0];
         asc::std::atomic_thread_fence(asc::std::memory_order_release);
-        ready.store(true, asc::std::memory_order_relaxed);
-    });
-    while (!ready.load(asc::std::memory_order_relaxed))
-        ::std::this_thread::yield();
-    asc::std::atomic_thread_fence(asc::std::memory_order_acquire);
-    const bool observed = payload == 42;
-    producer.join();
-    return observed;
+        cell->store(1, asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const int ready = cell->load(asc::std::memory_order_acquire);
+        output[0] = ready ? payload[0] + input[1] : -1;
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

@@ -56,16 +56,30 @@ using type = T&;
 
 ## Example
 
-The following Host example checks the alias or marker result with concrete types and an independent expectation.
+### SIMT programming: Borrow local calibration state
+
+The wrapper borrows data local to the current thread. The referent lives for every use of the wrapper.
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-void use_type()
+namespace functional_unwrap_reference_type {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    using alias_type = typename asc::std::unwrap_reference<int>::type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    auto state = asc::std::ref(x);
+    using Access = typename asc::std::unwrap_reference<asc::std::reference_wrapper<int>>::type;
+    Access accumulator = state.get();
+    accumulator += y;
+    return x;
+}
+}
+
+__global__ void apply_unwrap_reference_type(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_unwrap_reference_type::apply(input[i], parameter[i]);
+    }
 }
 ```
 

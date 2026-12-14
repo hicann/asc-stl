@@ -52,15 +52,39 @@ enum memory_order {
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：发布或汇总分块状态
+
+设备将 consume 加载加强为 acquire。线程 0 写入部分和后发布就绪位，线程 1 检查就绪状态后读取并合并数据。输入 [6,3] 输出 [9]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。payload 另有两个全局 int 槽位。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void memory_order_consume_kernel(const int* input, int* output, void* storage, int* payload)
 {
-    asc::std::atomic<int> value{7};
-    return value.load(asc::std::memory_order_consume) == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        payload[0] = input[0];
+        cell->store(1, asc::std::memory_order_release);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const int ready = cell->load(asc::std::memory_order_consume);
+        output[0] = ready ? payload[0] + input[1] : -1;
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

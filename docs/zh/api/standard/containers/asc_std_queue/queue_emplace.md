@@ -68,22 +68,36 @@ template<class ...Args> constexpr decltype(auto) emplace(Args&&... args);
 
 ## 调用示例
 
-以下Host片段显式提供标准容器作为底层存储；设备端须提供可在目标位置调用的容器。
+每线程调度最多 4 个分块。忽略编号 0；负编号取绝对值。本页按先入先出派发。输出本次派发的首个编号；空行写 0。 三行 [2,5,0,3]、[0,0,0,0]、[-4,1,0,0] 的输出为 [2, 0, 4]。
 
 ```cpp
 #include <asc/std/queue>
-#include <memory>
-#include <deque>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    CANN_ASC_STL_API void pop_front() { erase(begin()); }
+};
+using Tasks = asc::std::queue<int, TileBuffer>;
+
+__global__ void dispatch_queue_emplace(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::queue<int, ::std::deque<int>>;
-    sequence values;
-    values.emplace(3);
-    values.emplace(7);
-    const bool first = values.size() == 2 && values.front() == 3;
-    values.pop();
-    return first && values.size() == 1 && values.front() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.emplace(tile);
+        } else if (tile < 0) {
+            tasks.emplace(-tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.front();
 }
 ```
 

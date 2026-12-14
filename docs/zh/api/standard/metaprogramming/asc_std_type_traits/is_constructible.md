@@ -44,20 +44,34 @@ template<class T, class ...Args> struct is_constructible;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::is_constructible_v<int*, const char*>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：构造局部累加或候选状态
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较大候选值。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_constructible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // 正例：int 可以由 double 直接初始化
-    static_assert(asc::std::is_constructible<int, double>::value);
-    static_assert(asc::std::is_constructible_v<int, long>);
-    // 反例：int* 不能由 const char* 构造
-    static_assert(!asc::std::is_constructible_v<int*, const char*>);
+    static_assert(asc::std::is_constructible<T, short>::value);
+    T candidate(x);
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_constructible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_constructible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

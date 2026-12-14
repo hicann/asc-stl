@@ -91,16 +91,23 @@ template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, 
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：分解以最近周期为中心的残差
+
+每个 SIMT 线程处理一项记录。 输入示例 [-3.5, 0, 3.5]，输出约为 [0.5, 0, -0.5]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_remquo(const float* input, float* output, unsigned count)
 {
-    int quotient = 0;
-    const auto remainder = asc::std::remquo(5.0F, 2.0F, &quotient);
-    return remainder == 1.0F && quotient > 0 && (quotient & 7) == 2;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    int quotient;
+    output[i] = static_cast<T>(asc::std::remquo(x,T(2),&quotient));
 }
 ```
 

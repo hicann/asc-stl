@@ -81,24 +81,27 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。在源字符串里找第一个属于给定集合的字符。集合中 c 写在 b 前面，但输入中 b 先出现。两个重载保留输入的可写性；空集合没有匹配项。预期写入 `[1, 1, 1]`。
+### SIMT 编程：取出第一个轴名称
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每个 8 字节输入槽保存已终止的轴描述。只读重载在原串中找 `:` 或 `;` 并跳过前缀；复制到独立输出后，可写重载在 `,` 或 `/` 处结束第一个轴名。输入 `["n:w,h","x","a;b"]` 的输出字符串是 `["w","x","b"]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strpbrk(__gm__ int* out)
+__global__ void split_axis_pair(const char* records, char* axes, unsigned count)
 {
-    char text[] = {'a', 'b', 'c', '\0'};
-    const char* read = text;
-    const char any[] = {'c', 'b', '\0'};
-    const char empty[] = {'\0'};
-    char* p = s::strpbrk(text, any);
-    const char* q = s::strpbrk(read, any);
-    out[0] = p == text + 1;
-    out[1] = q == read + 1;
-    out[2] = s::strpbrk(read, empty) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto record = records + 8 * i;
+    const char* start = asc::std::strpbrk(record, ":;");
+    auto axis = axes + 8 * i;
+    asc::std::strcpy(axis, start == nullptr ? record : start + 1);
+    char* end = asc::std::strpbrk(axis, ",/");
+    if (end != nullptr) {
+        *end = '\0';
+    }
 }
 ```
 

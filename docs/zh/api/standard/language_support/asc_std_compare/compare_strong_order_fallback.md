@@ -59,42 +59,42 @@ struct compare_strong_order_fallback {
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。构造比较对象后传两个值。ticket 只提供 == 和 <，两者按 key 判断，label 不参与，因此 key 同为 2 时得到 equal。C++20 中 ranked 提供返回 strong_ordering 的 <=>；C++17 使用普通关系运算。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：按行列顺序选择稀疏坐标
+
+每条输入含四个整数，即左、右两组 (行,列)。每线程按行号优先、列号次之的规则选择在前的一组，相同坐标选左。比较器调用坐标类型的普通 `==` 和 `<`，可用于仅提供这两种操作的类型。输入 `[(2,7;1,8), (3,1;3,4), (4,0;4,0)]`，输出来源编号 `[1,0,0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
+struct TileCoordinate {
+    int row;
+    int col;
 
-struct ticket {
-    int key;
-    int label;
-    friend CANN_ASC_STL_API bool operator==(ticket a, ticket b) { return a.key == b.key; }
-    friend CANN_ASC_STL_API bool operator<(ticket a, ticket b) { return a.key < b.key; }
-};
-#if __cplusplus >= 202002L
-struct ranked {
-    int key;
-    friend CANN_ASC_STL_API s::strong_ordering operator<=>(ranked a, ranked b)
+    friend __aicore__ bool operator==(TileCoordinate a, TileCoordinate b)
     {
-        using O = s::strong_ordering;
-        return a.key < b.key ? O::less : a.key > b.key ? O::greater : O::equal;
+        return a.row == b.row && a.col == b.col;
+    }
+
+    friend __aicore__ bool operator<(TileCoordinate a, TileCoordinate b)
+    {
+        return a.row < b.row || (a.row == b.row && a.col < b.col);
     }
 };
-#endif
 
-extern "C" __global__ __vector__ void example_compare_compare_strong_order_fallback(__gm__ int* out)
+__global__ void choose_coordinate(const int* coordinates, unsigned char* selected, unsigned count)
 {
-    const s::compare_strong_order_fallback cmp{};
-    ticket left{2, 7}, same{2, 8};
-    out[0] = cmp(left, ticket{4, 1}) == s::strong_ordering::less;
-    out[1] = cmp(left, same) == s::strong_ordering::equal;
-    out[2] = cmp(ticket{5, 0}, left) == s::strong_ordering::greater;
-#if __cplusplus >= 202002L
-    out[3] = cmp(ranked{5}, ranked{2}) == s::strong_ordering::greater;
-#else
-    out[3] = cmp(ticket{5, 0}, left) == s::strong_ordering::greater;
-#endif
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* pair = coordinates + 4 * i;
+    const TileCoordinate left{pair[0], pair[1]};
+    const TileCoordinate right{pair[2], pair[3]};
+    const auto order = asc::std::compare_strong_order_fallback{}(left, right);
+    selected[i] = order > 0 ? 1 : 0;
 }
 ```
 

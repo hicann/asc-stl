@@ -61,17 +61,22 @@ constexpr time_point<Clock, Duration>& operator-=(const duration& value);
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+输入为 Host 提供的距纪元毫秒数。将边界平移 250 毫秒。 输入 [1500, 2500, -1500]，按行输出 [1250, 2250, -1750]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_operator_minus_assign(const long long* input, long long* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::time_point<chrono::system_clock> value(chrono::system_clock::duration{100});
-    value -= chrono::system_clock::duration{1};
-    return value.time_since_epoch().count() == 99;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    edge -= Stamp::duration{250};
+    output[row] = static_cast<long long>(edge.time_since_epoch().count());
 }
 ```
 

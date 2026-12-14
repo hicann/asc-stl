@@ -55,20 +55,22 @@ Device compilation rejects an integral argument to `fabs` because this form wide
 
 ## Example
 
-`out` points to global memory with room for 3 `int` values. Instantiate the template with float and double, and call the separate fabsf entry with float. The double check is evaluated at compile time. Expected output: `[1, 1, 1]`.
+### SIMT · Flag floating-point residual outliers
+
+Residuals are stored in quarter units. Convert to floating point and flag magnitudes exceeding 1.5. One thread per entry maps `[-7,-6,6,9]` to `[1,0,0,1]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-constexpr bool double_fabs_ok = s::fabs(-2.5) == 2.5;
-
-extern "C" __global__ __vector__ void example_cstdlib_fabs(__gm__ int* out)
+__global__ void flag_outlier_residuals(const int* input, int* output, unsigned count)
 {
-    out[0] = s::fabs(-1.25f) == 1.25f;
-    out[1] = s::fabsf(-3.5f) == 3.5f;
-    out[2] = double_fabs_ok;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const float residual = static_cast<float>(input[i]) * 0.25f;
+    output[i] = asc::std::fabs(residual) > 1.5f;
 }
 ```
 

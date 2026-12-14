@@ -8,7 +8,7 @@ Provides the standard execution policy types and the corresponding constants
 #include <asc/std/execution>
 ```
 
-The four constants are `seq`, `par`, `par_unseq`, and `unseq`. A kernel can distinguish them by type. See [par](execution_par.md) for overload selection with a policy argument and [is_execution_policy](is_execution_policy.md) for the treatment of constants and references.
+The caller-defined kernels use these policy objects as scheduling parameters. [seq](execution_seq.md) carries a prefix across time rows, [par](execution_par.md) distributes independent rows across cores, and [par_unseq](execution_par_unseq.md) applies a masked vector operation within each row. [is_execution_policy](is_execution_policy.md) checks the policy type after removing qualifiers.
 
 ## API List
 

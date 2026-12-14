@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the floating-poin
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute grid locations under the current rounding direction
+
+Each SIMT thread processes one record. Example input [-1.25, 0, 2.75] yields approximately [-1, 0, 3]. The example uses round-to-nearest.
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_rintf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::rintf(2.0F);
-    return result == 2.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::rintf(x));
 }
 ```
 

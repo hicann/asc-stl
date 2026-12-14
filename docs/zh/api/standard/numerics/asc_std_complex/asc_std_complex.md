@@ -8,6 +8,8 @@
 #include <asc/std/complex>
 ```
 
+[conj](conj.md) 给出匹配滤波中的共轭系数，[polar](polar.md) 将幅相转换为 I/Q，[除法](operator_divide.md) 用激励频谱估计频率响应。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

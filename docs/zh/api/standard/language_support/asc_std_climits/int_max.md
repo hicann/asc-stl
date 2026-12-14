@@ -40,18 +40,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<int>::max()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过上界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：检查 32 位维度
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。为使用 32 位有符号维度的算子准备 shape。逐项检查 64 位无符号长度，小于等于 `INT_MAX` 时才转为 `int`，超出范围写错误标记 −1。输入 `[0,2147483647,2147483648]` 得到 `[0,2147483647,-1]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_int_max(__gm__ int* out)
+__global__ void narrow_shape_sizes(const unsigned long long* sizes, int* dims, unsigned count)
 {
-    using T = int;
-    const T edge = INT_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto length = sizes[i];
+    dims[i] = length <= static_cast<unsigned long long>(INT_MAX) ? static_cast<int>(length) : -1;
 }
 ```
 

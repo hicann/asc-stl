@@ -62,20 +62,22 @@ constexpr reference access(data_handle_type pointer, size_t index) const noexcep
 
 ## Example
 
-The following Host snippet completes the access within the lifetime of the underlying storage, returns a copy of the element value, and does not pass a reference to a local array element out of the function.
+One thread handles each tile. Each input row holds four integer features. Extract the third channel into a sparse feature stream.  Inputs [10,20,30,40], [50,60,70,80] yield [30, 70].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/array>
-#include <cstddef>
-#include <type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_default_accessor_access(const int* input, int* output, unsigned count)
 {
-    int data[4] = {1, 2, 3, 4};
-    asc::std::default_accessor<int> accessor;
-    accessor.access(data, 1) = 9;
-    return data[1] == 9 && accessor.access(data, 0) == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::default_accessor<const int>;
+    Features access;
+    const int* first = input + 4 * row;
+    output[row] = access.access(first, 2);
 }
 ```
 

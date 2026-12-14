@@ -60,20 +60,29 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Int supports equality and inequality comparisons. Record has a data member but declares no comparisons. Pointers to const int can still compare addresses. Expected output: `[1, 0, 1]`.
+### SIMT programming: Mark matching label pairs
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-
-extern "C" __global__ __vector__ void example_concepts_equality_comparable(__gm__ int* out)
+namespace concept_equality_comparable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::equality_comparable<int>;
-    out[1] = s::equality_comparable<Record>;
-    out[2] = s::equality_comparable<const int*>;
+    static_assert(asc::std::equality_comparable<T>);
+    return x == y ? 1 : 0;
+}
+}
+
+__global__ void apply_equality_comparable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_equality_comparable::select(left[i], right[i]);
+    }
 }
 ```
 

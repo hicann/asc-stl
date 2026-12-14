@@ -110,16 +110,23 @@ template <class ForwardIterator, class Size, class T>
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Detect a consecutive run of dropped samples
+
+A value of -1 means missing. Return the start of the first two-sample dropout. Use one thread per row in a one-dimensional grid. Input rows `[0, -1, -1, 2], [-1, 2, -1, 3]` produce `1, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_search_n(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::search_n(values, values + 8, 2, 3);
-    return result == values + 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::search_n(row, row + 4, 2, -1);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

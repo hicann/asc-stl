@@ -42,28 +42,26 @@
 
 ## 调用示例
 
-`out` 指向能容纳 8 个 `int` 的全局内存。按 8、16、32、64 位分组，每组先检查有符号类型，再检查无符号类型。每一项同时核对符号性及可表示位数；对有符号类型，将符号位加回 numeric_limits 的有效值位数。预期输出 `[1, 1, 1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：统计分块内的有效前缀
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。统计每个宽 300 的掩码行在行首连续有效的像素数。一个计数可能超过 255，选择至少能存 16 位的最小无符号整数类型作为输出元素。输入共 `300 × count` 项，输出按该目标 `sizeof(asc::std::uint_least16_t)` 分配 `count` 项。三行分别全部有效、前两项有效、首项无效时，输出为 `[300,2,0]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-template <class T, int Width, bool Signed>
-inline constexpr bool fits_width =
-    s::numeric_limits<T>::is_integer && s::numeric_limits<T>::is_signed == Signed &&
-    s::numeric_limits<T>::digits + (Signed ? 1 : 0) >= Width;
-
-extern "C" __global__ __vector__ void example_cstdint_least_width_types(__gm__ int* out)
+__global__ void run_lengths(const asc::std::uint8_t* active, asc::std::uint_least16_t* lengths, unsigned count)
 {
-    out[0] = fits_width<s::int_least8_t, 8, true>;
-    out[1] = fits_width<s::uint_least8_t, 8, false>;
-    out[2] = fits_width<s::int_least16_t, 16, true>;
-    out[3] = fits_width<s::uint_least16_t, 16, false>;
-    out[4] = fits_width<s::int_least32_t, 32, true>;
-    out[5] = fits_width<s::uint_least32_t, 32, false>;
-    out[6] = fits_width<s::int_least64_t, 64, true>;
-    out[7] = fits_width<s::uint_least64_t, 64, false>;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr unsigned width = 300;
+    const auto first = active + width * i;
+    asc::std::uint_least16_t run = 0;
+    while (run < width && first[run] != 0) {
+        ++run;
+    }
+    lengths[i] = run;
 }
 ```
 

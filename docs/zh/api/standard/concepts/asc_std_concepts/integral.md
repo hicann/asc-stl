@@ -60,29 +60,29 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 4 个 `int`。const 不影响 int 的整数分类。float 属浮点类型；bool 只有两个值，但也属于整数类型。 示例还用同一条件声明辅助函数 twice。支持原生概念时写作受约束模板参数，C++17 使用 enable_if_t。传入 int 值 4，写回 8。预期写入 `[1, 0, 1, 8]`。
+### SIMT 编程：匹配低位通道标签
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-#if defined(__cpp_concepts) && __cpp_concepts >= 201907L
-template <s::integral T>
-#else
-template <class T, s::enable_if_t<s::integral<T>, int> = 0>
-#endif
-CANN_ASC_STL_API constexpr T twice(T value)
+namespace concept_integral {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    return value + value;
+    static_assert(asc::std::integral<T>);
+    return (x & 3) == (y & 3) ? 1 : 0;
+}
 }
 
-extern "C" __global__ __vector__ void example_concepts_integral(__gm__ int* out)
+__global__ void apply_integral(const int* left, const int* right,
+                          int* result, unsigned count)
 {
-    out[0] = s::integral<const int>;
-    out[1] = s::integral<float>;
-    out[2] = s::integral<bool>;
-    out[3] = twice(4);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_integral::select(left[i], right[i]);
+    }
 }
 ```
 

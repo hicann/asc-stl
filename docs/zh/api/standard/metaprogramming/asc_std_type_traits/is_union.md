@@ -46,23 +46,32 @@ template<class T> struct is_union;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：读取有标签配置的索引成员
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较小候选值。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_union {
+union Slot { int index; float gain; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    union sample_union {
-        int value;
-    };
-    struct sample_struct {};
-    // 正例：union 定义的 sample_union 是联合体类型
-    static_assert(asc::std::is_union<sample_union>::value);
-    static_assert(asc::std::is_union_v<sample_union>);
-    // 反例：struct 与 int 都不是联合体类型
-    static_assert(!asc::std::is_union_v<sample_struct>);
-    static_assert(!asc::std::is_union_v<int>);
+    static_assert(asc::std::is_union<Slot>::value);
+    Slot slot{};
+    slot.index = x;
+    return slot.index < y ? slot.index : y;
+}
+}
+
+__global__ void run_is_union(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_union::evaluate(left[i], right[i]);
+    }
 }
 ```
 

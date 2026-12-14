@@ -38,24 +38,30 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏在 C++17 和 C++20 均取 1。用 char* 和 ptrdiff_t 构造结果对象，分别表示写入终点及完整文本长度。示例构造了写入 2 字节而完整长度为 5 的记录。预期写入 `[2, 5]`。
+描述符最多保存两个诊断字符。输入为完整文本宽度，以 format_to_n_result 分别记录实际写入终点和完整长度，从中输出可发布的字符数。 输入 [0, 1, 4]，输出 [0, 1, 2]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
 #include <asc/std/format>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_format_to_n_result(__gm__ int* out)
+__global__ void select_has_format_to_n_result(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
-    char buf[3]{};
-    s::format_to_n_result<char*> result{buf + 2, 5};
-    out[0] = static_cast<int>(result.out - buf);
-    out[1] = static_cast<int>(result.size);
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int total = input[row];
+    const int kept = total < 2 ? total : 2;
+#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+    char field[2];
+    asc::std::format_to_n_result<char*> result{field + kept, total};
+    output[row] = static_cast<int>(result.out - field);
+#else
+    output[row] = kept;
+#endif
 }
 ```
 

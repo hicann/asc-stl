@@ -44,20 +44,35 @@ template<class T1, class T2> struct is_assignable;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_assignable_v<int, int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Update a local reduction candidate
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_assignable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: an int lvalue can accept an int assignment
-    static_assert(asc::std::is_assignable<int&, int>::value);
-    static_assert(asc::std::is_assignable_v<int&, double>);
-    // Counterexample: an int rvalue is not assignable
-    static_assert(!asc::std::is_assignable_v<int, int>);
+    static_assert(asc::std::is_assignable<T&, short>::value);
+    T candidate{};
+    candidate = x;
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_assignable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_assignable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

@@ -135,59 +135,141 @@ shared_lock(const shared_lock&) = delete;
 
 ## 调用示例
 
-`out` 指向可容纳 11 个 `int` 的全局内存。ReaderState 是单线程示例类型，用计数记录加锁和解锁。涵盖全部六个可调用构造形式。默认构造为空；传 ReaderState& 立即加锁；defer_lock 只关联；try_to_lock 尝试一次，这里预设失败；adopt_lock 接管调用方已经取得的锁，没有再次加锁；传入右值包装器则转移所有权。复制构造已删除。所有 ReaderState 均比包装器活得更久。 第二次使用 try_to_lock 构造时底层状态可用，因此成功持有一份读锁，离开作用域后读者数归零。预期写入 `[1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0]`。
+### SIMT 编程：选择配置守卫的初始状态
+
+直接构造和移动构造转交主配置。延迟获取、接管和单次尝试构造分别展示另外三种进入读阶段的方式，默认构造保留一个空守卫。线程 0 和 1 分别读取同一系数，缩放各自样本。输入 [3,4,2,0] 输出 [6,8,0,0]。输入 [3,4,2,1] 输出 [3,4,0,-1]。
+
+使用一个含 32 个线程的一维线程块。 `state` 为两个对齐 int 的独立全局存储。状态为 -1 表示已为写者预留，非负数表示读者数。本例只读取配置，输出末两项记录所有守卫退出后的状态。
 
 ```cpp
 #include <asc/std/shared_mutex>
-#include <asc/std/type_traits>
+#include <asc/std/utility>
+#include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-struct ReaderState {
-    int readers = 0;
-    int unlocks = 0;
-    bool available = true;
-    CANN_ASC_STL_API void lock_shared() noexcept { ++readers; }
-    CANN_ASC_STL_API bool try_lock_shared() noexcept
+namespace shared_lock_shared_lock_coeff_simt_detail {
+struct Readers {
+    int* state;
+    CANN_ASC_STL_SIMT_API bool try_lock_shared() noexcept
     {
-        if (!available) return false;
-        ++readers;
-        return true;
+        asc::std::atomic_ref<int> count(*state);
+        int observed = count.load(asc::std::memory_order_relaxed);
+        while (observed >= 0) {
+            if (count.compare_exchange_strong(observed, observed + 1,
+                                              asc::std::memory_order_acquire,
+                                              asc::std::memory_order_relaxed)) {
+                return true;
+            }
+        }
+        return false;
     }
-    CANN_ASC_STL_API void unlock_shared() noexcept
+    CANN_ASC_STL_SIMT_API void lock_shared() noexcept
     {
-        --readers;
-        ++unlocks;
+        while (!try_lock_shared()) {}
+    }
+    CANN_ASC_STL_SIMT_API void unlock_shared() noexcept
+    {
+        asc::std::atomic_ref<int>(*state).fetch_sub(1, asc::std::memory_order_release);
     }
 };
-using Guard = s::shared_lock<ReaderState>;
 
-extern "C" __global__ __vector__ void example_shared_mutex_shared_lock_shared_lock(__gm__ int* out)
+CANN_ASC_STL_SIMT_API int calibrated(Readers& primary, Readers& spare, const int* coefficient, int sample)
 {
-    ReaderState direct_state, deferred_state, tried_state, adopted_state;
+    using Guard = asc::std::shared_lock<Readers>;
     Guard empty;
-    out[0] = empty.mutex() == nullptr && !empty.owns_lock();
-    Guard direct(direct_state);
-    out[1] = direct_state.readers;
-    Guard deferred(deferred_state, s::defer_lock);
-    out[2] = deferred.mutex() == &deferred_state && !deferred.owns_lock();
-    tried_state.available = false;
-    Guard tried(tried_state, s::try_to_lock);
-    out[3] = tried.owns_lock();
-    adopted_state.lock_shared();
-    Guard adopted(adopted_state, s::adopt_lock);
-    out[4] = adopted.owns_lock() && adopted_state.readers == 1;
-    Guard moved(static_cast<Guard&&>(direct));
-    out[5] = moved.mutex() == &direct_state && moved.owns_lock();
-    out[6] = direct.mutex() == nullptr && !direct.owns_lock();
-    out[7] = s::is_copy_constructible_v<Guard>;
-    ReaderState ready;
-    {
-        Guard success(ready, s::try_to_lock);
-        out[8] = success.owns_lock() && success.mutex() == &ready;
-        out[9] = ready.readers;
+    Guard direct(primary);
+    Guard moved(asc::std::move(direct));
+    Guard deferred(primary, asc::std::defer_lock);
+    deferred.lock();
+    primary.lock_shared();
+    Guard adopted(primary, asc::std::adopt_lock);
+    Guard tried(spare, asc::std::try_to_lock);
+    return !empty && !direct && moved && adopted && tried ? sample * *coefficient : sample;
+}
+}
+
+__global__ void shared_lock_shared_lock_coeff_simt(const int* input, int* output, int* state)
+{
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        state[0] = 0;
+        state[1] = input[3] ? -1 : 0;
     }
-    out[10] = ready.readers;
+    asc_syncthreads();
+    if (lane < 2) {
+        shared_lock_shared_lock_coeff_simt_detail::Readers primary{state}, spare{state + 1};
+        output[lane] = shared_lock_shared_lock_coeff_simt_detail::calibrated(primary, spare, input + 2, input[lane]);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[2] = state[0];
+        output[3] = state[1];
+    }
+}
+```
+
+### SIMD 编程：选择配置守卫的初始状态
+
+直接构造和移动构造转交主配置。延迟获取、接管和单次尝试构造分别展示另外三种进入读阶段的方式，默认构造保留一个空守卫。一个矢量核的标量控制端先按行汇总两个输入，再取得受保护的行和校准系数。输入 [4,3,-1,2,5,0] 输出 [35,5,0,0]。输入 [4,3,-1,2,5,1] 输出 [7,1,0,-1]。
+
+启动一个矢量核。 `state` 为两个对齐 int 的独立全局存储。状态为 -1 表示已为写者预留，非负数表示读者数。本例只读取配置，输出末两项记录所有守卫退出后的状态。
+
+```cpp
+#include <asc/std/shared_mutex>
+#include <asc/std/utility>
+#include "c_api/asc_simd.h"
+
+namespace shared_lock_shared_lock_coeff_simd_detail {
+struct Readers {
+    __gm__ int* state;
+    __aicore__ bool try_lock_shared() noexcept
+    {
+        int observed = asc_atomic_add(state, 0);
+        while (observed >= 0) {
+            const int prior = asc_atomic_cas(state, observed, observed + 1);
+            if (prior == observed) {
+                return true;
+            }
+            observed = prior;
+        }
+        return false;
+    }
+    __aicore__ void lock_shared() noexcept
+    {
+        while (!try_lock_shared()) {}
+    }
+    __aicore__ void unlock_shared() noexcept
+    {
+        asc_atomic_sub(state, 1);
+    }
+};
+
+__aicore__ int calibrated(Readers& primary, Readers& spare, __gm__ const int* coefficient, int sample)
+{
+    using Guard = asc::std::shared_lock<Readers>;
+    Guard empty;
+    Guard direct(primary);
+    Guard moved(asc::std::move(direct));
+    Guard deferred(primary, asc::std::defer_lock);
+    deferred.lock();
+    primary.lock_shared();
+    Guard adopted(primary, asc::std::adopt_lock);
+    Guard tried(spare, asc::std::try_to_lock);
+    return !empty && !direct && moved && adopted && tried ? sample * *coefficient : sample;
+}
+}
+
+__global__ __vector__ void shared_lock_shared_lock_coeff_simd(__gm__ const int* input, __gm__ int* output, __gm__ int* state)
+{
+    asc_atomic_exch(state, 0);
+    asc_atomic_exch(state + 1, input[5] ? -1 : 0);
+    shared_lock_shared_lock_coeff_simd_detail::Readers primary{state}, spare{state + 1};
+    for (unsigned row = 0; row < 2; ++row) {
+        const int sum = input[2 * row] + input[2 * row + 1];
+        output[row] = shared_lock_shared_lock_coeff_simd_detail::calibrated(primary, spare, input + 4, sum);
+    }
+    output[2] = asc_atomic_add(state, 0);
+    output[3] = asc_atomic_add(state + 1, 0);
 }
 ```
 

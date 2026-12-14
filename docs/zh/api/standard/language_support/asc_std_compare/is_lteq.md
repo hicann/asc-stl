@@ -60,22 +60,24 @@ constexpr bool is_lteq(partial_ordering value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数类型是 partial_ordering。依次检查 less、equivalent、greater、unordered 是否表示“小于或等价”。unordered 的结果是 0。最后两个参数分别由 strong_ordering 和 weak_ordering 转换为 partial_ordering。预期写入 `[1, 1, 0, 0, 1, 0]`。
+### SIMT 编程：筛选半径内的邻居
+
+输入是各点到中心的非负平方距离。每线程检查一点，平方距离不超过平方半径时写 1，包括恰好落在边界上的点。NaN 写 0。当平方半径为 4 时，输入 `[1,4,9,NaN]`，输出 `[1,1,0,0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_lteq(__gm__ int* out)
+__global__ void inside_radius(const float* squared_distances, unsigned char* neighbors, unsigned count, float radius_squared)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_lteq(P::less);
-    out[1] = s::is_lteq(P::equivalent);
-    out[2] = s::is_lteq(P::greater);
-    out[3] = s::is_lteq(P::unordered);
-    out[4] = s::is_lteq(s::strong_ordering::equal);
-    out[5] = s::is_lteq(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(squared_distances[i], radius_squared);
+    neighbors[i] = asc::std::is_lteq(order);
 }
 ```
 

@@ -65,16 +65,37 @@ The return type is determined per prototype (`long double`). Returns the signifi
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute block-floating mantissas
+
+Generate the operator reference on the Host. Example input [-8, 0, 6] yields approximately [-0.5, 0, 0.75].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_frexpl(const long double* input, long double* output, unsigned count)
 {
-    int exponent = 0;
-    const auto fraction = asc::std::frexpl(8.0L, &exponent);
-    return fraction == 0.5L && exponent == 4;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        int exponent;
+        output[i] = static_cast<T>(asc::std::frexpl(x,&exponent));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-8), T(0), T(6)};
+    const T expected[] = {T(-0.5), T(0), T(0.75)};
+    T output[3];
+    calculate_frexpl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

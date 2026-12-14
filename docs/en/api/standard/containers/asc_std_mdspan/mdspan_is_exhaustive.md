@@ -59,18 +59,32 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Dispatch by the mapping’s exhaustiveness. Report the last-column sum when the condition holds, or zero to request fallback. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [0, 0].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_mdspan_is_exhaustive(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4, 5, 6};
-    using Extents = asc::std::extents<asc::std::size_t, 2, 3>;
-    asc::std::mdspan<int, Extents> view(values);
-    return view.is_exhaustive();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    int total = 0;
+    if (tile.is_exhaustive()) {
+        for (int r = 0; r < tile.extent(0); ++r) {
+            total += tile(r, 2);
+        }
+    }
+    output[row] = total;
 }
 ```
 

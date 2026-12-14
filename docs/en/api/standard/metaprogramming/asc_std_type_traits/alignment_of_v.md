@@ -50,12 +50,57 @@ inline constexpr size_t alignment_of_v = alignment_of<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Select aligned buffer offsets
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::alignment_of_v<int>) == alignof(int));
+namespace traits_alignment_of_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    constexpr auto alignment = asc::std::alignment_of_v<T>;
+    return static_cast<T>(x % alignment == 0);
+}
+}
+
+__global__ void run_alignment_of_v(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_alignment_of_v::evaluate(left[i], right[i]);
+    }
+}
+```
+
+### SIMD programming: Select aligned tiles by byte offset
+
+Each vector core selects a row from an index table and transfers 32 contiguous bytes. The input must cover every referenced tile.
+
+```cpp
+#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void transfer_alignment_of_v(__gm__ float* input, __gm__ unsigned* offsets, __gm__ float* output)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    constexpr auto alignment = asc::std::alignment_of_v<float[8]>;
+    const unsigned delta = offsets[row];
+    if ((delta % alignment) != 0 || (delta % 32) != 0) {
+        return;
+    }
+    const unsigned first = delta / sizeof(float);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * 8, values, sizeof(values));
+    asc_sync();
+}
 ```
 
 ## Related APIs

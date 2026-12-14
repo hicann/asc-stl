@@ -46,16 +46,22 @@ using local_days = local_time<days>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Advance each local timeline boundary by one day. Inputs [-1, 0, 2] produce [0, 1, 3] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_local_days(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::local_days point{asc::std::chrono::days{7}};
-    return point.time_since_epoch().count() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Edge = asc::std::chrono::local_days;
+    const Edge start{asc::std::chrono::days{input[row]}};
+    const auto end = start + asc::std::chrono::days{1};
+    output[row] = static_cast<int>(end.time_since_epoch().count());
 }
 ```
 

@@ -36,22 +36,29 @@ Use `LDBL_EPSILON` without parentheses. On 950PR the expression has type `long d
 
 ## Constraints
 
-The example compares `long double` constants at compile time. The kernel stores the results as `int` values.
+The comparison threshold comes from the target floating-point format. The example specifies the layout of the encoded input.
 
 ## Example
 
-Run on one AI Core with space for two int values at out in global memory. The 950PR device compiler uses binary64 for long double. At namespace scope the first check compares the macro with its exact hexadecimal value, `0x1p-52L`. The second confirms that it is positive and below one. The kernel writes the two precomputed results. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Test calibration residuals at unit scale
+
+The input contains finite nonnegative, normalized residuals encoded as IEEE 754 words. Compare them with the gap from one to the next representable value and emit a convergence mask. The comparison is specific to unit scale. This kernel accepts a target long double with the precision and exponent range of binary64. On the tested 950PR configuration, input `[0x0, 0x3cafffffffffffff, 0x3cb0000000000000, 0x3cb0000000000001, 0x10000000000000]` produces `[1, 1, 1, 0, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool ldbl_epsilon_exact = LDBL_EPSILON == 0x1p-52L;
-constexpr bool ldbl_epsilon_range = LDBL_EPSILON > 0 && LDBL_EPSILON < 1;
-
-extern "C" __global__ __vector__ void example_cfloat_ldbl_epsilon(__gm__ int* out)
+__global__ void check_ldbl_epsilon(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = ldbl_epsilon_exact;
-    out[1] = ldbl_epsilon_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    static_assert(LDBL_MANT_DIG == DBL_MANT_DIG && LDBL_MAX_EXP == DBL_MAX_EXP &&
+                  LDBL_MIN_EXP == DBL_MIN_EXP);
+    constexpr double boundary = static_cast<double>(LDBL_EPSILON);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] <= encoding;
 }
 ```
 

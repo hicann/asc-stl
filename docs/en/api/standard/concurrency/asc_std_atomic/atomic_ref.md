@@ -51,17 +51,33 @@ template<class T> class atomic_ref;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Update an existing tile counter
+
+Threads 0 and 1 create separate atomic_ref views of the same global word. The first two outputs are the operation results and the last is the final state. Input [2,4,8] gives [2,6,14].
+
+Use one one-dimensional block of 32 threads and one separate, naturally aligned global int for state. After initialization all concurrent access uses atomic_ref.
 
 ```cpp
 #include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_ref_kernel(const int* input, int* output, int* state)
 {
-    int value = 1;
-    asc::std::atomic_ref<int> reference(value);
-    reference.store(4);
-    return value == 4;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        *state = input[0];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[0] = word.fetch_add(input[1], asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        const asc::std::atomic_ref<int> word(*state);
+        output[1] = word.fetch_add(input[2], asc::std::memory_order_relaxed);
+        output[2] = word.load();
+    }
 }
 ```
 

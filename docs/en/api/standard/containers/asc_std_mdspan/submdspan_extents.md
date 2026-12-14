@@ -71,20 +71,27 @@ constexpr auto submdspan_extents(const Extents& source, Slices... slices);
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Slice the extents of the last column to obtain the channel length. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [2, 2].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
+#include <asc/std/array>
 #include <asc/std/utility>
 
-bool example()
+__global__ void tensor_submdspan_extents(const int* input, int* output, unsigned count)
 {
-    using shape_type = asc::std::extents<asc::std::size_t, 4, 5>;
-    const auto interval = asc::std::submdspan_extents(shape_type{}, asc::std::full_extent,
-        asc::std::pair<int, int>{1, 4});
-    const auto selected = asc::std::submdspan_extents(shape_type{}, asc::std::full_extent, 2);
-    static_assert(decltype(selected)::rank() == 1);
-    return interval.extent(0) == 4 && interval.extent(1) == 3 && selected.extent(0) == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    const auto selected = asc::std::submdspan_extents(tile.extents(), asc::std::full_extent, 2);
+    output[row] = selected.extent(0);
 }
 ```
 

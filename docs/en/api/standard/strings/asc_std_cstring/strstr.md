@@ -81,26 +81,27 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. Both input overloads find ba at index one, returning char* for the writable input and const char* for the read-only input. An empty needle matches at the start, and a missing nonempty needle gives a null pointer. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Normalize filter labels
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Use separate 12-byte input and output slots; each input is terminated. Use the const overload to find `"op:"` and copy its suffix. The mutable overload locates the first `"old"` in the copy so it can be replaced with three characters of equal length. `["op:old","op:new","raw"]` yields `["new","new","raw"]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strstr(__gm__ int* out)
+__global__ void normalize_filter_labels(const char* specs, char* filters, unsigned count)
 {
-    char text[] = {'a', 'b', 'a', 'b', '\0'};
-    const char* read = text;
-    const char needle[] = {'b', 'a', '\0'};
-    const char empty[] = {'\0'};
-    const char missing[] = {'x', '\0'};
-    char* p = s::strstr(text, needle);
-    const char* q = s::strstr(read, needle);
-    out[0] = p == text + 1;
-    out[1] = q == read + 1;
-    out[2] = s::strstr(read, empty) == read;
-    out[3] = s::strstr(read, missing) == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto spec = specs + 12 * i;
+    const char* prefix = asc::std::strstr(spec, "op:");
+    auto filter = filters + 12 * i;
+    asc::std::strcpy(filter, prefix == nullptr ? spec : prefix + 3);
+    char* old = asc::std::strstr(filter, "old");
+    if (old != nullptr) {
+        asc::std::memcpy(old, "new", 3);
+    }
 }
 ```
 

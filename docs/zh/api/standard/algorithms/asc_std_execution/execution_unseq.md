@@ -46,25 +46,92 @@ inline constexpr unsequenced_policy unseq{};
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。`unseq` 是类型为 `const unsequenced_policy` 的策略常量。用 `auto` 按值复制后，副本的类型为 `unsequenced_policy`。示例用两个自定义的 `policy_id` 重载演示如何按策略类型选择函数，返回的数字是本例约定的标记。预期写入 `[1, 3, 4]`。
+### SIMD 编程：按列提取残差幅度
+
+启动两个向量核。调用方的 process 对该策略只使用核 0，一行内的有效列各自独立。计算取残差幅度。 策略标记由该内核解释，示例直接调用 Ascend C 向量指令。
+
+GM 基址至少按 32 字节对齐，每行占 64 个 float（256 字节），输入和输出各有 rows 个物理行。columns 为 1 到 64 时，掩码仅修改前 columns 列，最后一行也按完整物理行搬运；其余列保留第一路输入值。rows 或 columns 为零以及 columns 超过 64 时不写输出。MTE2 完成读取后 V 才计算，V 完成后 MTE3 写回；复用同一 UB 前等待上一行的 MTE3。 当 columns = 2，第一路两行分别以 [2,−3]、[1,4] 开头时，输出两行的有效列为 [2,3], [1,4]。 标量单元 S 只发起搬运和循环控制；UB 数据由 MTE 和 V 交接。内核返回前用 asc_sync 等待已发出的操作。
 
 ```cpp
 #include <asc/std/execution>
 #include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-__aicore__ inline int policy_id(s::execution::unsequenced_policy) { return 3; }
-__aicore__ inline int policy_id(s::execution::parallel_unsequenced_policy) { return 4; }
-
-extern "C" __global__ __vector__ void example_execution_execution_unseq(__gm__ int* out)
+namespace execution_unseq_simd_detail {
+__simd_vf__ inline void transform(__ubuf__ float* values, unsigned valid)
 {
-    using policy = s::execution::unsequenced_policy;
-    static_assert(s::is_same_v<decltype(s::execution::unseq), const policy>);
-    auto copy = s::execution::unseq;
-    out[0] = s::is_execution_policy_v<decltype(copy)>;
-    out[1] = policy_id(copy);
-    out[2] = policy_id(s::execution::par_unseq);
+    vector_bool active = asc_update_mask_b32(valid);
+    vector_float current, result;
+    asc_loadalign(current, values);
+    asc_abs(result, current, active);
+    asc_storealign(values, result, active);
+}
+
+template<class Policy>
+__aicore__ void process(Policy&&, __gm__ float* input,
+    __gm__ float* output, unsigned rows, unsigned columns)
+{
+    using Tag = asc::std::remove_cv_t<asc::std::remove_reference_t<Policy>>;
+    static_assert(asc::std::is_execution_policy_v<Tag>);
+    constexpr bool split_rows = asc::std::is_same_v<Tag, asc::std::execution::parallel_policy> ||
+        asc::std::is_same_v<Tag, asc::std::execution::parallel_unsequenced_policy>;
+    if ((!split_rows && block_idx != 0) || columns == 0 || columns > 64) {
+        return;
+    }
+    const unsigned first = split_rows ? static_cast<unsigned>(block_idx) : 0;
+    const unsigned stride = split_rows ? static_cast<unsigned>(block_num) : 1;
+    asc_init();
+    __ubuf__ float values[64];
+    for (unsigned long long row = first; row < rows; row += stride) {
+        const auto offset = 64 * row;
+        asc_copy_gm2ub(values, input + offset, sizeof(values));
+        asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+        transform(values, columns);
+        asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_copy_ub2gm(output + offset, values, sizeof(values));
+        asc_sync_notify(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);
+    }
+    asc_sync();
+}
+}
+
+__global__ __vector__ void execution_unseq_tiles_simd(__gm__ float* input,
+    __gm__ float* output, unsigned rows, unsigned columns)
+{
+    execution_unseq_simd_detail::process(asc::std::execution::unseq, input, output, rows, columns);
+}
+```
+
+### SIMT 编程：为量化前处理提取幅值
+
+计算各列绝对值，行内按逆序访问独立元素。输入值须可在 int 中取绝对值。输入 [-2,5,-4,3,-1,8] 输出 [2,5,4,3,1,8]。
+
+示例启动一个含 32 个线程的线程块，由线程按步长分配各行。 `process` 是本例提供的策略入口。工作项的分工由核函数实现，策略参数本身不启动工作项。
+
+```cpp
+#include <asc/std/execution>
+#include "simt_api/asc_simt.h"
+
+namespace execution_unseq_rows_simt_detail {
+CANN_ASC_STL_SIMT_API void process(asc::std::execution::unsequenced_policy, const int* row, int* dst)
+{
+    for (unsigned j = 3; j > 0; --j) {
+        const int x = row[j - 1];
+        dst[j - 1] = x < 0 ? -x : x;
+    }
+}
+}
+
+__global__ void execution_unseq_rows_simt(const int* input, int* output, unsigned rows)
+{
+    const unsigned first = blockIdx.x * blockDim.x + threadIdx.x;
+    const unsigned stride = blockDim.x * gridDim.x;
+    for (unsigned row = first; row < rows; row += stride) {
+        execution_unseq_rows_simt_detail::process(asc::std::execution::unseq, input + 3 * row, output + 3 * row);
+    }
 }
 ```
 

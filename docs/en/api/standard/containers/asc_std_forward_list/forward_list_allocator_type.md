@@ -54,36 +54,64 @@ using allocator_type = Allocator;
 
 ## Example
 
-The following Host snippet explicitly provides an allocator with rebinding capability; on the device side, an allocator callable at the target execution location must be used instead.
+Build one reverse traversal log per thread from four signed tile IDs. Ignore zero and prepend the magnitude of each nonzero ID. Supply RowArena-aligned GM workspace of at least count × sizeof(RowArena) bytes. Bind each row to separate allocation storage and report the first tile for dispatch, or zero for an empty row. Rows [-3,5,0,2], [0,0,0,0], [1,-4,-2,0] produce [2, 0, 2].
 
 ```cpp
 #include <asc/std/forward_list>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
+#include <asc/std/cstddef>
+
+struct RowArena {
+    alignas(16) unsigned char bytes[512];
+    asc::std::size_t next;
+    unsigned live;
+};
 
 template <class T>
-struct example_allocator : ::std::allocator<T> {
+struct RowAllocator {
     using value_type = T;
     using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
+    using size_type = asc::std::size_t;
     template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
-};
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+    struct rebind { using other = RowAllocator<U>; };
 
-using alias_type = typename asc::std::forward_list<int, example_allocator<int>>::allocator_type;
-static_assert(::std::is_same_v<alias_type, example_allocator<int>>);
+    RowArena* row;
+    CANN_ASC_STL_API explicit RowAllocator(RowArena* r) : row(r) {}
+    template <class U>
+    CANN_ASC_STL_API RowAllocator(const RowAllocator<U>& other) : row(other.row) {}
+    CANN_ASC_STL_API T* allocate(size_type n) noexcept
+    {
+        static_assert(alignof(T) <= alignof(RowArena));
+        const auto start = (row->next + alignof(T) - 1) & ~(alignof(T) - 1);
+        if (start > sizeof(row->bytes) || n > (sizeof(row->bytes) - start) / sizeof(T)) {
+            return nullptr;
+        }
+        row->next = start + n * sizeof(T);
+        ++row->live;
+        return reinterpret_cast<T*>(row->bytes + start);
+    }
+    CANN_ASC_STL_API void deallocate(T*, size_type) noexcept { --row->live; }
+};
+using Queue = asc::std::forward_list<int, RowAllocator<int>>;
+
+__global__ void tiles_allocator_type(const int* input, int* output, unsigned char* workspace, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* arena = ::new (workspace + row * sizeof(RowArena)) RowArena{};
+    Queue::allocator_type storage{arena};
+    Queue tasks{storage};
+    for (unsigned col = 0; col < 4; ++col) {
+        const int tile = input[4 * row + col];
+        if (tile < 0) {
+            tasks.push_front(-tile);
+        } else if (tile > 0) {
+            tasks.push_front(tile);
+        }
+    }
+    output[row] = tasks.empty() ? 0 : tasks.front();
+}
 ```
 
 ## Related APIs

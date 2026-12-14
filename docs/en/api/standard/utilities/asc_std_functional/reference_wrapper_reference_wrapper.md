@@ -71,17 +71,29 @@ No return value.
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+### SIMT programming: Borrow local calibration state
+
+The wrapper borrows data local to the current thread. The referent lives for every use of the wrapper.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_reference_wrapper_reference_wrapper {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int value = 3;
-    asc::std::reference_wrapper<int> reference(value);
-    reference.get() = 7;
-    return value == 7 && &reference.get() == &value;
+    int value = x;
+    asc::std::reference_wrapper<int> state(value);
+    state.get() += y;
+    return value;
+}
+}
+
+__global__ void apply_reference_wrapper_reference_wrapper(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_reference_wrapper_reference_wrapper::apply(input[i], parameter[i]);
+    }
 }
 ```
 

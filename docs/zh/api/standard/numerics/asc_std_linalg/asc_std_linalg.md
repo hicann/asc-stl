@@ -10,6 +10,8 @@
 #include <asc/std/linalg>
 ```
 
+[scaled](linalg_scaled.md) 展示从缩放视图读取校准权重，[conjugate_transposed](linalg_conjugate_transposed.md) 展示读取共轭转置系数并计算复二阶矩。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

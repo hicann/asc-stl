@@ -78,16 +78,23 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following example finds the value 3 in an integer array and checks the returned position and element value.
+### SIMT · Locate a requested class ID
+
+Return the first location of class 3, or four on a miss. Use one thread per row in a one-dimensional grid. Input rows `[1, 3, 2, 3], [0, 1, 2, 4]` produce `1, 4`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_find(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4, 5};
-    const auto result = asc::std::find(values, values + 5, 3);
-    return result == values + 2 && *result == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto it = asc::std::find(row, row + 4, 3);
+    output[i] = static_cast<int>(it - row);
 }
 ```
 

@@ -47,23 +47,59 @@ The denominator must be nonzero. This implementation takes the absolute value of
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The nested type rebuilds the ratio from its reduced integers. Although 6/−8 and −3/4 have equal numerical values, their original template arguments differ, so the original and reduced types differ. Zero reduces to ratio<0,1>. Normalizing again preserves the type. ratio_equal compares numerical values and therefore returns true for the original and normalized forms. Expected output: `[1, 0, 1, 1, 1]`.
+### SIMT programming: Reuse a normalized coordinate ratio
+
+The input contains continuous coordinates in a compressed feature map. Resolve the ratio at compile time, then scale the data by 3/4. Launch a one-dimensional grid over the actual element count. Extra threads return before accessing either buffer.
 
 ```cpp
 #include <asc/std/ratio>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_ratio_type(__gm__ int* out)
+__global__ void apply_ratio_type(const float* input, float* output, unsigned count)
 {
-    using input = s::ratio<6, -8>;
-    using reduced = input::type;
-    out[0] = s::is_same_v<reduced, s::ratio<-3, 4>>;
-    out[1] = s::is_same_v<input, reduced>;
-    out[2] = s::is_same_v<s::ratio<0, -8>::type, s::ratio<0>>;
-    out[3] = s::is_same_v<reduced::type, reduced>;
-    out[4] = s::ratio_equal<input, reduced>::value;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio<9, 12>::type;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD programming: Reuse a normalized coordinate ratio for tiled input
+
+The input contains continuous coordinates in a compressed feature map. Resolve the ratio at compile time, then scale the data by 3/4. Each core loads eight floats into local memory and multiplies the vector by one shared factor.
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_ratio_type_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_ratio_type_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio<9, 12>::type;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_ratio_type_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

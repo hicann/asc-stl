@@ -59,16 +59,25 @@ Returns `bool`: `true` when the comparison relation holds, `false` otherwise.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Compare keys with alternative encodings
+
+Each key supplies an alternative ID and value. Different alternatives order by declared index and matching alternatives by payload. One thread handles each record. Input `[[0,9,1,0],[0,2,0,2],[1,5,1,1]]` gives `[[1],[1],[0]]`.
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_operator_less_equal(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<int, float> left(2);
-    asc::std::variant<int, float> right(2);
-    return left <= right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    using Key = asc::std::variant<int, unsigned>;
+    const Key left = row[0] == 0 ? Key(row[1]) : Key(static_cast<unsigned>(row[1]));
+    const Key right = row[2] == 0 ? Key(row[3]) : Key(static_cast<unsigned>(row[3]));
+    output[i] = left <= right;
 }
 ```
 

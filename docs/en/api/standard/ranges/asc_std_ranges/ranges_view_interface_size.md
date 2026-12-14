@@ -89,21 +89,39 @@ No function parameters.
 
 ## Example
 
-The following Host snippet demonstrates the call with a concrete range or accessor; the underlying storage must remain valid during the call.
+### SIMT programming: Provide a view interface for borrowed sample windows
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
 
-decltype(auto) example()
+namespace row_view_interface_size {
+struct Row : asc::std::ranges::view_interface<Row> {
+    int* start;
+    int* finish;
+    CANN_ASC_STL_API Row(int* a, int* b) : start(a), finish(b) {}
+    CANN_ASC_STL_API int* begin() const { return start; }
+    CANN_ASC_STL_API int* end() const { return finish; }
+};
+
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::ranges::ref_view<int[4]> view(values);
-    return view.size();
+    Row view(data, data + length);
+    return view.size() == 0 ? 0 : *view.begin();
+}
 }
 
-bool verify_example()
+__global__ void process_view_interface_size(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
 {
-    return example() == 4;
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_view_interface_size::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

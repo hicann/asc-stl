@@ -50,17 +50,30 @@ struct in_fun_result;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 取得已消费的通道数和累积值
+
+函数对象累积已处理的通道值。从结果结构同时读取输入终点与函数对象中的和。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 10], [4, 7]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void consume_in_fun_result(const int* input, int* output, unsigned count)
 {
-    int values[] = {2, 4};
-    auto twice = [](int value) { return 2 * value; };
-    asc::std::ranges::in_fun_result<int*, decltype(twice)> result{values + 1, twice};
-    return *result.in == 4 && result.fun(3) == 6;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    struct Sum {
+        int total = 0;
+        CANN_ASC_STL_API void operator()(int x) { total += x; }
+    };
+    const asc::std::ranges::in_fun_result<int*, Sum> reduced =
+        asc::std::ranges::for_each(values, Sum{});
+    output[2 * i] = static_cast<int>(reduced.in - values);
+    output[2 * i + 1] = reduced.fun.total;
 }
 ```
 

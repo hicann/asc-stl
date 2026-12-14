@@ -46,16 +46,21 @@ using microseconds = duration<long long, micro>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each input gives one batch duration in microseconds. Forecast two identical batches and output the total in the same unit. Inputs [1, 3, 6] produce [2, 6, 12] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_microseconds(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::microseconds first{2}, second{3};
-    return (first + second).count() == 5;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::microseconds batch{input[row]};
+    const auto forecast = batch * 2;
+    output[row] = static_cast<int>(forecast.count());
 }
 ```
 

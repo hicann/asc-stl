@@ -59,45 +59,49 @@ struct compare_three_way {
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。需要 C++20。整数比较产生强序，在设备上的浮点比较产生偏序。正负零等价，NaN 与 1 无顺序，所列三种方向都不成立。自定义 rank 给出返回 weak_ordering 的 <=>，直接得到该类型的比较结果。预期写入 `[1, 1, 1, 1, 0, 1]`。
+### SIMT 编程：选择峰值并打破索引并列
+
+每条记录有两个候选峰，每个候选由浮点响应值和无符号输入索引组成。一个线程先比较两个响应，取响应较大者的索引。持平时再用同一个比较器比较整数索引，取较小者，使并列结果稳定。任一响应为 NaN 时返回 `0xffffffffu`，该值保留为无有效索引的标记。输入候选对 `[(3,9),(1,2)]`、`[(-0,7),(+0,3)]`、`[(NaN,1),(2,8)]`，输出 `[9,3,0xffffffff]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-struct rank {
-    int key;
-    friend CANN_ASC_STL_API s::weak_ordering operator<=>(rank a, rank b)
-    {
-        using W = s::weak_ordering;
-        return a.key < b.key ? W::less : a.key > b.key ? W::greater : W::equivalent;
-    }
+struct PeakCandidate {
+    float score;
+    unsigned index;
 };
 
-extern "C" __global__ __vector__ void example_compare_compare_three_way(__gm__ int* out)
+__global__ void select_peak_index(const PeakCandidate* peaks, unsigned* indices, unsigned count)
 {
-    const s::compare_three_way cmp{};
-    out[0] = cmp(-2, 0) < 0;
-    out[1] = cmp(3, 3) == 0;
-    out[2] = 0 < cmp(7, 1);
-    out[3] = cmp(-0.0F, 0.0F) == 0;
-    const auto unordered = cmp(__builtin_nanf(""), 1.0F);
-    out[4] = (unordered < 0) || (unordered == 0) || (0 < unordered);
-    out[5] = cmp(rank{5}, rank{1}) == s::weak_ordering::greater;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const PeakCandidate left = peaks[2 * i];
+    const PeakCandidate right = peaks[2 * i + 1];
+    const asc::std::compare_three_way compare{};
+    const auto order = compare(left.score, right.score);
+    if (order == asc::std::partial_ordering::unordered) {
+        indices[i] = 0xffffffffu;
+    } else if (order == 0) {
+        indices[i] = compare(left.index, right.index) < 0 ? left.index : right.index;
+    } else {
+        indices[i] = order > 0 ? left.index : right.index;
+    }
 }
 ```
 
-以下独立反例使用 C++17 编译；该语言模式未声明 compare_three_way。
+独立反例使用 C++17 编译。该语言模式仅可包含头文件，未声明 `asc::std::compare_three_way`。
 
 ```cpp
 #include <asc/std/compare>
 
-namespace s = asc::std;
-
 extern "C" __global__ __vector__ void rejected_example_compare_compare_three_way(__gm__ int* out)
 {
-    out[0] = s::compare_three_way{}(1, 2) < 0;
+    out[0] = asc::std::compare_three_way{}(1, 2) < 0;
 }
 ```
 

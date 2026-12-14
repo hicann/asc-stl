@@ -64,23 +64,23 @@ wchar_t* wcscat(wchar_t* destination, const wchar_t* source) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Append an axis suffix
+
+Stage the first three wide characters in a buffer with room for a suffix and terminator. Output the appended tag length. Use a one-dimensional grid with one thread per row. `[65,66,0,937,88,89]` gives `[4,5]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source)
+__global__ void append_axis_suffix(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscat(destination, source);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = L"ab";
-    const bool same = example(output, L"cd") == output;
-    const wchar_t expected[] = L"abcd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t row[6] = {input[3 * i], input[3 * i + 1], input[3 * i + 2], 0};
+    asc::std::wcscat(row, L":v");
+    output[i] = static_cast<int>(asc::std::wcslen(row));
 }
 ```
 

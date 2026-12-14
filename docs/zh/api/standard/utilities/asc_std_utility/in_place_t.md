@@ -46,17 +46,25 @@ struct in_place_t;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 直接构造工作区长度
+
+使用原位构造标签，将每个输入长度直接保存到 optional 的载荷中。 一维网格每线程处理一条。输入 `[[2],[8]]` 得到 `[[2],[8]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 #include <asc/std/optional>
 
-bool example()
+__global__ void tile_utility_in_place_t(const int* input, int* output, unsigned count)
 {
-    asc::std::in_place_t tag{};
-    asc::std::optional<int> value(tag, 7);
-    return value.has_value() && *value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    constexpr asc::std::in_place_t tag{};
+    const asc::std::optional<int> extent(tag, raw);
+    output[i] = *extent;
 }
 ```
 

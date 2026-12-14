@@ -47,21 +47,23 @@ On the 950PR Host and in both device modes, `asc::std::intmax_t` is an eight-byt
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. This argument-free macro supplies the format fragment for intmax_t. On 950PR, prefixing the percent sign builds %ld, three visible characters. The kernel inspects the format string. Expected output: `[3, 1]`.
+### SIMT programming: trace a signed source index
+
+To debug padded sampling, each thread owns one `intmax_t` source index. Only the thread with global index `selected` prints its value, so a padding sentinel of −1 remains visible. The adjacent strings `"%" PRIdMAX` form a decimal conversion that matches the argument type. Launch a one-dimensional grid covering `count` entries with device debug output enabled.
+
+For `source = [4, -1, 7]` and `selected = 1`, the message body is `source_index=-1`. An out-of-range selection produces no such message.
 
 ```cpp
 #include <asc/std/cinttypes>
+#include "simt_api/asc_simt.h"
+#include "utils/debug/asc_printf.h"
 
-namespace {
-constexpr char format_text[] = "%" PRIdMAX;
-constexpr int length = sizeof(format_text) - 1;
-constexpr bool matches = format_text[0] == '%' && format_text[1] == 'l' && format_text[2] == 'd';
-}
-
-extern "C" __global__ __vector__ void example_cinttypes_pridmax(__gm__ int* out)
+__global__ void trace_sample_index(const asc::std::intmax_t* source, unsigned count, unsigned selected)
 {
-    out[0] = length;
-    out[1] = matches;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count && i == selected) {
+        printf("source_index=%" PRIdMAX "\n", source[i]);
+    }
 }
 ```
 

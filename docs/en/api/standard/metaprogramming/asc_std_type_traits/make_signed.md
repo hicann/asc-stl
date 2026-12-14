@@ -47,18 +47,30 @@ template<class T> struct make_signed;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Represent signed sample offsets
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_make_signed {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: the corresponding signed type of unsigned int is int, and the top-level const is preserved
-    static_assert(asc::std::is_same_v<asc::std::make_signed_t<unsigned int>, int>);
-    static_assert(asc::std::is_same_v<typename asc::std::make_signed<const unsigned long>::type, const long>);
-    // Counterexample: make_signed_t<unsigned int> is not unsigned int itself
-    static_assert(!asc::std::is_same_v<asc::std::make_signed_t<unsigned int>, unsigned int>);
+    using Code = typename asc::std::make_signed<unsigned>::type;
+    const Code delta = static_cast<Code>(x) - static_cast<Code>(y);
+    return delta;
+}
+}
+
+__global__ void run_make_signed(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_make_signed::evaluate(left[i], right[i]);
+    }
 }
 ```
 

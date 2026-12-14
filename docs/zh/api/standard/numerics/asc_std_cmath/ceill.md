@@ -64,15 +64,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：计算采样窗口覆盖的上边界
+
+Host 侧为算子生成参考输出。 输入示例 [-1.25, 0.5, 2]，输出约为 [-1, 1, 2]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_ceill(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::ceill(2.25L);
-    return result == 3.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::ceill(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1.25), T(0.5), T(2)};
+    const T expected[] = {T(-1), T(1), T(2)};
+    T output[3];
+    calculate_ceill(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

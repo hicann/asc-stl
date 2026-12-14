@@ -47,30 +47,58 @@ inline constexpr double inv_sqrtpi = 0x1.20dd750429b6d11ae3a914fed7fep-1;
 
 ## Example
 
-The kernel writes four integers to `out` in global memory. The constant is the reciprocal of the square root of pi, approximately 0.56418958354775628. In this example, doubling the constant gives about 1.128. Both values are multiplied by 1000 and converted to int, discarding the fractional part. The double constant equals the 64-bit floating-point literal `0x1.20dd750429b6dp-1` and differs from the widened float value. Both comparisons are evaluated at compile time. Expected output: `[564, 1128, 1, 0]`.
+### SIMT programming: Normalize a Gaussian kernel for indexed samples
+
+The input holds samples of exp(−x²). One thread gathers one valid index and converts the value into unit-integral Gaussian density samples. The output follows the index order. For example, 0.5 produces approximately 0.282095.
 
 ```cpp
 #include <asc/std/numbers>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
+__global__ void normalize_gaussian_named_fp64(const float* input, const unsigned* indices,
+                    float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr float factor = static_cast<float>(asc::std::numbers::inv_sqrtpi);
+    output[i] = input[indices[i]] * factor;
+}
+```
 
-namespace {
-static_assert(s::is_same_v<decltype(s::numbers::inv_sqrtpi), const double>);
-constexpr double value = s::numbers::inv_sqrtpi;
-constexpr double result = 2 * value;
-constexpr bool exact_binary64 = value == 0x1.20dd750429b6dp-1;
-constexpr bool equals_widened_float = value == static_cast<double>(s::inv_sqrtpi_v<float>);
-constexpr int scaled_value = static_cast<int>(1000 * value);
-constexpr int scaled_result = static_cast<int>(1000 * result);
+### SIMD programming: Normalize a Gaussian kernel for contiguous tiles
+
+Each vector core processes eight contiguous floats containing samples of exp(−x²) and produces unit-integral Gaussian density samples. Pass one conversion factor to the vector-by-scalar multiply and store 32 bytes. For example, 0.5 yields approximately 0.282095.
+
+```cpp
+#include <asc/std/numbers>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_numbers_inv_sqrtpi_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-extern "C" __global__ __vector__ void example_numbers_numbers_inv_sqrtpi(__gm__ int* out)
+__global__ __vector__ void normalize_density_named_fp64(__gm__ float* input,
+                                           __gm__ float* output)
 {
-    out[0] = scaled_value;
-    out[1] = scaled_result;
-    out[2] = exact_binary64;
-    out[3] = equals_widened_float;
+    asc_init();
+    const unsigned tile = block_idx;
+    constexpr float gain = static_cast<float>(asc::std::numbers::inv_sqrtpi);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_numbers_inv_sqrtpi_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

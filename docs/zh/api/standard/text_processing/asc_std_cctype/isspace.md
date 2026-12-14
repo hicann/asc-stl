@@ -60,26 +60,25 @@ int isspace(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。水平制表符到回车的连续控制码以及空格都算空白。感叹号是可见字符。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[1, 1, 1, 0, 0, 0]`。
+### SIMT 编程 · 标记空白分词后的词首
+
+一段连续的 ASCII 文本按空白切词。非空白字节位于输入开头或紧跟空白时写 1。线程可读取当前字节的前驱，所以独立线程块交界处也能识别词首。使用一维网格覆盖 `count` 项。输入有 `count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isspace(__gm__ int* out)
+__global__ void mark_word_starts(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isspace('\t') != 0;
-    out[1] = s::isspace('\r') != 0;
-    out[2] = s::isspace(' ') != 0;
-    out[3] = s::isspace('!') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::isspace(high_byte) != 0;
-    out[5] = s::isspace(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = !asc::std::isspace(input[i]) && (i == 0 || asc::std::isspace(input[i - 1]));
 }
 ```
 
+`"a \tb\nc"` → `[1, 0, 0, 1, 0, 1]`。
 
 ## 关联API
 

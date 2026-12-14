@@ -50,19 +50,28 @@ template<class OffsetType, class ExtentType, class StrideType> struct strided_sl
 
 ## Example
 
-The following Host example samples every second element and checks the resulting dimension and values.
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Sample odd-numbered rows with stride two and sum the boundary channels of the sampled row. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [10, 100].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_strided_slice(const int* input, int* output, unsigned count)
 {
-    int values[6] = {10, 11, 12, 13, 14, 15};
-    asc::std::mdspan<int, asc::std::extents<int, 6>> source(values);
-    auto sampled = asc::std::submdspan(source, asc::std::strided_slice<int, int, int>{1, 5, 2});
-    auto empty = asc::std::submdspan(source, asc::std::strided_slice<int, int, int>{6, 0, 2});
-    return sampled.extent(0) == 3 && sampled(0) == 11 && sampled(1) == 13 &&
-        sampled(2) == 15 && sampled.stride(0) == 2 && empty.empty();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    const auto odd_rows = asc::std::submdspan(tile,
+        asc::std::strided_slice<int, int, int>{1, 1, 2}, asc::std::full_extent);
+    output[row] = odd_rows(0, 0) + odd_rows(0, 2);
 }
 ```
 

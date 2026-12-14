@@ -72,23 +72,61 @@ template<int = 0> void* memcpy(void* destination, const void* source, size_t cou
 
 ## 调用示例
 
-`out` 指向能容纳 5 个 `int` 的全局内存。从 const void* 源向独立的可写缓冲区复制 3 字节，零字节按原样复制，返回目标起点。函数模板也可写成 memcpy<>，此处长度为零，目标最后一个字节保留 4。预期写入 `[1, 6, 0, 9, 4]`。
+### SIMT 编程：读取未对齐的特征编号
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。记录由一个标志字节和一个按设备字节序存放的 32 位无符号编号组成。字段可能未按 4 字节对齐，将其字节复制到独立的局部 `unsigned` 对象后再取值。950PR 为小端，输入 `[1,0x34,0x12,0,0]` 得到编号 4660。输入和输出缓冲区相互独立。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_memcpy(__gm__ int* out)
+__global__ void extract_feature_id(const unsigned char* packets, unsigned* feature_ids, unsigned count)
 {
-    const unsigned char src[] = {6, 0, 9};
-    unsigned char dst[] = {1, 2, 3, 4};
-    void* result = s::memcpy(dst, src, 3);
-    s::memcpy<>(dst + 3, src, 0);
-    out[0] = result == dst;
-    for (int i = 0; i < 4; ++i) {
-        out[i + 1] = dst[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const auto field = packets + 5 * i + 1;
+    unsigned feature_id = 0;
+    asc::std::memcpy(&feature_id, field, sizeof(feature_id));
+    feature_ids[i] = feature_id;
+}
+```
+
+### SIMD 编程：解码分块增益
+
+分块元数据以 32 位 IEEE 754 位型传入每个增益。控制段用 `memcpy` 将局部整数对象的四个字节复制到局部 `float` 对象，保留位型，然后用小写向量接口逐元素缩放八个采样值。每个核负责 8 个 `float`，输入与输出独立，按 32 字节对齐。若每项输入为 3，两个块的增益位型分别为 `0x3F800000` 和 `0x40000000`，输出块分别全为 3 和 6。
+
+```cpp
+#include <asc/std/cstring>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void decode_tile_gain(__gm__ float* input, __gm__ unsigned* gain_bits,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const unsigned bits = gain_bits[tile];
+    float gain;
+    asc::std::memcpy(&gain, &bits, sizeof(gain));
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

@@ -8,6 +8,8 @@
 #include <asc/std/cwchar>
 ```
 
+[wcstok](wcstok.md) 用线程局部副本解析标签，[wmemmove](wmemmove.md) 处理重叠区域。设备的[字节转换](mbrtowc.md)使用固定 C 区域设置：区分有效字节、空字符和非法输入。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

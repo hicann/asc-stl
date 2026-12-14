@@ -63,19 +63,22 @@ size_t wcslen(const wchar_t* input) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 计算宽字符标签所需空间
+
+每个四码元槽包含一个零结尾标签，输出复制它需要的字节数，包含终止符。950PR 上 wchar_t 为 4 字节。 一维网格每线程处理一行。输入 `[65,66,0,0,20013,0,0,0]` 得到 `[12,8]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input)
+__global__ void size_label_output(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcslen(input);
-}
-
-bool verify_example()
-{
-    return example(L"abc") == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto units = asc::std::wcslen(input + 4 * i);
+    output[i] = static_cast<int>((units + 1) * sizeof(wchar_t));
 }
 ```
 

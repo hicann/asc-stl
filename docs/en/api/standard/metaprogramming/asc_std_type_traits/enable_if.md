@@ -57,19 +57,28 @@ template<class T> struct enable_if<true, T>;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Constrain an integer mask kernel
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the intersected masks.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_enable_if {
+template<class T, typename asc::std::enable_if<asc::std::is_integral_v<T>, int>::type = 0>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // When the condition is true, ::type is the specified type
-    static_assert(asc::std::is_same_v<asc::std::enable_if<true, int>::type, int>);
-    // The default type argument is void
-    static_assert(asc::std::is_same_v<asc::std::enable_if_t<true>, void>);
-    // Counterexample: the selected type is not any other type
-    static_assert(!asc::std::is_same_v<asc::std::enable_if_t<true, int>, long>);
+    return x & y;
+}
+}
+
+__global__ void run_enable_if(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_enable_if::evaluate(left[i], right[i]);
+    }
 }
 ```
 

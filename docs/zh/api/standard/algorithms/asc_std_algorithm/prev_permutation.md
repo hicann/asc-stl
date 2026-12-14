@@ -99,19 +99,24 @@ constexpr bool prev_permutation(BidirectionalIterator first, BidirectionalIterat
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 生成前一个通道访问次序
+
+就地向前回退一个字典序排列，最小排列回绕到最大排列。一维网格每线程处理一行。输入行 `[0, 2, 1], [0, 1, 2]` 的结果为 `[0, 1, 2], [2, 1, 0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_prev_permutation(const int* input, int* output, unsigned count)
 {
-    int values[4] = {1, 2, 3, 4};
-    const bool advanced = asc::std::prev_permutation(values, values + 4);
-    const int expected[4] = {4, 3, 2, 1};
-    if (advanced != false) return false;
-    for (int index = 0; index < 4; ++index) { if (values[index] != expected[index]) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    int order[3] = {row[0], row[1], row[2]};
+    asc::std::prev_permutation(order, order + 3);
+    asc::std::copy_n(order, 3, output + 3 * i);
 }
 ```
 

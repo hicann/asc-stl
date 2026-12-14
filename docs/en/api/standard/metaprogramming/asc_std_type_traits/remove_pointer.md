@@ -46,18 +46,30 @@ template<class T> struct remove_pointer;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Derive the local sample value type
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_remove_pointer {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: remove_pointer removes the top-level pointer, keeping the cv qualification of the pointed-to type
-    static_assert(asc::std::is_same_v<asc::std::remove_pointer_t<int*>, int>);
-    static_assert(asc::std::is_same_v<typename asc::std::remove_pointer<const float*>::type, const float>);
-    // Counterexample: the non-pointer type int stays unchanged
-    static_assert(asc::std::is_same_v<asc::std::remove_pointer_t<int>, int>);
+    using Sample = typename asc::std::remove_pointer<const T*>::type;
+    Sample baseline = y;
+    return x - baseline;
+}
+}
+
+__global__ void run_remove_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_remove_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

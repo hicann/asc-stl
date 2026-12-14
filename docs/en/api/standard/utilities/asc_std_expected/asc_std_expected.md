@@ -8,6 +8,8 @@ Provides types that express either a success result or an error value
 #include <asc/std/expected>
 ```
 
+[and_then](expected_and_then.md) chains validation and capacity calculation. [transform_error](expected_transform_error.md) maps diagnostic codes. Each thread owns its success or failure state.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

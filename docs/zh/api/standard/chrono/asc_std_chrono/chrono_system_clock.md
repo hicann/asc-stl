@@ -45,18 +45,26 @@ class system_clock;
 - 日历字段和计时值的运算可在Host与支持的AI Core编程模式使用；日期有效性由相应`ok()`成员判断。
 - 本类型提供时间点、计时单位和相关类型别名；可调用的时钟操作以对应成员说明为准。
 
+- 此头文件提供 `system_clock::time_point`、纳秒刻度与 `is_steady`。要在算子中处理系统时间，先在 Host 采集时间戳，再把刻度传给 Kernel。
+
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+输入为 Host 已采集的系统时间戳（纳秒）。在设备上将刻度封装为时间点，记录距纪元的刻度数。 输入 [0, 1709164800000000345, -1]，按行输出 [0, 1709164800000000345, -1]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_system_clock(const long long* input, long long* output, unsigned count)
 {
-    static_assert(!asc::std::chrono::system_clock::is_steady);
-    asc::std::chrono::system_clock::time_point epoch{};
-    return epoch.time_since_epoch().count() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Clock = asc::std::chrono::system_clock;
+    const Clock::rep raw = input[row];
+    const Clock::time_point report{Clock::duration{raw}};
+    output[row] = static_cast<long long>(report.time_since_epoch().count());
 }
 ```
 

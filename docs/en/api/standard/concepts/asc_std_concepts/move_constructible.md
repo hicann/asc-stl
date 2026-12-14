@@ -60,26 +60,31 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Handle can be move-constructed from an rvalue. A built-in array cannot be move-constructed as a whole. A const int can be constructed from a same-type rvalue by copying its value. Expected output: `[1, 0, 1]`.
+### SIMT programming: Move a reduction candidate
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Handle {
-    Handle() = default;
-    Handle(Handle&&) = default;
-    Handle& operator=(Handle&&) = default;
-    Handle(const Handle&) = delete;
-    Handle& operator=(const Handle&) = delete;
-};
-
-extern "C" __global__ __vector__ void example_concepts_move_constructible(__gm__ int* out)
+namespace concept_move_constructible {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::move_constructible<Handle>;
-    out[1] = s::move_constructible<int[2]>;
-    out[2] = s::move_constructible<const int>;
+    static_assert(asc::std::move_constructible<T>);
+    T source(x);
+    T candidate(static_cast<T&&>(source));
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void apply_move_constructible(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_move_constructible::select(left[i], right[i]);
+    }
 }
 ```
 

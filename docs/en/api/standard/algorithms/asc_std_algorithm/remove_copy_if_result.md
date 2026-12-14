@@ -52,14 +52,27 @@ When each field is convertible, the result can be converted by copying an lvalue
 
 ## Example
 
+### SIMT · Publish the written prefix and its length
+
+Use the returned output position to publish the valid prefix. The first four slots hold data padded with -1, and the last stores the written count. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[4, 2, 4, -1, 3], [1, 3, 2, 1, 4]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void consume_remove_copy_if_result(const int* input, int* output, unsigned count)
 {
-    int source[1]{}, output[1]{};
-    asc::std::ranges::remove_copy_if_result<int*, int*> result{source, output};
-    return result.in == source && result.out == output;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 5 * i;
+    const asc::std::ranges::remove_copy_if_result<int*, int*> result =
+        asc::std::ranges::remove_copy_if(values, dest, [](int x) { return x == 0; });
+    asc::std::fill(result.out, dest + 4, -1);
+    dest[4] = static_cast<int>(result.out - dest);
 }
 ```
 

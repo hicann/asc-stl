@@ -62,35 +62,53 @@ void reserve(size_type requested);
 
 ## 调用示例
 
-以下片段聚焦当前接口的调用；输入、资源和执行上下文须满足本页约束。
+每线程读取一行 4 个通道宽度，0 表示通道未启用。Host 提供至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的独立工作区，每行最多存 4 个宽度。收集前一次性预留四格，避免迁移进入同一工作区。输出有效宽度总和。 三行输入 [0,4,0,3]、[1,0,2,0]、[0,0,0,0] 的输出为 [7, 3, 0]。
 
 ```cpp
 #include <asc/std/vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    int slots[4];
+    bool used;
 };
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
 
-bool example()
+__global__ void widths_reserve(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::vector<int, example_allocator<int>>;
-    sequence values(example_allocator<int>{});
-    values.push_back(7);
-    values.reserve(16);
-    return values.capacity() >= 16 && values.size() == 1 && values[0] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    int width = 0;
+    for (int length : lengths) {
+        width += length;
+    }
+    output[row] = width;
 }
 ```
 

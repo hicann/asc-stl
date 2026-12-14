@@ -103,16 +103,24 @@ template <class ForwardIterator>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 求窗口极小和极大位置
+
+每行四个分数，输出最小值和最大值的通道编号。一维网格每线程处理一行。输入行 `[4, 1, 2, 5], [7, 9, 3, 4]` 的结果为 `[1, 3], [2, 1]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_minmax_element(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto result = asc::std::minmax_element(values, values + 8);
-    return result.first == values && result.second == values + 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto positions = asc::std::minmax_element(row, row + 4);
+    output[2 * i] = static_cast<int>(positions.first - row);
+    output[2 * i + 1] = static_cast<int>(positions.second - row);
 }
 ```
 

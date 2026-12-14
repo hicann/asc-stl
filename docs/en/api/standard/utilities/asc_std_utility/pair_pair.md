@@ -259,27 +259,24 @@ No return value.
 
 ## Example
 
-The pair-like overload first checks that the source is tuple-like before
-examining its elements. Non-tuple-like sources such as `int` do not participate;
-`is_constructible_v<pair<int, int>, int>` is false without an element-access error.
-Copying a pair or storing a pair reference in a tuple still uses the appropriate
-ordinary constructors, as required by tensor slicing helpers.
+### SIMT · Construct a range and copy it for scheduling
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Construct a range from an origin and length, copy it for scheduling and emit its endpoint. One thread handles each record. Input `[[2,5],[8,0]]` gives `[[7],[8]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair_pair(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, int> zero;
-    asc::std::pair<int, int> values(2, 4);
-    auto copy = values;
-    auto moved = asc::std::move(copy);
-    asc::std::pair<int, int> piecewise(asc::std::piecewise_construct,
-        asc::std::make_tuple(3), asc::std::make_tuple(5));
-    return zero.first == 0 && moved.first == 2 && moved.second == 4 && piecewise.first == 3 && piecewise.second == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const asc::std::pair<int, int> range(row[0], row[0] + row[1]);
+    const asc::std::pair<int, int> scheduled(range);
+    output[i] = scheduled.second;
 }
 ```
 

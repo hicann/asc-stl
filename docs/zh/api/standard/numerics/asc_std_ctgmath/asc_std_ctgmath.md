@@ -20,26 +20,61 @@
 
 ## 调用示例
 
-使用一个 SIMT 线程。`out` 指向全局内存，可写入 7 个 `int`。对于 −2，`abs` 和 `norm` 分别得到 2 和 4。复数 3+4i 的模的平方为 25。两个 `conj` 调用分别得到 −2+0i、3−4i。最后把复数的模（5）四舍五入到整数。预期写入 `[2, 4, 25, -2, 0, -4, 5]`。
+### SIMT 编程：逐样本计算幅度误差
+
+每个线程读取交错 I/Q 数组中的一个复数和对应的实数目标幅度。内层复数重载求模，外层实数重载求与目标幅度之差的绝对值。例如 3+4i 的目标幅度为 7，误差为 2。
 
 ```cpp
 #include <asc/std/ctgmath>
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_ctgmath_asc_std_ctgmath(int* out)
+__global__ void measure_iq_error(const float* iq, const float* amplitude,
+                                 float* error, unsigned count)
 {
-    const float scalar = -2.0f;
-    const s::complex<float> z(3.0f, 4.0f);
-    const auto real_conjugate = s::conj(scalar);
-    const auto complex_conjugate = s::conj(z);
-    out[0] = static_cast<int>(s::abs(scalar));
-    out[1] = static_cast<int>(s::norm(scalar));
-    out[2] = static_cast<int>(s::norm(z));
-    out[3] = static_cast<int>(real_conjugate.real());
-    out[4] = static_cast<int>(real_conjugate.imag());
-    out[5] = static_cast<int>(complex_conjugate.imag());
-    out[6] = static_cast<int>(s::abs(z) + 0.5f);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> x(iq[2 * i], iq[2 * i + 1]);
+    error[i] = asc::std::abs(asc::std::abs(x) - amplitude[i]);
+}
+```
+
+### SIMD 编程：按通道噪声设置功率下限
+
+每个向量核读取该通道噪声参考的实部和虚部，用模平方作为功率下限。一次搬入 8 个连续 float 功率值，在向量寄存器中逐元素取较大值后写回。噪声参考为 1+2i 时，小于 5 的功率值提升至 5。
+
+```cpp
+#include <asc/std/ctgmath>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void floor_tile(__ubuf__ float* tile, float floor)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values, minimum, result;
+    asc_loadalign(values, tile);
+    asc_duplicate_scalar(minimum, floor, active);
+    asc_max(result, values, minimum, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void floor_spectrum_power(__gm__ float* input, __gm__ float* iq, __gm__ float* output)
+{
+    asc_init();
+    const unsigned id = block_idx;
+    const float real = iq[2 * id];
+    const float imag = iq[2 * id + 1];
+    const asc::std::complex<float> noise(real, imag);
+    const float floor = asc::std::norm(noise);
+    __ubuf__ float tile[8];
+    asc_copy_gm2ub(tile, input + 8 * id, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    floor_tile(tile, floor);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * id, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

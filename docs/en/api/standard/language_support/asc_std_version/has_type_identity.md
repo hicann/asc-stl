@@ -38,23 +38,34 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. type_identity_t preserves both const and the reference in its argument. The resulting type matches const int& and differs from int. Expected output: `[1, 0]`.
+Use the width to deduce the template argument and convert the threshold to that type. Limit the tile to eight elements, using plain int comparison in the fallback. Inputs [3, 14, 0] produce [3, 8, 0].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_TYPE_IDENTITY
 #include <asc/std/type_traits>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_type_identity(__gm__ int* out)
+#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+template <class T>
+CANN_ASC_STL_API T capped_width(T width, asc::std::type_identity_t<T> limit)
 {
-    #if CANN_ASC_STL_HAS_TYPE_IDENTITY
-    using T = s::type_identity_t<const int&>;
-    out[0] = s::is_same_v<T, const int&>;
-    out[1] = s::is_same_v<T, int>;
-    #else
-    out[0] = -1;
-    #endif
+    return width < limit ? width : limit;
+}
+#endif
+
+__global__ void select_has_type_identity(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+    output[row] = capped_width(input[row], 8u);
+#else
+    output[row] = input[row] < 8 ? input[row] : 8;
+#endif
 }
 ```
 

@@ -46,16 +46,30 @@ template<class T> inline constexpr int is_placeholder_v = is_placeholder<T>::val
 
 ## Example
 
-The following Host example demonstrates this interface with concrete inputs and a checkable result.
+### SIMT programming: Bind the channel calibration parameter
+
+Bind the channel bias to an addition and supply the sample at invocation time.
 
 ```cpp
 #include <asc/std/functional>
+#include <asc/std/type_traits>
 
-bool example()
+namespace functional_is_placeholder_v {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    static_assert(asc::std::is_placeholder_v<decltype(asc::std::placeholders::_1)> == 1);
-    static_assert(asc::std::is_placeholder_v<int> == 0);
-    return true;
+    auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
+    using Slot = asc::std::remove_cv_t<decltype(asc::std::placeholders::_1)>;
+    static_assert(asc::std::is_placeholder_v<Slot> == 1);
+    return add_bias(x);
+}
+}
+
+__global__ void apply_is_placeholder_v(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_is_placeholder_v::apply(input[i], parameter[i]);
+    }
 }
 ```
 

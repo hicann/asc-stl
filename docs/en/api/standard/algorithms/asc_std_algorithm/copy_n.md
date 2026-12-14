@@ -72,17 +72,24 @@ constexpr OutputIterator copy_n(InputIterator first, Size count, OutputIterator 
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Extract three feature channels
+
+Keep the first three channels and zero the reserved fourth slot. Use one thread per row in a one-dimensional grid. Input rows `[9, 2, 6, 1], [0, 3, 0, 4]` produce `[9, 2, 6, 0], [0, 3, 0, 0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_copy_n(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::copy_n(values, 4, output);
-    return result == output + 4 && output[0] == 1 && output[3] == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::copy_n(row, 3, dest);
+    dest[3] = 0;
 }
 ```
 

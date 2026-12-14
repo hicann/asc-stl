@@ -58,28 +58,24 @@ static constexpr long long max() noexcept;
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 3 个 int 的全局内存。storage 是独立、对齐且能容纳 barrier<> 的 GM。max() 的返回类型是 long long，本实现返回 9223372036854775807。例中按上界构造对象，再一次登记相同数目的到达；wait 返回后置 1，说明上界计数的阶段已完成。这一数值表示计数范围。预期写入 `[1, 1, 1]`。
+### SIMT 编程：校验逻辑到达预算
+
+输入为非负逻辑分片数，以 64 位无符号数表示。每个线程检查一个分片数是否在屏障可表示的范围内。输入 [0,1,9223372036854775807,9223372036854775808] 输出 [1,1,1,0]。
+
+按一维网格启动至少与任务数相同的线程，输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
-#include <asc/std/limits>
-#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_barrier_barrier_max(int* out, void* storage)
+__global__ void check_phase_capacity(const unsigned long long* input, int* output, unsigned count)
 {
-    using gate = s::barrier<>;
-    constexpr long long limit = gate::max();
-    static_assert(s::is_same_v<decltype(gate::max()), long long>);
-    out[0] = limit == s::numeric_limits<long long>::max();
-    out[1] = limit >= 2;
-    auto* b = ::new (storage) gate(limit);
-    auto token = b->arrive(limit);
-    b->wait(static_cast<gate::arrival_token&&>(token));
-    out[2] = 1;
-    b->~gate();
+    const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < count) {
+        constexpr auto limit = static_cast<unsigned long long>(asc::std::barrier<>::max());
+        output[i] = input[i] <= limit;
+    }
 }
 ```
 

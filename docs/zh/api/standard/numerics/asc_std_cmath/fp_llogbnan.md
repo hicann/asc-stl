@@ -30,7 +30,7 @@
 
 `FP_LLOGBNAN`是兼容数值宏；当前头文件不提供llogb函数。
 
-该接口的可用位置为Host、AI Core SIMT编程。
+CANN 9.2.2 的 950PR 设备头未定义此宏。本例使用 Host 的 `<cmath>` 环境。
 
 标准语义参考：[cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath)。
 
@@ -53,16 +53,39 @@ constexpr auto nan_exponent = FP_LLOGBNAN;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### Host 编程：为异常幅度记录指数状态
+
+Host 侧为算子生成参考输出。 输入示例 [NaN, 0.5, 8]，输出约为 [-32, -1, 3]。
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/climits>
+#include <limits>
 
-#ifndef FP_LLOGBNAN
-#error "FP_LLOGBNAN is required by this public Header"
-#endif
-static_assert(FP_LLOGBNAN == LONG_MIN || FP_LLOGBNAN == LONG_MAX);
+void calculate_fp_llogbnan(const float* input, float* output, unsigned count)
+{
+    using T = float;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const bool exceptional = asc::std::isnan(x);
+        const long exponent_code = exceptional ? FP_LLOGBNAN : asc::std::ilogb(x);
+        output[i] = static_cast<T>(exponent_code == FP_LLOGBNAN ? T(-32) : static_cast<T>(exponent_code));
+    }
+}
+
+bool verify_example()
+{
+    using T = float;
+    const T input[] = {std::numeric_limits<T>::quiet_NaN(), T(0.5), T(8)};
+    const T expected[] = {T(-32), T(-1), T(3)};
+    T output[3];
+    calculate_fp_llogbnan(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
+}
 ```
 
 ## 关联API

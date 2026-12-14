@@ -46,18 +46,30 @@ template<class T> struct add_volatile;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：为校准样本构造访问类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_add_volatile {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // ::type 与 _t 都得到 volatile int
-    static_assert(asc::std::is_same_v<asc::std::add_volatile<int>::type, volatile int>);
-    static_assert(asc::std::is_same_v<asc::std::add_volatile_t<int>, volatile int>);
-    // 反例：加 volatile 后不等于 const int
-    static_assert(!asc::std::is_same_v<asc::std::add_volatile_t<int>, const int>);
+    using View = typename asc::std::add_volatile<T>::type;
+    View value = x;
+    return value - y;
+}
+}
+
+__global__ void run_add_volatile(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_add_volatile::evaluate(left[i], right[i]);
+    }
 }
 ```
 

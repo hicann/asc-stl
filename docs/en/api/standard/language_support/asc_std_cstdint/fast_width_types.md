@@ -42,28 +42,25 @@ The suffix is a minimum-width requirement. Use intN_t or uintN_t when an exact s
 
 ## Example
 
-The kernel writes 8 integers to `out` in global memory. The outputs follow widths 8, 16, 32 and 64, with the signed type first in each pair. Every slot checks signedness and the minimum number of representable bits. For a signed type the check adds the sign bit to the value-bit count from numeric_limits. Expected output is `[1, 1, 1, 1, 1, 1, 1, 1]`.
+### SIMT programming: Compute local channel energy
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Compute the energy of each group of four int8 channels. Use `int_fast32_t` and `uint_fast32_t` locally, then store `uint32_t` to preserve the output tensor layout. The sum of squares is at most 65536. The input has `4 × count` entries. Groups `[-128,-128,-128,-128]` and `[0,1,-2,3]` produce `[65536,14]`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-template <class T, int Width, bool Signed>
-inline constexpr bool fits_width =
-    s::numeric_limits<T>::is_integer && s::numeric_limits<T>::is_signed == Signed &&
-    s::numeric_limits<T>::digits + (Signed ? 1 : 0) >= Width;
-
-extern "C" __global__ __vector__ void example_cstdint_fast_width_types(__gm__ int* out)
+__global__ void energy_of_four(const asc::std::int8_t* channels, asc::std::uint32_t* energy, unsigned count)
 {
-    out[0] = fits_width<s::int_fast8_t, 8, true>;
-    out[1] = fits_width<s::uint_fast8_t, 8, false>;
-    out[2] = fits_width<s::int_fast16_t, 16, true>;
-    out[3] = fits_width<s::uint_fast16_t, 16, false>;
-    out[4] = fits_width<s::int_fast32_t, 32, true>;
-    out[5] = fits_width<s::uint_fast32_t, 32, false>;
-    out[6] = fits_width<s::int_fast64_t, 64, true>;
-    out[7] = fits_width<s::uint_fast64_t, 64, false>;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::uint_fast32_t sum = 0;
+    for (unsigned c = 0; c < 4; ++c) {
+        const asc::std::int_fast32_t sample = channels[4 * i + c];
+        sum += static_cast<asc::std::uint_fast32_t>(sample * sample);
+    }
+    energy[i] = static_cast<asc::std::uint32_t>(sum);
 }
 ```
 

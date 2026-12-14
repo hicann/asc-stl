@@ -42,28 +42,29 @@ Each group provides the signed minimum, signed maximum and unsigned maximum. The
 
 ## Example
 
-The kernel writes 12 integers to `out` in global memory. Outputs are grouped by widths 8, 16, 32 and 64. Each triple compares the signed lower bound, signed upper bound and unsigned upper bound with numeric_limits of the matching type. Expected output is `[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]`.
+### SIMT programming: Choose a fixed-width storage field
+
+Use a one-dimensional grid covering `count` tasks, with one task per active thread. Choose the smallest signed fixed-width field that can store each input losslessly and record the width in bits. The `int64_t` input fits the final choice. `[-129,-128,127,128,32767,32768,INT32_MIN,INT64_MIN]` produces `[16,8,8,16,16,32,32,64]`. For unsigned fields, check for a nonnegative value and the corresponding `UINTN_MAX`.
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_exact_width_limits(__gm__ int* out)
+__global__ void pick_storage_width(const asc::std::int64_t* values, asc::std::uint8_t* widths, unsigned count)
 {
-    out[0] = INT8_MIN == s::numeric_limits<s::int8_t>::lowest();
-    out[1] = INT8_MAX == s::numeric_limits<s::int8_t>::max();
-    out[2] = UINT8_MAX == s::numeric_limits<s::uint8_t>::max();
-    out[3] = INT16_MIN == s::numeric_limits<s::int16_t>::lowest();
-    out[4] = INT16_MAX == s::numeric_limits<s::int16_t>::max();
-    out[5] = UINT16_MAX == s::numeric_limits<s::uint16_t>::max();
-    out[6] = INT32_MIN == s::numeric_limits<s::int32_t>::lowest();
-    out[7] = INT32_MAX == s::numeric_limits<s::int32_t>::max();
-    out[8] = UINT32_MAX == s::numeric_limits<s::uint32_t>::max();
-    out[9] = INT64_MIN == s::numeric_limits<s::int64_t>::lowest();
-    out[10] = INT64_MAX == s::numeric_limits<s::int64_t>::max();
-    out[11] = UINT64_MAX == s::numeric_limits<s::uint64_t>::max();
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto value = values[i];
+    if (value >= INT8_MIN && value <= INT8_MAX) {
+        widths[i] = 8;
+    } else if (value >= INT16_MIN && value <= INT16_MAX) {
+        widths[i] = 16;
+    } else if (value >= INT32_MIN && value <= INT32_MAX) {
+        widths[i] = 32;
+    } else {
+        widths[i] = 64;
+    }
 }
 ```
 

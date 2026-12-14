@@ -61,24 +61,82 @@ void* operator new[](__SIZE_TYPE__, void* ptr) noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 6 个 `int` 的全局内存。调用方提供能容纳三个 int 的对齐字节区。直接调用 operator new[] 返回起始地址；随后用数组 placement new 初始化三个 int，依次读到 −1、0、4。最后在同一区域构造零元素数组，只比较返回地址。预期写入 `[1, 1, -1, 0, 4, 1]`。
+### SIMD 编程：在给定存储中展开分块元素
+
+在调用方提供的空间构造两个元素并求和。有效数量为零时用零长度 placement new[]，直接返回零。数量范围为 0 到 2。输入 [3,2,9,0] 输出 [7,0]。
+
+输入将各分块的两个 int 连续存放，输出每块一个结果；两者独立且首地址按 32 字节对齐。每个矢量核把最多 8 对输入一次搬入 UB，在本核处理记录后批量写回。11 个分块启动 2 个核，分别处理 8 对和 3 对，尾核只写 3 个结果。
 
 ```cpp
 #include <asc/std/new>
+#include "c_api/asc_simd.h"
 
-extern "C" __global__ __vector__ void example_new_operator_new_array(__gm__ int* out)
+namespace operator_new_array_tiles_simd_detail {
+__aicore__ int process(int a, int b)
 {
-    alignas(int) unsigned char storage[3 * sizeof(int)];
-    void* address = static_cast<void*>(storage);
-    void* returned = ::operator new[](sizeof(storage), address);
-    out[0] = returned == address;
-    int* values = ::new (returned) int[3]{-1, 0, 4};
-    out[1] = static_cast<void*>(values) == address;
-    out[2] = values[0];
-    out[3] = values[1];
-    out[4] = values[2];
-    int* empty = ::new (address) int[0];
-    out[5] = static_cast<void*>(empty) == address;
+    alignas(int) unsigned char bytes[2 * sizeof(int)];
+    void* address = ::operator new[](sizeof(bytes), static_cast<void*>(bytes));
+    if (b == 0) {
+        int* empty = ::new (address) int[0];
+        return empty == address ? 0 : -1;
+    }
+    int* expanded = ::new (address) int[2]{a, a + 1};
+    return b == 1 ? expanded[0] : expanded[0] + expanded[1];
+}
+}
+
+__global__ __vector__ void operator_new_array_tiles_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    const unsigned first = 8 * block_idx;
+    if (first >= tiles) { return; }
+    const unsigned count = tiles - first < 8 ? tiles - first : 8;
+    __ubuf__ int pairs[16];
+    __ubuf__ int results[8];
+    asc_copy_gm2ub_align(pairs, input + 2 * first, 2 * count * sizeof(int));
+    asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+
+    for (unsigned i = 0; i < count; ++i) {
+        results[i] = operator_new_array_tiles_simd_detail::process(pairs[2 * i], pairs[2 * i + 1]);
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + first, results, count * sizeof(int));
+    asc_sync();
+}
+```
+
+### SIMT 编程：在给定存储中展开分块元素
+
+在调用方提供的空间构造两个元素并求和。有效数量为零时用零长度 placement new[]，直接返回零。数量范围为 0 到 2。输入 [3,2,9,0] 输出 [7,0]。
+
+每个 SIMT 线程处理一个分块，网格覆盖 tiles 个分块。 每个分块读取连续两个 int，所有局部记录均归该次调用所有。空输入只需传入 tiles = 0。
+
+```cpp
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+namespace operator_new_array_tiles_simt_detail {
+CANN_ASC_STL_SIMT_API int process(int a, int b)
+{
+    alignas(int) unsigned char bytes[2 * sizeof(int)];
+    void* address = ::operator new[](sizeof(bytes), static_cast<void*>(bytes));
+    if (b == 0) {
+        int* empty = ::new (address) int[0];
+        return empty == address ? 0 : -1;
+    }
+    int* expanded = ::new (address) int[2]{a, a + 1};
+    return b == 1 ? expanded[0] : expanded[0] + expanded[1];
+}
+}
+
+__global__ void operator_new_array_tiles_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = operator_new_array_tiles_simt_detail::process(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

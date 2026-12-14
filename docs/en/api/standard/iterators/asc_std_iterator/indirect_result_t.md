@@ -46,19 +46,88 @@ template<class Fp, class ...Its> using indirect_result_t = invoke_result_t<Fp, i
 
 ## Example
 
-The following Host snippet instantiates the interface on this page with concrete iterator or container types.
+### SIMD programming: Process a tile using iterator capabilities
+
+Deduce the gain projection’s result type and store the doubled first sample in that type. The vector-core controller sums the tile results. Input [6,2,5,3,1,7,4,2] gives [14].
+
+Launch one vector core with a 32-byte aligned GM input address. MTE2 transfers two records (eight integers) into UB, and the scalar controller waits before consuming them. If one record remains, read its four elements directly. Provide one output integer.
 
 ```cpp
 #include <asc/std/iterator>
+#include "c_api/asc_simd.h"
 
-#include <asc/std/type_traits>
+namespace indirect_result_t_tile_simd_detail {
+struct Gain {
+    __aicore__ int operator()(int sample) const { return 2 * sample; }
+};
 
-struct example_unary { int operator()(int value) const { return value + 1; } };
-
-void example()
+__aicore__ int tile_score(int (&row)[4])
 {
-    using selected = asc::std::indirect_result_t<example_unary, int*>;
-    static_assert(asc::std::is_same_v<selected, int>);
+    using Weighted = asc::std::indirect_result_t<Gain, int*>;
+    Weighted value = Gain{}(*row);
+    return value;
+}
+}
+
+__global__ __vector__ void indirect_result_t_tile_simd(__gm__ int* input, __gm__ int* output, unsigned tiles)
+{
+    asc_init();
+    __ubuf__ int staged[8];
+    int sum = 0;
+    const unsigned paired = tiles - tiles % 2;
+    for (unsigned tile = 0; tile < paired; tile += 2) {
+        asc_copy_gm2ub(staged, input + 4ULL * tile, sizeof(staged));
+        asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);
+        for (unsigned half = 0; half < 2; ++half) {
+            int row[4];
+            for (unsigned j = 0; j < 4; ++j) { row[j] = staged[4 * half + j]; }
+            sum += indirect_result_t_tile_simd_detail::tile_score(row);
+        }
+        asc_sync_notify(PIPE_S, PIPE_MTE2, EVENT_ID1);
+        asc_sync_wait(PIPE_S, PIPE_MTE2, EVENT_ID1);
+    }
+    if (paired < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * paired + j]; }
+        sum += indirect_result_t_tile_simd_detail::tile_score(row);
+    }
+    output[0] = sum;
+    asc_sync();
+}
+```
+
+### SIMT programming: Process a tile using iterator capabilities
+
+Deduce the gain projection’s result type and store the doubled first sample in that type. Each thread writes its own tile result. Input [6,2,5,3,1,7,4,2] gives [12,2].
+
+Launch enough threads to cover tiles; each owns a private four-element array. Use the iterators only during the lifetime of that tile’s local data.
+
+```cpp
+#include <asc/std/iterator>
+#include "simt_api/asc_simt.h"
+
+namespace indirect_result_t_tile_simt_detail {
+struct Gain {
+    CANN_ASC_STL_SIMT_API int operator()(int sample) const { return 2 * sample; }
+};
+
+CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+{
+    using Weighted = asc::std::indirect_result_t<Gain, int*>;
+    Weighted value = Gain{}(*row);
+    return value;
+}
+}
+
+__global__ void indirect_result_t_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        int row[4];
+        for (unsigned j = 0; j < 4; ++j) { row[j] = input[4ULL * tile + j]; }
+        output[tile] = indirect_result_t_tile_simt_detail::tile_score(row);
+    }
 }
 ```
 

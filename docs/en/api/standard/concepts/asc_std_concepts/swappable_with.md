@@ -66,18 +66,32 @@ T and U are the two types being checked together. Each may carry const, volatile
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Two int lvalues can be swapped. Plain int arguments are forwarded as rvalues in this check and cannot act as targets for the int swap. The last pair has unequal array lengths. Expected output: `[1, 0, 0]`.
+### SIMT programming: Align adjacent upper endpoints
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_swappable_with(__gm__ int* out)
+namespace concept_swappable_with {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::swappable_with<int&, int&>;
-    out[1] = s::swappable_with<int, int>;
-    out[2] = s::swappable_with<int(&)[2], int(&)[3]>;
+    static_assert(asc::std::swappable_with<T&, T&>);
+    if (x < y) {
+        asc::std::ranges::swap(x, y);
+    }
+    return x;
+}
+}
+
+__global__ void apply_swappable_with(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_swappable_with::select(left[i], right[i]);
+    }
 }
 ```
 

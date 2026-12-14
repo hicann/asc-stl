@@ -50,13 +50,41 @@ inline constexpr bool enable_borrowed_range = false;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Select a row operation supported by its range
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
 
-static_assert(asc::std::ranges::enable_borrowed_range<asc::std::ranges::ref_view<int[3]>>);
-static_assert(!asc::std::ranges::enable_borrowed_range<int[3]>);
+namespace row_enable_borrowed_range {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+{
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    static_assert(asc::std::ranges::enable_borrowed_range<Row>);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_enable_borrowed_range(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_enable_borrowed_range::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## Related APIs

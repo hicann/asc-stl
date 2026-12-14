@@ -44,23 +44,35 @@ template<class T> struct is_copy_assignable;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::is_copy_assignable_v<const int>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：更新局部归约候选
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回较大候选值。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_copy_assignable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_copy {};
-    struct no_copy { no_copy& operator=(const no_copy&) = delete; };
-    // 正例：int 与 sample_copy 都可拷贝赋值
-    static_assert(asc::std::is_copy_assignable<int>::value);
-    static_assert(asc::std::is_copy_assignable_v<sample_copy>);
-    // 反例：const int 与删除了拷贝赋值运算符的 no_copy 不可拷贝赋值
-    static_assert(!asc::std::is_copy_assignable_v<const int>);
-    static_assert(!asc::std::is_copy_assignable_v<no_copy>);
+    static_assert(asc::std::is_copy_assignable<T>::value);
+    T candidate{};
+    candidate = x;
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_copy_assignable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_copy_assignable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

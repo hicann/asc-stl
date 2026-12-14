@@ -61,33 +61,30 @@ These macros are defined in both C++17 and C++20. Include `<asc/std/version>` to
 
 ## Example
 
-Run on one AI Core with global memory for at least 20 int values at `out`. Each slot receives the revision in the order listed above. Expected on Ascend 950 in both C++17 and C++20: `[201603, 201505, 201902, 201304, 201411, 202106, 201703, 201806, 201309, 202011, 201603, 201510, 201606, 201603, 201711, 201402, 201304, 201806, 201811, 201411]`.
+Derive a writable accumulator type from the read-only input reference and double each row width. Select this implementation by its minimum revision. Inputs [1, 3, 7] produce [2, 6, 14].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if defined(CANN_ASC_STL_LIB_remove_cvref) && CANN_ASC_STL_LIB_remove_cvref >= 201711L
+#include <asc/std/type_traits>
+#endif
 
-extern "C" __global__ __vector__ void example_version_type_revision_macros(__gm__ int* out)
+__global__ void select_type_revision_macros(const int* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(CANN_ASC_STL_LIB_apply);
-    out[1] = static_cast<int>(CANN_ASC_STL_LIB_bool_constant);
-    out[2] = static_cast<int>(CANN_ASC_STL_LIB_bounded_array_traits);
-    out[3] = static_cast<int>(CANN_ASC_STL_LIB_integral_constant_callable);
-    out[4] = static_cast<int>(CANN_ASC_STL_LIB_invoke);
-    out[5] = static_cast<int>(CANN_ASC_STL_LIB_invoke_r);
-    out[6] = static_cast<int>(CANN_ASC_STL_LIB_is_invocable);
-    out[7] = static_cast<int>(CANN_ASC_STL_LIB_is_nothrow_convertible);
-    out[8] = static_cast<int>(CANN_ASC_STL_LIB_is_null_pointer);
-    out[9] = static_cast<int>(CANN_ASC_STL_LIB_is_scoped_enum);
-    out[10] = static_cast<int>(CANN_ASC_STL_LIB_is_swappable);
-    out[11] = static_cast<int>(CANN_ASC_STL_LIB_logical_traits);
-    out[12] = static_cast<int>(CANN_ASC_STL_LIB_make_from_tuple);
-    out[13] = static_cast<int>(CANN_ASC_STL_LIB_not_fn);
-    out[14] = static_cast<int>(CANN_ASC_STL_LIB_remove_cvref);
-    out[15] = static_cast<int>(CANN_ASC_STL_LIB_tuple_element_t);
-    out[16] = static_cast<int>(CANN_ASC_STL_LIB_tuples_by_type);
-    out[17] = static_cast<int>(CANN_ASC_STL_LIB_type_identity);
-    out[18] = static_cast<int>(CANN_ASC_STL_LIB_unwrap_ref);
-    out[19] = static_cast<int>(CANN_ASC_STL_LIB_void_t);
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int& width = input[row];
+#if defined(CANN_ASC_STL_LIB_remove_cvref) && CANN_ASC_STL_LIB_remove_cvref >= 201711L
+    using Count = asc::std::remove_cvref_t<decltype(width)>;
+    Count doubled = width;
+    doubled += width;
+    output[row] = doubled;
+#else
+    output[row] = width + width;
+#endif
 }
 ```
 

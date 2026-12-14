@@ -46,21 +46,31 @@ template<class T, class Arg> struct is_trivially_assignable;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Update a local reduction candidate
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the larger candidate. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_trivially_assignable {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct custom_assign {
-        custom_assign& operator=(const custom_assign&) { return *this; }
-    };
-    // Positive example: an int lvalue accepting an int assignment is a trivial assignment
-    static_assert(asc::std::is_trivially_assignable<int&, int>::value);
-    static_assert(asc::std::is_trivially_assignable_v<int&, int>);
-    // Counterexample: assignment of a class with a user-provided copy assignment operator is not trivial
-    static_assert(!asc::std::is_trivially_assignable_v<custom_assign&, const custom_assign&>);
+    static_assert(asc::std::is_trivially_assignable<T&, short>::value);
+    T candidate{};
+    candidate = x;
+    return candidate < y ? y : candidate;
+}
+}
+
+__global__ void run_is_trivially_assignable(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_trivially_assignable::evaluate(left[i], right[i]);
+    }
 }
 ```
 

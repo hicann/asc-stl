@@ -47,26 +47,28 @@ template<> struct is_error_condition_enum<errc> : true_type {};
 
 ## 调用示例
 
-以一个 AI Core 执行，out 指向可写 4 个 int 的全局内存。errc 命中显式特化；int 和 const errc 均使用默认模板。最后将已特化的特征对象转换为 bool。预期写入 `[1, 0, 0, 1]`。
+### SIMT 编程 · 筛出需要扩大输出缓冲区的记录
+
+上游文本格式化算子为每条记录写一个 `asc::std::errc`。下游按目标错误条件生成掩码，以便单独重试。模板用 `is_error_condition_enum` 约束条件类型；`errc` 已由本头注册。
 
 ```cpp
+#include <asc/std/cstddef>
 #include <asc/std/system_error>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_system_error_is_error_condition_enum(__gm__ int* out)
+template<class Condition>
+__global__ void select_retry_records(const Condition* conditions, Condition target,
+                                     unsigned* retry, unsigned count)
 {
-    using Trait = s::is_error_condition_enum<s::errc>;
-    static_assert(s::is_same_v<Trait::value_type, bool>);
-    static_assert(s::is_same_v<Trait::type, s::true_type>);
-    static_assert(Trait{}() == Trait::value);
-    out[0] = s::is_error_condition_enum<s::errc>::value;
-    out[1] = s::is_error_condition_enum<int>::value;
-    out[2] = s::is_error_condition_enum<const s::errc>::value;
-    out[3] = static_cast<bool>(s::is_error_condition_enum<s::errc>{});
+    static_assert(asc::std::is_error_condition_enum<Condition>::value, "expected an error condition");
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    retry[i] = conditions[i] == target;
 }
 ```
+
+以 `asc::std::errc` 实例化并传入 `asc::std::errc::value_too_large`。一维网格的每个线程处理一个记录，输入和输出各有 `count` 项。成功、输出空间不足、参数无效三种输入对应掩码 `[0, 1, 0]`。
 
 ## 关联API
 

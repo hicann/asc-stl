@@ -67,22 +67,24 @@ template<class Integer> constexpr byte operator<<(byte lhs, Integer shift) noexc
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 4 个 `int`。左操作数为 byte，移位数为 int。结果 0xc0 表示左移两位后保留的低八位。运算返回新的 byte，原值仍为 240。另以 unsigned int 传入位移量 0、8。0 保留 129；8 在 unsigned int 的有效位宽内，转换回一个 8 位字节后结果为 0。预期依次写入 `[192, 240, 129, 0]`。
+### SIMT 编程：合并两个四位量化值
+
+每个线程处理相邻的两个量化值，各在 0 到 15 之间。第一项占输出字节的高 4 位，第二项占低 4 位。输入 `[10, 3, 0, 15]` 输出 `[0xa3, 0x0f]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `2 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_shift_left(__gm__ int* out)
+__global__ void pack_uint4_pair(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte result = (value << 2);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
-    s::byte edge{0x81};
-    out[2] = s::to_integer<int>(edge << 0u);
-    out[3] = s::to_integer<int>(edge << 8u);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte high{input[2 * i]};
+    const asc::std::byte low{input[2 * i + 1]};
+    output[i] = asc::std::to_integer<unsigned char>((high << 4) | low);
 }
 ```
 

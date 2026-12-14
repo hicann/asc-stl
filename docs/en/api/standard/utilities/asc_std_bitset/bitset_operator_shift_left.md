@@ -41,7 +41,6 @@ Member of: [`asc::std::bitset`](bitset.md).
 constexpr bitset<Size> operator<<(size_t shift) const noexcept;
 ```
 
-
 ## Parameters
 
 **Function Parameters**
@@ -62,20 +61,23 @@ constexpr bitset<Size> operator<<(size_t shift) const noexcept;
 
 ## Example
 
-The following Host snippet demonstrates a concrete call with an 8-bit bitset; indices must be within the valid range.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Use the low three bits of the second word as a channel offset. Shift the requested mask toward higher positions, dropping bits that leave the eight-bit field. Rows (15,6), (255,255), (0,1) yield [192, 128, 0].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-decltype(auto) example(asc::std::bitset<8>& bits)
+__global__ void channels_bitset_operator_shift_left(const unsigned* input, unsigned* output, unsigned count)
 {
-    return (bits << 1);
-}
-
-bool verify_example()
-{
-    asc::std::bitset<8> bits(3u);
-    return example(bits).to_ulong() == 6u;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    Channels route = requested;
+    const unsigned distance = input[2 * row + 1] & 7u;
+    output[row] = (route << distance).to_ulong();
 }
 ```
 

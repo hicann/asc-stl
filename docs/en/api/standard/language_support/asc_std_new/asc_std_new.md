@@ -8,9 +8,9 @@ Construct a single object or array in caller-supplied storage. The header also p
 #include <asc/std/new>
 ```
 
-See [operator_new](operator_new.md) for a kernel call and its output. The first argument is a byte count. The second is a void* to storage with enough space and alignment for record. Calling the function returns that address. The placement new expression starts the object lifetime there. After ending the first lifetime, construct the second record in the same storage and use launder to read −4.
+[Placement new](operator_new.md) and [placement new[]](operator_new_array.md) construct tile records and elements in caller-provided local storage. [launder](launder.md) recovers the replacement record, and [nothrow](nothrow.md) selects a fallible channel lookup.
 
-Both placement allocation functions belong to the global namespace. The Host uses the system <new>. SIMD supplies device implementations, and SIMT uses the runtime’s placement allocation support. The alignment and tag types, tag constants and launder belong to asc::std.
+In the SIMD examples each vector core loads up to eight pairs of tile metadata into UB and writes the valid results in one transfer after the object or tag operation. In the SIMT examples each thread handles one tile.
 
 ## API List
 

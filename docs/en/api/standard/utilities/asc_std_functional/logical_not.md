@@ -46,14 +46,27 @@ template<class T = void> struct logical_not;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Invert validity flags
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_logical_not {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::logical_not<int>{}(0);
+    const asc::std::logical_not<int> operation{};
+    return operation(x);
+}
+}
+
+__global__ void apply_logical_not(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_logical_not::apply(input[i], parameter[i]);
+    }
 }
 ```
 

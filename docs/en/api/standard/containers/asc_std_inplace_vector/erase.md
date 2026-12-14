@@ -50,17 +50,28 @@ This page declares no free function return value; the replacement member erase_i
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each thread handles four routing scores in one row. Negative scores are invalid. Use the supported erase_if member to remove zero-score routes and report the remaining count. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [3, 0, 2].
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_free_erase(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(2) || !values.try_push_back(3)) return false;
-    const auto removed = values.erase_if([](int value) { return value == 2; });
-    return removed == 1 && values.size() == 1 && values[0] == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    scores.erase_if([](int s) { return s == 0; });
+    output[row] = static_cast<int>(scores.size());
 }
 ```
 

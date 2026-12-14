@@ -75,15 +75,59 @@ template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：保留方向符号生成路由掩码
+
+每个 SIMT 线程处理一项记录。 输入示例 [-1, -0, 3]，输出约为 [1, 1, 0]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_signbit(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::signbit(-1.0F);
-    return result == true;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::signbit(x));
+}
+```
+
+### SIMD 编程：校准连续通道块
+
+每个向量核读取一个通道系数，在控制代码中判定系数的类别或符号，将得到的实数增益应用到 8 个连续 float。
+
+```cpp
+#include <asc/std/cmath>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_signbit_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_signbit_gain(__gm__ float* input, __gm__ float* scales,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const float scale = scales[tile];
+    const float gain = asc::std::signbit(scale) ? -1.0f : 1.0f;
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_signbit_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

@@ -47,14 +47,31 @@ using type = add_lvalue_reference_t<T>;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：为校准样本构造访问类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = typename asc::std::add_lvalue_reference<int>::type;
-static_assert(asc::std::is_same_v<result_type, int&>);
-static_assert(asc::std::is_same_v<asc::std::add_lvalue_reference_t<void>, void>);
+namespace traits_add_lvalue_reference_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using View = typename asc::std::add_lvalue_reference<T>::type;
+    View value = x;
+    return value - y;
+}
+}
+
+__global__ void run_add_lvalue_reference_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_add_lvalue_reference_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

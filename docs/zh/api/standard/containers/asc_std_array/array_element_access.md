@@ -51,32 +51,59 @@ constexpr const_pointer data() const noexcept;
 
 ## 调用示例
 
-单个 AI Core 执行，out 指向全局内存中 7 个可写 int。三次写入把初始元素更新为 4、8、6。只读引用从同一存储区读取这些值。后续输出检查底层地址、零长度数组的两个 data 重载，以及元素带 volatile 时的引用与指针类型。预期输出为 `[4, 8, 6, 1, 1, 1, 1]`。
+### SIMD 编程
+
+为两块输入补左右边界。控制段用可写的 front()、back() 修改首尾两个映射位置，用只读下标查表。4 个输出块依次为左、左、右、右。
+
+每个块有 8 个连续的 `unsigned`。输入和输出是独立的 32 字节对齐缓冲区，每个输出块启动一个核。搬入完成后才由 MTE3 写回该块。
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_element_access(__gm__ int* out)
+__global__ __vector__ void replicate_border_tiles(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    s::array<int, 3> values{{1, 2, 3}};
-    const auto& read = values;
-    values.front() = 4;
-    values[1] = 8;
-    values.back() = 6;
-    out[0] = read.front();
-    out[1] = read[1];
-    out[2] = read.back();
-    out[3] = values.data() == values.elements && read.data() == &read[0];
-    s::array<int, 0> empty{};
-    const auto& read_empty = empty;
-    out[4] = empty.data() == nullptr && read_empty.data() == nullptr;
-    s::array<volatile int, 1> v{{7}};
-    const auto& cv = v;
-    out[5] = s::is_same_v<decltype(v.front()), volatile int&>;
-    out[6] = s::is_same_v<decltype(cv.data()), const volatile int*>;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    asc::std::array<unsigned, 4> map{{0, 0, 1, 0}};
+    map.front() = map[1];
+    map.back() = map[2];
+    const auto& read = map;
+    const unsigned source = read[tile];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT 编程
+
+每个线程处理一个 RGB 像素，通过可写 data() 将三个通道存入数组，通过只读 front()、下标和 back() 按 BGR 写出。输入 [1, 2, 3, 4, 5, 6] 得到 [3, 2, 1, 6, 5, 4]。data() 指向数组首元素，与非空数组的 elements 存储相同。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/array>
+
+__global__ void swap_rb(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 3> pixel{};
+    const auto base = i * pixel.size();
+    for (unsigned c = 0; c < pixel.size(); ++c) {
+        pixel.data()[c] = input[base + c];
+    }
+    const auto& channels = pixel;
+    output[base] = channels.back();
+    output[base + 1] = channels[1];
+    output[base + 2] = channels.front();
 }
 ```
 

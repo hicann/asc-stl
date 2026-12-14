@@ -8,6 +8,8 @@ Provides a type-safe union object that holds one current value among multiple al
 #include <asc/std/variant>
 ```
 
+[get_if](get_if.md) probes for an active alternative. [visit](visit.md) consumes parameters with different encodings. The [host recovery example](variant_valueless_by_exception.md) handles a valueless variant.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

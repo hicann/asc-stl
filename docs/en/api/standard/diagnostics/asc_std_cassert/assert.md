@@ -44,26 +44,59 @@ Each inclusion of `<asc/std/cassert>` uses the current definition of `NDEBUG`. A
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. Without NDEBUG, the first expression increments evaluations to one and succeeds. With NDEBUG it is skipped, leaving zero. The mode-specific check writes one in either build. The second condition is true and 12 divided by 4 gives three. The counter is used only to observe evaluation. Expected output: `[1, 3]`.
+### SIMD programming · pack strided feature rows
+
+Each input row holds eight valid floats and begins `stride` elements after the previous row. Use separate 32-byte-aligned input and output buffers and launch one core per row. The control code checks that the stride is at least eight and divisible by eight before copying the row to the packed output with `asc_copy_gm2ub` and `asc_copy_ub2gm`.
 
 ```cpp
 #include <asc/std/cassert>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-extern "C" __global__ __vector__ void example_cassert_assert(__gm__ int* out)
+__global__ __vector__ void pack_rows(__gm__ float* src, __gm__ float* dst, unsigned stride)
 {
-    int evaluations = 0;
-    assert(++evaluations == 1);
-    #if defined(NDEBUG)
-    out[0] = evaluations == 0;
-    #else
-    out[0] = evaluations == 1;
-    #endif
-    const int samples = 4;
-    assert(samples > 0);
-    out[1] = 12 / samples;
+    constexpr unsigned width = 8;
+    const bool valid_stride = stride >= width && stride % width == 0;
+    assert(valid_stride);
+    if (!valid_stride) {
+        return;
+    }
+
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    __ubuf__ float tile[width];
+    asc_copy_gm2ub(tile, src + row * stride, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(dst + row * width, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 
+For two rows with `stride = 16` and values `0…7` and `16…23` at their starts, the output is `[0…7, 16…23]`. An invalid stride triggers the enabled assertion. With `NDEBUG`, the explicit branch still returns before the copy.
+
+### SIMT programming · gather feature values
+
+The `features` buffer holds `feature_count` floats. The separate `indices` and `output` buffers each have `count` elements. Launch at least `count` threads in one dimension. Each thread checks one index so an invalid index produced upstream can be diagnosed in a debug build.
+
+```cpp
+#include <asc/std/cassert>
+#include <asc/std/cstddef>
+
+__global__ void gather_features(const float* features, const unsigned* indices,
+                                float* output, unsigned feature_count, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned index = indices[i];
+    assert(index < feature_count);
+    output[i] = index < feature_count ? features[index] : 0.0f;
+}
+```
+
+With `features = [0.5, 2, 4]` and `indices = [2, 0]`, the output is `[4, 0.5]`. An index of 3 fails an enabled assertion. With `NDEBUG`, that position receives 0 without reading `features[3]`.
 
 ## Related APIs
 

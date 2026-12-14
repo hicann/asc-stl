@@ -60,22 +60,24 @@ constexpr bool is_lteq(partial_ordering value) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The parameter is a partial_ordering. The first four calls ask whether less, equivalent, greater and unordered mean “less or equivalent”. For unordered the result is 0. The last two calls implicitly convert a strong equal and a weak greater result to partial_ordering. Expected output: `[1, 1, 0, 0, 1, 0]`.
+### SIMT programming: Select neighbors within a radius
+
+The input holds nonnegative squared distances to a center point. Each thread checks one point and includes the boundary where squared distance equals squared radius. NaN is excluded. With squared radius 4, input `[1,4,9,NaN]` gives `[1,1,0,0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_lteq(__gm__ int* out)
+__global__ void inside_radius(const float* squared_distances, unsigned char* neighbors, unsigned count, float radius_squared)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_lteq(P::less);
-    out[1] = s::is_lteq(P::equivalent);
-    out[2] = s::is_lteq(P::greater);
-    out[3] = s::is_lteq(P::unordered);
-    out[4] = s::is_lteq(s::strong_ordering::equal);
-    out[5] = s::is_lteq(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(squared_distances[i], radius_squared);
+    neighbors[i] = asc::std::is_lteq(order);
 }
 ```
 

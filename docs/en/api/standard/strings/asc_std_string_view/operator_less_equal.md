@@ -65,16 +65,23 @@ Returns `bool`, which is `true` when the comparison relation holds and `false` o
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT Select keys inside an inclusive range
+
+A record holds a two-character ASCII key followed by its group’s upper bound. The global interval is [A0, Z9]. Each thread checks the lower bound, the per-record upper bound and the validity of that upper bound. Equality at the boundaries is accepted. (A0,A0), (H2,H1), (M0,Z9), (00,Z9) yield [1, 0, 1, 0].
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void select_key_in_bounds(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("2");
-    return (left <= right) && (left <= "2") && ("2" <= right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view key(row, 2);
+    const asc::std::string_view limit(row + 2, 2);
+    output[i] = "A0" <= key && key <= limit && limit <= "Z9";
 }
 ```
 

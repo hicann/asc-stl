@@ -59,16 +59,24 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取年、月、星期（周日为 0）。在进入日历调度表前验证规则，合法写 1，非法写 0。 输入 [2024, 2, 4, 2025, 2, 5, 2025, 13, 8]，按行输出 [1, 1, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_last_ok(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year_month_weekday_last value{asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::weekday_last{asc::std::chrono::weekday{4}}};
-    return value.ok();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[3 * row];
+    const unsigned month = static_cast<unsigned>(input[3 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[3 * row + 2]);
+    using Rule = asc::std::chrono::year_month_weekday_last;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[asc::std::chrono::last]};
+    output[row] = rule.ok() ? 1 : 0;
 }
 ```
 

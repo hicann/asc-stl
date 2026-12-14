@@ -60,20 +60,30 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Int and int* support default initialization, copying and equality. Record supports the first two operations but has no equality comparison. Expected output: `[1, 0, 1]`.
+### SIMT programming: Replace an empty label with a fallback
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Record { int id; };
-
-extern "C" __global__ __vector__ void example_concepts_regular(__gm__ int* out)
+namespace concept_regular {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::regular<int>;
-    out[1] = s::regular<Record>;
-    out[2] = s::regular<int*>;
+    static_assert(asc::std::regular<T>);
+    T identity{};
+    return x == identity ? y : x;
+}
+}
+
+__global__ void apply_regular(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_regular::select(left[i], right[i]);
+    }
 }
 ```
 

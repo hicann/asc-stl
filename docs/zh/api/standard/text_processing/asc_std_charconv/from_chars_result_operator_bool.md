@@ -54,23 +54,26 @@ explicit asc::std::from_chars_result::operator bool() const noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：为可用的数值字段生成掩码
+
+一个线程检查一个 3 字符的整数特征。结果的布尔转换表示成功解析了数字前缀，再比较停止位置才能判定它是否覆盖整个字段。记录 `["042", "42x", "x42"]` 的掩码为 `[1, 0, 0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-template <class Object, class... Args>
-decltype(auto) example(Object& object, Args&&... args)
+__global__ void mark_complete_fields(const char* fields, unsigned char* complete, unsigned count)
 {
-    return object.operator bool(static_cast<Args&&>(args)...);
-}
-
-bool verify_example()
-{
-    char storage[2] = {};
-    asc::std::from_chars_result success{storage, asc::std::errc{}};
-    asc::std::from_chars_result failure{storage, asc::std::errc::invalid_argument};
-    return example(success) && !example(failure);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = fields + 3 * i;
+    int feature = 0;
+    const auto parsed = asc::std::from_chars(first, first + 3, feature);
+    complete[i] = parsed && parsed.ptr == first + 3;
 }
 ```
 

@@ -74,16 +74,39 @@ constexpr atomic(T value) noexcept;
 
 ## 调用示例
 
-以下Host片段演示原子操作；设备端对象须放在本页规定的有效内存空间。
+### SIMT 编程：维护分块有效元素数
+
+先默认构造并读取零值，再于原地址以输入计数构造，下一线程读取后加上新增项数。输入 [2,3] 输出 [0,5]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_atomic_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> zero{};
-    asc::std::atomic<int> seven{7};
-    return zero.load() == 0 && seven.load() == 7;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = cell->load();
+        cell->~Cell();
+        ::new (storage) Cell(input[0]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = cell->load() + input[1];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

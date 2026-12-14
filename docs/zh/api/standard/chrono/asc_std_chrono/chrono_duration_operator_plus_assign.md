@@ -61,16 +61,22 @@ constexpr duration<Rep, Period>& operator+=(const duration<Rep, Period>& other);
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+每条记录读取一个已知毫秒数。在窗口尾增加 125 毫秒保护间隔。 输入 [1500, 2500, -1500]，按行输出 [1625, 2625, -1375]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_operator_plus_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{3};
-    auto& updated = (value += asc::std::chrono::duration<int>{2});
-    return &updated == &value && value.count() == 5;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    ticks += Window{125};
+    output[row] = static_cast<int>(ticks.count());
 }
 ```
 

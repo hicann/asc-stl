@@ -8,6 +8,8 @@ Provides the complex number type, arithmetic operations, and complex math functi
 #include <asc/std/complex>
 ```
 
+See [conj](conj.md) for matched-filter coefficients, [polar](polar.md) for magnitude and phase conversion to I/Q, and [division](operator_divide.md) for frequency-response estimation.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

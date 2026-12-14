@@ -60,25 +60,25 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The function takes an int code representable by unsigned char. 0x1f is the control code just below space. Space is printable, and 0x7f is the delete control code. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 0, 1, 0, 0]`.
+### SIMT programming · flag control bytes in labels
+
+The label cleaner accepts ordinary spaces and rejects embedded ASCII controls. The resulting mask identifies the offending bytes. Cover `count` items with a one-dimensional grid. The input has `count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_iscntrl(__gm__ int* out)
+__global__ void mark_invalid_label_bytes(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::iscntrl(0x1f) != 0;
-    out[1] = s::iscntrl(' ') != 0;
-    out[2] = s::iscntrl(0x7f) != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::iscntrl(high_byte) != 0;
-    out[4] = s::iscntrl(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::iscntrl(input[i]) != 0;
 }
 ```
 
+`[0x00, 0x20, 0x41, 0x7f]` → `[1, 0, 0, 1]`.
 
 ## Related APIs
 

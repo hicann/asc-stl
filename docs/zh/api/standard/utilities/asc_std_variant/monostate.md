@@ -46,15 +46,26 @@ struct monostate;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 表示尚未初始化的字段
+
+把 monostate 放在首项作为空配置，正参数才激活数值分支。 一维网格每线程处理一条。输入 `[[0],[4]]` 得到 `[[-1],[4]]`。
 
 ```cpp
 #include <asc/std/variant>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_variant_monostate(const int* input, int* output, unsigned count)
 {
-    asc::std::variant<asc::std::monostate, int> value;
-    return value.index() == 0 && asc::std::get<0>(value) == asc::std::monostate{};
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::variant<asc::std::monostate, int> parameter;
+    if (raw > 0) {
+        parameter.emplace<1>(raw);
+    }
+    output[i] = asc::std::holds_alternative<asc::std::monostate>(parameter) ? -1 : asc::std::get<1>(parameter);
 }
 ```
 

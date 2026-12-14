@@ -86,20 +86,29 @@ wchar_t* wcschr(wchar_t* input, wchar_t value) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 定位并移除首个范围分隔符
+
+在只读标签中取首个冒号的偏移，再在局部可写副本中用它截断标签，输出偏移和前缀长度。每行以零结尾。 一维网格每线程处理一行。输入 `[65,58,90,0,65,66,67,0]` 得到 `[1,1,-1,3]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, wchar_t value)
+__global__ void first_scope(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcschr(input, value);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"aba";
-    return example(input, L'b') == input + 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const wchar_t* first = asc::std::wcschr(row, L':');
+    wchar_t key[4];
+    asc::std::wmemcpy(key, row, 4);
+    if (wchar_t* split = asc::std::wcschr(key, L':')) {
+        *split = 0;
+    }
+    output[2 * i] = first ? static_cast<int>(first - row) : -1;
+    output[2 * i + 1] = static_cast<int>(asc::std::wcslen(key));
 }
 ```
 

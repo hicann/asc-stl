@@ -38,24 +38,35 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。本例的 BiSheng 提供常量求值检测，能力宏为 1。constexpr 的 bool 初始化在编译时发生；给全局内存元素赋值时的普通调用属于运行时上下文，两个结果分别为真和假。预期写入 `[1, 0]`。
+固定的对齐粒度在常量求值中计算，运行时对宽度向上取偶数；两条求值路径使用相同的 2 元素粒度。 输入 [0, 3, 7]，输出 [0, 4, 8]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
 #include <asc/std/type_traits>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_is_constant_evaluated(__gm__ int* out)
+#if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+CANN_ASC_STL_API constexpr unsigned pitch_alignment()
 {
-    #if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
-    constexpr bool at_compile_time = s::is_constant_evaluated();
-    out[0] = at_compile_time;
-    out[1] = s::is_constant_evaluated();
-    #else
-    out[0] = -1;
-    out[1] = -1;
-    #endif
+    return asc::std::is_constant_evaluated() ? 2u : sizeof(unsigned short);
+}
+#endif
+
+__global__ void select_has_is_constant_evaluated(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+    constexpr unsigned alignment = pitch_alignment();
+    const unsigned width = static_cast<unsigned>(input[row]);
+    output[row] = static_cast<int>((width + alignment - 1) / alignment * alignment);
+#else
+    output[row] = (input[row] + 1) / 2 * 2;
+#endif
 }
 ```
 

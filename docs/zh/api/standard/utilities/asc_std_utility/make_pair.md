@@ -69,20 +69,50 @@ template<class T1, class T2> constexpr pair<unwrap_ref_decay_t<T1>, unwrap_ref_d
 
 ## 调用示例
 
-以下片段用具体数值展示本页调用。
+### SIMT · 打包两个空间坐标
+
+保存二维坐标，再按宽度 8 计算扁平下标。 一维网格每线程处理一条。输入 `[[2,3],[0,5]]` 得到 `[[19],[5]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_utility_make_pair(const int* input, int* output, unsigned count)
 {
-    return asc::std::make_pair(1, 2);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const auto coordinate = asc::std::make_pair(row[0], row[1]);
+    output[i] = 8 * coordinate.first + coordinate.second;
 }
+```
 
-bool verify_example()
+### SIMD · 取出每行右半分块
+
+每个向量核用行号与列偏移构造地址对，行宽为 16 个整数。控制段由两个字段算出 GM 起点，将后 8 项搬到独立输出行。输入、输出均按 32 字节对齐。
+
+```cpp
+#include <asc/std/utility>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_pair_tile(__gm__ int* input, __gm__ int* output, unsigned count)
 {
-    const auto result = example();
-    return result.first == 1 && result.second == 2;
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const auto address = asc::std::make_pair(row, asc::std::size_t{8});
+    const auto offset = 16 * address.first + address.second;
+    __ubuf__ int tile[8];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

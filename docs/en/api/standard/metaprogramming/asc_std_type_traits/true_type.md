@@ -46,15 +46,32 @@ using true_type = integral_constant<bool, true>;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Select bias fusion at compile time
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum.
 
 ```cpp
 #include <asc/std/type_traits>
 
-bool example()
+namespace traits_true_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    static_assert(asc::std::true_type::value);
-    return true;
+    using UseBias = asc::std::true_type;
+    if constexpr (UseBias::value) {
+        return x + y;
+    }
+    return x;
+}
+}
+
+__global__ void run_true_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_true_type::evaluate(left[i], right[i]);
+    }
 }
 ```
 

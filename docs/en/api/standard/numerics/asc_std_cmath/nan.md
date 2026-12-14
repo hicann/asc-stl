@@ -46,19 +46,23 @@ Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Compute missing normalized-result markers
+
+Each SIMT thread processes one record. Example input [0, 2, 4] yields approximately [1, 0, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-#ifndef NAN
-#error "NAN is required by this public Header"
-#endif
-
-bool verify_example()
+__global__ void calculate_nan(const float* input, float* output, unsigned count)
 {
-    const float value = NAN;
-    return value != value && asc::std::isnan(value);
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T normalized = x == T(0) ? NAN : T(1) / x;
+    output[i] = static_cast<T>(asc::std::isnan(normalized));
 }
 ```
 

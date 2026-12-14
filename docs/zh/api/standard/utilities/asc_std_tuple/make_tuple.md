@@ -66,15 +66,23 @@ template<class ...T> [[nodiscard]] constexpr tuple<unwrap_ref_decay_t<T>...> mak
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT · 保存分块起点与宽度的值副本
+
+从输入值构造描述符，用两个字段计算结束位置。 一维网格每线程处理一条。输入 `[[2,8],[5,0]]` 得到 `[[10],[5]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_make_tuple(const int* input, int* output, unsigned count)
 {
-    const auto left = asc::std::make_tuple(2, 3);
-    return asc::std::get<0>(left) == 2 && asc::std::get<1>(left) == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const auto tile = asc::std::make_tuple(row[0], row[1]);
+    output[i] = asc::std::get<0>(tile) + asc::std::get<1>(tile);
 }
 ```
 

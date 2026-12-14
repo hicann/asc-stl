@@ -62,19 +62,21 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。const char* 必须指向以零结尾的字符序列。长度不包括遇到的第一个零；从零字符本身出发长度为 0，从 c 出发长度为 1。预期写入 `[2, 0, 1]`。
+### SIMT 编程：计算标签的有效字节数
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。为后续紧凑存储计算每个标签的长度。每个输入槽有 8 字节，并保证其中出现终止符。长度不计该终止符，也不计槽尾填充。输入 `["rgb","","mask"]` 得到 `[3,0,4]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strlen(__gm__ int* out)
+__global__ void measure_tensor_labels(const char* labels, asc::std::size_t* lengths, unsigned count)
 {
-    const char text[] = {'a', 'b', '\0', 'c', '\0'};
-    out[0] = static_cast<int>(s::strlen(text));
-    out[1] = static_cast<int>(s::strlen(text + 2));
-    out[2] = static_cast<int>(s::strlen(text + 3));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto label = labels + 8 * i;
+    lengths[i] = asc::std::strlen(label);
 }
 ```
 

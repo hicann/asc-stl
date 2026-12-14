@@ -71,71 +71,76 @@ Both specializations can be copied and assigned. The table lists the constructio
 
 ## Example
 
-For a single-core launch, `out` must hold at least 18 `int` values. Construct a view over four ints from an array reference, a pointer and count, two pointers, a pointer and custom sentinel, or a contiguous range. Mutable and const array wrappers preserve element access permissions. Fixed and dynamic spans share storage, so readonly[1] reads 6 after a write through fixed. The first, last and subspan calls take template or runtime bounds. At offset 4 only an empty suffix is valid. The backing array must outlive access through its views. The thirteenth output also checks a dynamic view of a built-in array and a read-only fixed view constructed from a mutable fixed view. Expected output: `[6, 1, 1, 12, 30, 30, 1, 12, 14, 13, 4, 1, 1, 12, 1, 1, 1, 13]`.
+### SIMD programming
+
+Extract odd-numbered rows from 2 × count rows of eight unsigned values each. Each core constructs a fixed GM view from two pointers and a UB view from a pointer and count. The two asc_copy calls move the data. With input rows 0…7, 8…15, 16…23, 24…31, two cores output 8…15 and 24…31.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
+
+```cpp
+#include <asc/std/span>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_odd_rows(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    __gm__ unsigned* first = input + (2 * row + 1) * 8;
+    asc::std::span<__gm__ unsigned, 8> src(first, first + 8);
+    __ubuf__ unsigned staging[8];
+    asc::std::span<__ubuf__ unsigned, 8> buffer(staging, 8);
+    asc_copy_gm2ub(buffer.data(), src.data(), buffer.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buffer.data(), buffer.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread normalizes an interval. It loads its two endpoints into a private array and deduces a writable fixed span. If needed, it swaps the endpoints through that view, then writes them out through a read-only dynamic view of the same storage. Intervals (8, 2) and (3, 5) produce (2, 8) and (3, 5).
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
 
 ```cpp
 #include <asc/std/span>
 #include <asc/std/array>
-#include <asc/std/ranges>
+#include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct stop {
-    int* p;
-    friend CANN_ASC_STL_API bool operator==(int* it, stop s) { return it == s.p; }
-    friend CANN_ASC_STL_API bool operator==(stop s, int* it) { return it == s.p; }
-    friend CANN_ASC_STL_API bool operator!=(int* it, stop s) { return !(it == s); }
-    friend CANN_ASC_STL_API bool operator!=(stop s, int* it) { return !(s == it); }
-    friend CANN_ASC_STL_API s::ptrdiff_t operator-(stop s, int* it) { return s.p - it; }
-    friend CANN_ASC_STL_API s::ptrdiff_t operator-(int* it, stop s) { return it - s.p; }
-};
-
-extern "C" __global__ __vector__ void example_span_span(__gm__ int* out)
+__global__ void normalize_intervals(const unsigned* input, unsigned* output, unsigned count)
 {
-    int raw[] = {3, 5, 7, 9};
-    s::array<int, 4> box{{11, 13, 17, 19}};
-    const auto& read = box;
-    s::span fixed(raw);
-    s::span<int> dynamic_array(raw);
-    s::span<const int, 4> const_fixed(fixed);
-    s::span<int> dynamic = fixed;
-    s::span<const int, 4> readonly(dynamic);
-    s::span counted(raw + 0, s::integral_constant<s::size_t, 4>{});
-    s::span<int> from_count(raw + 0, 4);
-    s::span<int, 4> fixed_pair(raw + 0, raw + 4);
-    s::span pair(raw + 0, raw + 4);
-    s::span from_box(box);
-    s::span from_const_box(read);
-    s::span<int> dyn_box(box);
-    s::span<const int> dyn_const_box(read);
-    s::ranges::subrange<int*> range(raw + 0, raw + 4);
-    s::span range_view(range);
-    s::span<int, 4> fixed_range(range);
-    s::span<int, 4> fixed_stop(raw + 0, stop{raw + 4});
-    s::span<int> dynamic_stop(raw + 0, stop{raw + 4});
-    s::span<int, 0> zero;
-    s::span<int> empty;
-    fixed[1] = 6;
-    out[0] = readonly[1];
-    out[1] = decltype(fixed)::extent == 4 && decltype(counted)::extent == 4;
-    out[2] = decltype(pair)::extent == s::dynamic_extent && range_view.size() == 4;
-    out[3] = fixed_pair.front() + from_count.back();
-    out[4] = from_box.front() + from_const_box.back();
-    out[5] = dyn_box.front() + dyn_const_box.back();
-    out[6] = fixed_range.data() == raw && fixed_stop.end() == raw + 4 && dynamic_stop.size() == 4;
-    out[7] = fixed.first<2>().back() + dynamic.first(2).back();
-    out[8] = dynamic.last<2>().front() + fixed.last(2).front();
-    out[9] = fixed.subspan<1, 2>().back() + dynamic.subspan(1, 2).front();
-    out[10] = dynamic.subspan<2>().size() + fixed.subspan(2).size();
-    out[11] = fixed.subspan<4>().empty() && dynamic.subspan(4, 0).empty();
-    out[12] = zero.empty() && empty.empty() && dynamic_array.size() == 4 && const_fixed.data() == raw;
-    out[13] = *fixed.rbegin() + *dynamic.begin();
-    out[14] = fixed.rend().base() == raw && dynamic.size_bytes() == sizeof(raw);
-    out[15] = dynamic.first<0>().empty() && fixed.first(0).empty();
-    out[16] = fixed.last<0>().empty() && dynamic.last(0).empty();
-    out[17] = dynamic.subspan<1, 2>()[0] + fixed.subspan(1, 2)[1];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 2> endpoints{{input[2 * i], input[2 * i + 1]}};
+    asc::std::span bounds(endpoints);
+    asc::std::span<const unsigned> read(bounds);
+    if (bounds.front() > bounds.back()) {
+        asc::std::swap(bounds.front(), bounds.back());
+    }
+    output[2 * i] = read.front();
+    output[2 * i + 1] = read.back();
 }
 ```
+
+### Construction and extent
+
+The types below belong to `asc::std`. Let `raw` be an `int[4]`, `p` a pointer to its first element and `a` an `array<int, 4>`.
+
+| Source | Construction | Result |
+| --- | --- | --- |
+| Built-in array | `asc::std::span fixed(raw)` | Deduces `span<int, 4>`. |
+| array or a const reference to it | `asc::std::span view(a)` | A mutable array yields a mutable view. A const array yields a read-only view. |
+| First pointer and count | `asc::std::span view(p, 4)` | A runtime count gives dynamic extent. A count of type `asc::std::integral_constant<asc::std::size_t, 4>` gives fixed extent. |
+| Iterator and sentinel | `asc::std::span view(p, p + 4)` | A compatible sized sentinel is also accepted. When a fixed extent is explicit, the distance must equal the extent. |
+| Contiguous range | `asc::std::span view(range)` | A range meeting this page's constraints gives dynamic extent. |
+| Another span | `asc::std::span<const int> read(fixed)` | Both views refer to the same storage. Conversion may add const. For a dynamic-to-fixed conversion, the actual size must match. |
+| Default construction | `asc::std::span<int> empty;`, `asc::std::span<int, 0> zero;` | Both views are empty. |
 
 ## Related APIs
 

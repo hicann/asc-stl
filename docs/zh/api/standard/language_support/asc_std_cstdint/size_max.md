@@ -46,19 +46,23 @@
 
 ## 调用示例
 
-`out` 指向能容纳 2 个 `int` 的全局内存。宏 SIZE_MAX 给出 size_t 的上限。该值是 size_t 的最大无符号大小。把 −1 转为 size_t 得到同一值，最大值加 1 后按无符号规则回到 0。预期写入 `[1, 1]`。
+### SIMT 编程：计算含头记录的大小
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。每条记录由 8 字节头和可变长载荷组成。先把载荷长度与 `SIZE_MAX - 8` 比较，确认可表示后才做加法。合法总长至少为 8，因此用 0 表示溢出。输入 `[0,1,SIZE_MAX-8,SIZE_MAX-7,SIZE_MAX]` 得到 `[8,9,SIZE_MAX,0,0]`，无需分配这些大小的内存。
 
 ```cpp
 #include <asc/std/cstdint>
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_size_max(__gm__ int* out)
+__global__ void record_byte_sizes(const asc::std::size_t* payload_sizes, asc::std::size_t* bytes, unsigned count)
 {
-    constexpr s::size_t high = SIZE_MAX;
-    out[0] = high == static_cast<s::size_t>(-1);
-    out[1] = static_cast<s::size_t>(high + 1u) == 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::size_t header = 8;
+    const auto payload = payload_sizes[i];
+    bytes[i] = payload > SIZE_MAX - header ? 0 : payload + header;
 }
 ```
 

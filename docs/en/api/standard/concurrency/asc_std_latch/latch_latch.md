@@ -56,25 +56,39 @@ A Host object uses ordinary memory. On Ascend 950, construct the object in align
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve three ints in global memory at out and separate aligned storage of at least sizeof(Counter) bytes for the object. The zero-count object is ready immediately. After destruction, reconstruct it at the same address with the maximum legal count. It is initially closed. Subtracting that full count in one operation opens it. Expected output: `[1, 0, 1]`.
+### SIMT programming: Initialize from the number of active channels
+
+The channel count ranges from 0 to 4. Thread 0 initializes the counter to the actual number of contributors. Exactly that many threads copy their channel values and arrive. With `[4,6,2]` and three channels the sum is 12. With zero channels the counter starts open and the sum is 0. Provide four temporary integer slots.
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::latch)` bytes aligned to `alignof(asc::std::latch)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/latch>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_latch_latch_latch(int* out, void* storage)
+__global__ void sum_active_channels(const int* input, int* output, int* partials, void* storage, unsigned channels)
 {
-    using Counter = s::latch;
-    auto* gate = ::new (storage) Counter(0);
-    out[0] = gate->try_wait();
-    gate->~Counter();
-    gate = ::new (storage) Counter(Counter::max());
-    out[1] = gate->try_wait();
-    gate->count_down(Counter::max());
-    out[2] = gate->try_wait();
-    gate->~Counter();
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) asc::std::latch(channels);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<asc::std::latch*>(storage);
+    if (lane < channels) {
+        partials[lane] = input[lane];
+        gate->count_down();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->wait();
+        int total = 0;
+        for (unsigned c = 0; c < channels; ++c) {
+            total += partials[c];
+        }
+        output[0] = total;
+        gate->~latch();
+    }
 }
 ```
 

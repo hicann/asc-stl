@@ -102,15 +102,21 @@ template <class Rep2, class Period2>
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+提取输入相对三秒周期的有符号余数。 输入 [2, 7, -2]，按行输出 [2, 1, -2]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_modulo(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::seconds value{7};
-    return (value % 3).count() == 1 && (value % asc::std::chrono::seconds{3}).count() == 1;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto phase = lag % asc::std::chrono::seconds{3};
+    output[row] = static_cast<int>(phase.count());
 }
 ```
 

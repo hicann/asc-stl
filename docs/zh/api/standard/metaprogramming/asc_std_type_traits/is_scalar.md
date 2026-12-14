@@ -49,22 +49,29 @@ template<class T> struct is_scalar;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：计算有符号通道残差
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_scalar {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    enum color { red };
-    struct sample {};
-    // 正例：算术类型、指针与枚举都是标量类型
-    static_assert(asc::std::is_scalar<int>::value);
-    static_assert(asc::std::is_scalar_v<void*>);
-    static_assert(asc::std::is_scalar_v<color>);
-    // 反例：类类型与引用不是标量类型
-    static_assert(!asc::std::is_scalar_v<sample>);
-    static_assert(!asc::std::is_scalar_v<int&>);
+    static_assert(asc::std::is_scalar<T>::value);
+    return x - y;
+}
+}
+
+__global__ void run_is_scalar(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_scalar::evaluate(left[i], right[i]);
+    }
 }
 ```
 

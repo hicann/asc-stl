@@ -56,24 +56,39 @@ void acquire() noexcept;
 
 ## 调用示例
 
-用一个 SIMT 线程执行。`out` 指向可写入 3 个 `int` 的全局内存。在另一块全局内存 `storage` 中构造对象，该内存至少有 `sizeof(Counter)` 字节，按 `alignof(Counter)` 对齐。初始没有许可，非阻塞查询先返回 false。acquire() 无参数、返回 void；示例先放入两个许可才调用它，因此不会挂起。调用后只剩一个许可可成功领取。预期写入 `[0, 1, 0]`。
+### SIMT 编程：读取已发布的缩放系数
+
+线程 0 发布一个供两个通道共用的缩放系数，同时发布两份许可。线程 1 和 2 各获取一份，再读取系数计算对应输出。输入 [3,5,7] 的第一项为系数，输出 [15,21]。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::counting_semaphore<2>)` 与 `alignof(asc::std::counting_semaphore<2>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore_acquire(int* out, void* storage)
+__global__ void acquire_tile_scale(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::counting_semaphore<2>;
-    auto* gate = ::new (storage) Counter(0);
-    out[0] = gate->try_acquire();
-    gate->release(2);
-    gate->acquire();
-    out[1] = gate->try_acquire();
-    out[2] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::counting_semaphore<2>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        partials[0] = input[0];
+        slots->release(2);
+    }
+    asc_syncthreads();
+    if (lane == 1 || lane == 2) {
+        slots->acquire();
+        output[lane - 1] = partials[0] * input[lane];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

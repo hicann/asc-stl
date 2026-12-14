@@ -60,24 +60,48 @@ wint_t towupper(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数与返回值的类型均为 wint_t。将 a、z 转为 A、Z，已经是大写的 Z 保持原值。数字字符 7 保持编码 55。宽字符结束标记 WEOF 原样返回，最后一项比较为真。另检查有效的非 ASCII 宽字符 U+00E9。此实现保留原宽字符值。预期写入 `[65, 90, 90, 55, 1, 1]`。
+### SIMT · 统一宽字符轴名的大写形式
+
+ASCII 小写字母转大写，其余码元原值保留。输入是每项 1 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[110, 67, 104, 946]` 对应输出 `[78, 67, 72, 946]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_towupper(__gm__ int* out)
+__global__ void wide_canonicalize_axis_names(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::towupper(L'a'));
-    out[1] = static_cast<int>(s::towupper(L'z'));
-    out[2] = static_cast<int>(s::towupper(L'Z'));
-    out[3] = static_cast<int>(s::towupper(L'7'));
-    out[4] = s::towupper(WEOF) == WEOF;
-    out[5] = s::towupper(0xe9u) == 0xe9u;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<int>(asc::std::towupper(input[i]));
 }
 ```
 
+### SIMD · 按宽字符轴标签选择要写出的分块
+
+每核处理一行 16 个整数，首字为宽字符标签，位置 8 至 15 为数据。将标签转为大写，仅把 X 轴的数据搬到对应的 8 字输出槽。其他槽保留原值。输入、输出均按 32 字节对齐。启动 `count` 个向量核。
+
+```cpp
+#include <asc/std/cwctype>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_wide_axis_rows(__gm__ int* records, __gm__ int* out, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count || asc::std::towupper(records[16 * row]) != L'X') {
+        return;
+    }
+    __ubuf__ int local[8];
+    asc_copy_gm2ub(local, records + 16 * row + 8, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(out + 8 * row, local, sizeof(local));
+    asc_sync();
+}
+```
 
 ## 关联API
 

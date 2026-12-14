@@ -42,19 +42,33 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。检查三个 int 是否能作为实数平方根的输入。4 和定义域边界 0 都合法，状态为 0；−1 超出定义域，Kernel 主动写入 EDOM。预期写入 `[0, 0, 33]`。
+### SIMT 编程 · 对有限实数逐元素开方
+
+输入 `input` 是 `count` 个有限 `float`，`output` 和 `status` 分别提供相同长度的结果和错误码缓冲区。使用至少 `count` 个一维线程，每个线程处理一个元素。负数对应的结果填 0 并显式写入 `EDOM`。
 
 ```cpp
 #include <asc/std/cerrno>
+#include <asc/std/cstddef>
+#include "simt_api/asc_simt.h"
 
-extern "C" __global__ __vector__ void example_cerrno_edom(__gm__ int* out)
+__global__ void sqrt_with_status(const float* input, float* output, int* status, unsigned count)
 {
-    int radicand[] = {4, 0, -1};
-    for (int i = 0; i < 3; ++i) {
-        out[i] = radicand[i] < 0 ? EDOM : 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const float x = input[i];
+    if (x < 0.0f) {
+        output[i] = 0.0f;
+        status[i] = EDOM;
+        return;
+    }
+    output[i] = sqrtf(x);
+    status[i] = 0;
 }
 ```
+
+输入 `[4, 0, -1]` 得到结果 `[2, 0, 0]` 和状态 `[0, 0, 33]`。后两个结果同为 0，状态码区分了合法零值和定义域错误。
 
 ## 关联API
 

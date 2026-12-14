@@ -38,22 +38,28 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1 and exposes the endian enumeration. little and big denote least- and most-significant byte first. The second result records little-endian order on the 950PR. Expected output: `[1, 1]`.
+Serialize the low byte of a 16-bit label. Choose its position in the object representation from the native byte order, or mask the numeric value in the fallback. Inputs [4660, 8961] produce [52, 1].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_ENDIAN
 #include <asc/std/bit>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_endian(__gm__ int* out)
+__global__ void select_has_endian(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_ENDIAN
-    out[0] = s::endian::little != s::endian::big;
-    out[1] = s::endian::native == s::endian::little;
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned short tag = static_cast<unsigned short>(input[row]);
+#if CANN_ASC_STL_HAS_ENDIAN
+    const auto* bytes = reinterpret_cast<const unsigned char*>(&tag);
+    output[row] = asc::std::endian::native == asc::std::endian::little ? bytes[0] : bytes[1];
+#else
+    output[row] = tag & 255u;
+#endif
 }
 ```
 

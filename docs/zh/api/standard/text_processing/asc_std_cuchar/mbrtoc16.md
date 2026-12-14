@@ -64,27 +64,23 @@ size_t mbrtoc16(char16_t* output, const char* input, size_t count, mbstate_t* st
 
 ## 调用示例
 
-`out` 指向能容纳 9 个 `int` 的全局内存。输入指针指向 char 数组，count 是可读字节数，输出指针指向 char16_t。在设备固定 C 区域设置下，读取 A 消耗 1 个字节，码元值为 65。count 为 0 表示输入不足，返回 size_t(-2)；读到 0x80 表示无效输入，返回 size_t(-1)。这两次都保留原来的 65。读取结尾的零字节则返回 0，并把码元写成 0。最后两项检查空输出指针仅计算消耗量，以及空输入指针即使 count 为 4 仍走复位路径。两种设备调用均允许状态指针为空。预期写入 `[1, 65, 1, 1, 65, 0, 0, 1, 1]`。
+### SIMT · 为词表构造 UTF-16 标签
+
+每个词条有一个独立字节。合法 ASCII 转为相同数值的 UTF-16 码元，非法输入保留替代字符。`[0x41, 0x80, 0]` 得到 `[0x0041, 0xfffd, 0]`。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_mbrtoc16(__gm__ int* out)
+__global__ void widen_vocab_tags(const char* bytes, char16_t* tags, unsigned count)
 {
-    s::mbstate_t state{};
-    const char input[] = {'A', static_cast<char>(0x80), '\0'};
-    char16_t unit = u'?';
-    out[0] = static_cast<int>(s::mbrtoc16(&unit, input, 1, &state));
-    out[1] = static_cast<int>(unit);
-    out[2] = s::mbrtoc16(&unit, input, 0, &state) == static_cast<s::size_t>(-2);
-    out[3] = s::mbrtoc16(&unit, input + 1, 1, &state) == static_cast<s::size_t>(-1);
-    out[4] = static_cast<int>(unit);
-    out[5] = static_cast<int>(s::mbrtoc16(&unit, input + 2, 1, &state));
-    out[6] = static_cast<int>(unit);
-    out[7] = s::mbrtoc16(nullptr, input, 1, nullptr) == 1;
-    out[8] = s::mbrtoc16(&unit, nullptr, 4, nullptr) == 0 && unit == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char16_t tag = u'\ufffd';
+    asc::std::mbrtoc16(&tag, bytes + i, 1, nullptr);
+    tags[i] = tag;
 }
 ```
 

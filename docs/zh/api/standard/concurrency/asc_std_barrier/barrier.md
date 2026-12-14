@@ -61,51 +61,57 @@ public:
 
 ## 调用示例
 
-以一个线程块中的一个 SIMT 线程执行。out 指向可容纳 4 个 int 的全局内存。storage 是与 out 分开的、可容纳 256 字节且满足 gate 对齐要求的 GM。回调将偏移 128 字节处的计数加一。expected=2 表示每个阶段需登记两次到达。第一次 arrive 后尚缺一次，回调次数仍是 0；arrive_and_wait 补足并完成第一阶段。第二阶段由一次 arrive(2) 登记两份。两个令牌都在对应阶段刚完成时等待。预期写入 `[0, 0, 1, 2]`。
+### SIMT 编程：按阶段归并分块和
+
+线程 0 和 1 各求两个相邻输入的和，最后一个到达者调用完成函数合并暂存结果。输入 [2,3,4,8] 输出 17。
+
+以一个含 32 个线程的一维线程块启动。为 `storage` 提供满足 `sizeof(asc::std::barrier<PublishTotal>)` 与 `alignof(asc::std::barrier<PublishTotal>)` 的独立全局内存。 `partials` 为另一块可容纳 4 个 int 的全局内存。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
+struct PublishTotal {
+    const int* partials;
+    int* total;
+    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    {
+        *total = partials[0] + partials[1];
+    }
+};
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
-struct count_phase {
-    int* completed;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept { ++*completed; }
-};
-
-extern "C" __global__ void example_barrier_barrier(int* out, void* storage)
+__global__ void center_row_pairs(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<count_phase>;
-    static_assert(sizeof(gate) <= 128);
-    auto* completed = ::new (static_cast<unsigned char*>(storage) + 128) int{0};
-    auto* b = ::new (storage) gate(2, count_phase{completed});
-    out[0] = *completed;
-    auto first = b->arrive();
-    out[1] = *completed;
-    b->arrive_and_wait();
-    b->wait(s::move(first));
-    out[2] = *completed;
-    auto second = b->arrive(2);
-    b->wait(s::move(second));
-    out[3] = *completed;
-    b->~gate();
+    using Gate = asc::std::barrier<PublishTotal>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(2, PublishTotal{partials, output});
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    if (lane < 2) {
+        partials[lane] = input[2 * lane] + input[2 * lane + 1];
+        gate->arrive();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 
-下面独立的 AI Core SIMD Kernel 预期编译失败。此模式中 barrier 构造函数已删除；可运行示例使用 AI Core SIMT。
+SIMD 核无法构造此屏障，以下示例应编译失败。
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
 #include <asc/std/utility>
 
-namespace s = asc::std;
-
 extern "C" __global__ __vector__ void rejected_example_barrier_barrier(__gm__ int* out)
 {
-    s::barrier<> gate(1);
+    asc::std::barrier<> gate(1);
     out[0] = sizeof(gate) > 0;
 }
 ```

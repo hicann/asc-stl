@@ -69,30 +69,26 @@ Equality between two instances of this category compares their stored codes. For
 
 ## Example
 
-The final check constructs an equivalent result from a zero signed char. For a single-core launch, `out` must hold at least 10 `int` values. Comparisons against the literal 0 test the direction of the comparison. Reversing the operands reverses the relation. The signed-char constructor and value() supplied by this implementation demonstrate the −1 code for less. Equivalent values occupy the same position in the ordering. Weak ordering converts to partial ordering. Expected output: `[1, 1, 1, 1, 1, 1, 1, 0, -1, 1, 1]`.
+### SIMT programming: Identify pixels in the same quantization bin
+
+Each thread checks two 8-bit pixels. It discards the low four bits before comparing the quantization bins for equivalence. Distinct intensities can be equivalent; for instance 16 and 31 are both in bin 1. Pairs `[(16,31), (31,32), (255,240)]` produce `[1,0,1]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_weak_ordering(__gm__ int* out)
+__global__ void group_intensity_bins(const unsigned char* pixels, unsigned char* same_bin, unsigned count)
 {
-    using O = s::weak_ordering;
-    const O less = O::less, middle = O::equivalent, greater = O::greater;
-    out[0] = less < 0 && 0 > less;
-    out[1] = less <= 0 && 0 >= less;
-    out[2] = greater > 0 && 0 < greater;
-    out[3] = greater >= 0 && 0 <= greater;
-    out[4] = middle == 0 && 0 == middle;
-    out[5] = less != 0 && 0 != greater;
-    out[6] = O::equivalent == middle && less != greater;
-    out[7] = greater < 0;
-    const O explicit_less{static_cast<signed char>(-1)};
-    out[8] = explicit_less.value();
-    s::partial_ordering partial = less;
-    out[9] = s::is_lt(partial);
-    out[10] = O{static_cast<signed char>(0)}.value() == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned left_bin = pixels[2 * i] >> 4;
+    const unsigned right_bin = pixels[2 * i + 1] >> 4;
+    const asc::std::weak_ordering order = asc::std::compare_weak_order_fallback{}(left_bin, right_bin);
+    same_bin[i] = order == asc::std::weak_ordering::equivalent;
 }
 ```
 

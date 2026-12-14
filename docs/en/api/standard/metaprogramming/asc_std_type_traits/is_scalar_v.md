@@ -52,12 +52,30 @@ inline constexpr bool is_scalar_v = is_scalar<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Compute channel residuals
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_scalar_v<int>) == true);
+namespace traits_is_scalar_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_scalar_v<T>);
+    return x - y;
+}
+}
+
+__global__ void run_is_scalar_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_scalar_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

@@ -83,17 +83,25 @@ template<class... Tuples> constexpr auto tuple_cat(Tuples&&... tuples);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象仍有效时检查结果。
+### SIMT · 组合独立生成的维度与步长
+
+将分别生成的单字段元组连接成行描述符，输出行偏移。 一维网格每线程处理一条。输入 `[[2,8],[4,3]]` 得到 `[[16],[12]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_cat_function_template(const int* input, int* output, unsigned count)
 {
-    const auto left = asc::std::make_tuple(1, 2);
-    const auto right = asc::std::make_tuple(3);
-    const auto joined = asc::std::tuple_cat(left, right);
-    return asc::std::get<0>(joined) == 1 && asc::std::get<2>(joined) == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const auto coord = asc::std::make_tuple(row[0]);
+    const auto stride = asc::std::make_tuple(row[1]);
+    const auto fields = asc::std::tuple_cat(coord, stride);
+    output[i] = asc::std::get<0>(fields) * asc::std::get<1>(fields);
 }
 ```
 

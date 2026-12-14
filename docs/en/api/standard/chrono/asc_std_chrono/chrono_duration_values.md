@@ -54,16 +54,21 @@ template<class Rep> struct duration_values;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Each record supplies a known millisecond count. Clamp negative observed latency to the representation’s zero. Inputs [-20, 0, 30] produce [0, 0, 30] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_values(const int* input, int* output, unsigned count)
 {
-    return asc::std::chrono::duration_values<int>::zero() == 0 &&
-        asc::std::chrono::duration_values<int>::min() < 0 &&
-        asc::std::chrono::duration_values<int>::max() > 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Bounds = asc::std::chrono::duration_values<int>;
+    const int lag = input[row];
+    output[row] = lag < Bounds::zero() ? Bounds::zero() : lag;
 }
 ```
 

@@ -64,15 +64,39 @@ constexpr chrono::duration<double, ratio<3600, 1>> operator"" h(long double valu
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT
+
+Budget two h units per batch. Each SIMT thread computes an integral budget from its input batch count. Inputs [1, 2, 5] produce [2, 4, 10] in row order.
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void schedule_literals_chrono_literals_operator__h(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using asc::std::literals::chrono_literals::operator"" h;
+    constexpr auto per_batch = 2h;
+    const auto total = per_batch * input[row];
+    output[row] = static_cast<int>(total.count());
+}
+```
+
+### HOST
+
+The Host budgets one unit plus a half-unit guard per batch. Combine integral and floating-point literals, then export the descriptor as an integer count of half-h units. Batch counts 1, 2 and 5 produce 3, 6 and 15.
 
 ```cpp
 #include <asc/std/chrono>
 
-bool example()
+long long prepare_host_h(int batches)
 {
-    constexpr auto value = asc::std::literals::chrono_literals::operator"" h(1.5L);
-    return value.count() == 1.5;
+    using asc::std::literals::chrono_literals::operator"" h;
+    constexpr auto per_batch = 1h + 0.5h;
+    return static_cast<long long>(per_batch.count() * 2) * batches;
 }
 ```
 

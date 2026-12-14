@@ -60,24 +60,23 @@ wint_t towlower(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数与返回值的类型均为 wint_t。将 A、Z 转为 a、z，已经是小写的 a 保持原值。数字字符 7 保持编码 55。宽字符结束标记 WEOF 原样返回，最后一项比较为真。另检查有效的非 ASCII 宽字符 U+00C9。此实现保留原宽字符值。预期写入 `[97, 122, 97, 55, 1, 1]`。
+### SIMT · 统一宽字符索引键的小写形式
+
+ASCII 大写字母转小写，其余码元原值保留。输入是每项 1 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[71, 80, 85, 937]` 对应输出 `[103, 112, 117, 937]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_towlower(__gm__ int* out)
+__global__ void wide_normalize_ascii_keys(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::towlower(L'A'));
-    out[1] = static_cast<int>(s::towlower(L'Z'));
-    out[2] = static_cast<int>(s::towlower(L'a'));
-    out[3] = static_cast<int>(s::towlower(L'7'));
-    out[4] = s::towlower(WEOF) == WEOF;
-    out[5] = s::towlower(0xc9u) == 0xc9u;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<int>(asc::std::towlower(input[i]));
 }
 ```
-
 
 ## 关联API
 

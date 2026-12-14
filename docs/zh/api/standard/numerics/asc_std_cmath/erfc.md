@@ -119,15 +119,22 @@ template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：计算正态分布上尾概率
+
+每个 SIMT 线程处理一项记录。 输入示例 [-1, 0, 2]，输出约为 [0.84134, 0.5, 0.02275]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_erfc(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::erfc(0.0F);
-    return result == 1.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(T(0.5)*asc::std::erfc(x*T(0.7071067811865475244)));
 }
 ```
 

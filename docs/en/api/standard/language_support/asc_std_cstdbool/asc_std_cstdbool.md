@@ -8,7 +8,7 @@
 #include <asc/std/cstdbool>
 ```
 
-In C++17 this header defines `__bool_true_false_are_defined` as 1 unless it already has a definition. In C++20 the header leaves it as it was. See [__bool_true_false_are_defined](bool_true_false_are_defined.md) for the kernel output in each mode.
+The [task enable example](bool_true_false_are_defined.md) converts C configuration fields to per-task masks and accounts for the visibility of the compatibility macro.
 
 ## API List
 

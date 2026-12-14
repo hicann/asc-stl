@@ -42,22 +42,23 @@ INTPTR 与 UINTPTR 宏界定能够保存 void 指针往返转换值的整数类�
 
 ## 调用示例
 
-`out` 指向能容纳 6 个 `int` 的全局内存。前三项按顺序比较 intptr_t 的最小值、最大值和 uintptr_t 的最大值。后三项对 intmax_t 和 uintmax_t 做同样检查。预期输出 `[1, 1, 1, 1, 1, 1]`。
+### SIMT 编程：检查描述符字段宽度
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。描述符转换前检查非负偏移可写入哪些整数字段。结果的第 0 位表示可写入 `intptr_t`，第 1 位表示可写入 `uintptr_t`。输入为 `uintmax_t`，能容纳两种非负上界。在 950PR 上，输入 `[0,INTPTR_MAX,UINTPTR_MAX,UINTMAX_MAX]` 得到 `[3,3,2,2]`。该判断仅用于字段编码，不创建或解引用地址。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_pointer_max_limits(__gm__ int* out)
+__global__ void check_offset_fields(const asc::std::uintmax_t* offsets, asc::std::uint8_t* formats, unsigned count)
 {
-    out[0] = INTPTR_MIN == s::numeric_limits<s::intptr_t>::lowest();
-    out[1] = INTPTR_MAX == s::numeric_limits<s::intptr_t>::max();
-    out[2] = UINTPTR_MAX == s::numeric_limits<s::uintptr_t>::max();
-    out[3] = INTMAX_MIN == s::numeric_limits<s::intmax_t>::lowest();
-    out[4] = INTMAX_MAX == s::numeric_limits<s::intmax_t>::max();
-    out[5] = UINTMAX_MAX == s::numeric_limits<s::uintmax_t>::max();
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto offset = offsets[i];
+    const unsigned signed_ok = offset <= static_cast<asc::std::uintmax_t>(INTPTR_MAX);
+    const unsigned unsigned_ok = offset <= UINTPTR_MAX;
+    formats[i] = static_cast<asc::std::uint8_t>(signed_ok | (unsigned_ok << 1));
 }
 ```
 

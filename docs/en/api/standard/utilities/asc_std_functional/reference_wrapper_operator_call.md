@@ -61,23 +61,33 @@ template<class ...ArgTypes> constexpr invoke_result_t<type&, ArgTypes...> operat
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; the input ranges and objects must remain valid during use.
+### SIMT programming: Borrow local calibration state
+
+The wrapper borrows data local to the current thread. The referent lives for every use of the wrapper.
 
 ```cpp
 #include <asc/std/functional>
 
-struct function_object { int operator()(int value) const { return value + 1; } };
+namespace functional_reference_wrapper_operator_call {
+struct Center {
+    int bias;
+    CANN_ASC_STL_API int operator()(int x) const { return x - bias; }
+};
 
-decltype(auto) example(function_object& function)
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    asc::std::reference_wrapper<function_object> reference(function);
-    return reference(7);
+    const Center operation{y};
+    const auto borrowed = asc::std::cref(operation);
+    return borrowed(x);
+}
 }
 
-bool verify_example()
+__global__ void apply_reference_wrapper_operator_call(const int* input, const int* parameter, int* output, unsigned count)
 {
-    function_object function;
-    return example(function) == 8;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_reference_wrapper_operator_call::apply(input[i], parameter[i]);
+    }
 }
 ```
 

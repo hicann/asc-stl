@@ -40,17 +40,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。第一个输出是 double 的位数，第二个输出检查它与 `numeric_limits<double>::digits10` 是否相等。950PR 上预期依次写入 `[15, 1]`。
+### SIMT 编程：筛选可保留的十进制精度
+
+算子导入十进制量化参数前，逐条检查元数据中的有效位数是否在 1 到 DBL_DIG 之间。此范围保证在数值处于目标格式的正常范围时，以 double 为中间表示可以恢复这些十进制有效位。 在本次 950PR 配置下，输入 `[0, 14, 15, 16]` 得到 `[0, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_dbl_dig(__gm__ int* out)
+__global__ void check_dbl_dig(const int* significant_digits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<double>;
-    out[0] = DBL_DIG;
-    out[1] = DBL_DIG == limits::digits10;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = significant_digits[i] >= 1 && significant_digits[i] <= DBL_DIG;
 }
 ```
 

@@ -65,22 +65,24 @@ size_t wcsxfrm(wchar_t* destination, const wchar_t* source, size_t count) noexce
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Generate a collation key for a class name
+
+Each row holds at most three characters plus a terminator. In the fixed C locale, the key preserves lexical order. Output its length and first code unit. Use a one-dimensional grid with one thread per row. `[66,67,0,0,0,0,0,0]` gives `[2,66,0,0]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void size_sort_key(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsxfrm(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = {};
-    const auto count = example(output, L"abc", 8);
-    return count == 3 && output[0] == L'a' && output[1] == L'b' && output[2] == L'c' && output[3] == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t key[4] = {};
+    const auto length = asc::std::wcsxfrm(key, input + 4 * i, 4);
+    output[2 * i] = static_cast<int>(length);
+    output[2 * i + 1] = static_cast<int>(key[0]);
 }
 ```
 

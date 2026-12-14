@@ -78,17 +78,24 @@ template <class BidirectionalIterator, class OutputIterator>
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 翻转扫描方向
+
+把四项扫描线按相反次序写出并由返回的末尾位置记录写入数量。每个输出槽为五个整数。输入行 `[9,2,6,1]` 得到 `[1,6,2,9,4]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_reverse_copy(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::reverse_copy(values, values + 8, output);
-    return result == output + 8 && output[0] == 8 && output[7] == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 5 * i;
+    const auto end = asc::std::reverse_copy(row, row + 4, dest);
+    dest[4] = static_cast<int>(end - dest);
 }
 ```
 

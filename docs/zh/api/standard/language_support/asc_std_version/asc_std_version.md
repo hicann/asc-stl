@@ -12,6 +12,8 @@
 
 Kernel 调用与输出见 [has_allocate_at_least](has_allocate_at_least.md)。此宏取 1，可使用分配器适配函数。LocalAllocator 从调用者预留的 3 个 int 中借出空间，只提供 allocate(size_t)。请求 2 个元素时，库调用它并返回原指针和请求数量 2。
 
+先包含 `<asc/std/version>`，然后在预处理阶段根据宏选择实现和依赖头。`CANN_ASC_STL_HAS_*` 表示该配置中的子集，`CANN_ASC_STL_LIB_*` 的年月值用于最低修订检查。以实际分块数据验证各路径的输出。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

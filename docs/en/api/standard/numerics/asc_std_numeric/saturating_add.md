@@ -69,20 +69,23 @@ template<class T> constexpr T saturating_add(T left, T right) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. An 8-bit unsigned sum above 255 is clamped to 255. The signed char calls distinguish underflow, an exact upper limit and overflow. Mathematical results −140, 127 and 128 are stored as −128, 127 and 127. Expected output in order: `[255, 32, -128, 127, 127]`.
+### SIMT · Increase pixel brightness
+
+Each thread brightens one unsigned 8-bit pixel by 20 using operands of the same type. Results above 255 saturate to 255. Input [0, 100, 235, 250] yields [20, 120, 255, 255].
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_add(__gm__ int* out)
+__global__ void brighten_u8(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::saturating_add<unsigned char>(250, 12);
-    out[1] = s::saturating_add<unsigned char>(20, 12);
-    out[2] = s::saturating_add<signed char>(-120, -20);
-    out[3] = s::saturating_add<signed char>(120, 7);
-    out[4] = s::saturating_add<signed char>(120, 8);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr unsigned char brightness = 20;
+    output[i] = asc::std::saturating_add(input[i], brightness);
 }
 ```
 

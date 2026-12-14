@@ -55,20 +55,22 @@ template<class T, enable_if_t<__is_extended_arithmetic_v<T>, int> = 0>
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。模板以 float 和 double 实例化，独立的 fabsf 使用 float。double 判断在编译期计算。预期写入 `[1, 1, 1]`。
+### SIMT · 按浮点残差筛选异常值
+
+残差以四分之一为存储单位，先转为浮点，再比较幅度是否超过 1.5。每线程处理一项，`[-7,-6,6,9]` 得到 `[1,0,0,1]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-constexpr bool double_fabs_ok = s::fabs(-2.5) == 2.5;
-
-extern "C" __global__ __vector__ void example_cstdlib_fabs(__gm__ int* out)
+__global__ void flag_outlier_residuals(const int* input, int* output, unsigned count)
 {
-    out[0] = s::fabs(-1.25f) == 1.25f;
-    out[1] = s::fabsf(-3.5f) == 3.5f;
-    out[2] = double_fabs_ok;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const float residual = static_cast<float>(input[i]) * 0.25f;
+    output[i] = asc::std::fabs(residual) > 1.5f;
 }
 ```
 

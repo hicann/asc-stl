@@ -67,21 +67,28 @@ template<class T, class Tuple> constexpr T make_from_tuple(Tuple&& value);
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT · 从参数元组构造坐标
+
+用元组中的两个参数构造局部坐标对象，再按行宽 8 计算下标。 一维网格每线程处理一条。输入 `[[2,3],[1,0]]` 得到 `[[19],[8]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-struct point {
-    int x, y;
-    point(int first, int second) : x(first), y(second) {}
-};
-
-bool example()
+__global__ void tile_tuple_make_from_tuple(const int* input, int* output, unsigned count)
 {
-    const auto args = asc::std::make_tuple(2, 3);
-    const auto value = asc::std::make_from_tuple<point>(args);
-    return value.x == 2 && value.y == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    struct Point {
+        int y, x;
+        CANN_ASC_STL_API Point(int row, int column) : y(row), x(column) {}
+    };
+    const auto args = asc::std::make_tuple(row[0], row[1]);
+    const auto point = asc::std::make_from_tuple<Point>(args);
+    output[i] = point.y * 8 + point.x;
 }
 ```
 

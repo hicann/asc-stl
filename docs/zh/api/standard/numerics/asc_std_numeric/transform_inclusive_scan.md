@@ -118,32 +118,31 @@ template<class InputIterator, class OutputIterator, class T, class BinaryO, clas
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 10 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。先取负，再把当前位置计入和。省略初值时第一项为 −2，传入 10 时第一项变为 8。原地处理单元素 −4 时，先取负得到 4，再加初值 7，写出 11。无初值的重载接收空区间时直接返回输出起点。预期依次写入 `[3, -2, -5, -9, 3, 8, 5, 1, 11, 1]`。
+### SIMT · 计算分段信号的累计能量
+
+每条记录有四个整数，依次为上一段能量和三个采样值。每线程将采样平方后求包含当前采样的累计和。上一段能量为零时可省略初值，否则将其带入本段。输入 [0, 2, -3, 1] 得 [4, 13, 14]，[5, 2, -3, 1] 得 [9, 18, 19]。能量及中间平方须能用 int 表示。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_transform_inclusive_scan(__gm__ int* out)
+__global__ void cumulative_energy(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::transform_inclusive_scan(data, data + 3, result, s::plus<int>{}, s::negate<int>{});
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::transform_inclusive_scan(data, data + 3, result, s::plus<int>{}, s::negate<int>{}, 10);
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int single[] = {-4};
-    s::transform_inclusive_scan(single, single + 1, single, s::plus<int>{}, s::negate<int>{}, 7);
-    out[8] = single[0];
-    out[9] = s::transform_inclusive_scan(single, single, single, s::plus<int>{}, s::negate<int>{}) == single;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* record = input + 4 * i;
+    const int* samples = record + 1;
+    int* result = output + 3 * i;
+    auto add = [](int a, int b) { return a + b; };
+    auto energy = [](int x) { return x * x; };
+    if (record[0] == 0) {
+        asc::std::transform_inclusive_scan(samples, samples + 3, result, add, energy);
+    } else {
+        asc::std::transform_inclusive_scan(samples, samples + 3, result, add, energy, record[0]);
+    }
 }
 ```
 

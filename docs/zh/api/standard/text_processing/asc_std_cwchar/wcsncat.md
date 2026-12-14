@@ -65,24 +65,23 @@ wchar_t* wcsncat(wchar_t* destination, const wchar_t* source, size_t count) noex
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 将定宽代码追加到标签
+
+源字段正好两个宽字符，可不以零结尾。目标为前缀、两个字符及终止符预留空间，输出最终的最后一个字符。 一维网格每线程处理一行。输入 `[65,66,0,0]` 得到 `[66,84]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source, asc::std::size_t count)
+__global__ void append_short_code(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsncat(destination, source, count);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = L"ab";
-    const bool same = example(output, L"cd", 2) == output;
-    const wchar_t expected[] = L"abcd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t name[4] = L"T";
+    asc::std::wcsncat(name, input + 2 * i, 2);
+    output[i] = static_cast<int>(name[asc::std::wcslen(name) - 1]);
 }
 ```
 

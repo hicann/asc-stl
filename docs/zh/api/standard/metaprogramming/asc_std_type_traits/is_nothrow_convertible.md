@@ -46,22 +46,30 @@ template<typename Fm, typename To> struct is_nothrow_convertible;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：将紧凑标签提升为索引类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_nothrow_convertible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct target {};
-    struct source {
-        operator target() { throw 0; }
-    };
-    // 正例：int 到 long 的内置转换不会抛出异常
-    static_assert(asc::std::is_nothrow_convertible<int, long>::value);
-    static_assert(asc::std::is_nothrow_convertible_v<int, long>);
-    // 反例：转换运算符可能抛出异常
-    static_assert(!asc::std::is_nothrow_convertible_v<source, target>);
+    static_assert(asc::std::is_nothrow_convertible<short, T>::value);
+    const short packed = static_cast<short>(x);
+    return static_cast<T>(packed);
+}
+}
+
+__global__ void run_is_nothrow_convertible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_nothrow_convertible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

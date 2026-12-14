@@ -47,24 +47,24 @@ On the 950PR Host and in both device modes, `asc::std::uintmax_t` is an eight-by
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. This argument-free macro supplies the format fragment for uintmax_t. On 950PR, prefixing the percent sign builds %lu, three visible characters. The kernel inspects the format string. Expected output: `[3, 1]`.
+### SIMD programming: trace an unsigned byte offset
+
+To debug a tensor layout, use one vector core to print a selected row's byte offset from its control code. The row and pitch are unsigned 32-bit inputs. Widen before multiplication, then use `PRIuMAX` after the percent sign so device `printf` prints the complete `uintmax_t` value.
+
+Enable device debug output and launch one core. With row 65537 and pitch 65536 bytes, the message body is `row_offset=4295032832`.
 
 ```cpp
 #include <asc/std/cinttypes>
+#include "utils/debug/asc_printf.h"
 
-namespace {
-constexpr char format_text[] = "%" PRIuMAX;
-constexpr int length = sizeof(format_text) - 1;
-constexpr bool matches = format_text[0] == '%' && format_text[1] == 'l' && format_text[2] == 'u';
-}
-
-extern "C" __global__ __vector__ void example_cinttypes_priumax(__gm__ int* out)
+__global__ __vector__ void trace_row_pitch(unsigned row, unsigned row_stride_bytes)
 {
-    out[0] = length;
-    out[1] = matches;
+    const asc::std::uintmax_t offset = static_cast<asc::std::uintmax_t>(row) * row_stride_bytes;
+    printf("row_offset=%" PRIuMAX "\n", offset);
 }
 ```
 
 ## Related APIs
 
+- [Generate a table of 64-bit row offsets with SIMT threads.](uintmax_t.md)
 - [API list for this header](asc_std_cinttypes.md)

@@ -67,20 +67,24 @@ template<class T> [[nodiscard]] constexpr underlying_type_t<T> to_underlying(T v
 
 ## Example
 
-The following snippet demonstrates the call on this page with concrete values.
+### SIMT · Export an enum representation
+
+Represent a binary dispatch mode with explicit enum values and emit its underlying integer. One thread handles each record. Input `[[-1],[0],[1]]` gives `[[3],[3],[7]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_utility_to_underlying(const int* input, int* output, unsigned count)
 {
-    enum class code { value = 3 };
-    return asc::std::to_underlying(code::value);
-}
-
-bool verify_example()
-{
-    return example() == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    enum class Mode : unsigned { skip = 3, run = 7 };
+    const auto mode = raw > 0 ? Mode::run : Mode::skip;
+    output[i] = static_cast<int>(asc::std::to_underlying(mode));
 }
 ```
 

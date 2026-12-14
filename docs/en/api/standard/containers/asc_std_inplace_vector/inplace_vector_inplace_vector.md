@@ -86,17 +86,29 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread handles four routing scores in one row. Negative scores are invalid. Copy a candidate snapshot and move-construct the dispatch list from it. Report its count. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [3, 0, 3].
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_inplace_vector(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(1)) return false;
-    if (!values.try_push_back(3)) return false;
-    return values.size() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    Candidates snapshot(scores);
+    Candidates dispatch(static_cast<Candidates&&>(snapshot));
+    output[row] = static_cast<int>(dispatch.size());
 }
 ```
 

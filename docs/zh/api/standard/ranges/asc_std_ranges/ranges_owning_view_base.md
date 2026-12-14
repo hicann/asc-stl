@@ -102,21 +102,42 @@ constexpr const Range&& base() const&& noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：持有固定宽度的采样窗口
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 固定宽度的偏置/拥有视图读取已初始化的物理槽。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
+#include <asc/std/utility>
 
-bool example()
+namespace row_owning_view_base {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    asc::std::ranges::owning_view<asc::std::array<int, 4>> view(asc::std::array<int, 4>{1, 2, 3, 4});
-    return *asc::std::ranges::begin(view.base()) == 1;
+    using Block = asc::std::array<int, 4>;
+    asc::std::ranges::owning_view<Block> view(Block{data[0], data[1], data[2], data[3]});
+    auto& original = view.base();
+    int result = 0;
+    int weight = 1;
+    auto it = original.begin();
+    const auto stop = original.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_owning_view_base(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_owning_view_base::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

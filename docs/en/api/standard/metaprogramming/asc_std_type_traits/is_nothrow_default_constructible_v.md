@@ -49,12 +49,33 @@ inline constexpr bool is_nothrow_default_constructible_v = is_nothrow_default_co
 
 ## Example
 
-The following Host snippet instantiates the type trait on this page with concrete type arguments.
+### SIMT programming: Construct local accumulator or candidate state
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_nothrow_default_constructible_v<int>) == true);
+namespace traits_is_nothrow_default_constructible_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_nothrow_default_constructible_v<T>);
+    T sum{};
+    sum += x;
+    sum += y;
+    return sum;
+}
+}
+
+__global__ void run_is_nothrow_default_constructible_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_nothrow_default_constructible_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

@@ -48,15 +48,28 @@ using value_type = remove_cv_t<element_type>;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Sum the two entries in the final column. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [9, 90].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-using view_type = asc::std::mdspan<const int, asc::std::extents<int, 2, 3>>;
-static_assert(asc::std::is_same_v<view_type::element_type, const int>);
-static_assert(asc::std::is_same_v<view_type::value_type, int>);
+__global__ void tensor_mdspan_value_type(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    const View tile(input + 8 * row, pitch);
+    View::value_type first = tile(0, 2);
+    output[row] = first + tile(1, 2);
+}
 ```
 
 ## Related APIs

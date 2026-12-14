@@ -68,27 +68,23 @@ No return value.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. Two int pointers delimit three writable positions. The first gets −1 and the value increases by one for each subsequent position. The function returns void and writes the sequence into the array. An empty range leaves 7 untouched. A short initial value can also supply consecutive values to int output elements. Expected output in order: `[-1, 0, 1, 7, -3, -2]`.
+### SIMT · Generate position IDs for packed sequence chunks
+
+Each input element is the starting position of a four-token sequence chunk. One thread fills a separate four-element output interval with consecutive positions. Starts [0, 9] give [0, 1, 2, 3, 9, 10, 11, 12]. The initial value and the four increments must fit in int.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_iota(__gm__ int* out)
+__global__ void build_position_ids(const int* input, int* output, unsigned count)
 {
-    int values[3] = {};
-    s::iota(values, values + 3, -1);
-    for (int i = 0; i < 3; ++i) {
-        out[i] = values[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    int untouched = 7;
-    s::iota(&untouched, &untouched, 100);
-    out[3] = untouched;
-    int values2[2]{};
-    s::iota(values2, values2 + 2, static_cast<short>(-3));
-    out[4] = values2[0];
-    out[5] = values2[1];
+    int* first = output + 4 * i;
+    asc::std::iota(first, first + 4, input[i]);
 }
 ```
 

@@ -61,20 +61,24 @@ constexpr byte operator^(byte lhs, byte rhs) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。两个操作数的类型都是 byte。结果 0xc3 表示仅一者置位的位。运算返回新的 byte，原值仍为 240。预期依次写入 `[195, 240]`。
+### SIMT 编程：找出相邻帧中变化的像素
+
+前后两帧的二值分割掩码按对存放，每对字节覆盖相同的 8 个像素。每个线程比较一对掩码，输出的置位位置表示分类发生变化。输入 `[0xa0, 0xa4, 0x33, 0x33]`，输出 `[0x04, 0x00]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `2 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_xor(__gm__ int* out)
+__global__ void detect_mask_changes(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    const s::byte result = (value ^ mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte previous{input[2 * i]};
+    const asc::std::byte current{input[2 * i + 1]};
+    output[i] = asc::std::to_integer<unsigned char>(previous ^ current);
 }
 ```
 

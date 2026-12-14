@@ -101,24 +101,51 @@ ASC-STL 将零除数替换为 1，结果为原被除数和余数 0。商必须�
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 8 个 `int`。字面量后缀分别选中 int、long、long long 重载，结果类型也随之改变。quot 是向零取整的商，rem 与非零被除数同号或为零。使用实际参与运算的除数时，被除数等于商乘以除数再加余数。最后两项检查零除数的 ASC-STL 行为，−9 除以替代值 1 得到 −9 和 0。预期写入 `[-2, -1, -2, 1, 2, -1, -9, 0]`。
+### SIMT · 将扁平下标还原为像素坐标
+
+输入是行宽为 8 的非负像素下标。商为行，余数为列。一维网格每线程处理一项。对输入 `[0, 7, 8, 19]`，连续输出 `[0, 0, 0, 7, 1, 0, 2, 3]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_div(__gm__ int* out)
+__global__ void pixel_coordinates(const int* input, int* output, unsigned count)
 {
-    const s::div_t i = s::div(-7, 3);
-    const s::ldiv_t l = s::div(7L, -3L);
-    const s::lldiv_t ll = s::div(-7LL, -3LL);
-    out[0] = i.quot; out[1] = i.rem;
-    out[2] = static_cast<int>(l.quot); out[3] = static_cast<int>(l.rem);
-    out[4] = static_cast<int>(ll.quot); out[5] = static_cast<int>(ll.rem);
-    const auto zero = s::div(-9, 0);
-    out[6] = static_cast<int>(zero.quot);
-    out[7] = static_cast<int>(zero.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int position = input[i];
+    const asc::std::div_t location = asc::std::div(position, 8);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
+}
+```
+
+### SIMD · 从双通道分块中提取第一个通道
+
+每条记录由两个连续的 8 整数通道组成。向量核用 `div` 将源分块号拆为记录号和通道号，仅搬出每条记录的第一个通道。按 `count` 个记录启动 `2 × count` 个核。输入、输出分别按 32 字节对齐。输入 `0…31` 的两条记录得到 `0…7` 和 `16…23`。
+
+```cpp
+#include <asc/std/cstdlib>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_channel_zero(__gm__ int* data, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto tile = static_cast<int>(block_idx);
+    const auto location = asc::std::div(tile, 2);
+    const auto row = static_cast<asc::std::size_t>(location.quot);
+    if (row >= count || location.rem != 0) {
+        return;
+    }
+    __ubuf__ int channel[8];
+    asc_copy_gm2ub(channel, data + 16 * row, sizeof(channel));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, channel, sizeof(channel));
+    asc_sync();
 }
 ```
 

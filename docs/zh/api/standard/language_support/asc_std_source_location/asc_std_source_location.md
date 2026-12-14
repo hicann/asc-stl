@@ -8,7 +8,7 @@
 #include <asc/std/source_location>
 ```
 
-Kernel 调用与输出见 [source_location](source_location.md)。默认构造的对象把行号置为 0。current 接收两个名称指针和两个无符号整数；这里省去名称，显式记录第 27 行第 3 列。按值复制后，这两个数字保留下来。
+[current](source_location_current.md) 演示在共用诊断函数中捕获调用位置。[line](source_location_line.md) 展示逐记录校验与向量核分块诊断，[column](source_location_column.md) 则将生成代码中的错误映射回规则文件。
 
 ## API列表
 

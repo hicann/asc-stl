@@ -40,18 +40,22 @@ Compare directly with `LLONG_MIN` when checking this bound. Keep signed arithmet
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<long long>::lowest()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Negate scores
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Reverse the ordering of signed scores by negating each one. This operator saturates the unrepresentable negation of `LLONG_MIN` at `LLONG_MAX`. `[LLONG_MIN,-7,0,42]` produces `[LLONG_MAX,7,0,-42]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_llong_min(__gm__ int* out)
+__global__ void saturate_negated_scores(const long long* scores, long long* reversed, unsigned count)
 {
-    using T = long long;
-    const T edge = LLONG_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto score = scores[i];
+    reversed[i] = score == LLONG_MIN ? LLONG_MAX : -score;
 }
 ```
 

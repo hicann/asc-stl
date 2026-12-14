@@ -60,26 +60,33 @@ R is the binary predicate type. T and U are the element types. Calls with (T,T),
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Equal takes two ints, and short arguments convert to int. An int* cannot convert to int, making the mixed pointer case fail. Integer equality also obeys reflexivity, symmetry and transitivity. The implementer is responsible for these mathematical properties. AlwaysFalse passes the type check, yet comparing 2 with itself returns false. It violates reflexivity and cannot serve as an equivalence relation. Expected output: `[1, 0, 1, 1, 0]`.
+### SIMT programming: Mark labels in the same equivalence class
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
+namespace concept_equivalence_relation {
 struct Equal {
-    CANN_ASC_STL_API bool operator()(int a, int b) const { return a == b; }
+    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a == b; }
 };
 
-struct AlwaysFalse { CANN_ASC_STL_API bool operator()(int, int) const { return false; } };
-
-extern "C" __global__ __vector__ void example_concepts_equivalence_relation(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::equivalence_relation<Equal, int, short>;
-    out[1] = s::equivalence_relation<Equal, int, int*>;
-    out[2] = s::equivalence_relation<Equal, int, int>;
-    out[3] = s::equivalence_relation<AlwaysFalse, int, int>;
-    out[4] = AlwaysFalse{}(2, 2);
+    static_assert(asc::std::equivalence_relation<Equal, T, T>);
+    return Equal{}(x, y) ? 1 : 0;
+}
+}
+
+__global__ void apply_equivalence_relation(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_equivalence_relation::select(left[i], right[i]);
+    }
 }
 ```
 

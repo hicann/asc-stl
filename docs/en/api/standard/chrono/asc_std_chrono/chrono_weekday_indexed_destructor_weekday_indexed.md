@@ -54,25 +54,26 @@ No return value.
 
 ## Example
 
-The following snippet assumes that object points to a constructed object; after explicit destruction the object must not be accessed again, and the caller is responsible for releasing the storage.
+Each schedule record supplies weekday, index in that order. Construct the rule in a fixed staging slot, emit its dispatch field and end its lifetime explicitly before reusing the slot. Inputs [4, 5, 5, 2, 0, 1] produce [4, 5, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <new>
-#include <type_traits>
+#include <asc/std/cstddef>
+#include <asc/std/new>
 
-bool example()
+__global__ void schedule_chrono_weekday_indexed_destructor_weekday_indexed(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    using value_type = chrono::weekday_indexed;
-    static_assert(::std::is_trivially_destructible_v<value_type>);
-    alignas(value_type) unsigned char storage[sizeof(value_type)];
-    auto* value = ::new (static_cast<void*>(storage)) value_type(chrono::weekday{3}[2]);
-    value->~value_type();
-    value = ::new (static_cast<void*>(storage)) value_type(chrono::weekday{3}[2]);
-    const bool restored = (*value).weekday().c_encoding() == 3 && (*value).index() == 2;
-    value->~value_type();
-    return restored;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[2 * row]);
+    const unsigned index = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::weekday_indexed;
+    alignas(Rule) unsigned char slot[sizeof(Rule)];
+    auto* rule = ::new (static_cast<void*>(slot)) Rule{asc::std::chrono::weekday{weekday}[index]};
+    output[row] = static_cast<int>(rule->weekday().c_encoding());
+    rule->~Rule();
 }
 ```
 

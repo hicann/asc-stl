@@ -65,16 +65,23 @@ Returns `bool`, which is `true` when the comparison relation holds and `false` o
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT Detect priority increases above a warning level
+
+Each record stores previous and current two-character ASCII priorities, ordered lexicographically from low to high. Raise an alert when the current key is higher than the previous key and lies strictly between M0 and Z9. Pairs (A1,N1), (N1,N1), (A1,Z9), (A1,M0) produce [1, 0, 0, 0].
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void detect_priority_raise(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("3");
-    asc::std::string_view right("2");
-    return (left > right) && (left > "2") && ("3" > right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view previous(row, 2);
+    const asc::std::string_view current(row + 2, 2);
+    output[i] = current > previous && current > "M0" && "Z9" > current;
 }
 ```
 

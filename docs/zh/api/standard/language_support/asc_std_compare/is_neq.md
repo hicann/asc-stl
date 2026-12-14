@@ -60,22 +60,24 @@ constexpr bool is_neq(partial_ordering value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。参数类型是 partial_ordering。依次检查 less、equivalent、greater、unordered 是否表示“不等价”。unordered 的结果是 1。最后两个参数分别由 strong_ordering 和 weak_ordering 转换为 partial_ordering。预期写入 `[1, 0, 1, 1, 0, 1]`。
+### SIMT 编程：标记数值不等或含缺失值的采样对
+
+每个线程比较相邻存放的旧、新浮点采样值。数值相等时可以复用旧结果。其他情况写 1，触发重新处理，包括出现 NaN 导致比较无序的情况。输入 `[(1,1), (1,2), (NaN,NaN), (-0,+0)]`，输出 `[0,1,1,0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/compare>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_compare_is_neq(__gm__ int* out)
+__global__ void flag_changed_samples(const float* samples, unsigned char* changed, unsigned count)
 {
-    using P = s::partial_ordering;
-    out[0] = s::is_neq(P::less);
-    out[1] = s::is_neq(P::equivalent);
-    out[2] = s::is_neq(P::greater);
-    out[3] = s::is_neq(P::unordered);
-    out[4] = s::is_neq(s::strong_ordering::equal);
-    out[5] = s::is_neq(s::weak_ordering::greater);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto order = asc::std::compare_partial_order_fallback{}(samples[2 * i], samples[2 * i + 1]);
+    changed[i] = asc::std::is_neq(order);
 }
 ```
 

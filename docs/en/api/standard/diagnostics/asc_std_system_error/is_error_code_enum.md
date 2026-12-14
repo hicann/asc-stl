@@ -46,26 +46,34 @@ Pass the type itself as `T`. No enumeration value is needed. For an instantiated
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. The template argument is the type to inspect. Neither the local enum nor errc is registered as an error-code enum, so the first two values are zero. The two named errc values can still be distinguished. Expected output: `[0, 0, 1]`.
+### SIMT programming · summarize sampling error codes
+
+A sampling operator records one application-defined `SampleCode` per point, with zero denoting success. Specializing `is_error_code_enum` for that type lets a generic kernel constrain its input at compile time. The specialization affects only the trait query. Each thread turns one sampling code into a failure flag.
 
 ```cpp
+#include <asc/std/cstddef>
 #include <asc/std/system_error>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
+enum class SampleCode : int { ok = 0, index_outside = 1, missing_channel = 2 };
 
-extern "C" __global__ __vector__ void example_system_error_is_error_code_enum(__gm__ int* out)
+namespace asc::std {
+template<>
+struct is_error_code_enum<SampleCode> : true_type {};
+}
+
+template<class Code>
+__global__ void mark_failed_samples(const Code* codes, unsigned* failed, unsigned count)
 {
-    enum class LocalCode { missing };
-    using Trait = s::is_error_code_enum<s::errc>;
-    static_assert(s::is_same_v<Trait::value_type, bool>);
-    static_assert(s::is_same_v<Trait::type, s::false_type>);
-    static_assert(Trait{}() == Trait::value);
-    out[0] = s::is_error_code_enum<LocalCode>::value;
-    out[1] = static_cast<bool>(Trait{});
-    out[2] = s::errc::invalid_argument != s::errc::result_out_of_range;
+    static_assert(asc::std::is_error_code_enum<Code>::value, "expected a registered error code");
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    failed[i] = static_cast<int>(codes[i]) != 0;
 }
 ```
+
+Instantiate with `SampleCode` and launch a one-dimensional grid covering `count` points. Both buffers hold `count` entries. Input `[ok, index_outside, missing_channel]` yields `[0, 1, 1]`. The zero-success convention belongs to this kernel, not to the trait.
 
 ## Related APIs
 

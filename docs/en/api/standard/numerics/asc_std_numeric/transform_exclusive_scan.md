@@ -85,27 +85,25 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The input and destination each hold three ints. Each group starts with the returned pointer's distance from result (3 elements), followed by the three written values. Each input is negated. The output uses the sum before that input is added, so it starts at 10 and ends at 10−2−3. A one-element in-place scan writes only the initial value 7 because the element is excluded from its own output. An empty scan writes no elements. Expected output in order: `[3, 10, 8, 5, 7, 1]`.
+### SIMT · Assign local write positions to retained values
+
+One thread handles four candidate scores. A positive score is retained. The unary operation returns 1 for retained elements and 0 otherwise. The exclusive sum gives the number retained before each position. A subsequent scatter uses these positions only for retained scores. Input [-1, 4, 2, 0] gives [0, 0, 1, 2], placing the two positive scores at 0 and 1.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Each thread runs the algorithm over its own range, so different records can be processed in parallel.
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_transform_exclusive_scan(__gm__ int* out)
+__global__ void positive_slots(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::transform_exclusive_scan(data, data + 3, result, 10, s::plus<int>{}, s::negate<int>{});
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    int single[] = {-4};
-    s::transform_exclusive_scan(single, single + 1, single, 7, s::plus<int>{}, s::negate<int>{});
-    out[4] = single[0];
-    out[5] = s::transform_exclusive_scan(single, single, single, 7, s::plus<int>{}, s::negate<int>{}) == single;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* scores = input + 4 * i;
+    auto add = [](int a, int b) { return a + b; };
+    auto keep = [](int score) { return score > 0 ? 1 : 0; };
+    asc::std::transform_exclusive_scan(scores, scores + 4, output + 4 * i, 0, add, keep);
 }
 ```
 

@@ -577,18 +577,43 @@ Located in the `asc::std::chrono` namespace.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT time windows
+
+Adjust each window edge for a 250 ms guard interval and report milliseconds. Inputs [2, 7, -2] produce [2250, 7250, -1750] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_plus(const int* input, int* output, unsigned count)
 {
-    const auto elapsed = asc::std::chrono::seconds{2} + asc::std::chrono::milliseconds{500};
-    const auto date = (asc::std::chrono::year{2024} / asc::std::chrono::month{12}
-        / asc::std::chrono::day{15}) + asc::std::chrono::months{1};
-    return elapsed.count() == 2500 && static_cast<int>(date.year()) == 2025
-        && static_cast<unsigned>(date.month()) == 1 && static_cast<unsigned>(date.day()) == 15;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto adjusted = lag + asc::std::chrono::milliseconds{250};
+    output[row] = static_cast<int>(adjusted.count());
+}
+```
+
+### SIMT calendar scheduling
+
+Each record is a year/month pair. Roll the settlement period across a month boundary and emit its YYYYMM key. (2024,12), (2024,2), (2025,2) yield [202501, 202403, 202503].
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void calendar_plus(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto month = asc::std::chrono::year{input[2 * row]} / asc::std::chrono::month{static_cast<unsigned>(input[2 * row + 1])};
+    const auto moved = month + asc::std::chrono::months{1};
+    output[row] = 100 * static_cast<int>(moved.year()) + static_cast<unsigned>(moved.month());
 }
 ```
 

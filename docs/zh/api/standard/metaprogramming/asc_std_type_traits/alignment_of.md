@@ -47,19 +47,56 @@ template<class T> struct alignment_of;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：筛选对齐的缓冲区偏移
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，按示例中的类型规则写回该记录的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_alignment_of {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // ::value 与 _v 均返回 alignof 结果
-    static_assert(asc::std::alignment_of<int>::value == alignof(int));
-    static_assert(asc::std::alignment_of_v<double> == alignof(double));
-    static_assert(asc::std::alignment_of<char>::value == 1); // char 对齐恒为 1
-    // 反例：char 与 int 的对齐值不同
-    static_assert(asc::std::alignment_of_v<char> != asc::std::alignment_of_v<int>);
+    constexpr auto alignment = asc::std::alignment_of<T>::value;
+    return static_cast<T>(x % alignment == 0);
+}
+}
+
+__global__ void run_alignment_of(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_alignment_of::evaluate(left[i], right[i]);
+    }
+}
+```
+
+### SIMD 编程：按对齐的字节偏移选择数据块
+
+每核从索引表选择一行，直接搬运连续的 32 字节。输入需覆盖索引指向的数据块。
+
+```cpp
+#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void transfer_alignment_of(__gm__ float* input, __gm__ unsigned* offsets, __gm__ float* output)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    constexpr auto alignment = asc::std::alignment_of<float[8]>::value;
+    const unsigned delta = offsets[row];
+    if ((delta % alignment) != 0 || (delta % 32) != 0) {
+        return;
+    }
+    const unsigned first = delta / sizeof(float);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + first, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * 8, values, sizeof(values));
+    asc_sync();
 }
 ```
 

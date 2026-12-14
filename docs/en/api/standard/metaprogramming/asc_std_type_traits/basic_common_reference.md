@@ -47,12 +47,14 @@ struct basic_common_reference;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### Host programming: Select a shared read-only view of width and height
+
+Two axis tags share an extent base. The customization preserves references and constness so Host tiling can inspect the shorter side of a crop window.
 
 ```cpp
 #include <asc/std/type_traits>
 
-struct Measure {};
+struct Measure { int pixels; };
 struct Width : Measure {};
 struct Height : Measure {};
 
@@ -66,16 +68,16 @@ template <template <class> class TQual, template <class> class UQual>
 struct basic_common_reference<Height, Width, TQual, UQual> : basic_common_reference<Width, Height, UQual, TQual> {};
 }  // namespace asc::std
 
-void use_trait()
+
+bool verify_example()
 {
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<Width, Height>, Measure>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<Width&, Height&>, Measure&>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<const Width&, Height&>, const Measure&>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<Height&, Width&>, Measure&>);
-    // Both sides are convertible to the selected common reference; this checks more than the customization point returning a type name.
-    static_assert(asc::std::is_convertible_v<Width&, asc::std::common_reference_t<Width&, Height&>>);
-    static_assert(asc::std::is_convertible_v<Height&, asc::std::common_reference_t<Width&, Height&>>);
-    static_assert(asc::std::is_same_v<asc::std::common_reference_t<int, long>, long>);
+    Width width{{7}};
+    Height height{{4}};
+    using Ref = asc::std::common_reference_t<const Width&, const Height&>;
+    static_assert(asc::std::is_same_v<Ref, const Measure&>);
+    Ref w = width;
+    Ref h = height;
+    return (w.pixels < h.pixels ? w.pixels : h.pixels) == 4;
 }
 ```
 

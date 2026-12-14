@@ -50,16 +50,65 @@ template<class CharT, class Traits = char_traits<CharT>> class basic_string_view
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMD Select a payload half from the row header
+
+Each input row occupies 96 bytes. Its 32-byte header begins with a four-byte LEFT or RGHT tag and is followed by two 32-byte payloads. Each core reads four characters into a local array, constructs a plain-pointer view in control code and selects the right payload for RGHT or the left one otherwise. The separate 32-byte-aligned buffers occupy 96 × count input bytes and 32 × count output bytes. With payloads A/B and C/D tagged RGHT and LEFT, the output tiles contain B and C.
+
+```cpp
+#include <asc/std/string_view>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void pack_tagged_half(__gm__ unsigned char* input, __gm__ unsigned char* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const auto base = 96 * row;
+    char header[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        header[j] = static_cast<char>(input[base + j]);
+    }
+    const asc::std::basic_string_view<char> tag(header, 4);
+    const char right[] = {'R', 'G', 'H', 'T'};
+    const unsigned offset = tag == asc::std::basic_string_view<char>(right, 4) ? 64 : 32;
+    __ubuf__ unsigned char staging[32];
+    asc_copy_gm2ub(staging, input + base + offset, sizeof(staging));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 32 * row, staging, sizeof(staging));
+    asc_sync();
+}
+```
+
+### SIMT Locate the unpadded part of a tag
+
+Each tag occupies six chars with no extra terminator. One thread constructs a pointer-and-count view, trims ASCII spaces at both ends and returns the offset and length. Embedded zero bytes remain part of the data. Input bytes [32, 65, 0, 66, 32, 32] yield [1, 3]. An all-space row yields [6, 0].
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void trimmed_token_bounds(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view text("hello");
-    text.remove_prefix(1);
-    return text.size() == 4 && text[0] == 'e' && text.back() == 'o';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Tag = asc::std::basic_string_view<char>;
+    const char* first = input + 6 * i;
+    Tag tag(first, 6);
+    const auto start = tag.find_first_not_of(' ');
+    if (start == Tag::npos) {
+        output[2 * i] = 6;
+        output[2 * i + 1] = 0;
+        return;
+    }
+    tag.remove_prefix(start);
+    const auto end = tag.find_last_not_of(' ');
+    tag.remove_suffix(tag.size() - 1 - end);
+    output[2 * i] = static_cast<unsigned>(tag.data() - first);
+    output[2 * i + 1] = static_cast<unsigned>(tag.size());
 }
 ```
 

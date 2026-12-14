@@ -38,25 +38,28 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。此宏取 1。传入具名 int[2] 选择左值数组重载；传入花括号内的临时数组选择右值重载。两个返回值都拥有各自的两个元素。预期写入 `[4, 5]`。
+将两份分片尺寸复制为自有的数组，再求合并后的跨度。 输入 [2, 0, 7]，输出 [4, 0, 14]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_TO_ARRAY
 #include <asc/std/array>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_to_array(__gm__ int* out)
+__global__ void select_has_to_array(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_TO_ARRAY
-    int cells[]{2, 4};
-    auto copied = s::to_array(cells);
-    auto temporary = s::to_array({3, 5});
-    out[0] = copied[1];
-    out[1] = temporary[1];
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int parts[] = {input[row], input[row]};
+#if CANN_ASC_STL_HAS_TO_ARRAY
+    const auto dimensions = asc::std::to_array(parts);
+    output[row] = dimensions.front() + dimensions.back();
+#else
+    output[row] = parts[0] + parts[1];
+#endif
 }
 ```
 

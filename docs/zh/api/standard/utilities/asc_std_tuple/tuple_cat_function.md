@@ -56,16 +56,24 @@ constexpr tuple<> tuple_cat();
 
 ## 调用示例
 
-以下Host示例用具体输入和可判断结果展示本接口。
+### SIMT · 从空字段表构造描述符
+
+零参数重载返回空元组。将可选字段组的空前缀和通道字段拼成最终描述符。 一维网格每线程处理一条。输入 `[[1],[4]]` 得到 `[[1],[4]]`。
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_cat_function(const int* input, int* output, unsigned count)
 {
-    const auto left = asc::std::make_tuple(2, 3);
-    const auto joined = asc::std::tuple_cat(left, asc::std::make_tuple(4));
-    return asc::std::get<0>(joined) == 2 && asc::std::get<2>(joined) == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const auto prefix = asc::std::tuple_cat();
+    const auto descriptor = asc::std::tuple_cat(prefix, asc::std::make_tuple(raw));
+    output[i] = asc::std::get<0>(descriptor);
 }
 ```
 

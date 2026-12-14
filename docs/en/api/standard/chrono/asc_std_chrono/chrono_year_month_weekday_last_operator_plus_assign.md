@@ -82,18 +82,25 @@ constexpr year_month_weekday_last& operator+=(const years& offset) noexcept;
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+Each schedule record supplies year, month, weekday in that order. Advance or rewind the schedule in months. Report the field after the adjustment. Inputs [2024, 2, 4, 2025, 2, 5, 2025, 11, 0] produce [3, 3, 12] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_last_operator_plus_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::year_month_weekday_last value =
-        chrono::year_month_weekday_last{chrono::year{2024}, chrono::month{5}, chrono::weekday{3}[chrono::last]};
-    value += chrono::months{1};
-    return static_cast<int>(value.year()) == 2024 && static_cast<unsigned>(value.month()) == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[3 * row];
+    const unsigned month = static_cast<unsigned>(input[3 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[3 * row + 2]);
+    using Rule = asc::std::chrono::year_month_weekday_last;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[asc::std::chrono::last]};
+    rule += asc::std::chrono::months{1};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule.month()));
 }
 ```
 

@@ -69,17 +69,55 @@ template<class To, class From> [[nodiscard]] constexpr To bit_cast(const From& f
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。950 上的 float 和 unsigned 均占 32 位。第一次把 1.0f 的位模式读成整数，第二次把整数的位模式读成 2.0f。两次比较都成立。预期依次写入 `[1, 1]`。
+### SIMT 编程：为浮点数生成基数排序键
+
+输入是有限的 32 位浮点数。一个线程读取一个浮点数的原始位模式，负数反转全部位，其他值翻转符号位。结果按无符号整数升序排序时，负数排在正数之前，负零排在正零之前。输入 `[-2, -0, +0, 2]` 的键为 `[0x3fffffff, 0x7fffffff, 0x80000000, 0xc0000000]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_cast(__gm__ int* out)
+__global__ void float_sort_keys(const float* values, unsigned* keys, unsigned count)
 {
-    out[0] = s::bit_cast<unsigned>(1.0f) == 0x3f800000u;
-    out[1] = s::bit_cast<float>(0x40000000u) == 2.0f;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned bits = asc::std::bit_cast<unsigned>(values[i]);
+    const unsigned sign = 0x80000000u;
+    keys[i] = (bits & sign) != 0 ? ~bits : bits ^ sign;
+}
+```
+
+### SIMD 编程：用浮点位模式填充特征块
+
+启动一核对应一个输出块，每块 8 个 `float`，输出起始地址按 32 字节对齐。Kernel 参数中的 32 位整数编码填充值的 IEEE 754 位模式。控制段将它还原为 `float`，向量函数广播到各位置，再从片上缓冲区写回。传入 `0x3f000000u` 时，每个输出元素都是 0.5。
+
+```cpp
+#include <asc/std/bit>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_eight(__ubuf__ float* tile, float value)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values;
+    asc_duplicate_scalar(values, value, active);
+    asc_storealign(tile, values, active);
+}
+
+__global__ __vector__ void fill_tile_value(__gm__ float* output, unsigned pattern)
+{
+    asc_init();
+    __ubuf__ float tile[8];
+    const float value = asc::std::bit_cast<float>(pattern);
+    fill_eight(tile, value);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + block_idx * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

@@ -38,21 +38,32 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-Run on one AI Core with space for 1 int value at out in global memory. The flag is 1 for the unreachable marker. noexcept checks the exception specification of the zero-argument call without executing it, and yields true. Expected output: `[1]`.
+The low two bits encode a binary tile width: bit zero selects the multiplier and bit one supplies the width bit. The selector is always zero or one, making the default branch unreachable. Inputs [3, 0, 2] produce [6, 0, 2].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_UNREACHABLE
 #include <asc/std/utility>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_unreachable(__gm__ int* out)
+__global__ void select_has_unreachable(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_UNREACHABLE
-    out[0] = noexcept(s::unreachable());
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned bits = static_cast<unsigned>(input[row]);
+    const int width = bits & 2u;
+#if CANN_ASC_STL_HAS_UNREACHABLE
+    switch (bits & 1u) {
+    case 0: output[row] = width; break;
+    case 1: output[row] = width * 3; break;
+    default: asc::std::unreachable();
+    }
+#else
+    output[row] = (bits & 1u) ? width * 3 : width;
+#endif
 }
 ```
 

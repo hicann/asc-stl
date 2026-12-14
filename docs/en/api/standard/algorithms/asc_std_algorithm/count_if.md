@@ -79,21 +79,22 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Count active channels
+
+Count positive activations. Use one thread per row in a one-dimensional grid. Input rows `[-1, 2, 0, 3], [0, 0, -2, 0]` produce `2, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_count_if(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    return asc::std::count_if(values, values + 8, predicate);
-}
-
-bool verify_example()
-{
-    return example() == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = static_cast<int>(asc::std::count_if(row, row + 4, [](int x) { return x > 0; }));
 }
 ```
 

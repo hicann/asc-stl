@@ -79,21 +79,30 @@ constexpr optional<reference> try_push_back(T&& value);
 
 ## 调用示例
 
-以下示例展示插入成功和容量耗尽两种结果，并检查容器最终状态。
+每个线程处理一行 4 个候选路由分数，负数表示无效。将奇数分数向上对齐到偶数后追加。派发预算为两个槽，统计因容量用尽丢弃的有效候选数。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [1, 0, 1]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_try_push_back(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::inplace_vector<int, 8>;
-    sequence values;
-    const auto first = values.try_push_back(7);
-    for (int index = 1; index < 8; ++index)
-        values.try_push_back(9);
-    const auto overflow = values.try_push_back(11);
-    return first.has_value() && *first == 7 && !overflow.has_value() && values.size() == 8;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 2>;
+    Candidates scores;
+    int dropped = 0;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            if (!(score % 2 == 0 ? scores.try_push_back(score) : scores.try_push_back(score + 1))) {
+                ++dropped;
+            }
+        }
+    }
+    output[row] = dropped;
 }
 ```
 

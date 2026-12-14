@@ -66,20 +66,24 @@ Integer 可以是有符号或无符号整数，不能是 bool。函数按字节�
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 5 个 `int`。950 上 unsigned short 占两个字节，交换后 0x1234 变为 0x3412。unsigned char 只有一个字节，值保持不变。后续分别反转 32 位和 64 位无符号整数的全部字节，再用有符号 short 检查同一个 16 位模式。预期依次写入 `[1, 1, 1, 1, 1]`。
+### SIMT 编程：反转整型样本的字节顺序
+
+转换数据文件中每个整型样本的字节顺序时，一个线程负责一个样本，输入与输出的元素类型相同。以 16 位无符号样本为例，`[0x1234, 0x00ff]` 转为 `[0x3412, 0xff00]`。同一模板还可用于 32 位、64 位和有符号样本；单字节样本保持原值。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_byteswap(__gm__ int* out)
+template <class Word>
+__global__ void reverse_sample_bytes(const Word* samples, Word* reversed, unsigned count)
 {
-    out[0] = s::byteswap(static_cast<unsigned short>(0x1234)) == 0x3412;
-    out[1] = s::byteswap(static_cast<unsigned char>(0xa5)) == 0xa5;
-    out[2] = s::byteswap(0x01020304u) == 0x04030201u;
-    out[3] = s::byteswap(0x0102030405060708ULL) == 0x0807060504030201ULL;
-    out[4] = s::byteswap(static_cast<short>(0x1234)) == 0x3412;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    reversed[i] = asc::std::byteswap(samples[i]);
 }
 ```
 

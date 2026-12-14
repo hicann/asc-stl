@@ -95,20 +95,26 @@ template<class U> constexpr T value_or(U&& default_value) const&;
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; the object must be confirmed to be in the engaged state before accessing the value.
+### SIMT · Use a default filter width
+
+Apply a default filter width of three when unspecified. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[3]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_optional_value_or(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    return static_cast<asc::std::optional<int>&&>(value).value_or(0);
-}
-
-bool verify_example()
-{
-    return example() == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    output[i] = extent.value_or(3);
 }
 ```
 

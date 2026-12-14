@@ -86,20 +86,23 @@ wchar_t* wcsrchr(wchar_t* input, wchar_t value) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 定位最内层标签的起始位置
+
+每行有四个可读码元，结尾为零。以最后一个点号分割，没有点号时从 0 开始。 一维网格每线程处理一行。输入 `[46,65,46,0,65,66,0,0]` 得到 `[3,0]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, wchar_t value)
+__global__ void last_scope(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsrchr(input, value);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"aba";
-    return example(input, L'a') == input + 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const auto* last = asc::std::wcsrchr(row, L'.');
+    output[i] = last ? static_cast<int>(last - row + 1) : 0;
 }
 ```
 

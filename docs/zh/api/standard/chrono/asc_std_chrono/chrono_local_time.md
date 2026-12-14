@@ -54,15 +54,23 @@ template<class Duration> using local_time = time_point<local_t, Duration>;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+输入本地时间轴上的秒偏移，将排程边界移动一个单位。 输入 [-1, 0, 2]，按行输出 [0, 1, 3]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using actual_type = asc::std::chrono::local_time<asc::std::chrono::seconds>;
-using expected_type = asc::std::chrono::time_point<asc::std::chrono::local_t, asc::std::chrono::seconds>;
-static_assert(asc::std::is_same_v<actual_type, expected_type>);
+__global__ void schedule_chrono_local_time(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Edge = asc::std::chrono::local_time<asc::std::chrono::seconds>;
+    const Edge start{asc::std::chrono::seconds{input[row]}};
+    const auto end = start + asc::std::chrono::seconds{1};
+    output[row] = static_cast<int>(end.time_since_epoch().count());
+}
 ```
 
 ## 关联API

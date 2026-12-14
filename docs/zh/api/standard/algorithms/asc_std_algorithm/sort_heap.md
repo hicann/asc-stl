@@ -96,18 +96,26 @@ constexpr void sort_heap(RandomAccessIterator first, RandomAccessIterator last);
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 从最大堆导出升序队列
+
+先建最大堆，再按升序写出队列。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[1, 2, 6, 9], [0, 0, 3, 4]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_sort_heap(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::make_heap(values, values + 8);
-    asc::std::sort_heap(values, values + 8);
-    for (int index = 0; index < 8; ++index) { if (values[index] != index + 1) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4];
+    asc::std::copy_n(row, 4, values);
+    asc::std::make_heap(values, values + 4);
+    asc::std::sort_heap(values, values + 4);
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

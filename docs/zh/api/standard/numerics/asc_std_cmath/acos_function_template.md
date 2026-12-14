@@ -75,18 +75,36 @@ template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### Host 编程：从方向余弦恢复夹角
+
+Host 侧为算子生成参考输出。 输入示例 [-1, 0, 1]，输出约为 [3.1416, 1.5708, 0]。
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/type_traits>
-#include <cmath>
+#include <limits>
 
-bool example()
+void calculate_acos_function_template(const double* input, double* output, unsigned count)
 {
-    static_assert(asc::std::is_same_v<decltype(asc::std::acos(0)), double>);
-    const double value = asc::std::acos(0);
-    return ::std::abs(value - ::std::acos(0.0)) < 1e-14;
+    using T = double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::acos(static_cast<int>(x)));
+    }
+}
+
+bool verify_example()
+{
+    using T = double;
+    const T input[] = {T(-1), T(0), T(1)};
+    const T expected[] = {T(3.1415926535898), T(1.5707963267949), T(0)};
+    T output[3];
+    calculate_acos_function_template(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

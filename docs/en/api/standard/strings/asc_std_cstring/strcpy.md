@@ -63,22 +63,22 @@ constexpr char* strcpy(char* destination, const char* source);
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. The source and destination do not overlap. The destination needs at least two chars for x and its terminator. The return value points to the destination, and the spare third element retains its question mark. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Copy terminated feature names
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Non-overlapping eight-byte slots hold feature names. Each input slot has a terminator within its eight bytes, so the equal-sized output slot holds the complete name and terminator. `["edge","x",""]` produces the same three strings. Bytes after the terminator are outside the name.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcpy(__gm__ int* out)
+__global__ void copy_feature_names(const char* source, char* names, unsigned count)
 {
-    const char src[] = {'x', '\0'};
-    char dst[] = {'?', '?', '?'};
-    char* result = s::strcpy(dst, src);
-    out[0] = result == dst;
-    out[1] = dst[0] == 'x';
-    out[2] = dst[1] == '\0';
-    out[3] = dst[2] == '?';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto name = source + 8 * i;
+    auto destination = names + 8 * i;
+    asc::std::strcpy(destination, name);
 }
 ```
 

@@ -60,24 +60,37 @@ constexpr void swap(stack<T, Container>& other) noexcept(noexcept(this->c.swap(o
 
 ## 调用示例
 
-泛型代码可用`noexcept(a.swap(b))`检查异常规格而不执行交换；结果跟随底层容器，包括GCC 9的C++17模式。底层交换可能抛出时不能报告为不抛出；图遍历交换暂存工作栈时仍需遵守该容器的异常保证。
-
-以下Host片段显式提供标准容器作为底层存储；设备端须提供可在目标位置调用的容器。
+每线程调度最多 4 个分块。忽略编号 0；负编号取绝对值。本页按先入后出派发。将已装载队列交换给派发阶段，读取其下一个分块编号。 三行 [2,5,0,3]、[0,0,0,0]、[-4,1,0,0] 的输出为 [3, 0, 1]。
 
 ```cpp
 #include <asc/std/stack>
-#include <memory>
-#include <deque>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::stack<int, TileBuffer>;
+
+__global__ void dispatch_stack_swap(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::stack<int, ::std::deque<int>>;
-    sequence values;
-    values.push(7);
-    sequence other;
-    other.push(9);
-    values.swap(other);
-    return values.top() == 9 && other.top() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    Tasks ready;
+    tasks.swap(ready);
+    output[row] = ready.empty() ? 0 : ready.top();
 }
 ```
 

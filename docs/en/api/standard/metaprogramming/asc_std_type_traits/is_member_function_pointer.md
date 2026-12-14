@@ -46,21 +46,32 @@ template<class T> struct is_member_function_pointer;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Select calibration data through a member pointer
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_member_function_pointer {
+struct Channel { int bias; CANN_ASC_STL_API int center(int v) const { return v - bias; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample {};
-    using mem_fn = int (sample::*)(double);
-    // Positive example: a member function pointer
-    static_assert(asc::std::is_member_function_pointer<mem_fn>::value);
-    static_assert(asc::std::is_member_function_pointer_v<void (sample::*)()>);
-    // Counterexample: neither a member object pointer nor an ordinary pointer is a member function pointer
-    static_assert(!asc::std::is_member_function_pointer_v<int sample::*>);
-    static_assert(!asc::std::is_member_function_pointer_v<int*>);
+    constexpr auto field = &Channel::center;
+    static_assert(asc::std::is_member_function_pointer<decltype(field)>::value);
+    const Channel ch{y};
+    return (ch.*field)(x);
+}
+}
+
+__global__ void run_is_member_function_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_member_function_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

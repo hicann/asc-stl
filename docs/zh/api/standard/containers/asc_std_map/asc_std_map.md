@@ -8,6 +8,8 @@
 #include <asc/std/map>
 ```
 
+SIMT 分组算子为每条记录分配独立 GM 行工作区，使用 asc::monotonic_arena 和 asc::arena_allocator 创建容器，合并重复标签。有序表的迭代示例按标签的升序输出。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

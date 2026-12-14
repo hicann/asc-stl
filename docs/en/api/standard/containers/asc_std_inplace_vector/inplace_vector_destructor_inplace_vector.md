@@ -55,38 +55,31 @@ No return value.
 
 ## Example
 
-The following snippet assumes that object points to a constructed object; after explicit destruction the object must not be accessed again, and releasing the storage is the caller's responsibility.
+Each thread handles four routing scores in one row. Negative scores are invalid. Create and destroy the inline list in a local scope. Save the dispatch count while its elements are alive. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [3, 0, 3].
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <new>
+#include <asc/std/cstddef>
 
-struct counted_value {
-    int* live;
-    explicit counted_value(int& count) : live(&count)
-    {
-        ++*live;
-    }
-    counted_value(counted_value&& other) : live(other.live)
-    {
-        ++*live;
-    }
-    ~counted_value()
-    {
-        --*live;
-    }
-};
-
-bool example()
+__global__ void route_destructor_inplace_vector(const int* input, int* output, unsigned count)
 {
-    int live = 0;
-    using sequence = asc::std::inplace_vector<counted_value, 2>;
-    alignas(sequence) unsigned char storage[sizeof(sequence)];
-    auto* values = ::new (static_cast<void*>(storage)) sequence;
-    const auto added = values->try_emplace_back(live);
-    const bool constructed = added.has_value() && live == 1;
-    values->~sequence();
-    return constructed && live == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int active = 0;
+    {
+        using Candidates = asc::std::inplace_vector<int, 4>;
+        Candidates scores;
+        for (unsigned col = 0; col < 4; ++col) {
+            const int score = input[4 * row + col];
+            if (score >= 0) {
+                scores.unchecked_push_back(score);
+            }
+        }
+        active = static_cast<int>(scores.size());
+    }
+    output[row] = active;
 }
 ```
 

@@ -53,37 +53,59 @@ An extent of zero denotes a fixed empty view. dynamic_extent is the maximum size
 
 ## Example
 
-Run on one AI Core with room for 7 int values at out in global memory. Two arrays of the same length admit the same fixed type. Copying and assigning a dynamic view from an lvalue and rvalue rebind it. The example checks addresses and counts after each operation and also assigns a fixed view. The fixed view is also copy-constructed, move-constructed and move-assigned. Its destination still points into the original array. Expected output: `[1, 1, 1, 1, 1, 1, 1]`.
+### SIMD programming
+
+Copy count contiguous unsigned values, up to eight per core. dynamic_extent makes the view length a runtime value. The last core passes the remaining size in bytes to the aligned-copy functions. For input 1…11, core 0 copies 1…8 and core 1 copies only 9…11. Launch ceil(count/8) cores for a nonempty input.
+
+Use separate 32-byte-aligned GM input and output buffers with space for at least count elements each. Only valid bytes of the last tile are written.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_dynamic_extent(__gm__ int* out)
+__global__ __vector__ void copy_partial_tile(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
 {
-    int a[] = {2, 3};
-    int b[] = {7, 11};
-    s::span<int, 2> fixed(a);
-    s::span<int> first(fixed);
-    s::span<int> another(b, 1);
-    s::span<int> copied(first);
-    out[0] = decltype(fixed)::extent == 2;
-    out[1] = decltype(copied)::extent == static_cast<s::size_t>(-1);
-    out[2] = s::span<int, 0>::extent == 0;
-    s::span<int> moved(static_cast<s::span<int>&&>(copied));
-    out[3] = moved.data() == a && moved.size() == 2;
-    auto& target = (copied = another);
-    out[4] = &target == &copied && copied.size() == 1 && copied.data() == b;
-    copied = s::span<int>(a, 2);
-    out[5] = copied.size() == 2 && copied.back() == 3;
-    s::span<int, 2> second(b);
-    second = fixed;
-    s::span<int, 2> fixed_copy(second);
-    s::span<int, 2> fixed_move(static_cast<s::span<int, 2>&&>(fixed_copy));
-    fixed_copy = static_cast<s::span<int, 2>&&>(fixed_move);
-    out[6] = second.data() == a && second.size() == 2 && fixed_copy.data() == a && fixed_copy.size() == 2;
+    asc_init();
+    constexpr unsigned width = 8;
+    const auto offset = static_cast<asc::std::size_t>(block_idx) * width;
+    if (offset >= count) {
+        return;
+    }
+    const unsigned remaining = count - offset;
+    const unsigned length = remaining < width ? remaining : width;
+    asc::std::span<__gm__ unsigned, asc::std::dynamic_extent> tile(input + offset, length);
+    __ubuf__ unsigned staging[width];
+    asc_copy_gm2ub_align(staging, tile.data(), tile.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + offset, staging, tile.size_bytes());
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each record has a valid count followed by four sample slots. One thread clamps that count to four and sums the valid prefix through a dynamic span. An empty prefix sums to zero. Records [2, 3, 5, 9, 9] and [0, 8, 7, 6, 5] produce [8, 0] using unsigned addition.
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+__global__ void sum_valid_samples(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* record = input + 5 * i;
+    const unsigned length = record[0] < 4 ? record[0] : 4;
+    const asc::std::span<const unsigned, asc::std::dynamic_extent> values(record + 1, length);
+    unsigned sum = 0;
+    for (unsigned v : values) {
+        sum += v;
+    }
+    output[i] = sum;
 }
 ```
 

@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the complem
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute upper Gaussian tail probabilities
+
+Generate the operator reference on the Host. Example input [-1, 0, 2] yields approximately [0.84134, 0.5, 0.02275].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_erfcl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::erfcl(0.0L);
-    return result == 1.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(T(0.5)*asc::std::erfcl(x*T(0.7071067811865475244)));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1), T(0), T(2)};
+    const T expected[] = {T(0.84134474606854), T(0.5), T(0.022750131948179)};
+    T output[3];
+    calculate_erfcl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

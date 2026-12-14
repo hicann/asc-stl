@@ -97,16 +97,22 @@ template<class Rep2> explicit constexpr duration(const Rep2& count);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条记录读取一个已知毫秒数。把采样时长转换成下游需要的微秒数。 输入 [1500, 2500, -1500]，按行输出 [1500000, 2500000, -1500000]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_duration(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{7};
-    return value.count() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::duration<int, asc::std::milli>;
+    Window ticks{input[row]};
+    asc::std::chrono::microseconds elapsed{ticks};
+    output[row] = static_cast<int>(elapsed.count());
 }
 ```
 

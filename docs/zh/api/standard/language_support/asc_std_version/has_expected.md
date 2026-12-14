@@ -38,25 +38,29 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。此宏取 1，提供 expected 的非抛异常操作。第一个 int 是成功值，第二个 int 是错误类型。错误对象保存 4，读取 value_or(-1) 得到后备值，读取 error() 得到 4。预期写入 `[7, -1, 4]`。
+校验通道宽度，成功时报告 int 缓冲区所需字节，负宽度产生错误，输出 -1。 输入 [2, -3, 0]，输出 [8, -1, 0]。
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_EXPECTED
 #include <asc/std/expected>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_expected(__gm__ int* out)
+__global__ void select_has_expected(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_EXPECTED
-    s::expected<int, int> good{7};
-    s::expected<int, int> bad{s::unexpect, 4};
-    out[0] = good.value_or(-1);
-    out[1] = bad.value_or(-1);
-    out[2] = bad.error();
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int width = input[row];
+#if CANN_ASC_STL_HAS_EXPECTED
+    const auto bytes = width < 0 ? asc::std::expected<int, int>(asc::std::unexpect, width)
+                               : asc::std::expected<int, int>(width * 4);
+    output[row] = bytes.value_or(-1);
+#else
+    output[row] = width < 0 ? -1 : width * 4;
+#endif
 }
 ```
 

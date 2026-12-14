@@ -51,17 +51,76 @@ template<class T, asc::std::size_t Capacity> class inplace_vector;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT
+
+Each thread handles four routing scores in one row. Negative scores are invalid. Sum the valid scores to form the row’s normalization denominator. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [20, 0, 5].
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_class(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(1)) return false;
-    if (!values.try_push_back(3)) return false;
-    return values.size() == 2 && values[0] == 1 && values[1] == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    const Candidates& active = scores;
+    int total = 0;
+    for (auto it = active.begin(); it != active.end(); ++it) {
+        total += *it;
+    }
+    output[row] = total;
+}
+```
+
+### SIMD
+
+Each core gathers nonnegative routing scores from four GM entries and broadcasts the active count to eight consumer shards for that row. Align output to 32 bytes. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce eight copies of 3, 0 and 3 respectively.
+
+```cpp
+#include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_counts(__ubuf__ int* dst, int count)
+{
+    unsigned valid = 8;
+    vector_bool mask = asc_update_mask_b32(valid);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, count, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void broadcast_route_count(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    __ubuf__ int counts[8];
+    fill_counts(counts, static_cast<int>(scores.size()));
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, counts, sizeof(counts));
+    asc_sync();
 }
 ```
 

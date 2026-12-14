@@ -141,14 +141,23 @@ template <class Tp, class Up, class Vp,
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：实施一次舍入的仿射校准
+
+每个 SIMT 线程处理一项记录。 输入示例 [-2, 0, 3]，对应第二输入 [−1, 2, 1]，输出约为 [2.25, 0.25, 3.25]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_fma(const float* input, const float* reference, float* output, unsigned count)
 {
-    return asc::std::fma(2.0F, 3.0F, 1.0F) == 7.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T y = reference[i];
+    output[i] = static_cast<T>(asc::std::fma(x,y,T(0.25)));
 }
 ```
 

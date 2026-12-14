@@ -69,36 +69,39 @@ size_type count(const Key& key) noexcept;
 
 ## Example
 
-The following Host snippet uses an explicitly provided allocator; on the device side, an allocator callable at the target execution location must be used.
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes use the row’s 512-byte arena. Check whether label 2 is present. Repeated hits occupy one key. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [1, 0, 0].
 
 ```cpp
 #include <asc/std/map>
-#include <memory>
-#include <functional>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::map<int, int, asc::std::less<int>, Alloc>;
 
-bool example()
+__global__ void group_map_count(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::map<int, int, ::std::less<int>, example_allocator<::std::pair<const int, int>>>;
-    sequence values(example_allocator<::std::pair<const int, int>>{});
-    values.insert(typename sequence::value_type(7, 9));
-    return values.count(7) == 1 && values.count(8) == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    output[row] = static_cast<int>(bins.count(2));
 }
 ```
 

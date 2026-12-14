@@ -61,23 +61,33 @@ template<class ...ArgTypes> constexpr invoke_result_t<type&, ArgTypes...> operat
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；输入范围和对象须在使用期间有效。
+### SIMT 编程：借用局部校准状态
+
+包装器引用当前线程的局部数据，使用期间原对象一直有效。
 
 ```cpp
 #include <asc/std/functional>
 
-struct function_object { int operator()(int value) const { return value + 1; } };
+namespace functional_reference_wrapper_operator_call {
+struct Center {
+    int bias;
+    CANN_ASC_STL_API int operator()(int x) const { return x - bias; }
+};
 
-decltype(auto) example(function_object& function)
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    asc::std::reference_wrapper<function_object> reference(function);
-    return reference(7);
+    const Center operation{y};
+    const auto borrowed = asc::std::cref(operation);
+    return borrowed(x);
+}
 }
 
-bool verify_example()
+__global__ void apply_reference_wrapper_operator_call(const int* input, const int* parameter, int* output, unsigned count)
 {
-    function_object function;
-    return example(function) == 8;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_reference_wrapper_operator_call::apply(input[i], parameter[i]);
+    }
 }
 ```
 

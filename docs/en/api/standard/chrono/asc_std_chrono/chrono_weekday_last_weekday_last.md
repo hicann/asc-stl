@@ -88,16 +88,22 @@ No return value.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies weekday in that order. Extract the weekday field for dispatch. Inputs [4, 5, 0] produce [4, 5, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_last_weekday_last(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday_last value{asc::std::chrono::weekday{4}};
-    return value.weekday().c_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday_last;
+    Rule rule{asc::std::chrono::weekday{weekday}[asc::std::chrono::last]};
+    output[row] = static_cast<int>(rule.weekday().c_encoding());
 }
 ```
 

@@ -45,37 +45,62 @@ Count is an element count, and Offset is measured from the start. offset may equ
 
 ## Example
 
-Run on one AI Core with room for 11 int values at out in global memory. Four ints demonstrate the template and runtime prefix, suffix and middle forms. The example checks the inferred static extent and two empty suffixes. Writing −4 through the middle slice updates the original array. The fixed and dynamic views also take the same first, last and middle pairs with each overload. Expected output: `[4, 4, 6, 6, 6, 6, 1, 1, 1, 1, -4]`.
+### SIMD programming
+
+Each input row has 24 unsigned values, with eight halo values at either end. Keep the eight interior values. Each core takes the fixed subspan<8, 8>() of its row and copies it. For rows 0…23 and 24…47, the output rows are 8…15 and 32…39.
+
+Launch one vector core per output row and set count to the number of output rows. Use separate, 32-byte-aligned GM input and output buffers.
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_span_slices(__gm__ int* out)
+__global__ __vector__ void strip_tile_halos(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
 {
-    int a[] = {2, 4, 6, 8};
-    s::span<int, 4> f(a);
-    s::span<int> d(f);
-    out[0] = f.first<2>().back();
-    out[1] = d.first(2).back();
-    out[2] = d.last<2>().front();
-    out[3] = f.last(2).front();
-    out[4] = f.subspan<1, 2>().back();
-    out[5] = d.subspan(1, 2).back();
-    out[6] = decltype(f.subspan<1>())::extent == 3;
-    out[7] = decltype(d.subspan<1>())::extent == s::dynamic_extent;
-    out[8] = decltype(d.subspan<1, 2>())::extent == 2;
-    out[9] = d.subspan(d.size()).empty() && f.subspan<4, 0>().empty()
-        && d.first<2>().back() == 4 && f.first(2).back() == 4
-        && f.last<2>().front() == 6 && d.last(2).front() == 6
-        && d.subspan<1, 2>().back() == 6 && f.subspan(1, 2).back() == 6;
-    auto middle = d.subspan(1, 2);
-    middle.front() = -4;
-    out[10] = a[1];
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    asc::std::span<__gm__ unsigned, 24> padded(input + 24 * row, 24);
+    auto src = padded.subspan<8, 8>();
+    __ubuf__ unsigned staging[8];
+    asc::std::span<__ubuf__ unsigned, 8> buffer(staging, 8);
+    asc_copy_gm2ub(buffer.data(), src.data(), buffer.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buffer.data(), buffer.size_bytes());
+    asc_sync();
 }
 ```
+
+### SIMT programming
+
+Each thread reads four unsigned entries: a lower limit, two samples and an upper limit. The lower limit must not exceed the upper limit. first and last select the bounds, and a runtime subspan selects the samples to clamp. Input [2, 1, 9, 7, 0, 3, 4, 8] produces [2, 7] and [3, 4].
+
+Use a one-dimensional grid with at least `count` threads. Allocate separate input and output buffers large enough for all records.
+
+```cpp
+#include <asc/std/span>
+
+__global__ void trim_sample_groups(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::span<const unsigned, 4> group(input + 4 * i, 4);
+    const auto lower = group.first<1>().front();
+    const auto upper = group.last(1).front();
+    const auto samples = group.subspan(1, 2);
+    for (unsigned j = 0; j < samples.size(); ++j) {
+        const unsigned value = samples[j];
+        output[2 * i + j] = value < lower ? lower : (value > upper ? upper : value);
+    }
+}
+```
+
+For a view `v`, use `v.first<2>()`, `v.last<2>()` or `v.subspan<1, 2>()` for a fixed result extent. The runtime forms `v.first(n)`, `v.last(n)` and `v.subspan(offset, n)` return dynamic views. Omitting the count in `v.subspan<Offset>()` or `v.subspan(offset)` selects the remainder. An offset equal to the size produces an empty view.
 
 ## Related APIs
 

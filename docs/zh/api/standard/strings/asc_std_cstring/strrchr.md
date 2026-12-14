@@ -81,23 +81,27 @@ namespace asc::std {
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。查找字符以 int 传入。可写 char* 和只读 const char* 分别得到同样可写或只读的指针。a 出现两次，最后一次命中在下标 2。结束字符也在搜索范围，缺少的 x 返回空指针。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：从层级标签中取张量短名
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。每个 12 字节槽内保存零终止标签。只读重载定位最后一个斜杠，复制其后部分到独立输出。可写重载再找到最后一个点，将扩展名从结果字符串中截掉。`["a/b/c.x","idx.bin","name"]` 得到 `["c","idx","name"]`。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strrchr(__gm__ int* out)
+__global__ void extract_tensor_stems(const char* paths, char* stems, unsigned count)
 {
-    char text[] = {'a', 'b', 'a', '\0'};
-    const char* read = text;
-    char* writable = s::strrchr(text, 'a');
-    const char* readonly = s::strrchr(read, 'a');
-    out[0] = writable == text + 2;
-    out[1] = readonly == read + 2;
-    out[2] = s::strrchr(read, '\0') == read + 3;
-    out[3] = s::strrchr(read, 'x') == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto path = paths + 12 * i;
+    const char* slash = asc::std::strrchr(path, '/');
+    auto stem = stems + 12 * i;
+    asc::std::strcpy(stem, slash == nullptr ? path : slash + 1);
+    char* dot = asc::std::strrchr(stem, '.');
+    if (dot != nullptr) {
+        *dot = '\0';
+    }
 }
 ```
 

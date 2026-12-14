@@ -70,20 +70,25 @@ template<class T> [[nodiscard]] complex<T> polar(const T& radius, const T& angle
 
 ## 调用示例
 
-以下Host片段使用具体对象展示接口调用。
+### SIMT 编程：将幅度相位转换为 I/Q
+
+每个 SIMT 线程读一个由两个 float 组成的记录，将结果以相邻实部、虚部写回。 输入分别为非负幅度和以弧度计的相位。
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example()
+__global__ void polar_per_sample(const float* iq, float* output, unsigned count)
 {
-    return asc::std::polar(1.0f, 0.5f);
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.real() > 0.8775f && result.real() < 0.8777f && result.imag() > 0.4793f && result.imag() < 0.4796f;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    const auto adjusted = asc::std::polar(in_phase, quadrature);
+    output[2 * i] = adjusted.real();
+    output[2 * i + 1] = adjusted.imag();
 }
 ```
 

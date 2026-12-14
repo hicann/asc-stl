@@ -45,12 +45,41 @@ Standard semantics reference: [cppreference `atomic`](https://en.cppreference.co
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Merge the highest category tag
+
+A compile-time assertion checks the implementation’s lock-free capability constant. Threads 0 and 1 publish nonnegative category codes from their tiles. The compare-exchange loop promotes the current code only when the new one is greater and retries using the observed code. Input [4,9] gives [9].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-static_assert(CANN_ASC_STL_ATOMIC_CHAR32_T_LOCK_FREE == 2);
+__global__ void cann_asc_stl_atomic_char32_t_lock_free_kernel(const int* input, int* output, void* storage)
+{
+    using Cell = asc::std::atomic_char32_t;
+    static_assert(CANN_ASC_STL_ATOMIC_CHAR32_T_LOCK_FREE == 2);
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        const auto code = static_cast<typename Cell::value_type>(input[lane]);
+        auto seen = cell->load(asc::std::memory_order_relaxed);
+        while (seen < code && !cell->compare_exchange_weak(seen, code, asc::std::memory_order_relaxed)) {}
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
+}
 ```
 
 ## Related APIs

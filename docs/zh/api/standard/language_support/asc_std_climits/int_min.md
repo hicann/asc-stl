@@ -40,18 +40,62 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<int>::lowest()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过下界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：成对最大池化
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。对连续的整数做步长为 2 的最大池化。一个线程负责一对输入，用 `INT_MIN` 初始化本地最大值，然后读两个元素。输入有 `2 × count` 项，输出有 `count` 项。输入 `[-8,-4,INT_MIN,INT_MIN,-3,1]` 得到 `[-4,INT_MIN,1]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_climits_int_min(__gm__ int* out)
+__global__ void max_pool_pairs(const int* samples, int* pooled, unsigned count)
 {
-    using T = int;
-    const T edge = INT_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    int best = INT_MIN;
+    for (unsigned j = 0; j < 2; ++j) {
+        best = asc::std::max(best, samples[2 * i + j]);
+    }
+    pooled[i] = best;
+}
+```
+
+### SIMD 编程：为整块屏蔽的得分填入下界
+
+每个向量核处理连续的 8 个 `int` 得分。对选中的块，向量函数一次填满 `INT_MIN`，使该块在后续取最大值时贡献最小值。其余块直接从 GM 搬到 UB 再写回。输入和输出独立且按 32 字节对齐，各有 `8 × 核数` 项。启动两个核并选中块 1 时，前 8 项保持输入值，后 8 项为 `INT_MIN`。
+
+```cpp
+#include <asc/std/climits>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void mask_scores(__ubuf__ int* tile)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_int32_t scores;
+    asc_duplicate_scalar(scores, INT_MIN, active);
+    asc_storealign(tile, scores, active);
+}
+
+__global__ __vector__ void mask_score_tile(__gm__ int* input, __gm__ int* output, unsigned selected)
+{
+    asc_init();
+    const unsigned tile_id = block_idx;
+    __ubuf__ int tile[8];
+    if (tile_id == selected) {
+        mask_scores(tile);
+        asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+        asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    } else {
+        asc_copy_gm2ub(tile, input + tile_id * 8, sizeof(tile));
+        asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    }
+    asc_copy_ub2gm(output + tile_id * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

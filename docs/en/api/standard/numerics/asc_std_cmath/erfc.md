@@ -119,15 +119,22 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute upper Gaussian tail probabilities
+
+Each SIMT thread processes one record. Example input [-1, 0, 2] yields approximately [0.84134, 0.5, 0.02275].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_erfc(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::erfc(0.0F);
-    return result == 1.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(T(0.5)*asc::std::erfc(x*T(0.7071067811865475244)));
 }
 ```
 

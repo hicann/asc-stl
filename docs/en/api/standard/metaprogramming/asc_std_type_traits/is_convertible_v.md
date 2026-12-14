@@ -47,15 +47,35 @@ inline constexpr bool is_convertible_v = is_convertible<T1, T2>::value;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::is_convertible_v<int*, int>`, whose value is false.
+
 ## Example
 
-The following Host snippet instantiates the type trait on this page with concrete type arguments.
+### SIMT programming: Promote a compact label into an index
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_convertible_v<int, long>) == true);
-static_assert(!asc::std::is_convertible_v<int*, int>);
+namespace traits_is_convertible_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::is_convertible_v<short, T>);
+    const short packed = static_cast<short>(x);
+    return static_cast<T>(packed);
+}
+}
+
+__global__ void run_is_convertible_v(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_convertible_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

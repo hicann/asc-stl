@@ -49,16 +49,24 @@ template<class Value, class Error> class expected;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Publish an extent or validation failure
+
+Nonnegative extents are valid. Preserve error 2 on a failure and negate it in the output to distinguish errors. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[-2]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    asc::std::expected<int, int> failure(asc::std::unexpect, 3);
-    return value.has_value() && *value == 7 && !failure.has_value() && failure.error() == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = extent ? *extent : -static_cast<int>(extent.error());
 }
 ```
 

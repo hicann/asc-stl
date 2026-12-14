@@ -62,27 +62,33 @@ Fn 可以是函数、函数对象或成员指针。Args... 按调用顺序给出
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。IsPositive 接受一个 int，不能接收 int 指针。数据成员指针配合 Record 左值也可由 invoke 读取，对应第三项为真。 Binary 是接收 int 和 const int* 的函数指针。完整参数列表可调用，省略两个参数不可调用。预期写入 `[1, 0, 1, 1, 0]`。
+### SIMT 编程：按可调用门控过滤特征
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct IsPositive {
-    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+namespace concept_invocable {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
 };
-struct Record { int id; };
 
-using Binary = int (*)(int, const int*);
-
-extern "C" __global__ __vector__ void example_concepts_invocable(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::invocable<IsPositive, int>;
-    out[1] = s::invocable<IsPositive, int*>;
-    out[2] = s::invocable<int Record::*, Record&>;
-    out[3] = s::invocable<Binary, int, const int*>;
-    out[4] = s::invocable<Binary>;
+    static_assert(asc::std::invocable<Positive, T>);
+    return Positive{}(x) ? x : T(0);
+}
+}
+
+__global__ void apply_invocable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_invocable::select(left[i], right[i]);
+    }
 }
 ```
 

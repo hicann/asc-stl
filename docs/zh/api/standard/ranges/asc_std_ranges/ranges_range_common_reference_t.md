@@ -46,18 +46,37 @@ template<class Rp> using range_common_reference_t = iter_common_reference_t<iter
 
 ## 调用示例
 
-以下片段选用具体模板实参展示别名类型。
+### SIMT 编程：按范围的关联类型读取样本
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 取所选视图的首样本，视图为空时写 0。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 2。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/ranges>
 
-void use_type()
+namespace row_range_common_reference_t {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    using selected = asc::std::ranges::range_common_reference_t<int (&)[4]>;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    if (view.empty()) {
+        return 0;
+    }
+    asc::std::ranges::range_common_reference_t<Row> selected = *view.begin();
+    return selected;
+}
 }
 
-static_assert(asc::std::is_same_v<asc::std::ranges::range_common_reference_t<int (&)[4]>, int&>);
+__global__ void process_range_common_reference_t(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_range_common_reference_t::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## 关联API

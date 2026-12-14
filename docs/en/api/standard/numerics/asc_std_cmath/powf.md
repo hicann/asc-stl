@@ -68,15 +68,22 @@ The return type is determined per prototype (`float`). Returns the base raised t
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute power-law correction of nonnegative amplitudes
+
+Each SIMT thread processes one record. Example input [0, 0.5, 2] yields approximately [0, 0.25, 4].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_powf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::powf(2.0F, 3.0F);
-    return result == 8.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::powf(x,T(2)));
 }
 ```
 

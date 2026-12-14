@@ -62,27 +62,33 @@ Fn may be a function, a function object or a member pointer. Args... lists zero 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. IsPositive accepts an int but not an int pointer. A data-member pointer and a Record lvalue also form a valid invoke expression, which explains the third true result. Binary is a function pointer taking int and const int*. Its two-argument call is valid. A call with no arguments is invalid. Expected output: `[1, 0, 1, 1, 0]`.
+### SIMT programming: Apply a callable feature gate
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct IsPositive {
-    CANN_ASC_STL_API bool operator()(int v) const { return v > 0; }
+namespace concept_invocable {
+struct Positive {
+    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
 };
-struct Record { int id; };
 
-using Binary = int (*)(int, const int*);
-
-extern "C" __global__ __vector__ void example_concepts_invocable(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::invocable<IsPositive, int>;
-    out[1] = s::invocable<IsPositive, int*>;
-    out[2] = s::invocable<int Record::*, Record&>;
-    out[3] = s::invocable<Binary, int, const int*>;
-    out[4] = s::invocable<Binary>;
+    static_assert(asc::std::invocable<Positive, T>);
+    return Positive{}(x) ? x : T(0);
+}
+}
+
+__global__ void apply_invocable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_invocable::select(left[i], right[i]);
+    }
 }
 ```
 

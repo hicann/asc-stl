@@ -46,18 +46,29 @@ template<class T, T ...Index> struct integer_sequence;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Sum samples at compile-time channel indices
+
+Use an index sequence to select only channels zero and two. One thread handles each record. Input `[[2,3,5],[1,4,7]]` gives `[[7],[8]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+template<int... J>
+CANN_ASC_STL_API int sum_integer_sequence(const int* row, asc::std::integer_sequence<int, J...>)
 {
-    using sequence = asc::std::integer_sequence<int, 2, 4, 6>;
-    static_assert(sequence::size() == 3);
-    static_assert(asc::std::is_same_v<typename sequence::value_type, int>);
-    return true;
+    return (0 + ... + row[J]);
+}
+
+__global__ void tile_utility_integer_sequence(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 3 * i;
+    const auto selection = asc::std::integer_sequence<int, 0, 2>{};
+    output[i] = sum_integer_sequence(row, selection);
 }
 ```
 

@@ -47,21 +47,27 @@ using reference = typename base::reference;
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Replace the request for channel zero with its availability bit, then read it through a const bitset. Rows (15,6), (255,255), (0,1) yield [0, 1, 1].
 
 ```cpp
 #include <asc/std/bitset>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void channels_bitset_reference(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> bits;
-    using proxy = typename asc::std::bitset<8>::reference;
-    proxy selected = bits[2];
-    selected = true;
-    if (!bits[2]) return false;
-    selected.flip();
-    return !bits[2];
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested;
+    Channels::reference first = selected[0];
+    first = available[0];
+    const Channels& committed = selected;
+    Channels::const_reference bit = committed[0];
+    output[row] = bit ? 1 : 0;
 }
 ```
 

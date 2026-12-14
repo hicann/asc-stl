@@ -61,20 +61,24 @@ constexpr byte operator&(byte lhs, byte rhs) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。两个操作数的类型都是 byte。结果 0x30 表示两者都置位的位。运算返回新的 byte，原值仍为 240。预期依次写入 `[48, 240]`。
+### SIMT 编程：求两个区域掩码的交集
+
+两个区域各用一个比特表示一个像素，低位对应序号较小的像素。输入按对交错，每对两个字节覆盖同一组 8 个像素。每个线程将一对字节相与，保留同时属于两个区域的像素。输入 `[0x36, 0x0f, 0xf0, 0x33]`，输出 `[0x06, 0x30]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `2 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_and(__gm__ int* out)
+__global__ void intersect_roi_masks(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    const s::byte result = (value & mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = s::to_integer<int>(value);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte left{input[2 * i]};
+    const asc::std::byte right{input[2 * i + 1]};
+    output[i] = asc::std::to_integer<unsigned char>(left & right);
 }
 ```
 

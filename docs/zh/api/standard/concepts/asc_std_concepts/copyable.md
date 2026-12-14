@@ -61,26 +61,33 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。int 可复制构造，也可复制赋值。const int 虽能复制构造，之后不能赋值；Handle 删除了复制操作。预期写入 `[1, 0, 0]`。
+### SIMT 编程：维护局部最大值
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Handle {
-    Handle() = default;
-    Handle(Handle&&) = default;
-    Handle& operator=(Handle&&) = default;
-    Handle(const Handle&) = delete;
-    Handle& operator=(const Handle&) = delete;
-};
-
-extern "C" __global__ __vector__ void example_concepts_copyable(__gm__ int* out)
+namespace concept_copyable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::copyable<int>;
-    out[1] = s::copyable<const int>;
-    out[2] = s::copyable<Handle>;
+    static_assert(asc::std::copyable<T>);
+    T candidate(x);
+    if (candidate < y) {
+        candidate = y;
+    }
+    return candidate;
+}
+}
+
+__global__ void apply_copyable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_copyable::select(left[i], right[i]);
+    }
 }
 ```
 

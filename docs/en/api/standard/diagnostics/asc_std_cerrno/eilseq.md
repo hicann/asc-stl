@@ -42,19 +42,30 @@ On the device, `EILSEQ` is the positive int constant 84. A conflicting predefine
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. For these two input bytes, 0x41 is a valid single-byte UTF-8 character and 0xff cannot occur in a valid UTF-8 sequence. The example explicitly reports EILSEQ for the latter. Expected output: `[0, 84]`.
+### SIMT programming · decode fixed two-byte UTF-8 fields
+
+The input contains `count` records with known boundaries, two bytes each. Each record must encode one character in U+0080 through U+07FF. Each thread checks the lead and continuation byte. For an invalid record it writes U+FFFD and `EILSEQ`. Allocate `count` elements in each output buffer and launch at least `count` threads in one dimension.
 
 ```cpp
 #include <asc/std/cerrno>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cerrno_eilseq(__gm__ int* out)
+__global__ void decode_utf8_pairs(const unsigned char* bytes, unsigned* codepoints,
+                                  int* status, unsigned count)
 {
-    unsigned char first[] = {0x41, 0xff};
-    for (int i = 0; i < 2; ++i) {
-        out[i] = first[i] == 0xff ? EILSEQ : 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const unsigned lead = bytes[2 * i];
+    const unsigned tail = bytes[2 * i + 1];
+    const bool valid = lead >= 0xc2 && lead <= 0xdf && (tail & 0xc0) == 0x80;
+    codepoints[i] = valid ? ((lead & 0x1f) << 6) | (tail & 0x3f) : 0xfffd;
+    status[i] = valid ? 0 : EILSEQ;
 }
 ```
+
+Input fields `[C2 A2]`, `[C0 AF]` and `[DF 7F]` (hex) produce `[U+00A2, U+FFFD, U+FFFD]` and status codes `[0, 84, 84]`. The last two records are an overlong encoding and an invalid continuation byte, respectively.
 
 ## Related APIs
 

@@ -46,13 +46,31 @@ template<class T> using add_const_t = const T;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：为校准样本构造访问类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = asc::std::add_const_t<int>;
-static_assert(asc::std::is_same_v<result_type, const int>);
+namespace traits_add_const_t {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using View = asc::std::add_const_t<T>;
+    View value = x;
+    return value - y;
+}
+}
+
+__global__ void run_add_const_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_add_const_t::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

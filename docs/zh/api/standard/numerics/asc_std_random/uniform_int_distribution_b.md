@@ -57,16 +57,29 @@ constexpr result_type b() const noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：按分布边界筛选增强样本
+
+按记录种子在闭区间 [1,4] 抽取离散增益档位。 只对输入小于上端点的记录启用扰动，其余保持原幅值。 每个线程读取一条记录的 token 和输入值，将处理结果写到同一位置。
 
 ```cpp
 #include <asc/std/random>
-#include <asc/std/limits>
 
-bool example()
+__global__ void process_uniform_int_distribution_b(const unsigned* tokens, const float* input,
+                               float* output, unsigned count)
 {
-    asc::std::uniform_int_distribution<int> distribution(2, 5);
-    return distribution.b() == 5;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned token = tokens[i];
+    const float value = input[i];
+    using Engine = asc::std::minstd_rand;
+    using Distribution = asc::std::uniform_int_distribution<int>;
+    Engine engine(token);
+    Distribution distribution(1, 4);
+    const auto bound = distribution.b();
+    const float gain = value < bound ? static_cast<float>(distribution(engine)) : 1.0f;
+    output[i] = value * gain;
 }
 ```
 

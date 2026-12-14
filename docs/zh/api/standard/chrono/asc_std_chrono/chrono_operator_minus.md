@@ -432,18 +432,43 @@ template <class Duration2>
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 时间窗
+
+把 250 毫秒保护间隔计入窗口边界，输出毫秒。 输入 [2, 7, -2]，按行输出 [1750, 6750, -2250]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_operator_minus(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::sys_seconds end{asc::std::chrono::seconds{7}};
-    const asc::std::chrono::sys_seconds begin{asc::std::chrono::seconds{2}};
-    const auto difference = end - begin;
-    const auto previous = asc::std::chrono::month{1} - asc::std::chrono::months{1};
-    return difference.count() == 5 && static_cast<unsigned>(previous) == 12;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::seconds lag{input[row]};
+    const auto adjusted = lag - asc::std::chrono::milliseconds{250};
+    output[row] = static_cast<int>(adjusted.count());
+}
+```
+
+### SIMT 日历排程
+
+每行由年和月构成。跨月滚动账期，输出 YYYYMM 编码。 输入 (2024,12)、(2024,2)、(2025,2) 得到 [202411, 202401, 202501]。
+
+```cpp
+#include <asc/std/chrono>
+#include <asc/std/cstddef>
+
+__global__ void calendar_minus(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto month = asc::std::chrono::year{input[2 * row]} / asc::std::chrono::month{static_cast<unsigned>(input[2 * row + 1])};
+    const auto moved = month - asc::std::chrono::months{1};
+    output[row] = 100 * static_cast<int>(moved.year()) + static_cast<unsigned>(moved.month());
 }
 ```
 

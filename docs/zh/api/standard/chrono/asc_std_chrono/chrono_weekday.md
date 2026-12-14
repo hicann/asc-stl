@@ -46,16 +46,22 @@ class weekday;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取星期（周日为 0）。取排程的星期编号作为路由字段。 输入 [4, 5, 0]，按行输出 [4, 5, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::weekday value{4};
-    return value.c_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    output[row] = static_cast<int>(rule.c_encoding());
 }
 ```
 

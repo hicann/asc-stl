@@ -56,23 +56,27 @@ constexpr T& operator*() const noexcept;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 通过绑定引用修正计数
+
+输入 1 表示将引用绑定到局部工作槽，0 表示未绑定。被引用的对象在使用期间保持存活。 一维网格每线程处理一条。输入 `[[1],[0]]` 得到 `[[6],[4]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example(int& value)
+__global__ void tile_optional_t_operator_dereference(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int&> reference(value);
-    return *reference;
-}
-
-bool verify_example()
-{
-    int value = 7;
-    int& result = example(value);
-    result = 9;
-    return &result == &value && value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int scratch = 4;
+    asc::std::optional<int&> slot = raw ? asc::std::optional<int&>(scratch) : asc::std::optional<int&>{};
+    if (slot.has_value()) {
+        *slot += 2;
+    }
+    output[i] = scratch;
 }
 ```
 

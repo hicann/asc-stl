@@ -46,21 +46,32 @@ template<class Value, class Dp> struct is_base_of;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：读取通道偏置描述符
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_base_of {
+struct Base { int bias; };
+struct Channel : Base {};
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample_base {};
-    struct sample_derived : sample_base {};
-    struct unrelated {};
-    // 正例：sample_derived 继承自 sample_base
-    static_assert(asc::std::is_base_of<sample_base, sample_derived>::value);
-    static_assert(asc::std::is_base_of_v<sample_base, sample_derived>);
-    // 反例：unrelated 与 sample_base 没有继承关系
-    static_assert(!asc::std::is_base_of_v<sample_base, unrelated>);
+    static_assert(asc::std::is_base_of<Base, Channel>::value);
+    const Channel channel{{y}};
+    return x + channel.bias;
+}
+}
+
+__global__ void run_is_base_of(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_base_of::evaluate(left[i], right[i]);
+    }
 }
 ```
 

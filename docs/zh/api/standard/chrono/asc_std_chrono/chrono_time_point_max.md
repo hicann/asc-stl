@@ -57,16 +57,21 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+输入为 Host 提供的距纪元毫秒数。判断边界是否还有移动到相邻刻度的余量。 输入 [1500, 2500, -1500]，按行输出 [1, 1, 1]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_time_point_max(const long long* input, long long* output, unsigned count)
 {
-    asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::seconds> value{asc::std::chrono::seconds{7}};
-    return value.max() > value;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    output[row] = edge < Stamp::max();
 }
 ```
 

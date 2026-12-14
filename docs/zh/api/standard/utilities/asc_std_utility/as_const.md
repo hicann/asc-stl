@@ -67,19 +67,24 @@ template<typename T> [[nodiscard]] constexpr add_const_t<T>& as_const(T& value) 
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 读取布局字段的只读视图
+
+局部布局字段初始化后，通过 const 引用读取行宽和行号。 一维网格每线程处理一条。输入 `[[2,8],[5,4]]` 得到 `[[16],[20]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_as_const(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    auto&& reference = asc::std::as_const(value);
-    static_assert(asc::std::is_same_v<decltype(reference), const int&>);
-    // 在value仍存活时检查引用；函数只返回布尔值。
-    return &reference == &value && reference == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    auto layout = asc::std::make_pair(row[0], row[1]);
+    const auto& view = asc::std::as_const(layout);
+    output[i] = view.first * view.second;
 }
 ```
 

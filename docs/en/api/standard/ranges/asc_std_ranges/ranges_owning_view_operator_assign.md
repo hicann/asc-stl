@@ -62,17 +62,43 @@ owning_view<Rp>& operator=(owning_view<Rp>&& other);
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; pointers, ranges, and indices must satisfy the constraints on this page.
+### SIMT programming: Own a fixed-width sample window
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. The fixed-width owning or bias view reads initialized physical slots. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
+#include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+namespace row_owning_view_operator_assign {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    using view_type = asc::std::ranges::owning_view<asc::std::ranges::single_view<int>>;
-    view_type target(asc::std::ranges::single_view<int>(1)), source(asc::std::ranges::single_view<int>(7));
-    target = static_cast<view_type&&>(source);
-    return target.size() == 1 && *target.begin() == 7;
+    using Block = asc::std::array<int, 4>;
+    asc::std::ranges::owning_view<Block> view(Block{data[0], data[1], data[2], data[3]});
+    asc::std::ranges::owning_view<Block> pending(Block{});
+    pending = asc::std::move(view);
+    int result = 0;
+    int weight = 1;
+    auto it = pending.begin();
+    const auto stop = pending.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_owning_view_operator_assign(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_owning_view_operator_assign::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

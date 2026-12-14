@@ -62,17 +62,24 @@ constexpr typename offset_policy::data_handle_type offset(data_handle_type point
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一个分块。输入的每行有 4 个 int 特征，提取第 3 个通道写入稀疏特征流。输入首地址按 16 字节对齐，每行跨度也为 16 字节。偏移到第二个元素后用偏移策略继续寻址。 输入 [10,20,30,40], [50,60,70,80] 时输出 [30, 70]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_aligned_accessor_offset(const int* input, int* output, unsigned count)
 {
-    alignas(16) int values[4] = {1, 2, 3, 4};
-    asc::std::aligned_accessor<int, 16> accessor;
-    int* result = accessor.offset(values, 2);
-    return result == values + 2 && *result == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::aligned_accessor<const int, 16>;
+    Features access;
+    const int* first = input + 4 * row;
+    auto tail = access.offset(first, 1);
+    Features::offset_policy shifted;
+    output[row] = shifted.access(tail, 1);
 }
 ```
 

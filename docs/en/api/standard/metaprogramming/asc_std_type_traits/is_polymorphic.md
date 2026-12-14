@@ -46,23 +46,27 @@ template<class T> struct is_polymorphic;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### Host programming: Manage Host calibration policies
+
+Check the policy interface before building the operator on the Host, then invoke a concrete calibration policy through its base.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
 {
-    struct base {
-        virtual ~base() = default;
+    struct Gain final : Policy {
+        int apply(int x) const override { return x * 2; }
     };
-    struct plain {};
-    // Positive example: a class with virtual functions is a polymorphic type
-    static_assert(asc::std::is_polymorphic<base>::value);
-    static_assert(asc::std::is_polymorphic_v<base>);
-    // Counterexample: plain structs and scalar types are not polymorphic types
-    static_assert(!asc::std::is_polymorphic_v<plain>);
-    static_assert(!asc::std::is_polymorphic_v<int>);
+    static_assert(asc::std::is_polymorphic<Policy>::value);
+    const Gain gain{};
+    const Policy* active = &gain;
+    return active->apply(3) == 6 && active->apply(-2) == -4;
 }
 ```
 

@@ -55,20 +55,92 @@ namespace asc::std {
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 1 个 `int`。调用方把一个 int 类型的就绪标志预先写入 out[0]。任意非零值表示数据已就绪，Kernel 会把该位置改写为 1。若输入为 0，则调用无参数的 terminate() 结束设备执行，后面的赋值不会发生。零输入的分支不会正常返回。对于非零输入，预期写入 `[1]`。
+### SIMT
+
+每条描述符包含起点、长度和 4 个数据。起点或长度越界时，核在读取数据前调用 terminate()。起点 4 且长度 0 表示合法空块。每个线程处理一条描述符。(1,2,[10,20,30,40])、(4,0,[10,20,30,40])、(0,4,[1,2,3,4]) 返回 [50,0,10]。
+
+```cpp
+#include <asc/std/exception>
+#include <asc/std/cstddef>
+
+__global__ void sum_checked_tile(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto base = row * 6;
+    const int begin = input[base];
+    const int length = input[base + 1];
+    if (begin < 0 || begin > 4 || length < 0 || length > 4 - begin) {
+        asc::std::terminate();
+    }
+    int sum = 0;
+    for (int j = 0; j < length; ++j) {
+        sum += input[base + 2 + begin + j];
+    }
+    output[row] = sum;
+}
+```
+
+### SIMD
+
+每条描述符包含起点、长度和 4 个数据。起点或长度越界时，核在读取数据前调用 terminate()。起点 4 且长度 0 表示合法空块。每核校验一行，将片段和广播给 8 个消费分片。上述三条输入各输出 8 个 50、0、10。输出按 32 字节对齐。
+
+```cpp
+#include <asc/std/exception>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_shards(__ubuf__ int* dest, int sum)
+{
+    unsigned lanes = 8;
+    const vector_bool mask = asc_update_mask_b32(lanes);
+    vector_int32_t values;
+    asc_duplicate_scalar(values, sum, mask);
+    asc_storealign(dest, values, mask);
+}
+
+__global__ __vector__ void publish_checked_tile(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const auto base = row * 6;
+    const int begin = input[base];
+    const int length = input[base + 1];
+    if (begin < 0 || begin > 4 || length < 0 || length > 4 - begin) {
+        asc::std::terminate();
+    }
+    int sum = 0;
+    for (int j = 0; j < length; ++j) {
+        sum += input[base + 2 + begin + j];
+    }
+    __ubuf__ int shards[8];
+    fill_shards(shards, sum);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, shards, sizeof(shards));
+    asc_sync();
+}
+```
+
+### HOST
+
+Host 打包固定容量为 4 的分块。合法宽度 0、2、4 转成 0、8、16 字节；若上游生成的宽度为 -1 或 5，当前进程进入已安装的终止处理程序。
 
 ```cpp
 #include <asc/std/exception>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_exception_terminate(__gm__ int* out)
+long long prepare_host_tile(int width)
 {
-    static_assert(noexcept(s::terminate()));
-    if (out[0] == 0) {
-        s::terminate();
+    static_assert(noexcept(asc::std::terminate()));
+    if (width < 0 || width > 4) {
+        asc::std::terminate();
     }
-    out[0] = 1;
+    return static_cast<long long>(width) * sizeof(int);
 }
 ```
 

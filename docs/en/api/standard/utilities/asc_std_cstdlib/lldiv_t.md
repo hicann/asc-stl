@@ -49,21 +49,24 @@ The declaration shows the members when the library supplies its own result struc
 
 ## Example
 
-`out` points to global memory with room for 4 `int` values. The function takes two long long values and returns a lldiv_t object. Both quot and rem have type long long. For long long values, −7 divided by 3 has quotient −2 and remainder −1. A zero numerator yields zero in both fields. Expected output: `[-2, -1, 0, 0]`.
+### SIMT · Locate the checkpoint interval of a step
+
+Training steps start at `2^32`, with a checkpoint every 64 steps. Save the interval and steps since the previous checkpoint from `lldiv_t`. Each thread handles one record in a one-dimensional grid. Input `[0, 63, 64, 130]` produces consecutive output words `[67108864, 0, 67108864, 63, 67108865, 0, 67108866, 2]`.
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_lldiv_t(__gm__ int* out)
+__global__ void split_checkpoints(const int* input, int* output, unsigned count)
 {
-    const s::lldiv_t r0 = s::lldiv(-7LL, 3LL);
-    const s::lldiv_t r1 = s::lldiv(0LL, 3LL);
-    out[0] = static_cast<int>(r0.quot);
-    out[1] = static_cast<int>(r0.rem);
-    out[2] = static_cast<int>(r1.quot);
-    out[3] = static_cast<int>(r1.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long long position = (1LL << 32) + input[i];
+    const asc::std::lldiv_t location = asc::std::lldiv(position, 64LL);
+    output[2 * i] = static_cast<int>(location.quot);
+    output[2 * i + 1] = static_cast<int>(location.rem);
 }
 ```
 

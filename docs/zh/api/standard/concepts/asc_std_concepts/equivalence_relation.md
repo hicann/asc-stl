@@ -60,26 +60,33 @@ R 是二元判定函数的类型，T、U 是元素类型。检查使用 (T,T)、
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。Equal 使用两个 int 参数，short 也可参与。int* 不能转为 int，所以混合指针的调用失败。整数相等关系还满足自反、对称和传递这三个等价关系要求。这些数学性质需要实现者保证。 AlwaysFalse 的调用形式通过检查，但比较 2 和自身返回 false，违反自反性，不能用作等价关系。预期写入 `[1, 0, 1, 1, 0]`。
+### SIMT 编程：判定标签是否同组
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
+namespace concept_equivalence_relation {
 struct Equal {
-    CANN_ASC_STL_API bool operator()(int a, int b) const { return a == b; }
+    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a == b; }
 };
 
-struct AlwaysFalse { CANN_ASC_STL_API bool operator()(int, int) const { return false; } };
-
-extern "C" __global__ __vector__ void example_concepts_equivalence_relation(__gm__ int* out)
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::equivalence_relation<Equal, int, short>;
-    out[1] = s::equivalence_relation<Equal, int, int*>;
-    out[2] = s::equivalence_relation<Equal, int, int>;
-    out[3] = s::equivalence_relation<AlwaysFalse, int, int>;
-    out[4] = AlwaysFalse{}(2, 2);
+    static_assert(asc::std::equivalence_relation<Equal, T, T>);
+    return Equal{}(x, y) ? 1 : 0;
+}
+}
+
+__global__ void apply_equivalence_relation(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_equivalence_relation::select(left[i], right[i]);
+    }
 }
 ```
 

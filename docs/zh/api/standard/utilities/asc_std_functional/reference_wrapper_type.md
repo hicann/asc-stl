@@ -47,16 +47,30 @@ using type = T;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT 编程：借用局部校准状态
+
+包装器引用当前线程的局部数据，使用期间原对象一直有效。
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-void use_type()
+namespace functional_reference_wrapper_type {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    using alias_type = typename asc::std::reference_wrapper<int>::type;
-    static_assert(asc::std::is_same_v<alias_type, int>);
+    using Sample = typename asc::std::reference_wrapper<int>::type;
+    Sample value = x;
+    asc::std::reference_wrapper<int> state(value);
+    state.get() += y;
+    return value;
+}
+}
+
+__global__ void apply_reference_wrapper_type(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_reference_wrapper_type::apply(input[i], parameter[i]);
+    }
 }
 ```
 

@@ -81,23 +81,28 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. The character to find is passed as an int. Writable and read-only strings yield char* and const char* respectively. The first a is at index 0. Searching for the terminator succeeds, and the missing x returns a null pointer. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Turn parameter flags into labels
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each eight-byte input slot holds a terminated `name=0`, `name=1`, or a name without an equals sign. Use the const overload to locate the source flag. After copying to a separate eight-byte output slot, use the mutable overload to edit the separator. `["x=1","rgb=0","solo"]` produces `["x+","rgb-","solo"]`. The new null character marks each string end.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strchr(__gm__ int* out)
+__global__ void parse_label_flag(const char* specs, char* labels, unsigned count)
 {
-    char text[] = {'a', 'b', 'a', '\0'};
-    const char* read = text;
-    char* writable = s::strchr(text, 'a');
-    const char* readonly = s::strchr(read, 'a');
-    out[0] = writable == text + 0;
-    out[1] = readonly == read + 0;
-    out[2] = s::strchr(read, '\0') == read + 3;
-    out[3] = s::strchr(read, 'x') == nullptr;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto spec = specs + 8 * i;
+    const char* value = asc::std::strchr(spec, '=');
+    auto label = labels + 8 * i;
+    asc::std::strcpy(label, spec);
+    char* separator = asc::std::strchr(label, '=');
+    if (separator != nullptr) {
+        *separator = value[1] == '1' ? '+' : '-';
+        separator[1] = '\0';
+    }
 }
 ```
 

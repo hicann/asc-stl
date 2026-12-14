@@ -48,15 +48,27 @@ inline constexpr __ph<4> _4{};
 
 ## Example
 
-The following Host example demonstrates this interface with concrete inputs and a checkable result.
+### SIMT programming: Select descriptor field 4
+
+Each record contains ten integer fields. Bind the placeholder to an identity projection, then invoke it with the ten fields.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_placeholders_4 {
+CANN_ASC_STL_API int apply(const int* fields)
 {
-    static_assert(asc::std::is_placeholder_v<decltype(asc::std::placeholders::_4)> == 4);
-    return true;
+    auto select = asc::std::bind(asc::std::identity{}, asc::std::placeholders::_4);
+    return select(fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], fields[6], fields[7], fields[8], fields[9]);
+}
+}
+
+__global__ void apply_placeholders_4(const int* fields, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_placeholders_4::apply(fields + 10 * i);
+    }
 }
 ```
 

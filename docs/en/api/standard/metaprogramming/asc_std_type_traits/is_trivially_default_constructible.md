@@ -46,24 +46,32 @@ template<class T> struct is_trivially_default_constructible;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Construct local accumulator or candidate state
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes their sum. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_trivially_default_constructible {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct custom_default {
-        custom_default() {}
-    };
-    struct plain {
-        int value;
-    };
-    // Positive example: int and a class containing only int members are trivially default constructible
-    static_assert(asc::std::is_trivially_default_constructible<int>::value);
-    static_assert(asc::std::is_trivially_default_constructible_v<plain>);
-    // Counterexample: default construction of a class with a user-provided default constructor is not trivial
-    static_assert(!asc::std::is_trivially_default_constructible_v<custom_default>);
+    static_assert(asc::std::is_trivially_default_constructible<T>::value);
+    T sum{};
+    sum += x;
+    sum += y;
+    return sum;
+}
+}
+
+__global__ void run_is_trivially_default_constructible(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_trivially_default_constructible::evaluate(left[i], right[i]);
+    }
 }
 ```
 

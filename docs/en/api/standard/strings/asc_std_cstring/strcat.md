@@ -63,22 +63,23 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 
 ## Example
 
-The kernel writes 4 integers to `out` in global memory. The five-char writable destination initially holds a, and the read-only source holds bc. Appending gives abc followed by a terminator, leaving the fifth slot unchanged. The returned pointer is the start of dst. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Build typed channel labels
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Each six-byte input slot contains a terminated channel name of at most five characters. A ten-byte output slot has room for that name, the three-character suffix and the terminator. Copy the name to establish a terminated destination, then append `:U8`. `["Y","RGB",""]` becomes `["Y:U8","RGB:U8",":U8"]`. Source and destination do not overlap.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcat(__gm__ int* out)
+__global__ void add_layout_suffix(const char* names, char* tagged, unsigned count)
 {
-    char dst[5] = {'a', '\0', '?', '?', '?'};
-    const char src[] = {'b', 'c', '\0'};
-    char* result = s::strcat(dst, src);
-    out[0] = result == dst;
-    out[1] = dst[0] == 'a' && dst[1] == 'b';
-    out[2] = dst[2] == 'c' && dst[3] == '\0';
-    out[3] = dst[4] == '?';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto name = names + 6 * i;
+    auto label = tagged + 10 * i;
+    asc::std::strcpy(label, name);
+    asc::std::strcat(label, ":U8");
 }
 ```
 

@@ -30,7 +30,7 @@
 
 `FP_LLOGB0`是`asc::std::llogb(0)`返回的标准失败值。
 
-该接口的可用位置为Host、AI Core SIMT编程。
+CANN 9.2.2 的 950PR 设备头未定义此宏。本例使用 Host 的 `<cmath>` 环境。
 
 标准语义参考：[cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath)。
 
@@ -49,15 +49,39 @@
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### Host 编程：为异常幅度记录指数状态
+
+Host 侧为算子生成参考输出。 输入示例 [0, 0.5, 8]，输出约为 [-32, -1, 3]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-#ifndef FP_LLOGB0
-#error "FP_LLOGB0 is required by this public Header"
-#endif
-static_assert(FP_LLOGB0 == (-9223372036854775807LL - 1));
+void calculate_fp_llogb0(const float* input, float* output, unsigned count)
+{
+    using T = float;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const bool exceptional = x == T(0);
+        const long exponent_code = exceptional ? FP_LLOGB0 : asc::std::ilogb(x);
+        output[i] = static_cast<T>(exponent_code == FP_LLOGB0 ? T(-32) : static_cast<T>(exponent_code));
+    }
+}
+
+bool verify_example()
+{
+    using T = float;
+    const T input[] = {T(0), T(0.5), T(8)};
+    const T expected[] = {T(-32), T(-1), T(3)};
+    T output[3];
+    calculate_fp_llogb0(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
+}
 ```
 
 ## 关联API

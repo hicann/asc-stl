@@ -69,20 +69,23 @@ template<class T> constexpr T saturating_sub(T left, T right) noexcept;
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. An 8-bit unsigned difference below zero is clamped to zero. Signed subtraction can cross either limit. 120−(−20) clamps to 127. −120−8 reaches the lower limit exactly, and −120−9 also yields −128. Expected output in order: `[0, 5, 127, -128, -128]`.
+### SIMT · Remove the sensor black level
+
+Each thread subtracts a black level of 16 from one 8-bit pixel, clamping darker pixels to zero. Input [3, 16, 30, 255] yields [0, 0, 14, 239].
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_saturating_sub(__gm__ int* out)
+__global__ void remove_dark_level(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::saturating_sub<unsigned char>(3, 8);
-    out[1] = s::saturating_sub<unsigned char>(9, 4);
-    out[2] = s::saturating_sub<signed char>(120, -20);
-    out[3] = s::saturating_sub<signed char>(-120, 8);
-    out[4] = s::saturating_sub<signed char>(-120, 9);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr unsigned char dark_level = 16;
+    output[i] = asc::std::saturating_sub(input[i], dark_level);
 }
 ```
 

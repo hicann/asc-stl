@@ -61,21 +61,29 @@ constexpr void swap(inplace_vector& other);
 
 ## 调用示例
 
-以下Host片段以具体容量或维度演示调用；对象和索引须满足本页约束。
+每个线程处理一行 4 个候选路由分数，负数表示无效。将候选交换到派发列表，取第一个分数。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [8, -1, 4]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <memory>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_swap(const int* input, int* output, unsigned count)
 {
-    using sequence = asc::std::inplace_vector<int, 8>;
-    sequence values;
-    values.unchecked_push_back(7);
-    sequence other;
-    other.unchecked_push_back(9);
-    values.swap(other);
-    return values[0] == 9 && other[0] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    Candidates dispatch;
+    scores.swap(dispatch);
+    output[row] = dispatch.empty() ? -1 : dispatch.front();
 }
 ```
 

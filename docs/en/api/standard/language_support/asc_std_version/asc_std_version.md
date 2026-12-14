@@ -12,6 +12,8 @@ See [standard library feature revisions](../../../../guide/std_feature_test.md) 
 
 See [has_allocate_at_least](has_allocate_at_least.md) for a kernel call and its output. The flag is 1. LocalAllocator borrows space for three int values and only provides allocate(size_t). For a request of two elements the adapter calls that member and returns the original pointer and a count of two.
 
+Include `<asc/std/version>` before selecting implementations and their headers. `CANN_ASC_STL_HAS_*` macros advertise a subset in the active configuration; use the year-month value of `CANN_ASC_STL_LIB_*` for minimum-revision checks. The examples apply these gates to real tile data.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

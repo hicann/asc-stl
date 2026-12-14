@@ -40,18 +40,23 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<char>::lowest()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过下界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：压缩邻域偏移
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。把有符号邻域偏移压缩到普通 `char` 的取值范围。先按本次编译的 `CHAR_MIN` 和 `CHAR_MAX` 截断，再缩窄转换。输入和输出各有 `count` 个元素。对 `[-300,-1,0,300]`，有符号 8 位 `char` 得到 `[-128,-1,0,127]`，无符号 8 位 `char` 得到 `[0,0,0,255]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
+#include <asc/std/algorithm>
 
-extern "C" __global__ __vector__ void example_climits_char_min(__gm__ int* out)
+__global__ void clip_char_offsets(const int* offsets, char* compact, unsigned count)
 {
-    using T = char;
-    const T edge = CHAR_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int bounded = asc::std::clamp(offsets[i], int(CHAR_MIN), int(CHAR_MAX));
+    compact[i] = static_cast<char>(bounded);
 }
 ```
 

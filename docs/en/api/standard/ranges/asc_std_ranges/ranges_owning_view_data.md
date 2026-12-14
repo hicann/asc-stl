@@ -90,21 +90,34 @@ No function parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Own a fixed-width sample window
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. The fixed-width owning or bias view reads initialized physical slots. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/array>
-#include <asc/std/iterator>
-#include <asc/std/tuple>
+#include <asc/std/utility>
 
-bool example()
+namespace row_owning_view_data {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {1, 2, 3, 4};
-    using Base = asc::std::ranges::subrange<int*>;
-    Base base(values, values + 4);
-    asc::std::ranges::owning_view<asc::std::array<int, 4>> view(asc::std::array<int, 4>{1, 2, 3, 4});
-    return view.data()[0] == 1;
+    using Block = asc::std::array<int, 4>;
+    asc::std::ranges::owning_view<Block> view(Block{data[0], data[1], data[2], data[3]});
+    return view.begin() == view.end() ? 0 : *view.data();
+}
+}
+
+__global__ void process_owning_view_data(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_owning_view_data::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

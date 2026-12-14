@@ -8,6 +8,8 @@ Provides standard sequential algorithms such as find, comparison, copy, transfor
 #include <asc/std/algorithm>
 ```
 
+[all_of](all_of.md) validates each detection box, [partition_copy](partition_copy.md) separates candidate groups, and [stable_sort](stable_sort.md) retains the input order of tied priorities. SIMT examples parallelize records and apply each algorithm to the corresponding record.
+
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

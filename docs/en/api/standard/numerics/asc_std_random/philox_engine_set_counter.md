@@ -60,21 +60,82 @@ No return value.
 
 ## Example
 
-The counter selects an output block, not one output word. `philox4x32` produces
-four 32-bit outputs per block: to locate output `i`, set block counter `i/4`
-and then call `discard(i%4)`. Counter words are supplied most significant first;
-a block index `b` in the low 64 bits is `{0,0,b>>32,b&0xffffffff}`.
-`set_counter` invalidates the current within-block position and preserves the
-seed-derived key.
+### SIMT programming: Replay a mask at an output position
 
-The following Host snippet models the random-stream position of a tiled Dropout
-operator: a later tile resumes at global sample 5 rather than restarting at 0.
-Assign an explicit global index to each element or tile in a batch.
+The zero-based token identifies an output word. All records use seed 7. Each Philox counter yields four words. Locate the counter block, then skip to the desired word. Each thread reads one token and value and writes to the matching output position.
 
 ```cpp
 #include <asc/std/random>
 
-bool example()
+__global__ void process_philox_engine_set_counter(const unsigned* tokens, const float* input,
+                               float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned token = tokens[i];
+    const float value = input[i];
+    using Engine = asc::std::philox4x32;
+    Engine engine(7);
+    const auto block = token / Engine::word_count;
+    engine.set_counter({0, 0, 0, block});
+    engine.discard(token % Engine::word_count);
+    const float gain = static_cast<float>(engine() & 1u);
+    output[i] = value * gain;
+}
+```
+
+### SIMD programming: Replay a mask at an output position for a complete tile
+
+The zero-based token identifies an output word. All records use seed 7. Each Philox counter yields four words. Locate the counter block, then skip to the desired word. Each vector core derives a shared gain from one channel token and applies it to eight contiguous floats.
+
+```cpp
+#include <asc/std/random>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_philox_engine_set_counter_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void augment_philox_engine_set_counter_tile(__gm__ float* input, __gm__ unsigned* tokens,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const unsigned token = tokens[tile];
+    using Engine = asc::std::philox4x32;
+    Engine engine(7);
+    const auto block = token / Engine::word_count;
+    engine.set_counter({0, 0, 0, block});
+    engine.discard(token % Engine::word_count);
+    const float gain = static_cast<float>(engine() & 1u);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_philox_engine_set_counter_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
+}
+```
+
+### Host programming: Restore tiled subsequences from a counter
+
+Use a complete Host sequence as the reference when verifying the counter block and the position within it.
+
+```cpp
+#include <asc/std/random>
+
+bool verify_example()
 {
     asc::std::philox4x32 whole(7), tile(7);
     asc::std::uniform_real_distribution<float> uniform;

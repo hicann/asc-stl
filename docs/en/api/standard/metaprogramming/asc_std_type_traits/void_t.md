@@ -47,31 +47,30 @@ using void_t = void;
 
 ## Example
 
-The following Host snippet verifies the trait result with `static_assert` and demonstrates the typical use of `void_t` with the detection idiom.
+### SIMT programming: Detect a descriptor component type
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual.
 
 ```cpp
 #include <asc/std/type_traits>
 
-template <class T, class = asc::std::void_t<>>
-struct has_value_type : asc::std::false_type
-{};
-
-template <class T>
-struct has_value_type<T, asc::std::void_t<typename T::value_type>> : asc::std::true_type
-{};
-
-void use_void_t()
+namespace traits_void_t {
+struct Channel { using value_type = int; };
+template<class T, class ChannelType = Channel, class = asc::std::void_t<typename ChannelType::value_type>>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // The result of void_t is exactly void
-    static_assert(asc::std::is_same_v<asc::std::void_t<int>, void>);
+    typename ChannelType::value_type residual = x - y;
+    return residual;
+}
+}
 
-    // Detection idiom: void_t routes arguments whose "expression is valid" to the true branch; when the member does not exist, it falls into false_type
-    struct with_value_type
-    {
-        using value_type = int;
-    };
-    static_assert(has_value_type<with_value_type>::value);
-    static_assert(!has_value_type<int>::value);
+__global__ void run_void_t(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_void_t::evaluate(left[i], right[i]);
+    }
 }
 ```
 

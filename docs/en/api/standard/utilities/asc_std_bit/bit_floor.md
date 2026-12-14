@@ -66,18 +66,25 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 3 `int`. The input is an 8-bit unsigned char. Zero gives zero. Both 8 and 15 yield 8, the largest power of two no greater than the input. Expected output in order: `[0, 8, 8]`.
+### SIMT programming: Split off the largest power-of-two segment
+
+A segmented reduction first takes the largest power-of-two prefix that fits each row. One thread writes the prefix length and the remainder side by side. Row lengths `[0, 8, 15]` give `[(0, 0), (8, 0), (8, 7)]`. Reserve `2 × count` unsigned integers for output.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_floor(__gm__ int* out)
+__global__ void split_dyadic_prefix(const unsigned* lengths, unsigned* segments, unsigned count)
 {
-    out[0] = s::bit_floor(static_cast<unsigned char>(0));
-    out[1] = s::bit_floor(static_cast<unsigned char>(8));
-    out[2] = s::bit_floor(static_cast<unsigned char>(15));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned width = asc::std::bit_floor(lengths[i]);
+    segments[2 * i] = width;
+    segments[2 * i + 1] = lengths[i] - width;
 }
 ```
 

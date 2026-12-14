@@ -173,15 +173,44 @@ pow(const T& base, const complex<U>& exponent) noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：进行非负幅度的幂律校正
+
+每个 SIMT 线程处理一项记录。 输入示例 [0, 0.5, 2]，输出约为 [0, 0.25, 4]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_pow(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::pow(2.0F, 3.0F);
-    return result == 8.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::pow(x,T(2)));
+}
+```
+
+### Host 编程：校验复频谱的平方映射
+
+Host 参考按主值计算两个复数频点的幂，与解析平方的结果比较。
+
+```cpp
+#include <asc/std/complex>
+
+bool verify_example()
+{
+    using Complex = asc::std::complex<float>;
+    const Complex bins[] = {Complex(0.0f, 1.0f), Complex(1.0f, 1.0f)};
+    const Complex expected[] = {Complex(-1.0f, 0.0f), Complex(0.0f, 2.0f)};
+    for (unsigned i = 0; i < 2; ++i) {
+        const auto result = asc::std::pow(bins[i], 2.0f);
+        if (asc::std::abs(result - expected[i]) > 1e-5f) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

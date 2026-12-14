@@ -82,21 +82,30 @@ constexpr mdspan<Element, Extents, Layout, Accessor>& operator=(mdspan<Element, 
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete capacities or dimensions; the object and indices must satisfy the constraints on this page.
+One thread handles each tile. Each tile has a 2×3 logical shape with a physical row pitch of four ints. The trailing 99 or 88 is padding and must not contribute. Copy- and move-assign the view metadata, then sum the final column in the dispatch stage. Inputs [1,2,3,99,4,5,6,99], [10,20,30,88,40,50,60,88] yield [9, 90].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
-#include <cstddef>
-#include <type_traits>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_mdspan_operator_assign(const int* input, int* output, unsigned count)
 {
-    int first[6] = {1, 2, 3, 4, 5, 6};
-    int second[6] = {7, 8, 9, 10, 11, 12};
-    asc::std::mdspan<int, asc::std::extents<::std::size_t, 2, 3>> target(first), source(second);
-    target = source;
-    return target.data_handle() == second && target(1, 2) == 12;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, 2, 3>;
+    using View = asc::std::mdspan<const int, Shape, asc::std::layout_stride>;
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const View::mapping_type pitch(Shape{}, strides);
+    View tile(input + 8 * row, pitch);
+    View cursor(tile);
+    cursor = tile;
+    View dispatch(tile);
+    dispatch = static_cast<View&&>(cursor);
+    output[row] = dispatch(0, 2) + dispatch(1, 2);
 }
 ```
 

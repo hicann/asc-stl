@@ -121,14 +121,22 @@ template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：应用二进制尺度指数
+
+每个 SIMT 线程处理一项记录。 输入示例 [-1, 0, 2.5]，输出约为 [-4, 0, 10]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_scalbn(const float* input, float* output, unsigned count)
 {
-    return asc::std::scalbn(0.5F, 4) == 8.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::scalbn(x,2));
 }
 ```
 

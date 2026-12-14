@@ -92,20 +92,66 @@ The unnamed template parameter defaults to 0 and selects the corresponding scala
 
 ## Example
 
-The following Host snippet demonstrates the interface call with concrete objects.
+### SIMT programming: Extract the quadrature channel
+
+Each SIMT thread reads one two-float record and writes a real result.
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example()
+__global__ void imag_per_sample(const float* iq, float* output, unsigned count)
 {
-    asc::std::complex<float> value{1.0f, 2.0f};
-    return asc::std::imag(value);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const Complex adjusted(asc::std::imag(x));
+    output[i] = adjusted.real();
+}
+```
+
+### SIMD programming: Extract the quadrature channel and scale a channel
+
+Each channel has an I/Q calibration descriptor. Compute a real in-phase gain, then scale eight contiguous real samples with one vector multiply.
+
+```cpp
+#include <asc/std/complex>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_imag_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
 }
 
-bool verify_example()
+__global__ __vector__ void imag_channel(__gm__ float* input, __gm__ float* iq,
+                                           __gm__ float* output)
 {
-    return example() == 2.0f;
+    asc_init();
+    const unsigned tile = block_idx;
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * tile];
+    const float quadrature = iq[2 * tile + 1];
+    Complex x(in_phase, quadrature);
+    const Complex adjusted(asc::std::imag(x));
+    const float gain = adjusted.real();
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_imag_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

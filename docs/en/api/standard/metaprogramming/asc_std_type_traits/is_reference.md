@@ -44,20 +44,35 @@ template<class T> struct is_reference;
 
 - Provides the trait class and its corresponding _v helper form.
 
+A rejected instantiation is `asc::std::is_reference_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Control access to a local calibration value
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_reference {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: lvalue references and rvalue references are both reference types
-    static_assert(asc::std::is_reference<int&>::value);
-    static_assert(asc::std::is_reference_v<int&&>);
-    // Counterexample: int is not a reference type
-    static_assert(!asc::std::is_reference_v<int>);
+    static_assert(asc::std::is_reference<T&>::value);
+    T& state = x;
+    state -= y;
+    return state;
+}
+}
+
+__global__ void run_is_reference(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_reference::evaluate(left[i], right[i]);
+    }
 }
 ```
 

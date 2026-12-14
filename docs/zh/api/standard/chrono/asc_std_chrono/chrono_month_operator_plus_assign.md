@@ -61,17 +61,23 @@ constexpr month& operator+=(const months& value) noexcept;
 
 ## 调用示例
 
-以下Host片段以具体日期或时间类型演示调用；数值须满足本页约束。
+每条排程按顺序读取月。按一个月单位移动排程。输出移动后的字段。 输入 [2, 2, 11]，按行输出 [3, 3, 12]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_operator_plus_assign(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::month value = chrono::month{5};
-    value += chrono::months{1};
-    return static_cast<unsigned>(value) == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::month;
+    Rule rule{asc::std::chrono::month{month}};
+    rule += asc::std::chrono::months{1};
+    output[row] = static_cast<int>(static_cast<unsigned>(rule));
 }
 ```
 

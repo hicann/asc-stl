@@ -59,20 +59,42 @@ The exact result type can be queried on the corresponding input type with `declt
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Reduce a counted row using common endpoints
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/span>
-#include <asc/std/type_traits>
+#include <asc/std/iterator>
 
-bool example()
+namespace row_views_common {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::span<int> base(values);
-    auto result = asc::std::ranges::views::common(base);
-    static_assert(asc::std::is_same_v<decltype(result), decltype(base)>);
-    return result.size() == 4 && result.data() == values;
+    using Counted = asc::std::counted_iterator<int*>;
+    using CountedRow = asc::std::ranges::subrange<Counted, asc::std::default_sentinel_t>;
+    CountedRow row(Counted(data, length), asc::std::default_sentinel_t{});
+    auto view = asc::std::ranges::views::common(row);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_views_common(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_common::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

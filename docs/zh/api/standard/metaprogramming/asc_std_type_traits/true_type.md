@@ -46,15 +46,32 @@ using true_type = integral_constant<bool, true>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：选择是否融合偏置
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回累加结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-bool example()
+namespace traits_true_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    static_assert(asc::std::true_type::value);
-    return true;
+    using UseBias = asc::std::true_type;
+    if constexpr (UseBias::value) {
+        return x + y;
+    }
+    return x;
+}
+}
+
+__global__ void run_true_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_true_type::evaluate(left[i], right[i]);
+    }
 }
 ```
 

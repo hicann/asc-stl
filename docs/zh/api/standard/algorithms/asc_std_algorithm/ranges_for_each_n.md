@@ -66,18 +66,24 @@ for_each_n(first, count, function, projection);
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 修正两个控制通道
+
+仅前两个通道加一，后两个保留原值。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[5, 1, 2, 4], [2, 4, 2, 1]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_for_each_n(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4};
-    auto action = [](int& value) { ++value; };
-    auto result = asc::std::ranges::for_each_n(values, 4, action);
-    auto empty_result = asc::std::ranges::for_each_n(values, -4, action);
-    return result.in == values + 4 && empty_result.in == values && values[0] == 2 && values[3] == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::ranges::for_each_n(values, 2, [](int& x) { ++x; });
+    asc::std::copy_n(values, 4, output + 4 * i);
 }
 ```
 

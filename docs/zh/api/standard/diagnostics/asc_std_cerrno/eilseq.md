@@ -42,19 +42,30 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。只检查这两个输入字节。0x41 是合法的单字节 UTF-8 字符，0xff 不能出现在合法 UTF-8 序列中，示例主动报告 EILSEQ。预期写入 `[0, 84]`。
+### SIMT 编程 · 解码定长双字节 UTF-8 字段
+
+输入是 `count` 个已经分好边界的双字节字段，占 `2 × count` 字节。每个字段应编码一个 U+0080 至 U+07FF 的字符。每个线程检查一个字段的首字节与续字节；非法字段写入替代字符 U+FFFD 和 `EILSEQ`。输出缓冲区各有 `count` 个元素，使用至少 `count` 个一维线程。
 
 ```cpp
 #include <asc/std/cerrno>
+#include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_cerrno_eilseq(__gm__ int* out)
+__global__ void decode_utf8_pairs(const unsigned char* bytes, unsigned* codepoints,
+                                  int* status, unsigned count)
 {
-    unsigned char first[] = {0x41, 0xff};
-    for (int i = 0; i < 2; ++i) {
-        out[i] = first[i] == 0xff ? EILSEQ : 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
+    const unsigned lead = bytes[2 * i];
+    const unsigned tail = bytes[2 * i + 1];
+    const bool valid = lead >= 0xc2 && lead <= 0xdf && (tail & 0xc0) == 0x80;
+    codepoints[i] = valid ? ((lead & 0x1f) << 6) | (tail & 0x3f) : 0xfffd;
+    status[i] = valid ? 0 : EILSEQ;
 }
 ```
+
+输入字段 `[C2 A2]`、`[C0 AF]`、`[DF 7F]`（十六进制）得到码点 `[U+00A2, U+FFFD, U+FFFD]` 和状态 `[0, 84, 84]`。后两项分别是过长编码和无效续字节。
 
 ## 关联API
 

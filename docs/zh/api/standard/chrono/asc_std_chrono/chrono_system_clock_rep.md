@@ -48,15 +48,23 @@ using rep = duration::rep;
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+输入为 Host 已采集的系统时间戳（纳秒）。在设备上将刻度封装为时间点，记录距纪元的刻度数。 输入 [0, 1709164800000000345, -1]，按行输出 [0, 1709164800000000345, -1]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using actual_type = asc::std::chrono::system_clock::rep;
-using expected_type = long long;
-static_assert(asc::std::is_same_v<actual_type, expected_type>);
+__global__ void schedule_chrono_system_clock_rep(const long long* input, long long* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Clock = asc::std::chrono::system_clock;
+    const Clock::rep raw = input[row];
+    const Clock::time_point report{Clock::duration{raw}};
+    output[row] = static_cast<long long>(report.time_since_epoch().count());
+}
 ```
 
 ## 关联API

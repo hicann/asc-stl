@@ -60,17 +60,26 @@ friend constexpr bool operator!=(const to_chars_result&, const to_chars_result&)
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程：标记需要重新排版的符号键
+
+下游要求每个十进制键恰好占 3 字符。一个线程格式化一个有符号键，并用 `!=` 与三个字符全部写入且成功的期望结果比较。短字段要补齐，长字段要扩容，两者均标 1。输入 `[-12, 7, 1234, 100]`，输出 `[0, 1, 1, 0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void flag_variable_width_keys(const int* keys, unsigned char* needs_layout, unsigned count)
 {
-    char output[2]{};
-    asc::std::to_chars_result left{output, asc::std::errc{}};
-    asc::std::to_chars_result right{output + 1, asc::std::errc{}};
-    return left != right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char slot[3];
+    const auto actual = asc::std::to_chars(slot, slot + 3, keys[i]);
+    const asc::std::to_chars_result expected{slot + 3, asc::std::errc{}};
+    needs_layout[i] = actual != expected;
 }
 ```
 

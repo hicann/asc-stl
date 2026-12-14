@@ -55,22 +55,33 @@ Let `SignedSize = make_signed_t<decltype(ranges::size(range))>`. Returns `ptrdif
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+### SIMT programming: Read boundaries or statistics of a valid row
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the last valid sample or zero for an empty row. Input [2,0,−4,3] with valid length three yields -4.
 
 ```cpp
 #include <asc/std/ranges>
-#include <asc/std/type_traits>
-#include <asc/std/cstddef>
 
-struct example_range {
-    unsigned char size() const noexcept { return 3; }
-};
-
-bool example()
+namespace row_ssize {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    const auto count = asc::std::ranges::ssize(example_range{});
-    static_assert(asc::std::is_same_v<asc::std::remove_cv_t<decltype(count)>, asc::std::ptrdiff_t>);
-    return count == 3;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    const auto count = asc::std::ranges::ssize(view);
+    return count == 0 ? 0 : data[count - 1];
+}
+}
+
+__global__ void process_ssize(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_ssize::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

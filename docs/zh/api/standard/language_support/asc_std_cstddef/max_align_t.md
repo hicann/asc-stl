@@ -46,17 +46,25 @@ using ::max_align_t;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。用 alignof 查询类型需要的地址对齐。`max_align_t` 的对齐至少满足 int 和 double，两项比较都成立。预期依次写入 `[1, 1]`。
+### SIMT 编程：对齐每行工作区中的临时记录
+
+每行工作区以满足 `max_align_t` 对齐的地址起始，先存 `input[i]` 个字节的掩码，随后放置需要普通标量对齐的临时记录。每个线程将掩码长度向上取整，输出记录相对行起点的字节偏移。设 `A = alignof(asc::std::max_align_t)`，长度 0、1、A 的输出依次是 0、A、A。工作区容量须包含对齐填充和记录本身。 在本例的 950PR 设备编译目标上，A 为 8。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_max_align_t(__gm__ int* out)
+__global__ void align_row_workspace(const unsigned* input, asc::std::size_t* output, unsigned count)
 {
-    out[0] = alignof(s::max_align_t) >= alignof(int);
-    out[1] = alignof(s::max_align_t) >= alignof(double);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr auto alignment = alignof(asc::std::max_align_t);
+    const asc::std::size_t bytes = input[i];
+    const auto padding = (alignment - bytes % alignment) % alignment;
+    output[i] = bytes + padding;
 }
 ```
 

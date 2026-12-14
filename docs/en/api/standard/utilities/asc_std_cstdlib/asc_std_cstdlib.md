@@ -8,11 +8,7 @@ This header provides integer quotient and remainder, absolute values, and a host
 #include <asc/std/cstdlib>
 ```
 
-The [div kernel](div.md) covers int, long, and long long and shows the result when this implementation substitutes 1 for a zero divisor.
-
-This header exposes `abs` for `int`, `long`, `long long`, and supported floating-point types. See the [integer examples](labs.md), [floating-point examples](llabs.md), and [execution modes by overload](../../numerics/asc_std_cmath/abs.md). `aligned_alloc` is declared only during host compilation.
-
-The header also imports [size_t](../../language_support/asc_std_cstddef/size_t.md) for byte counts and alignments.
+Use [div](div.md) to locate pixels and [fabs](fabs.md) to classify residuals. On the host, [aligned_alloc](aligned_alloc.md) prepares aligned storage for a tile.
 
 ## API List
 

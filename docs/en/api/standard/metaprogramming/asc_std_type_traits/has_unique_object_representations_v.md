@@ -49,12 +49,31 @@ inline constexpr bool has_unique_object_representations_v = has_unique_object_re
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Deduplicate fixed-width tags by their representation
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the result using the type rule shown. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
+#include <asc/std/cstring>
 
-static_assert((asc::std::has_unique_object_representations_v<unsigned char>) == true);
+namespace traits_has_unique_object_representations_v {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    static_assert(asc::std::has_unique_object_representations_v<T>);
+    return asc::std::memcmp(&x, &y, sizeof(T)) == 0;
+}
+}
+
+__global__ void run_has_unique_object_representations_v(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_has_unique_object_representations_v::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

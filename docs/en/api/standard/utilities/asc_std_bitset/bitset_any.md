@@ -41,7 +41,6 @@ Member of: [`asc::std::bitset`](bitset.md).
 constexpr bool any() const noexcept;
 ```
 
-
 ## Parameters
 
 No parameters.
@@ -58,15 +57,23 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each thread reads two unsigned words per row and uses the low eight bits, with bit zero representing channel zero. Flag rows with at least one dispatchable channel. Rows (15,6), (255,255), (0,1) yield [1, 1, 0].
 
 ```cpp
 #include <asc/std/bitset>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void channels_bitset_any(const unsigned* input, unsigned* output, unsigned count)
 {
-    asc::std::bitset<8> bits(5);
-    return bits.any();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Channels = asc::std::bitset<8>;
+    const Channels requested(input[2 * row]);
+    const Channels available(input[2 * row + 1]);
+    Channels selected = requested & available;
+    output[row] = static_cast<unsigned>(selected.any());
 }
 ```
 

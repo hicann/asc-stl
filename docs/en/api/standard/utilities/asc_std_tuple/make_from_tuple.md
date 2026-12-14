@@ -67,21 +67,28 @@ template<class T, class Tuple> constexpr T make_from_tuple(Tuple&& value);
 
 ## Example
 
-The following Host example shows this interface with concrete inputs and a checkable result.
+### SIMT · Construct coordinates from argument tuples
+
+Construct a coordinate from the tuple arguments and compute a flat index at row width eight. One thread handles each record. Input `[[2,3],[1,0]]` gives `[[19],[8]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-struct point {
-    int x, y;
-    point(int first, int second) : x(first), y(second) {}
-};
-
-bool example()
+__global__ void tile_tuple_make_from_tuple(const int* input, int* output, unsigned count)
 {
-    const auto args = asc::std::make_tuple(2, 3);
-    const auto value = asc::std::make_from_tuple<point>(args);
-    return value.x == 2 && value.y == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    struct Point {
+        int y, x;
+        CANN_ASC_STL_API Point(int row, int column) : y(row), x(column) {}
+    };
+    const auto args = asc::std::make_tuple(row[0], row[1]);
+    const auto point = asc::std::make_from_tuple<Point>(args);
+    output[i] = point.y * 8 + point.x;
 }
 ```
 

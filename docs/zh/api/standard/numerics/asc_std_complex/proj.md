@@ -96,21 +96,26 @@ template<class T> [[nodiscard]] complex<T> proj(const complex<T>& value) noexcep
 
 ## 调用示例
 
-以下Host片段使用具体对象展示接口调用。
+### SIMT 编程：投影复频谱
+
+每个 SIMT 线程读一个由两个 float 组成的记录，将结果以相邻实部、虚部写回。 含无穷分量的输入投影到正实无穷，虚部为带原符号的零。
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example()
+__global__ void proj_per_sample(const float* iq, float* output, unsigned count)
 {
-    asc::std::complex<float> value{1.0f, 2.0f};
-    return asc::std::proj(value);
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.real() == 1.0f && result.imag() == 2.0f;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    Complex x(in_phase, quadrature);
+    const auto adjusted = asc::std::proj(x);
+    output[2 * i] = adjusted.real();
+    output[2 * i + 1] = adjusted.imag();
 }
 ```
 

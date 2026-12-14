@@ -99,21 +99,36 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer of sufficient capacity.
+### SIMD · Stably sort jobs by priority
+
+Input offsets identify channels. Return channel indices ordered by priority, preserving input order on ties.  Each vector core processes a record in its control section and writes an eight-word record via DMA. The first 4 words hold payload; trailing words are zero. Align output to 32 bytes and launch `count` cores. Input `[2,1,2,1]` gives `[1,3,0,2,0,0,0,0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-bool example()
+__global__ __vector__ void emit_stable_sort(__gm__ int* input, __gm__ int* output, unsigned count)
 {
-    struct record { int key; int order; };
-    record values[] = {{2, 0}, {1, 1}, {2, 2}, {1, 3}};
-    asc::std::stable_sort(values, values + 4, [](const record& a, const record& b) { return a.key < b.key; });
-    const int expected_order[] = {1, 3, 0, 2};
-    for (int index = 0; index < 4; ++index) {
-        if (values[index].key != (index < 2 ? 1 : 2) || values[index].order != expected_order[index]) return false;
+    asc_init();
+    const auto tile = static_cast<asc::std::size_t>(block_idx);
+    if (tile >= count) {
+        return;
     }
-    return true;
+    struct Job { int priority; int channel; };
+    Job jobs[4];
+    for (int j = 0; j < 4; ++j) {
+        jobs[j] = {input[4 * tile + j], j};
+    }
+    asc::std::stable_sort(jobs, jobs + 4, [](const Job& a, const Job& b) { return a.priority < b.priority; });
+    __ubuf__ int record[8];
+    for (unsigned j = 0; j < 8; ++j) {
+        record[j] = j < 4 ? jobs[j].channel : 0;
+    }
+    asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, record, sizeof(record));
+    asc_sync();
 }
 ```
 

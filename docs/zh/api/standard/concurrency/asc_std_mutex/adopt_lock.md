@@ -48,53 +48,111 @@ inline constexpr const adopt_lock_t adopt_lock;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT 编程：接管预留的统计槽
+
+调用方先获取 first，再用 adopt_lock 将这次预留交给守卫，退出作用域时释放一次。线程 0、1 各处理一个样本，按轮次向同一能量统计量累加平方值；其他线程参加块同步。输入 [3,4] 写出 [25,0]。
+
+启动一个含 32 个线程的一维线程块。 `flags` 指向可容纳两个对齐 int 的独立全局缓冲区，`output` 至少有两个 int；两个调用方使用的锁适配器操作相同的标志字。
 
 ```cpp
 #include <asc/std/mutex>
-#include <new>
+#include <asc/std/utility>
+#include <asc/std/atomic>
+#include "simt_api/asc_simt.h"
 
-// Instrumented single-thread BasicLockable used to observe adapter ownership.
-struct example_mutex {
-    bool locked = false;
-    int unlocks = 0;
-    void lock()
+namespace adopt_lock_simt {
+struct Slot {
+    int* flag;
+    CANN_ASC_STL_SIMT_API bool try_lock() noexcept
     {
-        locked = true;
+        int expected = 0;
+        return asc::std::atomic_ref<int>(*flag).compare_exchange_strong(expected, 1, asc::std::memory_order_acquire, asc::std::memory_order_relaxed);
     }
-    bool try_lock()
+    CANN_ASC_STL_SIMT_API void lock() noexcept
     {
-        if (locked)
-            return false;
-        locked = true;
-        return true;
+        while (!try_lock()) {}
     }
-    void unlock()
+    CANN_ASC_STL_SIMT_API void unlock() noexcept
     {
-        locked = false;
-        ++unlocks;
-    }
-    void lock_shared()
-    {
-        lock();
-    }
-    bool try_lock_shared()
-    {
-        return try_lock();
-    }
-    void unlock_shared()
-    {
-        unlock();
+        asc::std::atomic_ref<int>(*flag).store(0, asc::std::memory_order_release);
     }
 };
 
-bool example()
+CANN_ASC_STL_SIMT_API void update(Slot& first, Slot& second, int* total, int* count, int value)
 {
-    using lock_type = asc::std::unique_lock<example_mutex>;
-    example_mutex mutex;
-    mutex.lock();
-    lock_type guard(mutex, asc::std::adopt_lock);
-    return guard.owns_lock() && mutex.locked;
+    first.lock();
+    asc::std::unique_lock<Slot> owner(first, asc::std::adopt_lock);
+    *total += value;
+}
+}
+
+__global__ void adopt_lock_tile_simt(const int* input, int* output, int* flags)
+{
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        flags[0] = 0;
+        flags[1] = 0;
+        output[0] = 0;
+        output[1] = 0;
+    }
+    asc_syncthreads();
+    adopt_lock_simt::Slot first{flags}, second{flags + 1};
+    for (unsigned worker = 0; worker < 2; ++worker) {
+        if (lane == worker) {
+            const int sample = input[lane];
+            adopt_lock_simt::update(first, second, output, output + 1, sample * sample);
+        }
+        asc_syncthreads();
+    }
+}
+```
+
+### SIMD 编程：接管预留的统计槽
+
+调用方先获取 first，再用 adopt_lock 将这次预留交给守卫，退出作用域时释放一次。一个矢量核的标量控制端按顺序汇总两个分块的有效元素数。输入 [3,4] 写出 [7,0]。
+
+启动一个矢量核。 `flags` 指向可容纳两个对齐 int 的独立全局缓冲区，`output` 至少有两个 int；两个调用方使用的锁适配器操作相同的标志字。
+
+```cpp
+#include <asc/std/mutex>
+#include <asc/std/utility>
+#include "c_api/asc_simd.h"
+
+namespace adopt_lock_simd {
+struct Slot {
+    __gm__ int* flag;
+    __aicore__ bool try_lock() noexcept
+    {
+        return asc_atomic_cas(flag, 0, 1) == 0;
+    }
+    __aicore__ void lock() noexcept
+    {
+        while (!try_lock()) {}
+    }
+    __aicore__ void unlock() noexcept
+    {
+        asc_atomic_exch(flag, 0);
+    }
+};
+
+__aicore__ void update(Slot& first, Slot& second, __gm__ int* total, __gm__ int* count, int value)
+{
+    first.lock();
+    asc::std::unique_lock<Slot> owner(first, asc::std::adopt_lock);
+    *total += value;
+}
+}
+
+__global__ __vector__ void adopt_lock_tile_simd(__gm__ const int* input, __gm__ int* output, __gm__ int* flags)
+{
+    asc_atomic_exch(flags, 0);
+    asc_atomic_exch(flags + 1, 0);
+    output[0] = 0;
+    output[1] = 0;
+    adopt_lock_simd::Slot first{flags}, second{flags + 1};
+    for (unsigned tile = 0; tile < 2; ++tile) {
+        adopt_lock_simd::update(first, second, output, output + 1, input[tile]);
+    }
 }
 ```
 

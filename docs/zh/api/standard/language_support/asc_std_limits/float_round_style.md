@@ -50,25 +50,27 @@ enum float_round_style {
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 7 个 `int`。读取类型报告的舍入方式。float 报告取最近可表示值，int 报告向零取整。随后输出五个枚举成员的整数编码，对应未知、向零、取最近值、向正无穷、向负无穷。预期写入 `[1, 1, -1, 0, 1, 2, 3]`。
+### SIMT 编程 · 检查一次舍入的误差
+
+精度检查器收到 `count` 项已计算的非负绝对误差，单位为目标格式的 ULP（相邻可表示数之间的一个间隔）。本例针对正规范围内、按最近值作一次舍入的结果。用 `float_round_style` 在编译时核对目标类型的声明，再用 `round_error()` 作阈值，每个线程写一个超限标记。
 
 ```cpp
+#include <asc/std/cstddef>
 #include <asc/std/limits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_limits_float_round_style(__gm__ int* out)
+__global__ void check_rounding_error(const float* error_ulp, unsigned* failed, unsigned count)
 {
-    const s::float_round_style mode = s::numeric_limits<float>::round_style;
-    out[0] = mode == s::round_to_nearest;
-    out[1] = s::numeric_limits<int>::round_style == s::round_toward_zero;
-    out[2] = static_cast<int>(s::round_indeterminate);
-    out[3] = static_cast<int>(s::round_toward_zero);
-    out[4] = static_cast<int>(s::round_to_nearest);
-    out[5] = static_cast<int>(s::round_toward_infinity);
-    out[6] = static_cast<int>(s::round_toward_neg_infinity);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::float_round_style style = asc::std::numeric_limits<float>::round_style;
+    static_assert(style == asc::std::round_to_nearest, "this bound assumes rounding to nearest");
+    failed[i] = error_ulp[i] > asc::std::numeric_limits<float>::round_error();
 }
 ```
+
+一维网格覆盖全部元素，输入和输出为各自独立的连续数组。输入 `[0, 0.25, 0.5, 0.75]` 时，阈值为 `0.5` ULP，输出 `[0, 0, 0, 1]`。使用前还须确认被检查的运算确实按最近值舍入。
 
 ## 关联API
 

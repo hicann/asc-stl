@@ -40,18 +40,22 @@ Compare directly with `LONG_MIN` when checking this bound. Keep signed arithmeti
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<long>::lowest()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Find the preceding tick
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. For each timestamp, compute the preceding tick. Saturate at `LONG_MIN` so the kernel never subtracts one from the minimum. `[LONG_MIN,-1,0,1]` produces `[LONG_MIN,-2,-1,0]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_long_min(__gm__ int* out)
+__global__ void saturate_previous_tick(const long* ticks, long* previous, unsigned count)
 {
-    using T = long;
-    const T edge = LONG_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long tick = ticks[i];
+    previous[i] = (tick == LONG_MIN) ? LONG_MIN : tick - 1;
 }
 ```
 

@@ -47,18 +47,30 @@ template<class T> struct make_unsigned;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Extract unsigned channel masks
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the intersected masks.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_make_unsigned {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: the corresponding unsigned type of int is unsigned int, and the top-level const is preserved
-    static_assert(asc::std::is_same_v<asc::std::make_unsigned_t<int>, unsigned int>);
-    static_assert(asc::std::is_same_v<typename asc::std::make_unsigned<const short>::type, const unsigned short>);
-    // Counterexample: make_unsigned_t<int> is not int itself
-    static_assert(!asc::std::is_same_v<asc::std::make_unsigned_t<int>, int>);
+    using Code = typename asc::std::make_unsigned<int>::type;
+    const Code block = static_cast<Code>(x);
+    return block & static_cast<Code>(y);
+}
+}
+
+__global__ void run_make_unsigned(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_make_unsigned::evaluate(left[i], right[i]);
+    }
 }
 ```
 

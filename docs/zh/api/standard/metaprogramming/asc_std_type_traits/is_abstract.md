@@ -44,20 +44,31 @@ template<class T> struct is_abstract;
 
 - 提供特征类和 _v辅助形式。
 
+已有反例中，`asc::std::is_abstract_v<int>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### Host 编程：管理 Host 侧校准策略
+
+在 Host 建立算子前检查多态策略接口，然后通过基类调用具体校准策略。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
 {
-    struct Abstract { virtual void draw() const = 0; }; // 局部抽象类
-    static_assert(asc::std::is_abstract<Abstract>::value);
-    static_assert(asc::std::is_abstract_v<Abstract>);
-    // 反例：int 不是抽象类
-    static_assert(!asc::std::is_abstract_v<int>);
+    struct Bias final : Policy {
+        int apply(int x) const override { return x + 2; }
+    };
+    static_assert(asc::std::is_abstract<Policy>::value);
+    const Bias policy{};
+    const Policy& active = policy;
+    return active.apply(3) == 5 && active.apply(-2) == 0;
 }
 ```
 

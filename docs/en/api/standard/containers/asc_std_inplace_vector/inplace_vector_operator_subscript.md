@@ -69,17 +69,33 @@ constexpr const_reference operator[](size_type index) const noexcept;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each thread handles four routing scores in one row. Negative scores are invalid. Add a bonus of one and report the first valid score, or -1 for an empty row. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [9, -1, 5].
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_operator_subscript(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(2) || !values.try_push_back(3)) return false;
-    values[1] = 7;
-    return values[0] == 2 && values[1] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    if (scores.empty()) {
+        output[row] = -1;
+        return;
+    }
+    const Candidates& result = scores;
+    ++scores[0];
+    output[row] = result[0];
 }
 ```
 

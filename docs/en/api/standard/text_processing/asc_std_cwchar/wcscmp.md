@@ -64,19 +64,53 @@ int wcscmp(const wchar_t* left, const wchar_t* right) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Compare null-terminated axis tags
+
+Each row holds two three-unit slots, both terminated. Normalize their comparison to -1, 0 or 1. Use a one-dimensional grid with one thread per row. `[65,66,0,65,67,0,90,0,0,65,0,0]` gives `[-1,1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right)
+__global__ void sort_axis_tags(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscmp(left, right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* pair = input + 6 * i;
+    const int order = asc::std::wcscmp(pair, pair + 3);
+    output[i] = (order > 0) - (order < 0);
 }
+```
 
-bool verify_example()
+### SIMD · Select a channel transfer using a wide tag
+
+Each 16-integer row holds an axis tag in word zero and a payload in words 8 through 15. Compare the tag with X in the control section and transfer the eight matching integers. Align both buffers to 32 bytes and use one vector core per row.
+
+```cpp
+#include <asc/std/cwchar>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_matching_axis(__gm__ int* records, __gm__ int* out, unsigned count)
 {
-    return example(L"abc", L"abd") < 0 && example(L"abc", L"abc") == 0;
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const wchar_t tag[2] = {static_cast<wchar_t>(records[16 * row]), 0};
+    const wchar_t x_axis[2] = {L'X', 0};
+    if (asc::std::wcscmp(tag, x_axis) != 0) {
+        return;
+    }
+    __ubuf__ int local[8];
+    asc_copy_gm2ub(local, records + 16 * row + 8, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(out + 8 * row, local, sizeof(local));
+    asc_sync();
 }
 ```
 

@@ -46,13 +46,31 @@ using reference_type = typename asc::std::common_reference<int&, const int&>::ty
 
 ## Example
 
-The following Host example checks the interface result against an independent expected type or value.
+### SIMT programming: Read a lower bound through a common reference
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the smaller candidate.
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = typename asc::std::common_reference<int&, const int&>::type;
-static_assert(asc::std::is_same_v<result_type, const int&>);
+namespace traits_common_reference_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Ref = typename asc::std::common_reference<T&, const T&>::type;
+    Ref lo = x < y ? x : y;
+    return lo;
+}
+}
+
+__global__ void run_common_reference_type(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_common_reference_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## Related APIs

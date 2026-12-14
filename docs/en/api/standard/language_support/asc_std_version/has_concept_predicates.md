@@ -38,22 +38,35 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 2 `int` values. The flag is 1. same_as compares two template types. Two int types match, but const int differs from int. The predicate is usable as a Boolean in C++17 as well. Expected output: `[1, 0]`.
+Instantiate the doubled pitch calculation for an integral channel width. The predicate branch is also valid C++17. The fallback is specialized to int. Inputs [7, 2, 0] produce [14, 4, 0].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
 #include <asc/std/concepts>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_concept_predicates(__gm__ int* out)
+#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+template <class T>
+CANN_ASC_STL_API T doubled_pitch(T width)
 {
-    #if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
-    out[0] = s::same_as<int, int>;
-    out[1] = s::same_as<int, const int>;
-    #else
-    out[0] = -1;
-    #endif
+    static_assert(asc::std::integral<T>);
+    return width * 2;
+}
+#endif
+
+__global__ void select_has_concept_predicates(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+    output[row] = doubled_pitch(input[row]);
+#else
+    output[row] = input[row] * 2;
+#endif
 }
 ```
 

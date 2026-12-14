@@ -64,15 +64,36 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：提取有限非零幅度的指数
+
+Host 侧为算子生成参考输出。 输入示例 [0.5, 1, 8]，输出约为 [-1, 0, 3]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_logbl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::logbl(8.0L);
-    return result == 3.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::logbl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0.5), T(1), T(8)};
+    const T expected[] = {T(-1), T(0), T(3)};
+    T output[3];
+    calculate_logbl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

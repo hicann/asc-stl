@@ -60,26 +60,26 @@ int isprint(int value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。输入类型为 int，可传入 unsigned char 能表示的字符编码。空格和波浪号是可打印 ASCII 范围的两个端点。范围外相邻的 0x1f、0x7f 均为控制码。最后两项分别传入字节 0xff 提升得到的 255 和输入结束标记 EOF。两者都不属于此分类。预期写入 `[0, 1, 1, 0, 0, 0]`。
+### SIMT 编程 · 生成字节流的可打印预览
+
+为诊断记录生成等长预览，保留 ASCII 空格、文字和标点，将不可打印字节写为句点。使用一维网格覆盖 `count` 项。输入有 `count` 个字节，独立的输出缓冲区有 `count` 个字节。
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isprint(__gm__ int* out)
+__global__ void render_debug_preview(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isprint(0x1f) != 0;
-    out[1] = s::isprint(' ') != 0;
-    out[2] = s::isprint('~') != 0;
-    out[3] = s::isprint(0x7f) != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::isprint(high_byte) != 0;
-    out[5] = s::isprint(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned char byte = input[i];
+    output[i] = asc::std::isprint(byte) ? byte : '.';
 }
 ```
 
+`['A', 0, ' ', 0xff]` → `"A. ."`。
 
 ## 关联API
 

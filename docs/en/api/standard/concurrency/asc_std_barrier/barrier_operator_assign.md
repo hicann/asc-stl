@@ -41,39 +41,53 @@ The deleted copy operations also suppress implicit move operations. Assignment i
 
 ## Example
 
-Launch one block of one SIMT thread. Reserve space for 4 int values at out in global memory. Provide separate GM storage sized and aligned for barrier<>. Four checks confirm that copy construction, move construction, copy assignment and move assignment are unavailable. A reference to the original barrier completes one phase before destruction. Expected output: `[1, 1, 1, 1]`.
+### SIMT programming: Reuse a barrier by reference
+
+Static assertions check the copy and move constraints. Thread 0 uses a reference to the original barrier to finish two tile phases and increments each input. Input [5,11] gives [6,12].
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::barrier<>)` bytes aligned to `alignof(asc::std::barrier<>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/barrier>
 #include <asc/std/new>
+#include "simt_api/asc_simt.h"
+
 #include <asc/std/type_traits>
+#include <asc/std/utility>
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_barrier_barrier_operator_assign(int* out, void* storage)
+__global__ void share_phase_reference(const int* input, int* output, int* partials, void* storage)
 {
-    using gate = s::barrier<>;
-    auto* b = ::new (storage) gate(1);
-    gate& shared = *b;
-    out[0] = !s::is_copy_constructible_v<gate>;
-    out[1] = !s::is_move_constructible_v<gate>;
-    out[2] = !s::is_copy_assignable_v<gate>;
-    out[3] = !s::is_move_assignable_v<gate>;
-    shared.arrive_and_wait();
-    b->~gate();
+    using Gate = asc::std::barrier<>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Gate(1);
+    }
+    asc_syncthreads();
+    auto* gate = static_cast<Gate*>(storage);
+    static_assert(!asc::std::is_copy_constructible_v<Gate> && !asc::std::is_move_constructible_v<Gate>);
+    static_assert(!asc::std::is_copy_assignable_v<Gate> && !asc::std::is_move_assignable_v<Gate>);
+    if (lane == 0) {
+        Gate& shared = *gate;
+        for (unsigned tile = 0; tile < 2; ++tile) {
+            shared.arrive_and_wait();
+            output[tile] = input[tile] + 1;
+        }
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        gate->~Gate();
+    }
 }
 ```
 
-The following SIMT kernel is expected to fail compilation. Its pointers refer to constructed barriers. Assigning one lvalue to another selects the deleted operator.
+Copy assignment is deleted, so this kernel is rejected.
 
 ```cpp
 #include <asc/std/barrier>
 
-namespace s = asc::std;
-
 extern "C" __global__ void rejected_example_barrier_barrier_operator_assign(int* out, void* storage)
 {
-    using gate = s::barrier<>;
+    using gate = asc::std::barrier<>;
     auto* gates = static_cast<gate*>(storage);
     gates[0] = gates[1];
 }

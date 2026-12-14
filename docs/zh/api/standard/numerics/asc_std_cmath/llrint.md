@@ -124,15 +124,22 @@ template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：按当前舍入方向对齐采样时钟
+
+每个 SIMT 线程处理一项记录。 输入示例 [-1.25, 0, 2.75]，输出约为 [-1, 0, 3]。 示例采用取最近值的舍入方向。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_llrint(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::llrint(2.0F);
-    return result == 2LL;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::llrint(x));
 }
 ```
 

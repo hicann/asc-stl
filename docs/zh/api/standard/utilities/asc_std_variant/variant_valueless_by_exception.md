@@ -60,31 +60,33 @@
 
 ## 调用示例
 
-以下Host示例故意触发构造异常，检查无值状态并恢复为整数备选项。
+### Host · 处理 Host 描述符切换失败
+
+在 Host 将整型布局切换为经过校验的宽度对象。宽度 0 触发构造异常。捕获后检查无活动分支的索引，再恢复到可用的整型布局。
 
 ```cpp
 #include <asc/std/variant>
 
-struct construction_failure {};
-
-struct throwing_value {
-    explicit throwing_value(int)
+struct InvalidLayout {};
+struct CheckedWidth {
+    explicit CheckedWidth(int width)
     {
-        throw construction_failure{};
+        if (width <= 0) {
+            throw InvalidLayout{};
+        }
     }
 };
 
-bool example()
+bool recover_host_layout_variant_valueless_by_exception()
 {
-    asc::std::variant<int, throwing_value> value(7);
+    asc::std::variant<int, CheckedWidth> layout(8);
     try {
-        value.emplace<1>(3);
+        layout.emplace<1>(0);
         return false;
-    } catch (const construction_failure&) {
-        const bool empty = value.valueless_by_exception() &&
-            value.index() == asc::std::variant_npos && asc::std::get_if<0>(&value) == nullptr;
-        value.emplace<0>(11);
-        return empty && !value.valueless_by_exception() && asc::std::get<0>(value) == 11;
+    } catch (const InvalidLayout&) {
+        const bool missing = layout.valueless_by_exception() && layout.index() == asc::std::variant_npos;
+        layout.emplace<0>(4);
+        return missing && asc::std::get<int>(layout) == 4;
     }
 }
 ```

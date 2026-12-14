@@ -49,15 +49,25 @@ using string_view = basic_string_view<char>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 定位键值记录的值字段
+
+输入为固定 8 字节记录。每线程用显式长度构造 string_view，查找第一个等号，将值字段的起点和长度写入两个 unsigned。没有等号时按空字段处理。八个字节 "id=2=3  " 得到 [3, 5]；"no_sep  " 得到 [8, 0]。尾部空格保留。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void parse_field_offsets(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view text("abc");
-    return text.size() == 3 && text[1] == 'b';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::string_view record(input + 8 * i, 8);
+    const auto separator = record.find('=');
+    const auto offset = separator == asc::std::string_view::npos
+                      ? record.size() : separator + 1;
+    output[2 * i] = static_cast<unsigned>(offset);
+    output[2 * i + 1] = static_cast<unsigned>(record.size() - offset);
 }
 ```
 

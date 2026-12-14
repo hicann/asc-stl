@@ -55,38 +55,31 @@
 
 ## 调用示例
 
-以下片段假定object指向已构造对象；显式析构后不得再次访问对象，存储释放由调用方负责。
+每个线程处理一行 4 个候选路由分数，负数表示无效。候选列表在局部作用域内创建和析构，输出已保存的条数。元素和存储随该线程的局部对象一起结束生命周期。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [3, 0, 3]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <new>
+#include <asc/std/cstddef>
 
-struct counted_value {
-    int* live;
-    explicit counted_value(int& count) : live(&count)
-    {
-        ++*live;
-    }
-    counted_value(counted_value&& other) : live(other.live)
-    {
-        ++*live;
-    }
-    ~counted_value()
-    {
-        --*live;
-    }
-};
-
-bool example()
+__global__ void route_destructor_inplace_vector(const int* input, int* output, unsigned count)
 {
-    int live = 0;
-    using sequence = asc::std::inplace_vector<counted_value, 2>;
-    alignas(sequence) unsigned char storage[sizeof(sequence)];
-    auto* values = ::new (static_cast<void*>(storage)) sequence;
-    const auto added = values->try_emplace_back(live);
-    const bool constructed = added.has_value() && live == 1;
-    values->~sequence();
-    return constructed && live == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int active = 0;
+    {
+        using Candidates = asc::std::inplace_vector<int, 4>;
+        Candidates scores;
+        for (unsigned col = 0; col < 4; ++col) {
+            const int score = input[4 * row + col];
+            if (score >= 0) {
+                scores.unchecked_push_back(score);
+            }
+        }
+        active = static_cast<int>(scores.size());
+    }
+    output[row] = active;
 }
 ```
 

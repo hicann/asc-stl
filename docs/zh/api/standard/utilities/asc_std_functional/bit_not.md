@@ -46,14 +46,27 @@ template<class T = void> struct bit_not;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：反转屏蔽位
+
+ 每个样本分别应用该函数对象。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_bit_not {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::bit_not<unsigned>{}(0U) == ~0U;
+    const asc::std::bit_not<int> operation{};
+    return operation(x);
+}
+}
+
+__global__ void apply_bit_not(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_bit_not::apply(input[i], parameter[i]);
+    }
 }
 ```
 

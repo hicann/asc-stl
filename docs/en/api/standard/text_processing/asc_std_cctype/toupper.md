@@ -60,26 +60,52 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. Both the input and result are int. a and z convert to A and Z. An existing uppercase Z is unchanged. The digit 7 keeps its code 55. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. The first stays 255 and EOF is returned unchanged. Expected output: `[65, 90, 90, 55, 255, 1]`.
+### SIMT programming · canonicalize axis labels
+
+A tensor descriptor stores axis labels in uppercase. Convert each incoming byte to uppercase and preserve separators. Cover `count` items with a one-dimensional grid. The input has `count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_toupper(__gm__ int* out)
+__global__ void canonicalize_axis_names(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = static_cast<int>(s::toupper('a'));
-    out[1] = static_cast<int>(s::toupper('z'));
-    out[2] = static_cast<int>(s::toupper('Z'));
-    out[3] = static_cast<int>(s::toupper('7'));
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::toupper(high_byte);
-    out[5] = s::toupper(EOF) == EOF;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = static_cast<unsigned char>(asc::std::toupper(input[i]));
 }
 ```
 
+`"nCh,w"` → `"NCH,W"`.
+
+### SIMD programming · extract a plane by its channel label
+
+One image row contains three RGB planes of eight floats each. Launch one vector core. Its control code converts the requested ASCII label to uppercase and selects the plane for a 32-byte copy. Use separate, 32-byte-aligned buffers of 24 and eight floats.
+
+```cpp
+#include <asc/std/cctype>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void select_color_plane(__gm__ float* rgb, __gm__ float* out, unsigned char label)
+{
+    const int channel = asc::std::toupper(label);
+    if (channel != 'R' && channel != 'G' && channel != 'B') {
+        return;
+    }
+    asc_init();
+    const unsigned plane = channel == 'R' ? 0 : (channel == 'G' ? 1 : 2);
+    __ubuf__ float local[8];
+    asc_copy_gm2ub(local, rgb + 8 * plane, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(out, local, sizeof(local));
+    asc_sync();
+}
+```
+
+Label `'g'` selects green. For input `0…23`, the result is `[8, 9, 10, 11, 12, 13, 14, 15]`. Unrecognized labels return before writing.
 
 ## Related APIs
 

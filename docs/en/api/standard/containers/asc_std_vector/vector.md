@@ -50,19 +50,123 @@ template<class T, class Allocator> class vector;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT
+
+Each thread reads four channel widths from one row. Zero marks a disabled channel. The caller provides a separate RowStorage-aligned workspace of at least count × sizeof(RowStorage) bytes, with room for four widths per row. Collect enabled channel widths and sum them to get the packed output width. Rows [0,4,0,3], [1,0,2,0], [0,0,0,0] produce [7, 3, 0].
 
 ```cpp
-#include <memory>
 #include <asc/std/vector>
+#include <asc/std/cstddef>
 
-bool example()
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__global__ void packed_widths(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    asc::std::vector<int, ::std::allocator<int>> values(::std::allocator<int>{});
-    values.push_back(1);
-    values.push_back(3);
-    values[1] = 7;
-    return values.size() == 2 && values[0] == 1 && values[1] == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    Lengths lengths{RowAllocator{storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    int packed = 0;
+    for (int width : lengths) {
+        packed += width;
+    }
+    output[row] = packed;
+}
+```
+
+### SIMD
+
+Each core reads four channel widths from GM and collects enabled channels in a local four-slot allocator. A vector function broadcasts their combined width into eight downstream shard descriptors. Input rows [0,4,0,3], [1,0,2,0], [0,0,0,0] yield three blocks containing eight copies of 7, 3 and 0 respectively. Align the output to 32 bytes.
+
+```cpp
+#include <asc/std/vector>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+struct RowStorage {
+    int slots[4];
+    bool used;
+};
+struct RowAllocator {
+    RowStorage* row;
+    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    {
+        if (row->used || n > 4) {
+            return nullptr;
+        }
+        row->used = true;
+        return row->slots;
+    }
+    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    {
+        row->used = false;
+    }
+};
+using Lengths = asc::std::vector<int, RowAllocator>;
+
+__simd_vf__ inline void fill_lengths(__ubuf__ int* dst, int width)
+{
+    unsigned valid = 8;
+    vector_bool mask = asc_update_mask_b32(valid);
+    vector_int32_t value;
+    asc_duplicate_scalar(value, width, mask);
+    asc_storealign(dst, value, mask);
+}
+
+__global__ __vector__ void broadcast_row_width(__gm__ int* input, __gm__ int* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    RowStorage storage{};
+    Lengths lengths{RowAllocator{&storage}};
+    lengths.reserve(4);
+    for (unsigned c = 0; c < 4; ++c) {
+        const int width = input[4 * row + c];
+        if (width > 0) {
+            lengths.push_back(width);
+        }
+    }
+    int total = 0;
+    for (int width : lengths) {
+        total += width;
+    }
+    __ubuf__ int metadata[8];
+    fill_lengths(metadata, total);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, metadata, sizeof(metadata));
+    asc_sync();
 }
 ```
 

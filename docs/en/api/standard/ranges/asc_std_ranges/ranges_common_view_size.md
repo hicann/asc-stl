@@ -89,20 +89,35 @@ No function parameters.
 
 ## Example
 
-This example uses iterators and sentinels of different types; common_view converts them into first and last positions representable by the same type.
+### SIMT programming: Reduce a counted row using common endpoints
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
 #include <asc/std/ranges>
 #include <asc/std/iterator>
 
-bool example()
+namespace row_common_view_size {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[] = {2, 4, 6};
-    using Iterator = asc::std::counted_iterator<int*>;
-    using Base = asc::std::ranges::subrange<Iterator, asc::std::default_sentinel_t>;
-    Base base(Iterator(values, 3), asc::std::default_sentinel);
-    asc::std::ranges::common_view<Base> view(base);
-    return view.size() == 3;
+    using Counted = asc::std::counted_iterator<int*>;
+    using CountedRow = asc::std::ranges::subrange<Counted, asc::std::default_sentinel_t>;
+    CountedRow row(Counted(data, length), asc::std::default_sentinel_t{});
+    asc::std::ranges::common_view<CountedRow> view(row);
+    return view.size() == 0 ? 0 : *view.begin();
+}
+}
+
+__global__ void process_common_view_size(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_common_view_size::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

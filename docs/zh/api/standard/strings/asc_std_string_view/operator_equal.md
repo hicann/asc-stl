@@ -63,18 +63,64 @@ constexpr bool operator==(type_identity_t<basic_string_view<C, T>> left, basic_s
 - 视图引用的字符区间在调用期间必须可读且存活；字符串字面量转换按其终止符确定长度。
 - AI Core SIMD编程中，普通字符指针适用于local或generic地址空间。
 
+- 在 CANN 9.2.2 的 AIV 核中，直接书写的 `"OK"` 具有 GM 地址空间。下面的 SIMD 示例用局部字符数组构造两个视图，使比较的两侧都满足地址空间要求。
+
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMD 将分块标签展开为逐元素掩码
+
+每个输入标签为 2 个无终止符的 char，每个输出分块有 8 个 unsigned。一个核将标签复制到自己的局部数组，在控制段用 == 匹配 "OK"，再由向量函数把匹配值广播给整块。输入 "OK"、"NO" 对应连续 8 个 1、8 个 0。输出按 32 字节对齐。
+
+```cpp
+#include <asc/std/string_view>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void fill_mask(__ubuf__ unsigned* dst, unsigned flag)
+{
+    unsigned length = 8;
+    vector_bool active = asc_update_mask_b32(length);
+    vector_uint32_t v;
+    asc_duplicate_scalar(v, flag, active);
+    asc_storealign(dst, v, active);
+}
+
+__global__ __vector__ void expand_tile_tag(__gm__ char* input, __gm__ unsigned* output, unsigned count)
+{
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    const char label[] = {input[2 * row], input[2 * row + 1]};
+    const asc::std::string_view tag(label, 2);
+    const char accepted[] = {'O', 'K'};
+    const unsigned flag = tag == asc::std::string_view(accepted, 2);
+    __ubuf__ unsigned mask[8];
+    fill_mask(mask, flag);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, mask, sizeof(mask));
+    asc_sync();
+}
+```
+
+### SIMT 匹配可使用通配标记的类别键
+
+每条记录由两个相邻的两字符类别键组成。两个视图相等，或任一侧是字面量 `"**"`，即判为匹配。输入键对 `(A1,A1)`、`(A1,B2)`、`(**,B2)`、`(A1,**)` 得到 [1, 0, 1, 1]。两字符键均不需要终止符。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void match_class_keys(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("2");
-    return (left == right) && (left == "2") && ("2" == right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* keys = input + 4 * i;
+    const asc::std::string_view left(keys, 2);
+    const asc::std::string_view right(keys + 2, 2);
+    output[i] = left == right || left == "**" || "**" == right;
 }
 ```
 

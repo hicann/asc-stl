@@ -42,17 +42,22 @@ Converting an integer to an unsigned type reduces it modulo the number of values
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. ULONG_MAX is the maximum of unsigned long. Converting −1 to that unsigned type gives the same value. Adding one and converting back gives zero, so both checks write 1. Expected output in order: `[1, 1]`.
+### SIMT programming: Compute per-shard allocation sizes
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. Each tile occupies 32 bytes. Compute the allocation size for each shard, checking `ULONG_MAX / 32` before multiplication. `ULONG_MAX` marks overflow and cannot be a valid multiple of 32. For `[0,2,ULONG_MAX/32,ULONG_MAX/32+1]`, the second result is 64 and the last is the error marker.
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_ulong_max(__gm__ int* out)
+__global__ void checked_tile_bytes(const unsigned long* tile_counts, unsigned long* bytes, unsigned count)
 {
-    using T = unsigned long;
-    const T largest = ULONG_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto tiles = tile_counts[i];
+    bytes[i] = tiles > ULONG_MAX / 32 ? ULONG_MAX : tiles * 32;
 }
 ```
 

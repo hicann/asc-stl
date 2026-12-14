@@ -69,20 +69,26 @@ template<class T, class U> constexpr common_type_t<T, U> gcd(T left, U right);
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The two ints are compared by magnitude. The greatest common divisor of −12 and 18 is 6. A single zero gives the other magnitude, and two zeros give 0. For int and unsigned int the common result type is unsigned int. The magnitudes of −18 and 24 give 6, while 17 and 1 are coprime. Expected output in order: `[6, 9, 0, 6, 1]`.
+### SIMT · Reduce resampling ratios
+
+Each thread reduces a pair of positive unsigned sampling rates by dividing both by their greatest common divisor. Rates (48000, 44100) and (30, 24) produce (160, 147) and (5, 4). Positive rates guarantee a nonzero divisor.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate input and output buffers.
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_gcd(__gm__ int* out)
+__global__ void simplify_scale(const unsigned* input, unsigned* output, unsigned count)
 {
-    out[0] = s::gcd(-12, 18);
-    out[1] = s::gcd(0, 9);
-    out[2] = s::gcd(0, 0);
-    out[3] = static_cast<int>(s::gcd(-18, 24U));
-    out[4] = s::gcd(17, 1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned in_rate = input[2 * i];
+    const unsigned out_rate = input[2 * i + 1];
+    const unsigned divisor = asc::std::gcd(in_rate, out_rate);
+    output[2 * i] = in_rate / divisor;
+    output[2 * i + 1] = out_rate / divisor;
 }
 ```
 

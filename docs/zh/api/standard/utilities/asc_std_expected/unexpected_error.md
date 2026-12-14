@@ -57,16 +57,28 @@ constexpr const Error& error() const& noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 从错误载荷中提取诊断字段
+
+非负输入为可用分块编号，负数表示编号无效。输出为示例中选取的值或诊断记录。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[0],[6]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_unexpected_error(const int* input, int* output, unsigned count)
 {
-    asc::std::unexpected<int> error(7);
-    error.error() = 9;
-    return error.error() == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    if (raw >= 0) {
+        output[i] = 0;
+        return;
+    }
+    struct Diagnostic { int code; };
+    const asc::std::unexpected<Diagnostic> failure(Diagnostic{6});
+    output[i] = failure.error().code;
 }
 ```
 

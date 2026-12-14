@@ -86,20 +86,23 @@ wchar_t* wcspbrk(wchar_t* input, const wchar_t* accepted) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 定位第一个目标轴
+
+每行最多三个字符和终止符，查找最早出现的 X 或 Y。找不到写 -1。 一维网格每线程处理一行。输入 `[65,89,88,0,65,66,0,0]` 得到 `[1,-1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * input, const wchar_t * accepted)
+__global__ void first_named_axis(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcspbrk(input, accepted);
-}
-
-bool verify_example()
-{
-    const wchar_t input[] = L"abcdef";
-    return example(input, L"ed") == input + 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t* row = input + 4 * i;
+    const auto* match = asc::std::wcspbrk(row, L"XY");
+    output[i] = match ? static_cast<int>(match - row) : -1;
 }
 ```
 

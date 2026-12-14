@@ -67,15 +67,38 @@ namespace asc::std {
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### Host 编程：执行逐通道功率下限裁剪
+
+Host 侧为算子生成参考输出。 输入示例 [0, 2, 5]，对应第二输入 [−1, 2, 1]，输出约为 [0, 2, 5]。
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_fmaxl(const long double* input, const long double* reference, long double* output, unsigned count)
 {
-    const auto result = asc::std::fmaxl(2.0L, 5.0L);
-    return result == 5.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        const T y = reference[i];
+        output[i] = static_cast<T>(asc::std::fmaxl(x,y));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0), T(2), T(5)};
+    const T reference[] = {T(-1), T(2), T(1)};
+    const T expected[] = {T(0), T(2), T(5)};
+    T output[3];
+    calculate_fmaxl(input, reference, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

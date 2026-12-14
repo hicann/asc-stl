@@ -64,20 +64,25 @@ int mbsinit(const mbstate_t* state) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 确认每条转换流到达字符边界
+
+每线程有独立的零初始化状态。转换一字节标签后，只有转换成功且状态回到初态，才将该标签标为可提交。 一维网格每线程处理一条。`[65,0,255]` 对应 `[1,1,0]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(const asc::std::mbstate_t * state)
+__global__ void finish_text_stream(const int* input, int* output, unsigned count)
 {
-    return asc::std::mbsinit(state);
-}
-
-bool verify_example()
-{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
     asc::std::mbstate_t state{};
-    return example(&state) != 0;
+    const char byte = static_cast<char>(input[i]);
+    wchar_t tag{};
+    const auto used = asc::std::mbrtowc(&tag, &byte, 1, &state);
+    output[i] = used != static_cast<asc::std::size_t>(-1) && asc::std::mbsinit(&state);
 }
 ```
 

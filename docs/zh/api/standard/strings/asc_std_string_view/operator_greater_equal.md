@@ -65,16 +65,23 @@ constexpr bool operator>=(type_identity_t<basic_string_view<C, T>> left, basic_s
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 按优先级下限筛选请求
+
+每条记录包含请求优先级和组内接收下限，各占两个 ASCII 字符。接收条件是优先级不高于 Z9、优先级至少为本组下限、组内下限不低于 A0。等于组内下限也保留。输入 (B2,B2)、(A1,B2)、(Z9,A0)、(B2,00) 得到 [1, 0, 1, 0]。
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void qualify_request(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("2");
-    return (left >= right) && (left >= "2") && ("2" >= right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view priority(row, 2);
+    const asc::std::string_view floor(row + 2, 2);
+    output[i] = "Z9" >= priority && priority >= floor && floor >= "A0";
 }
 ```
 

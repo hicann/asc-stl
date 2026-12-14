@@ -70,17 +70,28 @@ template<class... Args> constexpr T& emplace(Args&&... args);
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT · Construct a tile descriptor in place
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[0],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_emplace(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value;
-    int& selected = value.emplace(7);
-    selected = 9;
-    return value.has_value() && *value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Tile {
+        int width;
+        CANN_ASC_STL_API explicit Tile(int n) : width(n) {}
+    };
+    asc::std::optional<Tile> tile;
+    const auto& created = tile.emplace(raw);
+    output[i] = created.width;
 }
 ```
 

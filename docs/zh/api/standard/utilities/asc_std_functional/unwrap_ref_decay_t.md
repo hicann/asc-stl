@@ -46,16 +46,30 @@ template<class T> using unwrap_ref_decay_t = typename unwrap_ref_decay<T>::type;
 
 ## 调用示例
 
-以下Host示例用具体类型和独立预期检查别名或标记结果。
+### SIMT 编程：借用局部校准状态
+
+包装器引用当前线程的局部数据，使用期间原对象一直有效。
 
 ```cpp
 #include <asc/std/functional>
-#include <asc/std/type_traits>
 
-void use_type()
+namespace functional_unwrap_ref_decay_t {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    using selected = asc::std::unwrap_ref_decay_t<int>;
-    static_assert(asc::std::is_same_v<selected, int>);
+    auto state = asc::std::ref(x);
+    using Access = asc::std::unwrap_ref_decay_t<const asc::std::reference_wrapper<int>&>;
+    Access accumulator = state.get();
+    accumulator += y;
+    return x;
+}
+}
+
+__global__ void apply_unwrap_ref_decay_t(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_unwrap_ref_decay_t::apply(input[i], parameter[i]);
+    }
 }
 ```
 

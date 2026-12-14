@@ -103,16 +103,24 @@ constexpr optional(const asc::std::optional<T&>&) noexcept;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 建立可选的工作槽别名
+
+输入 1 表示将引用绑定到局部工作槽，0 表示未绑定。被引用的对象在使用期间保持存活。 一维网格每线程处理一条。输入 `[[1],[0]]` 得到 `[[4],[-1]]`。
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_t_optional(const int* input, int* output, unsigned count)
 {
-    int number = 7;
-    asc::std::optional<int&> value(number);
-    return value.has_value() && &*value == &number;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int scratch = 4;
+    asc::std::optional<int&> slot = raw ? asc::std::optional<int&>(scratch) : asc::std::optional<int&>{};
+    output[i] = slot ? *slot : -1;
 }
 ```
 

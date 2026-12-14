@@ -46,18 +46,23 @@ static constexpr size_t byte_alignment = ByteAlignment;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+One thread handles each tile. Each input row holds four integer features. Extract the third channel into a sparse feature stream. Align the input base to 16 bytes. Each row also spans 16 bytes.  Inputs [10,20,30,40], [50,60,70,80] yield [30, 70].
 
 ```cpp
 #include <asc/std/mdspan>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_aligned_accessor_byte_alignment(const int* input, int* output, unsigned count)
 {
-    alignas(16) int values[4] = {1, 2, 3, 4};
-    asc::std::aligned_accessor<int, 16> accessor;
-    static_assert(decltype(accessor)::byte_alignment == 16);
-    return accessor.access(values, 1) == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::aligned_accessor<const int, 16>;
+    Features access;
+    const int* first = input + 4 * row;
+    static_assert(Features::byte_alignment == 4 * sizeof(int));
+    output[row] = access.access(first, 2);
 }
 ```
 

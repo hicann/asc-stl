@@ -65,16 +65,23 @@ Returns `bool`, which is `true` when the comparison relation holds and `false` o
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT Select requests meeting a priority floor
+
+Each record holds a request priority and its group floor as two-character ASCII fields. Accept when the priority is at most Z9, meets the group floor, and the group floor is at least A0. Equality with the floor is accepted. (B2,B2), (A1,B2), (Z9,A0), (B2,00) give [1, 0, 1, 0].
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void qualify_request(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("2");
-    return (left >= right) && (left >= "2") && ("2" >= right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view priority(row, 2);
+    const asc::std::string_view floor(row + 2, 2);
+    output[i] = "Z9" >= priority && priority >= floor && floor >= "A0";
 }
 ```
 

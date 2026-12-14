@@ -49,12 +49,33 @@ inline constexpr bool has_virtual_destructor_v = has_virtual_destructor<T>::valu
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host programming: Manage Host calibration policies
+
+Check the policy interface before building the operator on the Host, then invoke a concrete calibration policy through its base.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::has_virtual_destructor_v<int>) == false);
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
+{
+    struct Cache final : Policy {
+        explicit Cache(int& count) : destroyed(&count) {}
+        ~Cache() override { ++*destroyed; }
+        int apply(int x) const override { return x; }
+        int* destroyed;
+    };
+    static_assert(asc::std::has_virtual_destructor_v<Policy>);
+    int destroyed = 0;
+    Policy* cached = new Cache(destroyed);
+    const int output = cached->apply(7);
+    delete cached;
+    return output == 7 && destroyed == 1;
+}
 ```
 
 ## Related APIs

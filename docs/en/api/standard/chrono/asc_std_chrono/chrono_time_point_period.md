@@ -47,15 +47,23 @@ using period = typename duration::period;
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+The Host supplies millisecond offsets from the epoch. Serialize the time point as a window boundary. Inputs [1500, 2500, -1500] produce [1500, 2500, -1500] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using actual_type = asc::std::chrono::time_point<asc::std::chrono::system_clock>::period;
-using expected_type = asc::std::nano;
-static_assert(asc::std::is_same_v<actual_type, expected_type>);
+__global__ void schedule_chrono_time_point_period(const long long* input, long long* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Stamp = asc::std::chrono::time_point<asc::std::chrono::system_clock, asc::std::chrono::milliseconds>;
+    Stamp edge{asc::std::chrono::milliseconds{input[row]}};
+    static_assert(Stamp::period::den == 1000);
+    output[row] = static_cast<long long>(edge.time_since_epoch().count());
+}
 ```
 
 ## Related APIs

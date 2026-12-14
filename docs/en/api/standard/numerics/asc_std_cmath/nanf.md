@@ -66,14 +66,23 @@ The return type is determined per prototype (`float`). Returns a quiet NaN of ty
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute missing normalized-result markers
+
+Each SIMT thread processes one record. Example input [0, 2, 4] yields approximately [1, 0, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_nanf(const float* input, float* output, unsigned count)
 {
-    return asc::std::isnan(asc::std::nanf(""));
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T normalized = x == T(0) ? asc::std::nanf("") : T(1) / x;
+    output[i] = static_cast<T>(asc::std::isnan(normalized));
 }
 ```
 

@@ -46,19 +46,31 @@ template<class Fp, class ...Args> struct invoke_result;
 
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：保留校准回调的结果类型
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_invoke_result {
+struct Center { CANN_ASC_STL_API int operator()(int a, int b) const { return a - b; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct Functor { double operator()(int) const { return 0.5; } }; // 局部仿函数
-    // 函数指针以 int 调用的结果类型
-    static_assert(asc::std::is_same_v<asc::std::invoke_result<int (*)(int), int>::type, int>);
-    static_assert(asc::std::is_same_v<asc::std::invoke_result_t<Functor, int>, double>);
-    // 反例：Functor 以 int 调用不返回 int
-    static_assert(!asc::std::is_same_v<asc::std::invoke_result_t<Functor, int>, int>);
+    using Result = typename asc::std::invoke_result<Center, T, T>::type;
+    Result residual = Center{}(x, y);
+    return residual;
+}
+}
+
+__global__ void run_invoke_result(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_invoke_result::evaluate(left[i], right[i]);
+    }
 }
 ```
 

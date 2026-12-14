@@ -1030,73 +1030,82 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 ## 调用示例
 
-`out` 指向可容纳 41 个 `int` 的全局内存。每四项选同一元素，依次传入可写左值、常量左值、可写右值、常量右值。用编译期下标读取数组末项、元组、pair、复数虚部和 variant 的活动成员。按类型选取时，short 在元组及 variant 中唯一，int 和 short 分别选中 pair 的首、次项。这里读取引用，没有搬走元素。最后五项另取整数序列的第二个常量及 subrange 的两个端点。终点指向数组之后，只计算距离。预期写入 `[7, 7, 7, 7, 2, 2, 2, 2, 11, 11, 11, 11, 13, 13, 13, 13, 13, 13, 13, 13, 17, 17, 17, 17, 23, 23, 23, 23, 29, 29, 29, 29, 29, 29, 29, 29, -6, 31, 2, 31, 2]`。
+### SIMD 编程
+
+把 2 × 2 分块网格转置。每个核按输出编号先算出二维坐标，再用编译期下标 get<1>、get<0> 交换行列，得到源块编号。输出取自输入块 0、2、1、3。
+
+每个块有 8 个连续的 `unsigned`。输入和输出是独立的 32 字节对齐缓冲区，每个输出块启动一个核。搬入完成后才由 MTE3 写回该块。
 
 ```cpp
 #include <asc/std/array>
-#include <asc/std/tuple>
-#include <asc/std/utility>
-#include <asc/std/complex>
-#include <asc/std/variant>
-#include <asc/std/type_traits>
-#include <asc/std/ranges>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-template<asc::std::size_t I, class T>
-CANN_ASC_STL_API void read_index(T& value, __gm__ int* out)
+__global__ __vector__ void transpose_tile_grid(__gm__ unsigned* input, __gm__ unsigned* output)
 {
-    const T& cv = value;
-    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
-    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
-    out[0] = static_cast<int>(s::get<I>(value));
-    out[1] = static_cast<int>(s::get<I>(cv));
-    out[2] = static_cast<int>(s::get<I>(s::move(value)));
-    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
-}
-
-template<class I, class T>
-CANN_ASC_STL_API void read_type(T& value, __gm__ int* out)
-{
-    const T& cv = value;
-    using E = s::remove_reference_t<decltype(s::get<I>(value))>;
-    static_assert(s::is_same_v<decltype(s::get<I>(cv)), const E&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(value))), E&&>);
-    static_assert(s::is_same_v<decltype(s::get<I>(s::move(cv))), const E&&>);
-    out[0] = static_cast<int>(s::get<I>(value));
-    out[1] = static_cast<int>(s::get<I>(cv));
-    out[2] = static_cast<int>(s::get<I>(s::move(value)));
-    out[3] = static_cast<int>(s::get<I>(s::move(cv)));
-}
-
-extern "C" __global__ __vector__ void example_array_get(__gm__ int* out)
-{
-    s::array<int, 2> a{{3, 7}};
-    s::tuple<int, short> t{2, static_cast<short>(11)};
-    s::pair<int, short> p{13, static_cast<short>(17)};
-    s::complex<float> z{19.0F, 23.0F};
-    s::variant<int, short> v(s::in_place_index<1>, static_cast<short>(29));
-    read_index<1>(a, out);
-    read_index<0>(t, out + 4);
-    read_type<short>(t, out + 8);
-    read_index<0>(p, out + 12);
-    read_type<int>(p, out + 16);
-    read_type<short>(p, out + 20);
-    read_index<1>(z, out + 24);
-    read_index<1>(v, out + 28);
-    read_type<short>(v, out + 32);
-    s::integer_sequence<int, 4, -6, 8> seq;
-    out[36] = s::get<1>(seq);
-    int raw[] = {31, 37};
-    const s::ranges::subrange<int*> bounds(raw + 0, raw + 2);
-    out[37] = *s::get<0>(bounds);
-    out[38] = s::get<1>(bounds) - raw;
-    out[39] = *s::get<0>(s::ranges::subrange<int*>(raw + 0, raw + 2));
-    out[40] = s::get<1>(s::ranges::subrange<int*>(raw + 0, raw + 2)) - raw;
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    const asc::std::array<unsigned, 2> position{{tile / 2, tile % 2}};
+    const unsigned source = asc::std::get<1>(position) * 2 + asc::std::get<0>(position);
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
 }
 ```
+
+### SIMT 编程
+
+每个线程读取一个框的两个横坐标，得到非负宽度。通过 get<1> 的可写左值引用将右边界夹到左边界，通过转发函数读取端点。左值、右值以及它们的 const 形式都保留元素限定；这里按值读出坐标。端点 (3, 8)、(7, 5) 得到 [5, 0]。
+
+按一维网格启动至少 `count` 个线程，输入和输出使用独立缓冲区。
+
+```cpp
+#include <asc/std/array>
+#include <asc/std/utility>
+
+template <unsigned Index, class Bounds>
+CANN_ASC_STL_API unsigned endpoint(Bounds&& box)
+{
+    return asc::std::get<Index>(asc::std::forward<Bounds>(box));
+}
+
+__global__ void box_width(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 2> bounds{{input[2 * i], input[2 * i + 1]}};
+    const auto& read = bounds;
+    if (endpoint<1>(read) < endpoint<0>(read)) {
+        asc::std::get<1>(bounds) = endpoint<0>(read);
+    }
+    output[i] = endpoint<1>(asc::std::move(bounds)) - endpoint<0>(read);
+}
+```
+
+同一数组的四种实参可以交给上例的转发函数。直接调用时，设 `a` 为 `asc::std::array<unsigned, 2>`，`ca` 为它的只读引用。
+
+| 调用 | 返回类型 |
+| --- | --- |
+| `asc::std::get<0>(a)` | `unsigned&` |
+| `asc::std::get<0>(ca)` | `const unsigned&` |
+| `asc::std::get<0>(asc::std::move(a))` | `unsigned&&` |
+| `asc::std::get<0>(asc::std::move(ca))` | `const unsigned&&` |
+
+其他对象类型的重载按下表选择。应包含该对象类型对应的头文件。
+
+| 对象 | 调用举例 | 读取内容 |
+| --- | --- | --- |
+| `asc::std::tuple<unsigned, short> tile` | `asc::std::get<0>(tile)`、`asc::std::get<short>(tile)` | 第一项或唯一的 `short` 项。 |
+| `asc::std::pair<unsigned, short> tile` | `asc::std::get<1>(tile)`、`asc::std::get<unsigned>(tile)`、`asc::std::get<short>(tile)` | 第二项、按类型选择的第一项或第二项。 |
+| `asc::std::variant<unsigned, short> value` | `asc::std::get<1>(value)`、`asc::std::get<short>(value)` | 当前活动项须为 `short`。 |
+| `asc::std::complex<float> z` | `asc::std::get<0>(z)`、`asc::std::get<1>(z)` | 实部和虚部。 |
+| `asc::std::integer_sequence<int, 4, 8> strides` | `asc::std::get<1>(strides)` | 编译期常量 8，按值返回。 |
+| `asc::std::ranges::subrange<int*> tile` | `asc::std::get<0>(tile)`、`asc::std::get<1>(tile)` | 起点和终点，按值返回。 |
 
 ## 关联API
 

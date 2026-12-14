@@ -50,37 +50,41 @@ using size_type = unsigned long;
 
 ## 调用示例
 
-以下Host片段显式提供带重绑定能力的分配器；设备端须改用在目标执行位置可调用的分配器。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点仅在本行的 512 字节区间内分配。输出本行不同标签的数量。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 2]。
 
 ```cpp
 #include <asc/std/map>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
+#include <asc/std/cstddef>
+#include <asc/memory>
+#include <asc/std/functional>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::map<int, int, asc::std::less<int>, Alloc>;
 
-using alias_type =
-    typename asc::std::map<int, int, ::std::less<int>, example_allocator<::std::pair<const int, int>>>::size_type;
-static_assert(::std::is_same_v<alias_type, ::std::size_t>);
+__global__ void group_map_size_type(const int* input, int* output, unsigned char* workspace, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    Table::size_type count_bins = bins.size();
+    output[row] = static_cast<int>(count_bins);
+}
 ```
 
 ## 关联API

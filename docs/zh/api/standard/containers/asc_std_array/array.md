@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/std/array>`。
+头文件为 `<asc/std/array>`，适用于 C++17 及以上。Host、AI Core SIMD 和 AI Core SIMT 代码均可使用显式指定类型和长度的 `asc::std::array<T, Size>`。
 
-`asc::std::array`连续保存编译期固定数量的元素。
+`array` 在对象内部连续存放 `Size` 个 `T` 类型的元素，长度在编译时确定。例如，`asc::std::array<unsigned, 3>` 可以保存一个像素的三个通道，也可以保存三个通道的重排顺序。
 
 标准语义参考：[cppreference `array`](https://en.cppreference.com/w/cpp/header/array)。
 
@@ -44,7 +44,16 @@ array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 } // namespace asc::std
 ```
 
+## 模板参数
+
+| 参数 | 含义 |
+| --- | --- |
+| `T` | 元素类型。例如，`unsigned` 可保存通道编号，`float` 可保存像素值。 |
+| `Size` | 类型为 `asc::std::size_t` 的编译期常量，表示元素个数。允许取 0。 |
+
 ## 约束说明
+
+- 在设备代码中显式写出元素类型和长度，例如 `asc::std::array<unsigned, 3> color{{10, 20, 30}};`。当前版本的类模板实参推导指引仅用于 Host，要求初始值的类型相同。
 
 - `Size`是编译期元素数量，可以为0。`Size == 0`时没有可访问的元素，不能调用下标、`front`、`back`或`get`访问元素。
 - `Size > 0`时，`T`须能作为内建数组的元素类型；填充、比较和交换等操作还要求`T`支持相应的元素操作。
@@ -53,53 +62,77 @@ array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 
 ## 调用示例
 
-`out` 指向可容纳 13 个 `int` 的全局内存。模板实参明确指定元素类型 int 和长度 3。正向和反向半开区间的长度都是 3。通过可写引用改动首、中、尾元素后，常量引用读到同一组 3、5、8。成员 swap 和自由函数 swap 各交换一次。零长数组可填充或交换，不能解引用。预期写入 `[3, 10, 3, 3, 3, 16, 16, 3, 3, 3, -1, 8, 1]`。
+下面两个 Kernel 都将 RGB 转成 BGR。通道按平面存放时，每个核可以一次搬运一个平面。通道按像素交错存放时，每个线程可以读取一个像素的三个通道，再写入独立的输出缓冲区。
+
+### SIMD 编程：按平面重排一行图像
+
+一行有 8 个像素，输入依次存放 8 个 R、8 个 G、8 个 B。启动 3 个向量核，分别负责一个输出平面。`source_plane` 在核的控制段按输出通道号查表，`{2, 1, 0}` 表示依次取 B、G、R 平面。实际搬运由 `asc_copy_gm2ub` 和 `asc_copy_ub2gm` 完成。
+
+`rgb` 和 `bgr` 指向独立、32 字节对齐的全局内存缓冲区，各容纳 24 个 `float`。每个核搬运 32 字节，用同一个事件连接搬入与搬出，确保写回前片上缓冲区已收到数据。
 
 ```cpp
 #include <asc/std/array>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array(__gm__ int* out)
+__global__ __vector__ void reorder_planes(__gm__ float* rgb, __gm__ float* bgr)
 {
-    s::array<int, 3> values{{2, 4, 6}};
-    const auto& read = values;
-    out[0] = values.max_size();
-    out[1] = read[0] + *read.cbegin() + *read.crbegin();
-    out[2] = read.end() - read.begin();
-    out[3] = read.cend() - read.cbegin();
-    out[4] = read.crend() - read.crbegin();
-    values.front() = 3;
-    values.back() = 8;
-    values[1] = 5;
-    out[5] = *values.begin() + *values.rbegin() + values.data()[1];
-    out[6] = read.front() + read.back() + read.data()[1];
-    out[7] = values.end() - values.begin();
-    out[8] = values.rend() - values.rbegin();
-    out[9] = read.rend() - read.rbegin();
-    s::array<int, 3> other{};
-    other.fill(-1);
-    values.swap(other);
-    out[10] = read.front();
-    s::swap(values, other);
-    out[11] = read.back();
-    s::array<int, 0> empty{}, also_empty{};
-    empty.fill(9);
-    empty.swap(also_empty);
-    out[12] = empty.empty() && empty.size() == 0 && empty.begin() == empty.end();
+    asc_init();
+    constexpr unsigned pixels = 8;
+    const asc::std::array<unsigned, 3> source_plane{{2, 1, 0}};
+    const unsigned plane = block_idx;
+    __ubuf__ float row[pixels];
+
+    asc_copy_gm2ub(row, rgb + source_plane[plane] * pixels, sizeof(row));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(bgr + plane * pixels, row, sizeof(row));
+    asc_sync();
 }
 ```
 
-预期编译失败。在当前版本中，array 的类模板实参推导指引只可在 Host 使用。AI Core Kernel 应像上例一样写出元素类型和长度。
+| 输出位置 | `source_plane` 选中的输入 | 写入的 8 个值 |
+| --- | --- | --- |
+| `bgr[0..7]` | B 平面 | `[30, 31, 32, 33, 34, 35, 36, 37]` |
+| `bgr[8..15]` | G 平面 | `[20, 21, 22, 23, 24, 25, 26, 27]` |
+| `bgr[16..23]` | R 平面 | `[10, 11, 12, 13, 14, 15, 16, 17]` |
+
+上表输入依次为 R 平面 `10…17`、G 平面 `20…27`、B 平面 `30…37`。每个平面内部的像素顺序保持不变。
+
+### SIMT 编程：按像素交换红蓝通道
+
+输入采用交错布局，每三个相邻的 `unsigned` 表示一个 RGB 像素。使用一维网格，线程总数至少为 `pixels`，全局线程编号须能用 `unsigned` 表示。`rgb` 和 `bgr` 为独立缓冲区，各有 `3 × pixels` 个元素。
+
+每个有效线程把一个像素读入自己的 `color`。此时 `front()` 是 R，`color[1]` 是 G，`back()` 是 B，按相反顺序写出即可。多出的线程在读取前返回。
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
+__global__ void reorder_pixels(const unsigned* rgb, unsigned* bgr, unsigned pixels)
+{
+    const unsigned pixel = blockIdx.x * blockDim.x + threadIdx.x;
+    if (pixel >= pixels) {
+        return;
+    }
+    const auto base = static_cast<asc::std::size_t>(pixel) * 3;
+    const asc::std::array<unsigned, 3> color{{rgb[base], rgb[base + 1], rgb[base + 2]}};
+    bgr[base] = color.back();
+    bgr[base + 1] = color[1];
+    bgr[base + 2] = color.front();
+}
+```
+
+当 `pixels = 2` 时，输入 `[10, 20, 30, 4, 5, 6]` 包含两个像素。线程 0 写出 `[30, 20, 10]`，线程 1 写出 `[6, 5, 4]`，最终输出为 `[30, 20, 10, 6, 5, 4]`。
+
+### 设备端推导限制（预期编译失败）
+
+设备端显式给出类型和长度，例如 `asc::std::array<int, 3>`。下面的写法会调用仅在 Host 支持的类模板实参推导指引。
+
+```cpp
+#include <asc/std/array>
 
 extern "C" __global__ __vector__ void rejected_example_array_array(__gm__ int* out)
 {
-    s::array values{2, 4, 6};
+    asc::std::array values{2, 4, 6};
     out[0] = values[0];
 }
 ```

@@ -60,17 +60,25 @@ constexpr const Value* operator->() const noexcept;
 
 ## 调用示例
 
-以下Host示例在被引用对象仍存活时检查结果。
+### SIMT · 访问已校验的分块字段
+
+非负输入为可用分块编号，负数表示编号无效。输出为示例中选取的值或诊断记录。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[-1]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_expected_operator_arrow(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    int* selected = value.operator->();
-    *selected = 9;
-    return value.has_value() && *value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Tile { int width; };
+    using Result = asc::std::expected<Tile, int>;
+    const Result tile = raw >= 0 ? Result(Tile{raw}) : Result(asc::std::unexpect, 1);
+    output[i] = tile ? tile->width : -1;
 }
 ```
 

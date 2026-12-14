@@ -40,18 +40,21 @@ Compare directly with `SHRT_MIN` when checking this bound. Keep signed arithmeti
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The kernel compares the bound with `numeric_limits<short>::lowest()`, then moves one unit toward the interior. Both comparisons are true and stay within the representable range. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Mark missing depths
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. In this depth-residual format, `SHRT_MIN` represents a missing observation. Build a mask so downstream statistics can skip missing values. `[-32768,-1,0,300]` produces `[0,1,1,1]`.
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_shrt_min(__gm__ int* out)
+__global__ void mark_available_depths(const short* depths, unsigned* valid, unsigned count)
 {
-    using T = short;
-    const T edge = SHRT_MIN;
-    out[0] = edge == asc::std::numeric_limits<T>::lowest();
-    out[1] = edge + 1 > edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    valid[i] = depths[i] != SHRT_MIN;
 }
 ```
 

@@ -48,14 +48,23 @@ using hh_mm_ss_precision_t =
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each record supplies a known millisecond count. Reassemble the fields as signed milliseconds. Inputs [3661234, -2500, 0] produce [3661234, -2500, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using split_type = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
-static_assert(asc::std::is_same_v<typename split_type::precision, asc::std::chrono::milliseconds>);
+__global__ void schedule_chrono_hh_mm_ss_precision(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Parts = asc::std::chrono::hh_mm_ss<asc::std::chrono::milliseconds>;
+    const Parts parts{asc::std::chrono::milliseconds{input[row]}};
+    const Parts::precision interval = parts.to_duration();
+    output[row] = static_cast<int>(interval.count());
+}
 ```
 
 ## Related APIs

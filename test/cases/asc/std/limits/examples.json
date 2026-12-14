@@ -6,21 +6,22 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "float_round_style.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "numeric_limits.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simd",
+      "sdk": "asc"
     }
   }
 }

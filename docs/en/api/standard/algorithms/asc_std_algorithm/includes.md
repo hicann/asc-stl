@@ -107,21 +107,22 @@ template <class InputIterator1, class InputIterator2>
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Check sparse rows cover all required keys
+
+The first four keys and last two required keys are separately sorted. Repeated requirements need matching multiplicity. Use one thread per row in a one-dimensional grid. Input rows `[1, 2, 2, 4, 2, 2], [1, 2, 3, 4, 2, 2]` produce `1, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_includes(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::includes(values, values + 8, other, other + 8);
-}
-
-bool verify_example()
-{
-    return example() == true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 6 * i;
+    output[i] = asc::std::includes(row, row + 4, row + 4, row + 6);
 }
 ```
 

@@ -47,18 +47,26 @@ template<class Extents> class mapping;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+One thread handles each tile. Each input gives the tile height. Width is three. Compute the physical element offset for logical coordinate (1,1). Use a row pitch of four. Inputs [2,3] yield [5, 5].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_layout_stride_mapping(const int* input, int* output, unsigned count)
 {
-    using shape = asc::std::extents<int, 2, 3>;
-    asc::std::array<int, 2> strides{{4, 1}};
-    asc::std::layout_stride::mapping<shape> mapping(shape{}, strides);
-    return mapping(1, 2) == 6 && mapping.required_span_size() == 7 && !mapping.is_exhaustive();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_stride::mapping<Shape>;
+    const Shape shape(input[row]);
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const Mapping mapping(shape, strides);
+    output[row] = mapping(1, 1);
 }
 ```
 

@@ -99,16 +99,22 @@ template <class T>
 
 ## Example
 
-The following Host example checks the result and output while the local range is still valid; the function returns a boolean value that can be evaluated independently.
+### SIMT · Choose the shorter valid extent
+
+Read two candidate extents per merge. Use one thread per row in a one-dimensional grid. Input rows `[8, 6], [0, 4]` produce `6, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_min(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    const auto& result = asc::std::min(values[0], values[1]);
-    return &result == values && result == 1;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    output[i] = asc::std::min(row[0], row[1]);
 }
 ```
 

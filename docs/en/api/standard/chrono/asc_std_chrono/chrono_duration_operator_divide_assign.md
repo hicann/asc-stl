@@ -63,16 +63,22 @@ constexpr duration<Rep, Period>& operator/=(const rep& scalar);
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+Each record supplies a known millisecond count. Report half the window. Inputs [1500, 2500, -1500] produce [750, 1250, -750] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_operator_divide_assign(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration<int> value{6};
-    auto& updated = (value /= 2);
-    return &updated == &value && value.count() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    ticks /= 2;
+    output[row] = static_cast<int>(ticks.count());
 }
 ```
 

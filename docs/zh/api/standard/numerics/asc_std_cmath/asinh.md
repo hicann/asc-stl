@@ -136,15 +136,43 @@ template <class T>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：压缩带符号谱幅度
+
+每个 SIMT 线程处理一项记录。 输入示例 [-2, 0, 2]，输出约为 [-1.4436, 0, 1.4436]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_asinh(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::asinh(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::asinh(x));
+}
+```
+
+### SIMT 编程：求复频率响应的 asinh 变换
+
+输入按实部、虚部交错存储。每个线程处理一个频点，写回变换后的实部和虚部。
+
+```cpp
+#include <asc/std/cmath>
+#include <asc/std/complex>
+
+__global__ void transform_iq_asinh(const float* input, float* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> z(input[2 * i], input[2 * i + 1]);
+    const auto result = asc::std::asinh(z);
+    output[2 * i] = result.real();
+    output[2 * i + 1] = result.imag();
 }
 ```
 

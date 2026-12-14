@@ -64,27 +64,23 @@ size_t mbrtoc16(char16_t* output, const char* input, size_t count, mbstate_t* st
 
 ## Example
 
-The kernel writes 9 integers to `out` in global memory. The input points into a char array, count is the number of available bytes, and the destination is a char16_t. In the fixed C locale, A consumes one byte and produces code unit 65. A zero count returns size_t(-2) for incomplete input. Byte 0x80 returns size_t(-1) for invalid input. Both leave the prior value 65 intact. Reading the final null byte returns zero and writes code unit zero. The final checks pass a null output to count the consumed byte and pass null input to reset even with count equal to 4. Both device calls accept a null state pointer. Expected output: `[1, 65, 1, 1, 65, 0, 0, 1, 1]`.
+### SIMT · Widen vocabulary tags to UTF-16
+
+Each vocabulary entry contains one byte. ASCII becomes a UTF-16 code unit of the same value and invalid input retains the replacement character. `[0x41, 0x80, 0]` yields `[0x0041, 0xfffd, 0]`. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_mbrtoc16(__gm__ int* out)
+__global__ void widen_vocab_tags(const char* bytes, char16_t* tags, unsigned count)
 {
-    s::mbstate_t state{};
-    const char input[] = {'A', static_cast<char>(0x80), '\0'};
-    char16_t unit = u'?';
-    out[0] = static_cast<int>(s::mbrtoc16(&unit, input, 1, &state));
-    out[1] = static_cast<int>(unit);
-    out[2] = s::mbrtoc16(&unit, input, 0, &state) == static_cast<s::size_t>(-2);
-    out[3] = s::mbrtoc16(&unit, input + 1, 1, &state) == static_cast<s::size_t>(-1);
-    out[4] = static_cast<int>(unit);
-    out[5] = static_cast<int>(s::mbrtoc16(&unit, input + 2, 1, &state));
-    out[6] = static_cast<int>(unit);
-    out[7] = s::mbrtoc16(nullptr, input, 1, nullptr) == 1;
-    out[8] = s::mbrtoc16(&unit, nullptr, 4, nullptr) == 0 && unit == 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char16_t tag = u'\ufffd';
+    asc::std::mbrtoc16(&tag, bytes + i, 1, nullptr);
+    tags[i] = tag;
 }
 ```
 

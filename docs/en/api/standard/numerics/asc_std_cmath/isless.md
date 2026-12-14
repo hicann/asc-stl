@@ -67,15 +67,23 @@ The return type is determined per prototype (`bool`). Returns true when the two 
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute low-threshold masks
+
+Each SIMT thread processes one record. Example input [-1, 2, NaN] with second inputs [−1, 2, 1] yields approximately [0, 0, 0].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_isless(const float* input, const float* reference, float* output, unsigned count)
 {
-    const auto result = asc::std::isless(1.0F, 2.0F);
-    return result == true;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T y = reference[i];
+    output[i] = static_cast<T>(asc::std::isless(x,y));
 }
 ```
 

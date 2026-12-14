@@ -82,22 +82,27 @@ Returns an expected state object: the called branch uses the expected returned b
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; confirm the object is in the value state before accessing the value.
+### SIMT · Chain extent validation and byte conversion
+
+Convert up to 64 elements to bytes on success. Propagate an invalid original extent unchanged. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[16],[-2]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_and_then(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(7);
-    auto next = value.and_then([](int input) { return asc::std::expected<int, int>(input + 1); });
-    return next;
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.has_value() && *result == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    const auto bytes = extent.and_then([](int n) {
+        return n <= 64 ? Extent(n * 4) : Extent(asc::std::unexpect, 3u);
+    });
+    output[i] = bytes ? *bytes : -static_cast<int>(bytes.error());
 }
 ```
 

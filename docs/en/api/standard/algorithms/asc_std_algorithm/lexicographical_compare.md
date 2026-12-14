@@ -107,21 +107,22 @@ template <class InputIterator1, class InputIterator2>
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Order two-component sparse coordinates
+
+Compare the first and second coordinate pairs in lexicographic order. Use one thread per row in a one-dimensional grid. Input rows `[1, 9, 2, 0], [3, 2, 3, 1]` produce `1, 0`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_lexicographical_compare(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int other[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::lexicographical_compare(values, values + 8, other, other + 8);
-}
-
-bool verify_example()
-{
-    return example() == false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::lexicographical_compare(row, row + 2, row + 2, row + 4);
 }
 ```
 

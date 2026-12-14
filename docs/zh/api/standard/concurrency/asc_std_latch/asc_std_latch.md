@@ -8,7 +8,7 @@
 #include <asc/std/latch>
 ```
 
-一次倒计数只使用一次。参见 [latch](latch.md) 的单线程 SIMT Kernel。初值为 2 时，第一次到达后 try_wait() 返回 false，最后一次到达后返回 true。多线程共享时，先在全局内存中构造一个对象，再让参与线程访问它。
+一个 latch 记录一轮计算中尚未到达的贡献数。两个生产线程可各算半行，分别报告到达，再发布整行的和。[合并两段行和](latch.md) · [一次报告多个分块](latch_count_down.md)
 
 ## API列表
 

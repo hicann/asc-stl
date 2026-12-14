@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the largest
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute left grid points for interpolation
+
+Generate the operator reference on the Host. Example input [-1.25, 0.5, 2] yields approximately [-2, 0, 2].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_floorl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::floorl(2.75L);
-    return result == 2.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::floorl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(-1.25), T(0.5), T(2)};
+    const T expected[] = {T(-2), T(0), T(2)};
+    T output[3];
+    calculate_floorl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

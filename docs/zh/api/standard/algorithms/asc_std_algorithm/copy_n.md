@@ -72,17 +72,24 @@ constexpr OutputIterator copy_n(InputIterator first, Size count, OutputIterator 
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 拆出前三个特征
+
+保留前 3 个通道，将第 4 个预留位清零。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[9, 2, 6, 0], [0, 3, 0, 0]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_copy_n(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::copy_n(values, 4, output);
-    return result == output + 4 && output[0] == 1 && output[3] == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::copy_n(row, 3, dest);
+    dest[3] = 0;
 }
 ```
 

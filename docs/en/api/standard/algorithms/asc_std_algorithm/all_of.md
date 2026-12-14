@@ -68,33 +68,43 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `bool` | Returns `true` when the condition holds, `false` otherwise. |
+| Prototype 1 | `bool` | Returns `true` if every element satisfies `pred`, including for an empty range. |
 
 ## Constraints
 
-- Uses C++17.
-- Supports the iterator, sentinel, and callable object overloads listed in the current version.
-- The standard execution policy overloads execute sequentially.
+`[first, last)` must be a valid input range. The predicate takes one element and returns a value convertible to `bool`. The function returns `false` at the first element that fails the predicate. An empty range returns `true` without calling the predicate.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT programming: mark valid detection boxes
+
+Detection postprocessing discards boxes with out-of-range coordinates or nonpositive width or height. The contiguous `float` input `boxes` has shape `[count, 4]`. Each row stores the normalized left, top, right and bottom coordinates of a box. The separate output buffer `valid` holds one `unsigned` per box.
+
+Launch a one-dimensional grid with at least `count` threads. Each thread processes one box. It calls `asc::std::all_of` to check the four coordinates in sequence against the closed interval `[0, 1]`, then checks for positive width and height. It writes 1 for a valid box and 0 otherwise. Threads beyond `count` return before accessing memory.
 
 ```cpp
 #include <asc/std/algorithm>
 
-decltype(auto) example()
+__global__ void mark_valid_boxes(const float* boxes, unsigned* valid, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    auto predicate = [](int value) { return value % 2 == 0; };
-    return asc::std::all_of(values, values + 8, predicate);
-}
-
-bool verify_example()
-{
-    return example() == false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const float* box = boxes + 4 * i;
+    const bool in_bounds = asc::std::all_of(box, box + 4, [](float x) {
+        return x >= 0.0f && x <= 1.0f;
+    });
+    valid[i] = in_bounds && box[0] < box[2] && box[1] < box[3];
 }
 ```
+
+| Input box (left, top, right, bottom) | Output | Reason |
+| --- | --- | --- |
+| `[0, 0, 1, 1]` | 1 | Covers the image. Both endpoints are allowed. |
+| `[0, 0, 1.25, 1]` | 0 | The right edge exceeds 1. |
+| `[0.75, 0, 0.5, 1]` | 0 | All coordinates are in range, but the right edge is left of the left edge. |
+| `[0.25, 0.25, 0.75, 0.75]` | 1 | The coordinates are in range and both dimensions are positive. |
 
 ## Related APIs
 

@@ -46,18 +46,32 @@ using nullptr_t = decltype(nullptr);
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 1 个 `int`。nullptr_t 可保存 nullptr，并转换成空 int 指针。比较得到 true，写入 1。预期依次写入 `[1]`。
+### SIMT 编程：为可选掩码提供空值重载
+
+掩码阈值算子可以按掩码筛选元素，也可以处理全部输入。辅助函数的指针重载读取该元素的掩码，`asc::std::nullptr_t` 重载直接允许该元素通过。下面用字面量 `nullptr` 选择后一条路径。一个线程处理一个整数，阈值为 5，输入 `[4, 5, 9]` 得到 `[0, 1, 1]`。
+
+按一维网格启动至少 `count` 个线程。输入有 `count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_nullptr_t(__gm__ int* out)
+__aicore__ inline bool enabled_at(const unsigned char* mask, asc::std::size_t i)
 {
-    s::nullptr_t empty = nullptr;
-    int* ptr = empty;
-    out[0] = ptr == nullptr;
+    return mask[i] != 0;
+}
+
+__aicore__ inline bool enabled_at(asc::std::nullptr_t, asc::std::size_t)
+{
+    return true;
+}
+
+__global__ void threshold_without_mask(const int* input, unsigned char* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = enabled_at(nullptr, i) && input[i] >= 5 ? 1 : 0;
 }
 ```
 

@@ -64,23 +64,23 @@ wchar_t* wcscpy(wchar_t* destination, const wchar_t* source) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 复制通道名并确认终止位置
+
+每个四码元槽有终止符。复制到同样大小的局部数组后，输出复制的码元数（含终止符）。 一维网格每线程处理一行。输入 `[65,66,0,0,0,0,0,0]` 得到 `[3,1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source)
+__global__ void copy_lane_name(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscpy(destination, source);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = {};
-    const bool same = example(output, L"cd") == output;
-    const wchar_t expected[] = L"cd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t label[4];
+    asc::std::wcscpy(label, input + 4 * i);
+    output[i] = static_cast<int>(asc::std::wcslen(label) + 1);
 }
 ```
 

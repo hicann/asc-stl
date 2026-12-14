@@ -259,23 +259,24 @@ template<class... Args1, class... Args2> constexpr pair(piecewise_construct_t, t
 
 ## 调用示例
 
-pair-like重载先判断来源是否为tuple-like，再检查元素类型。`int`等非tuple-like来源不参与该重载；`is_constructible_v<pair<int, int>, int>`为false，不会产生元素访问错误。复制pair或将pair引用保存在tuple中仍选择对应的普通构造函数，张量切片辅助逻辑依赖这一行为。
+### SIMT · 分别用两个字段或副本构造范围
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+从起点与长度构造范围，再复制给调度步骤，输出复制后的末尾。 一维网格每线程处理一条。输入 `[[2,5],[8,0]]` 得到 `[[7],[8]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair_pair(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, int> zero;
-    asc::std::pair<int, int> values(2, 4);
-    auto copy = values;
-    auto moved = asc::std::move(copy);
-    asc::std::pair<int, int> piecewise(asc::std::piecewise_construct,
-        asc::std::make_tuple(3), asc::std::make_tuple(5));
-    return zero.first == 0 && moved.first == 2 && moved.second == 4 && piecewise.first == 3 && piecewise.second == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    const asc::std::pair<int, int> range(row[0], row[0] + row[1]);
+    const asc::std::pair<int, int> scheduled(range);
+    output[i] = scheduled.second;
 }
 ```
 

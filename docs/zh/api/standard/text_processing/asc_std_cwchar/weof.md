@@ -51,15 +51,23 @@ Host定义来自系统标准库，具体展开形式随实现而异；不要依�
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 识别输入结束标记与普通零字符
+
+源字段中的 -1 编码流结束。按 wint_t 比较 WEOF 保留零字符，输出有效标志。 一维网格每线程处理一条。`[-1,0,65]` 对应 `[0,1,1]`。
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-#ifndef WEOF
-#error "WEOF is required by this public Header"
-#endif
-static_assert(WEOF != static_cast<asc::std::wint_t>(L'A'));
+__global__ void detect_end_of_labels(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = static_cast<asc::std::wint_t>(input[i]);
+    output[i] = unit != WEOF;
+}
 ```
 
 ## 关联API

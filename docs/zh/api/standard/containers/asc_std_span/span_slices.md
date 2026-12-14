@@ -45,37 +45,62 @@ Count 是元素数，Offset 是从首元素起的偏移。要求 offset ≤ size
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 11 个 `int`。输入为四个 int。分别验证模板和运行时前缀、后缀、中间段，检查省略长度时的静态类型和末尾空段。通过中间段写入 −4 会更新原数组。 两种长度的视图都取其前两个、后两个元素及中间两项，结果相同。预期写入 `[4, 4, 6, 6, 6, 6, 1, 1, 1, 1, -4]`。
+### SIMD 编程
+
+输入每行有 24 个 unsigned，前后各 8 个是邻块边界，输出只保留中间 8 个。每个核用 subspan<8, 8>() 取得编译期已知长度的行内区间并搬出。两行依次存放 0…23 和 24…47 时，输出为 8…15 和 32…39。
+
+一行启动一个向量核，count 为输出行数。输入、输出使用独立且 32 字节对齐的 GM 缓冲区。
 
 ```cpp
 #include <asc/std/span>
-#include <asc/std/type_traits>
+#include "c_api/asc_simd.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_span_span_slices(__gm__ int* out)
+__global__ __vector__ void strip_tile_halos(__gm__ unsigned* input, __gm__ unsigned* output, unsigned count)
 {
-    int a[] = {2, 4, 6, 8};
-    s::span<int, 4> f(a);
-    s::span<int> d(f);
-    out[0] = f.first<2>().back();
-    out[1] = d.first(2).back();
-    out[2] = d.last<2>().front();
-    out[3] = f.last(2).front();
-    out[4] = f.subspan<1, 2>().back();
-    out[5] = d.subspan(1, 2).back();
-    out[6] = decltype(f.subspan<1>())::extent == 3;
-    out[7] = decltype(d.subspan<1>())::extent == s::dynamic_extent;
-    out[8] = decltype(d.subspan<1, 2>())::extent == 2;
-    out[9] = d.subspan(d.size()).empty() && f.subspan<4, 0>().empty()
-        && d.first<2>().back() == 4 && f.first(2).back() == 4
-        && f.last<2>().front() == 6 && d.last(2).front() == 6
-        && d.subspan<1, 2>().back() == 6 && f.subspan(1, 2).back() == 6;
-    auto middle = d.subspan(1, 2);
-    middle.front() = -4;
-    out[10] = a[1];
+    asc_init();
+    const auto row = static_cast<asc::std::size_t>(block_idx);
+    if (row >= count) {
+        return;
+    }
+    asc::std::span<__gm__ unsigned, 24> padded(input + 24 * row, 24);
+    auto src = padded.subspan<8, 8>();
+    __ubuf__ unsigned staging[8];
+    asc::std::span<__ubuf__ unsigned, 8> buffer(staging, 8);
+    asc_copy_gm2ub(buffer.data(), src.data(), buffer.size_bytes());
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * row, buffer.data(), buffer.size_bytes());
+    asc_sync();
 }
 ```
+
+### SIMT 编程
+
+每个线程处理四个无符号采样点。第一项是下界，最后一项是上界，中间两项是待裁剪的采样值；输入保证下界不大于上界。first、last 取得边界，运行时 subspan 取出中间区间。输入 [2, 1, 9, 7, 0, 3, 4, 8] 时，两组输出分别是 [2, 7]、[3, 4]。
+
+使用一维网格，线程数至少为 `count`。输入输出缓冲区独立，分别容纳上述各组的全部元素。
+
+```cpp
+#include <asc/std/span>
+
+__global__ void trim_sample_groups(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::span<const unsigned, 4> group(input + 4 * i, 4);
+    const auto lower = group.first<1>().front();
+    const auto upper = group.last(1).front();
+    const auto samples = group.subspan(1, 2);
+    for (unsigned j = 0; j < samples.size(); ++j) {
+        const unsigned value = samples[j];
+        output[2 * i + j] = value < lower ? lower : (value > upper ? upper : value);
+    }
+}
+```
+
+对于视图 `v`，已知长度时可写 `v.first<2>()`、`v.last<2>()`、`v.subspan<1, 2>()`，结果为固定长度。运行时写法 `v.first(n)`、`v.last(n)`、`v.subspan(offset, n)` 返回动态长度视图。省略末尾长度时，`v.subspan<Offset>()` 或 `v.subspan(offset)` 取至原区间末尾；偏移恰等于长度时得到空视图。
 
 ## 关联API
 

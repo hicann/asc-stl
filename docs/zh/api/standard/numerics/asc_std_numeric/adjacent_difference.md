@@ -109,35 +109,44 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator adj
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 13 个 `int`。输入是三个 int，result 有三个可写位置。每组输出先记录返回指针前进的元素数 3，再记录三个结果。首元素原样复制。后续元素默认减去前一项，自定义加法则将相邻两项相加。输入和输出从同一位置开始时，后续差值仍取原数组的相邻项：1−3 和 −4−1。空区间返回传入的输出指针。预期依次写入 `[3, 2, 1, 1, 3, 2, 5, 7, 3, 3, -2, -5, 1]`。
+### SIMT · 对灰度扫描行作差分编码
+
+每行有四个灰度值，范围为 0 到 255。每线程把首像素原样写出，其余位置写入当前像素减前一像素的有符号差值。输入 [8, 11, 9, 9] 得到 [8, 3, -2, 0]。输出使用 int 以保存负数。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
 
 ```cpp
 #include <asc/std/numeric>
-#include <asc/std/functional>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_adjacent_difference(__gm__ int* out)
+__global__ void encode_scanline(const int* input, int* output, unsigned count)
 {
-    int data[] = {2, 3, 4};
-    int result[3] = {};
-    int* end = s::adjacent_difference(data, data + 3, result);
-    out[0] = end - result;
-    out[1] = result[0];
-    out[2] = result[1];
-    out[3] = result[2];
-    end = s::adjacent_difference(data, data + 3, result, s::plus<int>{});
-    out[4] = end - result;
-    out[5] = result[0];
-    out[6] = result[1];
-    out[7] = result[2];
-    int same[] = {3, 1, -4};
-    int* tail = s::adjacent_difference(same, same + 3, same);
-    out[8] = tail - same;
-    out[9] = same[0];
-    out[10] = same[1];
-    out[11] = same[2];
-    out[12] = s::adjacent_difference(same, same, same) == same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    asc::std::adjacent_difference(row, row + 4, output + 4 * i);
+}
+```
+
+### SIMT · 提取相邻状态字变化的位
+
+四个无符号状态字按时间排列。每线程处理一组，用自定义异或运算标出哪些标志位发生变化，第一项保存初始状态。输入 [1, 3, 2, 2] 得到 [1, 2, 1, 0]。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。每个线程在自己的区间内调用算法，不同记录之间可以并行。
+
+```cpp
+#include <asc/std/numeric>
+
+__global__ void encode_flag_changes(const unsigned* input, unsigned* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned* row = input + 4 * i;
+    auto changed = [](unsigned current, unsigned previous) { return current ^ previous; };
+    asc::std::adjacent_difference(row, row + 4, output + 4 * i, changed);
 }
 ```
 

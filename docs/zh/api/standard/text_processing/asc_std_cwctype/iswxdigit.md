@@ -60,24 +60,29 @@ int iswxdigit(wint_t value) noexcept;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 6 个 `int`。设备使用固定的 C 字符分类，输入类型为 wint_t。十六进制数字包括 0–9、A–F 和 a–f。G 超过了字母部分的上限。传入宽字符输入结束标记 WEOF，分类结果为假。另检查有效的非 ASCII 宽字符 U+FF11。设备的固定 C 分类返回 0。预期写入 `[1, 1, 1, 0, 0, 0]`。
+### SIMT · 解码十六进制宽字符
+
+合法码元转成 0 到 15，非法码元写 255。输入是每项 1 个 `wint_t` 的定宽字段，按设备固定 C 区域设置处理。每线程写一项结果。码元数值 `[48, 97, 70, 65318, 71]` 对应输出 `[0, 10, 15, 255, 255]`。
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswxdigit(__gm__ int* out)
+__global__ void wide_decode_hex_feature(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswxdigit(L'9') != 0;
-    out[1] = s::iswxdigit(L'F') != 0;
-    out[2] = s::iswxdigit(L'f') != 0;
-    out[3] = s::iswxdigit(L'G') != 0;
-    out[4] = s::iswxdigit(WEOF) != 0;
-    out[5] = s::iswxdigit(0xff11u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto unit = input[i];
+    if (!asc::std::iswxdigit(unit)) {
+        output[i] = 255;
+        return;
+    }
+    output[i] = static_cast<int>(
+        asc::std::iswdigit(unit) ? unit - '0' : asc::std::towlower(unit) - 'a' + 10);
 }
 ```
-
 
 ## 关联API
 

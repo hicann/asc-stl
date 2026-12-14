@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the exponen
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute exponents of finite nonzero magnitudes
+
+Generate the operator reference on the Host. Example input [0.5, 1, 8] yields approximately [-1, 0, 3].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_logbl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::logbl(8.0L);
-    return result == 3.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::logbl(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0.5), T(1), T(8)};
+    const T expected[] = {T(-1), T(0), T(3)};
+    T output[3];
+    calculate_logbl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

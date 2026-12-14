@@ -64,23 +64,23 @@ wchar_t* wcscpy(wchar_t* destination, const wchar_t* source) noexcept;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Copy a channel name and locate its terminator
+
+Each four-unit slot includes a terminator. After copying to a same-size local array, output the copied extent including the terminator. Use a one-dimensional grid with one thread per row. `[65,66,0,0,0,0,0,0]` gives `[3,1]`.
 
 ```cpp
 #include <asc/std/cwchar>
+#include <asc/std/cstddef>
 
-decltype(auto) example(wchar_t * destination, const wchar_t * source)
+__global__ void copy_lane_name(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcscpy(destination, source);
-}
-
-bool verify_example()
-{
-    wchar_t output[8] = {};
-    const bool same = example(output, L"cd") == output;
-    const wchar_t expected[] = L"cd";
-    for (unsigned index = 0; index < sizeof(expected) / sizeof(wchar_t); ++index) { if (output[index] != expected[index]) return false; }
-    return same;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    wchar_t label[4];
+    asc::std::wcscpy(label, input + 4 * i);
+    output[i] = static_cast<int>(asc::std::wcslen(label) + 1);
 }
 ```
 

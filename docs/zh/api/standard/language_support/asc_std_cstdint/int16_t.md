@@ -48,22 +48,60 @@ using ::int16_t;
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。int16_t 是恰好 16 位的有符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。最小值小于零，且最小值与最大值相加等于 −1。预期写入 `[16, 1, 1]`。
+### SIMT 编程：解码小端 PCM
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。把小端 PCM16 音频还原为有符号样本。输入为 `2 × count` 个字节，低字节在前。两个字节先合成非负 `int`，再按最高位恢复符号。字节对 `[00,80]`、`[34,12]`、`[FF,FF]`（十六进制）得到 `[-32768,4660,-1]`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_int16_t(__gm__ int* out)
+__global__ void decode_audio_samples(const asc::std::uint8_t* little_endian, asc::std::int16_t* samples, unsigned count)
 {
-    using T = s::int16_t;
-    constexpr T low = INT16_MIN;
-    constexpr T high = INT16_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low < 0;
-    out[2] = low + high == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int word = int(little_endian[2 * i]) | (int(little_endian[2 * i + 1]) << 8);
+    const int signed_value = word < 32768 ? word : word - 65536;
+    samples[i] = static_cast<asc::std::int16_t>(signed_value);
+}
+```
+
+### SIMD 编程：计算饱和的 PCM16 振幅
+
+对解码后的有符号采样先截断到 −32767，再逐项取绝对值，以便用 `int16_t` 保存 −32768 对应的饱和振幅。输入块以 `[-32768,-7,0,9]` 开头时，输出开头为 `[32767,7,0,9]`。 启动核数等于完整块数，每个核处理 16 个连续元素。输入和输出各占每块 32 字节，使用独立、32 字节对齐的 GM 缓冲区。
+
+```cpp
+#include <asc/std/cstdint>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void audio_magnitudes_vf(__ubuf__ asc::std::int16_t* tile)
+{
+    unsigned lanes = 16;
+    const auto active = asc_update_mask_b16(lanes);
+    vector_int16_t values, result;
+    asc_loadalign(values, tile);
+    vector_int16_t constant;
+    asc_duplicate_scalar(constant, asc::std::int16_t{-32767}, active);
+    asc_max(values, values, constant, active);
+    asc_abs(result, values, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void audio_magnitudes(__gm__ asc::std::int16_t* input, __gm__ asc::std::int16_t* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 16;
+    const auto offset = static_cast<asc::std::uint64_t>(block_idx) * tile_size;
+    __ubuf__ asc::std::int16_t tile[tile_size];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    audio_magnitudes_vf(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

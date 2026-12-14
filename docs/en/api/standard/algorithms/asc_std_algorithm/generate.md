@@ -75,18 +75,24 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer with sufficient capacity.
+### SIMT · Generate consecutive position tags
+
+Each row supplies a base for four consecutive position IDs. Use one thread per row in a one-dimensional grid. Input rows `3, 9` produce `[3, 4, 5, 6], [9, 10, 11, 12]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void init_generate(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    int next = 0;
-    asc::std::generate(values, values + 8, [&next] { return ++next; });
-    for (int index = 0; index < 8; ++index) { if (values[index] != index + 1) return false; }
-    return next == 8;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 1 * i;
+    int* dest = output + 4 * i;
+    int next = row[0];
+    asc::std::generate(dest, dest + 4, [&next]() { return next++; });
 }
 ```
 

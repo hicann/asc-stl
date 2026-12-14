@@ -69,20 +69,24 @@ Returns Error. When there is a value, default_error is converted to Error; other
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; confirm the object is in the value state before accessing the value.
+### SIMT · Provide the default success status
+
+Use error_or to emit zero for success while retaining the original error on failure. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[0],[2]]`.
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_error_or(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(asc::std::unexpect, 3);
-    return static_cast<asc::std::expected<int, int>&&>(value).error_or(0);
-}
-
-bool verify_example()
-{
-    return example() == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = static_cast<int>(extent.error_or(0u));
 }
 ```
 

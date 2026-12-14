@@ -8,7 +8,7 @@
 #include <asc/std/cstdbool>
 ```
 
-C++17 下，如果此前没有定义 `__bool_true_false_are_defined`，本头文件将其定义为 1。C++20 下可继续包含此头文件，并保留宏原先的定义状态。两种模式的输出见 [__bool_true_false_are_defined](bool_true_false_are_defined.md)。
+[任务使能示例](bool_true_false_are_defined.md)将 C 配置字段转换为逐任务掩码，并处理兼容宏在不同标准下的可见性。
 
 ## API列表
 

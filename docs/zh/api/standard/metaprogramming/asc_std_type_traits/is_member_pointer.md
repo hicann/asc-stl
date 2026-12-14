@@ -44,21 +44,36 @@ template<class T> struct is_member_pointer;
 
 - 提供特征类及其对应的 _v辅助形式。
 
+已有反例中，`asc::std::is_member_pointer_v<int*>` 为 false。
+
 ## 调用示例
 
-以下Host片段用具体类型实参和`static_assert`验证本页类型特征的结果。
+### SIMT 编程：按选定成员读取校准参数
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回去除偏置后的残差。 类型要求在实例化时检查。
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_member_pointer {
+struct Channel { int bias; };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    struct sample {};
-    // 正例：成员对象指针与成员函数指针都是成员指针
-    static_assert(asc::std::is_member_pointer<int sample::*>::value);
-    static_assert(asc::std::is_member_pointer_v<int (sample::*)()>);
-    // 反例：普通指针不是成员指针
-    static_assert(!asc::std::is_member_pointer_v<int*>);
+    constexpr auto field = &Channel::bias;
+    static_assert(asc::std::is_member_pointer<decltype(field)>::value);
+    const Channel ch{y};
+    return x - ch.*field;
+}
+}
+
+__global__ void run_is_member_pointer(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_member_pointer::evaluate(left[i], right[i]);
+    }
 }
 ```
 

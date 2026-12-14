@@ -120,15 +120,22 @@ template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
 
 ## 调用示例
 
-以下Host示例给出具体输入和预期结果。
+### SIMT 编程：提取非零幅度的二进制指数
+
+每个 SIMT 线程处理一项记录。 输入示例 [0.5, 1, 8]，输出约为 [-1, 0, 3]。
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_ilogb(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::ilogb(8.0F);
-    return result == 3;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::ilogb(x));
 }
 ```
 

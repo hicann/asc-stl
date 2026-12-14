@@ -60,26 +60,32 @@ T is the type to inspect. An object type, a reference type or a type with const 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. Handle is an object that supports move construction, assignment and swapping, even though copying is deleted. Const int cannot be assigned, and int& is a reference rather than an object type. Expected output: `[1, 0, 0]`.
+### SIMT programming: Move a local candidate for selection
+
+A one-dimensional grid processes paired integer inputs. The generic helper checks its type requirements at compile time. The kernel writes the computed result for each record.
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-struct Handle {
-    Handle() = default;
-    Handle(Handle&&) = default;
-    Handle& operator=(Handle&&) = default;
-    Handle(const Handle&) = delete;
-    Handle& operator=(const Handle&) = delete;
-};
-
-extern "C" __global__ __vector__ void example_concepts_movable(__gm__ int* out)
+namespace concept_movable {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::movable<Handle>;
-    out[1] = s::movable<const int>;
-    out[2] = s::movable<int&>;
+    static_assert(asc::std::movable<T>);
+    T candidate{};
+    T source(x);
+    candidate = static_cast<T&&>(source);
+    return candidate < y ? candidate : y;
+}
+}
+
+__global__ void apply_movable(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_movable::select(left[i], right[i]);
+    }
 }
 ```
 

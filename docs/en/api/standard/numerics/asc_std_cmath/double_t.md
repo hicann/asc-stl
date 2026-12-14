@@ -48,17 +48,24 @@ using double_t = double;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Compute sign masks for imported coefficients
+
+Each SIMT thread processes one record. Example input [-1, -0, 3] yields approximately [1, 1, 0]. The sample reconstructs a binary64 sign encoding to preserve negative zero during transport.
 
 ```cpp
 #include <asc/std/cmath>
-#include <asc/std/type_traits>
+#include <asc/std/bit>
 
-bool example()
+__global__ void calculate_double_t(const float* input, float* output, unsigned count)
 {
-    static_assert(asc::std::is_floating_point_v<asc::std::double_t>);
-    asc::std::double_t half = 0.5;
-    return half + half == 1.0;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const auto bits = static_cast<unsigned long long>(asc::std::bit_cast<unsigned>(x) >> 31) << 63;
+    output[i] = static_cast<T>(asc::std::signbit(asc::std::bit_cast<asc::std::double_t>(bits)));
 }
 ```
 

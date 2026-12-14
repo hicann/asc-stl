@@ -60,16 +60,24 @@ constexpr bool operator<(const pair<T1, T2>& left, const pair<T1, T2>& right)
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT · 对稀疏坐标进行字典序比较
+
+行号优先，同一行按列号比较。 一维网格每线程处理一条。输入 `[[1,8,2,0],[2,1,2,0]]` 得到 `[[1],[0]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_pair_operator_less(const int* input, int* output, unsigned count)
 {
-    asc::std::pair<int, int> left{1, 2};
-    asc::std::pair<int, int> right{1, 3};
-    return left < right;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    const auto lhs = asc::std::make_pair(row[0], row[1]);
+    const auto rhs = asc::std::make_pair(row[2], row[3]);
+    output[i] = lhs < rhs;
 }
 ```
 

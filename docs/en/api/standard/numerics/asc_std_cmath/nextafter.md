@@ -124,15 +124,22 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute interval endpoints moved one representable step inward and flag movement
+
+Each SIMT thread processes one record. Example input [-2, 0, 4] yields approximately [1, 0, 1].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_nextafter(const float* input, float* output, unsigned count)
 {
-    const auto value = asc::std::nextafter(1.0F, 2.0F);
-    return value > 1.0F && value < 2.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>((asc::std::nextafter(x,T(0)) == x ? T(0) : T(1)));
 }
 ```
 

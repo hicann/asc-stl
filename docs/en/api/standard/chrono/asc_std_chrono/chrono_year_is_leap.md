@@ -57,16 +57,22 @@ No parameters.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Each schedule record supplies year in that order. Compute the number of daily buckets in the year. Inputs [2024, 2025, 2025] produce [366, 365, 365] in row order.
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_is_leap(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year value{2024};
-    return value.is_leap();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[row];
+    using Rule = asc::std::chrono::year;
+    Rule rule{asc::std::chrono::year{year}};
+    output[row] = rule.is_leap() ? 366 : 365;
 }
 ```
 

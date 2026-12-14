@@ -87,23 +87,62 @@ constexpr from_chars_result from_chars(const char* first, const char* last, unsi
 
 ## 调用示例
 
-以下Host示例给出具体输入，并在对象与底层存储仍有效时检查结果。
+### SIMT 编程：读取一行量化参数
+
+每行是连续 7 个 ASCII 字符，依次为 3 位十进制通道号、2 字符有符号偏移和 2 位十六进制标志。分别解析到 `unsigned`、`signed char` 和 `unsigned char`。三个字段全部消耗完才写入输出的三个 `int`，任一字段无效写 `[-1, 0, 0]`。两行 `"007-180"` 和 `"128+27f"` 产生 `[7, -1, 128]` 和 `[-1, 0, 0]`，后者的前导加号不符合整数解析规则。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void parse_quantization_records(const char* records, int* values, unsigned count)
 {
-    const char input[] = "42";
-    int value = 0;
-    const auto result = asc::std::from_chars(input, input + 2, value);
-    if (result.ptr != input + 2 || result.ec != asc::std::errc{} || value != 42) {
-        return false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    const char partial[] = "42x";
-    const auto prefix = asc::std::from_chars(partial, partial + 3, value);
-    const bool whole_field = prefix.ec == asc::std::errc{} && prefix.ptr == partial + 3;
-    return prefix.ec == asc::std::errc{} && prefix.ptr == partial + 2 && !whole_field;
+    const char* row = records + 7 * i;
+    unsigned channel = 0;
+    signed char offset = 0;
+    unsigned char flags = 0;
+    const auto a = asc::std::from_chars(row, row + 3, channel);
+    const auto b = asc::std::from_chars(row + 3, row + 5, offset);
+    const auto c = asc::std::from_chars(row + 5, row + 7, flags, 16);
+    const bool valid = a && b && c && a.ptr == row + 3 && b.ptr == row + 5 && c.ptr == row + 7;
+    values[3 * i] = valid ? static_cast<int>(channel) : -1;
+    values[3 * i + 1] = valid ? offset : 0;
+    values[3 * i + 2] = valid ? flags : 0;
+}
+```
+
+### SIMD 编程：按两字符编号搬运特征块
+
+每个向量核负责一块输出。从 `order` 读取两个十进制 ASCII 字符到普通局部数组，通过 `from_chars` 得到输入块编号，校验编号后再搬运 8 个 `unsigned`。输入与输出互不重叠且按 32 字节对齐。启动 3 核，输入含 3 块、顺序字段为 `["02", "00", "99"]` 时，输出前两块分别复制输入第 2、0 块，非法的第 3 个字段保留该输出块的初值。
+
+```cpp
+#include <asc/std/charconv>
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void gather_named_tiles(__gm__ const char* order, __gm__ unsigned* input,
+                                              __gm__ unsigned* output, unsigned input_tiles)
+{
+    asc_init();
+    const asc::std::size_t row = block_idx;
+    const char digits[2] = {order[2 * row], order[2 * row + 1]};
+    unsigned id = 0;
+    const auto parsed = asc::std::from_chars(digits, digits + 2, id);
+    if (!parsed || parsed.ptr != digits + 2 || id >= input_tiles) {
+        return;
+    }
+    __ubuf__ unsigned tile[8];
+    asc_copy_gm2ub(tile, input + static_cast<asc::std::size_t>(id) * 8, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + row * 8, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

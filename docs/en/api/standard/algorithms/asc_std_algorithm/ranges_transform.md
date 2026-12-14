@@ -86,14 +86,25 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Combine paired channel residuals
+
+The first and second channel pairs come from separate branches. Add corresponding entries. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[6, 4], [3, 4]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_transform(const int* input, int* output, unsigned count)
 {
-    int left[] = {1, 2, 3}, right[] = {4, 5}, output[3]{};
-    auto result = asc::std::ranges::transform(left, right, output, [](int x, int y) { return x + y; });
-    return result.in1 == left + 2 && result.in2 == right + 2 && result.out == output + 2 && output[0] == 5 && output[1] == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    const int left[2] = {values[0], values[1]};
+    const int right[2] = {values[2], values[3]};
+    asc::std::ranges::transform(left, right, output + 2 * i, [](int a, int b) { return a + b; });
 }
 ```
 

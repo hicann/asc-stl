@@ -55,21 +55,31 @@ No return value.
 
 ## Example
 
-This interface may be called only when control flow can be proven unreachable. The two boolean branches in the following Host example cover all valid inputs.
+### SIMT · Cover both arms of a Boolean dispatch
+
+Normalize arbitrary input to bool. Both switch cases return, making the final marker unreachable for every input value. One thread handles each record. Input `[[-1],[0],[1]]` gives `[[8],[0],[8]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 
-int choose(bool first)
+__global__ void tile_utility_unreachable(const int* input, int* output, unsigned count)
 {
-    if (first) return 7;
-    if (!first) return 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const bool enabled = raw != 0;
+    switch (static_cast<unsigned>(enabled)) {
+    case 0:
+        output[i] = 0;
+        return;
+    case 1:
+        output[i] = 8;
+        return;
+    }
     asc::std::unreachable();
-}
-
-bool example()
-{
-    return choose(true) == 7 && choose(false) == 9;
 }
 ```
 

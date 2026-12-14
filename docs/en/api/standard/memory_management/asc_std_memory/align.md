@@ -65,22 +65,85 @@ void* align(size_t alignment, size_t size, void*& pointer, size_t& space) noexce
 
 ## Example
 
-The following Host example uses a concrete object and checks the result of the call.
+### SIMD programming: Align a tile descriptor inside scratch
+
+Reserve 16-byte-aligned storage from an unaligned offset. On an undersized request the pointer and capacity stay unchanged. The resulting count determines how many input elements to publish for the row.
+
+Assign one vector core per row. Each input and output row occupies eight integers (32 bytes). The separate buffers start on 32-byte boundaries. Store two nonnegative lengths per row in lengths, with a sum of at most eight. For [5,3] the core transfers all 32 bytes. For [1,2] it transfers the first 12 bytes, and for [0,0] it skips the row. Other output elements retain their previous values.
 
 ```cpp
 #include <asc/std/memory>
-#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
 
-bool example()
+namespace align_record_simd_detail {
+__aicore__ int valid_length(int a, int b)
 {
-    alignas(16) unsigned char storage[32]{};
-    void* pointer = storage + 1;
-    asc::std::size_t space = 31;
-    void* result = asc::std::align(16, 8, pointer, space);
-    if (result != storage + 16 || pointer != result || space != 16) return false;
-    // Alignment is already satisfied, but 17 bytes do not fit in the remaining space; failure does not modify the input/output parameters.
-    return asc::std::align(16, 17, pointer, space) == nullptr &&
-        pointer == result && space == 16;
+    alignas(16) unsigned char bytes[32]{};
+    void* cursor = bytes + 1;
+    asc::std::size_t remaining = 31;
+    if (asc::std::align(16, sizeof(int), cursor, remaining) == nullptr) { return -1; }
+    int* tile = asc::std::construct_at(static_cast<int*>(cursor), a + b);
+    void* short_cursor = bytes + 1;
+    asc::std::size_t short_space = 1;
+    const bool refused = !asc::std::align(16, sizeof(int), short_cursor, short_space);
+    const int result = refused && short_cursor == bytes + 1 && short_space == 1 ? *tile : -1;
+    asc::std::destroy_at(tile);
+    return result;
+}
+}
+
+__global__ __vector__ void align_record_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
+{
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = align_record_simd_detail::valid_length(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
+}
+```
+
+### SIMT programming: Align a tile descriptor inside scratch
+
+Reserve 16-byte-aligned storage from an unaligned offset. On an undersized request the pointer and capacity stay unchanged. Each thread writes the valid length of its tile. Input [4,3,5,1] gives [7,6].
+
+Launch enough threads to cover tiles. Each thread manages its own local storage. Each tile takes two adjacent nonnegative lengths. Use separate input and output buffers.
+
+```cpp
+#include <asc/std/memory>
+#include "simt_api/asc_simt.h"
+
+namespace align_record_simt_detail {
+CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+{
+    alignas(16) unsigned char bytes[32]{};
+    void* cursor = bytes + 1;
+    asc::std::size_t remaining = 31;
+    if (asc::std::align(16, sizeof(int), cursor, remaining) == nullptr) { return -1; }
+    int* tile = asc::std::construct_at(static_cast<int*>(cursor), a + b);
+    void* short_cursor = bytes + 1;
+    asc::std::size_t short_space = 1;
+    const bool refused = !asc::std::align(16, sizeof(int), short_cursor, short_space);
+    const int result = refused && short_cursor == bytes + 1 && short_space == 1 ? *tile : -1;
+    asc::std::destroy_at(tile);
+    return result;
+}
+}
+
+__global__ void align_record_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = align_record_simt_detail::valid_length(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 

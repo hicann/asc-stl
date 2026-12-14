@@ -59,15 +59,20 @@ constexpr chrono::year operator""y(unsigned long long value) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+用年字面量固定 2024 年，按输入月份计算月末日。 输入 [2, 4, 12]，按行输出 [29, 30, 31]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_literals_chrono_literals_operator_literal_y(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return static_cast<int>(asc::std::literals::chrono_literals::operator""y(2024)) == 2024;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto due = asc::std::literals::chrono_literals::operator"" y(2024ULL) / asc::std::chrono::month{static_cast<unsigned>(input[row])} / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(due.day());
 }
 ```
 

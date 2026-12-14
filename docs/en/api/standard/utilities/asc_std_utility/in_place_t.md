@@ -46,17 +46,25 @@ struct in_place_t;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Construct a workspace extent in place
+
+Use the in-place tag to construct each supplied extent directly in optional storage. One thread handles each record. Input `[[2],[8]]` gives `[[2],[8]]`.
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 #include <asc/std/optional>
 
-bool example()
+__global__ void tile_utility_in_place_t(const int* input, int* output, unsigned count)
 {
-    asc::std::in_place_t tag{};
-    asc::std::optional<int> value(tag, 7);
-    return value.has_value() && *value == 7;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    constexpr asc::std::in_place_t tag{};
+    const asc::std::optional<int> extent(tag, raw);
+    output[i] = *extent;
 }
 ```
 

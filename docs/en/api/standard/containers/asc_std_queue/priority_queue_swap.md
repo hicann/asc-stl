@@ -59,23 +59,37 @@ No return value.
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each thread schedules up to four tiles, ignoring zero and normalizing negative IDs by magnitude. Dispatch order is highest ID first. Swap the loaded tasks into the dispatch stage and retrieve its next tile ID. Input rows [2,5,0,3], [0,0,0,0], [-4,1,0,0] yield [5, 0, 4].
 
 ```cpp
 #include <asc/std/queue>
-#include <functional>
-#include <vector>
+#include <asc/std/cstddef>
+#include <asc/std/inplace_vector>
 
-bool example()
+struct TileBuffer : asc::std::inplace_vector<int, 4> {
+    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
+    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+};
+using Tasks = asc::std::priority_queue<int, TileBuffer>;
+
+__global__ void dispatch_priority_queue_swap(const int* input, int* output, unsigned count)
 {
-    using queue_type = asc::std::priority_queue<int, ::std::vector<int>, ::std::less<int>>;
-    queue_type first;
-    queue_type second;
-    first.push(3);
-    second.push(1);
-    static_assert(!noexcept(first.swap(second)));
-    first.swap(second);
-    return first.top() == 1 && second.top() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    Tasks tasks;
+    for (unsigned c = 0; c < 4; ++c) {
+        const int tile = input[4 * row + c];
+        if (tile > 0) {
+            tasks.push(tile);
+        } else if (tile < 0) {
+            tasks.push(-tile);
+        }
+    }
+    Tasks ready;
+    tasks.swap(ready);
+    output[row] = ready.empty() ? 0 : ready.top();
 }
 ```
 

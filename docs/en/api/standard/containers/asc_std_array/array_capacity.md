@@ -42,23 +42,58 @@ The largest valid index for Size > 0 is size() - 1. For Size == 0 there is no va
 
 ## Example
 
-The kernel writes 6 integers to `out` in global memory. The first three outputs describe a length-three array. The final three describe a zero-length array. A true result is written as 1. Expected output `[0, 3, 3, 1, 0, 0]`.
+### SIMD programming
+
+Duplicate each of two input channels. Four cores produce A, A, B, B. empty() detects an unconfigured map, size() gives its length, and max_size() checks its two entries at compile time.
+
+Each tile contains eight consecutive unsigned values. Use separate 32-byte-aligned buffers and launch one core per output tile. MTE3 writes the tile after the input transfer completes.
+
+```cpp
+#include <asc/std/array>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void repeat_channels(__gm__ unsigned* input, __gm__ unsigned* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const unsigned tile = block_idx;
+    constexpr asc::std::array<unsigned, 2> channels{{0, 1}};
+    static_assert(channels.max_size() == 2);
+    if (channels.empty() || tile / 2 >= channels.size()) {
+        return;
+    }
+    const unsigned source = channels[tile / 2];
+    __ubuf__ unsigned local[tile_size];
+    asc_copy_gm2ub(local, input + source * tile_size, sizeof(local));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * tile_size, local, sizeof(local));
+    asc_sync();
+}
+```
+
+### SIMT programming
+
+Each thread computes the integer mean of one RGB pixel. size() supplies the input stride and divisor. For channels in [0, 255], pixels (2, 4, 6) and (5, 8, 11) produce [4, 8].
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers.
 
 ```cpp
 #include <asc/std/array>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_array_array_capacity(__gm__ int* out)
+__global__ void mean_rgb(const unsigned* input, unsigned* output, unsigned count)
 {
-    const s::array<int, 3> a{{0, 0, 0}};
-    const s::array<int, 0> e{};
-    out[0] = a.empty();
-    out[1] = a.size();
-    out[2] = a.max_size();
-    out[3] = e.empty();
-    out[4] = e.size();
-    out[5] = e.max_size();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::array<unsigned, 3> rgb{};
+    unsigned sum = 0;
+    for (unsigned c = 0; c < rgb.size(); ++c) {
+        rgb[c] = input[i * rgb.size() + c];
+        sum += rgb[c];
+    }
+    output[i] = sum / rgb.size();
 }
 ```
 

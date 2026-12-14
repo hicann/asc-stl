@@ -64,15 +64,36 @@ The return type is determined per prototype (`long double`). Returns the base-10
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute decibels from positive powers
+
+Generate the operator reference on the Host. Example input [0.1, 1, 10] yields approximately [-10, 0, 10].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_log10l(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::log10l(100.0L);
-    return result == 2.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(T(10)*asc::std::log10l(x));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0.1), T(1), T(10)};
+    const T expected[] = {T(-10), T(0), T(10)};
+    T output[3];
+    calculate_log10l(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

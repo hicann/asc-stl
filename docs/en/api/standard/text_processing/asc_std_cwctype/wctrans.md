@@ -60,27 +60,27 @@ Pass a null-terminated narrow string. Device code recognizes the case-sensitive 
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. Use a null-terminated array of char. Lookup uses the full conversion name. toupper returns a valid descriptor, while upper returns zero. Also look up tolower, an empty string, and a null pointer. The last two yield zero in this device implementation. The null pointer case is device-specific. Expected output: `[1, 0, 1, 0, 0]`.
+### SIMT · Choose a case transform per field
+
+Each field holds a policy and a code unit. Apply lowercase for 0, uppercase for 1, and retain the input for an unknown policy. One thread per record maps `[0,65,1,98,2,99]` to `[97,66,99]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_wctrans(__gm__ int* out)
+__global__ void choose_wide_case(const int* input, int* output, unsigned count)
 {
-    const char upper[] = {'t', 'o', 'u', 'p', 'p', 'e', 'r', '\0'};
-    const char shortened[] = {'u', 'p', 'p', 'e', 'r', '\0'};
-    out[0] = s::wctrans(upper) != 0;
-    out[1] = s::wctrans(shortened) != 0;
-    const char empty[] = {'\0'};
-    const char alternate[] = {'t', 'o', 'l', 'o', 'w', 'e', 'r', '\0'};
-    out[2] = s::wctrans(alternate) != 0;
-    out[3] = s::wctrans(empty) != 0;
-    out[4] = s::wctrans(nullptr) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int mode = input[2 * i];
+    const char* name = mode == 0 ? "tolower" : (mode == 1 ? "toupper" : "missing");
+    const auto transform = asc::std::wctrans(name);
+    const auto unit = static_cast<asc::std::wint_t>(input[2 * i + 1]);
+    output[i] = static_cast<int>(transform ? asc::std::towctrans(unit, transform) : unit);
 }
 ```
-
 
 ## Related APIs
 

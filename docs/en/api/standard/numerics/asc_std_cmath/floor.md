@@ -120,15 +120,22 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute left grid points for interpolation
+
+Each SIMT thread processes one record. Example input [-1.25, 0.5, 2] yields approximately [-2, 0, 2].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_floor(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::floor(2.75F);
-    return result == 2.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::floor(x));
 }
 ```
 

@@ -46,16 +46,27 @@ struct identity;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Preserve an uncalibrated reference channel
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_identity {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    int value = 7;
-    auto&& result = asc::std::identity{}(value);
-    return &result == &value && result == 7;
+    const asc::std::identity operation{};
+    return operation(x);
+}
+}
+
+__global__ void apply_identity(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_identity::apply(input[i], parameter[i]);
+    }
 }
 ```
 

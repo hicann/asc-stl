@@ -69,20 +69,26 @@ template<class T, class U> constexpr common_type_t<T, U> gcd(T left, U right);
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。两个 int 按绝对值求最大公约数。−12 与 18 得 6，一项为零时得另一项的绝对值，两项都为零时得 0。混合 int 与 unsigned int 的调用以 unsigned int 为公共结果类型，比较 −18 和 24 的绝对值得到 6；17 与 1 互质。预期依次写入 `[6, 9, 0, 6, 1]`。
+### SIMT · 约分重采样比例
+
+每个线程处理一对正的无符号采样率，分别除以它们的最大公约数，得到最简的输入、输出比。输入 (48000, 44100)、(30, 24) 分别输出 (160, 147)、(5, 4)。正数输入保证公约数可作除数。
+
+按一维网格启动至少 `count` 个线程。输入与输出使用独立缓冲区。
 
 ```cpp
 #include <asc/std/numeric>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_gcd(__gm__ int* out)
+__global__ void simplify_scale(const unsigned* input, unsigned* output, unsigned count)
 {
-    out[0] = s::gcd(-12, 18);
-    out[1] = s::gcd(0, 9);
-    out[2] = s::gcd(0, 0);
-    out[3] = static_cast<int>(s::gcd(-18, 24U));
-    out[4] = s::gcd(17, 1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned in_rate = input[2 * i];
+    const unsigned out_rate = input[2 * i + 1];
+    const unsigned divisor = asc::std::gcd(in_rate, out_rate);
+    output[2 * i] = in_rate / divisor;
+    output[2 * i + 1] = out_rate / divisor;
 }
 ```
 

@@ -57,16 +57,23 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取月、星期（周日为 0）。取复合规则的星期编号以建立分桶键。 输入 [2, 4, 2, 5, 11, 0]，按行输出 [4, 5, 0]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_month_weekday_last_weekday_last(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::month_weekday_last value{asc::std::chrono::month{2}, asc::std::chrono::weekday_last{asc::std::chrono::weekday{4}}};
-    return value.weekday_last().weekday().c_encoding() == 4;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned month = static_cast<unsigned>(input[2 * row]);
+    const unsigned weekday = static_cast<unsigned>(input[2 * row + 1]);
+    using Rule = asc::std::chrono::month_weekday_last;
+    Rule rule{asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[asc::std::chrono::last]};
+    output[row] = static_cast<int>(rule.weekday_last().weekday().c_encoding());
 }
 ```
 

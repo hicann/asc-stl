@@ -63,22 +63,22 @@ constexpr char* strcpy(char* destination, const char* source);
 
 ## 调用示例
 
-`out` 指向能容纳 4 个 `int` 的全局内存。源与目标不重叠。目标至少需要两个 char，装下 x 和结束符。返回目标起点，额外的第三个元素仍为问号。预期写入 `[1, 1, 1, 1]`。
+### SIMT 编程：复制零终止特征名
+
+使用一维网格覆盖 `count` 条记录，每个有效线程处理一条。特征名在独立的 8 字节槽中保存。约定输入每槽在前 8 字节内含终止符，因此同样大小的输出可完整容纳名称及其结尾。`["edge","x",""]` 得到相同的三个字符串。终止符后的字节不属于名称。
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strcpy(__gm__ int* out)
+__global__ void copy_feature_names(const char* source, char* names, unsigned count)
 {
-    const char src[] = {'x', '\0'};
-    char dst[] = {'?', '?', '?'};
-    char* result = s::strcpy(dst, src);
-    out[0] = result == dst;
-    out[1] = dst[0] == 'x';
-    out[2] = dst[1] == '\0';
-    out[3] = dst[2] == '?';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto name = source + 8 * i;
+    auto destination = names + 8 * i;
+    asc::std::strcpy(destination, name);
 }
 ```
 

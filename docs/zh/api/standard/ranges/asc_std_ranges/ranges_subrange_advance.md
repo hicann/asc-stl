@@ -62,17 +62,39 @@ constexpr subrange& advance(ptrdiff_t amount);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+### SIMT 编程：按有效长度读取子区间
+
+每线程读取一条有四个物理槽的记录，长度裁至 [0,4]。 迭代器和借用视图均在行数据有效时使用。 按视图遍历顺序，从 1 开始给样本加权求和。 采用输入 [2,0,−4,3]、有效长度 3 时，输出为 -8。
 
 ```cpp
 #include <asc/std/ranges>
 
-bool example()
+namespace row_subrange_advance {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    int values[4] = {1, 2, 3, 4};
-    asc::std::ranges::subrange<int*> view(values + 1, values + 4);
-    view.advance(1);
-    return *view.begin() == 3 && view.size() == 2;
+    asc::std::ranges::subrange<int*> view(data, data + length);
+    view.advance(length == 0 ? 0 : 1);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
+}
+
+__global__ void process_subrange_advance(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_subrange_advance::reduce(data, requested < 4 ? requested : 4);
 }
 ```
 

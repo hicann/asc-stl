@@ -54,21 +54,27 @@ No parameters.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+One thread handles each tile. Each input gives the tile height. Width is three. Compute the physical element offset for logical coordinate (1,1). Use a row pitch of four. Inputs [2,3] yield [5, 5].
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 #include <asc/std/array>
-#include <cstddef>
-#include <type_traits>
+#include <asc/std/utility>
 
-bool example()
+__global__ void tensor_layout_stride_mapping_strides(const int* input, int* output, unsigned count)
 {
-    using shape = asc::std::extents<::std::size_t, 2, 3>;
-    const asc::std::array<::std::size_t, 2> input{4, 1};
-    asc::std::layout_stride::mapping<shape> mapping(shape{}, input);
-    const auto strides = mapping.strides();
-    return strides[0] == 4 && strides[1] == 1 && mapping(1, 2) == 6;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Shape = asc::std::extents<int, asc::std::dynamic_extent, 3>;
+    using Mapping = asc::std::layout_stride::mapping<Shape>;
+    const Shape shape(input[row]);
+    const asc::std::array<int, 2> strides{{4, 1}};
+    const Mapping mapping(shape, strides);
+    const auto pitch = mapping.strides();
+    output[row] = pitch[0] + pitch[1];
 }
 ```
 

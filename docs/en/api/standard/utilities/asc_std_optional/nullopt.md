@@ -50,16 +50,26 @@ inline constexpr nullopt_t nullopt{nullopt_t::__secret_tag{}, nullopt_t::__secre
 
 ## Example
 
-The following Host example demonstrates this interface with concrete inputs and a checkable result.
+### SIMT · Mark a disabled task as disengaged
+
+Each record provides one nonnegative work parameter. Emit the configuration after the operation. One thread handles each record. Input `[[0],[4],[8]]` gives `[[-1],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_nullopt(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value(7);
-    value = asc::std::nullopt;
-    return !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> limit(raw);
+    if (raw == 0) {
+        limit = asc::std::nullopt;
+    }
+    output[i] = limit.value_or(-1);
 }
 ```
 

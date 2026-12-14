@@ -60,15 +60,20 @@ namespace asc::std::chrono {
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Input a 24-hour clock hour and flag morning windows. Inputs [0, 12, 13, 23] produce [1, 0, 0, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_is_am(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    return chrono::is_am(chrono::hours{7}) && !chrono::is_am(chrono::hours{13});
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const asc::std::chrono::hours tick{input[row]};
+    output[row] = asc::std::chrono::is_am(tick);
 }
 ```
 

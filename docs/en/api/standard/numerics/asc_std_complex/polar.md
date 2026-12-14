@@ -70,20 +70,25 @@ template<class T> [[nodiscard]] complex<T> polar(const T& radius, const T& angle
 
 ## Example
 
-The following Host snippet demonstrates the interface call with concrete objects.
+### SIMT programming: Convert magnitude and phase into I/Q
+
+Each SIMT thread reads one two-float record and writes adjacent real and imaginary components. Input components are a nonnegative magnitude and a phase in radians.
 
 ```cpp
 #include <asc/std/complex>
 
-decltype(auto) example()
+__global__ void polar_per_sample(const float* iq, float* output, unsigned count)
 {
-    return asc::std::polar(1.0f, 0.5f);
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return result.real() > 0.8775f && result.real() < 0.8777f && result.imag() > 0.4793f && result.imag() < 0.4796f;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using Complex = asc::std::complex<float>;
+    const float in_phase = iq[2 * i];
+    const float quadrature = iq[2 * i + 1];
+    const auto adjusted = asc::std::polar(in_phase, quadrature);
+    output[2 * i] = adjusted.real();
+    output[2 * i + 1] = adjusted.imag();
 }
 ```
 

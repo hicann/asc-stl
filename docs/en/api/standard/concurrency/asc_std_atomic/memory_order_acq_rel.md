@@ -52,16 +52,39 @@ enum memory_order {
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Publish or combine tile state
+
+The first thread publishes a partial sum and increments the arrival count. The second update acquires the preceding state before combining both partials. Input [6,3] gives [1,9].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Provide two additional global integers for payload. Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void memory_order_acq_rel_kernel(const int* input, int* output, void* storage, int* payload)
 {
-    asc::std::atomic<int> value{7};
-    const auto before = value.exchange(9, asc::std::memory_order_acq_rel);
-    return before == 7 && value.load() == 9;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{0};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        payload[0] = input[0];
+        cell->fetch_add(1, asc::std::memory_order_acq_rel);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[0] = cell->fetch_add(1, asc::std::memory_order_acq_rel);
+        output[1] = payload[0] + input[1];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

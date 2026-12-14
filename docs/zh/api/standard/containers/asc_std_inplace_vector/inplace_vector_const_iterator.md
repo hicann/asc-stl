@@ -50,16 +50,33 @@ using const_iterator = const T*;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+每个线程处理一行 4 个候选路由分数，负数表示无效。累加有效分数，作为本行的归一化分母。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [20, 0, 5]。
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::inplace_vector<int, 8>::const_iterator;
-static_assert(::std::is_same_v<alias_type, const int*>);
+__global__ void route_const_iterator(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    const Candidates& active = scores;
+    int total = 0;
+    for (Candidates::const_iterator it = active.begin(); it != active.end(); ++it) {
+        total += *it;
+    }
+    output[row] = total;
+}
 ```
 
 ## 关联API

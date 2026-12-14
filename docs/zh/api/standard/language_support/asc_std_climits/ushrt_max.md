@@ -42,17 +42,22 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。USHRT_MAX 是 unsigned short 的最大值。把 −1 转为该无符号类型得到同一值。把最大值加 1 再存回该类型，结果为 0，因此两个比较均写入 1。预期依次写入 `[1, 1]`。
+### SIMT 编程：编码直方图桶号
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。输出直方图的桶编号占 16 位，本格式保留 `USHRT_MAX` 表示缺失或不能编码的桶。输入 `[0,42,65534,65535,70000]` 得到 `[0,42,65534,65535,65535]`。
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_ushrt_max(__gm__ int* out)
+__global__ void encode_bin_ids(const unsigned* bins, unsigned short* encoded, unsigned count)
 {
-    using T = unsigned short;
-    const T largest = USHRT_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto bin = bins[i];
+    encoded[i] = bin < USHRT_MAX ? static_cast<unsigned short>(bin) : USHRT_MAX;
 }
 ```
 

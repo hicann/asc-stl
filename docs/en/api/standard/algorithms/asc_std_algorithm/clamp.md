@@ -101,28 +101,22 @@ template<class T> [[nodiscard]] constexpr const T& clamp(const T& value, const T
 
 ## Example
 
-The following example handles inputs below the lower bound, within the range, and above the upper bound, and checks the return values and the objects they reference.
+### SIMT · Clamp a quantized residual
+
+Limit each residual to the inclusive interval from -2 to 3. Use one thread per row in a one-dimensional grid. Input rows `-4, 1, 9` produce `-2, 1, 3`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void row_clamp(const int* input, int* output, unsigned count)
 {
-    const int lower = 0;
-    const int upper = 10;
-    const int below = -3;
-    const int middle = 4;
-    const int above = 12;
-
-    const int& lower_result = asc::std::clamp(below, lower, upper);
-    const int& middle_result = asc::std::clamp(middle, lower, upper);
-    const int& upper_result = asc::std::clamp(above, lower, upper);
-
-    // Refers to lower when below the lower bound; refers to the original value when within the range;
-    // refers to upper when above the upper bound.
-    return lower_result == 0 && &lower_result == &lower
-        && middle_result == 4 && &middle_result == &middle
-        && upper_result == 10 && &upper_result == &upper;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 1 * i;
+    output[i] = asc::std::clamp(row[0], -2, 3);
 }
 ```
 

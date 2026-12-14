@@ -47,21 +47,23 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。宏没有参数，展开成与 intmax_t 配套的格式片段。950PR 上与百分号拼接得到 %ld，共三个可见字符。Kernel 检查字符串本身。预期写入 `[3, 1]`。
+### SIMT 编程：打印一个采样点的有符号源索引
+
+调试带边界填充的采样算子时，每个线程对应 `source` 中一个 `intmax_t` 源索引。只让全局编号等于 `selected` 的线程打印，便于查看越界哨兵 −1。`"%" PRIdMAX` 在编译时拼成与参数类型匹配的十进制格式。使用一维网格覆盖 `count` 个点，并启用设备调试输出。
+
+例如 `source = [4, -1, 7]`、`selected = 1` 时，日志正文为 `source_index=-1`。若选中的编号超出范围，则没有该条日志。
 
 ```cpp
 #include <asc/std/cinttypes>
+#include "simt_api/asc_simt.h"
+#include "utils/debug/asc_printf.h"
 
-namespace {
-constexpr char format_text[] = "%" PRIdMAX;
-constexpr int length = sizeof(format_text) - 1;
-constexpr bool matches = format_text[0] == '%' && format_text[1] == 'l' && format_text[2] == 'd';
-}
-
-extern "C" __global__ __vector__ void example_cinttypes_pridmax(__gm__ int* out)
+__global__ void trace_sample_index(const asc::std::intmax_t* source, unsigned count, unsigned selected)
 {
-    out[0] = length;
-    out[1] = matches;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count && i == selected) {
+        printf("source_index=%" PRIdMAX "\n", source[i]);
+    }
 }
 ```
 

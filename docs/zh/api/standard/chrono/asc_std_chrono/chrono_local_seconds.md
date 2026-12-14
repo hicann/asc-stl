@@ -46,16 +46,22 @@ using local_seconds = local_time<seconds>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+输入本地时间轴上的秒偏移，将排程边界移动一个单位。 输入 [-1, 0, 2]，按行输出 [0, 1, 3]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_local_seconds(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::local_seconds point{asc::std::chrono::seconds{7}};
-    return point.time_since_epoch().count() == 7;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Edge = asc::std::chrono::local_seconds;
+    const Edge start{asc::std::chrono::seconds{input[row]}};
+    const auto end = start + asc::std::chrono::seconds{1};
+    output[row] = static_cast<int>(end.time_since_epoch().count());
 }
 ```
 

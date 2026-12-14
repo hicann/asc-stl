@@ -46,22 +46,32 @@ In a default-constructed location the names are empty strings and the line and c
 
 ## Example
 
-The kernel writes 3 integer values to `out` in global memory. A default-constructed location has line zero. current takes two name pointers and two unsigned integers. Passing two null pointers sets both names to null while 27 and 3 record the line and column. Copying the object preserves those coordinates. Expected output: `[0, 27, 3]`.
+### SIMT · Record the type and location of a tile extent error
+
+Valid extents range from 0 to 64. Each output record holds two unsigned integers. For `[8, -1, 65]`, expect `(0, 0)`, `(1, line of the negative branch)` and `(2, line of the oversized branch)`. The default location marks a valid record. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location(__gm__ int* out)
+__global__ void audit_extents(const int* values, unsigned* audit, unsigned count)
 {
-    using Location = s::source_location;
-    constexpr Location empty{};
-    constexpr auto site = Location::current(nullptr, nullptr, 27, 3);
-    constexpr Location copy = site;
-    out[0] = empty.line();
-    out[1] = copy.line();
-    out[2] = copy.column();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    struct Issue {
+        unsigned code;
+        asc::std::source_location where;
+    };
+    Issue issue{};
+    if (values[i] < 0) {
+        issue = {1, asc::std::source_location::current()};
+    } else if (values[i] > 64) {
+        issue = {2, asc::std::source_location::current()};
+    }
+    audit[2 * i] = issue.code;
+    audit[2 * i + 1] = issue.where.line();
 }
 ```
 

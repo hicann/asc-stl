@@ -56,53 +56,45 @@ template<class Key, class T, class Hash, class Equal, class Allocator> class uno
 
 ## 调用示例
 
-以下Host示例使用两个`id`相同、`cache`不同的相等键；自定义哈希只处理参与相等判断的`id`。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。输出出现次数最多的标签的计数。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 2]。
 
 ```cpp
+#include <asc/std/unordered_map>
+#include <asc/std/cstddef>
 #include <asc/memory>
 #include <asc/std/functional>
-#include <asc/std/unordered_map>
-#include <asc/std/utility>
 
-struct example_key {
-    int id;
-    int cache;
-    friend bool operator==(const example_key& left, const example_key& right) noexcept
-    {
-        return left.id == right.id;
-    }
+struct RowStorage {
+    alignas(16) unsigned char bytes[512];
+    asc::monotonic_arena arena;
 };
+using Alloc = asc::arena_allocator<unsigned char>;
+using Table = asc::std::unordered_map<int, int, asc::std::hash<int>, asc::std::equal_to<int>, Alloc>;
 
-struct example_hash {
-    asc::std::size_t operator()(const example_key& value) const noexcept
-    {
-        return asc::std::hash<int>{}(value.id);
-    }
-};
-
-struct example_equal {
-    bool operator()(const example_key& left, const example_key& right) const noexcept
-    {
-        return left == right;
-    }
-};
-
-bool example()
+__global__ void group_unordered_map(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    alignas(64) unsigned char storage[16384] = {};
-    asc::monotonic_arena arena(storage, sizeof(storage));
-    const example_key first{7, 1};
-    const example_key second{7, 99};
-    const example_hash key_hash;
-    using allocator = asc::arena_allocator<asc::std::pair<const example_key, int>>;
-    using map_type = asc::std::unordered_map<example_key, int, example_hash, example_equal, allocator>;
-    map_type values(allocator{arena});
-    values[first] = 42;
-    values[second] = 99;
-    const auto found = values.find(second);
-    return first == second && first.cache != second.cache && key_hash(first) == key_hash(second)
-        && values.size() == 1 && found != values.end()
-        && found->first.id == 7 && found->first.cache == first.cache && found->second == 99;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* storage = ::new (workspace + row * sizeof(RowStorage)) RowStorage{};
+    storage->arena = asc::monotonic_arena(storage->bytes, sizeof(storage->bytes));
+    Alloc alloc{storage->arena};
+    Table bins{alloc};
+    for (unsigned c = 0; c < 4; ++c) {
+        const int label = input[4 * row + c];
+        if (label != 0) {
+            const int id = label < 0 ? -label : label;
+            ++bins[id];
+        }
+    }
+    int largest = 0;
+    for (auto it = bins.begin(); it != bins.end(); ++it) {
+        if (it->second > largest) {
+            largest = it->second;
+        }
+    }
+    output[row] = largest;
 }
 ```
 

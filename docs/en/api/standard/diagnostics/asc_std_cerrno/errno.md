@@ -42,36 +42,29 @@ Host obtains the errno macro of the platform `<cerrno>` through the public heade
 - The device side provides only the three error code constants EDOM, EILSEQ, and ERANGE, and does not provide the errno object.
 - Interpret the error code only when the failure condition agreed by the specific C interface holds; when older errors need to be distinguished, the caller clears it to zero first.
 
-## Host Example
-
-Save the error number for this thread, clear it, check it and restore the saved value.
-
-```cpp
-#include <asc/std/cerrno>
-
-bool example()
-{
-    const int saved = errno;
-    errno = 0;
-    const bool cleared = errno == 0;
-    errno = saved;
-    return cleared;
-}
-```
-
 ## Example
 
-`out` points to global memory with room for one `int`. There is no writable errno object on the device. Before division, this kernel checks the divisor and returns EDOM in the caller’s status slot. Expected output: `[33]`.
+### Parse a tile width on the host
+
+Before launching the kernel, read a decimal width from a null-terminated configuration string. Valid widths are 1 through 1024. Clear `errno` before `std::strtol` so an overflow in this conversion can be distinguished from a previous error in the calling thread.
 
 ```cpp
 #include <asc/std/cerrno>
+#include <cstdlib>
 
-extern "C" __global__ __vector__ void example_cerrno_errno(__gm__ int* out)
+unsigned parse_tile_width(const char* text)
 {
-    const int divisor = 0;
-    out[0] = divisor == 0 ? EDOM : 0;
+    char* end = nullptr;
+    errno = 0;
+    const long width = std::strtol(text, &end, 10);
+    if (errno == ERANGE || end == text || *end != '\0' || width < 1 || width > 1024) {
+        return 0;
+    }
+    return static_cast<unsigned>(width);
 }
 ```
+
+Input `"64"` returns 64. Input `"64x"` returns 0 because a trailing character was left unread. A decimal integer outside the range of `long` causes `std::strtol` to set `ERANGE` and also returns 0. For device error reporting, see the per-element status buffer in [EDOM](edom.md).
 
 Assigning to errno on the device must fail compilation.
 

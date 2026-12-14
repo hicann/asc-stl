@@ -87,36 +87,68 @@ reference operator[](size_type index) noexcept;
 
 ## 调用示例
 
-以下Host片段使用显式提供的分配器；设备端须使用在目标执行位置可调用的分配器。
+每线程根据 4 个有符号分块编号安排一行工作。0 为空位，负编号取绝对值并优先插在队首，正编号排在队尾。调用者提供至少 count × sizeof(RowArena) 字节、按 RowArena 对齐的 GM 工作区。对选中的首项或尾项加 10 以转入另一个编号区，然后回读编号。空行返回 0。 输入 [-3,5,0,2]、[0,0,0,0]、[1,-4,-2,0] 得到 [13, 0, 12]。
 
 ```cpp
 #include <asc/std/deque>
-#include <memory>
+#include <asc/std/cstddef>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
-    using value_type = T;
-    using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U>
-    struct rebind {
-        using other = example_allocator<U>;
-    };
-    example_allocator() = default;
-    template <class U>
-    example_allocator(const example_allocator<U>&) noexcept
-    {}
+struct RowArena {
+    alignas(16) unsigned char bytes[512];
+    asc::std::size_t next;
+    unsigned live;
 };
 
-bool example()
+template <class T>
+struct RowAllocator {
+    using value_type = T;
+    using pointer = T*;
+    using size_type = asc::std::size_t;
+    template <class U>
+    struct rebind { using other = RowAllocator<U>; };
+
+    RowArena* row;
+    CANN_ASC_STL_API explicit RowAllocator(RowArena* r) : row(r) {}
+    template <class U>
+    CANN_ASC_STL_API RowAllocator(const RowAllocator<U>& other) : row(other.row) {}
+    CANN_ASC_STL_API T* allocate(size_type n) noexcept
+    {
+        static_assert(alignof(T) <= alignof(RowArena));
+        const auto start = (row->next + alignof(T) - 1) & ~(alignof(T) - 1);
+        if (start > sizeof(row->bytes) || n > (sizeof(row->bytes) - start) / sizeof(T)) {
+            return nullptr;
+        }
+        row->next = start + n * sizeof(T);
+        ++row->live;
+        return reinterpret_cast<T*>(row->bytes + start);
+    }
+    CANN_ASC_STL_API void deallocate(T*, size_type) noexcept { --row->live; }
+};
+using Queue = asc::std::deque<int, RowAllocator<int>>;
+
+__global__ void tiles_operator_subscript(const int* input, int* output, unsigned char* workspace, unsigned count)
 {
-    using sequence = asc::std::deque<int, example_allocator<int>>;
-    sequence values(example_allocator<int>{});
-    values.push_back(7);
-    values[0] = 9;
-    const sequence& observed = values;
-    return observed[0] == 9 && values.front() == 9;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    auto* arena = ::new (workspace + row * sizeof(RowArena)) RowArena{};
+    Queue tasks{RowAllocator<int>{arena}};
+    for (unsigned col = 0; col < 4; ++col) {
+        const int tile = input[4 * row + col];
+        if (tile < 0) {
+            tasks.push_front(-tile);
+        } else if (tile > 0) {
+            tasks.push_back(tile);
+        }
+    }
+    if (tasks.empty()) {
+        output[row] = 0;
+        return;
+    }
+    tasks[0] += 10;
+    const Queue& read = tasks;
+    output[row] = read[0];
 }
 ```
 

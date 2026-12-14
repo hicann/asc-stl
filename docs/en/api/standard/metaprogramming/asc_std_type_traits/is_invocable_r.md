@@ -46,19 +46,30 @@ template<class Ret, class Fn, class ...Args> struct is_invocable_r;
 
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Invoke a channel-centering policy
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_invocable_r {
+struct Center { CANN_ASC_STL_API int operator()(int a, int b) const noexcept { return a - b; } };
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    using fn = int (*)(int);
-    // Positive example: the returned int is convertible to long; when R is void, only invocability is required
-    static_assert(asc::std::is_invocable_r<long, fn, int>::value);
-    static_assert(asc::std::is_invocable_r_v<void, fn, int>);
-    // Counterexample: the returned int cannot be converted to void*
-    static_assert(!asc::std::is_invocable_r_v<void*, fn, int>);
+    static_assert(asc::std::is_invocable_r<T, Center, T, T>::value);
+    return Center{}(x, y);
+}
+}
+
+__global__ void run_is_invocable_r(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_invocable_r::evaluate(left[i], right[i]);
+    }
 }
 ```
 

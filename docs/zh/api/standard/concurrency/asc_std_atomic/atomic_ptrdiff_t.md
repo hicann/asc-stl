@@ -49,16 +49,37 @@ using atomic_ptrdiff_t = atomic<ptrdiff_t>;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：合并分块计数修正
+
+初始计数为 10，线程 0 和 1 各提交有符号修正量；最终计数由线程 0 读取。输入 [-3,5] 输出 [12]。
+
+启动一个含 32 个线程的一维线程块。为 storage 提供容量与对齐分别满足 sizeof(Cell) 和 alignof(Cell) 的独立全局内存。线程 0 完成构造，所有线程同步后才访问对象。
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_ptrdiff_t_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic_ptrdiff_t cell{};
-    cell.store(1, asc::std::memory_order_relaxed);
-    return cell.load(asc::std::memory_order_relaxed) == 1;
+    using Cell = asc::std::atomic_ptrdiff_t;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{10};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        cell->fetch_add(static_cast<typename Cell::value_type>(input[lane]), asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

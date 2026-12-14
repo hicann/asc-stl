@@ -8,7 +8,7 @@ Provides wide character classification, case tests, and case conversion.
 #include <asc/std/cwctype>
 ```
 
-Use [wint_t](wint_t.md) to hold wide characters and [WEOF](weof.md). The [iswalnum](iswalnum.md) example distinguishes digits, English letters, and end of input on device. Look up a classification with [wctype](wctype.md) and a case mapping with [wctrans](wctrans.md).
+[iswctype](iswctype.md) and [towctrans](towctrans.md) use descriptors for character classes and transformations. [WEOF](weof.md) shows how to retain an end marker in fixed-width device records.
 
 ## API List
 

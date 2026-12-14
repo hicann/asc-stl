@@ -45,18 +45,41 @@ template<class Range> using all_t = decltype(::asc::std::ranges::views::all(decl
 
 ## Example
 
-The following snippet shows the alias type with concrete template arguments.
+### SIMT programming: Normalize a borrowed row for processing
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Compute a weighted sum in traversal order using weights starting at one. Input [2,0,−4,3] with valid length three yields -10.
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/ranges>
 
-void use_type()
+namespace row_views_all_t {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    using selected = asc::std::ranges::views::all_t<int (&)[4]>;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row row(data, data + length);
+    asc::std::ranges::views::all_t<Row&> view = asc::std::ranges::views::all(row);
+    int result = 0;
+    int weight = 1;
+    auto it = view.begin();
+    const auto stop = view.end();
+    for (; it != stop; ++it) {
+        result += weight++ * *it;
+    }
+    return result;
+}
 }
 
-static_assert(asc::std::is_same_v<asc::std::ranges::views::all_t<int (&)[4]>, asc::std::ranges::ref_view<int[4]>>);
+__global__ void process_views_all_t(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_views_all_t::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## Related APIs

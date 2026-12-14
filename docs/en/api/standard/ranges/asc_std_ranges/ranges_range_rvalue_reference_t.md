@@ -46,18 +46,37 @@ template<class Rp> using range_rvalue_reference_t = iter_rvalue_reference_t<iter
 
 ## Example
 
-The following snippet selects concrete template arguments to show the alias type.
+### SIMT programming: Read samples using the range’s associated types
+
+Each thread reads one record with four initialized physical slots. Clamp the unsigned valid length to four. Iterators and borrowed views are consumed while row storage is alive. Return the first sample in the selected view, or zero for an empty view. Input [2,0,−4,3] with valid length three yields 2.
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/ranges>
 
-void use_type()
+namespace row_range_rvalue_reference_t {
+CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
 {
-    using selected = asc::std::ranges::range_rvalue_reference_t<int (&)[4]>;
+    using Row = asc::std::ranges::subrange<int*>;
+    Row view(data, data + length);
+    if (view.empty()) {
+        return 0;
+    }
+    asc::std::ranges::range_rvalue_reference_t<Row> selected = static_cast<int&&>(*view.begin());
+    return selected;
+}
 }
 
-static_assert(asc::std::is_same_v<asc::std::ranges::range_rvalue_reference_t<int (&)[4]>, int&&>);
+__global__ void process_range_rvalue_reference_t(const int* rows, const unsigned* sizes,
+                            int* output, unsigned count)
+{
+    const auto row = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    int data[] = {rows[4 * row], rows[4 * row + 1], rows[4 * row + 2], rows[4 * row + 3]};
+    const unsigned requested = sizes[row];
+    output[row] = row_range_rvalue_reference_t::reduce(data, requested < 4 ? requested : 4);
+}
 ```
 
 ## Related APIs

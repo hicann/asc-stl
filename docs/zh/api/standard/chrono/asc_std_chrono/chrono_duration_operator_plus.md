@@ -57,16 +57,21 @@ constexpr common_type_t<duration<Rep, Period>> operator+() const;
 
 ## 调用示例
 
-以下Host示例使用具体对象，并检查调用结果。
+每条记录读取一个已知毫秒数。按输出时间轴方向写出有符号偏移量。 输入 [1500, 2500, -1500]，按行输出 [1500, 2500, -1500]。
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_operator_plus(const int* input, int* output, unsigned count)
 {
-    const asc::std::chrono::duration<int> value{3};
-    const auto result = +value;
-    return result.count() == 3 && value.count() == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Window = asc::std::chrono::milliseconds;
+    Window ticks{input[row]};
+    output[row] = static_cast<int>((+ticks).count());
 }
 ```
 

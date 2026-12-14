@@ -57,21 +57,23 @@ using time_t = long long;
 
 ## 调用示例
 
-`out` 指向可容纳 3 个 `int` 的全局内存。设备用有符号 long long 保存给定的秒数。示例保留 −1，并计算从 −1 秒到 2 秒相差 3 秒。这里的 −1 是给定数据。预期写入 `[1, 1, 3]`。
+### SIMT · 按秒级截止时间标记延迟批次
+
+Host 传入相对于批次起点的提交秒数。截止时刻是起点后 3 秒。输入 `[2, 3, 4]` 得到 `[0, 0, 1]`；设备只比较时间值。
 
 ```cpp
 #include <asc/std/ctime>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_time_t(__gm__ int* out)
+__global__ void classify_late_batches(const int* input, int* output, unsigned count)
 {
-    const s::time_t before = -1;
-    const s::time_t after = 2;
-    out[0] = s::is_same_v<s::time_t, long long>;
-    out[1] = before < 0;
-    out[2] = static_cast<int>(after - before);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr asc::std::time_t origin = 1700000000;
+    const asc::std::time_t submitted = origin + input[i];
+    output[i] = submitted > origin + 3;
 }
 ```
 

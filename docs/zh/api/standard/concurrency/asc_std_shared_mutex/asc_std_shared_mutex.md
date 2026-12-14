@@ -8,11 +8,7 @@
 #include <asc/std/shared_mutex>
 ```
 
-参见 [构造函数](shared_lock_shared_lock.md) 了解空、延迟、尝试、接管和移动状态；[release](shared_lock_release.md) 展示解除关联后如何手动解锁。
-
-本头文件提供可移动的共享锁管理器 shared_lock<Mutex>。底层锁的类型由调用者提供。当前实现没有具体的 shared_mutex 类型或按时间获取锁的接口。构造参数的三种标签与 <asc/std/mutex> 共用。
-
-[`defer_lock_t`](../asc_std_mutex/defer_lock_t.md), [`defer_lock`](../asc_std_mutex/defer_lock.md), [`try_to_lock_t`](../asc_std_mutex/try_to_lock_t.md), [`try_to_lock`](../asc_std_mutex/try_to_lock.md), [`adopt_lock_t`](../asc_std_mutex/adopt_lock_t.md), [`adopt_lock`](../asc_std_mutex/adopt_lock.md)
+调用方的读写锁管理实际读者数与写者预留，`shared_lock<Mutex>` 管理单个读取份额。[构造函数](shared_lock_shared_lock.md) 展示直接、延迟、单次尝试、接管、移动与空状态，[release](shared_lock_release.md) 演示移交后显式释放。
 
 ## API列表
 

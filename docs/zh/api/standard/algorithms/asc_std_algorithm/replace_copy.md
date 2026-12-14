@@ -81,17 +81,23 @@ constexpr OutputIterator replace_copy(
 
 ## 调用示例
 
-以下Host示例在局部范围仍有效时检查结果和输出；函数返回可独立判断的布尔值。
+### SIMT · 重映射背景标签
+
+将零标签重映射到保留编号 7，保留其他输入。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[9, 2, 6, 1], [7, 3, 7, 4]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void stage_replace_copy(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    auto result = asc::std::replace_copy(values, values + 8, output, 3, 9);
-    return result == output + 8 && output[2] == 9 && values[2] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    asc::std::replace_copy(row, row + 4, dest, 0, 7);
 }
 ```
 

@@ -50,16 +50,32 @@ using iterator = T*;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Each thread handles four routing scores in one row. Negative scores are invalid. Sum the valid scores to form the row’s normalization denominator. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [20, 0, 5].
 
 ```cpp
 #include <asc/std/inplace_vector>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/cstddef>
 
-using alias_type = typename asc::std::inplace_vector<int, 8>::iterator;
-static_assert(::std::is_same_v<alias_type, int*>);
+__global__ void route_iterator(const int* input, int* output, unsigned count)
+{
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    int total = 0;
+    for (Candidates::iterator it = scores.begin(); it != scores.end(); ++it) {
+        total += *it;
+    }
+    output[row] = total;
+}
 ```
 
 ## Related APIs

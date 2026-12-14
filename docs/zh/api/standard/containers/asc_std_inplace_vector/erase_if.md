@@ -50,17 +50,28 @@
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一行 4 个候选路由分数，负数表示无效。调用成员 erase_if 移除分数低于 5 的候选，返回保留数。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [3, 0, 0]。
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_free_erase_if(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(2) || !values.try_push_back(3)) return false;
-    const auto removed = values.erase_if([](int value) { return value % 2 == 0; });
-    return removed == 1 && values.size() == 1 && values[0] == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    scores.erase_if([](int s) { return s < 5; });
+    output[row] = static_cast<int>(scores.size());
 }
 ```
 

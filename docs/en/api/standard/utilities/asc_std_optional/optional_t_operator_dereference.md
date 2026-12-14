@@ -56,23 +56,27 @@ No parameters.
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; the object must be confirmed to be in the engaged state before accessing the value.
+### SIMT · Adjust a counter through a bound reference
+
+Input 1 binds the reference to a local work slot and 0 leaves it unbound. The referenced object outlives use of the optional. One thread handles each record. Input `[[1],[0]]` gives `[[6],[4]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-decltype(auto) example(int& value)
+__global__ void tile_optional_t_operator_dereference(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int&> reference(value);
-    return *reference;
-}
-
-bool verify_example()
-{
-    int value = 7;
-    int& result = example(value);
-    result = 9;
-    return &result == &value && value == 9;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    int scratch = 4;
+    asc::std::optional<int&> slot = raw ? asc::std::optional<int&>(scratch) : asc::std::optional<int&>{};
+    if (slot.has_value()) {
+        *slot += 2;
+    }
+    output[i] = scratch;
 }
 ```
 

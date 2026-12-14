@@ -63,25 +63,24 @@ size_t c16rtomb(char* output, char16_t value, mbstate_t* state) noexcept;
 
 ## Example
 
-The kernel writes 7 integers to `out` in global memory. The char16_t argument is one UTF-16 code unit. The char* points to a writable byte, and mbstate_t holds the conversion state. With the device’s fixed C locale, 0x7f is the last accepted value and writes one byte. The next value, 0x80, returns size_t(-1) and leaves the previous byte at 127. A null destination for ASCII A returns the length 1. Encoding the null character writes a single zero byte. On the device the range check still rejects 0x80 when both the output and state pointers are null. Expected output: `[1, 127, 1, 127, 1, 1, 1]`.
+### SIMT · Pack UTF-16 axis names into byte tags
+
+Each axis has one input code unit and one output byte. Initialize the byte to the replacement character, which the device preserves on failure. Input `[0x4e, 0x03b2, 0]` yields `[0x4e, 0x3f, 0]`, retaining the null character as a record value. Cover `count` records with a one-dimensional grid and use separate buffers.
 
 ```cpp
 #include <asc/std/cuchar>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cuchar_c16rtomb(__gm__ int* out)
+__global__ void pack_axis_units(const char16_t* units, char* tags, unsigned count)
 {
-    s::mbstate_t state{};
-    char byte = '?';
-    out[0] = static_cast<int>(s::c16rtomb(&byte, static_cast<char16_t>(0x7f), &state));
-    out[1] = static_cast<unsigned char>(byte);
-    const auto rejected = s::c16rtomb(&byte, static_cast<char16_t>(0x80), &state);
-    out[2] = rejected == static_cast<s::size_t>(-1);
-    out[3] = static_cast<unsigned char>(byte);
-    out[4] = static_cast<int>(s::c16rtomb(nullptr, u'A', &state));
-    out[5] = s::c16rtomb(&byte, static_cast<char16_t>(0), nullptr) == 1 && byte == 0;
-    out[6] = s::c16rtomb(nullptr, static_cast<char16_t>(0x80), nullptr) == static_cast<s::size_t>(-1);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char tag = '?';
+    asc::std::mbstate_t state{};
+    asc::std::c16rtomb(&tag, units[i], &state);
+    tags[i] = tag;
 }
 ```
 

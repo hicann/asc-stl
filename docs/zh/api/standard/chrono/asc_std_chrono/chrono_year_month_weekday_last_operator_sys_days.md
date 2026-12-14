@@ -57,16 +57,25 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条排程按顺序读取年、月、星期（周日为 0）。将规则解析为从纪元起的日序号，用于按日分区。 输入 [2024, 2, 4, 2025, 2, 5, 2025, 11, 0]，按行输出 [19782, 20147, 20422]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_year_month_weekday_last_operator_sys_days(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::year_month_weekday_last value{asc::std::chrono::year{2024}, asc::std::chrono::month{2}, asc::std::chrono::weekday_last{asc::std::chrono::weekday{4}}};
-    return static_cast<asc::std::chrono::sys_days>(value).time_since_epoch().count() == 19782;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int year = input[3 * row];
+    const unsigned month = static_cast<unsigned>(input[3 * row + 1]);
+    const unsigned weekday = static_cast<unsigned>(input[3 * row + 2]);
+    using Rule = asc::std::chrono::year_month_weekday_last;
+    Rule rule{asc::std::chrono::year{year} / asc::std::chrono::month{month} / asc::std::chrono::weekday{weekday}[asc::std::chrono::last]};
+    const auto dispatch = static_cast<asc::std::chrono::sys_days>(rule);
+    output[row] = static_cast<int>(dispatch.time_since_epoch().count());
 }
 ```
 

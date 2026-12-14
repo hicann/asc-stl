@@ -46,22 +46,30 @@ using ::intptr_t;
 
 ## 调用示例
 
-`out` 指向能容纳 2 个 `int` 的全局内存。将指向 Kernel 局部 int 的 void 指针存为 intptr_t，再转回 void 指针。往返后地址相等。该整数类型带符号，可表示 −1。预期写入 `[1, 1]`。
+### SIMT 编程：保存并使用行首地址
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。分段算子的描述符有一个有符号整数字段，用来保存输入行的起始地址。此处每行两个 `int32_t` 元素。第一个 Kernel 从 `2 × count` 项输入构建 `count` 个 `intptr_t` 地址，后续 Kernel 按这些描述符读每行首项。两次调用使用同一条流、同一个设备地址空间，输入缓冲区在第二次调用完成前保持有效。输入行 `[[3,8],[-2,5],[9,7],[0,4]]` 得到 `[3,-2,9,0]`。
 
 ```cpp
 #include <asc/std/cstdint>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_intptr_t(__gm__ int* out)
+__global__ void pack_row_starts(const asc::std::int32_t* rows, asc::std::intptr_t* starts, unsigned count)
 {
-    using T = s::intptr_t;
-    int sample = 7;
-    void* address = &sample;
-    T saved = reinterpret_cast<T>(address);
-    void* restored = reinterpret_cast<void*>(saved);
-    out[0] = restored == address;
-    out[1] = static_cast<T>(-1) < 0;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const void* first = rows + i * 2;
+    starts[i] = reinterpret_cast<asc::std::intptr_t>(first);
+}
+
+__global__ void gather_row_heads(const asc::std::intptr_t* starts, asc::std::int32_t* heads, unsigned count)
+{
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        const void* first = reinterpret_cast<const void*>(starts[i]);
+        heads[i] = *static_cast<const asc::std::int32_t*>(first);
+    }
 }
 ```
 

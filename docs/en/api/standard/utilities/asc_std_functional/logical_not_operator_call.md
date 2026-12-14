@@ -88,13 +88,27 @@ constexpr auto operator()(T1&& x) const noexcept(noexcept(!::asc::std::forward<T
 
 ## Example
 
-The following Host example checks the concrete results of the typed form and the transparent form separately.
+### SIMT programming: Invert validity flags
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-static_assert(asc::std::logical_not<int>{}(4) == (false));
-static_assert(asc::std::logical_not<>{}(4L) == (false));
+namespace functional_logical_not_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
+{
+    return asc::std::logical_not<int>{}(x);
+}
+}
+
+__global__ void apply_logical_not_operator_call(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_logical_not_operator_call::apply(input[i], parameter[i]);
+    }
+}
 ```
 
 ## Related APIs

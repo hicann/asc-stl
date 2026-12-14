@@ -62,19 +62,21 @@ namespace asc::std {
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. The const char* must point to a null-terminated sequence. The first null terminator is excluded from the length. Starting at the null itself gives zero, and starting at c gives one. Expected output: `[2, 0, 1]`.
+### SIMT programming: Measure label payloads
+
+Launch a one-dimensional grid covering `count` records, one record per active thread. Compute label lengths for subsequent compact storage. Each eight-byte input slot contains its terminator. The returned count excludes that terminator and any trailing padding. `["rgb","","mask"]` produces `[3,0,4]`.
 
 ```cpp
 #include <asc/std/cstring>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstring_strlen(__gm__ int* out)
+__global__ void measure_tensor_labels(const char* labels, asc::std::size_t* lengths, unsigned count)
 {
-    const char text[] = {'a', 'b', '\0', 'c', '\0'};
-    out[0] = static_cast<int>(s::strlen(text));
-    out[1] = static_cast<int>(s::strlen(text + 2));
-    out[2] = static_cast<int>(s::strlen(text + 3));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto label = labels + 8 * i;
+    lengths[i] = asc::std::strlen(label);
 }
 ```
 

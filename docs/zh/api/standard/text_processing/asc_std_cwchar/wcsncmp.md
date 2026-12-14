@@ -65,20 +65,21 @@ int wcsncmp(const wchar_t* left, const wchar_t* right, size_t count) noexcept;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 按两码元前缀分派
+
+每行两个可读码元，与目标前缀比较时将长度限制为 2。 一维网格每线程处理一行。输入 `[111,112,111,113]` 得到 `[1,0]`。
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(const wchar_t * left, const wchar_t * right, asc::std::size_t count)
+__global__ void match_prefix(const wchar_t* input, int* output, unsigned count)
 {
-    return asc::std::wcsncmp(left, right, count);
-}
-
-bool verify_example()
-{
-    return example(L"abc", L"abd", 2) == 0 && example(L"abc", L"abd", 3) < 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = asc::std::wcsncmp(input + 2 * i, L"op", 2) == 0;
 }
 ```
 

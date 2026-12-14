@@ -47,19 +47,78 @@ using offset_policy = scaled_accessor<ScalingFactor, typename NestedAccessor::of
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT programming: Read calibrated channel gains per record
+
+Each descriptor holds four real weights. Use twice the third weight for the channel gain. Each thread scales one record using its descriptor.
 
 ```cpp
 #include <asc/std/linalg>
-#include <asc/std/complex>
-#include <asc/std/type_traits>
 
-using Accessor = asc::std::linalg::scaled_accessor<float, asc::std::default_accessor<float>>;
-
-bool example()
+__global__ void mix_scaled_accessor_offset_policy(const float* tables, const float* samples,
+                              float* output, unsigned count)
 {
-    static_assert(asc::std::is_same_v<Accessor::offset_policy, Accessor>);
-    return true;
+    const auto chan = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (chan >= count) {
+        return;
+    }
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    float taps[] = {a, b, c, d};
+    using Base = asc::std::default_accessor<float>;
+    using Accessor = asc::std::linalg::scaled_accessor<float, Base>;
+    Accessor accessor(2.0f, Base{});
+    Accessor::offset_policy tail(accessor);
+    auto start = accessor.offset(taps, 2);
+    const float coefficient = tail.access(start, 0);
+    output[chan] = samples[chan] * coefficient;
+}
+```
+
+### SIMD programming: Reuse calibrated channel gains across a tile
+
+Each descriptor holds four real weights. Use twice the third weight for the channel gain. Each core reads one channel descriptor and scales eight contiguous samples by that coefficient in vector registers.
+
+```cpp
+#include <asc/std/linalg>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_scaled_accessor_offset_policy_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void mix_scaled_accessor_offset_policy_tile(__gm__ float* input, __gm__ float* tables,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned chan = block_idx;
+    const float a = tables[4 * chan];
+    const float b = tables[4 * chan + 1];
+    const float c = tables[4 * chan + 2];
+    const float d = tables[4 * chan + 3];
+    float taps[] = {a, b, c, d};
+    using Base = asc::std::default_accessor<float>;
+    using Accessor = asc::std::linalg::scaled_accessor<float, Base>;
+    Accessor accessor(2.0f, Base{});
+    Accessor::offset_policy tail(accessor);
+    auto start = accessor.offset(taps, 2);
+    const float coefficient = tail.access(start, 0);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * chan, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_scaled_accessor_offset_policy_tile(values, coefficient);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * chan, values, sizeof(values));
+    asc_sync();
 }
 ```
 

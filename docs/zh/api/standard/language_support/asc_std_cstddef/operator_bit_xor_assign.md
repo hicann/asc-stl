@@ -61,20 +61,25 @@ constexpr byte& operator^=(byte& lhs, byte rhs) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 2 个 `int`。两个操作数的类型都是 byte。结果 0xc3 表示仅一者置位的位。复合赋值修改 value，返回指向同一对象的引用。预期依次写入 `[195, 1]`。
+### SIMT 编程：将两次增量更新应用到掩码
+
+每个线程读取连续的三个字节，分别是原始掩码和两次变化掩码。每次用 `^=` 翻转指定的位，某一位连续翻转两次就恢复原值。输入 `[0x30, 0x05, 0x01]` 输出 `0x34`。
+
+按一维网格启动至少 `count` 个线程。输入有 `3 × count` 个元素，输出有 `count` 个元素，两者使用独立缓冲区。
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_operator_bit_xor_assign(__gm__ int* out)
+__global__ void apply_mask_delta(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte value{0xf0};
-    const s::byte mask{0x33};
-    s::byte& result = (value ^= mask);
-    out[0] = s::to_integer<int>(result);
-    out[1] = &result == &value;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::byte mask{input[3 * i]};
+    mask ^= asc::std::byte{input[3 * i + 1]};
+    mask ^= asc::std::byte{input[3 * i + 2]};
+    output[i] = asc::std::to_integer<unsigned char>(mask);
 }
 ```
 

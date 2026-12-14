@@ -36,22 +36,27 @@ Use `DBL_TRUE_MIN` without parentheses. On 950PR the expression has type `double
 
 ## Constraints
 
-The example compares `double` constants at compile time. The kernel stores the results as `int` values.
+The comparison threshold comes from the target floating-point format. The example specifies the layout of the encoded input.
 
 ## Example
 
-Run on one AI Core with space for two int values at out in global memory. The 950PR device compiler uses binary64 for double. At namespace scope the first check compares the macro with its exact hexadecimal value, `0x1p-1074`. The second confirms that it is positive and below the minimum positive normal. The kernel writes the two precomputed results. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Tag minimum-step entries in a quantization table
+
+A lookup table stores unsigned IEEE 754 magnitude encodings. Flag entries exactly one smallest positive step above zero so calibration can count values at the resolution limit. Integer comparison preserves the subnormal payload. On the tested 950PR configuration, input `[0x0, 0x1, 0x2, 0x10000000000000]` produces `[0, 1, 0, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool dbl_true_min_exact = DBL_TRUE_MIN == 0x1p-1074;
-constexpr bool dbl_true_min_range = DBL_TRUE_MIN > 0 && DBL_TRUE_MIN < DBL_MIN;
-
-extern "C" __global__ __vector__ void example_cfloat_dbl_true_min(__gm__ int* out)
+__global__ void check_dbl_true_min(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = dbl_true_min_exact;
-    out[1] = dbl_true_min_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr double boundary = static_cast<double>(DBL_TRUE_MIN);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] == encoding;
 }
 ```
 

@@ -63,14 +63,25 @@ Iterator/sentinel pairs must form valid ranges and output storage must be suffic
 
 ## Example
 
+### SIMT · Copy fixed-width features and record the count
+
+Store four features and use the returned output iterator to record their count in slot five. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[4, 0, 2, 4, 4], [1, 3, 2, 1, 4]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_copy(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3}, output[3]{};
-    auto result = asc::std::ranges::copy(values, output);
-    return result.in == values + 3 && result.out == output + 3 && output[1] == 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 5 * i;
+    const auto copied = asc::std::ranges::copy(values, dest);
+    dest[4] = static_cast<int>(copied.out - dest);
 }
 ```
 

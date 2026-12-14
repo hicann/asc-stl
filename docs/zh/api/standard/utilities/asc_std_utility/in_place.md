@@ -46,15 +46,25 @@ inline constexpr const in_place_t in_place;
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### SIMT · 直接构造工作区长度
+
+使用原位构造标签，将每个输入长度直接保存到 optional 的载荷中。 一维网格每线程处理一条。输入 `[[2],[8]]` 得到 `[[2],[8]]`。
 
 ```cpp
-#include <asc/std/type_traits>
 #include <asc/std/utility>
+#include <asc/std/cstddef>
+#include <asc/std/optional>
 
-auto value = asc::std::in_place;
-
-static_assert(asc::std::is_same_v<asc::std::remove_cv_t<decltype(value)>, asc::std::in_place_t>);
+__global__ void tile_utility_in_place(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    const asc::std::optional<int> extent(asc::std::in_place, raw);
+    output[i] = *extent;
+}
 ```
 
 ## 关联API

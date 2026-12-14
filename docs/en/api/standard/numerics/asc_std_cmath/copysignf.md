@@ -67,15 +67,23 @@ The return type is determined per prototype (`float`). Returns the value combini
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute restored signs on measured amplitudes
+
+Each SIMT thread processes one record. Example input [2, 0, 4] with second inputs [−1, 2, 1] yields approximately [-2, 0, 4].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_copysignf(const float* input, const float* reference, float* output, unsigned count)
 {
-    const auto result = asc::std::copysignf(2.0F, -1.0F);
-    return result == -2.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    const T y = reference[i];
+    output[i] = static_cast<T>(asc::std::copysignf(x,y));
 }
 ```
 

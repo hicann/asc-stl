@@ -47,26 +47,28 @@ The specialization matches the exact type. Both `const errc` and `errc&` select 
 
 ## Example
 
-Run on one AI Core with room for four ints in global memory at out. The exact errc type selects the specialization. Both int and const errc use the default. The last slot converts a specialized trait object to bool. Expected output: `[1, 0, 0, 1]`.
+### SIMT programming · select records that need a larger output buffer
+
+An upstream formatting operator writes one `asc::std::errc` per record. The next kernel builds a mask for a selected condition so matching records can be retried separately. The template uses `is_error_condition_enum` to constrain the condition type. This header already registers `errc`.
 
 ```cpp
+#include <asc/std/cstddef>
 #include <asc/std/system_error>
-#include <asc/std/type_traits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_system_error_is_error_condition_enum(__gm__ int* out)
+template<class Condition>
+__global__ void select_retry_records(const Condition* conditions, Condition target,
+                                     unsigned* retry, unsigned count)
 {
-    using Trait = s::is_error_condition_enum<s::errc>;
-    static_assert(s::is_same_v<Trait::value_type, bool>);
-    static_assert(s::is_same_v<Trait::type, s::true_type>);
-    static_assert(Trait{}() == Trait::value);
-    out[0] = s::is_error_condition_enum<s::errc>::value;
-    out[1] = s::is_error_condition_enum<int>::value;
-    out[2] = s::is_error_condition_enum<const s::errc>::value;
-    out[3] = static_cast<bool>(s::is_error_condition_enum<s::errc>{});
+    static_assert(asc::std::is_error_condition_enum<Condition>::value, "expected an error condition");
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    retry[i] = conditions[i] == target;
 }
 ```
+
+Instantiate with `asc::std::errc` and pass `asc::std::errc::value_too_large` as the target. Each thread in a one-dimensional grid owns one record. Both buffers contain `count` entries. Success, insufficient output space and an invalid argument produce `[0, 1, 0]`.
 
 ## Related APIs
 

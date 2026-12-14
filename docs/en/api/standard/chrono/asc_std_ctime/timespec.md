@@ -51,21 +51,28 @@ Store whole seconds in tv_sec and the remaining nanoseconds in tv_nsec. For a no
 
 ## Example
 
-The kernel writes 3 integers to `out` in global memory. On device tv_sec is time_t and tv_nsec is long. One nanosecond after 2 seconds and 999999999 nanoseconds is represented as 3 seconds and 0 nanoseconds. The example updates the fields explicitly. Expected output: `[2, 999999999, 3]`.
+### SIMT · Advance sample timestamps by 250 milliseconds
+
+Each input is a millisecond within the same second, from 0 to 999. Add 250 milliseconds, normalize, and output seconds and residual milliseconds. `[0, 749, 750, 999]` produces `[10,250, 10,999, 11,0, 11,249]`.
 
 ```cpp
 #include <asc/std/ctime>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ctime_timespec(__gm__ int* out)
+__global__ void normalize_deadlines(const int* input, int* output, unsigned count)
 {
-    s::timespec stamp{2, 999999999L};
-    out[0] = static_cast<int>(stamp.tv_sec);
-    out[1] = static_cast<int>(stamp.tv_nsec);
-    stamp.tv_sec += 1;
-    stamp.tv_nsec = 0;
-    out[2] = static_cast<int>(stamp.tv_sec);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    asc::std::timespec deadline{10, static_cast<long>(input[i]) * 1000000L};
+    deadline.tv_nsec += 250000000L;
+    if (deadline.tv_nsec >= 1000000000L) {
+        ++deadline.tv_sec;
+        deadline.tv_nsec -= 1000000000L;
+    }
+    output[2 * i] = static_cast<int>(deadline.tv_sec);
+    output[2 * i + 1] = static_cast<int>(deadline.tv_nsec / 1000000L);
 }
 ```
 

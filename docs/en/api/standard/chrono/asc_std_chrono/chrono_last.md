@@ -44,16 +44,20 @@ inline constexpr const last_spec last;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+Obtain the final February day for settlement in each supplied year. Inputs [2024, 2025] produce [29, 28] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_last(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::month_day_last value = chrono::month{5} / chrono::last;
-    return static_cast<unsigned>(value.month()) == 5;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const auto close = asc::std::chrono::year{input[row]} / asc::std::chrono::February / asc::std::chrono::last;
+    output[row] = static_cast<unsigned>(close.day());
 }
 ```
 

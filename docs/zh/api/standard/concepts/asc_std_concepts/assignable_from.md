@@ -63,18 +63,31 @@ Lhs 给出赋值目标的引用类型，Rhs 是右侧表达式的类型。
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 3 个 `int`。short 可赋给 int 左值，赋值表达式返回 int&。const int& 不能接收新值，普通 int 类型也不满足左值引用要求。预期写入 `[1, 0, 0]`。
+### SIMT 编程：缩放前加载窄值
+
+一维网格逐项处理两组整数数据。泛型处理函数在编译期检查其操作对该实例类型成立，内核写回每项计算结果。 示例中所有窄格式值均位于 short 的表示范围内。
 
 ```cpp
 #include <asc/std/concepts>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_concepts_assignable_from(__gm__ int* out)
+namespace concept_assignable_from {
+template<class T>
+CANN_ASC_STL_API T select(T x, T y)
 {
-    out[0] = s::assignable_from<int&, short>;
-    out[1] = s::assignable_from<const int&, int>;
-    out[2] = s::assignable_from<int, int>;
+    static_assert(asc::std::assignable_from<T&, short>);
+    T value{};
+    value = static_cast<short>(x);
+    return value;
+}
+}
+
+__global__ void apply_assignable_from(const int* left, const int* right,
+                          int* result, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        result[i] = concept_assignable_from::select(left[i], right[i]);
+    }
 }
 ```
 

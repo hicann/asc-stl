@@ -6,28 +6,30 @@
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt",
+      "sdk": "asc"
     },
     "eilseq.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "erange.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "simt"
     },
     "errno.md": {
       "standards": [
         17,
         20
       ],
-      "mode": "simd"
+      "mode": "host",
+      "expression": "parse_tile_width(\"64\") == 64 && parse_tile_width(\"64x\") == 0 && parse_tile_width(\"999999999999999999999999999999\") == 0"
     }
   }
 }

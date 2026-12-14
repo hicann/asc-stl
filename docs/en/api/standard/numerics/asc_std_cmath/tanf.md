@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the tangent; real
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute slopes from orientation angles
+
+Each SIMT thread processes one record. Example input [-0.5, 0, 0.5] yields approximately [-0.5463, 0, 0.5463].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_tanf(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::tanf(0.0F);
-    return result == 0.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(asc::std::tanf(x));
 }
 ```
 

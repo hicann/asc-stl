@@ -67,19 +67,24 @@ template<typename T> [[nodiscard]] constexpr add_const_t<T>& as_const(T& value) 
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT · Read layout fields through a const reference
+
+After initializing the layout, read its stride and row via a const reference. One thread handles each record. Input `[[2,8],[5,4]]` gives `[[16],[20]]`.
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_utility_as_const(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    auto&& reference = asc::std::as_const(value);
-    static_assert(asc::std::is_same_v<decltype(reference), const int&>);
-    // Check the reference while value is still alive; the function only returns a boolean value.
-    return &reference == &value && reference == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    auto layout = asc::std::make_pair(row[0], row[1]);
+    const auto& view = asc::std::as_const(layout);
+    output[i] = view.first * view.second;
 }
 ```
 

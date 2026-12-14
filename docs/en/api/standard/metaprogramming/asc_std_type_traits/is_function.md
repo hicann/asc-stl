@@ -44,21 +44,34 @@ template<class T> struct is_function;
 
 - Provides the trait class and its corresponding _v helper form.
 
+A rejected instantiation is `asc::std::is_function_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### SIMT programming: Bind a scalar calibration function
+
+A one-dimensional grid distributes paired inputs. One active thread reads both values at the same position and writes the bias-corrected residual. The type requirement is checked at instantiation.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+namespace traits_is_function {
+CANN_ASC_STL_API int subtract(int a, int b) { return a - b; }
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
 {
-    // Positive example: a function type
-    static_assert(asc::std::is_function<void(int)>::value);
-    static_assert(asc::std::is_function_v<int(double)>);
-    // Counterexample: neither a function pointer nor int is a function type
-    static_assert(!asc::std::is_function_v<void(*)(int)>);
-    static_assert(!asc::std::is_function_v<int>);
+    static_assert(asc::std::is_function<decltype(subtract)>::value);
+    return subtract(x, y);
+}
+}
+
+__global__ void run_is_function(const int* left, const int* right,
+                          int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_is_function::evaluate(left[i], right[i]);
+    }
 }
 ```
 

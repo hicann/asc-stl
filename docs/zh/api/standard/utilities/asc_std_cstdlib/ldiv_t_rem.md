@@ -46,21 +46,23 @@ long rem;
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 3 个 `int`。函数接收两个 long，返回 ldiv_t 对象，成员 quot 与 rem 都是 long。非零余数的符号取决于被除数，因此 7 除以 −3 余 1，−7 除以 3 余 −1，整除时余数为 0。预期写入 `[1, -1, 0]`。
+### SIMT · 提取传输条带内的字节偏移
+
+对每个非负字节地址偏移，用 `rem` 求它在 32 字节条带内的位置。一维网格每线程处理一项。对输入 `[31, 32, 64, 67]`，连续输出 `[31, 0, 0, 3]`。
 
 ```cpp
 #include <asc/std/cstdlib>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdlib_ldiv_t_rem(__gm__ int* out)
+__global__ void stripe_offset(const int* input, int* output, unsigned count)
 {
-    const s::ldiv_t r0 = s::ldiv(7L, -3L);
-    const s::ldiv_t r1 = s::ldiv(-7L, 3L);
-    const s::ldiv_t r2 = s::ldiv(6L, 3L);
-    out[0] = static_cast<int>(r0.rem);
-    out[1] = static_cast<int>(r1.rem);
-    out[2] = static_cast<int>(r2.rem);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const long position = input[i];
+    const asc::std::ldiv_t location = asc::std::ldiv(position, 32L);
+    output[i] = static_cast<int>(location.rem);
 }
 ```
 

@@ -44,20 +44,36 @@ template<class T> struct has_virtual_destructor;
 
 - Provides the trait class and the _v helper form.
 
+A rejected instantiation is `asc::std::has_virtual_destructor_v<int>`, whose value is false.
+
 ## Example
 
-The following Host snippet verifies the result of the type trait on this page with concrete type arguments and `static_assert`.
+### Host programming: Manage Host calibration policies
+
+Check the policy interface before building the operator on the Host, then invoke a concrete calibration policy through its base.
 
 ```cpp
 #include <asc/std/type_traits>
 
-void use_trait()
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
 {
-    struct Base { virtual ~Base() = default; }; // local type with a virtual destructor
-    static_assert(asc::std::has_virtual_destructor<Base>::value);
-    static_assert(asc::std::has_virtual_destructor_v<Base>);
-    // Counterexample: int has no virtual destructor
-    static_assert(!asc::std::has_virtual_destructor_v<int>);
+    struct Cache final : Policy {
+        explicit Cache(int& count) : destroyed(&count) {}
+        ~Cache() override { ++*destroyed; }
+        int apply(int x) const override { return x; }
+        int* destroyed;
+    };
+    static_assert(asc::std::has_virtual_destructor<Policy>::value);
+    int destroyed = 0;
+    Policy* cached = new Cache(destroyed);
+    const int output = cached->apply(7);
+    delete cached;
+    return output == 7 && destroyed == 1;
 }
 ```
 

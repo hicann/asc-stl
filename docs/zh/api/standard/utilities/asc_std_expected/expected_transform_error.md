@@ -83,22 +83,25 @@ constexpr auto transform_error(Fun&& function) const&&;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 映射到算子状态码
+
+将局部错误号加 100 映射到算子状态表。成功记录输出原始长度。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[4],[-102]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_transform_error(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(asc::std::unexpect, 3);
-    auto next = value.transform_error([](int error) { return error + 1; });
-    return next;
-}
-
-bool verify_example()
-{
-    const auto result = example();
-    return !result.has_value() && result.error() == 4;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    const auto mapped = extent.transform_error([](unsigned error) { return 100u + error; });
+    output[i] = mapped ? *mapped : -static_cast<int>(mapped.error());
 }
 ```
 

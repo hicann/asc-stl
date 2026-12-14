@@ -52,14 +52,26 @@ When each field is convertible, the result can be converted by copying an lvalue
 
 ## Example
 
+### SIMT · Publish the written prefix and its length
+
+Use the returned output position to publish the valid prefix. The first four slots hold data padded with -1, and the last stores the written count. Use one thread per row in a one-dimensional grid. Input rows `[4, 0, 2, 4], [1, 3, 2, 1]` produce `[8, 0, 4, 8, 4], [2, 6, 4, 2, 4]`.
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void consume_unary_transform_result(const int* input, int* output, unsigned count)
 {
-    int source[1]{}, output[1]{};
-    asc::std::ranges::unary_transform_result<int*, int*> result{source, output};
-    return result.in == source && result.out == output;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 5 * i;
+    const asc::std::ranges::unary_transform_result<int*, int*> converted =
+        asc::std::ranges::transform(values, dest, [](int x) { return 2 * x; });
+    dest[4] = static_cast<int>(converted.out - dest);
 }
 ```
 

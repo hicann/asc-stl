@@ -65,16 +65,38 @@ T exchange(T value, memory_order order = memory_order_seq_cst) noexcept;
 
 ## Example
 
-The following Host snippet demonstrates the atomic operation; device-side objects must be placed in a valid memory space as specified on this page.
+### SIMT programming: Replace the active tile identifier
+
+Threads 0 and 1 update the same global state in successive rounds. The first two outputs are the values before each update and the last is the final state. Input [1,4,8] gives [1,4,8].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-bool example()
+__global__ void atomic_exchange_member_function_kernel(const int* input, int* output, void* storage)
 {
-    asc::std::atomic<int> value{5};
-    const auto before = value.exchange(3, asc::std::memory_order_relaxed);
-    return before == 5 && value.load() == 3;
+    using Cell = asc::std::atomic<int>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane == 0) {
+        output[0] = cell->exchange(input[1]);
+    }
+    asc_syncthreads();
+    if (lane == 1) {
+        output[1] = cell->exchange(input[2], asc::std::memory_order_relaxed);
+        output[2] = cell->load();
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
 }
 ```
 

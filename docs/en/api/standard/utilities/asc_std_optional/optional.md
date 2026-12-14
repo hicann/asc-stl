@@ -61,19 +61,26 @@ template<class T> class optional<T&>;
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Store an optional tile extent
+
+A negative input means unspecified. Use eight in that case. One thread handles each record. Input `[[0],[4],[-1]]` gives `[[0],[4],[8]]`.
 
 ```cpp
 #include <asc/std/optional>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_optional_(const int* input, int* output, unsigned count)
 {
-    asc::std::optional<int> value;
-    const bool initially_empty = !value.has_value();
-    value.emplace(7);
-    const bool stored = value.has_value() && *value == 7;
-    value.reset();
-    return initially_empty && stored && !value.has_value();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    asc::std::optional<int> extent;
+    if (raw >= 0) {
+        extent.emplace(raw);
+    }
+    output[i] = extent.value_or(8);
 }
 ```
 

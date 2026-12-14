@@ -48,13 +48,31 @@ using type = make_unsigned_t<T>;
 
 ## 调用示例
 
-以下Host示例使用独立的预期类型或值检查接口结果。
+### SIMT 编程：提取无符号通道掩码
+
+一维网格分摊左右输入。每个有效线程读取同一位置的两个数值，写回按位与的结果。
 
 ```cpp
 #include <asc/std/type_traits>
 
-using result_type = typename asc::std::make_unsigned<int>::type;
-static_assert(asc::std::is_same_v<result_type, unsigned int>);
+namespace traits_make_unsigned_type {
+template<class T>
+CANN_ASC_STL_API T evaluate(T x, T y)
+{
+    using Code = typename asc::std::make_unsigned<int>::type;
+    const Code block = static_cast<Code>(x);
+    return block & static_cast<Code>(y);
+}
+}
+
+__global__ void run_make_unsigned_type(const unsigned* left, const unsigned* right,
+                          unsigned* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = traits_make_unsigned_type::evaluate(left[i], right[i]);
+    }
+}
 ```
 
 ## 关联API

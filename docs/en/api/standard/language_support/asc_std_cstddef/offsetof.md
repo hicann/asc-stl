@@ -44,16 +44,28 @@ Use a standard-layout type and a non-static data member other than a bit-field. 
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. The macro takes the standard-layout type Pair and a member name. Offsets are in bytes. The first int starts at zero, and the second follows one int later. Expected output in order: `[0, 1]`.
+### SIMT programming: Read channel IDs from fixed-size records
+
+The input stores consecutive records with the layout of `ChannelRecord`, which has two single-byte fields. One thread locates its record using `sizeof` and the channel field using `offsetof`. It reads the field as a byte. Input `[9, 2, 7, 4]` represents two records and gives channel IDs `[2, 4]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `2 × count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-extern "C" __global__ __vector__ void example_offsetof(__gm__ int* out)
+struct ChannelRecord {
+    unsigned char tag;
+    unsigned char channel;
+};
+
+__global__ void extract_channel_id(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    struct Pair { int first; int second; };
-    out[0] = offsetof(Pair, first);
-    out[1] = offsetof(Pair, second) == sizeof(int);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto base = i * sizeof(ChannelRecord);
+    output[i] = input[base + offsetof(ChannelRecord, channel)];
 }
 ```
 

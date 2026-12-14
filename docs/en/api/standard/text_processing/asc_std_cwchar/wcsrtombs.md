@@ -67,23 +67,25 @@ size_t wcsrtombs(char* destination, const wchar_t** source, size_t count, mbstat
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT · Size a wide tag before export
+
+Append a terminator to at most two code units. Query the byte count with a null destination, writing -1 for invalid wide input. Use a one-dimensional grid, one thread per record. `[65,0,65,66,65,9733]` gives `[1,2,-1]`.
 
 ```cpp
 #include <asc/std/cwchar>
 #include <asc/std/cstddef>
 
-decltype(auto) example(char * destination, const wchar_t ** source, asc::std::size_t count, asc::std::mbstate_t * state)
+__global__ void size_wide_export(const int* input, int* output, unsigned count)
 {
-    return asc::std::wcsrtombs(destination, source, count, state);
-}
-
-bool verify_example()
-{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const wchar_t label[] = {static_cast<wchar_t>(input[2 * i]), static_cast<wchar_t>(input[2 * i + 1]), 0};
+    const wchar_t* next = label;
     asc::std::mbstate_t state{};
-    const wchar_t* source = L"AB";
-    char output[4] = {};
-    return example(output, &source, 4, &state) == 2 && source == nullptr && output[0] == 'A' && output[1] == 'B' && output[2] == 0;
+    const auto bytes = asc::std::wcsrtombs(nullptr, &next, 0, &state);
+    output[i] = bytes == static_cast<asc::std::size_t>(-1) ? -1 : static_cast<int>(bytes);
 }
 ```
 

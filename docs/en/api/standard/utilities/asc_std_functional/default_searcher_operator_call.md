@@ -61,23 +61,34 @@ template<class ForwardIterator2> asc::std::pair<ForwardIterator2, ForwardIterato
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete types; the input ranges and objects must remain valid while in use.
+### SIMT programming: Locate a channel-tag sequence
+
+A packed input word stores four four-bit tags from low to high. Find adjacent A and B tags. Return a starting index or four when absent.
 
 ```cpp
 #include <asc/std/functional>
 
-decltype(auto) example(int* pattern, int* values)
+namespace functional_default_searcher_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    asc::std::default_searcher<int*> searcher(pattern, pattern + 2);
-    return searcher(values, values + 4);
+    const unsigned word = static_cast<unsigned>(x);
+    unsigned tags[4];
+    for (unsigned j = 0; j < 4; ++j) {
+        tags[j] = (word >> (4 * j)) & 15u;
+    }
+    const unsigned marker[] = {10, 11};
+    const asc::std::default_searcher<const unsigned*> search(marker, marker + 2);
+    const auto match = search(tags, tags + 4);
+    return static_cast<int>(match.first - tags);
+}
 }
 
-bool verify_example()
+__global__ void apply_default_searcher_operator_call(const int* input, const int* parameter, int* output, unsigned count)
 {
-    int pattern[] = {2, 3};
-    int values[] = {1, 2, 3, 4};
-    const auto result = example(pattern, values);
-    return result.first == values + 1 && result.second == values + 3;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_default_searcher_operator_call::apply(input[i], parameter[i]);
+    }
 }
 ```
 

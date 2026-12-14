@@ -67,15 +67,22 @@ The return type is determined per prototype (`float`). Returns the base-2 logari
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute information content
+
+Each SIMT thread processes one record. Example input [0.25, 0.5, 1] yields approximately [2, 1, -0].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_log2f(const float* input, float* output, unsigned count)
 {
-    const auto result = asc::std::log2f(8.0F);
-    return result == 3.0F;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    output[i] = static_cast<T>(-asc::std::log2f(x));
 }
 ```
 

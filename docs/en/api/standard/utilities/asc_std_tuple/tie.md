@@ -66,18 +66,24 @@ template<class ...T> [[nodiscard]] constexpr tuple<T&...> tie(T&... values) noex
 
 ## Example
 
-The following Host example checks the result while the referenced object is still alive.
+### SIMT · Unpack two channel indices
+
+Assign tuple fields to two existing locals before computing a row-major coordinate. One thread handles each record. Input `[[1,2],[3,0]]` gives `[[6],[12]]`.
 
 ```cpp
 #include <asc/std/tuple>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_tie(const int* input, int* output, unsigned count)
 {
-    int left = 3;
-    int right = 5;
-    auto selected = asc::std::tie(left, right);
-    asc::std::get<0>(selected) = 7;
-    return left == 7 && asc::std::get<1>(selected) == 5;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int y{}, x{};
+    asc::std::tie(y, x) = asc::std::make_tuple(row[0], row[1]);
+    output[i] = 4 * y + x;
 }
 ```
 

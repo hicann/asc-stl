@@ -60,25 +60,25 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The function takes an int code representable by unsigned char. Lowercase letters start at a and end at z. The opening brace immediately after z is punctuation. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT programming · mark word boundaries in a camel-case name
+
+The input is one contiguous ASCII name. Mark an uppercase letter when the previous byte is lowercase. The first byte has no predecessor and receives zero. Cover `count` items with a one-dimensional grid. The input has `count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_islower(__gm__ int* out)
+__global__ void mark_camel_boundaries(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::islower('a') != 0;
-    out[1] = s::islower('z') != 0;
-    out[2] = s::islower('{') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[3] = s::islower(high_byte) != 0;
-    out[4] = s::islower(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = i != 0 && asc::std::islower(input[i - 1]) && asc::std::isupper(input[i]);
 }
 ```
 
+`"myGPU"` → `[0, 0, 1, 0, 0]`.
 
 ## Related APIs
 

@@ -49,16 +49,39 @@ using storage_type = asc::std::atomic<int>::storage_type;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### SIMT programming: Track the valid tile-element count
+
+A static assertion checks that the atomic storage can represent the public value type. Access the shared count through `atomic<int>`. Two tiles contribute their valid element counts to the same initialized counter. Input [2,3,5] gives [10].
+
+Launch one one-dimensional block of 32 threads. Provide separate global storage sized to sizeof(Cell) and aligned to alignof(Cell). Thread 0 constructs the object before the block synchronizes and begins using it.
 
 ```cpp
 #include <asc/std/atomic>
-#include <type_traits>
-#include <cstddef>
-#include <utility>
+#include <asc/std/new>
+#include "simt_api/asc_simt.h"
 
-using alias_type = typename asc::std::atomic<int>::storage_type;
-static_assert(::std::is_same_v<alias_type, __INT32_TYPE__>);
+__global__ void atomic_storage_type_kernel(const int* input, int* output, void* storage)
+{
+    using Cell = asc::std::atomic<int>;
+    static_assert(sizeof(Cell::storage_type) >= sizeof(Cell::value_type));
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Cell{input[0]};
+    }
+    asc_syncthreads();
+    auto* cell = static_cast<Cell*>(storage);
+    if (lane < 2) {
+        cell->fetch_add(input[lane + 1], asc::std::memory_order_relaxed);
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        output[0] = static_cast<int>(cell->load(asc::std::memory_order_relaxed));
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        cell->~Cell();
+    }
+}
 ```
 
 ## Related APIs

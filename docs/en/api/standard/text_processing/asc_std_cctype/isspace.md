@@ -60,26 +60,25 @@ Pass an int holding EOF or a value representable as unsigned char. Convert a pos
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. The function takes an int code representable by unsigned char. The control codes from tab through carriage return and the space character count as whitespace. The exclamation mark is graphical. The last inputs are byte 0xff promoted to int (255) and the end-of-input marker EOF. Neither is a member of this class. Expected output: `[1, 1, 1, 0, 0, 0]`.
+### SIMT programming · mark word starts after whitespace
+
+Split one contiguous ASCII byte sequence on whitespace. Mark a non-whitespace byte if it starts the input or follows whitespace. A thread may read its predecessor across a block boundary. Cover `count` items with a one-dimensional grid. The input has `count` bytes. Use a separate output of `count` bytes.
 
 ```cpp
 #include <asc/std/cctype>
-#include <stdio.h>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cctype_isspace(__gm__ int* out)
+__global__ void mark_word_starts(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    out[0] = s::isspace('\t') != 0;
-    out[1] = s::isspace('\r') != 0;
-    out[2] = s::isspace(' ') != 0;
-    out[3] = s::isspace('!') != 0;
-    const int high_byte = static_cast<unsigned char>(0xff);
-    out[4] = s::isspace(high_byte) != 0;
-    out[5] = s::isspace(EOF) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    output[i] = !asc::std::isspace(input[i]) && (i == 0 || asc::std::isspace(input[i - 1]));
 }
 ```
 
+`"a \tb\nc"` → `[1, 0, 0, 1, 0, 1]`.
 
 ## Related APIs
 

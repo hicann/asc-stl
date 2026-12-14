@@ -46,23 +46,59 @@ using atto = ratio<1LL, 1000000000000000000LL>;
 
 ## 调用示例
 
-单核调用时，`out` 至少容纳 5 个 `int`。atto 是一个比例类型，表示一个带此前缀的单位等于 基本单位的 1/1000000000000000000。分子和分母可直接按 intmax_t 比较，最后用 1 除以该比例，验证反向换算系数为 1000000000000000000/1。比较两个实际前缀：一个 femto 单位等于 1000 个 atto 单位；后两项写出该换算比例的分子、分母。预期写入 `[1, 1, 1, 1000, 1]`。
+### SIMT 编程：将 atto 单位换算为 femto 单位
+
+每项数据表示以 atto 为前缀的秒量。两个比例类型在编译期相除，得到转换为 femto 单位的有理系数 1/1000。 一维网格覆盖实际元素数，尾部线程直接返回。
 
 ```cpp
 #include <asc/std/ratio>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_ratio_atto(__gm__ int* out)
+__global__ void apply_atto(const float* input, float* output, unsigned count)
 {
-    using scale = s::atto;
-    using reciprocal = s::ratio_divide<s::ratio<1>, scale>;
-    out[0] = scale::num == 1LL;
-    out[1] = scale::den == 1000000000000000000LL;
-    out[2] = reciprocal::num == 1000000000000000000LL && reciprocal::den == 1LL;
-    using between = s::ratio_divide<s::femto, s::atto>;
-    out[3] = between::num;
-    out[4] = between::den;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    using scale = asc::std::ratio_divide<asc::std::atto, asc::std::femto>;
+    constexpr float factor = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    output[i] = input[i] * factor;
+}
+```
+
+### SIMD 编程：将 atto 单位换算为 femto 单位的连续块处理
+
+每项数据表示以 atto 为前缀的秒量。两个比例类型在编译期相除，得到转换为 femto 单位的有理系数 1/1000。 每核一次将 8 个 float 搬入本地缓冲区，在向量寄存器内乘以同一系数。
+
+```cpp
+#include <asc/std/ratio>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void scale_atto_tile(__ubuf__ float* values, float gain)
+{
+    unsigned n = 8;
+    vector_bool active = asc_update_mask_b32(n);
+    vector_float x, scaled;
+    asc_loadalign(x, values);
+    asc_mul_scalar(scaled, x, gain, active);
+    asc_storealign(values, scaled, active);
+}
+
+__global__ __vector__ void apply_atto_tile(__gm__ float* input,
+                                           __gm__ float* output)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    using scale = asc::std::ratio_divide<asc::std::atto, asc::std::femto>;
+    constexpr float gain = static_cast<float>(scale::num) / static_cast<float>(scale::den);
+    __ubuf__ float values[8];
+    asc_copy_gm2ub(values, input + 8 * tile, sizeof(values));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    scale_atto_tile(values, gain);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * tile, values, sizeof(values));
+    asc_sync();
 }
 ```
 

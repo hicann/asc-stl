@@ -91,16 +91,23 @@ The return type is determined per prototype (`float`, `Tp`). Returns the IEEE re
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### SIMT programming: Compute residuals about the nearest cycle
+
+Each SIMT thread processes one record. Example input [-3.5, 0, 3.5] yields approximately [0.5, 0, -0.5].
 
 ```cpp
 #include <asc/std/cmath>
 
-bool example()
+__global__ void calculate_remquo(const float* input, float* output, unsigned count)
 {
-    int quotient = 0;
-    const auto remainder = asc::std::remquo(5.0F, 2.0F, &quotient);
-    return remainder == 1.0F && quotient > 0 && (quotient & 7) == 2;
+    using T = float;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const T x = input[i];
+    int quotient;
+    output[i] = static_cast<T>(asc::std::remquo(x,T(2),&quotient));
 }
 ```
 

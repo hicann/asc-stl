@@ -46,18 +46,51 @@ byte is a scoped enumeration with unsigned char as its underlying type. Use bitw
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 2 `int`. Initialize a byte with 0x21. Its integer value is 33 and its size is one byte. Expected output in order: `[33, 1]`.
+### SIMT programming: Decode a pixel flag byte
+
+Each pixel has a raw status byte. Bit 0 marks a valid pixel and bit 1 marks saturation. A thread reads one pixel as `asc::std::byte` and writes 1 only if it is valid and unsaturated. Input `[0x01, 0x03, 0x00, 0x81]` produces `[1, 0, 0, 1]`.
+
+Launch a one-dimensional grid with at least `count` threads. Use separate buffers with `count` input elements and `count` output elements.
 
 ```cpp
 #include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_byte(__gm__ int* out)
+__global__ void decode_pixel_flags(const unsigned char* input, unsigned char* output, unsigned count)
 {
-    s::byte flags{0x21};
-    out[0] = s::to_integer<int>(flags);
-    out[1] = sizeof(flags);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::byte flags{input[i]};
+    const asc::std::byte relevant = flags & asc::std::byte{0x03};
+    output[i] = relevant == asc::std::byte{0x01} ? 1 : 0;
+}
+```
+
+### SIMD programming: Select tiles for copying with a single byte
+
+Launch up to eight cores, one per tile of eight unsigned values. The input and zero-initialized output are separately allocated and 32-byte aligned. The control code interprets `selected` as a bitmap. Only cores with a set bit copy their tile. With three cores and `0x05`, tiles 0 and 2 receive the input values and tile 1 stays zero.
+
+```cpp
+#include <asc/std/cstddef>
+#include "c_api/asc_simd.h"
+
+__global__ __vector__ void copy_selected_tiles(__gm__ unsigned* input, __gm__ unsigned* output,
+                                              unsigned char selected)
+{
+    asc_init();
+    const unsigned tile = block_idx;
+    const asc::std::byte enabled{selected};
+    if (tile >= 8 || (enabled & (asc::std::byte{1} << tile)) == asc::std::byte{}) {
+        return;
+    }
+    constexpr unsigned width = 8;
+    __ubuf__ unsigned row[width];
+    asc_copy_gm2ub(row, input + tile * width, sizeof(row));
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + tile * width, row, sizeof(row));
+    asc_sync();
 }
 ```
 

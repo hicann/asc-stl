@@ -81,17 +81,23 @@ Member of: [`asc::std::chrono::weekday`](chrono_weekday.md).
 
 ## Example
 
-The following Host snippet demonstrates the call with concrete date or time types; the values must satisfy the constraints on this page.
+Each schedule record supplies weekday in that order. Build the second-occurrence and last-occurrence rules. Emit the first rule’s index and the last rule’s weekday. Inputs [4, 5, 0] produce [2, 4, 2, 5, 2, 0] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_weekday_operator_subscript(const int* input, int* output, unsigned count)
 {
-    namespace chrono = asc::std::chrono;
-    chrono::weekday value{3};
-    const auto second = value[2];
-    return second.weekday().c_encoding() == 3 && second.index() == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const unsigned weekday = static_cast<unsigned>(input[row]);
+    using Rule = asc::std::chrono::weekday;
+    Rule rule{asc::std::chrono::weekday{weekday}};
+    output[2 * row] = rule[2].index();
+    output[2 * row + 1] = rule[asc::std::chrono::last].weekday().c_encoding();
 }
 ```
 

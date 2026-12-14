@@ -60,23 +60,29 @@ Pass a wide character value as wint_t, or the sentinel WEOF. On the Host an ordi
 
 ## Example
 
-For a single-core launch, `out` must hold at least 5 `int` values. The device uses the C locale and takes a wint_t value. Digits and letters both count as alphanumeric. The colon immediately after '9' is punctuation. The WEOF input marks the end of input and yields false. The extra input is the valid non-ASCII wide character U+00E9. The fixed device C locale returns zero for it. Expected output: `[1, 1, 0, 0, 0]`.
+### SIMT · validate four-byte feature keys
+
+All four symbols must be ASCII letters or digits. Each item contains 4 wide character values of type `wint_t`. Each thread processes one item under the fixed device C locale. Input code units `[65, 57, 122, 48, 946, 95, 55, 51, 48, 48, 49, 50]` yield `[1, 0, 1]`.
 
 ```cpp
 #include <asc/std/cwctype>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cwctype_iswalnum(__gm__ int* out)
+__global__ void wide_valid_feature_keys(const asc::std::wint_t* input, int* output, unsigned count)
 {
-    out[0] = s::iswalnum(L'0') != 0;
-    out[1] = s::iswalnum(L'z') != 0;
-    out[2] = s::iswalnum(L':') != 0;
-    out[3] = s::iswalnum(WEOF) != 0;
-    out[4] = s::iswalnum(0xe9u) != 0;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    for (unsigned j = 0; j < 4; ++j) {
+        if (!asc::std::iswalnum(input[4 * i + j])) {
+            output[i] = 0;
+            return;
+        }
+    }
+    output[i] = 1;
 }
 ```
-
 
 ## Related APIs
 

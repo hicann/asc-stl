@@ -47,16 +47,34 @@ struct to_chars_result;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### SIMT programming: Append a separator to a numeric key
+
+One thread builds a four-character key from a row ID in 0–999. It reserves up to three characters for decimal digits. The result’s `ptr` locates the end of those digits, where the thread appends a colon before padding with spaces. IDs `[7, 42, 123]` give `["7:  ", "42: ", "123:"]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void make_record_keys(const unsigned* ids, char* keys, unsigned count)
 {
-    char text[4] = {};
-    asc::std::to_chars_result result = asc::std::to_chars(text, text + 4, 42);
-    return result.ec == asc::std::errc{} && result.ptr == text + 2 && text[0] == '4' && text[1] == '2';
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    char* first = keys + 4 * i;
+    const asc::std::to_chars_result r = asc::std::to_chars(first, first + 3, ids[i]);
+    if (r.ec == asc::std::errc{}) {
+        *r.ptr = ':';
+        for (char* p = r.ptr + 1; p != first + 4; ++p) {
+            *p = ' ';
+        }
+    } else {
+        for (unsigned col = 0; col < 4; ++col) {
+            first[col] = '*';
+        }
+    }
 }
 ```
 

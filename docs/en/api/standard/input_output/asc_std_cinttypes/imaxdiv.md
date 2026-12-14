@@ -59,29 +59,29 @@ Exclude the minimum intmax_t divided by −1, whose quotient cannot be represent
 
 ## Example
 
-For a single-core launch, `out` must hold at least 6 `int` values. Both arguments are intmax_t. The quotients for −17/5 and 17/(−5) truncate toward zero to −3. The remainders are −2 and 2. ASC-STL replaces a zero divisor with one, so (7, 0) returns quotient seven and remainder zero. Expected output: `[-3, -2, -3, 2, 7, 0]`.
+### SIMT programming: recover row and column from a pixel index
+
+For an image stored in row-major order, dividing a nonnegative pixel index by the image width gives the row in the quotient and the column in the remainder. Each thread reads a valid index, calls `imaxdiv` once and writes to `rows` and `columns`. Each of the three buffers holds `count` elements. A one-dimensional grid covers all indices.
+
+`width` is positive. With indices `[0, 4, 5, 13]` and width 5, the rows are `[0, 0, 1, 2]` and the columns are `[0, 4, 0, 3]`. If zero width is supplied, threads return without updating either output.
 
 ```cpp
 #include <asc/std/cinttypes>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cinttypes_imaxdiv(__gm__ int* out)
+__global__ void locate_pixels(const asc::std::intmax_t* indices, asc::std::intmax_t* rows,
+                              asc::std::intmax_t* columns, unsigned count, unsigned width)
 {
-    using T = s::intmax_t;
-    const auto negative = s::imaxdiv(T{-17}, T{5});
-    const auto reversed = s::imaxdiv(T{17}, T{-5});
-    const auto guarded = s::imaxdiv(T{7}, T{0});
-    out[0] = static_cast<int>(negative.quot);
-    out[1] = static_cast<int>(negative.rem);
-    out[2] = static_cast<int>(reversed.quot);
-    out[3] = static_cast<int>(reversed.rem);
-    out[4] = static_cast<int>(guarded.quot);
-    out[5] = static_cast<int>(guarded.rem);
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count || width == 0) {
+        return;
+    }
+    const auto position = asc::std::imaxdiv(indices[i], width);
+    rows[i] = position.quot;
+    columns[i] = position.rem;
 }
 ```
 
-
 ## Related APIs
 
+- [The SIMD control code uses the same function to locate a tile before copying it.](imaxdiv_t.md)
 - [API list for this header](asc_std_cinttypes.md)

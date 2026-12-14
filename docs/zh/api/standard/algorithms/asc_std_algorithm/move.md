@@ -101,23 +101,24 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator mov
 
 ## 调用示例
 
-以下Host片段分别检查右值引用转换和范围移动的可观察结果。
+### SIMT · 转移已暂存的采样行
+
+使用范围重载将线程局部记录转移到本行的输出区域。一维网格每线程处理一行。输入行 `[9, 2, 6, 1], [0, 3, 0, 4]` 的结果为 `[9, 2, 6, 1], [0, 3, 0, 4]`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-#include <asc/std/utility>
-
-bool example()
+__global__ void stage_move(const int* input, int* output, unsigned count)
 {
-    int value = 3;
-    int&& reference = asc::std::move(value);
-    reference = 4;
-
-    int input[] = {1, 2, 3};
-    int output[3] = {};
-    const auto end = asc::std::move(input, input + 3, output);
-    return value == 4 && end == output + 3 && output[2] == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int* dest = output + 4 * i;
+    int staged[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::move(staged, staged + 4, dest);
 }
 ```
 

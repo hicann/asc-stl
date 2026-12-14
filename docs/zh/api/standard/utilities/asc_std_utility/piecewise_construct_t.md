@@ -47,17 +47,30 @@ struct piecewise_construct_t;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT · 按字段分别构造分块区间
+
+起点与长度分别来自两组构造参数。离开局部区间作用域后，仅写出已算出的右端点。 一维网格每线程处理一条。输入 `[[1,8],[3,4]]` 得到 `[[9],[7]]`。
 
 ```cpp
 #include <asc/std/utility>
+#include <asc/std/cstddef>
 #include <asc/std/tuple>
 
-bool example()
+__global__ void tile_utility_piecewise_construct_t(const int* input, int* output, unsigned count)
 {
-    asc::std::piecewise_construct_t tag{};
-    asc::std::pair<int, int> value(tag, asc::std::make_tuple(2), asc::std::make_tuple(3));
-    return value.first == 2 && value.second == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    int end = 0;
+    {
+        const asc::std::piecewise_construct_t tag{};
+        const asc::std::pair<int, int> interval(tag,
+            asc::std::make_tuple(row[0]), asc::std::make_tuple(row[1]));
+        end = interval.first + interval.second;
+    }
+    output[i] = end;
 }
 ```
 

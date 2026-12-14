@@ -40,17 +40,20 @@ The value depends on the floating-point format of the target.
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. The first output is the exponent for long double. The second checks agreement with `numeric_limits<long double>::max_exponent`. The expected 950PR output is `[1024, 1]`.
+### SIMT programming: Validate the upper scaling exponent
+
+Each channel descriptor encodes the power of two as an integer exponent. Each thread sets one validity mask element for the upper finite exponent. The exponent convention of LDBL_MAX_EXP uses a significand in [0.5, 1), so subtract one for powers of two. On the tested 950PR configuration, input `[1022, 1023, 1024]` produces `[1, 1, 0]`.
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_ldbl_max_exp(__gm__ int* out)
+__global__ void check_ldbl_max_exp(const int* scale_exponent, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<long double>;
-    out[0] = LDBL_MAX_EXP;
-    out[1] = LDBL_MAX_EXP == limits::max_exponent;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = scale_exponent[i] <= LDBL_MAX_EXP - 1;
 }
 ```
 

@@ -80,17 +80,31 @@ constexpr iterator erase(const_iterator first, const_iterator last);
 
 ## Example
 
-The following Host example uses concrete inputs and checks the observable result of the interface.
+Each thread handles four routing scores in one row. Negative scores are invalid. For a row with multiple candidates, erase the first and the range beyond the second. Report the surviving score, or -1 for an empty row. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [5, -1, 0].
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_erase(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(2) || !values.try_push_back(3)) return false;
-    const auto next = values.erase(values.begin());
-    return values.size() == 1 && next == values.begin() && *next == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    if (scores.size() > 1) {
+        scores.erase(scores.cbegin());
+        scores.erase(scores.cbegin() + 1, scores.cend());
+    }
+    output[row] = scores.empty() ? -1 : scores.front();
 }
 ```
 

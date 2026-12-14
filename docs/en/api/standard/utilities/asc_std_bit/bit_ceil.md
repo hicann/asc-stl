@@ -66,20 +66,24 @@ Use `unsigned char`, `unsigned short`, `unsigned int`, `unsigned long`, or `unsi
 
 ## Example
 
-One AI Core writes to `out`, a global buffer with room for at least 5 `int`. The input is an 8-bit unsigned char. Round up to a power of two. Zero gives 1, an exact power is preserved, and 9 gives 16. The rounded value must be representable. For an 8-bit unsigned char, 127 rounds up to 128, and 128 is itself valid. The next power of two for 129 is unrepresentable. Expected output in order: `[1, 8, 16, 128, 128]`.
+### SIMT programming: Size the leaves of a row reduction
+
+Each reduction row needs a power-of-two leaf count, with room for one neutral element even for an empty row. A thread maps one 8-bit length to its smallest sufficient tree width. The width is also 8-bit, so lengths over 128 produce the overflow marker 0 without calling `bit_ceil`. Inputs `[0, 8, 9, 127, 128, 129]` give `[1, 8, 16, 128, 128, 0]`.
+
+Launch a one-dimensional grid with at least `count` threads and use separate input and output buffers. Threads beyond the task count return immediately.
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_bit_ceil(__gm__ int* out)
+__global__ void reduction_widths(const unsigned char* lengths, unsigned char* widths, unsigned count)
 {
-    out[0] = s::bit_ceil(static_cast<unsigned char>(0));
-    out[1] = s::bit_ceil(static_cast<unsigned char>(8));
-    out[2] = s::bit_ceil(static_cast<unsigned char>(9));
-    out[3] = s::bit_ceil(static_cast<unsigned char>(127));
-    out[4] = s::bit_ceil(static_cast<unsigned char>(128));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned char length = lengths[i];
+    widths[i] = length <= 128 ? asc::std::bit_ceil(length) : 0;
 }
 ```
 

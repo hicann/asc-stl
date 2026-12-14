@@ -69,21 +69,26 @@ No return value.
 
 ## Example
 
-The following Host snippet demonstrates the call with a valid integer range and an output buffer of sufficient capacity.
+### SIMT · Generate a local channel visiting order
+
+Stage four channel IDs locally and seed the engine from the record index. The resulting visitation order retains the same IDs and multiplicities. For input `[2,7,9,11]` the selected IDs come from these channels. Exact choices depend on the engine and implementation.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 #include <asc/std/random>
 
-bool example()
+__global__ void schedule_shuffle(const int* input, int* output, unsigned count)
 {
-    int values[8] = {8, 3, 6, 1, 7, 2, 5, 4};
-    asc::std::minstd_rand engine(9);
-    asc::std::shuffle(values, values + 8, engine);
-    int counts[9] = {};
-    for (int value : values) { if (value < 1 || value > 8) return false; ++counts[value]; }
-    for (int value = 1; value <= 8; ++value) { if (counts[value] != 1) return false; }
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int order[4] = {row[0], row[1], row[2], row[3]};
+    asc::std::minstd_rand engine(static_cast<unsigned>(i) + 1u);
+    asc::std::shuffle(order, order + 4, engine);
+    asc::std::copy_n(order, 4, output + 4 * i);
 }
 ```
 

@@ -45,18 +45,26 @@ class system_clock;
 - Operations on calendar fields and timekeeping values are available on Host and in supported AI Core programming modes; date validity is determined by the corresponding `ok()` member.
 - This type provides time points, tick units, and related type aliases; callable clock operations are subject to the descriptions of the corresponding members.
 
+- This header supplies `system_clock::time_point`, nanosecond ticks and `is_steady`. Capture system timestamps on the Host and pass the tick counts into the kernel.
+
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Inputs are system timestamps already captured on the Host, in nanoseconds. Represent each tick count as a device-side time point and export its epoch offset. Inputs [0, 1709164800000000345, -1] produce [0, 1709164800000000345, -1] in row order.
 
 ```cpp
 #include <asc/std/chrono>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_system_clock(const long long* input, long long* output, unsigned count)
 {
-    static_assert(!asc::std::chrono::system_clock::is_steady);
-    asc::std::chrono::system_clock::time_point epoch{};
-    return epoch.time_since_epoch().count() == 0;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Clock = asc::std::chrono::system_clock;
+    const Clock::rep raw = input[row];
+    const Clock::time_point report{Clock::duration{raw}};
+    output[row] = static_cast<long long>(report.time_since_epoch().count());
 }
 ```
 

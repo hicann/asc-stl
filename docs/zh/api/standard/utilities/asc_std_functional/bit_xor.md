@@ -46,14 +46,27 @@ template<class T = void> struct bit_xor;
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+### SIMT 编程：定位变化的状态位
+
+ 每个样本分别应用该函数对象。 示例中输入与参数的绝对值均不超过 32767。
 
 ```cpp
 #include <asc/std/functional>
 
-bool example()
+namespace functional_bit_xor {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::bit_xor<int>{}(6, 3) == 5;
+    const asc::std::bit_xor<int> operation{};
+    return operation(x, y);
+}
+}
+
+__global__ void apply_bit_xor(const int* input, const int* parameter, int* output, unsigned count)
+{
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_bit_xor::apply(input[i], parameter[i]);
+    }
 }
 ```
 

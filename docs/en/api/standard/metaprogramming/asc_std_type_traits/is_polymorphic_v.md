@@ -49,12 +49,28 @@ inline constexpr bool is_polymorphic_v = is_polymorphic<T>::value;
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host programming: Manage Host calibration policies
+
+Check the policy interface before building the operator on the Host, then invoke a concrete calibration policy through its base.
 
 ```cpp
 #include <asc/std/type_traits>
 
-static_assert((asc::std::is_polymorphic_v<int>) == false);
+struct Policy {
+    virtual ~Policy() = default;
+    virtual int apply(int x) const = 0;
+};
+
+bool verify_example()
+{
+    struct Gain final : Policy {
+        int apply(int x) const override { return x * 2; }
+    };
+    static_assert(asc::std::is_polymorphic_v<Policy>);
+    const Gain gain{};
+    const Policy* active = &gain;
+    return active->apply(3) == 6 && active->apply(-2) == -4;
+}
 ```
 
 ## Related APIs

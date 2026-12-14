@@ -56,21 +56,26 @@ constexpr ~source_location() noexcept;
 
 ## 调用示例
 
-`out` 指向可容纳 1 个 `int` 的全局内存。离开内层作用域时，局部位置对象自动析构，无需额外参数。事先读出的行号保存在独立的无符号整数中，作用域结束后仍为 43。预期写入 `[43]`。
+### SIMT · 在局部诊断对象析构后写出行号
+
+负数表示缺失的分块编号。在作用域内取出行号，位置对象离开作用域后，线程将该整数写到输出。输入 `[3, -1]` 得到 `[0, L]`，`L` 是创建 `issue` 的行号。使用一维网格覆盖 `count` 条记录，输入与各输出缓冲区独立。
 
 ```cpp
 #include <asc/std/source_location>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_source_location_source_location_destructor_source_location(__gm__ int* out)
+__global__ void export_marker(const int* values, unsigned* audit, unsigned count)
 {
-    s::uint_least32_t saved = 0;
-    {
-        const auto here = s::source_location::current(nullptr, nullptr, 43, 2);
-        saved = here.line();
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    out[0] = static_cast<int>(saved);
+    unsigned marker = 0;
+    if (values[i] < 0) {
+        const auto issue = asc::std::source_location::current();
+        marker = issue.line();
+    }
+    audit[i] = marker;
 }
 ```
 

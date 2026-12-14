@@ -47,17 +47,33 @@ struct from_chars_result;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### SIMT 编程：从停止位置继续解析坐标
+
+一个线程读取一条 5 字符记录，格式为十进制行号、冒号、十进制列号。第一次转换的 `ptr` 定位分隔符，第二次从下一个字符继续。行列均有效时写出一对坐标，否则一对均写 −1。记录 `"12:34"`、`"7:005"`、`"1x:34"` 分别得到 `[12, 34]`、`[7, 5]`、`[-1, -1]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/charconv>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void parse_tensor_coordinates(const char* records, int* coords, unsigned count)
 {
-    const char text[] = "42";
-    int value = 0;
-    asc::std::from_chars_result result = asc::std::from_chars(text, text + 2, value);
-    return result.ec == asc::std::errc{} && result.ptr == text + 2 && value == 42;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* first = records + 5 * i;
+    const char* last = first + 5;
+    unsigned row = 0, col = 0;
+    const asc::std::from_chars_result r = asc::std::from_chars(first, last, row);
+    bool valid = r && r.ptr < last && *r.ptr == ':';
+    if (valid) {
+        const auto c = asc::std::from_chars(r.ptr + 1, last, col);
+        valid = c && c.ptr == last;
+    }
+    coords[2 * i] = valid ? static_cast<int>(row) : -1;
+    coords[2 * i + 1] = valid ? static_cast<int>(col) : -1;
 }
 ```
 

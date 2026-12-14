@@ -40,18 +40,23 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。取边界本身与 `numeric_limits<long long>::max()` 比较，再向区间内部移动一个单位。两次比较均成立，并且不越过上界。950PR 上预期依次写入 `[1, 1]`。
+### SIMT 编程：更新饱和计数器
+
+使用覆盖全部 `count` 个输出的一维网格，每个有效线程写一个结果。给每个事件计数器增加 3，超过有符号 64 位上限时保留最大值。加之前和 `LLONG_MAX - 3` 比较，输入 `[0,LLONG_MAX-3,LLONG_MAX-2,LLONG_MAX]` 得到 `[3,LLONG_MAX,LLONG_MAX,LLONG_MAX]`。
 
 ```cpp
 #include <asc/std/climits>
-#include <asc/std/limits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_climits_llong_max(__gm__ int* out)
+__global__ void saturate_counter_updates(const long long* counts, long long* updated, unsigned count)
 {
-    using T = long long;
-    const T edge = LLONG_MAX;
-    out[0] = edge == asc::std::numeric_limits<T>::max();
-    out[1] = edge - 1 < edge;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr long long increment = 3;
+    const auto value = counts[i];
+    updated[i] = value > LLONG_MAX - increment ? LLONG_MAX : value + increment;
 }
 ```
 

@@ -106,18 +106,24 @@ constexpr explicit aligned_accessor(default_accessor<OtherElement> accessor) noe
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一个分块。输入的每行有 4 个 int 特征，提取第 3 个通道写入稀疏特征流。输入首地址按 16 字节对齐，每行跨度也为 16 字节。 输入 [10,20,30,40], [50,60,70,80] 时输出 [30, 70]。
 
 ```cpp
 #include <asc/std/mdspan>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tensor_aligned_accessor_aligned_accessor(const int* input, int* output, unsigned count)
 {
-    alignas(16) int values[4] = {1, 2, 3, 4};
-    const asc::std::default_accessor<int> original;
-    const asc::std::aligned_accessor<int, 16> accessor(original);
-    int& result = accessor.access(values, 1);
-    return &result == values + 1 && result == 2;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Features = asc::std::aligned_accessor<const int, 16>;
+    asc::std::default_accessor<const int> original;
+    Features access(original);
+    asc::std::aligned_accessor<const int, 8> lower(access);
+    const int* first = input + 4 * row;
+    output[row] = lower.access(first, 2);
 }
 ```
 

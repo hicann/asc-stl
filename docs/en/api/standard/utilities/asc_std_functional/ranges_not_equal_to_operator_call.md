@@ -62,19 +62,26 @@ template<class T, class U> constexpr bool operator()(T&& lhs, U&& rhs) const noe
 
 ## Example
 
-The following Host snippet demonstrates a function object call with concrete integer arguments.
+### SIMT programming: Detect label changes
+
+Apply the function object independently to each sample. Inputs and parameters have absolute values no greater than 32767 in this example.
 
 ```cpp
 #include <asc/std/functional>
 
-decltype(auto) example()
+namespace functional_ranges_not_equal_to_operator_call {
+CANN_ASC_STL_API int apply(int x, int y)
 {
-    return asc::std::ranges::not_equal_to{}(1, 2);
+    return asc::std::ranges::not_equal_to{}(x, y);
+}
 }
 
-bool verify_example()
+__global__ void apply_ranges_not_equal_to_operator_call(const int* input, const int* parameter, int* output, unsigned count)
 {
-    return example() == true;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        output[i] = functional_ranges_not_equal_to_operator_call::apply(input[i], parameter[i]);
+    }
 }
 ```
 

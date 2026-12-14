@@ -69,20 +69,24 @@ template<class G> constexpr Error error_or(G&& default_error) &&;
 
 ## 调用示例
 
-以下Host片段使用具体类型演示调用；访问值前须确认对象处于有值状态。
+### SIMT · 为成功记录提供默认状态码
+
+使用 error_or 在成功记录上写默认码 0，失败记录保留原始错误。 一维网格每线程处理一条。输入 `[[0],[4],[-1]]` 得到 `[[0],[0],[2]]`。
 
 ```cpp
 #include <asc/std/expected>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void tile_expected_error_or(const int* input, int* output, unsigned count)
 {
-    asc::std::expected<int, int> value(asc::std::unexpect, 3);
-    return static_cast<asc::std::expected<int, int>&&>(value).error_or(0);
-}
-
-bool verify_example()
-{
-    return example() == 3;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    using Extent = asc::std::expected<int, unsigned>;
+    const Extent extent = raw >= 0 ? Extent(raw) : Extent(asc::std::unexpect, 2u);
+    output[i] = static_cast<int>(extent.error_or(0u));
 }
 ```
 

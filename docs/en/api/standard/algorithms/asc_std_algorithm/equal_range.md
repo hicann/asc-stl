@@ -114,30 +114,24 @@ evaluate the filter predicate.
 
 ## Example
 
-This Host example locates candidate rows in a key-sorted table for a batch of
-queries. Each returned interval identifies all matching rows, including repeated
-keys. A missing key produces a zero count at its insertion position. A SIMT
-operator can assign one query to each thread; `equal_range` itself remains
-sequential within that thread.
+### SIMT · Locate the entire run of equal class IDs
+
+Input class IDs are sorted. Return the half-open interval containing class 2. Use one thread per row in a one-dimensional grid. Input rows `[1, 2, 2, 4], [3, 4, 5, 6]` produce `[1, 3], [0, 0]`.
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void process_equal_range(const int* input, int* output, unsigned count)
 {
-    int row_keys[6] = {2, 2, 2, 5, 5, 9};
-    int queries[4] = {2, 4, 9, 10};
-    int begins[4] = {}, ends[4] = {}, counts[4] = {};
-    for (int i = 0; i < 4; ++i) {
-        const auto rows = asc::std::equal_range(row_keys, row_keys + 6, queries[i]);
-        begins[i] = static_cast<int>(rows.first - row_keys);
-        ends[i] = static_cast<int>(rows.second - row_keys);
-        counts[i] = ends[i] - begins[i];
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    return begins[0] == 0 && ends[0] == 3 && counts[0] == 3 &&
-        begins[1] == 3 && ends[1] == 3 && counts[1] == 0 &&
-        begins[2] == 5 && ends[2] == 6 && counts[2] == 1 &&
-        begins[3] == 6 && ends[3] == 6 && counts[3] == 0;
+    const int* row = input + 4 * i;
+    const auto range = asc::std::equal_range(row, row + 4, 2);
+    output[2 * i] = static_cast<int>(range.first - row);
+    output[2 * i + 1] = static_cast<int>(range.second - row);
 }
 ```
 

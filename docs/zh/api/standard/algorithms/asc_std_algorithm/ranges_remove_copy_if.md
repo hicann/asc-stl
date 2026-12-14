@@ -65,14 +65,25 @@ remove_copy_if(range, output, predicate, projection = {});
 
 ## 调用示例
 
+### SIMT · 导出阈值以上的分数
+
+移除小于 2 的分数，保留其余项的原顺序；未用槽写 -1。一维网格每线程处理一行。输入行 `[4, 0, 2, 4], [1, 3, 2, 1]` 的结果为 `[4, 2, 4, -1], [3, 2, -1, -1]`。
+
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void range_remove_copy_if(const int* input, int* output, unsigned count)
 {
-    int values[] = {1, 2, 3, 4}, output[4]{};
-    auto result = asc::std::ranges::remove_copy_if(values, output, [](int value) { return value % 2 == 0; });
-    return result.out == output + 2 && output[0] == 1 && output[1] == 3 && values[1] == 2;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    int values[4] = {row[0], row[1], row[2], row[3]};
+    int* dest = output + 4 * i;
+    const auto kept = asc::std::ranges::remove_copy_if(values, dest, [](int x) { return x < 2; });
+    asc::std::fill(kept.out, dest + 4, -1);
 }
 ```
 

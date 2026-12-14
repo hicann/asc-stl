@@ -62,27 +62,43 @@ The kernel checks both copy restrictions at compile time.
 
 ## Example
 
-Run one SIMT thread. Reserve space for 3 int values at out in global memory. Use a separate global-memory allocation for storage with at least sizeof(Counter) bytes and alignof(Counter) alignment. The template argument 3 specifies the required maximum count, and constructor argument 1 is the number initially available. Take the first permit, then release two. After acquire() consumes one, only one further try_acquire() succeeds. Expected output: `[1, 1, 0]`.
+### SIMT programming: Distribute two ready tiles
+
+Thread 0 sums the magnitudes in each of two tiles and releases two permits. Threads 1 and 2 acquire one permit each and copy their assigned sums. Inputs [-2,5,3,-1] give [7,4].
+
+Launch one one-dimensional block of 32 threads. Use separate global storage of at least `sizeof(asc::std::counting_semaphore<2>)` bytes aligned to `alignof(asc::std::counting_semaphore<2>)`. The separate global scratch buffer `partials` holds four integers.
 
 ```cpp
 #include <asc/std/semaphore>
 #include <asc/std/new>
-#include <asc/std/type_traits>
+#include "simt_api/asc_simt.h"
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_semaphore_counting_semaphore(int* out, void* storage)
+__global__ void consume_tile_pairs(const int* input, int* output, int* partials, void* storage)
 {
-    using Counter = s::counting_semaphore<3>;
-    static_assert(!s::is_copy_constructible_v<Counter>);
-    static_assert(!s::is_copy_assignable_v<Counter>);
-    auto* gate = ::new (storage) Counter(1);
-    out[0] = gate->try_acquire();
-    gate->release(2);
-    gate->acquire();
-    out[1] = gate->try_acquire();
-    out[2] = gate->try_acquire();
-    gate->~Counter();
+    using Slots = asc::std::counting_semaphore<2>;
+    const unsigned lane = threadIdx.x;
+    if (lane == 0) {
+        ::new (storage) Slots(0);
+    }
+    asc_syncthreads();
+    auto* slots = static_cast<Slots*>(storage);
+    if (lane == 0) {
+        for (unsigned i = 0; i < 2; ++i) {
+            const int a = input[2 * i];
+            const int b = input[2 * i + 1];
+            partials[i] = (a < 0 ? -a : a) + (b < 0 ? -b : b);
+        }
+        slots->release(2);
+    }
+    asc_syncthreads();
+    if (lane == 1 || lane == 2) {
+        slots->acquire();
+        output[lane - 1] = partials[lane - 1];
+    }
+    asc_syncthreads();
+    if (lane == 0) {
+        slots->~Slots();
+    }
 }
 ```
 

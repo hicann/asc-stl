@@ -66,18 +66,24 @@ template<class T> [[nodiscard]] constexpr int countr_zero(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。从最低位起连续数 0。40 写作 00101000，末尾有三个 0。预期依次写入 `[8, 3, 0]`。
+### SIMT 编程：定位稀疏行的首个非零列
+
+每行有 32 个列位置，位 0 对应列 0，置位表示非零。每个线程读取一行的占用掩码，通过末尾零位数得到首个非零列的下标。空行写 −1，避免将位宽 32 用作列下标。输入 `[0x00, 0x28, 0x01]`，输出 `[-1, 3, 0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countr_zero(__gm__ int* out)
+__global__ void first_sparse_column(const unsigned* occupied, int* columns, unsigned count)
 {
-    out[0] = s::countr_zero(static_cast<unsigned char>(0));
-    out[1] = s::countr_zero(static_cast<unsigned char>(40));
-    out[2] = s::countr_zero(static_cast<unsigned char>(1));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const unsigned mask = occupied[i];
+    columns[i] = mask == 0 ? -1 : asc::std::countr_zero(mask);
 }
 ```
 

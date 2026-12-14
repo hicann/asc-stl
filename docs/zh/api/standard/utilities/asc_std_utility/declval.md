@@ -61,14 +61,29 @@ template<class T> asc::std::add_rvalue_reference_t<T> declval() noexcept;
 
 ## 调用示例
 
-以下片段用具体类型展示调用；declval仅用于不求值的类型表达式。
+### SIMT · 推导分块跨度的计算类型
+
+只在不求值的 decltype 表达式内使用 declval，以字段方法的真实结果类型保存长度。 一维网格每线程处理一条。输入 `[[0],[5]]` 得到 `[[0],[5]]`。
 
 ```cpp
 #include <asc/std/utility>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-using result = decltype(asc::std::declval<int>());
-static_assert(asc::std::is_same_v<result, int&&>);
+__global__ void tile_utility_declval(const int* input, int* output, unsigned count)
+{
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int raw = input[i];
+    struct Layout {
+        int extent;
+        CANN_ASC_STL_API int width() const { return extent; }
+    };
+    using Count = decltype(asc::std::declval<const Layout&>().width());
+    const Count length = raw;
+    output[i] = length;
+}
 ```
 
 ## 关联API

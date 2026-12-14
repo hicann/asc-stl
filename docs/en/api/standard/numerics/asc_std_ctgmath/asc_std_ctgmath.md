@@ -20,26 +20,61 @@ Both `abs(float)` and `abs(const complex<float>&)` return `float`. The complex o
 
 ## Example
 
-Run one SIMT thread with room for seven `int` values at `out` in global memory. For −2, `abs` gives 2 and `norm` gives 4. The squared magnitude of 3+4i is 25. The two `conj` calls give −2+0i and 3−4i. The final slot holds the complex magnitude (5), rounded to an integer. Expected output: `[2, 4, 25, -2, 0, -4, 5]`.
+### SIMT programming: Measure per-sample amplitude error
+
+One thread reads an interleaved I/Q sample and its real target amplitude. The inner complex overload takes the magnitude. The outer real overload takes the absolute difference from the target. For a sample of 3+4i and a target of 7, the error is 2.
 
 ```cpp
 #include <asc/std/ctgmath>
 
-namespace s = asc::std;
-
-extern "C" __global__ void example_ctgmath_asc_std_ctgmath(int* out)
+__global__ void measure_iq_error(const float* iq, const float* amplitude,
+                                 float* error, unsigned count)
 {
-    const float scalar = -2.0f;
-    const s::complex<float> z(3.0f, 4.0f);
-    const auto real_conjugate = s::conj(scalar);
-    const auto complex_conjugate = s::conj(z);
-    out[0] = static_cast<int>(s::abs(scalar));
-    out[1] = static_cast<int>(s::norm(scalar));
-    out[2] = static_cast<int>(s::norm(z));
-    out[3] = static_cast<int>(real_conjugate.real());
-    out[4] = static_cast<int>(real_conjugate.imag());
-    out[5] = static_cast<int>(complex_conjugate.imag());
-    out[6] = static_cast<int>(s::abs(z) + 0.5f);
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const asc::std::complex<float> x(iq[2 * i], iq[2 * i + 1]);
+    error[i] = asc::std::abs(asc::std::abs(x) - amplitude[i]);
+}
+```
+
+### SIMD programming: Apply a channel-specific noise floor
+
+Each vector core reads the real and imaginary parts of the channel noise reference. Its squared magnitude is the power floor. The core loads eight contiguous float power values, takes the elementwise maximum in vector registers and writes the result back. A reference of 1+2i raises values below 5 to 5.
+
+```cpp
+#include <asc/std/ctgmath>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void floor_tile(__ubuf__ float* tile, float floor)
+{
+    unsigned count = 8;
+    vector_bool active = asc_update_mask_b32(count);
+    vector_float values, minimum, result;
+    asc_loadalign(values, tile);
+    asc_duplicate_scalar(minimum, floor, active);
+    asc_max(result, values, minimum, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void floor_spectrum_power(__gm__ float* input, __gm__ float* iq, __gm__ float* output)
+{
+    asc_init();
+    const unsigned id = block_idx;
+    const float real = iq[2 * id];
+    const float imag = iq[2 * id + 1];
+    const asc::std::complex<float> noise(real, imag);
+    const float floor = asc::std::norm(noise);
+    __ubuf__ float tile[8];
+    asc_copy_gm2ub(tile, input + 8 * id, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    floor_tile(tile, floor);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + 8 * id, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

@@ -36,22 +36,27 @@ Use `DBL_MIN` without parentheses. On 950PR the expression has type `double`.
 
 ## Constraints
 
-The example compares `double` constants at compile time. The kernel stores the results as `int` values.
+The comparison threshold comes from the target floating-point format. The example specifies the layout of the encoded input.
 
 ## Example
 
-Run on one AI Core with space for two int values at out in global memory. The 950PR device compiler uses binary64 for double. At namespace scope the first check compares the macro with its exact hexadecimal value, `0x1p-1022`. The second confirms that it is positive and below one. The kernel writes the two precomputed results. The expected 950PR output is `[1, 1]`.
+### SIMT programming: Select normal denominators
+
+Inputs are finite IEEE 754 magnitude encodings with the sign bit cleared. Flag denominators whose values are normal. Zero and subnormal magnitudes go to a separate normalization path. On the tested 950PR configuration, input `[0x0, 0x1, 0xfffffffffffff, 0x10000000000000, 0x10000000000001]` produces `[0, 0, 0, 1, 1]`.
 
 ```cpp
 #include <asc/std/cfloat>
+#include <asc/std/bit>
 
-constexpr bool dbl_min_exact = DBL_MIN == 0x1p-1022;
-constexpr bool dbl_min_range = DBL_MIN > 0 && DBL_MIN < 1;
-
-extern "C" __global__ __vector__ void example_cfloat_dbl_min(__gm__ int* out)
+__global__ void check_dbl_min(const unsigned long long* magnitude_bits, int* result, unsigned count)
 {
-    out[0] = dbl_min_exact;
-    out[1] = dbl_min_range;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    constexpr double boundary = static_cast<double>(DBL_MIN);
+    constexpr auto encoding = asc::std::bit_cast<unsigned long long>(boundary);
+    result[i] = magnitude_bits[i] >= encoding;
 }
 ```
 

@@ -65,15 +65,36 @@ The return type is determined per prototype (`long double`). Returns the base ra
 
 ## Example
 
-The following Host example provides concrete inputs and expected results.
+### Host programming: Compute power-law correction of nonnegative amplitudes
+
+Generate the operator reference on the Host. Example input [0, 0.5, 2] yields approximately [0, 0.25, 4].
 
 ```cpp
 #include <asc/std/cmath>
+#include <limits>
 
-bool example()
+void calculate_powl(const long double* input, long double* output, unsigned count)
 {
-    const auto result = asc::std::powl(2.0L, 3.0L);
-    return result == 8.0L;
+    using T = long double;
+    for (unsigned i = 0; i < count; ++i) {
+        const T x = input[i];
+        output[i] = static_cast<T>(asc::std::powl(x,T(2)));
+    }
+}
+
+bool verify_example()
+{
+    using T = long double;
+    const T input[] = {T(0), T(0.5), T(2)};
+    const T expected[] = {T(0), T(0.25), T(4)};
+    T output[3];
+    calculate_powl(input, output, 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        if (!(asc::std::abs(output[i] - expected[i]) <= T(1e-6))) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

@@ -76,17 +76,24 @@ This prototype corresponds to the headers: `<asc/std/tuple>`, `<asc/std/utility>
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT · Build a descriptor using its declared field type
+
+Obtain the second element’s type, store a nonnegative stride, and multiply by the row index. One thread handles each record. Input `[[2,8],[4,3]]` gives `[[16],[12]]`.
 
 ```cpp
 #include <asc/std/tuple>
-#include <asc/std/type_traits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void tile_tuple_element_type(const int* input, int* output, unsigned count)
 {
-    using Tuple = asc::std::tuple<int, float>;
-    static_assert(asc::std::is_same_v<asc::std::tuple_element<1, Tuple>::type, float>);
-    return true;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 2 * i;
+    using Fields = asc::std::tuple<int, unsigned>;
+    const asc::std::tuple_element<1, Fields>::type stride = static_cast<unsigned>(row[1]);
+    output[i] = static_cast<int>(row[0] * stride);
 }
 ```
 

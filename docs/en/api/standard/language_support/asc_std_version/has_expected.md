@@ -38,25 +38,29 @@ This release defines the macro as 1 in both C++17 and C++20.
 
 ## Example
 
-For a single-core launch, `out` must hold at least 3 `int` values. The flag is 1 for the nonthrowing expected operations. The first int is the value type and the second is the error type. The error object stores 4. Its value_or(-1) returns the fallback, and error() returns 4. Expected output: `[7, -1, 4]`.
+Validate channel widths. Report the byte count for int storage on success and -1 for an invalid negative width. Inputs [2, -3, 0] produce [8, -1, 0].
 
 ```cpp
 #include <asc/std/version>
+#include <asc/std/cstddef>
+#if CANN_ASC_STL_HAS_EXPECTED
 #include <asc/std/expected>
+#endif
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_version_has_expected(__gm__ int* out)
+__global__ void select_has_expected(const int* input, int* output, unsigned count)
 {
-    #if CANN_ASC_STL_HAS_EXPECTED
-    s::expected<int, int> good{7};
-    s::expected<int, int> bad{s::unexpect, 4};
-    out[0] = good.value_or(-1);
-    out[1] = bad.value_or(-1);
-    out[2] = bad.error();
-    #else
-    out[0] = -1;
-    #endif
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    const int width = input[row];
+#if CANN_ASC_STL_HAS_EXPECTED
+    const auto bytes = width < 0 ? asc::std::expected<int, int>(asc::std::unexpect, width)
+                               : asc::std::expected<int, int>(width * 4);
+    output[row] = bytes.value_or(-1);
+#else
+    output[row] = width < 0 ? -1 : width * 4;
+#endif
 }
 ```
 

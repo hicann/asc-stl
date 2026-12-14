@@ -57,16 +57,21 @@
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+每条记录读取一个已知毫秒数。在可表示下界内回退一个刻度。 输入 [-20, 0, 30]，按行输出 [-21, -1, 29]。
 
 ```cpp
 #include <asc/std/chrono>
-#include <asc/std/limits>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void schedule_chrono_duration_values_min(const int* input, int* output, unsigned count)
 {
-    asc::std::chrono::duration_values<int> value{};
-    return value.min() == asc::std::numeric_limits<int>::lowest();
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Bounds = asc::std::chrono::duration_values<int>;
+    const int lag = input[row];
+    output[row] = lag > Bounds::min() ? lag - 1 : lag;
 }
 ```
 

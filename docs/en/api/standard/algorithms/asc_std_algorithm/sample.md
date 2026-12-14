@@ -79,27 +79,24 @@ SampleIterator sample(PopulationIterator first, PopulationIterator last, SampleI
 
 ## Example
 
-The following Host example checks the result and the output while the local ranges are still valid; the function returns a boolean value that can be checked independently.
+### SIMT · Sample candidate channels without replacement
+
+Sample two of four distinct channel IDs without replacement. Use a per-record seed, so no input position can be selected twice. For input `[2,7,9,11]` the selected IDs come from these channels. Exact choices depend on the engine and implementation.
 
 ```cpp
 #include <asc/std/algorithm>
-
+#include <asc/std/cstddef>
 #include <asc/std/random>
-bool example()
+
+__global__ void schedule_sample(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    int output[16] = {};
-    asc::std::minstd_rand random_engine(9);
-    auto result = asc::std::sample(values, values + 8, output, 4, random_engine);
-    for (int* current = output; current != result; ++current) {
-        if (*current < 1 || *current > 8)
-            return false;
-        for (int* earlier = output; earlier != current; ++earlier) {
-            if (*earlier == *current)
-                return false;
-        }
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
     }
-    return result == output + 4;
+    const int* row = input + 4 * i;
+    asc::std::minstd_rand engine(static_cast<unsigned>(i) + 1u);
+    asc::std::sample(row, row + 4, output + 2 * i, 2, engine);
 }
 ```
 

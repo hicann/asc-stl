@@ -42,17 +42,22 @@ Converting an integer to an unsigned type reduces it modulo the number of values
 
 ## Example
 
-`out` points to global memory with room for 2 `int` values. USHRT_MAX is the maximum of unsigned short. Converting −1 to that unsigned type gives the same value. Adding one and converting back gives zero, so both checks write 1. Expected output in order: `[1, 1]`.
+### SIMT programming: Encode bin IDs
+
+Use a one-dimensional grid covering all `count` outputs, with one result per active thread. The output histogram format stores 16-bit bin IDs and reserves `USHRT_MAX` for missing or unrepresentable bins. `[0,42,65534,65535,70000]` produces `[0,42,65534,65535,65535]`.
 
 ```cpp
 #include <asc/std/climits>
+#include <asc/std/cstdint>
 
-extern "C" __global__ __vector__ void example_ushrt_max(__gm__ int* out)
+__global__ void encode_bin_ids(const unsigned* bins, unsigned short* encoded, unsigned count)
 {
-    using T = unsigned short;
-    const T largest = USHRT_MAX;
-    out[0] = largest == static_cast<T>(-1);
-    out[1] = static_cast<T>(largest + 1u) == 0;
+    const auto i = static_cast<asc::std::uintmax_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto bin = bins[i];
+    encoded[i] = bin < USHRT_MAX ? static_cast<unsigned short>(bin) : USHRT_MAX;
 }
 ```
 

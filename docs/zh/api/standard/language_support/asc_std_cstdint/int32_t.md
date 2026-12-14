@@ -48,22 +48,57 @@ using ::int32_t;
 
 ## 调用示例
 
-`out` 指向能容纳 3 个 `int` 的全局内存。int32_t 是恰好 32 位的有符号整数类型。sizeof 计字节，乘以每字节位数 CHAR_BIT 得到位宽。最小值小于零，且最小值与最大值相加等于 −1。预期写入 `[32, 1, 1]`。
+### SIMT 编程：计算双通道点积
+
+使用一维网格覆盖 `count` 个任务，每个有效线程负责一项。每个线程计算两个双通道 int8 向量的点积。输入以 `[a0,a1,b0,b1]` 存放，包含 `4 × count` 项。用 `int32_t` 保存乘积之和，避免按 8 位写回时截断。输入组 `[127,127,127,127]` 和 `[-128,127,127,-128]` 分别得到 `32258` 和 `-32512`。
 
 ```cpp
 #include <asc/std/cstdint>
-#include <asc/std/climits>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_cstdint_int32_t(__gm__ int* out)
+__global__ void dot_channel_pairs(const asc::std::int8_t* channels, asc::std::int32_t* dots, unsigned count)
 {
-    using T = s::int32_t;
-    constexpr T low = INT32_MIN;
-    constexpr T high = INT32_MAX;
-    out[0] = sizeof(T) * CHAR_BIT;
-    out[1] = low < 0;
-    out[2] = low + high == -1;
+    const auto i = static_cast<asc::std::uint64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const auto group = channels + 4 * i;
+    dots[i] = static_cast<asc::std::int32_t>(group[0]) * group[2]
+            + static_cast<asc::std::int32_t>(group[1]) * group[3];
+}
+```
+
+### SIMD 编程：为整块累加值校正零点
+
+对连续的 32 位累加值统一加 3。调用方保证输入最多为 `INT32_MAX - 3`，使每个结果都可表示。输入块以 `[-10,0,12,40]` 开头时，输出开头为 `[-7,3,15,43]`。 启动核数等于完整块数，每个核处理 8 个连续元素。输入和输出各占每块 32 字节，使用独立、32 字节对齐的 GM 缓冲区。
+
+```cpp
+#include <asc/std/cstdint>
+#include "c_api/asc_simd.h"
+
+__simd_vf__ inline void shift_score_zero_vf(__ubuf__ asc::std::int32_t* tile)
+{
+    unsigned lanes = 8;
+    const auto active = asc_update_mask_b32(lanes);
+    vector_int32_t values, result;
+    asc_loadalign(values, tile);
+    asc_add_scalar(result, values, 3, active);
+    asc_storealign(tile, result, active);
+}
+
+__global__ __vector__ void shift_score_zero(__gm__ asc::std::int32_t* input, __gm__ asc::std::int32_t* output)
+{
+    asc_init();
+    constexpr unsigned tile_size = 8;
+    const auto offset = static_cast<asc::std::uint64_t>(block_idx) * tile_size;
+    __ubuf__ asc::std::int32_t tile[tile_size];
+    asc_copy_gm2ub(tile, input + offset, sizeof(tile));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    shift_score_zero_vf(tile);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm(output + offset, tile, sizeof(tile));
+    asc_sync();
 }
 ```
 

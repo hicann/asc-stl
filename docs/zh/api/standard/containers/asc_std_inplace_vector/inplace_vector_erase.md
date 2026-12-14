@@ -80,17 +80,31 @@ constexpr iterator erase(const_iterator first, const_iterator last);
 
 ## 调用示例
 
-以下Host示例使用具体输入，并检查接口的可观察结果。
+每个线程处理一行 4 个候选路由分数，负数表示无效。多于一条时删除首项和第二条之后的范围，仅保留第二候选。空行写 -1。 对于 [8,-1,5,7]、[-1,-1,-1,-1]、[4,0,1,-1]，结果为 [5, -1, 0]。
 
 ```cpp
 #include <asc/std/inplace_vector>
+#include <asc/std/cstddef>
 
-bool example()
+__global__ void route_erase(const int* input, int* output, unsigned count)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.try_push_back(2) || !values.try_push_back(3)) return false;
-    const auto next = values.erase(values.begin());
-    return values.size() == 1 && next == values.begin() && *next == 3;
+    const auto row = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (row >= count) {
+        return;
+    }
+    using Candidates = asc::std::inplace_vector<int, 4>;
+    Candidates scores;
+    for (unsigned col = 0; col < 4; ++col) {
+        const int score = input[4 * row + col];
+        if (score >= 0) {
+            scores.unchecked_push_back(score);
+        }
+    }
+    if (scores.size() > 1) {
+        scores.erase(scores.cbegin());
+        scores.erase(scores.cbegin() + 1, scores.cend());
+    }
+    output[row] = scores.empty() ? -1 : scores.front();
 }
 ```
 

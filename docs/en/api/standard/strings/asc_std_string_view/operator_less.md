@@ -65,16 +65,23 @@ Returns `bool`, which is `true` when the comparison relation holds and `false` o
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+### SIMT Validate strictly ordered key intervals
+
+Each record contains two two-character ASCII keys. An interval is valid when A0 < start < end < Z9. The ordering is lexicographic and equal endpoints are excluded. Pairs (B2,C1), (C1,C1), (A0,C1), (C1,Z9) give [1, 0, 0, 0].
 
 ```cpp
 #include <asc/std/string_view>
 
-bool example()
+__global__ void check_key_interval(const char* input, unsigned* output, unsigned count)
 {
-    asc::std::string_view left("2");
-    asc::std::string_view right("3");
-    return (left < right) && (left < "3") && ("2" < right);
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const char* row = input + 4 * i;
+    const asc::std::string_view start(row, 2);
+    const asc::std::string_view end(row + 2, 2);
+    output[i] = "A0" < start && start < end && end < "Z9";
 }
 ```
 

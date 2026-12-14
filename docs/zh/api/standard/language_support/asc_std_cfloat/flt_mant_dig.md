@@ -40,17 +40,20 @@
 
 ## 调用示例
 
-`out` 指向全局内存，可写入 2 个 `int`。第一个输出是 float 的位数，第二个输出检查它与 `numeric_limits<float>::digits` 是否相等。950PR 上预期依次写入 `[24, 1]`。
+### SIMT 编程：选择可精确表示计数的通道
+
+元数据给出每个非负整数计数器使用的位数。对于二进制格式，位数不超过 FLT_MANT_DIG 时，该位宽的所有整数都能精确转换为 float。输出掩码供后续归一化选择计数类型。 在本次 950PR 配置下，输入 `[0, 23, 24, 25]` 得到 `[0, 1, 1, 0]`。
 
 ```cpp
 #include <asc/std/cfloat>
-#include <asc/std/limits>
 
-extern "C" __global__ __vector__ void example_cfloat_flt_mant_dig(__gm__ int* out)
+__global__ void check_flt_mant_dig(const int* counter_bits, int* result, unsigned count)
 {
-    using limits = asc::std::numeric_limits<float>;
-    out[0] = FLT_MANT_DIG;
-    out[1] = FLT_MANT_DIG == limits::digits;
+    const auto i = static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    result[i] = FLT_RADIX == 2 && counter_bits[i] >= 1 && counter_bits[i] <= FLT_MANT_DIG;
 }
 ```
 

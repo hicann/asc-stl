@@ -104,20 +104,22 @@ template <class RandomAccessIterator>
 
 ## 调用示例
 
-以下Host片段使用有效整数范围和足够容量的输出缓冲区演示调用。
+### SIMT · 检查分块优先队列
+
+检查层序输入是否满足最大堆约束。一维网格每线程处理一行。输入行 `[8, 4, 6, 2], [7, 3, 8, 1]` 的结果为 `1, 0`。
 
 ```cpp
 #include <asc/std/algorithm>
+#include <asc/std/cstddef>
 
-decltype(auto) example()
+__global__ void row_is_heap(const int* input, int* output, unsigned count)
 {
-    int values[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    return asc::std::is_heap(values, values + 8);
-}
-
-bool verify_example()
-{
-    return example() == false;
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    const int* row = input + 4 * i;
+    output[i] = asc::std::is_heap(row, row + 4);
 }
 ```
 

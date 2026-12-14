@@ -66,18 +66,23 @@ template<class T> [[nodiscard]] constexpr int countr_one(T value) noexcept;
 
 ## 调用示例
 
-由一个 AI Core 将结果写入 `out`，输出缓冲区至少容纳 3 个 `int`。输入显式取 8 位无符号整数。从最低位起连续数 1。23 写作 00010111，末尾有三个 1。预期依次写入 `[8, 3, 0]`。
+### SIMT 编程：查找一批任务中可连续消费的前缀
+
+每个线程查看一批 8 个任务的就绪掩码，位 0 表示最早的任务。只有从头开始连续就绪的任务可以顺序消费。输入 `[0xff, 0x17, 0x02]`，可消费数量为 `[8, 3, 0]`。
+
+按一维网格启动至少 `count` 个线程。输入、输出使用独立缓冲区，超出任务数的线程直接返回。
 
 ```cpp
 #include <asc/std/bit>
+#include <asc/std/cstddef>
 
-namespace s = asc::std;
-
-extern "C" __global__ __vector__ void example_countr_one(__gm__ int* out)
+__global__ void ready_queue_prefix(const unsigned char* ready_masks, int* ready_count, unsigned count)
 {
-    out[0] = s::countr_one(static_cast<unsigned char>(255));
-    out[1] = s::countr_one(static_cast<unsigned char>(23));
-    out[2] = s::countr_one(static_cast<unsigned char>(2));
+    const auto i = static_cast<asc::std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= count) {
+        return;
+    }
+    ready_count[i] = asc::std::countr_one(ready_masks[i]);
 }
 ```
 

@@ -62,44 +62,137 @@ scoped_allocator_adaptor& operator=(scoped_allocator_adaptor&& other);
 
 ## Example
 
-The following Host snippet uses an explicitly provided allocator and fully releases the storage; on the device side, an allocator callable at the target location must be used instead.
+### SIMD programming: Rebind an idle pool chain by assignment
+
+Copy and move assignment occur while the chains have no outstanding allocations. Check both resource identities afterward. The resulting count determines how many input elements to publish for the row.
+
+Assign one vector core per row. Each input and output row occupies eight integers (32 bytes). The separate buffers start on 32-byte boundaries. Store two nonnegative lengths per row in lengths, with a sum of at most eight. For [5,3] the core transfers all 32 bytes. For [1,2] it transfers the first 12 bytes, and for [0,0] it skips the row. Other output elements retain their previous values.
 
 ```cpp
 #include <asc/std/scoped_allocator>
-#include <functional>
-#include <memory>
-#include <string>
-#include <utility>
+#include "c_api/asc_simd.h"
+#include <asc/std/cstddef>
+#include <asc/std/utility>
 
-template <class T>
-struct example_allocator : ::std::allocator<T> {
+namespace scoped_allocator_adaptor_operator_assign_tile_simd_detail {
+template<class T>
+struct Pool {
     using value_type = T;
-    int identity = 0;
     using pointer = T*;
-    using size_type = ::std::size_t;
-    using difference_type = ::std::ptrdiff_t;
-    template <class U> struct rebind { using other = example_allocator<U>; };
-    example_allocator() = default;
-    template <class U> example_allocator(const example_allocator<U>&) noexcept {}
+    using size_type = unsigned;
+    using difference_type = asc::std::ptrdiff_t;
+    template<class U> struct rebind { using other = Pool<U>; };
+
+    T* slots = nullptr;
+    unsigned* reserved = nullptr;
+    __aicore__ unsigned max_size() const noexcept { return slots ? 2 : 0; }
+    __aicore__ T* allocate(unsigned n)
+    {
+        if (!reserved || *reserved || n == 0 || n > max_size()) { return nullptr; }
+        *reserved = n;
+        return slots;
+    }
+    __aicore__ void deallocate(T* p, unsigned n)
+    {
+        if (p == slots && *reserved == n) { *reserved = 0; }
+    }
+    __aicore__ bool operator==(const Pool& other) const { return slots == other.slots; }
 };
 
-void example(asc::std::scoped_allocator_adaptor<example_allocator<int>>& target, const asc::std::scoped_allocator_adaptor<example_allocator<int>>& source)
+__aicore__ int tile_count(int a, int b)
 {
-    target = source;
+    int first[2]{}, second[2]{};
+    unsigned first_busy = 0, second_busy = 0;
+    Pool<int> outer{first, &first_busy}, inner{second, &second_busy};
+    using Scope = asc::std::scoped_allocator_adaptor<Pool<int>, Pool<int>>;
+    Scope scope(outer, inner);
+    Scope target(inner, outer);
+    target = scope;
+    const bool copied = target == scope;
+    Scope alternate(inner, inner);
+    target = asc::std::move(alternate);
+    return copied && target.outer_allocator() == inner && target.inner_allocator().outer_allocator() == inner ? a + b : -1;
+}
 }
 
-bool verify_example()
+__global__ __vector__ void scoped_allocator_adaptor_operator_assign_tile_simd(
+    __gm__ int* input, __gm__ const int* lengths, __gm__ int* output, unsigned rows)
 {
-    asc::std::scoped_allocator_adaptor<example_allocator<int>> target, source;
-    source.outer_allocator().identity = 23;
-    example(target, source);
-    int* value = target.allocate(1);
-    if (value == nullptr) return false;
-    target.construct(value, 7);
-    const bool correct = *value == 7 && target.outer_allocator().identity == 23;
-    target.destroy(value);
-    target.deallocate(value, 1);
-    return correct;
+    asc_init();
+    const unsigned row = block_idx;
+    if (row >= rows) { return; }
+    const int count = scoped_allocator_adaptor_operator_assign_tile_simd_detail::tile_count(lengths[2 * row], lengths[2 * row + 1]);
+    if (count <= 0 || count > 8) { return; }
+
+    __ubuf__ int values[8];
+    const unsigned bytes = static_cast<unsigned>(count) * sizeof(int);
+    asc_copy_gm2ub_align(values, input + 8 * row, bytes);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output + 8 * row, values, bytes);
+    asc_sync();
+}
+```
+
+### SIMT programming: Rebind an idle pool chain by assignment
+
+Copy and move assignment occur while the chains have no outstanding allocations. Check both resource identities afterward. Threads compute independent element counts for two tiles. Input [4,3,5,1] gives [7,6].
+
+Launch enough threads to cover tiles. Each has its own scratch area. Input contains two nonnegative lengths per tile. Pool wraps two caller-provided elements and admits one outstanding reservation at a time.
+
+```cpp
+#include <asc/std/scoped_allocator>
+#include <asc/std/cstddef>
+#include <asc/std/utility>
+#include "simt_api/asc_simt.h"
+
+namespace scoped_allocator_adaptor_operator_assign_tile_simt_detail {
+template<class T>
+struct Pool {
+    using value_type = T;
+    using pointer = T*;
+    using size_type = unsigned;
+    using difference_type = asc::std::ptrdiff_t;
+    template<class U> struct rebind { using other = Pool<U>; };
+
+    T* slots = nullptr;
+    unsigned* reserved = nullptr;
+    CANN_ASC_STL_SIMT_API unsigned max_size() const noexcept { return slots ? 2 : 0; }
+    CANN_ASC_STL_SIMT_API T* allocate(unsigned n)
+    {
+        if (!reserved || *reserved || n == 0 || n > max_size()) { return nullptr; }
+        *reserved = n;
+        return slots;
+    }
+    CANN_ASC_STL_SIMT_API void deallocate(T* p, unsigned n)
+    {
+        if (p == slots && *reserved == n) { *reserved = 0; }
+    }
+    CANN_ASC_STL_SIMT_API bool operator==(const Pool& other) const { return slots == other.slots; }
+};
+
+CANN_ASC_STL_SIMT_API int tile_count(int a, int b)
+{
+    int first[2]{}, second[2]{};
+    unsigned first_busy = 0, second_busy = 0;
+    Pool<int> outer{first, &first_busy}, inner{second, &second_busy};
+    using Scope = asc::std::scoped_allocator_adaptor<Pool<int>, Pool<int>>;
+    Scope scope(outer, inner);
+    Scope target(inner, outer);
+    target = scope;
+    const bool copied = target == scope;
+    Scope alternate(inner, inner);
+    target = asc::std::move(alternate);
+    return copied && target.outer_allocator() == inner && target.inner_allocator().outer_allocator() == inner ? a + b : -1;
+}
+}
+
+__global__ void scoped_allocator_adaptor_operator_assign_tile_simt(const int* input, int* output, unsigned tiles)
+{
+    const unsigned tile = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tile < tiles) {
+        output[tile] = scoped_allocator_adaptor_operator_assign_tile_simt_detail::tile_count(input[2 * tile], input[2 * tile + 1]);
+    }
 }
 ```
 
