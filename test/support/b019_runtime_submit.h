@@ -114,6 +114,15 @@ inline int submit(int* input, int* output, void* workspace, void* stream, int* c
     if (status.success())
         status = asc::parallel::exclusive_scan(policy, input, input + 4, output + 18, 0, plus_int{});
     if (status.success())
+        status = asc::copy_bytes(stream_reference, output + 40, input, 4 * sizeof(int));
+    if (status.success())
+        status = asc::parallel::exclusive_scan(policy, output + 40, output + 44, output + 40, 7, plus_int{});
+    if (status.success())
+        status = asc::copy_bytes(stream_reference, output + 44, input, 4 * sizeof(int));
+    if (status.success())
+        status = asc::parallel::transform_exclusive_scan(
+            policy, output + 44, output + 48, output + 44, 7, plus_int{}, plus_one{});
+    if (status.success())
         status = asc::parallel::copy_if(
             policy, input, input + 4, output + 22, reinterpret_cast<asc::std::size_t*>(output + 32), even_int{});
     if (status.success())

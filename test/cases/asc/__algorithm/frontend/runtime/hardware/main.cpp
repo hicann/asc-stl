@@ -27,11 +27,15 @@ bool verify(const int* input, const int* output, int callback_count)
     const int expected_transform[] = {2, 3, 4, 5};
     const int expected_difference[] = {1, 1, 1, 1};
     const int expected_scan[] = {0, 1, 3, 6};
+    const int expected_in_place[] = {7, 8, 10, 13};
+    const int expected_transformed_in_place[] = {7, 9, 12, 16};
     const int expected_duplicates[] = {1, 1, 2, 2};
     for (int index = 0; index != 4; ++index) {
         if (output[index] != expected_copy[index] || output[index + 5] != expected_transform[index] ||
             output[index + 9] != expected_difference[index] || output[index + 13] != expected_copy[index] ||
             output[index + 18] != expected_scan[index] || input[index + 4] != expected_copy[index] ||
+            output[index + 40] != expected_in_place[index] ||
+            output[index + 44] != expected_transformed_in_place[index] ||
             input[index + 12] != expected_duplicates[index])
             return false;
     }

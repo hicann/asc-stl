@@ -53,8 +53,10 @@ struct scan_operation {
                 value = binary(value, unary(*first));
                 *result = value;
             } else {
-                *result = value;
+                // Consume the input before writing the prefix when result aliases first.
+                T previous = value;
                 value = binary(value, unary(*first));
+                *result = previous;
             }
         }
     }
