@@ -71,14 +71,18 @@ struct negated_predicate {
     }
 };
 
-// True when Compare is one of the asc::std::less specializations, i.e. the
-// sort frontend may route natural-order arithmetic keys to the radix kernel.
-template <class Compare>
+// Radix passes do not invoke the comparator. A typed less for another
+// type can convert the keys and change their ordering (e.g. int to unsigned).
+template <class Compare, class Element>
 struct natural_order_compare {
     static constexpr bool value = false;
 };
 template <class T>
-struct natural_order_compare<asc::std::less<T>> {
+struct natural_order_compare<asc::std::less<T>, T> {
+    static constexpr bool value = true;
+};
+template <class T>
+struct natural_order_compare<asc::std::less<void>, T> {
     static constexpr bool value = true;
 };
 
@@ -674,7 +678,7 @@ CANN_ASC_STL_HOST_API execution_status sort(
     // when the policy provides the scratch the registry contract requires;
     // without scratch, or below the insertion threshold, both kernels fall
     // back to the shared stable insertion path.
-    constexpr bool radix_path = detail::natural_order_compare<Compare>::value &&
+    constexpr bool radix_path = detail::natural_order_compare<Compare, element>::value &&
         (asc::std::is_integral<element>::value || asc::std::is_floating_point<element>::value) && sizeof(element) <= 8;
     if constexpr (radix_path) {
         __SIZE_TYPE__ histogram_end = 0;
