@@ -676,7 +676,7 @@ CANN_ASC_STL_HOST_API execution_status sort(
     // back to the shared stable insertion path.
     constexpr bool radix_path = detail::natural_order_compare<Compare>::value &&
         (asc::std::is_integral<element>::value || asc::std::is_floating_point<element>::value) && sizeof(element) <= 8;
-    if (radix_path) {
+    if constexpr (radix_path) {
         __SIZE_TYPE__ histogram_end = 0;
         __SIZE_TYPE__* histogram = detail::temporary_storage_pointer<__SIZE_TYPE__>(policy, 0, 256, &histogram_end);
         element* scratch = detail::temporary_storage_pointer<element>(policy, histogram_end, count);
