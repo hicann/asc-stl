@@ -18,6 +18,6 @@
 
 int main()
 {
-    asc::checked_result<const int> result;
+    auto result = asc::overflow_cast<const int>(1);
     (void)result;
 }

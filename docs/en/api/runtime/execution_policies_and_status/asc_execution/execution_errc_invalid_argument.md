@@ -26,28 +26,25 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-`asc::execution_errc::invalid_argument` indicates that an argument provided by the caller does not satisfy the interface requirements, for example an invalid Stream, callback function, or launch dimension.
+Include `<asc/execution>`. `asc::execution_errc::invalid_argument` has value 1. The function detected an invalid argument at run time, such as an invalid launch dimension.
 
 ## Declaration
 
-Member of: [`asc::execution_errc`](execution_errc.md).
+Member of [`asc::execution_errc`](execution_errc.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::execution_errc; template parameters and other members are provided by the enclosing class.
-invalid_argument = 1;
+constexpr auto value = asc::execution_errc::invalid_argument;
 ```
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host
+
+Check the numeric value at compile time and verify that it differs from the other original enumerators.
 
 ```cpp
 #include <asc/execution>
@@ -56,9 +53,28 @@ constexpr auto value = asc::execution_errc::invalid_argument;
 static_assert(value != asc::execution_errc::success, "documented states are distinct");
 static_assert(value != asc::execution_errc::insufficient_storage, "documented states are distinct");
 static_assert(value != asc::execution_errc::backend_error, "documented states are distinct");
+static_assert(static_cast<int>(value) == 1);
+```
+
+### Device
+
+Launch one AIV block. Expect `out` to contain `{1, 0}`.
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void check_invalid_argument(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status s{asc::execution_errc::invalid_argument};
+    out[0] = s.code() == asc::execution_errc::invalid_argument;
+    out[1] = s.native_code();
+#endif
+}
 ```
 
 ## Related APIs
 
-- [`asc::execution_errc`](execution_errc.md)
-- [API list for this header](asc_execution.md)
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [API list](asc_execution.md)

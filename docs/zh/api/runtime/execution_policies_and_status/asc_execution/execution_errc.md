@@ -26,27 +26,38 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/execution>`。
-
-`asc::execution_errc`定义ASC-STL Host执行接口的通用状态类别，用于区分成功、参数无效、临时存储不足和后端Runtime错误。
+头文件为 `<asc/execution>`。调用 `execution_status::code()` 可取得本次调用的结果类别。各接口可返回的类别见对应接口的返回值说明。
 
 ## 声明
 
 ```cpp
 namespace asc {
-enum class execution_errc : int;
-} // namespace asc
+enum class execution_errc : int {
+    success = 0, invalid_argument = 1, insufficient_storage = 2,
+    backend_error = 3, unsupported = 4, resource_exhausted = 5, timeout = 6
+};
+}  // namespace asc
 ```
+
+| 枚举值 | 数值 | 含义 |
+| --- | ---: | --- |
+| `success` | 0 | 调用成功。异步提交成功后仍须按接口要求等待完成。 |
+| `invalid_argument` | 1 | 接口在运行时检查参数并发现错误，例如无效的启动维度。 |
+| `insufficient_storage` | 2 | 调用方提供的输出或临时存储容量不足。 |
+| `backend_error` | 3 | 底层运行时调用失败，可通过 `native_code()` 读取后端错误码。 |
+| `unsupported` | 4 | 当前环境或类型组合不支持所请求的操作。 |
+| `resource_exhausted` | 5 | 请求的资源已耗尽。 |
+| `timeout` | 6 | 等待超时。 |
 
 ## 约束说明
 
-- 仅可在Host使用。
-- 状态值可平凡复制。
-- 成功状态的code()为execution_errc::success，native_code()为0，失败状态保留可用于诊断的状态码。
+可在 Host 和 Device 代码中使用。默认构造的状态表示成功。只有 `code() == execution_errc::backend_error` 时才保留底层错误码，其他类别的 `native_code()` 均为 0。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### Host
+
+创建一个成功状态和一个后端错误状态。`example()` 应返回 `true`。
 
 ```cpp
 #include <asc/execution>
@@ -60,6 +71,23 @@ bool example()
 }
 ```
 
+### Device
+
+用 1 个 AIV 块启动，`out` 应为 `{1}`。
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void error_category(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status s{asc::execution_errc::invalid_argument};
+    out[0] = s.code() == asc::execution_errc::invalid_argument;
+#endif
+}
+```
+
 ## 关联API
 
+- [asc::execution_status](execution_status.md)
 - [本头文件的接口列表](asc_execution.md)

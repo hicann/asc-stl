@@ -33,6 +33,7 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__utility/cmp.h>
 #include <asc/std/limits>
+#include <asc/std/optional>
 
 namespace asc {
 namespace detail {
@@ -49,47 +50,35 @@ struct numeric_integer<T, true>
     : ::asc::std::bool_constant<(
           ::asc::std::numeric_limits<T>::digits + ::asc::std::numeric_limits<T>::is_signed <= 64)> {};
 
-}  // namespace detail
-
+// Check representability before evaluating the arithmetic expression.
 template <class T>
-struct checked_result {
-    static_assert(detail::numeric_integer<T>::value, "checked_result requires a standard integer of at most 64 bits");
-    T value{};
-    bool failed{};
-};
-
-namespace detail {
-
-// Check before evaluating the arithmetic expression. Failure values are always
-// zero, with no dependence on signed representation or out-of-range casts.
-template <class T>
-CANN_ASC_STL_API constexpr checked_result<T> numeric_add(T left, T right) noexcept
+CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_add(T left, T right) noexcept
 {
     constexpr T high = ::asc::std::numeric_limits<T>::max();
     if constexpr (::asc::std::numeric_limits<T>::is_signed) {
         constexpr T low = ::asc::std::numeric_limits<T>::min();
         if ((right > T{0} && left > high - right) || (right < T{0} && left < low - right)) {
-            return {T{0}, true};
+            return ::asc::std::nullopt;
         }
     } else if (left > high - right) {
-        return {T{0}, true};
+        return ::asc::std::nullopt;
     }
-    return {static_cast<T>(left + right), false};
+    return static_cast<T>(left + right);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr checked_result<T> numeric_sub(T left, T right) noexcept
+CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_sub(T left, T right) noexcept
 {
     if constexpr (::asc::std::numeric_limits<T>::is_signed) {
         constexpr T low = ::asc::std::numeric_limits<T>::min();
         constexpr T high = ::asc::std::numeric_limits<T>::max();
         if ((right > T{0} && left < low + right) || (right < T{0} && left > high + right)) {
-            return {T{0}, true};
+            return ::asc::std::nullopt;
         }
     } else if (left < right) {
-        return {T{0}, true};
+        return ::asc::std::nullopt;
     }
-    return {static_cast<T>(left - right), false};
+    return static_cast<T>(left - right);
 }
 
 using numeric_word = unsigned long long;
@@ -136,7 +125,7 @@ CANN_ASC_STL_API constexpr numeric_word numeric_magnitude(T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr checked_result<T> numeric_mul(T left, T right) noexcept
+CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_mul(T left, T right) noexcept
 {
     const auto product = ::asc::detail::numeric_multiply_words(
         ::asc::detail::numeric_magnitude(left), ::asc::detail::numeric_magnitude(right));
@@ -146,40 +135,40 @@ CANN_ASC_STL_API constexpr checked_result<T> numeric_mul(T left, T right) noexce
         const bool negative = (left < T{0}) != (right < T{0});
         const numeric_word limit = negative ? ::asc::detail::numeric_magnitude(low) : static_cast<numeric_word>(high);
         if (product.failed || product.value > limit) {
-            return {T{0}, true};
+            return ::asc::std::nullopt;
         }
         if (negative) {
-            return {product.value == limit ? low : static_cast<T>(-static_cast<T>(product.value)), false};
+            return product.value == limit ? low : static_cast<T>(-static_cast<T>(product.value));
         }
     } else if (product.failed || product.value > static_cast<numeric_word>(high)) {
-        return {T{0}, true};
+        return ::asc::std::nullopt;
     }
-    return {static_cast<T>(product.value), false};
+    return static_cast<T>(product.value);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr checked_result<T> numeric_div(T left, T right) noexcept
+CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_div(T left, T right) noexcept
 {
     if (right == T{0}) {
-        return {T{0}, true};
+        return ::asc::std::nullopt;
     }
     if constexpr (::asc::std::numeric_limits<T>::is_signed) {
         constexpr T low = ::asc::std::numeric_limits<T>::min();
         constexpr T high = ::asc::std::numeric_limits<T>::max();
         if (low < -high && left == low && right == T{-1}) {
-            return {T{0}, true};
+            return ::asc::std::nullopt;
         }
     }
-    return {static_cast<T>(left / right), false};
+    return static_cast<T>(left / right);
 }
 
 template <class To, class From>
-CANN_ASC_STL_API constexpr checked_result<To> numeric_cast(From value) noexcept
+CANN_ASC_STL_API constexpr ::asc::std::optional<To> numeric_cast(From value) noexcept
 {
     if (!::asc::std::in_range<To>(value)) {
-        return {To{0}, true};
+        return ::asc::std::nullopt;
     }
-    return {static_cast<To>(value), false};
+    return static_cast<To>(value);
 }
 
 }  // namespace detail

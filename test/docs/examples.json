@@ -3282,6 +3282,445 @@
     "mode": "host",
     "expression": "verify_example()"
   },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/multiply_add.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/scaled_add.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_sum.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_product.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_min.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_max.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_mean.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_all.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_any.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/argmin.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/argmax.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/add_carry.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/sub_borrow.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/rounded_cast.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/vector_cast.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/equal.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/not_equal.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/less.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/less_equal.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/greater.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/greater_equal.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/logical_and.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/logical_or.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/logical_xor.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/logical_not.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/add.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/subtract.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/multiply.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/divide.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/negate.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/indexed_value.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/mask_offsets.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/multiply_wide.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/inclusive_scan.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/iota_values.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/histogram.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/cumulative_histogram.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/reduce_xor_sum.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/indexed_value_value.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/device/api/indexed_value_index.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
   "docs/zh/api/extension/bit_math_numeric_random/asc_random/operator_equal.md": {
     "standards": [
       17,
@@ -4740,30 +5179,6 @@
       17,
       20
     ]
-  },
-  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/checked_result.md": {
-    "standards": [
-      17,
-      20
-    ],
-    "mode": "host",
-    "expression": "verify_example()"
-  },
-  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/checked_result_value.md": {
-    "standards": [
-      17,
-      20
-    ],
-    "mode": "host",
-    "expression": "verify_example()"
-  },
-  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/checked_result_failed.md": {
-    "standards": [
-      17,
-      20
-    ],
-    "mode": "host",
-    "expression": "verify_example()"
   },
   "docs/zh/api/extension/type_traits_and_utilities/asc_type_traits/is_low_precision.md": {
     "standards": [

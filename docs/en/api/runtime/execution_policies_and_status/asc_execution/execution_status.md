@@ -26,27 +26,32 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-`asc::execution_status` holds the common status category of the ASC-STL Host execution interfaces and retains the native status code when the backend runtime fails. A default-constructed object indicates success.
+Include `<asc/execution>`. This class records the outcome of a call. The class is marked `[[nodiscard]]`. Check `success()` and use `code()` to identify the cause of a failure. After a successful asynchronous submission, wait for completion as required by the interface.
 
 ## Declaration
 
 ```cpp
 namespace asc {
-class execution_status;
-} // namespace asc
+class [[nodiscard]] execution_status {
+public:
+    constexpr execution_status() noexcept = default;
+    constexpr explicit execution_status(execution_errc code, int native_code = 0) noexcept;
+    constexpr bool success() const noexcept;
+    constexpr execution_errc code() const noexcept;
+    constexpr int native_code() const noexcept;
+};
+}  // namespace asc
 ```
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### Host
+
+Construct a successful status and a backend failure. `example()` should return `true`.
 
 ```cpp
 #include <asc/execution>
@@ -60,6 +65,26 @@ bool example()
 }
 ```
 
+### Device
+
+Launch one AIV block. Expect `out` to contain `{1, 1, 17}`.
+
+```cpp
+#include <asc/execution>
+__global__ __vector__ void read_status(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status ok{};
+    constexpr asc::execution_status bad{asc::execution_errc::invalid_argument};
+    constexpr asc::execution_status backend{asc::execution_errc::backend_error, 17};
+    out[0] = ok.success();
+    out[1] = bad.code() == asc::execution_errc::invalid_argument;
+    out[2] = backend.native_code();
+#endif
+}
+```
+
 ## Related APIs
 
-- [API list for this header](asc_execution.md)
+- [asc::execution_errc](execution_errc.md)
+- [API list](asc_execution.md)

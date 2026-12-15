@@ -26,16 +26,14 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-`asc::execution_status::native_code` returns the native status code of the backend runtime; it returns 0 for statuses other than `backend_error`.
+Include `<asc/execution>`. Returns the native backend error number for `backend_error` and zero for any other category.
 
 ## Function Prototype
 
-Member of: [`asc::execution_status`](execution_status.md).
+Member of [`asc::execution_status`](execution_status.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::execution_status; template parameters and other members are provided by the enclosing class.
+// asc::execution_status
 constexpr int native_code() const noexcept;
 ```
 
@@ -47,17 +45,17 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `int` | Returns the native status code of the backend runtime. |
+| `int` | Returns the saved backend error number for `backend_error` and zero otherwise. |
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### Host
+
+Construct a successful status and a backend failure. `example()` should return `true`.
 
 ```cpp
 #include <asc/execution>
@@ -71,6 +69,26 @@ bool example()
 }
 ```
 
+### Device
+
+Launch one AIV block. Expect `out` to contain `{0, 17}`.
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void read_native(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status bad{asc::execution_errc::invalid_argument, 17};
+    constexpr asc::execution_status backend{asc::execution_errc::backend_error, 17};
+    out[0] = bad.native_code();
+    out[1] = backend.native_code();
+#endif
+}
+```
+
 ## Related APIs
 
-- [`asc::execution_status`](execution_status.md): Argument validation and task submission status; a successful submission does not mean the asynchronous work has completed.
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [API list](asc_execution.md)

@@ -282,6 +282,23 @@
       }
     },
     {
+      "target": "asc/__detail/precondition.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config",
+        "asc/__detail/execution_space.h",
+        "asc/std/__exception/terminate.h"
+      ],
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": false,
+        "device_compile": false,
+        "cannsim_runtime": false,
+        "hardware_runtime": false
+      }
+    },
+    {
       "target": "asc/__detail/preprocessor.h",
       "visibility": "private",
       "dependencies": [],
@@ -339,6 +356,22 @@
         "device_compile": true,
         "cannsim_runtime": true,
         "hardware_runtime": true
+      }
+    },
+    {
+      "target": "asc/__execution/status.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config"
+      ],
+      "semantic_case": "asc/execution",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": false,
+        "hardware_runtime": false
       }
     },
     {
@@ -1124,6 +1157,7 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
+        "asc/__execution/status.h",
         "asc/execution.determinism.h",
         "asc/execution.output_ordering.h",
         "asc/execution.policy.h",
@@ -17018,9 +17052,7 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
-        "asc/__detail/attributes.h",
-        "asc/__numeric/checked_arithmetic.h",
-        "asc/std/__type_traits/enable_if.h"
+        "asc/__numeric/checked_operations.h"
       ],
       "semantic_case": "asc/numeric",
       "applicability": {
@@ -19782,7 +19814,28 @@
         "asc/std/__type_traits/integral_constant.h",
         "asc/std/__type_traits/is_same.h",
         "asc/std/__utility/cmp.h",
-        "asc/std/limits"
+        "asc/std/limits",
+        "asc/std/optional"
+      ],
+      "semantic_case": "asc/numeric",
+      "runtime_case": "asc/numeric",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": true,
+        "hardware_runtime": true
+      }
+    },
+    {
+      "target": "asc/__numeric/checked_operations.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config",
+        "asc/__detail/attributes.h",
+        "asc/__numeric/checked_arithmetic.h",
+        "asc/std/__type_traits/enable_if.h"
       ],
       "semantic_case": "asc/numeric",
       "runtime_case": "asc/numeric",

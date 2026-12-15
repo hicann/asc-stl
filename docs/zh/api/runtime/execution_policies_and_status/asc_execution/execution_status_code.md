@@ -26,16 +26,14 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/execution>`。
-
-`asc::execution_status::code`返回该状态保存的`execution_errc`通用状态类别。
+头文件为 `<asc/execution>`。返回本次调用的结果类别，取值见 [asc::execution_errc](execution_errc.md)。
 
 ## 函数原型
 
-所属类型：[`asc::execution_status`](execution_status.md)。
+所属类型为 [`asc::execution_status`](execution_status.md)。
 
 ```cpp
-// asc::execution_status 类内的声明节选；模板形参和其他成员由所属类提供。
+// asc::execution_status
 constexpr asc::execution_errc code() const noexcept;
 ```
 
@@ -51,13 +49,13 @@ constexpr asc::execution_errc code() const noexcept;
 
 ## 约束说明
 
-- 仅可在Host使用。
-- 状态值可平凡复制。
-- 成功状态的code()为execution_errc::success，native_code()为0，失败状态保留可用于诊断的状态码。
+可在 Host 和 Device 代码中使用。默认构造的状态表示成功。只有 `code() == execution_errc::backend_error` 时才保留底层错误码，其他类别的 `native_code()` 均为 0。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### Host
+
+创建一个成功状态和一个后端错误状态。`example()` 应返回 `true`。
 
 ```cpp
 #include <asc/execution>
@@ -71,6 +69,25 @@ bool example()
 }
 ```
 
+### Device
+
+用 1 个 AIV 块启动，`out` 应为 `{1, 1}`。
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void read_code(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status ok{}, missing{asc::execution_errc::unsupported};
+    out[0] = ok.code() == asc::execution_errc::success;
+    out[1] = missing.code() == asc::execution_errc::unsupported;
+#endif
+}
+```
+
 ## 关联API
 
-- [`asc::execution_status`](execution_status.md)：参数校验和任务提交状态；提交成功不表示异步工作已经完成。
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [本头文件的接口列表](asc_execution.md)

@@ -35,7 +35,7 @@ Checks whether the original integer is representable in To and preserves its val
 ```cpp
 namespace asc {
 template <class To, class From>
-[[nodiscard]] constexpr checked_result<To> overflow_cast(From value) noexcept;
+[[nodiscard]] constexpr asc::std::optional<To> overflow_cast(From value) noexcept;
 }  // namespace asc
 ```
 
@@ -49,14 +49,14 @@ template <class To, class From>
 
 ## Return Value
 
-Success stores the specified value with failed=false; failure stores zero in the destination type with failed=true. Output-reference forms always write back and return true on failure, with the same value and flag as object forms. Output may alias an input variable; computation uses the prior input values. Functions are constexpr, noexcept and [[nodiscard]]; constant evaluation reports failure using the same flag, without throwing or terminating.
+Success returns an engaged optional, including when the result is zero. Failure returns `nullopt`. Check presence with `has_value()` or a boolean test before dereferencing.
 
 ## Constraints
 
 Check the original value against the minimum and maximum of To. Negative-to-unsigned conversions fail; round-trip equality is not a representability test.
 
 - T, To and From are unqualified signed char, short, int, long, long long or their five unsigned counterparts, with at most 64 value-plus-sign bits. Fixed-width and size aliases follow their underlying types.
-- bool, plain/wide/UTF characters, enums, floating-point, extended integers and low-precision wrappers do not participate in function overloads. Invalid `checked_result<T>` instantiations are diagnosed.
+- bool, plain/wide/UTF characters, enums, floating-point, extended integers and low-precision wrappers do not participate in function overloads.
 - Arithmetic deduces one common T. Ordinary argument conversions before a call with explicit T are outside the check; use overflow_cast first when needed.
 - C++17 and C++20 share the same contract. Pure Host usage needs no SDK. Initial Device support covers corresponding scalar integer operations on Ascend950PR/950DT CANN/BiSheng SIMT and ordinary SIMD scalar code.
 
@@ -69,7 +69,7 @@ bool verify_example()
 {
     const auto valid = asc::overflow_cast<unsigned char>(42);
     const auto invalid = asc::overflow_cast<unsigned>(-1);
-    return !valid.failed && valid.value == 42 && invalid.failed && invalid.value == 0;
+    return valid && *valid == 42 && !invalid;
 }
 ```
 

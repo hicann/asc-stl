@@ -1,0 +1,93 @@
+# `asc::scaled_add`
+
+## Product support
+
+Ascend 950PR / 950DT, AIV SIMD.
+
+## Description
+
+Scale x by factor and add it to dst.
+
+Header `<asc/numeric>`. Put `experimental/include` before `include` to select the experimental interface.
+
+## Declaration
+
+```cpp
+template <class T>
+__simd_callee__ vector_value<T> scaled_add(
+    vector_value<T> dst, vector_value<T> x, T factor, vector_mask active) noexcept;
+
+template <class T>
+__aicore__ void scaled_add(asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, T factor) noexcept;
+```
+
+## Parameters
+
+| Parameter | Meaning |
+| --- | --- |
+| `dst` | Destination view or accumulator. |
+| `x` | Operands paired at corresponding positions. |
+| `factor` | Sampling phase, sampling factor or scalar multiplier. |
+| `active` | Mask selecting participating lanes at the input element width. |
+
+## Return value
+
+Return the vector register containing the result.
+
+The UB overload returns `void` and writes the equally sized output. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
+
+## Constraints
+
+A `vector_value<T>` holds lanes numbered from zero. Element-wise arithmetic writes zero in masked lanes and comparisons clear the corresponding result bits. Register `multiply_add` computes `a*b+c`; `scaled_add` computes `dst+x*factor`.
+
+Integer add, subtract and multiply retain the low bits of the element width. Integer divide requires a nonzero divisor and a representable quotient. Use the scalar `*_overflow` operations for checked integer results. UB `multiply_add` computes `dst[i] += a[i]*b[i]`, and `scaled_add` computes `dst[i] += x[i]*factor`. Both read the original destination and make no single-rounding FMA guarantee.
+
+## Example
+
+Add half the residual back to the activation. Initialize the UB output with the activations before the call.
+
+### VF
+
+Process 1 to 64 consecutive elements in a VF, masking the tail with active.
+
+```cpp
+#include <asc/numeric>
+
+#if defined(__NPU_ARCH__)
+__simd_vf__ inline void process_tile(__ubuf__ float* output,
+    __ubuf__ const float* x_tile,
+    __ubuf__ const float* y_tile,
+    unsigned n)
+{
+    const auto active = asc::first_n_mask<float>(n);
+    const auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(x_tile, n), 0, 1, active);
+    const auto y = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(y_tile, n), 0, 1, active);
+    const auto result = asc::scaled_add(x, y, 0.5f, active);
+    asc::store_vector(asc::std::span<ASC_SIMT_UBUF float>(output, n), 0, 1, result, active);
+}
+#endif
+```
+
+### UB
+
+Process a tile already staged in UB from the AIV control side.
+
+```cpp
+#include <asc/numeric>
+
+#if defined(__NPU_ARCH__)
+__aicore__ inline void process_tile(__ubuf__ float* output,
+    __ubuf__ const float* samples,
+    unsigned n)
+{
+    auto dst = asc::std::span(output, n);
+    auto src = asc::std::span(samples, n);
+    asc::scaled_add(dst, src, 0.5f);
+}
+#endif
+```
+
+## Related APIs
+
+- [Header declaration](../../../../../../../../experimental/include/asc/__numeric/accumulate.h)
+- [`<asc/numeric>` experimental interface](../../../../../../guide/experimental/numeric.md)

@@ -49,7 +49,7 @@ CANN_ASC_STL_API bool checked_narrow_product()
 {
     const auto overflow = asc::mul_overflow<unsigned short>(65535u, 65535u);
     const auto exact = asc::mul_overflow<unsigned short>(255u, 257u);
-    return nonpositive_counts() && overflow.failed && overflow.value == 0u && !exact.failed && exact.value == 65535u &&
+    return nonpositive_counts() && !overflow && exact && *exact == 65535u &&
         asc::std::saturating_mul<unsigned short>(65535u, 65535u) == 65535u;
 }
 }  // namespace asc_stl_runtime_review

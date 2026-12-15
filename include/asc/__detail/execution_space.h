@@ -56,4 +56,11 @@
 #define CANN_ASC_STL_HOST_SIMT_DEVICE
 #endif
 
+// Qualify a view's element type. Declare SIMT shared storage with __ubuf__ itself.
+#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#define ASC_SIMT_UBUF __ubuf__
+#else
+#define ASC_SIMT_UBUF
+#endif
+
 #endif  // CANN_ASC_STL_DETAIL_EXECUTION_SPACE_H

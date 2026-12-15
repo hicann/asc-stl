@@ -26,16 +26,14 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-`asc::execution_status::code` returns the `execution_errc` common status category stored in this status.
+Include `<asc/execution>`. Returns the outcome of the call as an [asc::execution_errc](execution_errc.md) value.
 
 ## Function Prototype
 
-Member of: [`asc::execution_status`](execution_status.md).
+Member of [`asc::execution_status`](execution_status.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::execution_status; template parameters and other members are provided by the enclosing class.
+// asc::execution_status
 constexpr asc::execution_errc code() const noexcept;
 ```
 
@@ -51,13 +49,13 @@ No parameters.
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### Host
+
+Construct a successful status and a backend failure. `example()` should return `true`.
 
 ```cpp
 #include <asc/execution>
@@ -71,6 +69,25 @@ bool example()
 }
 ```
 
+### Device
+
+Launch one AIV block. Expect `out` to contain `{1, 1}`.
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void read_code(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status ok{}, missing{asc::execution_errc::unsupported};
+    out[0] = ok.code() == asc::execution_errc::success;
+    out[1] = missing.code() == asc::execution_errc::unsupported;
+#endif
+}
+```
+
 ## Related APIs
 
-- [`asc::execution_status`](execution_status.md): Argument validation and task submission status; a successful submission does not mean the asynchronous work has completed.
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [API list](asc_execution.md)

@@ -26,25 +26,23 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/execution>`。
-
-默认构造函数创建成功状态；带参构造函数创建指定状态，并且只在状态类别为`backend_error`时保留传入的原生状态码。
+头文件为 `<asc/execution>`。默认构造函数创建成功状态。带参构造函数保存给定的 `code`，并且只在类别为 `backend_error` 时保留传入的 `native_code`。
 
 ## 函数原型
 
-所属类型：[`asc::execution_status`](execution_status.md)。
+所属类型为 [`asc::execution_status`](execution_status.md)。
 
 ### 原型1
 
 ```cpp
-// asc::execution_status 类内的声明节选；模板形参和其他成员由所属类提供。
+// asc::execution_status
 constexpr execution_status() noexcept;
 ```
 
 ### 原型2
 
 ```cpp
-// asc::execution_status 类内的声明节选；模板形参和其他成员由所属类提供。
+// asc::execution_status
 constexpr explicit execution_status(asc::execution_errc code, int native_code = 0) noexcept;
 ```
 
@@ -60,8 +58,8 @@ constexpr explicit execution_status(asc::execution_errc code, int native_code = 
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `code` | 输入 | 要保存或查询的错误、执行状态类别。 |
-| `native_code` | 输入 | 底层运行时返回的原生状态码；仅在对应错误类别下有意义。 |
+| `code` | 输入 | 要保存的结果类别。 |
+| `native_code` | 输入 | 仅 `backend_error` 保留此值。默认值为 0。 |
 
 ## 返回值说明
 
@@ -69,13 +67,13 @@ constexpr explicit execution_status(asc::execution_errc code, int native_code = 
 
 ## 约束说明
 
-- 仅可在Host使用。
-- 状态值可平凡复制。
-- 成功状态的code()为execution_errc::success，native_code()为0，失败状态保留可用于诊断的状态码。
+可在 Host 和 Device 代码中使用。默认构造的状态表示成功。只有 `code() == execution_errc::backend_error` 时才保留底层错误码，其他类别的 `native_code()` 均为 0。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### Host
+
+创建一个成功状态和一个后端错误状态。`example()` 应返回 `true`。
 
 ```cpp
 #include <asc/execution>
@@ -89,6 +87,28 @@ bool example()
 }
 ```
 
+### Device
+
+用 1 个 AIV 块启动，`out` 应为 `{1, 0, 17}`。
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void make_status(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status ok{};
+    constexpr asc::execution_status bad{asc::execution_errc::invalid_argument};
+    constexpr asc::execution_status backend{asc::execution_errc::backend_error, 17};
+    out[0] = ok.success();
+    out[1] = bad.success();
+    out[2] = backend.native_code();
+#endif
+}
+```
+
 ## 关联API
 
-- [`asc::execution_status`](execution_status.md)：参数校验和任务提交状态；提交成功不表示异步工作已经完成。
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [本头文件的接口列表](asc_execution.md)

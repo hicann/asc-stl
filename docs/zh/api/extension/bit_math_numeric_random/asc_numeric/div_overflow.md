@@ -35,7 +35,7 @@
 ```cpp
 namespace asc {
 template <class T>
-[[nodiscard]] constexpr checked_result<T> div_overflow(T left, T right) noexcept;
+[[nodiscard]] constexpr asc::std::optional<T> div_overflow(T left, T right) noexcept;
 template <class T>
 [[nodiscard]] constexpr bool div_overflow(T left, T right, T& result) noexcept;
 }  // namespace asc
@@ -52,14 +52,18 @@ template <class T>
 
 ## 返回值说明
 
-成功保存规定的数值并置failed为false；失败统一保存目标类型的零并置failed为true。输出引用形式总是写回，并以true返回失败；其数值和标志与对象形式一致。允许输出别名输入变量，运算使用写回前的值。函数为constexpr、noexcept并标注[[nodiscard]]，常量求值的失败也返回标志，不抛异常或终止。
+成功时返回包含结果的 `optional`，合法的零也有值。失败时返回 `nullopt`。先用 `has_value()` 或布尔判断检查，再用 `*result` 取值。
+
+输出参数重载成功时写入结果并返回 `false`，失败时写入零并返回 `true`。输出可以与输入共用变量。
+
+除零和商超出范围都会得到空值，调用方无法从返回值区分这两种原因。
 
 ## 约束说明
 
 除数为零时失败；有符号最小值除以-1且商不可表示时也失败。例如-7除以3的成功商为-2。
 
 - `T`、`To`、`From`仅支持无cv的signed char、short、int、long、long long及五种无符号对应类型，数值位加符号位不超过64位。固定宽整数及size_t等别名按真实类型适用。
-- bool、普通/宽/UTF字符、枚举、浮点、扩展整数和低精度包装不参与函数重载。非法`checked_result<T>`实例须编译诊断。
+- bool、普通/宽/UTF字符、枚举、浮点、扩展整数和低精度包装不参与函数重载。
 - 四则运算共同推导同一T；显式T时进入函数前的普通参数转换不属于检查范围，必要时先用overflow_cast检查原值。
 - C++17和C++20采用同一契约；纯Host不依赖SDK。Device首批适用于支持相应标量整数运算的Ascend950PR/950DT CANN/BiSheng SIMT或普通SIMD标量代码。
 
@@ -73,7 +77,7 @@ bool verify_example()
     const auto quotient = asc::div_overflow(-7, 3);
     int value = 9;
     const bool failed = asc::div_overflow(value, 0, value);
-    return !quotient.failed && quotient.value == -2 && failed && value == 0;
+    return quotient && *quotient == -2 && failed && value == 0;
 }
 ```
 

@@ -263,7 +263,7 @@ NEGATIVE_DIAGNOSTIC_OVERRIDES = {
     ("asc/numeric", "floating.fail.cpp"): ("no matching function for call to 'add_overflow'",),
     ("asc/numeric", "excluded_types.fail.cpp"): ("no matching function for call to 'add_overflow'",),
     ("asc/numeric", "low_precision.fail.cpp"): ("no matching function for call to 'add_overflow'",),
-    ("asc/numeric", "result_type.fail.cpp"): ("checked_result requires a standard integer of at most 64 bits",),
+    ("asc/numeric", "result_type.fail.cpp"): ("no matching function for call to 'overflow_cast'",),
     ("asc/numeric", "removed.fail.cpp"): ("no member named 'narrow' in namespace 'asc'",),
     ("asc/random", "custom_parameters.fail.cpp"): ("no member named 'pcg64_engine'",),
     ("asc/random", "custom_parameters.fail.asc"): ("no member named 'pcg64_engine'",),

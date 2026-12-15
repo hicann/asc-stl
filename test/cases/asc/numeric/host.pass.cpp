@@ -44,7 +44,7 @@ void pair(T left, T right)
     for (unsigned operation = 0; operation != 4; ++operation) {
         const auto expected = numeric_reference::arithmetic(left, right, operation);
         const auto actual = numeric_test::call(left, right, operation);
-        require(actual.value == expected.value && actual.failed == expected.failed, "object result mismatch");
+        require(numeric_test::equal(actual, expected.value, expected.failed), "object result mismatch");
         T output = T{9};
         require(numeric_test::call(left, right, output, operation) == expected.failed && output == expected.value,
             "reference result mismatch");
@@ -93,7 +93,7 @@ void conversions()
     for (From value : values) {
         const auto expected = numeric_reference::cast<To>(value);
         const auto actual = asc::overflow_cast<To>(value);
-        require(actual.value == expected.value && actual.failed == expected.failed, "conversion mismatch");
+        require(numeric_test::equal(actual, expected.value, expected.failed), "conversion mismatch");
         ++conversion_cases;
     }
 }
@@ -117,8 +117,8 @@ void all_types(std::index_sequence<Index...> indices)
 
 int main()
 {
-    auto [value, failed] = asc::add_overflow(2, 3);
-    require(value == 5 && !failed, "structured binding mismatch");
+    const auto zero = asc::sub_overflow(3, 3);
+    require(zero && *zero == 0, "zero must be an engaged result");
     all_types(std::make_index_sequence<10>{});
     pair(0xffffffffULL, 0x100000001ULL);
     pair(0x100000001ULL, 0xffffffffULL);

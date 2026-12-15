@@ -26,27 +26,32 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/execution>`。
-
-`asc::execution_status`保存ASC-STL Host执行接口的通用状态类别，并在后端Runtime失败时保留原生状态码。默认构造的对象表示成功。
+头文件为 `<asc/execution>`。该类记录一次调用的结果。返回的状态带有 `[[nodiscard]]` 标记，调用者应先检查 `success()`。若返回 `false`，通过 `code()` 区分失败原因。异步提交成功后，仍须按接口要求等待工作完成。
 
 ## 声明
 
 ```cpp
 namespace asc {
-class execution_status;
-} // namespace asc
+class [[nodiscard]] execution_status {
+public:
+    constexpr execution_status() noexcept = default;
+    constexpr explicit execution_status(execution_errc code, int native_code = 0) noexcept;
+    constexpr bool success() const noexcept;
+    constexpr execution_errc code() const noexcept;
+    constexpr int native_code() const noexcept;
+};
+}  // namespace asc
 ```
 
 ## 约束说明
 
-- 仅可在Host使用。
-- 状态值可平凡复制。
-- 成功状态的code()为execution_errc::success，native_code()为0，失败状态保留可用于诊断的状态码。
+可在 Host 和 Device 代码中使用。默认构造的状态表示成功。只有 `code() == execution_errc::backend_error` 时才保留底层错误码，其他类别的 `native_code()` 均为 0。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+### Host
+
+创建一个成功状态和一个后端错误状态。`example()` 应返回 `true`。
 
 ```cpp
 #include <asc/execution>
@@ -60,6 +65,26 @@ bool example()
 }
 ```
 
+### Device
+
+用 1 个 AIV 块启动，`out` 应为 `{1, 1, 17}`。
+
+```cpp
+#include <asc/execution>
+__global__ __vector__ void read_status(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status ok{};
+    constexpr asc::execution_status bad{asc::execution_errc::invalid_argument};
+    constexpr asc::execution_status backend{asc::execution_errc::backend_error, 17};
+    out[0] = ok.success();
+    out[1] = bad.code() == asc::execution_errc::invalid_argument;
+    out[2] = backend.native_code();
+#endif
+}
+```
+
 ## 关联API
 
+- [asc::execution_errc](execution_errc.md)
 - [本头文件的接口列表](asc_execution.md)

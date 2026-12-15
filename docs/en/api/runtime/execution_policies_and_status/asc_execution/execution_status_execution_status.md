@@ -26,25 +26,23 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-The default constructor creates a success status; the parameterized constructor creates the specified status and retains the passed-in native status code only when the status category is `backend_error`.
+Include `<asc/execution>`. The default constructor creates a successful status. The other constructor stores `code` and retains the supplied `native_code` only for `backend_error`.
 
 ## Function Prototype
 
-Member of: [`asc::execution_status`](execution_status.md).
+Member of [`asc::execution_status`](execution_status.md).
 
 ### Prototype 1
 
 ```cpp
-// Excerpt of the declaration inside asc::execution_status; template parameters and other members are provided by the enclosing class.
+// asc::execution_status
 constexpr execution_status() noexcept;
 ```
 
 ### Prototype 2
 
 ```cpp
-// Excerpt of the declaration inside asc::execution_status; template parameters and other members are provided by the enclosing class.
+// asc::execution_status
 constexpr explicit execution_status(asc::execution_errc code, int native_code = 0) noexcept;
 ```
 
@@ -60,8 +58,8 @@ No parameters.
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `code` | Input | The error or execution status category to store or query. |
-| `native_code` | Input | The native status code returned by the underlying runtime; meaningful only for the corresponding error category. |
+| `code` | Input | The outcome category to store. |
+| `native_code` | Input | Only `backend_error` retains this value. It defaults to zero. |
 
 ## Return Value
 
@@ -69,13 +67,13 @@ No return value.
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### Host
+
+Construct a successful status and a backend failure. `example()` should return `true`.
 
 ```cpp
 #include <asc/execution>
@@ -89,6 +87,28 @@ bool example()
 }
 ```
 
+### Device
+
+Launch one AIV block. Expect `out` to contain `{1, 0, 17}`.
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void make_status(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status ok{};
+    constexpr asc::execution_status bad{asc::execution_errc::invalid_argument};
+    constexpr asc::execution_status backend{asc::execution_errc::backend_error, 17};
+    out[0] = ok.success();
+    out[1] = bad.success();
+    out[2] = backend.native_code();
+#endif
+}
+```
+
 ## Related APIs
 
-- [`asc::execution_status`](execution_status.md): Argument validation and task submission status; a successful submission does not mean the asynchronous work has completed.
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [API list](asc_execution.md)

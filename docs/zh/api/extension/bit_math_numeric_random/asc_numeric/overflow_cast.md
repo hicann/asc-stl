@@ -35,7 +35,7 @@
 ```cpp
 namespace asc {
 template <class To, class From>
-[[nodiscard]] constexpr checked_result<To> overflow_cast(From value) noexcept;
+[[nodiscard]] constexpr asc::std::optional<To> overflow_cast(From value) noexcept;
 }  // namespace asc
 ```
 
@@ -49,14 +49,14 @@ template <class To, class From>
 
 ## 返回值说明
 
-成功保存规定的数值并置failed为false；失败统一保存目标类型的零并置failed为true。输出引用形式总是写回，并以true返回失败；其数值和标志与对象形式一致。允许输出别名输入变量，运算使用写回前的值。函数为constexpr、noexcept并标注[[nodiscard]]，常量求值的失败也返回标志，不抛异常或终止。
+成功时返回包含结果的 `optional`，合法的零也有值。失败时返回 `nullopt`。先用 `has_value()` 或布尔判断检查，再用 `*result` 取值。
 
 ## 约束说明
 
 按原值与To的最小/最大值判断可表示性；负数转无符号类型失败。不能以转换后的往返相等代替检查。
 
 - `T`、`To`、`From`仅支持无cv的signed char、short、int、long、long long及五种无符号对应类型，数值位加符号位不超过64位。固定宽整数及size_t等别名按真实类型适用。
-- bool、普通/宽/UTF字符、枚举、浮点、扩展整数和低精度包装不参与函数重载。非法`checked_result<T>`实例须编译诊断。
+- bool、普通/宽/UTF字符、枚举、浮点、扩展整数和低精度包装不参与函数重载。
 - 四则运算共同推导同一T；显式T时进入函数前的普通参数转换不属于检查范围，必要时先用overflow_cast检查原值。
 - C++17和C++20采用同一契约；纯Host不依赖SDK。Device首批适用于支持相应标量整数运算的Ascend950PR/950DT CANN/BiSheng SIMT或普通SIMD标量代码。
 
@@ -69,7 +69,7 @@ bool verify_example()
 {
     const auto valid = asc::overflow_cast<unsigned char>(42);
     const auto invalid = asc::overflow_cast<unsigned>(-1);
-    return !valid.failed && valid.value == 42 && invalid.failed && invalid.value == 0;
+    return valid && *valid == 42 && !invalid;
 }
 ```
 

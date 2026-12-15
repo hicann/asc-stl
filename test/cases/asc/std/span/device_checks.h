@@ -19,8 +19,19 @@
 
 #include <asc/std/span>
 #include <asc/std/array>
+#include <asc/std/type_traits>
 
 namespace asc_stl_test_span {
+using UbFloatView = asc::std::span<ASC_SIMT_UBUF float>;
+#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+static_assert(asc::std::is_same_v<UbFloatView::pointer, __ubuf__ float*>);
+#if defined(__NPU_ARCH__)
+static_assert(!asc::std::is_constructible_v<UbFloatView, __gm__ float*, unsigned>);
+#endif
+#else
+static_assert(asc::std::is_same_v<UbFloatView, asc::std::span<float> >);
+#endif
+
 template <class S>
 CANN_ASC_STL_API constexpr bool check_slices(S s)
 {

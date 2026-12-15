@@ -44,7 +44,7 @@ template <class To, class From>
 CANN_ASC_STL_API result convert(From value)
 {
     const auto actual = asc::overflow_cast<To>(value);
-    return {static_cast<numeric_word>(actual.value), actual.failed, true};
+    return {static_cast<numeric_word>(actual.value_or(0)), !actual.has_value(), true};
 }
 
 template <class T>
@@ -86,9 +86,9 @@ CANN_ASC_STL_API result evaluate(unsigned operation, numeric_word raw_left, nume
     T alias_left = left, alias_right = right;
     const bool failed_left = numeric_test::call(alias_left, right, alias_left, operation);
     const bool failed_right = numeric_test::call(left, alias_right, alias_right, operation);
-    const bool ordinary = value == actual.value && failed == actual.failed;
+    const bool ordinary = value == actual.value_or(0) && failed == !actual.has_value();
     const bool aliases = alias_left == value && alias_right == value && failed_left == failed && failed_right == failed;
-    return {static_cast<numeric_word>(actual.value), actual.failed, ordinary && aliases};
+    return {static_cast<numeric_word>(actual.value_or(0)), !actual.has_value(), ordinary && aliases};
 }
 
 CANN_ASC_STL_API result dispatch(unsigned type, unsigned operation, numeric_word left, numeric_word right, unsigned to)

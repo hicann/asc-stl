@@ -26,27 +26,38 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-`asc::execution_errc` defines the common status categories of the ASC-STL Host execution interfaces, used to distinguish success, invalid arguments, insufficient temporary storage, and backend runtime errors.
+Include `<asc/execution>`. Call `execution_status::code()` to identify the outcome of a call. Each function documents which categories it can return.
 
 ## Declaration
 
 ```cpp
 namespace asc {
-enum class execution_errc : int;
-} // namespace asc
+enum class execution_errc : int {
+    success = 0, invalid_argument = 1, insufficient_storage = 2,
+    backend_error = 3, unsupported = 4, resource_exhausted = 5, timeout = 6
+};
+}  // namespace asc
 ```
+
+| Enumerator | Value | Meaning |
+| --- | ---: | --- |
+| `success` | 0 | The call succeeded. For an asynchronous submission, wait for completion as required by the interface. |
+| `invalid_argument` | 1 | The function detected an invalid argument at run time, such as an invalid launch dimension. |
+| `insufficient_storage` | 2 | The output or temporary storage supplied by the caller is too small. |
+| `backend_error` | 3 | The underlying runtime call failed. Read the backend error number with `native_code()`. |
+| `unsupported` | 4 | The operation is unavailable in this environment or for this combination of types. |
+| `resource_exhausted` | 5 | The requested resource is exhausted. |
+| `timeout` | 6 | The wait timed out. |
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### Host
+
+Construct a successful status and a backend failure. `example()` should return `true`.
 
 ```cpp
 #include <asc/execution>
@@ -60,6 +71,23 @@ bool example()
 }
 ```
 
+### Device
+
+Launch one AIV block. Expect `out` to contain `{1}`.
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void error_category(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status s{asc::execution_errc::invalid_argument};
+    out[0] = s.code() == asc::execution_errc::invalid_argument;
+#endif
+}
+```
+
 ## Related APIs
 
-- [API list for this header](asc_execution.md)
+- [asc::execution_status](execution_status.md)
+- [API list](asc_execution.md)

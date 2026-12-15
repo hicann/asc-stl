@@ -111,12 +111,12 @@ int main()
         return 6;
     if (asc::std::saturating_mul(100000, 100000) != 2147483647)
         return 7;
-    if (asc::overflow_cast<unsigned char>(300).failed == false)
+    if (asc::overflow_cast<unsigned char>(300))
         return 8;
     const auto unsigned_product = asc::mul_overflow(0x80000000U, 1U);
-    if (unsigned_product.failed || unsigned_product.value != 0x80000000U || !asc::mul_overflow(~0U, 2U).failed ||
+    if (!unsigned_product || *unsigned_product != 0x80000000U || asc::mul_overflow(~0U, 2U) ||
         asc::std::saturating_mul(~0U, 2U) != ~0U || asc::std::saturating_sub(0U, 1U) != 0U ||
-        asc::div_overflow(0x80000000U, ~0U).failed)
+        !asc::div_overflow(0x80000000U, ~0U))
         return 19;
     char digits[24] = {};
     const auto converted = asc::std::to_chars(digits, digits + 24, -255, 16);

@@ -124,6 +124,14 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_special_values(float tw
     return 0;
 }
 
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_sqrt_cut(float negative)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
+    const z upper = s::sqrt(z(negative, 0.0F)), lower = s::sqrt(z(negative, -0.0F));
+    return upper == z(0, 2) && lower == z(0, -2);
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     static_assert(asc::std::is_same_v<asc::std::complex<float>::value_type, float>);
@@ -191,8 +199,7 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (!s::isinf(reflected.real()) || s::signbit(reflected.real()) || reflected.imag() != 0 ||
         !s::signbit(reflected.imag()))
         return 8;
-    const z upper = s::sqrt(z(-4.0F, 0.0F)), lower = s::sqrt(z(-4.0F, -0.0F));
-    if (upper != z(0, 2) || lower != z(0, -2))
+    if (!check_sqrt_cut(-two * two))
         return 9;
     if (const int failure = axis_boundaries(two))
         return failure;

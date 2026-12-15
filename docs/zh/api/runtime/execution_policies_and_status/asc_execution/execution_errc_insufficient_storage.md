@@ -26,28 +26,25 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/execution>`。
-
-`asc::execution_errc::insufficient_storage`表示调用方提供的临时存储空间不足以完成所请求的操作。
+头文件为 `<asc/execution>`。`asc::execution_errc::insufficient_storage` 的值为 2。调用方提供的输出或临时存储容量不足。
 
 ## 声明
 
-所属类型：[`asc::execution_errc`](execution_errc.md)。
+所属枚举为 [`asc::execution_errc`](execution_errc.md)。
 
 ```cpp
-// asc::execution_errc 类内的声明节选；模板形参和其他成员由所属类提供。
-insufficient_storage = 2;
+constexpr auto value = asc::execution_errc::insufficient_storage;
 ```
 
 ## 约束说明
 
-- 仅可在Host使用。
-- 状态值可平凡复制。
-- 成功状态的code()为execution_errc::success，native_code()为0，失败状态保留可用于诊断的状态码。
+可在 Host 和 Device 代码中使用。默认构造的状态表示成功。只有 `code() == execution_errc::backend_error` 时才保留底层错误码，其他类别的 `native_code()` 均为 0。
 
 ## 调用示例
 
-以下片段演示本页接口的基本调用形式；输入和执行上下文须满足本页约束。
+### Host
+
+在编译期检查该枚举值的数值，并确认它与其余原有类别不同。
 
 ```cpp
 #include <asc/execution>
@@ -56,9 +53,28 @@ constexpr auto value = asc::execution_errc::insufficient_storage;
 static_assert(value != asc::execution_errc::success, "documented states are distinct");
 static_assert(value != asc::execution_errc::invalid_argument, "documented states are distinct");
 static_assert(value != asc::execution_errc::backend_error, "documented states are distinct");
+static_assert(static_cast<int>(value) == 2);
+```
+
+### Device
+
+用 1 个 AIV 块启动，`out` 应为 `{1, 0}`。
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void check_insufficient_storage(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status s{asc::execution_errc::insufficient_storage};
+    out[0] = s.code() == asc::execution_errc::insufficient_storage;
+    out[1] = s.native_code();
+#endif
+}
 ```
 
 ## 关联API
 
-- [`asc::execution_errc`](execution_errc.md)
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
 - [本头文件的接口列表](asc_execution.md)

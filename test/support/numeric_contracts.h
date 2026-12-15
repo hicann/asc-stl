@@ -25,7 +25,7 @@ namespace numeric_test {
 
 // Dispatch API calls only; expected results are computed independently.
 template <class T>
-CANN_ASC_STL_API asc::checked_result<T> call(T left, T right, unsigned operation)
+CANN_ASC_STL_API asc::std::optional<T> call(T left, T right, unsigned operation)
 {
     switch (operation) {
         case 0:
@@ -84,9 +84,9 @@ struct cast_callable<To, From, asc::std::void_t<decltype(asc::overflow_cast<To>(
     : asc::std::true_type {};
 
 template <class T>
-CANN_ASC_STL_API constexpr bool equal(asc::checked_result<T> result, T expected, bool failed)
+CANN_ASC_STL_API constexpr bool equal(asc::std::optional<T> result, T expected, bool failed)
 {
-    return result.value == expected && result.failed == failed;
+    return failed ? !result.has_value() : result.has_value() && *result == expected;
 }
 
 template <class T>
@@ -160,12 +160,11 @@ CANN_ASC_STL_API constexpr bool aliases()
 template <class T>
 CANN_ASC_STL_API constexpr bool contracts()
 {
-    asc::checked_result<T> defaulted;
-    const asc::checked_result<T> initialized{};
-    static_assert(asc::std::is_aggregate_v<asc::checked_result<T>>);
-    static_assert(asc::std::is_standard_layout_v<asc::checked_result<T>>);
-    static_assert(asc::std::is_trivially_copyable_v<asc::checked_result<T>>);
-    static_assert(!asc::std::is_constructible_v<bool, asc::checked_result<T>>);
+    static_assert(asc::std::is_same_v<decltype(asc::add_overflow(T{}, T{})), asc::std::optional<T>>);
+    static_assert(asc::std::is_same_v<decltype(asc::sub_overflow(T{}, T{})), asc::std::optional<T>>);
+    static_assert(asc::std::is_same_v<decltype(asc::mul_overflow(T{}, T{})), asc::std::optional<T>>);
+    static_assert(asc::std::is_same_v<decltype(asc::div_overflow(T{}, T{})), asc::std::optional<T>>);
+    static_assert(asc::std::is_same_v<decltype(asc::overflow_cast<T>(0)), asc::std::optional<T>>);
     static_assert(arithmetic_callable<const T, T>::value);
     static_assert(output_callable<T, T, T>::value);
     static_assert(!output_callable<T, T, const T>::value);
@@ -174,8 +173,6 @@ CANN_ASC_STL_API constexpr bool contracts()
     static_assert(noexcept(asc::mul_overflow(T{1}, T{2})));
     static_assert(noexcept(asc::div_overflow(T{1}, T{2})));
     static_assert(noexcept(asc::overflow_cast<T>(T{1})));
-    if (defaulted.value != T{0} || defaulted.failed || initialized.value != T{0} || initialized.failed)
-        return false;
     if (!addition<T>() || !subtraction<T>())
         return false;
     return multiplication<T>() && division<T>() && aliases<T>();
@@ -230,11 +227,11 @@ CANN_ASC_STL_API unsigned long long dynamic(T a, T b)
     const bool f1 = asc::sub_overflow(a, b, output);
     const bool f2 = asc::mul_overflow(a, b, output);
     const bool f3 = asc::div_overflow(a, b, output);
-    return static_cast<unsigned long long>(sum.value) ^ static_cast<unsigned long long>(difference.value) ^
-        static_cast<unsigned long long>(product.value) ^ static_cast<unsigned long long>(quotient.value) ^
-        static_cast<unsigned long long>(narrowed.value) ^ static_cast<unsigned long long>(output) ^
-        static_cast<unsigned>(
-            sum.failed + difference.failed + product.failed + quotient.failed + narrowed.failed + f0 + f1 + f2 + f3);
+    return static_cast<unsigned long long>(sum.value_or(0)) ^ static_cast<unsigned long long>(difference.value_or(0)) ^
+        static_cast<unsigned long long>(product.value_or(0)) ^ static_cast<unsigned long long>(quotient.value_or(0)) ^
+        static_cast<unsigned long long>(narrowed.value_or(0)) ^ static_cast<unsigned long long>(output) ^
+        static_cast<unsigned>(!sum.has_value() + !difference.has_value() + !product.has_value() +
+            !quotient.has_value() + !narrowed.has_value() + f0 + f1 + f2 + f3);
 }
 
 }  // namespace numeric_test

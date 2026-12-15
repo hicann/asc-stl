@@ -26,16 +26,14 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-`asc::execution_status::success` checks whether the common status category is `execution_errc::success`.
+Include `<asc/execution>`. Tests whether `code()` equals `asc::execution_errc::success`.
 
 ## Function Prototype
 
-Member of: [`asc::execution_status`](execution_status.md).
+Member of [`asc::execution_status`](execution_status.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::execution_status; template parameters and other members are provided by the enclosing class.
+// asc::execution_status
 constexpr bool success() const noexcept;
 ```
 
@@ -45,19 +43,17 @@ No parameters.
 
 ## Return Value
 
-| Return type | Description |
-| --- | --- |
-| `bool` | Returns `true` when the condition holds, otherwise `false`. |
+True if code() equals asc::execution_errc::success. All other states return false.
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+### Host
+
+Construct a successful status and a backend failure. `example()` should return `true`.
 
 ```cpp
 #include <asc/execution>
@@ -71,6 +67,25 @@ bool example()
 }
 ```
 
+### Device
+
+Launch one AIV block. Expect `out` to contain `{1, 0}`.
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void check_success(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status ok{}, expired{asc::execution_errc::timeout};
+    out[0] = ok.success();
+    out[1] = expired.success();
+#endif
+}
+```
+
 ## Related APIs
 
-- [`asc::execution_status`](execution_status.md): Argument validation and task submission status; a successful submission does not mean the asynchronous work has completed.
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [API list](asc_execution.md)

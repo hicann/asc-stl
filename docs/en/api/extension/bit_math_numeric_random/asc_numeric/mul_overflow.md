@@ -35,7 +35,7 @@ Computes the exact product of two same-type integers and checks representability
 ```cpp
 namespace asc {
 template <class T>
-[[nodiscard]] constexpr checked_result<T> mul_overflow(T left, T right) noexcept;
+[[nodiscard]] constexpr asc::std::optional<T> mul_overflow(T left, T right) noexcept;
 template <class T>
 [[nodiscard]] constexpr bool mul_overflow(T left, T right, T& result) noexcept;
 }  // namespace asc
@@ -52,14 +52,16 @@ template <class T>
 
 ## Return Value
 
-Success stores the specified value with failed=false; failure stores zero in the destination type with failed=true. Output-reference forms always write back and return true on failure, with the same value and flag as object forms. Output may alias an input variable; computation uses the prior input values. Functions are constexpr, noexcept and [[nodiscard]]; constant evaluation reports failure using the same flag, without throwing or terminating.
+Success returns an engaged optional, including when the result is zero. Failure returns `nullopt`. Check presence with `has_value()` or a boolean test before dereferencing.
+
+The output-reference overload writes the result and returns `false` on success. On failure it writes zero and returns `true`. The output may alias an input.
 
 ## Constraints
 
 A product outside the range of T fails. Checking a 64-bit result does not require wider Device integers.
 
 - T, To and From are unqualified signed char, short, int, long, long long or their five unsigned counterparts, with at most 64 value-plus-sign bits. Fixed-width and size aliases follow their underlying types.
-- bool, plain/wide/UTF characters, enums, floating-point, extended integers and low-precision wrappers do not participate in function overloads. Invalid `checked_result<T>` instantiations are diagnosed.
+- bool, plain/wide/UTF characters, enums, floating-point, extended integers and low-precision wrappers do not participate in function overloads.
 - Arithmetic deduces one common T. Ordinary argument conversions before a call with explicit T are outside the check; use overflow_cast first when needed.
 - C++17 and C++20 share the same contract. Pure Host usage needs no SDK. Initial Device support covers corresponding scalar integer operations on Ascend950PR/950DT CANN/BiSheng SIMT and ordinary SIMD scalar code.
 
@@ -74,7 +76,7 @@ bool verify_example()
     const auto product = asc::mul_overflow(asc::std::numeric_limits<unsigned long long>::max(), 2ULL);
     int value = 3;
     const bool failed = asc::mul_overflow(value, value, value);
-    return product.failed && product.value == 0ULL && !failed && value == 9;
+    return !product && !failed && value == 9;
 }
 ```
 

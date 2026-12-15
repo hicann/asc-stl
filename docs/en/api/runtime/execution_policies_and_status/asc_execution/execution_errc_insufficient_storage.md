@@ -26,28 +26,25 @@
 
 ## Description
 
-Header: `<asc/execution>`.
-
-`asc::execution_errc::insufficient_storage` indicates that the temporary storage provided by the caller is not sufficient to complete the requested operation.
+Include `<asc/execution>`. `asc::execution_errc::insufficient_storage` has value 2. The output or temporary storage supplied by the caller is too small.
 
 ## Declaration
 
-Member of: [`asc::execution_errc`](execution_errc.md).
+Member of [`asc::execution_errc`](execution_errc.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::execution_errc; template parameters and other members are provided by the enclosing class.
-insufficient_storage = 2;
+constexpr auto value = asc::execution_errc::insufficient_storage;
 ```
 
 ## Constraints
 
-- Can only be used on the Host.
-- Status values are trivially copyable.
-- For a success status, code() is execution_errc::success and native_code() is 0; a failure status retains a status code that can be used for diagnosis.
+Available in host and device code. A default-constructed status indicates success. The status retains a native error number only when `code() == execution_errc::backend_error`. For every other category, `native_code()` returns zero.
 
 ## Example
 
-The following snippet demonstrates the basic call form of the interface on this page; inputs and the execution context must satisfy the constraints on this page.
+### Host
+
+Check the numeric value at compile time and verify that it differs from the other original enumerators.
 
 ```cpp
 #include <asc/execution>
@@ -56,9 +53,28 @@ constexpr auto value = asc::execution_errc::insufficient_storage;
 static_assert(value != asc::execution_errc::success, "documented states are distinct");
 static_assert(value != asc::execution_errc::invalid_argument, "documented states are distinct");
 static_assert(value != asc::execution_errc::backend_error, "documented states are distinct");
+static_assert(static_cast<int>(value) == 2);
+```
+
+### Device
+
+Launch one AIV block. Expect `out` to contain `{1, 0}`.
+
+```cpp
+#include <asc/execution>
+
+__global__ __vector__ void check_insufficient_storage(__gm__ unsigned* out)
+{
+#if defined(__NPU_ARCH__)
+    constexpr asc::execution_status s{asc::execution_errc::insufficient_storage};
+    out[0] = s.code() == asc::execution_errc::insufficient_storage;
+    out[1] = s.native_code();
+#endif
+}
 ```
 
 ## Related APIs
 
-- [`asc::execution_errc`](execution_errc.md)
-- [API list for this header](asc_execution.md)
+- [asc::execution_errc](execution_errc.md)
+- [asc::execution_status](execution_status.md)
+- [API list](asc_execution.md)
