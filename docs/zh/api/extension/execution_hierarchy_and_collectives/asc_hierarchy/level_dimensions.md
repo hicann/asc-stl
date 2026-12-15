@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::level_dimensions`把三维范围与指定的SIMT层级类型关联。
+把三维尺寸与层级绑定。例如，`level_dimensions<block_level>` 保存一个线程块在三个轴上的线程数。
 
 ## 声明
 
@@ -40,23 +40,26 @@ template<class Level> struct level_dimensions;
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+层级由模板参数决定。相同的三维数值可以表示块数或线程数，函数根据层级标签区分两者。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::level_dimensions<asc::block_level> dimensions{asc::extent3d{64, 1, 1}};
-    return dimensions.extents.x == 64 && dimensions.extents.y == 1;
+    const asc::level_dimensions<asc::block_level> tile{{32, 1, 1}};
+    const auto i = blockIdx.x * (tile.extents.x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

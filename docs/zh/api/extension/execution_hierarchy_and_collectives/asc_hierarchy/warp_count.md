@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
 `asc::warp_count`返回当前Block包含的Warp数量。
 
@@ -46,16 +46,15 @@ unsigned int warp_count() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `unsigned int` | 返回所属执行层级中的单元数量。 |
+| `unsigned int` | 当前块所需的 Warp 数，即线程数除以 32 后向上取整。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 必须在正在执行的AI Core SIMT核函数内查询；结果取自当前启动配置，本函数不执行线程同步。
+在 SIMT 核函数中调用。
 
 ## 调用示例
 
-以下SIMT核函数按Grid=(2,3,4)、Block=(8,4,2)启动时，将每个线程的查询结果写入独立位置。调用方须分配至少1536个unsigned long long的有效GM输出，并在核函数完成后回读。每项应为2。文档门禁验证真实SIMT编译，不代表NPU执行通过。
+按网格 (2,3,4)、线程块 (8,4,2) 启动，每个线程写入自己的位置。
 
 ```cpp
 #include <asc/hierarchy>
@@ -71,6 +70,8 @@ __global__ void example(unsigned long long* output)
     output[offset] = asc::warp_count();
 }
 ```
+
+**预期结果**　每项应为2。
 
 ## 关联API
 

@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::simt_hierarchy`描述SIMT Grid与Block的三维层级关系。
+保存网格的块数和每块的线程数，两者均为三维尺寸。
 
 ## 声明
 
@@ -40,25 +40,26 @@ struct simt_hierarchy;
 
 ## 约束说明
 
-- 逐轴尺寸须满足当前设备的合法启动上限，x*y*z必须在unsigned long long中可表示；仅非零不足以保证这一条件。这里的值操作不校验实际硬件限制。
-
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+`grid_extents` 与 `block_extents` 分别以块和线程为单位。计算各自的总数时，乘积须能用 `unsigned long long` 表示。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::simt_hierarchy hierarchy{asc::extent3d{2, 1, 1}, asc::extent3d{32, 1, 1}};
-    return hierarchy.grid_extents.count() == 2 && hierarchy.block_extents.count() == 32;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

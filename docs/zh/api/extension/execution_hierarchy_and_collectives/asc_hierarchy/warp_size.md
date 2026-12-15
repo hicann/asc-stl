@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::warp_size`定义一个Warp包含的Lane数量，当前为32。
+`asc::warp_size` 是一个 Warp 的线程数，值为 32。
 
 ## 声明
 
@@ -40,20 +40,25 @@ inline constexpr unsigned int warp_size = 32;
 
 ## 约束说明
 
-- 可在Host、AI Core SIMD编程、AI Core SIMT编程中使用。
-- 所选重载的类型、地址空间、取值范围和对象生命周期必须满足其公开声明。
+线程在一个 Warp 中的编号为 0 到 31。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
-#include <asc/std/type_traits>
 
-static_assert(asc::warp_size == 32);
-static_assert(asc::std::is_same_v<decltype(asc::warp_size), const unsigned int>);
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
+{
+    const auto i = blockIdx.x * (asc::warp_size) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
+}
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

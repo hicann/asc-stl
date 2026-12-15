@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
 `asc::warp_index`返回当前线程所属Warp在Block内的索引。
 
@@ -46,16 +46,15 @@ unsigned int warp_index() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `unsigned int` | 返回当前执行单元在所属层级中的索引。 |
+| `unsigned int` | 当前线程所在的 Warp 在块内的编号，等于块内线程编号除以 32 后的整数部分。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 必须在正在执行的AI Core SIMT核函数内查询；结果取自当前启动配置，本函数不执行线程同步。
+在 SIMT 核函数中调用。
 
 ## 调用示例
 
-以下SIMT核函数按Grid=(2,3,4)、Block=(8,4,2)启动时，将每个线程的查询结果写入独立位置。调用方须分配至少1536个unsigned long long的有效GM输出，并在核函数完成后回读。每个Block的前32项为0，后32项为1。文档门禁验证真实SIMT编译，不代表NPU执行通过。
+按网格 (2,3,4)、线程块 (8,4,2) 启动，每个线程写入自己的位置。
 
 ```cpp
 #include <asc/hierarchy>
@@ -71,6 +70,8 @@ __global__ void example(unsigned long long* output)
     output[offset] = asc::warp_index();
 }
 ```
+
+**预期结果**　每个Block的前32项为0，后32项为1。
 
 ## 关联API
 

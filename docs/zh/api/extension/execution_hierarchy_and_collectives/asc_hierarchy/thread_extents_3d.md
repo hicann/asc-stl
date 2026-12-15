@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::thread_extents_3d`返回当前Block内的三维线程范围blockDim。
+查询 SIMT 线程块在各轴上有多少个线程。
 
 ## 函数原型
 
@@ -46,16 +46,15 @@ asc::extent3d thread_extents_3d() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `asc::extent3d` | 返回由当前网格和线程块尺寸构成的执行层次或启动尺寸。 |
+| `asc::extent3d` | 线程块在 x、y、z 三个方向上的线程数，即 `blockDim`。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMT编程中调用。
-- 必须在正在执行的AI Core SIMT核函数内查询；结果取自当前启动配置，本函数不执行线程同步。
+在 SIMT 核函数中调用。
 
 ## 调用示例
 
-以下SIMT核函数按Grid=(2,3,4)、Block=(8,4,2)启动时，将每个线程的查询结果写入独立位置。调用方须分配至少4608个unsigned long long的有效GM输出，并在核函数完成后回读。每组三项应为8、4、2。文档门禁验证真实SIMT编译，不代表NPU执行通过。
+按网格 (2,3,4)、线程块 (8,4,2) 启动，每个线程写入自己的位置。
 
 ```cpp
 #include <asc/hierarchy>
@@ -74,6 +73,8 @@ __global__ void example(unsigned long long* output)
     output[offset * 3 + 2] = value.z;
 }
 ```
+
+**预期结果**　每组三项应为8、4、2。
 
 ## 关联API
 

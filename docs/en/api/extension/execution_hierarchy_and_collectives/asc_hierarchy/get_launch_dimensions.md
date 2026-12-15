@@ -60,20 +60,23 @@ constexpr asc::launch_dimensions get_launch_dimensions(asc::simt_hierarchy hiera
 
 ## Example
 
-This Host example uses concrete types or dimensions and checks independent expected values without querying a running Device context.
+Launch two blocks of 32 × 1 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto hierarchy = asc::make_hierarchy(asc::grid_dims<2, 3, 4>(), asc::block_dims<8, 4, 2>());
-    const auto dimensions = asc::get_launch_dimensions(hierarchy);
-    return dimensions.grid.x == 2 && dimensions.grid.y == 3 && dimensions.grid.z == 4 &&
-        dimensions.block.x == 8 && dimensions.block.y == 4 && dimensions.block.z == 2 &&
-        dimensions.grid.count() == 24 && dimensions.block.count() == 64;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const asc::launch_dimensions launch = asc::get_launch_dimensions(shape);
+    const auto i = blockIdx.x * (launch.block.x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

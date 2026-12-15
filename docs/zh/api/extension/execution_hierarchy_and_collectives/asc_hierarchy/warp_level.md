@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::warp_level`作为SIMT Warp层级的类型标签。
+`asc::warp_level` 是线程束（Warp）的层级标签类型。对应的常量为 `asc::warp`。
 
 ## 声明
 
@@ -40,23 +40,26 @@ struct warp_level;
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+标签本身不含编号。当前 Warp 在块内的编号由 `warp_index()` 返回。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::level_dimensions<asc::warp_level> dimensions{asc::extent3d{2, 3, 4}};
-    return dimensions.extents.count() == 24;
+    constexpr asc::level_dimensions<asc::warp_level> tile{{asc::warp_size, 1, 1}};
+    const auto i = blockIdx.x * (tile.extents.x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

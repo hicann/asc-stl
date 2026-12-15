@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
 `asc::get_launch_dimensions`从simt_hierarchy提取Grid和Block启动尺寸。
 
@@ -50,30 +50,31 @@ constexpr asc::launch_dimensions get_launch_dimensions(asc::simt_hierarchy hiera
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `asc::launch_dimensions` | 返回由当前网格和线程块尺寸构成的执行层次或启动尺寸。 |
+| `asc::launch_dimensions` | 结果的 `grid` 取自 `hierarchy.grid_extents`，`block` 取自 `hierarchy.block_extents`。 |
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+转换保留各轴顺序。`grid` 的单位是线程块，`block` 的单位是线程。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto hierarchy = asc::make_hierarchy(asc::grid_dims<2, 3, 4>(), asc::block_dims<8, 4, 2>());
-    const auto dimensions = asc::get_launch_dimensions(hierarchy);
-    return dimensions.grid.x == 2 && dimensions.grid.y == 3 && dimensions.grid.z == 4 &&
-        dimensions.block.x == 8 && dimensions.block.y == 4 && dimensions.block.z == 2 &&
-        dimensions.grid.count() == 24 && dimensions.block.count() == 64;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const asc::launch_dimensions launch = asc::get_launch_dimensions(shape);
+    const auto i = blockIdx.x * (launch.block.x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

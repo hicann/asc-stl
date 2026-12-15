@@ -46,14 +46,22 @@ inline constexpr thread_level thread{};
 
 ## Example
 
-This Host example uses concrete types or dimensions and checks independent expected values without querying a running Device context.
+Launch two blocks of 32 × 1 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
-#include <asc/std/type_traits>
 
-static_assert(asc::std::is_same_v<decltype(asc::thread), const asc::thread_level>);
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
+{
+    constexpr asc::level_dimensions<decltype(asc::thread)> tile{{32, 1, 1}};
+    const auto i = blockIdx.x * (tile.extents.x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
+}
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

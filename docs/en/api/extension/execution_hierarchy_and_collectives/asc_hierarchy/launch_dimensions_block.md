@@ -35,7 +35,6 @@ Header: `<asc/hierarchy>`.
 Member of: [`asc::launch_dimensions`](launch_dimensions.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::launch_dimensions; template parameters and other members are provided by the enclosing class.
 asc::extent3d block;
 ```
 
@@ -47,17 +46,23 @@ asc::extent3d block;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Launch two blocks of 32 × 1 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::launch_dimensions dimensions{asc::extent3d{2, 1, 1}, asc::extent3d{32, 1, 1}};
-    return dimensions.grid.count() == 2 && dimensions.block.count() == 32;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const asc::launch_dimensions launch = asc::get_launch_dimensions(shape);
+    const auto i = blockIdx.x * (launch.block.x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

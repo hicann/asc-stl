@@ -212,8 +212,7 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/multidimensional_views_and_transfer/asc_mdspan/strides.md": {
     "standards": [
@@ -1003,136 +1002,119 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/simt_hierarchy_block_extents.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/launch_dimensions_block.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/extent3d.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/level_dimensions_extents.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/grid_level.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/launch_dimensions_grid.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/thread_level.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/extent3d_extent3d.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/simt_hierarchy.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/extent3d_y.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/simt_hierarchy_grid_extents.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/extent3d_count.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/block_level.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/launch_dimensions.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/extent3d_x.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/warp_level.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/runtime/kernel_launch/asc_launch/simt_launch_config_grid.md": {
     "standards": [
@@ -4050,7 +4032,7 @@
       17,
       20
     ],
-    "mode": "host"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/block_count.md": {
     "standards": [
@@ -4064,16 +4046,14 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/block_dims_function_template.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/block_extents_3d.md": {
     "standards": [
@@ -4101,47 +4081,42 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/extent3d_operator_not_equal.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/get_launch_dimensions.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/grid.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/grid_dims_function.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/grid_dims_function_template.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/lane_id.md": {
     "standards": [
@@ -4155,24 +4130,21 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/simt_hierarchy_count.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/simt_hierarchy_extents.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/sub_block_count.md": {
     "standards": [
@@ -4193,7 +4165,7 @@
       17,
       20
     ],
-    "mode": "host"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/thread_count.md": {
     "standards": [
@@ -4228,7 +4200,7 @@
       17,
       20
     ],
-    "mode": "host"
+    "mode": "simt"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/warp_count.md": {
     "standards": [
@@ -4249,7 +4221,229 @@
       17,
       20
     ],
-    "mode": "host"
+    "mode": "simt"
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/cores.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/threads.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/dimensions.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/core_count.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/core_index.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/extent3d.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/extent3d_try_count.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/index3d.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/index3d_operator_equal.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/index3d_operator_not_equal.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/launch_dimensions.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/thread_index_3d.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/block_index_3d.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/block_extents.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/grid_extents.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/grid_thread_count.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/grid_thread_rank.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/subgroup_count.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/subgroup_index.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/index3d_x.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/index3d_y.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/device/api/index3d_z.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_warp/active_mask.md": {
     "standards": [

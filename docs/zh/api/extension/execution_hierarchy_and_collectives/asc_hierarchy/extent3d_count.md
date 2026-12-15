@@ -26,16 +26,15 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::extent3d::count`返回对应层级包含的线性元素数量。
+计算三个轴合计包含多少个元素。
 
 ## 函数原型
 
 所属类型：[`asc::extent3d`](extent3d.md)。
 
 ```cpp
-// asc::extent3d 类内的声明节选；模板形参和其他成员由所属类提供。
 constexpr unsigned long long count() const noexcept;
 ```
 
@@ -47,29 +46,30 @@ constexpr unsigned long long count() const noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `unsigned long long` | 返回所选三维范围x*y*z的无符号64位数量，不返回尺寸对象。 |
+| `unsigned long long` | 三个轴长度的乘积 `x * y * z`。任一轴为 0 时，结果为 0。 |
 
 ## 约束说明
 
-- 逐轴尺寸须满足当前设备的合法启动上限，x*y*z必须在unsigned long long中可表示；仅非零不足以保证这一条件。这里的值操作不校验实际硬件限制。
-
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+计算元素总数时，三个轴的乘积须能用 `unsigned long long` 表示。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+用两个线程块处理连续数组，每块按 8 × 4 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::extent3d dimensions(2, 3, 4);
-    return dimensions.x == 2 && dimensions.y == 3 && dimensions.z == 4 && dimensions.count() == 24;
+    const asc::extent3d tile{8, 4, 1};
+    const auto i = blockIdx.x * (tile.count()) + threadIdx.x + tile.x * (threadIdx.y + tile.y * threadIdx.z);
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

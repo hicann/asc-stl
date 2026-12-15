@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::grid_dims`创建Grid层级的三维尺寸描述。
+用三个轴的尺寸描述一个网格。
 
 ## 函数原型
 
@@ -44,38 +44,38 @@ template<unsigned int X, unsigned int Y = 1, unsigned int Z = 1> constexpr asc::
 
 | 参数名 | 描述 |
 | --- | --- |
-| `X` | 所选原型使用的编译期值；允许范围由声明和约束说明限定。 |
-| `Y` | 所选原型使用的编译期值；允许范围由声明和约束说明限定。 |
-| `Z` | 所选原型使用的编译期值；允许范围由声明和约束说明限定。 |
+| `X` | x 轴的线程块数。 |
+| `Y` | y 轴的线程块数。默认值为 1。 |
+| `Z` | z 轴的线程块数。默认值为 1。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `asc::level_dimensions<asc::grid_level>` | 返回由当前网格和线程块尺寸构成的执行层次或启动尺寸。 |
+| `asc::level_dimensions<asc::grid_level>` | 成员 `extents` 保存网格在三个轴上的线程块数。 |
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+模板参数在编译期确定，省略的 y、z 轴取 1。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
-#include <asc/std/type_traits>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto dimensions = asc::grid_dims<2, 3, 4>();
-    static_assert(asc::std::is_same_v<decltype(dimensions), const asc::level_dimensions<asc::grid_level>>);
-    const auto extents = dimensions.extents;
-    return extents.x == 2 && extents.y == 3 && extents.z == 4 && extents.count() == 24;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

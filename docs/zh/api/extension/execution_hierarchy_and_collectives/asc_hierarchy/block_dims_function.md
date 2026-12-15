@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::block_dims`创建Block层级的三维尺寸描述。
+用三个轴的尺寸描述一个线程块。
 
 ## 函数原型
 
@@ -44,36 +44,36 @@ constexpr asc::level_dimensions<asc::block_level> block_dims(asc::extent3d exten
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `extents` | 输入 | 各维的有效长度；维度数量和取值范围须满足本页约束。 |
+| `extents` | 输入 | x、y、z 三个轴上的线程数。 |
 
 ## 返回值说明
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `asc::level_dimensions<asc::block_level>` | 返回由当前网格和线程块尺寸构成的执行层次或启动尺寸。 |
+| `asc::level_dimensions<asc::block_level>` | 成员 `extents` 保存每个线程块在三个轴上的线程数。 |
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+传入的是 `extent3d` 值。用于启动核函数时，三个轴都须大于 0。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
-#include <asc/std/type_traits>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto dimensions = asc::block_dims(asc::extent3d(8, 4, 2));
-    static_assert(asc::std::is_same_v<decltype(dimensions), const asc::level_dimensions<asc::block_level>>);
-    const auto extents = dimensions.extents;
-    return extents.x == 8 && extents.y == 4 && extents.z == 2 && extents.count() == 64;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims(asc::extent3d{32, 1, 1}));
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

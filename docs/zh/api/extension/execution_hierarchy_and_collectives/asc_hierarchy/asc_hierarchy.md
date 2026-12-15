@@ -1,8 +1,14 @@
 # 头文件asc/hierarchy
 
-提供线程网格、线程块、线程束和线程的维度、规模与索引查询，以及AI Core SIMD编程中的子块索引与数量查询
+[按名称查看每个 API 的原型、参数与示例](api_reference.md)
+
+查询线程与线程块的尺寸、坐标和编号，以及混合核中的子块编号。
+
+[线程、线程块和混合核的编号的拓展侧接口与示例](device_apis.md)
 
 ## 使用方式
+
+[头文件声明](../../../../../../include/asc/hierarchy)
 
 ```cpp
 #include <asc/hierarchy>

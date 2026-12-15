@@ -60,20 +60,22 @@ constexpr asc::level_dimensions<asc::block_level> block_dims(asc::extent3d exten
 
 ## Example
 
-This Host example uses concrete types or dimensions and checks independent expected values without querying a running Device context.
+Launch two blocks of 32 × 1 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
-#include <asc/std/type_traits>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto dimensions = asc::block_dims(asc::extent3d(8, 4, 2));
-    static_assert(asc::std::is_same_v<decltype(dimensions), const asc::level_dimensions<asc::block_level>>);
-    const auto extents = dimensions.extents;
-    return extents.x == 8 && extents.y == 4 && extents.z == 2 && extents.count() == 64;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims(asc::extent3d{32, 1, 1}));
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

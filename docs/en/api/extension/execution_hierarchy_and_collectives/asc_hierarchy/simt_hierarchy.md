@@ -48,17 +48,22 @@ struct simt_hierarchy;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Launch two blocks of 32 × 1 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::simt_hierarchy hierarchy{asc::extent3d{2, 1, 1}, asc::extent3d{32, 1, 1}};
-    return hierarchy.grid_extents.count() == 2 && hierarchy.block_extents.count() == 32;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

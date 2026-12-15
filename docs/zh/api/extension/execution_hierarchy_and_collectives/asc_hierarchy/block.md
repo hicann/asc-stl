@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::block`提供Block层级的全局常量标签。
+`asc::block` 是类型为 `asc::block_level` 的常量，用来标记线程块这一层。
 
 ## 声明
 
@@ -40,20 +40,26 @@ inline constexpr block_level block{};
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+将 `asc::block` 传给 `simt_hierarchy::extents` 或 `count` 可查询每块的线程尺寸或线程数。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
-#include <asc/std/type_traits>
 
-static_assert(asc::std::is_same_v<decltype(asc::block), const asc::block_level>);
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
+{
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
+}
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

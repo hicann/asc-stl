@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
 `asc::sub_block_count`返回当前AICore内可用的Sub Block数量。
 
@@ -46,16 +46,13 @@ unsigned int sub_block_count() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `unsigned int` | 返回所属执行层级中的单元数量。 |
+| `unsigned int` | 当前 AI Core 的子块数。 |
 
 ## 约束说明
 
-- 仅可在AI Core SIMD编程中调用。
-- 参数类型、地址空间、取值范围和对象生命周期必须满足页面声明。
+在 SIMD 核函数中调用。
 
 ## 调用示例
-
-以下SIMD核函数为每个AI Core Block中的每个Sub Block写入一项。调用方须提供至少AI Core Block数量乘以实际Sub Block数量个unsigned int的有效GM输出，并在核函数完成后回读。每项应为当前启动环境的Sub Block数量；该数量由实际硬件和启动方式决定。该查询仅在SIMD提供；文档门禁验证真实SIMD编译，不代表NPU执行通过。
 
 ```cpp
 #include <asc/hierarchy>
@@ -68,6 +65,8 @@ __global__ __vector__ void example(__gm__ unsigned int* output)
     output[block * sub_blocks + sub_block] = asc::sub_block_count();
 }
 ```
+
+**预期结果**　每个子块写入当前子块数。若该块只有 1 个子块，则写入 1。
 
 ## 关联API
 

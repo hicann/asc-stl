@@ -35,7 +35,6 @@ Header: `<asc/hierarchy>`.
 Member of: [`asc::extent3d`](extent3d.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::extent3d; template parameters and other members are provided by the enclosing class.
 constexpr bool operator!=(asc::extent3d other) const noexcept;
 ```
 
@@ -61,21 +60,26 @@ constexpr bool operator!=(asc::extent3d other) const noexcept;
 
 ## Example
 
-This Host example uses concrete types or dimensions and checks independent expected values without querying a running Device context.
+Launch two blocks of 8 × 4 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const asc::extent3d left(2, 3, 4);
-    const asc::extent3d same(2, 3, 4);
-    const asc::extent3d changed_x(7, 3, 4);
-    const asc::extent3d changed_y(2, 7, 4);
-    const asc::extent3d changed_z(2, 3, 7);
-    return !(left != same) && left != changed_x && left != changed_y && left != changed_z;
+    const asc::extent3d tile{8, 4, 1};
+    const asc::extent3d actual{blockDim.x, blockDim.y, blockDim.z};
+    if (actual != tile) {
+        return;
+    }
+    const auto i = blockIdx.x * (tile.count()) + threadIdx.x + tile.x * (threadIdx.y + tile.y * threadIdx.z);
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

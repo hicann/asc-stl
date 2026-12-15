@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::block_index`在SIMT返回blockIdx.x，在SIMD返回block_idx；SIMT三维Grid中不是完整展平索引。
+查询当前线程块的编号。
 
 ## 函数原型
 
@@ -46,16 +46,15 @@ unsigned long long block_index() noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `unsigned long long` | 返回当前执行单元在所属层级中的索引。 |
+| `unsigned long long` | SIMT 返回 `blockIdx.x`，SIMD 返回 `block_idx`。多维 SIMT 网格中，y、z 不计入该返回值。 |
 
 ## 约束说明
 
-- 可在AI Core SIMD编程、AI Core SIMT编程中使用。
-- 所选重载的类型、地址空间、取值范围和对象生命周期必须满足其公开声明。
+在 SIMD 或 SIMT 核函数中调用。
 
 ## 调用示例
 
-以下SIMT核函数按Grid=(2,3,4)、Block=(8,4,2)启动时，将每个线程的查询结果写入独立位置。调用方须分配至少1536个unsigned long long的有效GM输出，并在核函数完成后回读。每项为对应blockIdx.x，取值0或1；本接口不是三维Block的展平索引。文档门禁验证真实SIMT编译，不代表NPU执行通过。
+按网格 (2,3,4)、线程块 (8,4,2) 启动，每个线程写入自己的位置。
 
 ```cpp
 #include <asc/hierarchy>
@@ -71,6 +70,8 @@ __global__ void example(unsigned long long* output)
     output[offset] = asc::block_index();
 }
 ```
+
+**预期结果**　每项为对应blockIdx.x，取值0或1；本接口不是三维Block的展平索引。
 
 ## 关联API
 

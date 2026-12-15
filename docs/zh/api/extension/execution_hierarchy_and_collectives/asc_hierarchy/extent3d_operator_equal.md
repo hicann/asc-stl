@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
 `asc::extent3d::operator==`比较两个三维范围的X、Y、Z是否全部相等。
 
@@ -35,7 +35,6 @@
 所属类型：[`asc::extent3d`](extent3d.md)。
 
 ```cpp
-// asc::extent3d 类内的声明节选；模板形参和其他成员由所属类提供。
 constexpr bool operator==(asc::extent3d other) const noexcept;
 ```
 
@@ -51,31 +50,31 @@ constexpr bool operator==(asc::extent3d other) const noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `bool` | 条件成立时返回`true`，否则返回`false`。 |
+| `bool` | x、y、z 三个分量分别相等时为 `true`。 |
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+尺寸按形状比较。例如 (2, 3, 1) 和 (3, 2, 1) 都有 6 个元素，比较结果为 `false`。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 8 × 4 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const asc::extent3d left(2, 3, 4);
-    const asc::extent3d same(2, 3, 4);
-    const asc::extent3d changed_x(7, 3, 4);
-    const asc::extent3d changed_y(2, 7, 4);
-    const asc::extent3d changed_z(2, 3, 7);
-    return left == same && !(left == changed_x) && !(left == changed_y) && !(left == changed_z);
+    const asc::extent3d tile{8, 4, 1};
+    const asc::extent3d actual{blockDim.x, blockDim.y, blockDim.z};
+    if (actual == tile) {
+        const auto i = blockIdx.x * tile.count() + threadIdx.y * tile.x + threadIdx.x;
+        if (i < count) output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-#include <asc/__hierarchy/query.h>
+#include <asc/hierarchy>
 #include <asc/__warp/operations.h>
 
 #if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()

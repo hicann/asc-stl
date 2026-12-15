@@ -1,5 +1,7 @@
 # Header asc/hierarchy
 
+[Browse declarations, parameters and examples by API name](api_reference.md)
+
 Provides dimension, size, and index queries for the grid, thread blocks, warps, and threads, as well as sub-block index and count queries in AI Core SIMD programming
 
 ## Usage
@@ -7,6 +9,8 @@ Provides dimension, size, and index queries for the grid, thread blocks, warps, 
 ```cpp
 #include <asc/hierarchy>
 ```
+
+[Extension device queries and kernel examples](device_apis.md)
 
 ## API List
 

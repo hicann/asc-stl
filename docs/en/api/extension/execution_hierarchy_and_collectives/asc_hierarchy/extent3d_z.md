@@ -35,7 +35,6 @@ Header: `<asc/hierarchy>`.
 Member of: [`asc::extent3d`](extent3d.md).
 
 ```cpp
-// Excerpt of the declaration inside asc::extent3d; template parameters and other members are provided by the enclosing class.
 unsigned int z;
 ```
 
@@ -47,17 +46,22 @@ unsigned int z;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Launch two blocks of 8 × 4 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::extent3d dimensions(2, 3, 4);
-    return dimensions.x == 2 && dimensions.y == 3 && dimensions.z == 4 && dimensions.count() == 24;
+    const asc::extent3d tile{8, 4, 1};
+    const auto i = blockIdx.x * (tile.x * tile.y * tile.z) + threadIdx.x + tile.x * (threadIdx.y + tile.y * threadIdx.z);
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

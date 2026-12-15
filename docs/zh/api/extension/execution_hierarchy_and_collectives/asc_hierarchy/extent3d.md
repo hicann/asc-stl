@@ -26,39 +26,49 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::extent3d`保存X、Y、Z三个维度的无符号范围。
+保存三个轴的长度。
 
 ## 声明
 
 ```cpp
 namespace asc {
-struct extent3d;
+struct extent3d {
+    unsigned int x, y, z;
+    constexpr extent3d(unsigned int x_value = 1, unsigned int y_value = 1,
+                       unsigned int z_value = 1) noexcept;
+    constexpr unsigned long long count() const noexcept;
+    constexpr bool operator==(extent3d other) const noexcept;
+    constexpr bool operator!=(extent3d other) const noexcept;
+};
 }  // namespace asc
 ```
 
 ## 约束说明
 
-- 逐轴尺寸须满足当前设备的合法启动上限，x*y*z必须在unsigned long long中可表示；仅非零不足以保证这一条件。这里的值操作不校验实际硬件限制。
+省略的轴取 1。`extent3d{}`、`extent3d{8}`、`extent3d{8,2}` 分别表示 (1,1,1)、(8,1,1)、(8,2,1)。判断相等时逐轴比较，所以 (2,3,1) 和 (3,2,1) 的元素数相同，形状不同。
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+`count()` 返回三个轴的乘积。调用方负责保证乘积能用 unsigned long long 表示；用于启动 kernel 时，还要满足设备对各轴的非零要求和上限。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+用两个线程块处理连续数组，每块按 8 × 4 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::extent3d dimensions(2, 3, 4);
-    return dimensions.x == 2 && dimensions.y == 3 && dimensions.z == 4 && dimensions.count() == 24;
+    const asc::extent3d tile{8, 4, 1};
+    const auto i = blockIdx.x * (tile.count()) + threadIdx.x + tile.x * (threadIdx.y + tile.y * threadIdx.z);
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

@@ -140,7 +140,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
-        "asc/__hierarchy/query.h",
+        "asc/hierarchy",
         "asc/__warp/operations.h"
       ],
       "semantic_case": "asc/__collectives/block.h",

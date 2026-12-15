@@ -46,17 +46,22 @@ struct warp_level;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Launch two blocks of 32 × 1 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    asc::level_dimensions<asc::warp_level> dimensions{asc::extent3d{2, 3, 4}};
-    return dimensions.extents.count() == 24;
+    constexpr asc::level_dimensions<asc::warp_level> tile{{asc::warp_size, 1, 1}};
+    const auto i = blockIdx.x * (tile.extents.x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

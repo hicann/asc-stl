@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::simt_hierarchy::extents`返回指定SIMT层级的三维范围。
+按指定层级查询网格尺寸或线程块尺寸。
 
 ## 函数原型
 
@@ -37,64 +37,45 @@
 ### 原型1
 
 ```cpp
-// asc::simt_hierarchy 类内的声明节选；模板形参和其他成员由所属类提供。
 constexpr asc::extent3d extents(asc::block_level) const noexcept;
 ```
 
 ### 原型2
 
 ```cpp
-// asc::simt_hierarchy 类内的声明节选；模板形参和其他成员由所属类提供。
 constexpr asc::extent3d extents(asc::grid_level) const noexcept;
 ```
 
 ## 参数说明
 
-### 原型1的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| 级别标签（未命名参数） | 输入 | 级别标签：传入asc::block（block_level值）选择Block级，返回该级的extent3d三维尺寸。 |
-
-### 原型2的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| 级别标签（未命名参数） | 输入 | 级别标签：传入asc::grid（grid_level值）选择Grid级，返回该级的extent3d三维尺寸。 |
+传入 `asc::block` 查询一个线程块，传入 `asc::grid` 查询整个网格。
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `asc::extent3d` | 返回由当前网格和线程块尺寸构成的执行层次或启动尺寸。 |
-| 原型2 | `asc::extent3d` | 返回由当前网格和线程块尺寸构成的执行层次或启动尺寸。 |
+`asc::block` 返回 `block_extents`，`asc::grid` 返回 `grid_extents`，类型均为 `asc::extent3d`。
 
 ## 约束说明
 
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+按值返回三维尺寸。修改返回值不会改变原配置。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto hierarchy = asc::make_hierarchy(asc::grid_dims<2, 3, 4>(), asc::block_dims<8, 4, 2>());
-    const auto grid = hierarchy.extents(asc::grid);
-    const auto block = hierarchy.extents(asc::block);
-    return grid.x == 2 && grid.y == 3 && grid.z == 4 &&
-        block.x == 8 && block.y == 4 && block.z == 2;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const auto i = blockIdx.x * (shape.extents(asc::block).x) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 

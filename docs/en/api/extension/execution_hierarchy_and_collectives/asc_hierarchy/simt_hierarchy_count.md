@@ -37,14 +37,12 @@ Member of: [`asc::simt_hierarchy`](simt_hierarchy.md).
 ### Prototype 1
 
 ```cpp
-// Excerpt of the declaration inside asc::simt_hierarchy; template parameters and other members are provided by the enclosing class.
 constexpr unsigned long long count(asc::block_level) const noexcept;
 ```
 
 ### Prototype 2
 
 ```cpp
-// Excerpt of the declaration inside asc::simt_hierarchy; template parameters and other members are provided by the enclosing class.
 constexpr unsigned long long count(asc::grid_level) const noexcept;
 ```
 
@@ -83,17 +81,22 @@ constexpr unsigned long long count(asc::grid_level) const noexcept;
 
 ## Example
 
-This Host example uses concrete types or dimensions and checks independent expected values without querying a running Device context.
+Launch two blocks of 32 × 1 × 1 threads. Each thread scales one element from its block-sized tile.
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto hierarchy = asc::make_hierarchy(asc::grid_dims<2, 3, 4>(), asc::block_dims<8, 4, 2>());
-    return hierarchy.count(asc::grid) == 24 && hierarchy.count(asc::block) == 64;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**Expected result.** For inputs 0 through 59 and count 60, the output is 0, 2, …, 118. The last four threads skip the memory access.
 
 ## Related APIs
 

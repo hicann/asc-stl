@@ -26,9 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/hierarchy>`。
+头文件为 `<asc/hierarchy>`。
 
-`asc::simt_hierarchy::count`返回指定SIMT层级包含的线性元素数量。
+按指定层级计算网格中的块数或每块的线程数。
 
 ## 函数原型
 
@@ -37,63 +37,45 @@
 ### 原型1
 
 ```cpp
-// asc::simt_hierarchy 类内的声明节选；模板形参和其他成员由所属类提供。
 constexpr unsigned long long count(asc::block_level) const noexcept;
 ```
 
 ### 原型2
 
 ```cpp
-// asc::simt_hierarchy 类内的声明节选；模板形参和其他成员由所属类提供。
 constexpr unsigned long long count(asc::grid_level) const noexcept;
 ```
 
 ## 参数说明
 
-### 原型1的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| 级别标签（未命名参数） | 输入 | 级别标签：传入asc::block（block_level值）选择Block级，返回该级三维尺寸的元素总数x*y*z。 |
-
-### 原型2的参数
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| 级别标签（未命名参数） | 输入 | 级别标签：传入asc::grid（grid_level值）选择Grid级，返回该级三维尺寸的元素总数x*y*z。 |
+传入 `asc::block` 查询一个线程块，传入 `asc::grid` 查询整个网格。
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `unsigned long long` | 返回所选三维范围x*y*z的无符号64位数量，不返回尺寸对象。 |
-| 原型2 | `unsigned long long` | 返回所选三维范围x*y*z的无符号64位数量，不返回尺寸对象。 |
+`asc::block` 返回每块的线程总数，`asc::grid` 返回网格中的线程块总数。两者的类型均为 `unsigned long long`。
 
 ## 约束说明
 
-- 逐轴尺寸须满足当前设备的合法启动上限，x*y*z必须在unsigned long long中可表示；仅非零不足以保证这一条件。这里的值操作不校验实际硬件限制。
-
-- 提供C++17 constexpr Host/Device层次结构接口。
-- 带extent的值要求每一维均非零。
-- extent总数按无符号64位的x*y*z计算。
+计算元素总数时，三个轴的乘积须能用 `unsigned long long` 表示。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用两个线程块处理连续数组，每块按 32 × 1 × 1 启动。每个线程从所属块的起始偏移定位一个元素。
 
 ```cpp
 #include <asc/hierarchy>
 
-bool example()
+__global__ void scale_tiles(const float* input, float* output, unsigned count)
 {
-    const auto hierarchy = asc::make_hierarchy(asc::grid_dims<2, 3, 4>(), asc::block_dims<8, 4, 2>());
-    return hierarchy.count(asc::grid) == 24 && hierarchy.count(asc::block) == 64;
+    const auto shape = asc::make_hierarchy(asc::grid_dims<2>(), asc::block_dims<32>());
+    const auto i = blockIdx.x * (shape.count(asc::block)) + threadIdx.x;
+    if (i < count) {
+        output[i] = input[i] * 2.0f;
+    }
 }
 ```
+
+**预期结果**　输入为 0 到 59、count 为 60 时，输出为 0、2、…、118。尾部四个线程跳过访存。
 
 ## 关联API
 
