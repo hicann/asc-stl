@@ -1,4 +1,16 @@
 {
+  "adjacent_difference": {
+    "target": "bench_adjacent_difference_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "op"
+    ],
+    "expected_kernels": [
+      "differences"
+    ]
+  },
   "adjacent_find": {
     "target": "bench_adjacent_find_basic",
     "elements": 65536,
@@ -39,6 +51,179 @@
     ],
     "expected_kernels": [
       "search_kernel"
+    ]
+  },
+  "atomic_contended_fetch_add": {
+    "target": "bench_atomic_contended_fetch_add",
+    "elements": 65536,
+    "profile_variant": "shared",
+    "variants": [
+      "shared",
+      "distributed"
+    ],
+    "expected_kernels": [
+      "atomic_add"
+    ]
+  },
+  "binary_search": {
+    "target": "bench_binary_search_basic",
+    "elements": 65536,
+    "profile_variant": "lower-bound",
+    "variants": [
+      "lower-bound",
+      "contains"
+    ],
+    "expected_kernels": [
+      "lookup_kernel"
+    ]
+  },
+  "bitset_multiword": {
+    "target": "bench_bitset_multiword",
+    "elements": 65536,
+    "profile_variant": "left65",
+    "variants": [
+      "left65",
+      "right65",
+      "left129",
+      "right129"
+    ],
+    "expected_kernels": [
+      "bench_kernel"
+    ]
+  },
+  "cmath_exp_log": {
+    "target": "bench_cmath_exp_log",
+    "elements": 524288,
+    "profile_variant": "exp",
+    "variants": [
+      "exp",
+      "exp2",
+      "expm1",
+      "log",
+      "log2",
+      "log10",
+      "log1p",
+      "exp-accuracy",
+      "exp2-accuracy",
+      "expm1-accuracy",
+      "log-accuracy",
+      "log2-accuracy",
+      "log10-accuracy",
+      "log1p-accuracy"
+    ],
+    "expected_kernels": [
+      "throughput_chain"
+    ],
+    "variant_expected_kernels": {
+      "exp-accuracy": [
+        "math_kernel"
+      ],
+      "exp2-accuracy": [
+        "math_kernel"
+      ],
+      "expm1-accuracy": [
+        "math_kernel"
+      ],
+      "log-accuracy": [
+        "math_kernel"
+      ],
+      "log2-accuracy": [
+        "math_kernel"
+      ],
+      "log10-accuracy": [
+        "math_kernel"
+      ],
+      "log1p-accuracy": [
+        "math_kernel"
+      ]
+    }
+  },
+  "cmath_sqrt_fma": {
+    "target": "bench_cmath_sqrt_fma",
+    "elements": 524288,
+    "profile_variant": "sqrt",
+    "variants": [
+      "sqrt",
+      "fma",
+      "sqrt-accuracy",
+      "fma-accuracy"
+    ],
+    "expected_kernels": [
+      "throughput_chain"
+    ],
+    "variant_expected_kernels": {
+      "sqrt-accuracy": [
+        "math_kernel"
+      ],
+      "fma-accuracy": [
+        "math_kernel"
+      ]
+    }
+  },
+  "cmath_trig": {
+    "target": "bench_cmath_trig",
+    "elements": 524288,
+    "profile_variant": "sin",
+    "variants": [
+      "sin",
+      "cos",
+      "tan",
+      "sin-small",
+      "sin-wide",
+      "cos-small",
+      "cos-wide",
+      "tan-small",
+      "tan-wide"
+    ],
+    "expected_kernels": [
+      "throughput_chain"
+    ],
+    "variant_expected_kernels": {
+      "sin-small": [
+        "math_kernel"
+      ],
+      "sin-wide": [
+        "math_kernel"
+      ],
+      "cos-small": [
+        "math_kernel"
+      ],
+      "cos-wide": [
+        "math_kernel"
+      ],
+      "tan-small": [
+        "math_kernel"
+      ],
+      "tan-wide": [
+        "math_kernel"
+      ]
+    }
+  },
+  "comparison": {
+    "target": "bench_comparison_basic",
+    "elements": 4096,
+    "profile_variant": "isless",
+    "variants": [
+      "isless",
+      "islessequal",
+      "isgreater",
+      "isgreaterequal",
+      "islessgreater"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
+    ]
+  },
+  "complex_arithmetic": {
+    "target": "bench_complex_arithmetic",
+    "elements": 65536,
+    "profile_variant": "mul",
+    "variants": [
+      "mul",
+      "div"
+    ],
+    "expected_kernels": [
+      "bench_kernel"
     ]
   },
   "copy": {
@@ -106,6 +291,18 @@
       "scalar_finish"
     ]
   },
+  "cstring_memory_ops": {
+    "target": "bench_cstring_memory_ops",
+    "elements": 65536,
+    "profile_variant": "constant12",
+    "variants": [
+      "constant12",
+      "runtime12"
+    ],
+    "expected_kernels": [
+      "copy_records"
+    ]
+  },
   "equal": {
     "target": "bench_equal_basic",
     "elements": 65536,
@@ -134,6 +331,30 @@
       "chunk_totals",
       "prefix_chunks",
       "scan_with_prefix"
+    ]
+  },
+  "exclusive_scan_max": {
+    "target": "bench_exclusive_scan_max",
+    "elements": 65536,
+    "profile_variant": "op",
+    "variants": [
+      "op"
+    ],
+    "expected_kernels": [
+      "chunk_totals",
+      "prefix_chunks",
+      "scan_with_prefix"
+    ]
+  },
+  "fabs": {
+    "target": "bench_fabs_basic",
+    "elements": 4096,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
     ]
   },
   "fill": {
@@ -202,6 +423,18 @@
       "search_kernel"
     ]
   },
+  "fmin_fmax": {
+    "target": "bench_fmin_fmax_basic",
+    "elements": 4096,
+    "profile_variant": "fmin",
+    "variants": [
+      "fmin",
+      "fmax"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
+    ]
+  },
   "for_each": {
     "target": "bench_for_each_basic",
     "elements": 65536,
@@ -228,6 +461,17 @@
     ],
     "validation_kernels": [
       "update_kernel"
+    ]
+  },
+  "fpclassify": {
+    "target": "bench_fpclassify_basic",
+    "elements": 4096,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
     ]
   },
   "generate": {
@@ -258,6 +502,20 @@
     "profile_variant": "base",
     "variants": [
       "base",
+      "op",
+      "init"
+    ],
+    "expected_kernels": [
+      "chunk_totals",
+      "prefix_chunks",
+      "scan_with_prefix"
+    ]
+  },
+  "inclusive_scan_max": {
+    "target": "bench_inclusive_scan_max",
+    "elements": 65536,
+    "profile_variant": "op",
+    "variants": [
       "op",
       "init"
     ],
@@ -349,6 +607,50 @@
       "search_kernel"
     ]
   },
+  "isfinite": {
+    "target": "bench_isfinite_basic",
+    "elements": 4096,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
+    ]
+  },
+  "isinf": {
+    "target": "bench_isinf_basic",
+    "elements": 4096,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
+    ]
+  },
+  "isnan": {
+    "target": "bench_isnan_basic",
+    "elements": 4096,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
+    ]
+  },
+  "isnormal": {
+    "target": "bench_isnormal_basic",
+    "elements": 4096,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "fp_chain_kernel"
+    ]
+  },
   "max_element": {
     "target": "bench_max_element_basic",
     "elements": 65536,
@@ -360,6 +662,20 @@
     "expected_kernels": [
       "scalar_partials",
       "scalar_finish"
+    ]
+  },
+  "mdspan_strided_access": {
+    "target": "bench_mdspan_strided_access",
+    "elements": 65536,
+    "profile_variant": "contiguous",
+    "variants": [
+      "contiguous",
+      "strided",
+      "manual-contiguous",
+      "manual-strided"
+    ],
+    "expected_kernels": [
+      "bench_kernel"
     ]
   },
   "merge": {
@@ -457,6 +773,30 @@
       "scatter_kernel"
     ]
   },
+  "random_distributions": {
+    "target": "bench_random_distributions",
+    "elements": 65536,
+    "profile_variant": "range256",
+    "variants": [
+      "range256",
+      "range1000"
+    ],
+    "expected_kernels": [
+      "bench_kernel"
+    ]
+  },
+  "random_engines": {
+    "target": "bench_random_engines",
+    "elements": 65536,
+    "profile_variant": "minstd_rand",
+    "variants": [
+      "minstd_rand",
+      "minstd_rand0"
+    ],
+    "expected_kernels": [
+      "bench_kernel"
+    ]
+  },
   "reduce": {
     "target": "bench_reduce_basic",
     "elements": 65536,
@@ -534,6 +874,39 @@
       "ranged_kernel"
     ]
   },
+  "replace_copy": {
+    "target": "bench_replace_copy_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "ranged_kernel"
+    ]
+  },
+  "replace_copy_if": {
+    "target": "bench_replace_copy_if_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "ranged_kernel"
+    ]
+  },
+  "replace_if": {
+    "target": "bench_replace_if_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "ranged_kernel"
+    ]
+  },
   "reverse": {
     "target": "bench_reverse_basic",
     "elements": 65536,
@@ -543,6 +916,85 @@
     ],
     "expected_kernels": [
       "reverse_pairs"
+    ]
+  },
+  "reverse_copy": {
+    "target": "bench_reverse_copy_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "ranged_kernel"
+    ]
+  },
+  "rotate": {
+    "target": "bench_rotate_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p90",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "save_rotate_prefix",
+      "rotate_chains"
+    ]
+  },
+  "rotate_copy": {
+    "target": "bench_rotate_copy_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p90",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "rotate_copy_chains"
+    ]
+  },
+  "sample": {
+    "target": "bench_sample_basic",
+    "elements": 1024,
+    "profile_variant": "minstd-k64",
+    "variants": [
+      "minstd-k64",
+      "minstd-k4096",
+      "philox-k64",
+      "philox-k4096"
+    ],
+    "expected_kernels": [
+      "sample_kernel"
+    ]
+  },
+  "shift_left": {
+    "target": "bench_shift_left_basic",
+    "elements": 65536,
+    "profile_variant": "p50",
+    "variants": [
+      "p90",
+      "p50",
+      "p01"
+    ],
+    "expected_kernels": [
+      "shift_left_chains"
+    ]
+  },
+  "shift_right": {
+    "target": "bench_shift_right_basic",
+    "elements": 65536,
+    "profile_variant": "p45",
+    "variants": [
+      "p90",
+      "p60",
+      "p45",
+      "p01"
+    ],
+    "expected_kernels": [
+      "shift_right_chains"
     ]
   },
   "sort": {
@@ -568,6 +1020,172 @@
       "merge_tiles",
       "merge_tiles",
       "merge_tiles"
+    ]
+  },
+  "stable_partition": {
+    "target": "bench_stable_partition_basic",
+    "elements": 65536,
+    "profile_variant": "e0544",
+    "variants": [
+      "e1000",
+      "e0544",
+      "e0000"
+    ],
+    "expected_kernels": [
+      "stable_count",
+      "stable_local",
+      "stable_prefix",
+      "stable_join"
+    ]
+  },
+  "swap_ranges": {
+    "target": "bench_swap_ranges_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "with_iter_swap"
+    ],
+    "expected_kernels": [
+      "ranged_kernel"
+    ]
+  },
+  "transform_babelstream": {
+    "target": "bench_transform_babelstream",
+    "elements": 33554432,
+    "profile_variant": "mul",
+    "variants": [
+      "mul",
+      "add",
+      "triad",
+      "nstream"
+    ],
+    "expected_kernels": [
+      "babelstream_kernel"
+    ]
+  },
+  "transform_exclusive_scan": {
+    "target": "bench_transform_exclusive_scan_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "chunk_totals",
+      "prefix_chunks",
+      "scan_with_prefix"
+    ]
+  },
+  "transform_fib": {
+    "target": "bench_transform_fib",
+    "elements": 65536,
+    "profile_variant": "u32",
+    "variants": [
+      "u32",
+      "u64"
+    ],
+    "expected_kernels": [
+      "transform_fib_kernel"
+    ]
+  },
+  "transform_inclusive_scan": {
+    "target": "bench_transform_inclusive_scan_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "init"
+    ],
+    "expected_kernels": [
+      "chunk_totals",
+      "prefix_chunks",
+      "scan_with_prefix"
+    ]
+  },
+  "transform_reduce_binary": {
+    "target": "bench_transform_reduce_binary",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "reduce_parts",
+      "finish_reduce"
+    ]
+  },
+  "transform_reduce_unary": {
+    "target": "bench_transform_reduce_unary",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base"
+    ],
+    "expected_kernels": [
+      "reduce_parts",
+      "finish_reduce"
+    ]
+  },
+  "unique": {
+    "target": "bench_unique_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "with_comp"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel",
+      "restore_kernel"
+    ]
+  },
+  "unique_copy": {
+    "target": "bench_unique_copy_basic",
+    "elements": 65536,
+    "profile_variant": "base",
+    "variants": [
+      "base",
+      "with_comp"
+    ],
+    "expected_kernels": [
+      "count_kernel",
+      "exclusive_offsets",
+      "scatter_kernel"
+    ]
+  },
+  "unordered_map_lookup": {
+    "target": "bench_unordered_map_lookup",
+    "elements": 65536,
+    "profile_variant": "spread-hit",
+    "variants": [
+      "spread-hit",
+      "spread-mixed",
+      "collide-hit",
+      "collide-mixed"
+    ],
+    "expected_kernels": [
+      "hash_lookup"
+    ],
+    "setup_kernels": [
+      "build_hash_table"
+    ],
+    "validation_kernels": [
+      "destroy_tables"
+    ]
+  },
+  "vector_growth": {
+    "target": "bench_vector_growth",
+    "elements": 4096,
+    "profile_variant": "reserve",
+    "variants": [
+      "reserve",
+      "growth"
+    ],
+    "expected_kernels": [
+      "vector_growth"
     ]
   }
 }
