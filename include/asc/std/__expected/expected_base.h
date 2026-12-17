@@ -768,10 +768,11 @@ struct __expected_copy<void, E, __smf_availability::__available> : __expected_st
 
     CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 __expected_copy(const __expected_copy& other) noexcept(
         is_nothrow_copy_constructible_v<E>)
-        : __base(other.__has_val_)
+        : __base(true)
     {
         if (!other.__has_val_) {
             ::asc::std::__construct_at(::asc::std::addressof(this->__union_.__unex_), other.__union_.__unex_);
+            this->__has_val_ = false;
         }
     }
 
@@ -788,11 +789,12 @@ struct __expected_move<void, E, __smf_availability::__available> : __expected_co
 
     CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 __expected_move(__expected_move&& other) noexcept(
         is_nothrow_move_constructible_v<E>)
-        : __base(other.__has_val_)
+        : __base(true)
     {
         if (!other.__has_val_) {
             ::asc::std::__construct_at(
                 ::asc::std::addressof(this->__union_.__unex_), ::asc::std::move(other.__union_.__unex_));
+            this->__has_val_ = false;
         }
     }
 
