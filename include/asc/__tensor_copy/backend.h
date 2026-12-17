@@ -215,7 +215,7 @@ CANN_ASC_STL_DEVICE_API void tensor_copy_store_ndim(
 {
     static_assert(is_ndim_copy_element<T>::value, "the native UB-to-GM store supports the approved element set only");
     const unsigned rank = descriptor.rank();
-    if (rank > 5) {
+    if (rank == 0 || rank > 5) {
         // The odometer indices cover the load path's five-loop budget; a
         // wider generic descriptor is outside the product contract and traps
         // instead of walking out of bounds.
