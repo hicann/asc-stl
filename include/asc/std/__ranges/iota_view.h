@@ -273,7 +273,7 @@ public:
     {}
 
     CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!same_as<Value, Bound2> && !same_as<Value, unreachable_sentinel_t>)))
+    CANN_ASC_STL_DETAIL_REQUIRES(((!same_as<Value, Bound2> && !same_as<Bound2, unreachable_sentinel_t>)))
     CANN_ASC_STL_API constexpr iota_view(__iterator first, __sentinel last) noexcept
         : iota_view(*first, ::asc::std::move(last.bound_sentinel_))
     {}
