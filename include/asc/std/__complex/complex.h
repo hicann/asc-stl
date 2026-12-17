@@ -198,13 +198,7 @@ public:
         imag_ *= value;
         return *this;
     }
-    CANN_ASC_STL_API constexpr complex& operator/=(const T& value) noexcept
-    {
-        const T __safe_value = (value == T{0}) ? T{1} : value;
-        real_ /= __safe_value;
-        imag_ /= __safe_value;
-        return *this;
-    }
+    CANN_ASC_STL_API constexpr complex& operator/=(const T& value) noexcept;
     template <class U>
     CANN_ASC_STL_API constexpr complex& operator+=(const complex<U>& other) noexcept
     {
@@ -449,6 +443,12 @@ template <class T>
 CANN_ASC_STL_API constexpr complex<T> operator/(const complex<T>& left, const T& right) noexcept
 {
     return {left.real() / right, left.imag() / right};
+}
+template <class T>
+CANN_ASC_STL_API constexpr complex<T>& complex<T>::operator/=(const T& value) noexcept
+{
+    *this = *this / value;
+    return *this;
 }
 // Keep the scalar numerator in the same SIMT call frame as the complex quotient.
 template <class T>
