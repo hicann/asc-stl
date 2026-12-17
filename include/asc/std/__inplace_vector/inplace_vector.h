@@ -107,7 +107,7 @@ public:
     CANN_ASC_STL_API constexpr inplace_vector() noexcept : size_(0)
     {}
 
-    CANN_ASC_STL_API constexpr inplace_vector(const inplace_vector& other) : size_(0)
+    CANN_ASC_STL_API constexpr inplace_vector(const inplace_vector& other) : inplace_vector()
     {
         if constexpr (Capacity != 0) {
             while (size_ < other.size_) {
@@ -116,7 +116,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr inplace_vector(inplace_vector&& other) : size_(0)
+    CANN_ASC_STL_API constexpr inplace_vector(inplace_vector&& other) : inplace_vector()
     {
         if constexpr (Capacity != 0) {
             while (size_ < other.size_) {
