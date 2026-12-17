@@ -148,6 +148,27 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
         constexpr unsigned half_pi = ::asc::std::bit_cast<unsigned>(numbers::pi_v<float> * 0.5F);
         return ::asc::std::bit_cast<float>(half_pi | (y_bits & 0x80000000U));
     }
+    // Scale both coordinates by 2^24 when either is subnormal. Decode
+    // subnormals as m * 2^-149 so the scaling itself cannot flush them.
+    // The other coordinate must stay finite after scaling.
+    const unsigned ay = y_bits & 0x7fffffffU;
+    const unsigned ax = x_bits & 0x7fffffffU;
+    constexpr unsigned min_normal = 0x00800000U;
+    constexpr unsigned scale_limit = 0x73000000U;  // 2^103
+    if ((ay < min_normal || ax < min_normal) && ay < scale_limit && ax < scale_limit) {
+        const float sy =
+            ay < min_normal ? static_cast<float>(ay) * 0x1p-125F : ::asc::std::bit_cast<float>(ay) * 0x1p24F;
+        const float sx =
+            ax < min_normal ? static_cast<float>(ax) * 0x1p-125F : ::asc::std::bit_cast<float>(ax) * 0x1p24F;
+        // Bound the argument to atan even on devices that clamp large ratios.
+        if (ay > ax) {
+            const float delta = ::asc::std::atan(sx / sy);
+            const float angle = numbers::pi_v<float> * 0.5F + ((x_bits >> 31) != 0U ? delta : -delta);
+            return (y_bits >> 31) != 0U ? -angle : angle;
+        }
+        y = (y_bits >> 31) != 0U ? -sy : sy;
+        x = (x_bits >> 31) != 0U ? -sx : sx;
+    }
 #endif
     return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(atan2f, __builtin_atan2f, (y, x));
 }

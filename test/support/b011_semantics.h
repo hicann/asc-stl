@@ -154,11 +154,20 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
     const float infinity = asc::std::__fp_inf<float>();
     const float sin_nan = asc::std::sin(nan);
     const float sqrt_nan = asc::std::sqrt(-1.0F);
-    const bool trig_ok = asc::std::sin(0.0F) == 0.0F && asc::std::sinf(0.0F) == 0.0F && asc::std::cos(0.0F) == 1.0F &&
-        asc::std::cosf(0.0F) == 1.0F && asc::std::tan(0.0F) == 0.0F && asc::std::tanf(0.0F) == 0.0F &&
-        asc::std::asin(0.0F) == 0.0F && asc::std::asinf(0.0F) == 0.0F && asc::std::acos(1.0F) == 0.0F &&
-        asc::std::acosf(1.0F) == 0.0F && asc::std::atan(0.0F) == 0.0F && asc::std::atanf(0.0F) == 0.0F &&
-        asc::std::atan2(0.0F, 1.0F) == 0.0F && asc::std::atan2f(0.0F, 1.0F) == 0.0F;
+    volatile unsigned coordinate_bits = 1U;
+    const float coordinate = asc::std::__fp_from_storage<float>(static_cast<unsigned>(coordinate_bits));
+    const float angle = asc::std::atan2(coordinate, -0x1p-148F);
+    const float angle_f = asc::std::atan2f(-0x1p-148F, coordinate);
+    const bool quadrant_ok = angle > 2.67794F && angle < 2.67795F && angle_f > -1.10715F && angle_f < -1.10714F;
+    const float steep = asc::std::atan2(0x1.16c2p-133F, coordinate);
+    const float reflected = asc::std::atan2f(-0x1.16c2p-133F, -coordinate);
+    const bool steep_ok =
+        steep > 1.5707814F && steep < 1.5707832F && reflected > -1.5708113F && reflected < -1.5708094F;
+    const bool trig_ok = quadrant_ok && steep_ok && asc::std::sin(0.0F) == 0.0F && asc::std::sinf(0.0F) == 0.0F &&
+        asc::std::cos(0.0F) == 1.0F && asc::std::cosf(0.0F) == 1.0F && asc::std::tan(0.0F) == 0.0F &&
+        asc::std::tanf(0.0F) == 0.0F && asc::std::asin(0.0F) == 0.0F && asc::std::asinf(0.0F) == 0.0F &&
+        asc::std::acos(1.0F) == 0.0F && asc::std::acosf(1.0F) == 0.0F && asc::std::atan(0.0F) == 0.0F &&
+        asc::std::atanf(0.0F) == 0.0F && asc::std::atan2(0.0F, 1.0F) == 0.0F && asc::std::atan2f(0.0F, 1.0F) == 0.0F;
     const bool hyperbolic_ok = asc::std::sinh(0.0F) == 0.0F && asc::std::sinhf(0.0F) == 0.0F &&
         asc::std::cosh(0.0F) == 1.0F && asc::std::coshf(0.0F) == 1.0F && asc::std::tanh(0.0F) == 0.0F &&
         asc::std::tanhf(0.0F) == 0.0F && asc::std::asinh(0.0F) == 0.0F && asc::std::asinhf(0.0F) == 0.0F &&
