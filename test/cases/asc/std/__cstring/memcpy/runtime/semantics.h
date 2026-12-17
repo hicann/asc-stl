@@ -122,6 +122,15 @@ CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output) noexcept
     failures |= static_cast<unsigned>(asc::std::fdim(5.0F, 3.0F) != 2.0F) << 4U;
     failures |= static_cast<unsigned>(asc::std::fpclassify(0.0F) != FP_ZERO) << 5U;
     failures |= static_cast<unsigned>(asc::std::hypot(3.0F, 4.0F) != 5.0F) << 6U;
+    volatile float largest = 0x1.fffffep127F;
+    const float side = largest;
+    failures |= static_cast<unsigned>(!asc::std::isinf(asc::std::hypot(side, 0x1p116F))) << 17U;
+    failures |= static_cast<unsigned>(asc::std::hypotf(-0x1p115F, side) != side) << 18U;
+    failures |= static_cast<unsigned>(!asc::std::isinf(asc::std::hypot(0x1.6a3da6p127F, 0x1.69d61ep127F))) << 19U;
+    failures |= static_cast<unsigned>(!asc::std::isnan(asc::std::hypot(side, 0x1p116F, NAN))) << 20U;
+    failures |= static_cast<unsigned>(!asc::std::isinf(asc::std::hypot(NAN, side, INFINITY))) << 21U;
+    failures |= static_cast<unsigned>(!asc::std::isinf(asc::std::hypot(side, 0x1.8p115F, 0x1.8p115F))) << 22U;
+    failures |= static_cast<unsigned>(!asc::std::isinf(asc::std::hypot(0x1.8p115F, side, 0x1.8p115F))) << 23U;
     failures |= static_cast<unsigned>(!asc::std::isfinite(1.0F)) << 7U;
     failures |= static_cast<unsigned>(!asc::std::isinf(INFINITY)) << 8U;
     failures |= static_cast<unsigned>(!asc::std::isnan(NAN)) << 9U;

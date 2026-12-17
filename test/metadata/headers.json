@@ -4600,6 +4600,7 @@
         "asc/__detail/execution_space.h",
         "asc/std/__cmath/backend.h",
         "asc/std/__floating_point/cast.h",
+        "asc/std/__floating_point/storage.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/is_arithmetic.h",
         "asc/std/__type_traits/is_extended_floating_point.h",
