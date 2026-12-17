@@ -89,20 +89,21 @@ template<class T> constexpr bool is_aligned(T* pointer, asc::std::size_t alignme
 
 ## Constraints
 
+- For the integer overload, `alignment == -1` matches every value, including the minimum signed integer.
 - `alignment == 0` explicitly returns `false`; a positive `alignment` is not required to be a power of two; actually allocating or accessing an object must still satisfy the alignment requirements of the corresponding interface.
 - The integer overload requires value and alignment to support the modulo operation.
 - The pointer overload checks byte alignment by address value.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Compute the byte pitch between adjacent rows in UB. A row of 60 bytes has a pitch of 64 and four bytes of padding.
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+__aicore__ inline unsigned tile_pitch(unsigned bytes)
 {
-    return asc::is_aligned(14, 7) && !asc::is_aligned(15, 7) && !asc::is_aligned(14, 0);
+    return asc::is_aligned(bytes, 32u) ? bytes : asc::aligned_size(bytes, 32u);
 }
 ```
 

@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
 `asc::memory_space_of_v<T>`是`memory_space_of<T>::value`的变量模板简写。
 
@@ -40,17 +40,28 @@ template<class T> inline constexpr asc::memory_space memory_space_of_v = asc::me
 
 ## 约束说明
 
-- 提供非拥有的地址空间视图、显式arena和临时存储。
+模板参数与 `memory_space_of<T>` 相同。若该类型没有特化，不能读取其 `value`。
 
 ## 调用示例
 
-以下Host示例使用具体类型或维度，检查独立的预期值；不查询正在运行的Device执行上下文。
+用地址空间特征限制可写输出视图。传入含 4 个元素的 GM 视图时，4 项都被置零。
 
 ```cpp
 #include <asc/memory>
 
-static_assert(asc::memory_space_of_v<asc::gm_span<int>> == asc::memory_space::global);
-static_assert(asc::memory_space_of_v<asc::gm_span<const int>> == asc::memory_space::global);
+template <class View>
+__aicore__ inline void clear_global_tile(View tile)
+{
+    static_assert(asc::memory_space_of_v<View> == asc::memory_space::global);
+    for (unsigned i = 0; i < tile.size(); ++i) {
+        tile[i] = 0;
+    }
+}
+
+__aicore__ inline void clear_output(__gm__ float* data, unsigned count)
+{
+    clear_global_tile(asc::gm_span<float>(data, count));
+}
 ```
 
 ## 关联API

@@ -83,6 +83,10 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace __span_detail {
+// <asc/memory> specializes this for the supported device tensor types.
+template <class Tensor, class = void>
+struct tensor_access;
+
 template <class T>
 inline constexpr bool is_span = false;
 template <class T, size_t Extent>
@@ -304,6 +308,11 @@ public:
     using reverse_iterator = ::asc::std::reverse_iterator<iterator>;
     static constexpr size_type extent = dynamic_extent;
     CANN_ASC_STL_API constexpr span() noexcept = default;
+    template <class Tensor, class Access = __span_detail::tensor_access<Tensor>,
+        enable_if_t<is_convertible_v<typename Access::element_type (*)[], element_type (*)[]>, int> = 0>
+    CANN_ASC_STL_API constexpr span(const Tensor& tensor) noexcept : span(Access::view(tensor))
+    {}
+
     template <class It, enable_if_t<__span_detail::compatible_iterator<It, element_type>::value, int> = 0>
     CANN_ASC_STL_API constexpr span(It first, size_type count) noexcept : data_(to_address(first)), size_(count)
     {}

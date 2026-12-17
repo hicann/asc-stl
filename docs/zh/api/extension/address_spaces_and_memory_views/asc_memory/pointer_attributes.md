@@ -26,15 +26,21 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
-`asc::pointer_attributes`保存指针所处内存空间、Host/Device可访问性以及所属分配的字节数。
+记录指针所属的内存空间（`space`）、主机和设备是否可以访问（`host_accessible`、`device_accessible`），以及分配区间的字节数（`allocation_bytes`）。
 
 ## 声明
 
 ```cpp
 namespace asc {
-class pointer_attributes;
+class pointer_attributes {
+public:
+    memory_space space{memory_space::local};
+    bool host_accessible{false};
+    bool device_accessible{false};
+    __SIZE_TYPE__ allocation_bytes{0};
+};
 } // namespace asc
 ```
 
@@ -44,15 +50,14 @@ class pointer_attributes;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+Host 端在已填好的属性记录上检查输入能否直接读取。对于 Host 可访问的 64 字节区域，请求 48 字节返回 true，请求 80 字节返回 false。
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+bool can_stage_input(const asc::pointer_attributes& attributes, unsigned bytes)
 {
-    asc::pointer_attributes attributes;
-    return attributes.space == asc::memory_space::local;
+    return attributes.host_accessible && attributes.allocation_bytes >= bytes;
 }
 ```
 

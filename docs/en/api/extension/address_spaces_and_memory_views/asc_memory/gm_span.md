@@ -35,13 +35,13 @@ GM stands for Global Memory, the data space accessible from the device side; the
 ## Declaration
 
 ```cpp
-namespace asc {
-template<class T> class gm_span;
-} // namespace asc
+constexpr gm_span() noexcept;
+constexpr gm_span(pointer data, size_type size) noexcept;
 ```
 
 ## Constraints
 
+- With assertions enabled, `operator[]` checks `index < size()` and `size_bytes()` checks that the byte count fits in `size_type`. Out-of-range slices still return an empty view.
 - In AI Core SIMD programming, element subscript access returns a reference that preserves the GM (`__gm__`) address space and the element's const qualification; on Host it is a plain reference.
 - The view does not manage the storage lifetime.
 - The underlying GM region must remain valid while the view is in use.
@@ -50,26 +50,17 @@ template<class T> class gm_span;
 
 ## Example
 
-The following snippet demonstrates view construction, size queries, element access, and slicing; inputs and the execution context must satisfy the constraints on this page.
+Scale the supplied contiguous storage in place. With input 1, 2, 3 and factor 2, the same storage contains 2, 4, 6.
 
 ```cpp
 #include <asc/memory>
 
-bool use_gm_span()
+__aicore__ inline void scale_tile(__gm__ float* data, unsigned count, float factor)
 {
-    // The view does not own storage: the Host snippet uses a local array as the underlying
-    // storage, while the device side points to a GM region;
-    // the underlying storage must remain valid while the view is in use.
-    int storage[4] = {1, 2, 3, 4};
-    asc::gm_span<int> view(storage, 4);
-
-    bool ok = view.size() == 4 && !view.empty();
-    ok = ok && view.size_bytes() == 4 * sizeof(int);
-    ok = ok && view.data()[0] == 1 && view[1] == 2;  // data pointer and subscript access
-    ok = ok && view.first(2)[1] == 2;                // slice: first 2 elements
-    ok = ok && view.last(1)[0] == 4;                 // slice: last 1 element
-    ok = ok && view.subspan(1, 2)[0] == 2;           // slice: 2 elements starting at offset 1
-    return ok;
+    asc::gm_span<float> tile(data, count);
+    for (unsigned i = 0; i < tile.size(); ++i) {
+        tile[i] *= factor;
+    }
 }
 ```
 

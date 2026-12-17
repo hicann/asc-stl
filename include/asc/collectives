@@ -31,6 +31,7 @@
 #include <asc/__collectives/ub_range.h>
 #include <asc/atomic>
 #include <asc/hierarchy>
+#include <asc/__memory/compat_views.h>
 #include <asc/memory>
 #include <asc/warp>
 

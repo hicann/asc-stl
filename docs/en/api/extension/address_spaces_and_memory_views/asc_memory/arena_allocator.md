@@ -52,30 +52,27 @@ class arena_allocator;
 
 ## Example
 
-The following Host example constructs four integers in caller-provided storage and ends the object lifetimes before resetting the arena.
+Allocate two intermediate integers from a bounded local arena. Inputs 3 and 5 yield 8.
 
 ```cpp
 #include <asc/memory>
+
 #include <asc/std/memory>
 
-bool use_arena_allocator()
+__aicore__ inline int sum_pair(int x, int y)
 {
-    alignas(int) unsigned char storage[128];
+    alignas(int) unsigned char storage[2 * sizeof(int)];
     asc::monotonic_arena arena(storage, sizeof(storage));
     asc::arena_allocator<int> allocator(arena);
-    int* values = allocator.allocate(4);
+    int* values = allocator.allocate(2);
     if (values == nullptr) {
-        return false;
+        return 0;
     }
-    for (int i = 0; i < 4; ++i) {
-        asc::std::construct_at(values + i, i + 1);
-    }
-    const bool ok = values[0] == 1 && values[3] == 4;
-    asc::std::destroy_n(values, 4);
-    allocator.deallocate(values, 4);
-    arena.reset();
-    // reset only allows the storage to be reused; the lifetime of storage is managed by this function.
-    return ok && arena.used() == 0;
+    asc::std::construct_at(values, x);
+    asc::std::construct_at(values + 1, y);
+    const int total = values[0] + values[1];
+    asc::std::destroy_n(values, 2);
+    return total;
 }
 ```
 

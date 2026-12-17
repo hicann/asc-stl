@@ -1,6 +1,10 @@
 # Header asc/memory
 
+[Browse declarations, parameters and examples by API name](api_reference.md)
+
 Provides non-owning GM and UB memory views, memory space property queries, and alignment helpers
+
+For AIV tensor conversion, see [Tensor views and indexed UB access](device/indexed.md).
 
 ## Usage
 

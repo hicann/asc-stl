@@ -44,13 +44,24 @@ template<class T> inline constexpr asc::memory_space memory_space_of_v = asc::me
 
 ## Example
 
-This Host example uses concrete types or dimensions and checks independent expected values without querying a running Device context.
+Constrain the output view to global memory. A GM view of four elements has all four values cleared.
 
 ```cpp
 #include <asc/memory>
 
-static_assert(asc::memory_space_of_v<asc::gm_span<int>> == asc::memory_space::global);
-static_assert(asc::memory_space_of_v<asc::gm_span<const int>> == asc::memory_space::global);
+template <class View>
+__aicore__ inline void clear_global_tile(View tile)
+{
+    static_assert(asc::memory_space_of_v<View> == asc::memory_space::global);
+    for (unsigned i = 0; i < tile.size(); ++i) {
+        tile[i] = 0;
+    }
+}
+
+__aicore__ inline void clear_output(__gm__ float* data, unsigned count)
+{
+    clear_global_tile(asc::gm_span<float>(data, count));
+}
 ```
 
 ## Related APIs

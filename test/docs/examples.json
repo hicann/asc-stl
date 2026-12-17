@@ -204,8 +204,7 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simd"
   },
   "docs/zh/api/extension/execution_hierarchy_and_collectives/asc_hierarchy/level_dimensions.md": {
     "standards": [
@@ -378,16 +377,14 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simd"
   },
   "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/is_aligned.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simd"
   },
   "docs/zh/api/extension/multidimensional_views_and_transfer/asc_mdspan/dstrides.md": {
     "standards": [
@@ -1177,32 +1174,412 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simd"
   },
   "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/monotonic_arena.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "simd"
   },
   "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/pointer_attributes.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "example()"
+    "mode": "host"
   },
   "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/temporary_storage_ref.md": {
     "standards": [
       17,
       20
     ],
+    "mode": "simd"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/address.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/registers.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "required_headers": [
+      "asc/simd_types"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/indexed.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/is_aligned.md": {
+    "standards": [
+      17,
+      20
+    ],
     "mode": "host",
-    "expression": "example()"
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/gather.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc",
+    "required_headers": [
+      "asc/simd_types"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/scatter.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc",
+    "required_headers": [
+      "asc/simd_types"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/wait_memory.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/vector_memory_barrier.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc",
+    "required_headers": [
+      "asc/simd_types"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_location.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/allocation_range.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_attributes.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_attributes_pointer_attributes.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_attributes_location.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_attributes_device_id.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_attributes_numa_node.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_attributes_page_size.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_attributes_allocation.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/query_pointer_attributes.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/is_gm_address.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/is_ub_address.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/pointer_from_address.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/space_address.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/as_tensor.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/load_vector.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc",
+    "required_headers": [
+      "asc/simd_types"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/store_vector.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc",
+    "required_headers": [
+      "asc/simd_types"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/load_interleaved_zero.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc",
+    "required_headers": [
+      "asc/simd_types"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/temporary_storage_ref_temporary_storage_ref.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/temporary_storage_ref_data.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/temporary_storage_ref_size_bytes.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/temporary_storage_ref_space.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/temporary_storage_ref_empty.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/span.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/allocation_range_base.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
+  },
+  "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/device/api/allocation_range_size_bytes.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "cann"
   },
   "docs/zh/api/extension/multidimensional_views_and_transfer/asc_tensor_copy/tensor_copy_descriptor_tensor_copy_descriptor.md": {
     "standards": [
@@ -3071,23 +3448,21 @@
       17,
       20
     ],
-    "mode": "host",
-    "expression": "use_arena_allocator()"
+    "mode": "simd"
   },
   "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/gm_span.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host",
-    "expression": "use_gm_span()"
+    "mode": "simd"
   },
   "docs/zh/api/extension/address_spaces_and_memory_views/asc_memory/memory_space_of_v.md": {
     "standards": [
       17,
       20
     ],
-    "mode": "host"
+    "mode": "simd"
   },
   "docs/zh/api/extension/async_data_pipeline/asc_pipeline/copy_async.md": {
     "standards": [

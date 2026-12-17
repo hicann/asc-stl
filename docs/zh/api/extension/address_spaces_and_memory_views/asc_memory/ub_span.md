@@ -26,40 +26,39 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
-`asc::ub_span<T>`是不拥有存储的UB连续内存视图，保存首元素指针和元素数量，可用于访问、切片和查询字节数。
+`asc::ub_span<T>` 保存核内缓冲区（UB）中连续元素的首地址和个数。通过下标访问或切片时，读写的是原来的内存。
 
-## 声明
+## 构造视图
 
 ```cpp
-namespace asc {
-template <class T>
-class ub_span;
-}  // namespace asc
+constexpr ub_span() noexcept;
+constexpr ub_span(pointer data, size_type size) noexcept;
 ```
+
+默认构造得到空视图。传入 `data` 和 `size` 时，从 `data` 开始借用 `size` 个 `T` 元素。例如，`asc::ub_span<const int> view(ptr, 4)` 可读取从 `ptr` 开始的 4 个整数。
 
 ## 约束说明
 
-- AI Core SIMD编程下，元素下标访问返回保留UB（__ubuf__） 地址空间及元素const限定的引用；Host下为普通引用。
-- AI Core SIMD使用真实UB地址空间；Host可构造普通指针表示以描述或检查布局。Host表示不提供对设备物理UB的访问；AI Core SIMT不提供此类型。
-- 视图不管理存储生命周期。
-- 底层UB区域必须在视图使用期间保持有效。
-- operator[] 的索引范围由调用方保证有效；first/last/subspan 切片采用失效闭合语义，计数或偏移越出 [0, size()] 时返回空视图，不产生回绕指针。
+- 开启断言时，`operator[]` 检查 `index < size()`，`size_bytes()` 检查字节数能否用 `size_type` 表示。切片越界仍返回空视图。
+在 AIV 控制段，`pointer` 为 `__ubuf__ T*`。Host 侧为 `T*`。Host 可保存 UB 的地址和长度，访问 UB 数据须在设备侧进行。
+
+底层内存须在使用视图期间有效。`view[i]` 要求 `i < view.size()`。调用 `first`、`last` 或 `subspan` 时，如果请求的区间超出视图，返回空视图。
 
 ## 调用示例
 
-以下片段按AI Core SIMD编程编译。调用方提供至少4个int的有效UB区域；本视图不负责分配或释放。
+对调用方提供的连续存储就地缩放。输入为 1、2、3，factor 为 2 时，原存储变为 2、4、6。
 
 ```cpp
 #include <asc/memory>
 
-__aicore__ bool example(__ubuf__ int* storage)
+__aicore__ inline void scale_tile(__ubuf__ float* data, unsigned count, float factor)
 {
-    asc::ub_span<int> values(storage, 4);
-    values[1] = 7;
-    auto tail = values.subspan(1, 2);
-    return tail.size() == 2 && tail[0] == 7;
+    asc::ub_span<float> tile(data, count);
+    for (unsigned i = 0; i < tile.size(); ++i) {
+        tile[i] *= factor;
+    }
 }
 ```
 

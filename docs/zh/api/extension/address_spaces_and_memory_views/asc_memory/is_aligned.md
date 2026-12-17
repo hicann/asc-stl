@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
 `asc::is_aligned`检查整数地址值或指针是否满足给定字节对齐要求。
 
@@ -50,59 +50,27 @@ template<class T> constexpr bool is_aligned(T* pointer, asc::std::size_t alignme
 
 ## 参数说明
 
-### 原型1的参数
-
-**模板参数**
-
-| 参数名 | 描述 |
-| --- | --- |
-| `Integer` | 待检查地址值与对齐值共用的整数类型；须支持取模运算。 |
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `value` | 输入 | 待检查的整数地址值；当value对alignment取模为0（且alignment非零）时视为对齐。 |
-| `alignment` | 输入 | 待检查的倍数；0返回false。指针形式以字节为单位，整数形式与value同单位。 |
-
-### 原型2的参数
-
-**模板参数**
-
-| 参数名 | 描述 |
-| --- | --- |
-| `T` | 指针指向的对象类型；仅用于推导指针形参，本接口不解引用指针。 |
-
-**函数参数**
-
-| 参数名 | 输入/输出 | 描述 |
-| --- | --- | --- |
-| `pointer` | 输入 | 待检查的指针；仅取其地址数值按alignment做字节对齐判断，不访问所指向的对象。 |
-| `alignment` | 输入 | 待检查的倍数；0返回false。指针形式以字节为单位，整数形式与value同单位。 |
+整数重载检查 `value` 能否被 `alignment` 整除。指针重载只检查 `pointer` 的地址，`alignment` 按字节计。
 
 ## 返回值说明
 
-| 适用原型 | 返回值类型 | 含义 |
-| --- | --- | --- |
-| 原型1 | `bool` | alignment非零且数值／地址能被alignment整除时为`true`。 |
-| 原型2 | `bool` | alignment非零且数值／地址能被alignment整除时为`true`。 |
+对齐值非零且数值或地址能被它整除时返回 `true`。对齐值为 0 时返回 `false`。
 
 ## 约束说明
 
-- `alignment == 0`明确返回`false`；正`alignment`不要求是2的幂；实际分配或访问对象仍须满足相应接口的对齐要求。
-- 整数重载要求value和alignment支持取模运算。
-- 指针重载按地址值检查字节对齐。
+- 整数重载中，`alignment == -1` 时任何整数都对齐，包括最小有符号整数。
+对齐值可以是任意正整数。例如，`is_aligned(21, 7)` 返回 `true`。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+为 UB 内相邻两行计算以字节计的间距。每行 60 字节时，函数返回 64，行末预留 4 字节。
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+__aicore__ inline unsigned tile_pitch(unsigned bytes)
 {
-    return asc::is_aligned(14, 7) && !asc::is_aligned(15, 7) && !asc::is_aligned(14, 0);
+    return asc::is_aligned(bytes, 32u) ? bytes : asc::aligned_size(bytes, 32u);
 }
 ```
 

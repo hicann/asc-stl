@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
 `asc::aligned_size`将`size`向上舍入到`alignment`的整数倍；`alignment == 0`时保持`size`不变。
 
@@ -44,7 +44,7 @@ template<class Integer> constexpr Integer aligned_size(Integer size, Integer ali
 
 | 参数名 | 描述 |
 | --- | --- |
-| `Integer` | 大小和对齐倍数共用的整数类型；加法、除法及乘法的中间结果须可表示。 |
+| `Integer` | 大小与对齐倍数共用的整数类型。 |
 
 **函数参数**
 
@@ -61,19 +61,19 @@ template<class Integer> constexpr Integer aligned_size(Integer size, Integer ali
 
 ## 约束说明
 
-- `size >= 0`、`alignment >= 0`；正`alignment`可以是7等非2的幂；这不代表内存分配接口也接受该对齐值。
-- 当`alignment > 0`时，`size + alignment - 1`及最终结果须可由`Integer`表示；接口不检测算术溢出。`alignment == 0`时不计算这些中间表达式。
+- `size >= 0`、`alignment >= 0`；正的 `alignment` 可以是任意整数，例如 7。
+- 取整结果须能用 `Integer` 表示。开启断言时会检查输入非负且结果可表示。已对齐的值无需额外余量。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+为 UB 内相邻两行计算以字节计的间距。每行 60 字节时，函数返回 64，行末预留 4 字节。
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+__aicore__ inline unsigned tile_pitch(unsigned bytes)
 {
-    return asc::aligned_size(10, 7) == 14 && asc::aligned_size(10, 0) == 10;
+    return asc::is_aligned(bytes, 32u) ? bytes : asc::aligned_size(bytes, 32u);
 }
 ```
 

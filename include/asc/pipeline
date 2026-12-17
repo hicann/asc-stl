@@ -31,6 +31,7 @@
 
 #if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
 
+#include <asc/__memory/compat_views.h>
 #include <asc/memory>
 
 namespace asc {

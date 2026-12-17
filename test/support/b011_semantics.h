@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_TEST_SUPPORT_B011_SEMANTICS_H
 #define CANN_ASC_STL_TEST_SUPPORT_B011_SEMANTICS_H
 
+#include <asc/__execution/status.h>
 #include <asc/memory>
 #include <asc/std/__algorithm/comp_ref_type.h>
 #include <asc/std/__algorithm/find_first_of.h>
@@ -205,7 +206,12 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
     const bool storage_ok = true;
     const bool lifecycle_ok = true;
 #endif
-    unsigned failures = 0;
+    const asc::execution_status backend(asc::execution_errc::backend_error, 17);
+    const asc::execution_status timeout(asc::execution_errc::timeout, 17);
+    const bool status_ok = asc::execution_status{}.success() && !backend.success() &&
+        backend.code() == asc::execution_errc::backend_error && backend.native_code() == 17 &&
+        timeout.code() == asc::execution_errc::timeout && timeout.native_code() == 0;
+    unsigned failures = status_ok ? 0U : 131072U;
 #if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
     failures |= asc_stl_numeric_math_review::evaluate() == 0 ? 0U : 65536U;
 #endif

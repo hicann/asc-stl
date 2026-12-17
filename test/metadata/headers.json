@@ -162,7 +162,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
-        "asc/__memory/views.h"
+        "asc/__memory/compat_views.h"
       ],
       "semantic_case": "asc/__collectives/block.h",
       "negative_cases": [
@@ -426,6 +426,24 @@
       "semantic_case": "asc/std/iterator"
     },
     {
+      "target": "asc/__memory/arena.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config",
+        "asc/__memory/buffers.h"
+      ],
+      "semantic_case": "asc/__memory/views.h",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": true,
+        "hardware_runtime": true
+      },
+      "runtime_case": "asc/std/__cstring/memcpy.h"
+    },
+    {
       "target": "asc/__memory/buffers.h",
       "visibility": "private",
       "dependencies": [
@@ -440,6 +458,24 @@
         "hardware_runtime": false
       },
       "semantic_case": "asc/std/iterator"
+    },
+    {
+      "target": "asc/__memory/compat_views.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config",
+        "asc/__detail/precondition.h"
+      ],
+      "semantic_case": "asc/__memory/views.h",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": true,
+        "hardware_runtime": true
+      },
+      "runtime_case": "asc/std/__cstring/memcpy.h"
     },
     {
       "target": "asc/__memory/pools.h",
@@ -476,11 +512,32 @@
       }
     },
     {
+      "target": "asc/__memory/storage_ref.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config"
+      ],
+      "semantic_case": "asc/__memory/views.h",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": true,
+        "hardware_runtime": true
+      },
+      "runtime_case": "asc/std/__cstring/memcpy.h"
+    },
+    {
       "target": "asc/__memory/views.h",
       "visibility": "private",
       "dependencies": [
         "asc/__config",
-        "asc/__memory/buffers.h"
+        "asc/__detail/precondition.h",
+        "asc/__memory/arena.h",
+        "asc/__memory/compat_views.h",
+        "asc/__memory/storage_ref.h",
+        "asc/std/limits"
       ],
       "applicability": {
         "host_header": true,
@@ -1115,6 +1172,7 @@
         "asc/__collectives/block.h",
         "asc/__collectives/ub_range.h",
         "asc/__config",
+        "asc/__memory/compat_views.h",
         "asc/atomic",
         "asc/hierarchy",
         "asc/memory",
@@ -1170,9 +1228,10 @@
         "device_header": true,
         "host_semantic": true,
         "device_compile": true,
-        "cannsim_runtime": false,
-        "hardware_runtime": false
-      }
+        "cannsim_runtime": true,
+        "hardware_runtime": true
+      },
+      "runtime_case": "asc/std/__cstring/memcpy.h"
     },
     {
       "target": "asc/execution.determinism.h",
@@ -1380,6 +1439,7 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
+        "asc/__memory/compat_views.h",
         "asc/__pipeline/pipeline.h",
         "asc/memory"
       ],
@@ -15001,6 +15061,7 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
+        "asc/__memory/compat_views.h",
         "asc/__tensor_copy/backend.h",
         "asc/__tensor_copy/descriptor.h",
         "asc/memory",

@@ -28,9 +28,11 @@
 
 头文件路径为：`<asc/std/span>`。
 
-`asc::std::span`以非拥有方式观察一段连续元素。
+`asc::std::span` 保存一段连续元素的起点和长度。通过视图读写时，访问的是原来的元素。
 
 标准语义参考：[cppreference `span`](https://en.cppreference.com/w/cpp/header/span)。
+
+在昇腾 950 的 AIV 控制段引入扩展头 `<asc/memory>` 后，连续的 Tensor API GM/UB 张量可隐式初始化动态长度的视图。见 [Tensor 视图与 UB 索引访存](../../../extension/address_spaces_and_memory_views/asc_memory/device/indexed.md)。
 
 ## 声明
 
@@ -47,8 +49,8 @@ template<class T, size_t Extent = dynamic_extent> class span;
 - 非借用range须为左值，或者span的元素类型为`const`。span不拥有数据，原始元素在整个访问期间须保持有效。
 - 固定extent须与输入数量一致。数组和固定span的静态extent不匹配时不参与构造；动态数量和range数量由调用方保证正确。
 - 与数量可转换的第二实参按数量处理；异型哨兵须支持与迭代器的双向距离运算。
-- AI Core SIMD编程中，元素指针或range须可表示为标准普通指针；此接口不增加GM/UB地址空间指针转换。
-- 动态 extent 的模板切片要求运行时长度满足边界。对于 `first<Count>()` 和 `last<Count>()`，`Count` 不得大于 `size()`。对于 `subspan<Offset, Count>()`，`Offset` 不得大于 `size()`，且显式指定的 `Count` 不得大于 `size()` 减去 `Offset`。
+- 在 950PR 的 AIV 控制段，传入 `__gm__ T*` 或 `__ubuf__ T*` 和元素数量，可分别推导出 `span<__gm__ T>` 或 `span<__ubuf__ T>`。显式指定元素类型时也要保留对应的地址限定。
+- 取前段或后段时，元素数不得超过 `size()`。取子区间时，起点可等于末尾，显式长度不得超过从起点到末尾的剩余元素数。省略长度或传入 `dynamic_extent` 表示一直取到末尾。这些条件同时适用于模板参数和运行时参数。
 
 ## 关键特性说明
 
@@ -68,6 +70,83 @@ C++17和C++20均提供类模板实参推导。内建数组和`asc::std::array`�
 | `span(array<U,N>& a), span(const array<U,N>& a)` | 分别处理可写和只读数组，固定视图须匹配 N。 |
 | `span(const span<U,N>& other)` | 元素指针类型须兼容。动态来源转换为固定视图时，调用者保证长度相等。 |
 | `span(Range&& range)` | 连续且有大小的范围。固定视图的范围构造为 explicit。临时非借用范围只允许只读元素，仍须确保底层对象存活。 |
+
+### Host 上的固定长度与动态长度视图
+
+归一化输入数组中的四个采样值。数组构造保留长度 4，指针和长度构造用于将同一段数据传给接受动态视图的函数。
+
+```cpp
+#include <asc/std/span>
+#include <cstdio>
+
+void scale(asc::std::span<float> samples, float gain)
+{
+    for (float& sample : samples) {
+        sample *= gain;
+    }
+}
+
+int main()
+{
+    float data[] = {1, 2, 3, 4};
+    asc::std::span fixed = data;
+    scale(asc::std::span(data + 0, fixed.size()), 0.25f);
+    for (float sample : fixed) {
+        std::printf("%.2f ", sample);
+    }
+}
+```
+
+输出为 `0.25 0.50 0.75 1.00`。
+
+### AIV 控制段中从 GM 和 UB 指针推导视图
+
+下面的单核算子反转四个通道。输入、输出分别指向四个元素，UB 保存倒序的输出通道。
+
+```cpp
+#include <asc/std/span>
+#include <tensor_api/tensor.h>
+
+extern "C" __global__ __vector__ void reverse_channels(__gm__ const unsigned* input, __gm__ unsigned* output)
+{
+#if defined(__NPU_ARCH__)
+    auto* ub = asc::te::make_mem_ptr<asc::te::location::ub, unsigned>(0).get();
+    asc::std::span src(input, 4);
+    asc::std::span tile(ub, 4);
+    asc::std::span dst(output, 4);
+    for (unsigned i = 0; i < 4; ++i) {
+        tile[i] = src[3 - i];
+    }
+    for (unsigned i = 0; i < 4; ++i) {
+        dst[i] = tile[i];
+    }
+#endif
+}
+```
+
+输入 `{10,20,30,40}` 得到 `{40,30,20,10}`。AIV 控制段中，`src` 和 `tile` 保留不同的地址空间。
+
+### 纯 SIMT 中从通用指针推导视图
+
+下面的纯 SIMT 核函数用一个块和 32 个线程将无符号整数扩大两倍。每个线程处理一个元素并使用对应的 UB 槽位。
+
+```cpp
+#include <asc/std/span>
+#include <simt_api/asc_simt.h>
+
+extern "C" __global__ void scale_tile(const unsigned* input, unsigned* output)
+{
+    __ubuf__ unsigned local[32];
+    asc::std::span src(input, 32);
+    asc::std::span dst(output, 32);
+    asc::std::span tile(local + 0, 32);
+    const unsigned lane = threadIdx.x;
+    tile[lane] = src[lane] * 2;
+    dst[lane] = tile[lane];
+}
+```
+
+输入 `{1,2,3,...}` 得到 `{2,4,6,...}`。纯 SIMT 设备编译下，GM 和 UB 指针可能推导为相同的视图类型；需要判断实际位置时可用 `asc::is_gm_address` 或 `asc::is_ub_address`。
 
 ## 调用示例
 

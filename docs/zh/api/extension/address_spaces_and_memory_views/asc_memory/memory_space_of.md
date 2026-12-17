@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
 `asc::memory_space_of<T>`是可定制类型特征，用于取得受支持内存视图类型对应的`memory_space`；`gm_span`和`ub_span`分别映射到GM与UB。
 
@@ -40,19 +40,27 @@ template<class T> struct memory_space_of;
 
 ## 约束说明
 
-- 提供非拥有的地址空间视图、显式arena和临时存储。
+模板参数须有对应的特化。公共头文件为 `gm_span<T>` 和 `ub_span<T>` 分别提供 GM、UB 特化。
 
 ## 调用示例
 
-以下Host示例展示具体输入、接口调用和可检查的结果。
+用地址空间特征限制可写输出视图。传入含 4 个元素的 GM 视图时，4 项都被置零。
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+template <class View>
+__aicore__ inline void clear_global_tile(View tile)
 {
-    static_assert(asc::memory_space_of<asc::gm_span<int>>::value == asc::memory_space::global);
-    return true;
+    static_assert(asc::memory_space_of<View>::value == asc::memory_space::global);
+    for (unsigned i = 0; i < tile.size(); ++i) {
+        tile[i] = 0;
+    }
+}
+
+__aicore__ inline void clear_output(__gm__ float* data, unsigned count)
+{
+    clear_global_tile(asc::gm_span<float>(data, count));
 }
 ```
 

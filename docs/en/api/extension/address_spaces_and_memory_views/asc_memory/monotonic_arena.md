@@ -47,18 +47,27 @@ class monotonic_arena;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Allocate two intermediate integers from a bounded local arena. Inputs 3 and 5 yield 8.
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+#include <asc/std/memory>
+
+__aicore__ inline int sum_pair(int x, int y)
 {
-    alignas(16) unsigned char storage[64]{};
+    alignas(int) unsigned char storage[2 * sizeof(int)];
     asc::monotonic_arena arena(storage, sizeof(storage));
-    void* first = arena.allocate(16, 16);
-    void* second = arena.allocate(16, 16);
-    return first == storage && second == storage + 16;
+    asc::arena_allocator<int> allocator(arena);
+    int* values = allocator.allocate(2);
+    if (values == nullptr) {
+        return 0;
+    }
+    asc::std::construct_at(values, x);
+    asc::std::construct_at(values + 1, y);
+    const int total = values[0] + values[1];
+    asc::std::destroy_n(values, 2);
+    return total;
 }
 ```
 

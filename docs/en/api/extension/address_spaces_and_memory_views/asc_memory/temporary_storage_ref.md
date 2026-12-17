@@ -45,16 +45,18 @@ class temporary_storage_ref;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Clear the local scalar scratch buffer. A workspace of 16 bytes receives exactly 16 zero bytes.
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+__aicore__ inline void clear_local_workspace(unsigned char* buffer, unsigned bytes)
 {
-    unsigned char storage[64]{};
-    asc::temporary_storage_ref temporary(storage, sizeof(storage), asc::memory_space::host);
-    return temporary.data() == storage && temporary.size_bytes() == 64 && temporary.space() == asc::memory_space::host;
+    asc::temporary_storage_ref scratch(buffer, bytes, asc::memory_space::local);
+    auto* data = static_cast<unsigned char*>(scratch.data());
+    for (unsigned i = 0; i < scratch.size_bytes(); ++i) {
+        data[i] = 0;
+    }
 }
 ```
 

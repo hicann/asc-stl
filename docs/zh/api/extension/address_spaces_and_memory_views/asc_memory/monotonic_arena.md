@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
 `asc::monotonic_arena`在调用方提供的连续存储中按对齐要求单向分配内存。单次分配不能释放，`reset()`可一次性复用全部容量。
 
@@ -47,18 +47,27 @@ class monotonic_arena;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+从核内临时缓冲区分配两个整数，用完后随 arena 一起释放。传入 3 和 5 时返回 8。
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+#include <asc/std/memory>
+
+__aicore__ inline int sum_pair(int x, int y)
 {
-    alignas(16) unsigned char storage[64]{};
+    alignas(int) unsigned char storage[2 * sizeof(int)];
     asc::monotonic_arena arena(storage, sizeof(storage));
-    void* first = arena.allocate(16, 16);
-    void* second = arena.allocate(16, 16);
-    return first == storage && second == storage + 16;
+    asc::arena_allocator<int> allocator(arena);
+    int* values = allocator.allocate(2);
+    if (values == nullptr) {
+        return 0;
+    }
+    asc::std::construct_at(values, x);
+    asc::std::construct_at(values + 1, y);
+    const int total = values[0] + values[1];
+    asc::std::destroy_n(values, 2);
+    return total;
 }
 ```
 

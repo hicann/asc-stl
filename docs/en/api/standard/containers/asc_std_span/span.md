@@ -32,6 +32,8 @@ Header: `<asc/std/span>`.
 
 Standard semantics reference: [cppreference `span`](https://en.cppreference.com/w/cpp/header/span).
 
+On Ascend 950, including the extension header `<asc/memory>` in AIV control code enables implicit construction of dynamic-extent spans from contiguous Tensor API GM/UB tensors. See [Tensor views and indexed UB access](../../../extension/address_spaces_and_memory_views/asc_memory/device/indexed.md).
+
 ## Declaration
 
 ```cpp
@@ -47,7 +49,7 @@ template<class T, size_t Extent = dynamic_extent> class span;
 - A non-borrowed range must be an lvalue, or the span's element type must be `const`. A span does not own the data; the original elements must remain valid for the whole duration of access.
 - A fixed extent must match the input count. Arrays and fixed spans whose static extent does not match do not participate in construction; dynamic counts and range counts are guaranteed correct by the caller.
 - A second argument convertible to a count is treated as the count; a heterogeneous sentinel must support two-way distance operations with the iterator.
-- In AI Core SIMD programming, element pointers or ranges must be representable as standard plain pointers; this interface does not add GM/UB address-space pointer conversion.
+- In Ascend 950 AIV control code, a qualified pointer and a count deduce a span with the same GM or UB element address space.
 - Template slicing of a dynamic-extent span requires valid runtime bounds. For `first<Count>()` and `last<Count>()`, `Count` must not exceed `size()`. For `subspan<Offset, Count>()`, `Offset` must not exceed `size()`, and an explicit `Count` must not exceed `size()` minus `Offset`.
 
 ## Key Features
@@ -68,6 +70,83 @@ Both specializations can be copied and assigned. The table lists the constructio
 | `span(array<U,N>& a), span(const array<U,N>& a)` | Separate overloads take mutable and const arrays. A fixed view must match N. |
 | `span(const span<U,N>& other)` | Element types must be array-pointer compatible. When converting from dynamic to fixed extent the caller ensures matching counts. |
 | `span(Range&& range)` | A sized contiguous range. The fixed view has an explicit range constructor. A temporary non-borrowed range requires read-only elements and storage that survives access. |
+
+### Fixed- and dynamic-extent views on the host
+
+Normalize four samples in place. The array constructor preserves extent 4. The pointer and count pass the same storage to a function taking a dynamic-extent span.
+
+```cpp
+#include <asc/std/span>
+#include <cstdio>
+
+void scale(asc::std::span<float> samples, float gain)
+{
+    for (float& sample : samples) {
+        sample *= gain;
+    }
+}
+
+int main()
+{
+    float data[] = {1, 2, 3, 4};
+    asc::std::span fixed = data;
+    scale(asc::std::span(data + 0, fixed.size()), 0.25f);
+    for (float sample : fixed) {
+        std::printf("%.2f ", sample);
+    }
+}
+```
+
+The output is `0.25 0.50 0.75 1.00`.
+
+### Deduction from GM and UB pointers in AIV control code
+
+This single-core kernel reverses four channels. Input and output each address four elements. The UB tile holds the channels in reverse order.
+
+```cpp
+#include <asc/std/span>
+#include <tensor_api/tensor.h>
+
+extern "C" __global__ __vector__ void reverse_channels(__gm__ const unsigned* input, __gm__ unsigned* output)
+{
+#if defined(__NPU_ARCH__)
+    auto* ub = asc::te::make_mem_ptr<asc::te::location::ub, unsigned>(0).get();
+    asc::std::span src(input, 4);
+    asc::std::span tile(ub, 4);
+    asc::std::span dst(output, 4);
+    for (unsigned i = 0; i < 4; ++i) {
+        tile[i] = src[3 - i];
+    }
+    for (unsigned i = 0; i < 4; ++i) {
+        dst[i] = tile[i];
+    }
+#endif
+}
+```
+
+Input `{10,20,30,40}` produces `{40,30,20,10}`. In AIV control code `src` and `tile` retain their distinct address spaces.
+
+### Deduction from generic pointers in SIMT
+
+Launch one block of 32 threads to double an unsigned integer tile. Each thread processes one element through its corresponding slot in UB.
+
+```cpp
+#include <asc/std/span>
+#include <simt_api/asc_simt.h>
+
+extern "C" __global__ void scale_tile(const unsigned* input, unsigned* output)
+{
+    __ubuf__ unsigned local[32];
+    asc::std::span src(input, 32);
+    asc::std::span dst(output, 32);
+    asc::std::span tile(local + 0, 32);
+    const unsigned lane = threadIdx.x;
+    tile[lane] = src[lane] * 2;
+    dst[lane] = tile[lane];
+}
+```
+
+Input `{1,2,3,...}` gives `{2,4,6,...}`. In pure SIMT, GM and UB pointers may deduce the same span type. Query the actual location with `asc::is_gm_address` or `asc::is_ub_address` when needed.
 
 ## Example
 

@@ -34,7 +34,13 @@ Header: `<asc/memory>`.
 
 ```cpp
 namespace asc {
-class pointer_attributes;
+class pointer_attributes {
+public:
+    memory_space space{memory_space::local};
+    bool host_accessible{false};
+    bool device_accessible{false};
+    __SIZE_TYPE__ allocation_bytes{0};
+};
 } // namespace asc
 ```
 
@@ -44,15 +50,14 @@ class pointer_attributes;
 
 ## Example
 
-The following Host example provides concrete inputs and checks the result of the call.
+Use a populated descriptor to decide whether the Host can read the requested number of bytes. For a Host-accessible 64-byte allocation, 48 bytes fit and 80 do not.
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+bool can_stage_input(const asc::pointer_attributes& attributes, unsigned bytes)
 {
-    asc::pointer_attributes attributes;
-    return attributes.space == asc::memory_space::local;
+    return attributes.host_accessible && attributes.allocation_bytes >= bytes;
 }
 ```
 

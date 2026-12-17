@@ -33,14 +33,13 @@ Header: `<asc/memory>`.
 ## Declaration
 
 ```cpp
-namespace asc {
-template <class T>
-class ub_span;
-}  // namespace asc
+constexpr ub_span() noexcept;
+constexpr ub_span(pointer data, size_type size) noexcept;
 ```
 
 ## Constraints
 
+- With assertions enabled, `operator[]` checks `index < size()` and `size_bytes()` checks that the byte count fits in `size_type`. Out-of-range slices still return an empty view.
 - In AI Core SIMD programming, element subscript access returns a reference that preserves the UB (`__ubuf__`) address space and the element's const qualification; on Host it is a plain reference.
 - AI Core SIMD uses the real UB address space; on Host, a plain pointer representation can be constructed to describe or inspect layouts. The Host representation does not provide access to the physical device UB; AI Core SIMT programming does not provide this type.
 - The view does not manage the storage lifetime.
@@ -49,17 +48,17 @@ class ub_span;
 
 ## Example
 
-The following snippet is compiled for AI Core SIMD programming. The caller provides a valid UB region of at least 4 ints; this view does not allocate or free it.
+Scale the supplied contiguous storage in place. With input 1, 2, 3 and factor 2, the same storage contains 2, 4, 6.
 
 ```cpp
 #include <asc/memory>
 
-__aicore__ bool example(__ubuf__ int* storage)
+__aicore__ inline void scale_tile(__ubuf__ float* data, unsigned count, float factor)
 {
-    asc::ub_span<int> values(storage, 4);
-    values[1] = 7;
-    auto tail = values.subspan(1, 2);
-    return tail.size() == 2 && tail[0] == 7;
+    asc::ub_span<float> tile(data, count);
+    for (unsigned i = 0; i < tile.size(); ++i) {
+        tile[i] *= factor;
+    }
 }
 ```
 

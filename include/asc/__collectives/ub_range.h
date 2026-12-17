@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-#include <asc/__memory/views.h>
+#include <asc/__memory/compat_views.h>
 
 namespace asc::detail {
 

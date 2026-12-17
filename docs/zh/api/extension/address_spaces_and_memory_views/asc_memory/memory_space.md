@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
 `asc::memory_space`标识内存所在的地址空间，包括Host、GM、UB和线程局部存储。
 
@@ -40,20 +40,22 @@ enum class memory_space { host, global, unified_buffer, local };
 
 ## 约束说明
 
-- 提供非拥有的地址空间视图、显式arena和临时存储。
+地址空间标记只描述内存位置。设置这个值不会移动数据。
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+清零当前核使用的标量临时缓冲区。传入 16 字节数组时只写这 16 个字节。
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+__aicore__ inline void clear_local_workspace(unsigned char* buffer, unsigned bytes)
 {
-    unsigned char storage[64]{};
-    asc::temporary_storage_ref temporary(storage, sizeof(storage), asc::memory_space::host);
-    return temporary.data() == storage && temporary.size_bytes() == 64 && temporary.space() == asc::memory_space::host;
+    asc::temporary_storage_ref scratch(buffer, bytes, asc::memory_space::local);
+    auto* data = static_cast<unsigned char*>(scratch.data());
+    for (unsigned i = 0; i < scratch.size_bytes(); ++i) {
+        data[i] = 0;
+    }
 }
 ```
 

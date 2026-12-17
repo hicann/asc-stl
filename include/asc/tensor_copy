@@ -29,6 +29,7 @@
 
 #include <asc/__tensor_copy/backend.h>
 #include <asc/__tensor_copy/descriptor.h>
+#include <asc/__memory/compat_views.h>
 #include <asc/memory>
 #include <asc/pipeline>
 

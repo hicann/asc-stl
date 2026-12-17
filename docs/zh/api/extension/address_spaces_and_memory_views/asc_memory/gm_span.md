@@ -26,49 +26,39 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
-`asc::gm_span<T>`是不拥有存储的GM连续内存视图，保存首元素指针和元素数量，可用于访问、切片和查询字节数。
+`asc::gm_span<T>` 保存全局内存（GM）中连续元素的首地址和个数。通过下标访问或切片时，读写的是原来的内存。
 
-GM指Global Memory（全局存储），是设备侧可访问的数据空间；视图要求底层存储位于GM，并在视图使用期间保持可访问。`<asc/memory>`提供的内存视图与内存空间接口总述见[asc/memory头文件说明](asc_memory.md)。
-
-## 声明
+## 构造视图
 
 ```cpp
-namespace asc {
-template<class T> class gm_span;
-} // namespace asc
+constexpr gm_span() noexcept;
+constexpr gm_span(pointer data, size_type size) noexcept;
 ```
+
+默认构造得到空视图。传入 `data` 和 `size` 时，从 `data` 开始借用 `size` 个 `T` 元素。例如，`asc::gm_span<const int> view(ptr, 4)` 可读取从 `ptr` 开始的 4 个整数。
 
 ## 约束说明
 
-- AI Core SIMD编程下，元素下标访问返回保留GM（__gm__） 地址空间及元素const限定的引用；Host下为普通引用。
-- 视图不管理存储生命周期。
-- 底层GM区域必须在视图使用期间保持有效。
-- operator[] 的索引范围由调用方保证有效。
-- first/last/subspan 切片采用失效闭合语义：计数或偏移越出 [0, size()] 时返回空视图，不产生回绕指针。
+- 开启断言时，`operator[]` 检查 `index < size()`，`size_bytes()` 检查字节数能否用 `size_type` 表示。切片越界仍返回空视图。
+在 AIV 控制段，`pointer` 为 `__gm__ T*`。Host 侧为 `T*`。
+
+底层内存须在使用视图期间有效。`view[i]` 要求 `i < view.size()`。调用 `first`、`last` 或 `subspan` 时，如果请求的区间超出视图，返回空视图。
 
 ## 调用示例
 
-以下片段演示视图构造、大小查询、元素访问与切片；输入和执行上下文须满足本页约束。
+对调用方提供的连续存储就地缩放。输入为 1、2、3，factor 为 2 时，原存储变为 2、4、6。
 
 ```cpp
 #include <asc/memory>
 
-bool use_gm_span()
+__aicore__ inline void scale_tile(__gm__ float* data, unsigned count, float factor)
 {
-    // 视图不拥有存储：Host 片段以本地数组充当底层存储，设备侧则指向 GM 区域；
-    // 底层存储必须在视图使用期间保持有效
-    int storage[4] = {1, 2, 3, 4};
-    asc::gm_span<int> view(storage, 4);
-
-    bool ok = view.size() == 4 && !view.empty();
-    ok = ok && view.size_bytes() == 4 * sizeof(int);
-    ok = ok && view.data()[0] == 1 && view[1] == 2;  // 数据指针与下标访问
-    ok = ok && view.first(2)[1] == 2;                // 切片：前 2 个元素
-    ok = ok && view.last(1)[0] == 4;                 // 切片：后 1 个元素
-    ok = ok && view.subspan(1, 2)[0] == 2;           // 切片：偏移 1 起 2 个元素
-    return ok;
+    asc::gm_span<float> tile(data, count);
+    for (unsigned i = 0; i < tile.size(); ++i) {
+        tile[i] *= factor;
+    }
 }
 ```
 

@@ -44,7 +44,7 @@ template<class Integer> constexpr Integer aligned_size(Integer size, Integer ali
 
 | Parameter | Description |
 | --- | --- |
-| `Integer` | Integer type shared by the size and the alignment multiple; intermediate results of addition, division, and multiplication must be representable in this type. |
+| `Integer` | Integer type shared by the size and alignment multiple. |
 
 **Function Parameters**
 
@@ -62,18 +62,18 @@ template<class Integer> constexpr Integer aligned_size(Integer size, Integer ali
 ## Constraints
 
 - `size >= 0` and `alignment >= 0`; a positive `alignment` may be a non-power-of-two value such as 7; this does not mean that memory allocation interfaces also accept that alignment value.
-- When `alignment > 0`, `size + alignment - 1` and the final result must be representable in `Integer`; the interface does not detect arithmetic overflow. When `alignment == 0`, these intermediate expressions are not evaluated.
+- The rounded size must fit in `Integer`. Assertions check for negative inputs and overflow of the result. An already aligned size needs no extra headroom.
 
 ## Example
 
-The following Host example shows concrete inputs, the interface call, and a checkable result.
+Compute the byte pitch between adjacent rows in UB. A row of 60 bytes has a pitch of 64 and four bytes of padding.
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+__aicore__ inline unsigned tile_pitch(unsigned bytes)
 {
-    return asc::aligned_size(10, 7) == 14 && asc::aligned_size(10, 0) == 10;
+    return asc::is_aligned(bytes, 32u) ? bytes : asc::aligned_size(bytes, 32u);
 }
 ```
 

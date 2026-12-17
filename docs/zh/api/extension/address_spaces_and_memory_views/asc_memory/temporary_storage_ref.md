@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
 `asc::temporary_storage_ref`是不拥有存储的字节区间引用，同时记录地址、字节数和所属`memory_space`，用于向执行策略提供临时工作空间。
 
@@ -45,16 +45,18 @@ class temporary_storage_ref;
 
 ## 调用示例
 
-以下Host示例给出具体输入，并检查调用结果。
+清零当前核使用的标量临时缓冲区。传入 16 字节数组时只写这 16 个字节。
 
 ```cpp
 #include <asc/memory>
 
-bool example()
+__aicore__ inline void clear_local_workspace(unsigned char* buffer, unsigned bytes)
 {
-    unsigned char storage[64]{};
-    asc::temporary_storage_ref temporary(storage, sizeof(storage), asc::memory_space::host);
-    return temporary.data() == storage && temporary.size_bytes() == 64 && temporary.space() == asc::memory_space::host;
+    asc::temporary_storage_ref scratch(buffer, bytes, asc::memory_space::local);
+    auto* data = static_cast<unsigned char*>(scratch.data());
+    for (unsigned i = 0; i < scratch.size_bytes(); ++i) {
+        data[i] = 0;
+    }
 }
 ```
 

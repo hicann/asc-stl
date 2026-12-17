@@ -9,12 +9,7 @@ else()
     project(asc_stl_experimental LANGUAGES CXX)
 endif()
 
-add_library(asc_stl_experimental INTERFACE)
-target_compile_features(asc_stl_experimental INTERFACE cxx_std_17)
-# Look up the experimental <asc/...> headers before the baseline include tree.
-target_include_directories(asc_stl_experimental INTERFACE
-    "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../include")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/experimental_target.cmake")
 
 include(CTest)
 if(BUILD_TESTING)

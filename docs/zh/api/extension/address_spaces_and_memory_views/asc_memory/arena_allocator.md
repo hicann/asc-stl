@@ -26,11 +26,9 @@
 
 ## 功能说明
 
-头文件路径为：`<asc/memory>`。
+头文件为 `<asc/memory>`。
 
-`asc::arena_allocator<T>`把`monotonic_arena`适配为元素分配器；分配按`alignof(T)`对齐，单次`deallocate`不回收空间。
-
-`monotonic_arena`在集中管理的存储上按到达顺序单向分配；`reset()`仅重置分配位置，不销毁对象也不释放底层存储；arena不拥有底层存储，析构不释放它。调用方负责对象的销毁和存储的释放，单次`deallocate`不回收空间。详见[asc::monotonic_arena](monotonic_arena.md)。
+`asc::arena_allocator<T>` 从关联的 [monotonic_arena](monotonic_arena.md) 按 `alignof(T)` 对齐分配元素。`deallocate` 不回收单次分配的空间。`reset()` 重置整块存储的分配位置。
 
 ## 声明
 
@@ -43,39 +41,33 @@ class arena_allocator;
 
 ## 约束说明
 
-- 这是绑定arena的轻量分配器，不完整实现标准命名Allocator要求；不能仅凭同名allocate/deallocate就用于任意标准容器。
-- arena及其存储须覆盖分配器和全部借用分配；reset会使此前分配失效，deallocate不逐项回收。
+元素个数与 `sizeof(T)` 的乘积须能用尺寸类型表示。空间不足时，`allocate` 返回空指针。
 
-- allocator非拥有地引用monotonic_arena，arena必须在allocator及其分配结果使用期间保持有效。
-- 元素数量乘以sizeof(T)不得溢出。
-- 空间不足时allocate返回空指针。
+分配器和已分配的对象使用期间，内存池及其底层存储须有效。调用 `reset()` 前应销毁仍在使用的对象。该分配器仅提供这里列出的接口。
 
 ## 调用示例
 
-以下Host示例在调用方提供的存储中构造四个整数，并在重置arena前结束对象生命周期。
+从核内临时缓冲区分配两个整数，用完后随 arena 一起释放。传入 3 和 5 时返回 8。
 
 ```cpp
 #include <asc/memory>
+
 #include <asc/std/memory>
 
-bool use_arena_allocator()
+__aicore__ inline int sum_pair(int x, int y)
 {
-    alignas(int) unsigned char storage[128];
+    alignas(int) unsigned char storage[2 * sizeof(int)];
     asc::monotonic_arena arena(storage, sizeof(storage));
     asc::arena_allocator<int> allocator(arena);
-    int* values = allocator.allocate(4);
+    int* values = allocator.allocate(2);
     if (values == nullptr) {
-        return false;
+        return 0;
     }
-    for (int i = 0; i < 4; ++i) {
-        asc::std::construct_at(values + i, i + 1);
-    }
-    const bool ok = values[0] == 1 && values[3] == 4;
-    asc::std::destroy_n(values, 4);
-    allocator.deallocate(values, 4);
-    arena.reset();
-    // reset 只允许重新使用存储；storage 的生命周期由本函数管理。
-    return ok && arena.used() == 0;
+    asc::std::construct_at(values, x);
+    asc::std::construct_at(values + 1, y);
+    const int total = values[0] + values[1];
+    asc::std::destroy_n(values, 2);
+    return total;
 }
 ```
 
