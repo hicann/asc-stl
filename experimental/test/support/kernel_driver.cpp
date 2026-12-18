@@ -42,12 +42,17 @@ int main(int argc, char** argv)
     aclrtStream stream = nullptr;
     check(aclInit(nullptr), "aclInit");
     check(aclrtSetDevice(0), "aclrtSetDevice");
+    const bool hardware = argc == 2 && std::strcmp(argv[1], "--hardware") == 0;
+#ifdef ASC_STL_TEST_OP_TIMEOUT_SECONDS
+    if (hardware) {
+        check(aclrtSetOpExecuteTimeOut(ASC_STL_TEST_OP_TIMEOUT_SECONDS), "aclrtSetOpExecuteTimeOut");
+    }
+#endif
     check(aclrtCreateStream(&stream), "aclrtCreateStream");
     check(aclrtMalloc(reinterpret_cast<void**>(&device), sizeof(output), ACL_MEM_MALLOC_HUGE_FIRST), "aclrtMalloc");
     check(aclrtMemcpy(device, sizeof(output), output.data(), sizeof(output), ACL_MEMCPY_HOST_TO_DEVICE), "copy input");
     run_checked_kernel(stream, device);
     std::fprintf(stderr, "kernel submitted\n");
-    const bool hardware = argc == 2 && std::strcmp(argv[1], "--hardware") == 0;
     check(hardware ? aclrtSynchronizeStreamWithTimeout(stream, 15000) : aclrtSynchronizeStream(stream), "synchronize");
     check(aclrtMemcpy(output.data(), sizeof(output), device, sizeof(output), ACL_MEMCPY_DEVICE_TO_HOST), "copy output");
     bool passed = true;
