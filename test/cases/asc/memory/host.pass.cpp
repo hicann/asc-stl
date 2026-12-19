@@ -15,9 +15,10 @@
  */
 
 #include <asc/memory>
-#include "support/b011_semantics.h"
 
 #include <limits>
+
+#include "support/b011_semantics.h"
 
 static_assert(asc::aligned_size(std::numeric_limits<int>::max(), 1) == std::numeric_limits<int>::max());
 static_assert(asc::aligned_size(std::numeric_limits<unsigned>::max(), 3u) == std::numeric_limits<unsigned>::max());
