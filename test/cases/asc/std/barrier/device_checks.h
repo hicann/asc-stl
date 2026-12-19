@@ -33,6 +33,7 @@ struct completed {
 CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using gate = asc::std::barrier<completed>;
+    static_assert(!asc::std::is_copy_assignable_v<gate> && !asc::std::is_move_assignable_v<gate>);
     static_assert(gate::max() >= 3);
     static_assert(sizeof(gate) <= 128);
     auto* count = reinterpret_cast<int*>(static_cast<unsigned char*>(workspace) + 128);

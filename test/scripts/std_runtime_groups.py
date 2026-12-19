@@ -20,15 +20,17 @@ from collections.abc import Iterator
 from pathlib import Path
 
 
-def runtime_groups(headers: list[str], cannsim: bool) -> Iterator[list[str]]:
+def runtime_groups(headers: list[str]) -> Iterator[list[str]]:
     batch_size = 8
     for start in range(0, len(headers), batch_size):
         group = headers[start:start + batch_size]
-        # Keep the expensive algorithm and partitioned bitset checks in smaller
-        # simulator workloads so they do not share one per-case deadline.
-        if cannsim and len(group) > 4 and {"algorithm", "bitset"}.issubset(group):
-            yield group[:4]
-            yield group[4:]
+        # The partitioned bitset check launches 32 lanes. Running the algorithm
+        # checks in that kernel can overflow the SIMT stack on Ascend 950.
+        if "algorithm" in group and "bitset" in group:
+            first, last = sorted((group.index("algorithm"), group.index("bitset")))
+            split = min(max(len(group) // 2, first + 1), last)
+            yield group[:split]
+            yield group[split:]
             continue
         yield group
 
@@ -36,14 +38,14 @@ def runtime_groups(headers: list[str], cannsim: bool) -> Iterator[list[str]]:
 def main():
     """Print the tests assigned to each SIMT executable in the runtime gates."""
     parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--cannsim", action="store_true", help="Split the heavy standard-header simulation group")
-    args = parser.parse_args()
+    parser.add_argument("--cannsim", action="store_true", help=argparse.SUPPRESS)
+    parser.parse_args()
     case_root = Path(__file__).resolve().parents[1] / "cases" / "asc" / "std"
     headers = sorted(path.parent.name for path in case_root.glob("*/device_checks.h"))
     if not headers:
         raise SystemExit("No per-header SIMT checks were found")
 
-    for group in runtime_groups(headers, args.cannsim):
+    for group in runtime_groups(headers):
         sys.stdout.write(f"{group[0]}-{group[-1]}:{','.join(group)}\n")
 
 

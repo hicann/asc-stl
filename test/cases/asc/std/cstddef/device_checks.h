@@ -40,6 +40,10 @@ CANN_ASC_STL_API int check(int seed = 7)
             return 2;
     }
     int buffer[2] = {};
+    constexpr const int* missing = NULL;
+    static_assert(missing == nullptr);
+    if (missing == buffer || missing != nullptr)
+        return 11;
     const asc::std::ptrdiff_t backward = buffer - (buffer + 1);
     asc::std::nullptr_t empty = nullptr;
     int* ptr = empty;

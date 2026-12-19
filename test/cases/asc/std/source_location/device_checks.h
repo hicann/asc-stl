@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_SOURCE_LOCATION_DEVICE_CHECKS_H
 
 #include <asc/std/source_location>
+#include <asc/std/type_traits>
 
 namespace asc_stl_test_source_location {
 
@@ -28,6 +29,10 @@ CANN_ASC_STL_API int check()
     static_assert(default_site.line() == 0 && default_site.column() == 0);
     constexpr auto explicit_site = location::current(nullptr, nullptr, 65535U, 23U);
     static_assert(explicit_site.line() == 65535U && explicit_site.column() == 23U);
+    constexpr auto largest = static_cast<asc::std::uint_least32_t>(-1);
+    constexpr auto maximum_site = location::current(nullptr, nullptr, largest, largest);
+    static_assert(maximum_site.line() == largest && maximum_site.column() == largest);
+    static_assert(asc::std::is_trivially_destructible_v<location>);
     constexpr unsigned line = __LINE__ + 1;
     constexpr auto captured = location::current();
     if (captured.line() != line || explicit_site.file_name() != nullptr || explicit_site.function_name() != nullptr)

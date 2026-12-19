@@ -34,14 +34,18 @@ struct equal {
     }
 };
 
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int check_values(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::unordered_set<int, collide, equal, allocator>;
     using value = int;
+    static_assert(asc::std::is_same_v<table::size_type, __SIZE_TYPE__> && table::size_type(-1) > 0);
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
+        const table& observed = a;
+        if (observed.bucket_count() == 0 || observed.size() != 0)
+            return 13;
         if (!a.empty() || a.begin() != a.end() || a.count(9) || a.find(9) != a.end())
             return 1;
         for (int n = 0; n < 19; ++n) {
@@ -67,22 +71,51 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         }
         if (visited != a.size() || members != (1u << 19) - 1 || a.find(23) != a.end())
             return 7;
+        auto found = a.find(seed);
+        if (found == a.end() || *found != seed)
+            return 14;
         table moved(static_cast<table&&>(a));
         table target{allocator(&state)};
         target.insert(-1);
         target = static_cast<table&&>(moved);
         if (!a.empty() || !moved.empty() || target.size() != 19 || target.count(-1) != 0)
             return 8;
+        const auto buckets = target.bucket_count();
         target.clear();
+        target.clear();
+        if (target.bucket_count() != buckets || target.count(seed) != 0)
+            return 15;
         if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
             return 11;
-        // Exhaust the arena after creating buckets so this insert fails at node allocation.
-        state.offset = sizeof(state.bytes);
-        const auto exhausted = target.insert(seed);
-        if (exhausted.first != target.end() || exhausted.second || !target.empty())
-            return 13;
+        auto fresh = target.insert(seed);
+        typename table::iterator current = target.begin();
+        if (!fresh.second || current != fresh.first || ++current != target.end() || target.size() != 1)
+            return 16;
     }
     return state.allocations == state.deallocations ? 0 : 12;
+}
+
+CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int check_no_space(int seed, void* workspace)
+{
+    using allocator = asc_stl_test::inline_arena_allocator<int>;
+    using table = asc::std::unordered_set<int, collide, equal, allocator>;
+    auto& state = asc_stl_test::start_inline_arena(workspace);
+    {
+        table target{allocator(&state)};
+        if (!target.insert(seed).second)
+            return 18;
+        state.offset = sizeof(state.bytes);
+        auto no_space = target.insert(seed + 1);
+        if (no_space.second || no_space.first != target.end() || target.size() != 1 || target.count(seed) != 1)
+            return 17;
+    }
+    return state.allocations == state.deallocations ? 0 : 19;
+}
+
+CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+{
+    const int normal = check_values(seed, workspace);
+    return normal != 0 ? normal : check_no_space(seed, workspace);
 }
 }  // namespace asc_stl_test_unordered_set
 

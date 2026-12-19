@@ -47,7 +47,20 @@ CANN_ASC_STL_API int check(int seed = 7)
             return 3;
         spare.pop();
     }
-    return spare.empty() && spare.size() == 0 ? 0 : 4;
+    if (!spare.empty() || spare.size() != 0)
+        return 4;
+    sequence one;
+    one.push_back(0);
+    adaptor moved(static_cast<sequence&&>(one));
+    int& added = moved.emplace();
+    const adaptor& read = moved;
+    if (&added != &read.top() || read.top() != 0)
+        return 5;
+    added = -seed;
+    if (read.top() != -seed)
+        return 6;
+    moved.pop();
+    return moved.size() == 1 && read.top() == 0 ? 0 : 7;
 }
 }  // namespace asc_stl_test_stack
 

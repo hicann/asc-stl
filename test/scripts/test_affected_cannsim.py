@@ -152,12 +152,17 @@ class MergeInputsTest(unittest.TestCase):
 
 
 class StdRuntimeGroupsTest(unittest.TestCase):
-    def test_cannsim_repartitions_the_heavy_group_with_full_coverage(self) -> None:
+    def test_algorithm_and_bitset_use_separate_kernels(self) -> None:
         headers = ["algorithm", "array", "atomic", "barrier", "bit", "bitset", "cassert", "ccomplex", "cctype"]
-        self.assertEqual(list(runtime_groups(headers, False)), [headers[:8], headers[8:]])
-        self.assertEqual(list(runtime_groups(headers, True)), [headers[:4], headers[4:8], headers[8:]])
-        short_group = ["algorithm", "bitset"]
-        self.assertEqual(list(runtime_groups(short_group, True)), [short_group])
+        self.assertEqual(list(runtime_groups(headers)), [headers[:4], headers[4:8], headers[8:]])
+        self.assertEqual(list(runtime_groups(["algorithm", "bitset"])), [["algorithm"], ["bitset"]])
+
+    def test_separation_preserves_coverage_when_header_positions_change(self) -> None:
+        headers = ["a", "algorithm", "bitset", "c", "d", "e", "f", "g", "h"]
+        groups = list(runtime_groups(headers))
+        self.assertEqual([header for group in groups for header in group], headers)
+        self.assertFalse(any("algorithm" in group and "bitset" in group for group in groups))
+        self.assertEqual(list(runtime_groups(headers[2:])), [headers[2:]])
 
 
 class RuntimeSelectionTest(unittest.TestCase):

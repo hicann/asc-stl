@@ -839,6 +839,16 @@ if(ASC_STL_ENABLE_DEVICE_COMPILE_TESTS)
         --task-timeout-seconds ${ASC_STL_DEVICE_TASK_TIMEOUT_SECONDS}
         --report ${ASC_STL_DEVICE_REPORT})
     foreach(standard IN ITEMS 17 20)
+        set(exhaustion_test "semantic.device.cxx${standard}.asc.std.unordered_map.exhausted-subscript.simt")
+        add_test(NAME "${exhaustion_test}"
+            COMMAND ${Python3_EXECUTABLE} ${ASC_STL_CASES_ROOT}/asc/std/exception/verify_device_codegen.py
+                --package ${ASC_STL_CANN_PACKAGE_PATH}
+                --source ${ASC_STL_CASES_ROOT}/asc/std/unordered_map/exhausted_subscript_codegen.asc
+                --include ${ASC_STL_INCLUDE_ROOT}
+                --output ${CMAKE_CURRENT_BINARY_DIR}/unordered-map-exhausted-subscript-cxx${standard}
+                --standard ${standard} --mode simt --arch ${ASC_STL_NPU_ARCH})
+        set_tests_properties("${exhaustion_test}" PROPERTIES
+            LABELS "device-compile;std-api;std-header-unordered_map;negative-boundary;affected-regression;nightly" TIMEOUT 120)
         foreach(mode IN ITEMS simd simt)
             set(termination_test "semantic.device.cxx${standard}.asc.std.exception.terminate-codegen.${mode}")
             add_test(NAME "${termination_test}"
@@ -1166,7 +1176,7 @@ if(ASC_STL_ENABLE_CANNSIM_TESTS)
     file(GLOB std_contracts CONFIGURE_DEPENDS "${ASC_STL_CASES_ROOT}/asc/std/*/device_checks.h")
     set(group_script "${CMAKE_CURRENT_SOURCE_DIR}/scripts/std_runtime_groups.py")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${group_script}")
-    execute_process(COMMAND ${Python3_EXECUTABLE} "${group_script}" --cannsim OUTPUT_VARIABLE std_groups
+    execute_process(COMMAND ${Python3_EXECUTABLE} "${group_script}" OUTPUT_VARIABLE std_groups
         OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE groups_status)
     if(NOT groups_status EQUAL 0)
         message(FATAL_ERROR "Could not discover standard-library runtime groups")

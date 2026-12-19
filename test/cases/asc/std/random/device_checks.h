@@ -40,6 +40,13 @@ struct fixed_draw {
     }
 };
 
+struct reject_then_accept : fixed_draw {
+    CANN_ASC_STL_API unsigned operator()()
+    {
+        return ++calls == 1 ? 3u : 2u;
+    }
+};
+
 template <class Engine>
 struct engine_fixture {
     Engine stream{0}, jump, stepped;
@@ -84,7 +91,21 @@ CANN_ASC_STL_API bool philox_words(void* workspace, unsigned first_offset, unsig
         return true;
     stepped.seed(0);
     stepped.set_counter({0, 0, 0, 1});
-    return stepped == stream && stepped() == stream();
+    if (!(stepped == stream) || stepped() != stream())
+        return false;
+    jump.seed();
+    stepped.seed(Engine::default_seed);
+    if (jump != stepped)
+        return false;
+    stepped.seed(Engine::max());
+    if (jump == stepped)
+        return false;
+    jump.seed(0);
+    stepped.seed(0);
+    jump.set_counter({0, 0, Engine::max(), Engine::max()});
+    jump.discard(Engine::word_count);
+    stepped.set_counter({0, 1, 0, 0});
+    return jump == stepped && jump() == stepped();
 }
 
 CANN_ASC_STL_API bool philox_engines(void* workspace, unsigned first_offset, unsigned stride)
@@ -108,6 +129,10 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     if (seed.calls != 1 || first != other || lcg::min() != 0 || lcg::max() != 16 || lcg::multiplier != 5 ||
         lcg::increment != 3 || lcg::modulus != 17 || lcg::default_seed != 1)
         return 1;
+    lcg defaulted, explicit_default(lcg::default_seed);
+    defaulted.discard(0);
+    if (defaulted != explicit_default || defaulted() != 8)
+        return 17;
     first.discard(8);
     unsigned state = 0;
     for (int i = 0; i < 9; ++i)
@@ -124,6 +149,15 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
         return 4;
     if (!philox_engines(workspace, first_offset, stride))
         return 5;
+    static_assert(s::is_same_v<s::philox4x32::result_type, s::uint_fast32_t> &&
+        s::is_same_v<s::philox4x64::result_type, s::uint_fast64_t>);
+    static_assert(s::philox4x32::multipliers[1] == 0xd2511f53u && s::philox4x32::round_consts[1] == 0xbb67ae85u);
+    static_assert(s::philox4x64::word_size == 64 && s::philox4x64::word_count == 4 && s::philox4x64::round_count == 10);
+    static_assert(s::philox4x64::min() == 0 && s::philox4x64::max() == 0xffffffffffffffffULL);
+    static_assert(s::philox4x64::multipliers[0] == 0xca5a826395121157ULL &&
+        s::philox4x64::multipliers[1] == 0xd2e7470ee14c6c93ULL);
+    static_assert(s::philox4x64::round_consts[0] == 0x9e3779b97f4a7c15ULL &&
+        s::philox4x64::round_consts[1] == 0xbb67ae8584caa73bULL);
     if (s::philox4x32::word_size != 32 || s::philox4x32::word_count != 4 || s::philox4x32::round_count != 10 ||
         s::philox4x32::multipliers[0] != 0xcd9e8d57U || s::philox4x32::round_consts[0] != 0x9e3779b9U ||
         s::philox4x32::min() != 0 || s::philox4x32::max() != 0xffffffffu)
@@ -154,6 +188,21 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     if (mask != 31)
         return 10;
 
+    reject_then_accept rejected{};
+    if (di(rejected, integer::param_type(-1, 1)) != 1 || rejected.calls != 2 || di.a() != -2 || di.b() != 2)
+        return 18;
+    fixed_draw single{42};
+    if (di(single, fixed) != 13 || single.calls != 0)
+        return 19;
+    using unsigned_dist = s::uniform_int_distribution<unsigned>;
+    unsigned_dist all_bits;
+    fixed_draw full{0};
+    if (all_bits(full) != 0)
+        return 20;
+    full.next = 0xffffffffu;
+    if (all_bits(full) != 0xffffffffu)
+        return 21;
+
     fixed_draw bits{0};
     if (s::generate_canonical<float, 0>(bits) != 0 || bits.calls != 1)
         return 11;
@@ -164,6 +213,11 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     const real::param_type p(-3.0F, 1.0F);
     real u;
     real v(p);
+    const real::param_type positive_zero(0.0F, 1.0F), negative_zero(-0.0F, 1.0F);
+    const real::param_type next_upper(0.0F, 0x1.000002p0F);
+    if (positive_zero != negative_zero || !(positive_zero != next_upper) ||
+        real(positive_zero) != real(negative_zero) || !(real(positive_zero) != real(next_upper)))
+        return 29;
     if (u == v || !(u != v) || p.a() != -3.0F || p.b() != 1.0F || u.min() != 0.0F || u.max() != 1.0F)
         return 13;
     u.param(p);
@@ -173,6 +227,16 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     bits.next = 0x80000000u;
     if (u(bits) != -1.0F || real(2.0F, 6.0F)(bits) != 4.0F || u(bits, real::param_type()) != 0.5F)
         return 15;
+    bits.next = 0;
+    if (u(bits) != -3.0F)
+        return 22;
+    bits.next = 0xffffffffu;
+    const real::param_type adjacent(1.0F, 0x1.000002p0F);
+    if (u(bits, adjacent) != 1.0F || !(u.param() == p) || adjacent == p)
+        return 23;
+    v.reset();
+    if (v(bits) != u(bits) || !(v.param() == p))
+        return 24;
     return 0;
 }
 

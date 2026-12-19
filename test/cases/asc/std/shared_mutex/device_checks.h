@@ -55,11 +55,19 @@ CANN_ASC_STL_API int check(int seed = 7)
     lock deferred(b, asc::std::defer_lock);
     if (empty.owns_lock() || empty.mutex() != nullptr || deferred || deferred.mutex() != &b)
         return 1;
+    if (empty.release() != nullptr || deferred.release() != &b || b.held || b.releases != 0)
+        return 6;
+    lock unowned(b, asc::std::defer_lock);
+    deferred.swap(unowned);
+    if (unowned.mutex() != nullptr || deferred.mutex() != &b || deferred.owns_lock())
+        return 7;
     {
         lock attempted(a, asc::std::try_to_lock);
         if (attempted || attempted.mutex() != &a || !attempted.try_lock())
             return 2;
         attempted.unlock();
+        if (attempted.owns_lock() || attempted.mutex() != &a || a.held || a.releases != 1)
+            return 8;
         attempted.lock();
         deferred.lock();
         deferred = static_cast<lock&&>(attempted);
@@ -76,7 +84,7 @@ CANN_ASC_STL_API int check(int seed = 7)
             return 5;
     }
 
-    return !a.held && !b.held ? 0 : 13;
+    return !a.held && !b.held && a.releases == 2 && b.releases == 2 ? 0 : 13;
 }
 }  // namespace asc_stl_test_shared_mutex
 

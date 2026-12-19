@@ -26,6 +26,8 @@ namespace asc_stl_test_ctime {
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    static_assert(TIME_UTC > 0);
+    static_assert(sizeof(asc::std::size_t) == sizeof(sizeof(char)) && asc::std::size_t(-1) > 0);
     using T = asc::std::time_t;
     asc::std::timespec stamp{};
     stamp.tv_sec = -1;

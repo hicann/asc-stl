@@ -18,6 +18,8 @@
 #define ASC_STL_TEST_MUTEX_DEVICE_CHECKS_H
 
 #include <asc/std/mutex>
+#include <asc/std/type_traits>
+#include <asc/std/utility>
 
 namespace asc_stl_test_mutex {
 struct counter {
@@ -49,9 +51,23 @@ struct counter {
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using lock = asc::std::unique_lock<counter>;
+    namespace s = asc::std;
+    static_assert(
+        s::is_same_v<decltype(s::adopt_lock), const s::adopt_lock_t> && !s::is_constructible_v<s::adopt_lock_t, int>);
+    static_assert(s::is_same_v<decltype(s::defer_lock), const s::defer_lock_t> &&
+        !s::is_same_v<s::defer_lock_t, s::adopt_lock_t>);
+    static_assert(s::is_same_v<decltype(s::try_to_lock), const s::try_to_lock_t> &&
+        !s::is_same_v<s::try_to_lock_t, s::defer_lock_t>);
+    static_assert(
+        s::is_same_v<lock::mutex_type, counter> && s::is_same_v<decltype(s::declval<lock&>().mutex()), counter*>);
     counter a, b;
-    a.failures = seed - 6;
+    a.failures = 1;
     lock empty;
+    if (empty.release() != nullptr)
+        return 14;
+    lock associated(b, asc::std::defer_lock);
+    if (associated.release() != &b || associated.mutex() != nullptr || associated.owns_lock() || b.held || b.releases)
+        return 15;
     lock deferred(b, asc::std::defer_lock);
     if (empty.owns_lock() || empty.mutex() != nullptr || deferred || deferred.mutex() != &b)
         return 1;
@@ -81,12 +97,15 @@ CANN_ASC_STL_API int check(int seed = 7)
         if (!a.held)
             return 6;
     }
+    const int before_adopt = a.releases;
     a.lock();
     {
         asc::std::lock_guard<counter> adopted(a, asc::std::adopt_lock);
         if (!a.held)
             return 7;
     }
+    if (a.held || a.releases != before_adopt + 1)
+        return 16;
     for (int fail = 0; fail <= 4; ++fail) {
         counter group[4]{};
         if (fail < 4)
@@ -102,10 +121,11 @@ CANN_ASC_STL_API int check(int seed = 7)
         }
     }
     counter group[3]{};
-    group[2].failures = 1;
+    group[2].failures = seed == 7 ? 1 : 2;
     {
         asc::std::scoped_lock<counter, counter, counter> guard(group[0], group[1], group[2]);
-        if (!group[0].held || !group[1].held || !group[2].held || group[0].releases != 1 || group[1].releases != 1)
+        if (!group[0].held || !group[1].held || !group[2].held || group[0].releases != (seed == 7 ? 1 : 2) ||
+            group[1].releases != (seed == 7 ? 1 : 2))
             return 10;
     }
     for (auto& m : group)

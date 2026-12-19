@@ -30,8 +30,69 @@ CANN_ASC_STL_API bool ordered(const Left& left, const Right& right, int cmp)
         (left <= right) == (cmp <= 0) && (left > right) == (cmp > 0) && (left >= right) == (cmp >= 0);
 }
 
+CANN_ASC_STL_API int state_boundaries(int seed)
+{
+    namespace s = ::asc::std;
+    for (int i = 0; i != 3; ++i) {
+        for (int j = 0; j != 3; ++j) {
+            s::optional<int> left;
+            s::optional<short> right;
+            if (i != 0)
+                left.emplace(i - 1);
+            if (j != 0)
+                right.emplace(static_cast<short>(j - 1));
+            if (!ordered(left, right, i - j) || !ordered(right, left, j - i))
+                return 1;
+        }
+    }
+
+    s::optional<int> a, b;
+    a.swap(b);
+    if (a.has_value() || static_cast<bool>(b))
+        return 2;
+    int& inserted = a.emplace(seed);
+    b.emplace(0);
+    if (&inserted != a.operator->() || *b != 0)
+        return 3;
+    a.swap(b);
+    const auto& read = a;
+    static_assert(s::is_same_v<decltype(*s::move(read)), const int&&>);
+    static_assert(s::is_same_v<decltype(*s::move(b)), int&&>);
+    if (read.operator->() != &*read || *s::move(read) != 0 || *s::move(b) != seed)
+        return 4;
+    const s::optional<short> missing;
+    if (&(a = missing) != &a || a.has_value() || read.value_or(short{-3}) != -3 ||
+        s::move(b).value_or(short{-3}) != seed)
+        return 5;
+
+    using borrowed = s::optional<int&>;
+    static_assert(!s::is_constructible_v<borrowed, int&&> && !s::is_constructible_v<borrowed, const int&>);
+    static_assert(s::is_same_v<borrowed::value_type, int>);
+    int first = seed, second = 0;
+    borrowed x(first), y(second), none;
+    const borrowed saved(x);
+    if (&(x = y) != &x || x.operator->() != &second || &*saved != &first)
+        return 6;
+    *x = -seed;
+    if (!x.has_value() || !static_cast<bool>(saved) || second != -seed || first != seed)
+        return 7;
+    x = none;
+    return x || x.has_value() || !y ? 8 : 0;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    if (int status = state_boundaries(seed))
+        return 20 + status;
+    const int zero = seed - 7;
+    auto wrapped_zero = asc::std::make_optional(zero);
+    static_assert(asc::std::is_same_v<decltype(wrapped_zero), asc::std::optional<int>>);
+    if (!wrapped_zero.has_value() || *wrapped_zero != 0 || wrapped_zero == asc::std::nullopt)
+        return 9;
+    wrapped_zero = asc::std::nullopt;
+    wrapped_zero = asc::std::nullopt;
+    if (wrapped_zero || wrapped_zero != asc::std::nullopt)
+        return 10;
     using asc::std::swap;
     static_assert(asc::std::is_same_v<asc::std::optional<int>::value_type, int>);
     static_assert(asc_stl_copy_test::check_traits<asc::std::optional>());
@@ -50,6 +111,16 @@ CANN_ASC_STL_API int check(int seed = 7)
         asc::std::hash<asc::std::optional<int>>{}(some) != 0 ||
         asc::std::hash<asc::std::optional<int>>{}(empty) != asc::std::hash<int>{}(-4))
         return 2;
+    const asc::std::optional<const int> same_const{-4};
+    if (asc::std::hash<asc::std::optional<const int>>{}(same_const) != asc::std::hash<int>{}(-4))
+        return 18;
+    asc::std::optional<int> vacancy;
+    asc::std::swap(some, vacancy);
+    if (some || vacancy)
+        return 19;
+    asc::std::swap(empty, empty);  // NOLINT(build/include_what_you_use)
+    if (!empty || *empty != -4)
+        return 20;
     const asc::std::optional<short> small(static_cast<short>(-8));
     asc::std::optional<int> converted(small);
     converted = asc::std::nullopt;

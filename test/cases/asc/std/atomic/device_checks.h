@@ -66,6 +66,9 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     c->store(seed - 1, s::memory_order_relaxed);
     if (static_cast<int>(*c) != seed - 1)
         return 14;
+    *c = -seed;
+    if (static_cast<int>(*c) != -seed || (*c = 0) != 0 || c->load() != 0)
+        return 15;
     c->~cell();
     using flag = s::atomic_flag;
     auto* f = static_cast<flag*>(workspace);
@@ -93,6 +96,10 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         if (alias.compare_exchange_strong(previous, 0, s::memory_order_acq_rel) || previous != 4)
             return 10;
         alias.store(2, s::memory_order_release);
+        const word all = ~word{0};
+        if ((alias = all) != all || ref.fetch_and(0u) != all || alias.fetch_or(0u) != 0u ||
+            alias.fetch_xor(all) != 0u || ref.load() != all)
+            return 16;
         if ((alias = 17) != 17 || ref.load() != 17)
             return 11;
     }

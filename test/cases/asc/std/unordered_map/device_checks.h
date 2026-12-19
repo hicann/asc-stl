@@ -34,14 +34,26 @@ struct equal {
     }
 };
 
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+// Compare device results after the container operation has finished.
+CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE bool equals_expected(int got, int expected)
+{
+    return got == expected;
+}
+
+CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int check_values(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
     using table = asc::std::unordered_map<int, int, collide, equal, allocator>;
     using value = typename table::value_type;
+    static_assert(
+        asc::std::is_same_v<decltype(value::first), const int> && asc::std::is_same_v<decltype(value::second), int>);
+    static_assert(asc::std::is_same_v<table::size_type, __SIZE_TYPE__> && table::size_type(-1) > 0);
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
+        const table& observed = a;
+        if (observed.bucket_count() == 0 || observed.size() != 0)
+            return 13;
         if (!a.empty() || a.begin() != a.end() || a.count(9) || a.find(9) != a.end())
             return 1;
         for (int n = 0; n < 19; ++n) {
@@ -67,25 +79,59 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         }
         if (visited != a.size() || members != (1u << 19) - 1 || a.find(23) != a.end())
             return 7;
+        auto found = a.find(seed);
+        if (found == a.end() || found->first != seed || !equals_expected(found->second, -seed))
+            return 14;
         table moved(static_cast<table&&>(a));
         table target{allocator(&state)};
         target.insert(value(-1, 2));
         target = static_cast<table&&>(moved);
         if (!a.empty() || !moved.empty() || target.size() != 19 || target.count(-1) != 0)
             return 8;
-        // Read the inserted value before checking the table's updated state.
-        const int inserted = target[31];
-        if (inserted != 0)
+        const int mapped = target[31];
+        if (!equals_expected(mapped, 0))
             return 10;
-        if (target.size() != 20)
-            return 13;
-        if (target.count(31) != 1)
-            return 14;
+        if (!equals_expected(static_cast<int>(target.size()), 20))
+            return 20;
+        if (!equals_expected(static_cast<int>(target.count(31)), 1))
+            return 21;
+        const auto buckets = target.bucket_count();
         target.clear();
+        target.clear();
+        if (target.bucket_count() != buckets || target.count(seed) != 0)
+            return 15;
         if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
             return 11;
+        auto fresh = target.insert(value(seed, 123));
+        typename table::iterator current = target.begin();
+        if (!fresh.second || current != fresh.first || ++current != target.end() || target.size() != 1)
+            return 16;
     }
     return state.allocations == state.deallocations ? 0 : 12;
+}
+
+CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int check_no_space(int seed, void* workspace)
+{
+    using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
+    using table = asc::std::unordered_map<int, int, collide, equal, allocator>;
+    using value = typename table::value_type;
+    auto& state = asc_stl_test::start_inline_arena(workspace);
+    {
+        table target{allocator(&state)};
+        if (!target.insert(value(seed, 123)).second)
+            return 18;
+        state.offset = sizeof(state.bytes);
+        auto no_space = target.insert(value(seed + 1, 99));
+        if (no_space.second || no_space.first != target.end() || target.size() != 1 || target.count(seed) != 1)
+            return 17;
+    }
+    return state.allocations == state.deallocations ? 0 : 19;
+}
+
+CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+{
+    const int normal = check_values(seed, workspace);
+    return normal != 0 ? normal : check_no_space(seed, workspace);
 }
 }  // namespace asc_stl_test_unordered_map
 

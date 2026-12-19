@@ -23,6 +23,24 @@ namespace asc_stl_test_charconv {
 CANN_ASC_STL_API int check(int seed)
 {
     namespace s = ::asc::std;
+    using fmt = s::chars_format;
+    const auto common = fmt::fixed | fmt::scientific;
+    if (common != fmt::general || (common ^ fmt::fixed) != fmt::scientific ||
+        static_cast<unsigned>(common & fmt::hex) != 0)
+        return 4;
+    char guard[] = {'L', 'R'};
+    const auto ok = s::to_chars(guard, guard + 1, 0);
+    const auto full = s::to_chars(guard + 1, guard + 1, seed);
+    if (!static_cast<bool>(ok) || static_cast<bool>(full) || full.ptr != guard + 1 || guard[1] != 'R')
+        return 5;
+    const s::to_chars_result same{ok.ptr, ok.ec}, different_end{guard, ok.ec};
+    if (!(ok == same) || ok != same || ok == different_end || !(ok != full))
+        return 6;
+    int unchanged = seed;
+    const auto rejected = s::from_chars(guard + 1, guard + 2, unchanged);
+    if (static_cast<bool>(rejected) || rejected.ptr != guard + 1 || unchanged != seed ||
+        !static_cast<bool>(s::from_chars(guard, guard + 1, unchanged)) || unchanged != 0)
+        return 7;
     char buffer[] = {'L', '?', '?', '?', '?', 'R'};
     const auto written = s::to_chars(buffer + 1, buffer + 5, -seed, 2);
     if (written.ec != s::errc{} || written.ptr != buffer + 5 || buffer[0] != 'L' || buffer[5] != 'R' ||

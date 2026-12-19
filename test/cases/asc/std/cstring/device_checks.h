@@ -23,6 +23,10 @@ namespace asc_stl_test_cstring {
 CANN_ASC_STL_API int bounded_copy(int seed)
 {
     namespace s = ::asc::std;
+    const void* absent = NULL;
+    static_assert(sizeof(s::size_t) == sizeof(sizeof(char)) && s::size_t(-1) > 0);
+    if (absent != nullptr)
+        return 13;
     const char input[] = {static_cast<char>('a' + seed), 'i', 'j', '\0'};
     char output[] = {'L', 'k', '\0', '?', '?', 'R'};
     if (s::strncat(output + 1, input, 2) != output + 1 || output[1] != 'k' || output[2] != input[0] ||

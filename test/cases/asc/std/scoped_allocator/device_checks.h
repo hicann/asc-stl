@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_SCOPED_ALLOCATOR_DEVICE_CHECKS_H
 
 #include <asc/std/scoped_allocator>
+#include <asc/std/type_traits>
 
 namespace asc_stl_test_scoped_allocator {
 template <class T>
@@ -45,18 +46,36 @@ struct local {
     }
     CANN_ASC_STL_API size_type max_size() const
     {
-        return 1;
+        return buffer ? 1 : 0;
     }
     CANN_ASC_STL_API bool operator==(const local& other) const
     {
         return id == other.id;
     }
 };
+struct lifetime {
+    int* destroyed;
+    int value;
+    CANN_ASC_STL_API lifetime(int* count, int x) : destroyed(count), value(x)
+    {}
+    CANN_ASC_STL_API ~lifetime()
+    {
+        ++*destroyed;
+    }
+};
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using alloc = local<int>;
     using single = asc::std::scoped_allocator_adaptor<alloc>;
     using nested = asc::std::scoped_allocator_adaptor<alloc, alloc>;
+    static_assert(asc::std::is_same_v<typename single::difference_type, __PTRDIFF_TYPE__>);
+    static_assert(asc::std::is_same_v<typename single::inner_allocator_type, single> &&
+        asc::std::is_same_v<typename nested::inner_allocator_type, single>);
+    static_assert(asc::std::is_same_v<typename nested::outer_allocator_type, alloc>);
+    static_assert(asc::std::is_same_v<typename single::pointer, int*>);
+    static_assert(asc::std::is_same_v<typename nested::template rebind<short>::other,
+        asc::std::scoped_allocator_adaptor<local<short>, alloc>>);
     alignas(int) unsigned char raw[sizeof(int)];
     auto* slot = reinterpret_cast<int*>(raw);
     int balance = 0;
@@ -72,9 +91,28 @@ CANN_ASC_STL_API int check(int seed = 7)
         &c.inner_allocator() != &outer || ci.outer_allocator().id != 1 ||
         ci.inner_allocator().outer_allocator().id != 2 || inner.inner_allocator().outer_allocator().id != 2)
         return 1;
+    const nested default_nested{};
+    if (default_nested.max_size() != 0 || default_nested.inner_allocator().outer_allocator().buffer != nullptr ||
+        inner != nested(a, b) || !(inner != nested(b, b)) || !(inner != nested(a, a)))
+        return 7;
+    int* empty_slot = inner.allocate(0);
+    if (empty_slot != slot || balance != 0)
+        return 8;
+    inner.deallocate(empty_slot, 0);
+    if (balance != 0)
+        return 9;
+    alignas(lifetime) unsigned char storage[sizeof(lifetime)];
+    auto* object = reinterpret_cast<lifetime*>(storage);
+    int destroyed = 0;
+    inner.construct(object, &destroyed, -seed);
+    if (object->value != -seed || destroyed != 0)
+        return 10;
+    inner.destroy(object);
+    if (destroyed != 1)
+        return 11;
     int* p = outer.allocate(1);
     outer.construct(p, seed + 4);
-    if (p != slot || *p != 11 || balance != 1)
+    if (p != slot || *p != seed + 4 || balance != 1)
         return 2;
     outer.destroy(p);
     outer.deallocate(p, 1);

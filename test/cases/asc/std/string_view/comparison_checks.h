@@ -39,9 +39,31 @@ CANN_ASC_STL_API int check_comparison(int seed)
     if (!compare_views(u8"a"sv, u8"b"sv))
         return 2;
 #endif
+    const s::u32string_view u32 = U"A\0Z"sv;
+    if (u32.size() != 3 || u32[1] != 0 || u32.back() != U'Z' || u32 == U"A"sv)
+        return 6;
+    const s::wstring_view wide = L"\0Z"sv;
+    if (wide.size() != 2 || wide.front() != 0 || wide[1] != L'Z' || wide.empty())
+        return 7;
+#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+    const s::u8string_view u8view = u8"A\0Z"sv;
+    if (u8view.size() != 3 || u8view[1] != 0 || u8view.back() != u8'Z' || u8view == u8"A"sv)
+        return 8;
+#endif
+    const auto short_text = "a"sv;
+    const auto with_zero = "a\0"sv;
+    const auto wide_zero = u"\0x"sv;
+    if (with_zero.size() != 2 || short_text == with_zero || !(short_text != with_zero) || !(short_text < with_zero) ||
+        with_zero <= short_text || !(with_zero > short_text) || short_text >= with_zero || !(with_zero <= with_zero) ||
+        !(with_zero >= with_zero) || wide_zero.size() != 2 || wide_zero[0] != 0 || wide_zero[1] != u'x' ||
+        !(""sv < short_text))
+        return 4;
     const char a[] = {static_cast<char>(seed + 90), 0, 'x', 0};
     const char b[] = {'a', 0, 'x', 0};
     const s::string_view lhs(a, 3), rhs(b, 3);
+    using traits = s::string_view::traits_type;
+    if (traits::length(a) != 1 || traits::compare(a, b, 3) != 0 || !traits::eq(a[1], char{}))
+        return 5;
     return lhs == rhs && s::hash<s::string_view>{}(lhs) == s::hash<s::string_view>{}(rhs) &&
             lhs.compare(s::string_view(b, 1)) > 0 && s::string_view(b, 1).compare(rhs) < 0 ?
         0 :

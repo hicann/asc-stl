@@ -13866,7 +13866,8 @@
       "negative_cases": [
         "e_v_double_excluded.fail.asc",
         "e_v_long_double_excluded.fail.asc",
-        "runtime_double.fail.asc"
+        "runtime_double.fail.asc",
+        "constant_type_excluded.fail.asc"
       ],
       "additional_cases": [
         "e_v_double_excluded.fail.cpp",
@@ -13942,6 +13943,13 @@
       "additional_cases": [
         "arithmetic.pass.cpp",
         "ordering.pass.cpp"
+      ],
+      "negative_cases": [
+        "zero_denominator.fail.asc",
+        "divide_by_zero.fail.asc",
+        "add_overflow.fail.asc",
+        "subtract_overflow.fail.asc",
+        "multiply_overflow.fail.asc"
       ]
     },
     {
@@ -15535,7 +15543,8 @@
       "runtime_case": "asc/tensor_copy",
       "additional_cases": [
         "contracts.pass.cpp",
-        "types.pass.cpp"
+        "types.pass.cpp",
+        "exhausted_subscript.pass.cpp"
       ]
     },
     {
@@ -19198,7 +19207,8 @@
         "hardware_runtime": true
       },
       "negative_cases": [
-        "saturating_bool.fail.cpp"
+        "saturating_bool.fail.cpp",
+        "saturating_div_zero.fail.asc"
       ],
       "runtime_case": "asc/std/linalg",
       "additional_cases": [

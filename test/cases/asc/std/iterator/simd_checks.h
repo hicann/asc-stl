@@ -127,6 +127,34 @@ CANN_ASC_STL_API int check(int seed)
     static_assert(s::is_same_v<reverse::pointer, const short*>);
     static_assert(s::is_same_v<reverse::reference, const short&>);
     static_assert(s::is_same_v<reverse::value_type, short>);
+    int sample[] = {seed, -seed, 0};
+    using common = s::common_iterator<int*, const int*>;
+    s::move_iterator<int*> first(sample), last(sample + 3);
+    const s::move_sentinel<int*> boundary(sample + 3);
+    s::counted_iterator<int*> c0(sample, 3), c3(sample + 3, 0);
+    common a(sample), b(static_cast<const int*>(sample + 3));
+    s::reverse_iterator<int*> r0(sample + 3), r1(sample + 2);
+    if (!(first != boundary && boundary != first && c0 != c3 && c0 != s::default_sentinel && a != b && r0 != r1 &&
+            s::unreachable_sentinel != sample + 3))
+        return 2;
+    if (last - first != 3 || first - boundary != -3 || boundary - last != 0 || c3 - c0 != 3 || c0 - c3 != -3 ||
+        b - a != 3 || a - b != -3)
+        return 3;
+    if (!(last == boundary && boundary == last && c3 == s::default_sentinel && s::default_sentinel == c3 && r0 == r0 &&
+            a == a) ||
+        a == b)
+        return 4;
+    int* step = sample;
+    if (s::ranges::advance(step, 8, sample + 3) != 5 || step != sample + 3)
+        return 5;
+    s::ranges::iter_swap(sample, sample);
+    s::ranges::iter_swap(sample, sample + 1);
+    if (sample[0] != -seed || sample[1] != seed)
+        return 6;
+    if (s::ranges::next(sample + 0, 0) != sample || s::ranges::next(sample + 0, 8, sample + 3) != sample + 3)
+        return 7;
+    if (s::ranges::prev(sample + 3, 8, sample) != sample || s::ranges::prev(sample + 3, 0) != sample + 3)
+        return 8;
     const short values[] = {static_cast<short>(seed), -1};
     const counted empty(values, 0);
     return empty == s::default_sentinel && *move_type(values) == seed && *reverse(values + 2) == -1 ? 0 : 1;

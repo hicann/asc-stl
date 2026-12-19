@@ -94,11 +94,37 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(s::is_same_v<mutable_conjugate::element_type, const z>);
     static_assert(s::is_same_v<mutable_conjugate::offset_policy, mutable_conjugate>);
     static_assert(s::is_same_v<mutable_conjugate::reference, z> && !s::is_reference_v<mutable_conjugate::reference>);
+    static_assert(s::is_same_v<l::layout_transpose<s::layout_right>::nested_layout_type, s::layout_right>);
+    static_assert(s::is_same_v<l::layout_transpose<s::layout_left>::nested_layout_type, s::layout_left>);
     static_assert(!s::is_constructible_v<mutable_conjugate, const_conjugate>);
     const mutable_conjugate nested{s::default_accessor<z>{}};
     if (nested.offset(cells, 0) != cells || nested.offset(cells, 6) != cells + 6 ||
         &nested.nested_accessor().access(cells, 5) != cells + 5)
         return 9;
+    const auto zero = l::scaled(0, one);
+    const auto one_again = l::scaled(1, one);
+    if (zero.accessor().scaling_factor() != 0 || zero.accessor().access(real, 0) != 0 ||
+        one_again.accessor().access(real, 0) != -seed || zero.accessor().offset(real, 1) != real + 1)
+        return 10;
+    using scale_int = l::scaled_accessor<int, s::default_accessor<int>>;
+    using scale_const = l::scaled_accessor<long, s::default_accessor<const int>>;
+    static_assert(
+        s::is_same_v<scale_int::data_handle_type, int*> && s::is_same_v<scale_const::data_handle_type, const int*>);
+    static_assert(
+        s::is_same_v<scale_int::element_type, const int> && s::is_same_v<scale_const::element_type, const long>);
+    static_assert(
+        s::is_same_v<scale_const::offset_policy, scale_const> && !s::is_same_v<scale_const::offset_policy, scale_int>);
+    static_assert(s::is_same_v<scale_const::reference, long> && !s::is_reference_v<scale_const::reference>);
+    static_assert(!s::is_constructible_v<scale_int, scale_const>);
+    const scale_int neg{-1, one.accessor()};
+    const scale_const wide(neg);
+    if (wide.scaling_factor() != -1L || wide.access(real, 0) != seed || &wide.nested_accessor().access(real, 0) != real)
+        return 11;
+    const s::layout_right::mapping<dynamic> empty_mapping(empty);
+    const l::layout_transpose<s::layout_right>::mapping<dynamic> empty_t(empty_mapping);
+    if (empty_t.required_span_size() != 0 || empty_t.extents().extent(1) != 0 ||
+        empty_t.nested_mapping().extents().extent(0) != 0 || empty_t == runtime_mapping)
+        return 12;
     return 0;
 }
 }  // namespace asc_stl_test_linalg

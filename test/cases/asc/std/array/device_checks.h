@@ -31,8 +31,19 @@ CANN_ASC_STL_API constexpr bool endpoints(A& a)
 CANN_ASC_STL_API constexpr int check(int seed = 7)
 {
     asc::std::array<int, 0> empty{}, also_empty{};
+    using one = asc::std::array<int, 1>;
+    static_assert(asc::std::is_same_v<one::value_type, int> && asc::std::is_same_v<one::size_type, asc::std::size_t> &&
+        asc::std::is_same_v<one::difference_type, asc::std::ptrdiff_t> && asc::std::is_same_v<one::reference, int&> &&
+        asc::std::is_same_v<one::const_reference, const int&> && asc::std::is_same_v<one::pointer, int*> &&
+        asc::std::is_same_v<one::const_pointer, const int*> && asc::std::is_same_v<one::iterator, int*> &&
+        asc::std::is_same_v<one::const_iterator, const int*> &&
+        asc::std::is_same_v<one::reverse_iterator, asc::std::reverse_iterator<int*>> &&
+        asc::std::is_same_v<one::const_reverse_iterator, asc::std::reverse_iterator<const int*>>);
     const auto& const_empty = empty;
     asc::std::array<int, 1> single{{seed}};
+    if (single.size() != 1 || single.max_size() != 1 || empty.size() != 0 || single.data() != single.elements ||
+        &single[0] != &single.front() || &single.front() != &single.back())
+        return 11;
     if (asc::std::get<0>(single) != seed || empty != also_empty)
         return 7;
     empty.fill(4);

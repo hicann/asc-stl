@@ -25,6 +25,14 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::list<int, allocator>;
+    static_assert(asc::std::is_same_v<typename table::reference, int&>);
+    static_assert(asc::std::is_same_v<typename table::size_type, __SIZE_TYPE__>);
+    static_assert(
+        asc::std::is_same_v<typename table::value_type, int> && !asc::std::is_reference_v<typename table::value_type>);
+    static_assert(asc::std::is_same_v<typename table::allocator_type, allocator>);
+    static_assert(asc::std::is_same_v<typename table::const_reference, const int&> &&
+        !asc::std::is_assignable_v<typename table::const_reference, int>);
+    static_assert(asc::std::is_same_v<decltype(*asc::std::declval<typename table::iterator&>()), int&>);
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
@@ -56,7 +64,27 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         if (!a.empty() || a.begin() != a.end())
             return 6;
     }
-    return state.allocations == state.deallocations ? 0 : 7;
+    if (state.allocations != state.deallocations)
+        return 7;
+    const int before = state.deallocations;
+    {
+        table one{allocator(&state)};
+        int& entry = one.emplace_front(seed);
+        const table& view = one;
+        if (one.size() != 1 || &entry != &view.front() || &entry != &view.back() || &*one.begin() != &entry ||
+            &*--one.end() != &entry)
+            return 8;
+        one.pop_back();
+        if (!one.empty() || one.begin() != one.end() || state.deallocations != before + 1)
+            return 9;
+        one.emplace_back(seed + 1);
+        one.pop_front();
+        one.clear();
+        if (!one.empty() || state.deallocations != before + 2)
+            return 10;
+        one.emplace_back(seed);
+    }
+    return state.deallocations == before + 3 && state.allocations == state.deallocations ? 0 : 11;
 }
 }  // namespace asc_stl_test_list
 

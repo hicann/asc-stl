@@ -24,9 +24,86 @@
 #include "calendar_composite_boundaries.h"
 
 namespace asc_stl_test_chrono {
+namespace literals = asc::std::literals::chrono_literals;
+inline constexpr bool literal_h_bounds =
+    literals::operator"" h(0ULL).count() == 0 && literals::operator"" h(1.5L).count() == 1.5L;
+inline constexpr bool literal_min_bounds = literals::operator"" min(0ULL).count() == 0 &&
+    literals::operator"" min(1.5L).count() == 1.5L;  // NOLINT(build/include_what_you_use)
+inline constexpr bool literal_ms_bounds =
+    literals::operator"" ms(0ULL).count() == 0 && literals::operator"" ms(1.5L).count() == 1.5L;
+inline constexpr bool literal_ns_bounds =
+    literals::operator"" ns(0ULL).count() == 0 && literals::operator"" ns(1.5L).count() == 1.5L;
+inline constexpr bool literal_s_bounds =
+    literals::operator"" s(0ULL).count() == 0 && literals::operator"" s(1.5L).count() == 1.5L;
+inline constexpr bool literal_us_bounds =
+    literals::operator"" us(0ULL).count() == 0 && literals::operator"" us(1.5L).count() == 1.5L;
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     namespace c = ::asc::std::chrono;
+    static_assert(literal_h_bounds);
+    static_assert(literal_min_bounds);
+    static_assert(literal_ms_bounds);
+    static_assert(literal_ns_bounds);
+    static_assert(literal_s_bounds);
+    static_assert(literal_us_bounds);
+    const c::milliseconds negative{-seed};
+    const c::microseconds equal{-1000 * seed};
+    const c::seconds zero{};
+    if (!(negative == equal) || negative == zero || negative != equal || !(negative != zero))
+        return 36;
+    if (!(negative < zero) || zero < negative || !(negative <= equal) || zero <= negative)
+        return 37;
+    if (!(zero > negative) || equal > negative || !(negative >= equal) || negative >= zero)
+        return 38;
+    if ((negative % 3).count() != -1 || (negative % c::milliseconds{3}).count() != -1)
+        return 39;
+    if ((negative * 0).count() != 0 || (-2 * negative).count() != 14)
+        return 40;
+    if ((negative + c::microseconds{7000}).count() != 0 || (c::December + c::months{1}) != c::January)
+        return 41;
+    if ((negative - equal).count() != 0 || (c::January - c::months{1}) != c::December)
+        return 42;
+    if ((negative / 2).count() != -3 || (negative / c::milliseconds{-2}) != 3 || !(c::February / c::last).ok())
+        return 43;
+    using parts = c::hh_mm_ss<c::milliseconds>;
+    if (static_cast<parts::precision>(parts{negative}).count() != -seed ||
+        static_cast<parts::precision>(parts{zero}).count() != 0)
+        return 44;
+    const auto december = c::year{1969} / c::December;
+    const auto february = c::year{2000} / c::February;
+    const auto ymd = december / 31;
+    const auto leap_ymd = february / 29;
+    if (static_cast<c::local_days>(ymd).time_since_epoch().count() != -1 ||
+        static_cast<c::local_days>(leap_ymd).time_since_epoch().count() != 11016)
+        return 45;
+    if (static_cast<c::sys_days>(ymd).time_since_epoch().count() != -1 ||
+        static_cast<c::sys_days>(leap_ymd).time_since_epoch().count() != 11016)
+        return 46;
+    const auto month_end = december / c::last;
+    const auto leap_month_end = february / c::last;
+    if (static_cast<c::local_days>(month_end).time_since_epoch().count() != -1 ||
+        static_cast<c::local_days>(leap_month_end).time_since_epoch().count() != 11016)
+        return 47;
+    if (static_cast<c::sys_days>(month_end).time_since_epoch().count() != -1 ||
+        static_cast<c::sys_days>(leap_month_end).time_since_epoch().count() != 11016)
+        return 48;
+    const auto indexed_day = december / c::Wednesday[5];
+    const auto leap_indexed_day = february / c::Tuesday[5];
+    if (static_cast<c::local_days>(indexed_day).time_since_epoch().count() != -1 ||
+        static_cast<c::local_days>(leap_indexed_day).time_since_epoch().count() != 11016)
+        return 49;
+    if (static_cast<c::sys_days>(indexed_day).time_since_epoch().count() != -1 ||
+        static_cast<c::sys_days>(leap_indexed_day).time_since_epoch().count() != 11016)
+        return 50;
+    const auto last_weekday = december / c::Wednesday[c::last];
+    const auto leap_last_weekday = february / c::Tuesday[c::last];
+    if (static_cast<c::local_days>(last_weekday).time_since_epoch().count() != -1 ||
+        static_cast<c::local_days>(leap_last_weekday).time_since_epoch().count() != 11016)
+        return 51;
+    if (static_cast<c::sys_days>(last_weekday).time_since_epoch().count() != -1 ||
+        static_cast<c::sys_days>(leap_last_weekday).time_since_epoch().count() != 11016)
+        return 52;
     using tick = c::system_clock::duration;
     using point = c::system_clock::time_point;
     static_assert(asc::std::is_same_v<point::clock, c::system_clock> && asc::std::is_same_v<point::duration, tick>);

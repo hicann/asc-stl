@@ -120,6 +120,7 @@ def case_root(test_root: Path, target: str) -> Path:
 
 
 NEGATIVE_DIAGNOSTIC_MARKERS = {
+    "constant_type_excluded.fail.asc": "[math.constants]",
     "nested_to_array.fail.asc": "to_array does not accept multidimensional arrays",
     "tuple_element_past_end.fail.asc": "array tuple_element index out of bounds",
     "get_past_end.fail.asc": "array get index out of bounds",
@@ -259,6 +260,12 @@ NEGATIVE_DIAGNOSTIC_MARKERS = {
 }
 
 NEGATIVE_DIAGNOSTIC_OVERRIDES = {
+    ("asc/std/numeric", "saturating_div_zero.fail.asc"): ("division by zero",),
+    ("asc/std/ratio", "zero_denominator.fail.asc"): ("ratio denominator cannot be zero",),
+    ("asc/std/ratio", "divide_by_zero.fail.asc"): ("ratio denominator cannot be zero",),
+    ("asc/std/ratio", "add_overflow.fail.asc"): ("ratio addition overflow",),
+    ("asc/std/ratio", "subtract_overflow.fail.asc"): ("ratio subtraction overflow",),
+    ("asc/std/ratio", "multiply_overflow.fail.asc"): ("ratio multiplication overflow",),
     ("asc/numeric", "bool.fail.cpp"): ("no matching function for call to 'add_overflow'",),
     ("asc/numeric", "floating.fail.cpp"): ("no matching function for call to 'add_overflow'",),
     ("asc/numeric", "excluded_types.fail.cpp"): ("no matching function for call to 'add_overflow'",),

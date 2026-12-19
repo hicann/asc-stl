@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_MAP_DEVICE_CHECKS_H
 
 #include <asc/std/map>
+#include <asc/std/type_traits>
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_map {
@@ -33,6 +34,9 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
     using table = asc::std::map<int, int, ascending, allocator>;  // NOLINT(build/include_what_you_use)
     using value = typename table::value_type;
+    static_assert(
+        asc::std::is_same_v<decltype(value::first), const int> && asc::std::is_same_v<decltype(value::second), int>);
+    static_assert(asc::std::is_same_v<table::size_type, __SIZE_TYPE__> && table::size_type(-1) > 0);
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{ascending{}, allocator(&state)};
@@ -73,7 +77,29 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
             return 11;
     }
-    return state.allocations == state.deallocations ? 0 : 12;
+    if (state.allocations != state.deallocations)
+        return 12;
+    {
+        table singleton{allocator(&state)};
+        int& mapped = singleton[-seed];
+        if (mapped != 0)
+            return 13;
+        mapped = seed + 1;
+        auto original = singleton.find(-seed);
+        const int allocated = state.allocations;
+        auto duplicate = singleton.insert(value{-seed, 99});
+        if (original == singleton.end() || duplicate.second || duplicate.first != original ||
+            &singleton[-seed] != &mapped || original->second != seed + 1 || state.allocations != allocated)
+            return 14;
+        auto pos = singleton.begin();
+        if (pos++ != original || pos != singleton.end() || singleton.count(seed) != 0 || singleton.find(seed) != pos)
+            return 15;
+        singleton.clear();
+        singleton.clear();
+        if (singleton.size() != 0 || singleton.count(-seed) != 0 || singleton.begin() != singleton.end())
+            return 16;
+    }
+    return state.allocations == state.deallocations ? 0 : 17;
 }
 }  // namespace asc_stl_test_map
 

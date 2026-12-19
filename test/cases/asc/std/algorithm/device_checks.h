@@ -49,6 +49,36 @@ struct add {
 CANN_ASC_STL_API int range_writes(int seed)
 {
     namespace r = ::asc::std::ranges;
+    int edge[] = {seed, -2, seed};
+    int untouched = -99;
+    const auto never = [](int) { return false; };
+    const auto always = [](int) { return true; };
+    if (r::find(edge, edge, seed) != edge || r::find(edge, seed) != edge || r::find(edge, seed + 5) != edge + 3)
+        return 8;
+    if (r::contains(edge, edge, seed) || !r::contains(edge, -2) || r::contains(edge, seed + 5))
+        return 9;
+    if (r::sort(edge, edge) != edge || r::sort(edge) != edge + 3 || edge[0] != -2 || edge[1] != seed || edge[2] != seed)
+        return 10;
+    if (r::fold_left(edge, edge, 13, add{}) != 13 || r::fold_left(edge, 0, add{}) != 2 * seed - 2)
+        return 11;
+    const auto empty_copy = r::copy(edge, edge, &untouched);
+    const auto none_kept = r::copy_if(edge, &untouched, never);
+    const auto all_removed = r::remove_copy_if(edge, &untouched, always);
+    if (empty_copy.in != edge || empty_copy.out != &untouched || none_kept.in != edge + 3 ||
+        none_kept.out != &untouched || all_removed.in != edge + 3 || all_removed.out != &untouched ||
+        r::fill(&untouched, &untouched, 0) != &untouched || untouched != -99)
+        return 12;
+    int single[] = {1}, binary_out[] = {-99, -99};
+    r::binary_transform_result<int*, int*, int*> shorter = r::transform(edge, single, binary_out, add{});
+    if (shorter.in1 != edge + 1 || shorter.in2 != single + 1 || shorter.out != binary_out + 1 || binary_out[0] != -1 ||
+        binary_out[1] != -99)
+        return 13;
+    const auto same_end = r::partition_copy(edge, edge, &untouched, binary_out, always);
+    if (same_end.in != edge || same_end.out1 != &untouched || same_end.out2 != binary_out || untouched != -99)
+        return 14;
+    const auto removed = r::remove_if(edge, always);
+    if (removed.begin() != edge || removed.end() != edge + 3)
+        return 15;
     const int input[] = {seed, seed + 1, seed, seed + 3};
     int out[] = {0, 0, 0, 0, -51};
     r::copy_result<const int*, int*> copy = r::copy(input, out);

@@ -60,6 +60,15 @@ CANN_ASC_STL_API int check_values(int seed, int* a)
     ::asc::std::iota(a + 1, a + 5, seed - 9);
     if (a[0] != 91 || a[1] != -2 || a[2] != -1 || a[3] != 0 || a[4] != 1 || a[5] != 96)
         return 1;
+    ::asc::std::iota(a, a, -17);
+    if (a[0] != 91 || ::asc::std::accumulate(a, a, -7) != -7 || ::asc::std::accumulate(a, a, -7, multiply{}) != -7 ||
+        ::asc::std::inner_product(a, a, a, -7) != -7 ||
+        ::asc::std::inner_product(a, a, a, -7, add{}, multiply{}) != -7 || ::asc::std::reduce(a, a) != 0 ||
+        ::asc::std::reduce(a, a, -7) != -7 || ::asc::std::reduce(a, a, -7, multiply{}) != -7 ||
+        ::asc::std::transform_reduce(a, a, a, -7) != -7 ||
+        ::asc::std::transform_reduce(a, a, a, -7, add{}, multiply{}) != -7 ||
+        ::asc::std::transform_reduce(a, a, -7, add{}, twice{}) != -7)
+        return 8;
     int* b = a + 6;
     for (int i = 0; i < 4; ++i)
         b[i] = i * 2;
@@ -117,6 +126,10 @@ CANN_ASC_STL_API int check_values(int seed, int* a)
         ::asc::std::saturating_mul(lo, -2) != hi || ::asc::std::saturating_div(lo, -1) != hi ||
         ::asc::std::saturating_cast<unsigned char>(-1) != 0 || ::asc::std::saturating_cast<signed char>(500) != 127)
         return 7;
+    if (::asc::std::saturating_add(lo, -1) != lo || ::asc::std::saturating_sub(hi, -1) != hi ||
+        ::asc::std::saturating_mul(hi, -2) != lo || ::asc::std::saturating_div(-7, 2) != -3 ||
+        ::asc::std::saturating_cast<signed char>(-129) != -128)
+        return 9;
     return 0;
 }
 CANN_ASC_STL_API int check(int seed, void* workspace)

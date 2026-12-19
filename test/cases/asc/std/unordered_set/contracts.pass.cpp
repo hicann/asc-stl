@@ -18,6 +18,6 @@
 
 int main()
 {
-    alignas(256) unsigned char workspace[2048];
+    alignas(256) unsigned char workspace[sizeof(asc_stl_test::inline_arena)];
     return asc_stl_test_unordered_set::check(7, workspace);
 }

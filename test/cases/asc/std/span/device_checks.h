@@ -29,7 +29,7 @@ static_assert(asc::std::is_same_v<UbFloatView::pointer, __ubuf__ float*>);
 static_assert(!asc::std::is_constructible_v<UbFloatView, __gm__ float*, unsigned>);
 #endif
 #else
-static_assert(asc::std::is_same_v<UbFloatView, asc::std::span<float> >);
+static_assert(asc::std::is_same_v<UbFloatView, asc::std::span<float>>);
 #endif
 
 template <class S>
@@ -53,6 +53,24 @@ CANN_ASC_STL_API constexpr bool check_slices(S s)
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    namespace s = asc::std;
+    using fixed_type = s::span<int, 2>;
+    using read_type = s::span<const int>;
+    static_assert(s::ranges::enable_borrowed_range<fixed_type> && s::ranges::enable_borrowed_range<read_type> &&
+        !s::ranges::enable_borrowed_range<int[2]>);
+    static_assert(
+        s::ranges::enable_view<fixed_type> && s::ranges::enable_view<read_type> && !s::ranges::enable_view<int[2]>);
+    static_assert(s::dynamic_extent == static_cast<s::size_t>(-1) && read_type::extent == s::dynamic_extent &&
+        fixed_type::extent == 2 && s::span<int, 0>::extent == 0);
+    static_assert(s::is_same_v<read_type::element_type, const int> && s::is_same_v<read_type::value_type, int>);
+    static_assert(s::is_same_v<s::span<volatile int>::value_type, volatile int>);
+    static_assert(
+        s::is_same_v<fixed_type::size_type, s::size_t> && s::is_same_v<fixed_type::difference_type, s::ptrdiff_t>);
+    static_assert(s::is_same_v<fixed_type::pointer, int*> && s::is_same_v<fixed_type::reference, int&>);
+    static_assert(
+        s::is_same_v<fixed_type::const_pointer, const int*> && s::is_same_v<fixed_type::const_reference, const int&>);
+    static_assert(s::is_same_v<read_type::iterator, const int*> &&
+        s::is_same_v<fixed_type::reverse_iterator, s::reverse_iterator<int*>>);
     asc::std::span<int, 0> zero;
     asc::std::span<const int> empty;
     int raw[] = {seed - 6, 2, 3, 4};
@@ -71,6 +89,16 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (immutable.back() != 13 || asc::std::as_bytes(immutable).size() != sizeof(raw) ||
         asc::std::as_writable_bytes(writable).size() != sizeof(raw))
         return 2;
+    if (!asc::std::as_bytes(empty).empty() || !asc::std::as_writable_bytes(zero).empty())
+        return 3;
+    unsigned char buffer[] = {1, 2};
+    asc::std::span<unsigned char, 2> pair(buffer);
+    const auto read = asc::std::as_bytes(pair);
+    auto write = asc::std::as_writable_bytes(pair);
+    static_assert(decltype(read)::extent == 2 && decltype(write)::extent == 2);
+    write[1] = static_cast<asc::std::byte>(seed);
+    if (read.data() != write.data() || buffer[1] != seed || read[0] != static_cast<asc::std::byte>(1))
+        return 4;
     return 0;
 }
 }  // namespace asc_stl_test_span

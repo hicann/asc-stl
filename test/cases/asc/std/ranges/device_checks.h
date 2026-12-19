@@ -19,7 +19,11 @@
 
 #include <asc/std/ranges>
 
+#include "support/prefix_and_zip_boundaries.h"
+#include "support/range_category_boundaries.h"
+#include "support/view_access_boundaries.h"
 #include "views_checks.h"
+#include "support/member_data_qualification.h"
 
 namespace asc_stl_test_ranges {
 struct even {
@@ -37,6 +41,8 @@ struct square {
 
 CANN_ASC_STL_API int endpoints(int seed)
 {
+    if (!qualified_member_data(seed))
+        return 71;
     namespace s = ::asc::std;
     namespace r = ::asc::std::ranges;
     int data[] = {seed - 2, seed - 1, seed, seed + 1};
@@ -96,6 +102,12 @@ CANN_ASC_STL_API int endpoints(int seed)
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    if (int result = prefix_and_zip::check(seed))
+        return 100 + result;
+    if (int result = category_boundaries::check(seed))
+        return 60 + result;
+    if (int result = check_view_access_boundaries(seed))
+        return 80 + result;
     if (int result = check_views(seed))
         return 20 + result;
     if (int result = endpoints(seed))

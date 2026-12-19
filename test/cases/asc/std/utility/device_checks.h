@@ -18,10 +18,31 @@
 #define ASC_STL_TEST_UTILITY_DEVICE_CHECKS_H
 
 #include <asc/std/utility>
+#include "support/pair_piecewise_regression.h"
 
 namespace asc_stl_test_utility {
 
 enum class signed_code : short { negative = -9 };
+
+template <class T, class = void>
+struct accepts_as_const : asc::std::false_type {};
+template <class T>
+struct accepts_as_const<T, asc::std::void_t<decltype(asc::std::as_const(asc::std::declval<T>()))>>
+    : asc::std::true_type {};
+
+struct copy_preferred {
+    copy_preferred(const copy_preferred&) = default;
+    copy_preferred(copy_preferred&&) noexcept(false);
+};
+
+CANN_ASC_STL_API int select_sign(int value)
+{
+    if (value < 0)
+        return -1;
+    if (value >= 0)
+        return value > 0;
+    return (asc::std::unreachable(), 0);
+}
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
@@ -64,6 +85,57 @@ CANN_ASC_STL_API int check(int seed = 7)
     pair2 = pair_type(seed - 1, 9);
     if (!(pair2 < pair1) || pair2.first != seed - 1 || pair2.second != 9)
         return 6;
+    namespace s = asc::std;
+    static_assert(
+        s::is_empty_v<s::in_place_index_t<0>> && !s::is_same_v<s::in_place_index_t<0>, s::in_place_index_t<1>>);
+    static_assert(s::is_nothrow_default_constructible_v<s::in_place_index_t<0>> &&
+        !s::is_constructible_v<s::in_place_index_t<0>, int>);
+    static_assert(s::is_empty_v<s::in_place_t> && !s::is_same_v<s::in_place_t, s::in_place_type_t<int>>);
+    static_assert(s::is_nothrow_default_constructible_v<s::in_place_t> && !s::is_constructible_v<s::in_place_t, int>);
+    static_assert(s::is_same_v<decltype(s::in_place_type<const int>), const s::in_place_type_t<const int>>);
+    static_assert(!s::is_same_v<s::in_place_type_t<int>, s::in_place_type_t<const int>>);
+    static_assert(s::is_nothrow_default_constructible_v<s::in_place_type_t<int>> &&
+        !s::is_constructible_v<s::in_place_type_t<int>, int>);
+    using ref_pair = s::pair<const int&, unsigned>;
+    static_assert(s::is_same_v<ref_pair::first_type, const int&> && !s::is_same_v<ref_pair::first_type, int>);
+    static_assert(s::is_same_v<ref_pair::second_type, unsigned> && !s::is_same_v<ref_pair::second_type, int>);
+    static_assert(s::is_same_v<decltype(s::piecewise_construct), const s::piecewise_construct_t>);
+    static_assert(s::is_nothrow_default_constructible_v<s::piecewise_construct_t> &&
+        !s::is_constructible_v<s::piecewise_construct_t, int>);
+    static_assert(s::is_trivially_destructible_v<s::piecewise_construct_t>);
+    static_assert(accepts_as_const<int&>::value && !accepts_as_const<int&&>::value);
+    static_assert(s::is_same_v<decltype(s::declval<int&>()), int&> && s::is_same_v<decltype(s::declval<void>()), void>);
+    static_assert(s::is_same_v<decltype(s::forward<int>(s::declval<int&>())), int&&>);
+    static_assert(s::is_same_v<decltype(s::move_if_noexcept(s::declval<copy_preferred&>())), const copy_preferred&>);
+    static_assert(s::is_same_v<decltype(s::in_place), const s::in_place_t>);
+    static_assert(s::is_same_v<decltype(s::in_place_index<0>), const s::in_place_index_t<0>>);
+    static_assert(!s::is_same_v<decltype(s::in_place_index<0>), decltype(s::in_place_index<1>)>);
+    static_assert(s::is_same_v<typename s::integer_sequence<short, -2, 0, 3>::value_type, short>);
+    static_assert(s::integer_sequence<short, -2, 0, 3>::size() == 3 && s::integer_sequence<short>::size() == 0);
+    static_assert(s::is_same_v<s::index_sequence<>, s::integer_sequence<s::size_t>>);
+    static_assert(s::is_same_v<s::index_sequence_for<>, s::index_sequence<>>);
+    static_assert(s::is_same_v<s::index_sequence_for<int, int, float>, s::index_sequence<0, 1, 2>>);
+    static_assert(s::is_same_v<s::make_index_sequence<1>, s::index_sequence<0>>);
+    static_assert(s::is_same_v<s::make_integer_sequence<signed char, 0>, s::integer_sequence<signed char>>);
+    static_assert(s::is_same_v<s::make_integer_sequence<int, 3>, s::integer_sequence<int, 0, 1, 2>>);
+    static_assert(s::is_same_v<decltype(s::to_underlying(signed_code::negative)), short>);
+    static_assert(noexcept(s::unreachable()) && s::is_same_v<decltype(s::unreachable()), void>);
+    if (select_sign(-seed) != -1 || select_sign(0) != 0 || select_sign(seed) != 1)
+        return 7;
+    if (!s::cmp_equal(0, 0U) || s::cmp_not_equal(0U, 0) || s::cmp_greater(-1, 0U) || s::cmp_greater_equal(-1, 0U) ||
+        s::cmp_less_equal(0U, -1) || s::cmp_less(0U, 0))
+        return 8;
+    int& old_value = value;
+    if (s::exchange(value, old_value) != -2 || value != -2)
+        return 9;
+    auto made = s::make_pair(value, 0U);
+    static_assert(s::is_same_v<decltype(made), s::pair<int, unsigned>>);
+    made.first = 11;
+    made.swap(made);
+    if (made.first != 11 || made.second != 0 || value != -2)
+        return 10;
+    if (!asc_stl_pair_piecewise_test::evaluate(seed))
+        return 11;
     return 0;
 }
 

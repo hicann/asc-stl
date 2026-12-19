@@ -29,7 +29,16 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(asc::std::is_enum_v<asc::std::align_val_t>);
     static_assert(asc::std::is_same_v<decltype(asc::std::destroying_delete), const asc::std::destroying_delete_t>);
     static_assert(asc::std::is_same_v<decltype(asc::std::nothrow), const asc::std::nothrow_t>);
+    static_assert(!asc::std::is_convertible_v<int, asc::std::align_val_t>);
+    static_assert(static_cast<__SIZE_TYPE__>(static_cast<asc::std::align_val_t>(alignof(record))) == alignof(record));
+    static_assert(asc::std::is_default_constructible_v<asc::std::destroying_delete_t> &&
+        !asc::std::is_constructible_v<asc::std::destroying_delete_t, int>);
+    static_assert(asc::std::is_default_constructible_v<asc::std::nothrow_t> &&
+        !asc::std::is_convertible_v<asc::std::destroying_delete_t, asc::std::nothrow_t>);
     alignas(record) unsigned char storage[sizeof(record)];
+    if (::operator new(0, static_cast<void*>(storage)) != storage ||
+        ::operator new[](0, static_cast<void*>(storage)) != storage)
+        return 4;
     auto* first = ::new (static_cast<void*>(storage)) record{2};
     first->~record();
     auto* second = ::new (static_cast<void*>(storage)) record{seed + 10};

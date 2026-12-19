@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_STRING_DEVICE_CHECKS_H
 
 #include <asc/std/string>
+#include <asc/std/utility>
 #include "../../../../support/inline_arena_allocator.h"
 
 #include "character_traits_checks.h"
@@ -30,6 +31,16 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     using traits = asc::std::char_traits<char>;
     using alloc = asc_stl_test::inline_arena_allocator<char>;
     using text = asc::std::basic_string<char, traits, alloc>;
+    static_assert(asc::std::is_same_v<typename text::allocator_type, alloc>);
+    namespace s = asc::std;
+    static_assert(s::is_same_v<text::iterator, char*> && !s::is_same_v<text::iterator, text::const_iterator>);
+    static_assert(
+        s::is_same_v<text::pointer, char*> && s::is_same_v<decltype(s::declval<text&>().data()), text::pointer>);
+    static_assert(
+        s::is_same_v<text::reference, char&> && s::is_same_v<decltype(s::declval<text&>()[0]), text::reference>);
+    static_assert(s::is_same_v<text::size_type, __SIZE_TYPE__> && text::size_type(-1) > 0);
+    static_assert(s::is_same_v<text::traits_type, traits> && s::is_same_v<text::traits_type::char_type, char>);
+    static_assert(s::is_same_v<text::value_type, char> && !s::is_same_v<text::value_type, unsigned char>);
     // Runtime character ranges reside in the same address space as the allocator's buffer.
     auto& state = asc_stl_test::start_inline_arena(workspace);
     char* suffix = static_cast<char*>(workspace) + sizeof(state);
@@ -62,6 +73,28 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         s = s.c_str() + 4;
         if (s.size() != 6 || traits::compare(s.data(), expected + 4, 7))
             return 3;
+        const auto capacity = s.capacity();
+        char* address = s.data();
+        const auto allocations = state.allocations;
+        s.reserve(capacity);
+        s.reserve(0);
+        if (s.data() != address || s.capacity() != capacity || state.allocations != allocations)
+            return 6;
+        s.clear();
+        if (c.begin() != c.end() || c.length() || c.get_allocator().state != &state || c.c_str()[0] != 0)
+            return 7;
+        if (&s.append(suffix + 2) != &s || &((s += suffix + 2) += char{}) != &s || s.size() != 1 || c.front() != 0 ||
+            c.back() != 0 || c.c_str()[1] != 0)
+            return 8;
+        s.push_back('q');
+        if (s.end() - s.begin() != 2 || c[0] != 0 || c[1] != 'q' || c.c_str()[2] != 0)
+            return 9;
+        s.clear();
+        if (s[0] != char{} || c[0] != char{})
+            return 10;
+        s.push_back('z');
+        if (s[s.size()] != char{} || c[c.size()] != char{} || c[0] != 'z')
+            return 11;
         s.clear();
         text empty{alloc(&state)};
         if (!s.empty() || !empty.empty() || s.c_str()[0] != 0 || empty.data()[0] != 0)

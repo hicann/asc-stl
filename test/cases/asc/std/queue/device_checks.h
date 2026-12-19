@@ -21,9 +21,64 @@
 #include "../../../../support/fixed_sequence.h"
 
 namespace asc_stl_test_queue {
+struct heap_order {
+    bool smallest_first;
+    CANN_ASC_STL_API bool operator()(int a, int b) const
+    {
+        return smallest_first ? a > b : a < b;
+    }
+};
+
+CANN_ASC_STL_API int repeated_values(int seed)
+{
+    using sequence = asc_stl_test::fixed_sequence<int, 8>;
+    using heap_type = asc::std::priority_queue<int, sequence, heap_order>;
+    sequence source;
+    source.push_back(seed);
+    source.push_back(-seed);
+    heap_type low(heap_order{true}, source), high(heap_order{false});
+    const int duplicate = -seed;
+    low.push(duplicate);
+    low.push(seed + 1);
+    low.emplace(0);
+    if (source.size() != 2 || low.size() != 5 || low.top() != -seed || !high.empty())
+        return 1;
+    low.swap(high);
+    // high now holds the minimum-first comparator together with its heap.
+    high.emplace(-seed - 1);
+    const int expected[] = {-seed - 1, -seed, -seed, 0, seed, seed + 1};
+    for (int i = 0; i != 6; ++i) {
+        if (high.empty() || high.top() != expected[i] || high.size() != static_cast<unsigned>(6 - i))
+            return 2;
+        high.pop();
+    }
+    if (!high.empty() || high.size() != 0 || !low.empty())
+        return 3;
+    asc::std::queue<int, sequence> fifo(static_cast<sequence&&>(source)), other;
+    fifo.push(duplicate);
+    fifo.push(seed + 1);
+    int& newest = fifo.emplace(0);
+    if (&newest != &fifo.back() || &fifo.front() == &fifo.back())
+        return 4;
+    newest = seed + 2;
+    fifo.swap(other);
+    const auto& read = other;
+    const int in_order[] = {seed, -seed, -seed, seed + 1, seed + 2};
+    for (int i = 0; i != 5; ++i) {
+        if (read.front() != in_order[i] || read.back() != seed + 2 || read.size() != static_cast<unsigned>(5 - i))
+            return 5;
+        if (i == 4 && &read.front() != &read.back())
+            return 6;
+        other.pop();
+    }
+    return fifo.empty() && other.empty() && other.size() == 0 ? 0 : 7;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using sequence = asc_stl_test::fixed_sequence<int, 8>;
+    if (int status = repeated_values(seed))
+        return 10 + status;
     using adaptor = asc::std::queue<int, sequence>;
     sequence input;
     input.push_back(seed - 2);

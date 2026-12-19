@@ -59,6 +59,20 @@ CANN_ASC_STL_API int check_layout(int seed)
     if (aligned.offset(raw, 3) != raw + 3 || &weak.access(raw, 5) != raw + 5 || ordinary.offset(raw, 2) != raw + 2 ||
         &cv.access(raw, 6) != raw + 6)
         return 2;
+    static_assert(!s::is_constructible_v<s::aligned_accessor<int, 32>, s::aligned_accessor<int, 16>>);
+    static_assert(!s::is_constructible_v<s::default_accessor<int>, s::default_accessor<const int>>);
+    static_assert(s::dynamic_extent == static_cast<s::size_t>(-1) && s::dextents<int, 0>::rank() == 0);
+    static_assert(s::is_same_v<s::dextents<int, 2>, s::extents<int, s::dynamic_extent, s::dynamic_extent>>);
+    aligned.access(raw, 0) = seed;
+    s::default_accessor<int> mutable_access;
+    mutable_access.access(raw, 27) = seed + 1;
+    if (weak.access(raw, 0) != seed || cv.access(raw, 27) != seed + 1 || aligned.offset(raw, 0) != raw ||
+        aligned.offset(raw, 28) != raw + 28 || mutable_access.offset(raw, 0) != raw ||
+        mutable_access.offset(raw, 28) != raw + 28)
+        return 7;
+    const s::extents<int, 0, s::dynamic_extent> no_rows(seed);
+    if (no_rows.extent(0) != 0 || no_rows.extent(1) != seed)
+        return 8;
     using dyn = s::dextents<unsigned, 2>;
     using partial = s::extents<unsigned, 3, s::dynamic_extent>;
     s::array<int, 2> shape{{3, seed}};

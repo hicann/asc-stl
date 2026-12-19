@@ -30,6 +30,31 @@ struct digits {
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using asc::std::swap;
+    namespace s = asc::std;
+    auto empty = s::tuple_cat();
+    s::tuple<> other_empty;
+    if (!(empty == other_empty) || empty != other_empty || empty < other_empty || empty > other_empty ||
+        !(empty <= other_empty) || !(empty >= other_empty) || s::apply([seed]() { return seed; }, empty) != seed ||
+        s::make_from_tuple<int>(empty) != 0)
+        return 7;
+    empty.swap(other_empty);
+    using pair = s::tuple<int, short>;
+    static_assert(s::is_same_v<typename s::tuple_element<0, const pair>::type, const int> &&
+        s::is_same_v<s::tuple_element_t<1, const pair>, const short>);
+    static_assert(s::tuple_size_v<const pair> == 2 && s::tuple_size_v<decltype(empty)> == 0);
+    int referent = seed;
+    const auto captured = s::make_tuple(referent);
+    auto forwarded = s::forward_as_tuple(referent, s::move(referent));
+    static_assert(s::is_same_v<decltype(forwarded), s::tuple<int&, int&&>>);
+    s::get<0>(forwarded) = seed + 1;
+    if (s::get<1>(forwarded) != seed + 1 || s::get<0>(captured) != seed)
+        return 8;
+    pair low(0, 9), high(1, -9);
+    if (!(low < high && low <= high && high > low && high >= low) || low == high || !(low != high))
+        return 9;
+    low.swap(high);
+    if (s::get<0>(low) != 1 || s::get<1>(low) != -9 || s::get<0>(high) != 0 || s::get<1>(high) != 9)
+        return 10;
     static_assert(asc::std::tuple_size_v<decltype(asc::std::tuple_cat())> == 0);
     asc::std::tuple<const int, short, int*> defaults;
     if (asc::std::get<0>(defaults) != 0 || asc::std::get<1>(defaults) != 0 || asc::std::get<2>(defaults) != nullptr)

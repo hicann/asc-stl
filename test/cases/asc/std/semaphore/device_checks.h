@@ -25,10 +25,14 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using counting = asc::std::counting_semaphore<7>;
     static_assert(counting::max() >= 7);
+    static_assert(asc::std::binary_semaphore::max() >= 1);
     auto* slots = static_cast<counting*>(workspace);
     ::new (static_cast<void*>(slots)) counting(0);
     if (slots->try_acquire())
         return 1;
+    slots->release(0);
+    if (slots->try_acquire())
+        return 5;
     slots->release(seed);
     for (int i = 0; i < 7; ++i)
         if (!slots->try_acquire())
@@ -37,6 +41,16 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         return 3;
     slots->release();
     slots->acquire();
+    if (slots->try_acquire())
+        return 6;
+    slots->~counting();
+    ::new (static_cast<void*>(slots)) counting(counting::max());
+    for (long long i = 0; i < counting::max(); ++i) {
+        if (!slots->try_acquire())
+            return 8;
+    }
+    if (slots->try_acquire())
+        return 9;
     slots->~counting();
     using binary = asc::std::binary_semaphore;
     auto* one = static_cast<binary*>(workspace);
@@ -45,6 +59,8 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         return 4;
     one->release();
     one->acquire();
+    if (one->try_acquire())
+        return 7;
     one->~binary();
     return 0;
 }

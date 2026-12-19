@@ -31,6 +31,16 @@ struct sum {
     }
 };
 
+struct tracked {
+    int* destructions;
+    CANN_ASC_STL_API explicit tracked(int* count) : destructions(count)
+    {}
+    CANN_ASC_STL_API ~tracked()
+    {
+        ++*destructions;
+    }
+};
+
 template <class T>
 using single_variant = asc::std::variant<T>;
 
@@ -43,6 +53,32 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(asc::std::is_same_v<asc::std::variant_alternative_t<1, choice>, short>);
     static_assert(asc::std::variant_npos == static_cast<asc::std::size_t>(-1));
     static_assert(asc_stl_copy_test::check_traits<single_variant>());
+    using one = asc::std::variant<short>;
+    static_assert(asc::std::variant_size<const volatile one>::value == 1 && asc::std::variant_size_v<const one> == 1);
+    static_assert(asc::std::is_same_v<typename asc::std::variant_alternative<0, const one>::type, const short>);
+    static_assert(asc::std::is_same_v<asc::std::variant_alternative_t<1, volatile choice>, volatile short>);
+    choice left(seed), right(seed - 1);
+    if (left == right || !(left != right) || left < right || left <= right || !(left > right && left >= right))
+        return 10;
+    left = right;
+    if (!(left == right && left <= right && left >= right) || left < right || left > right ||
+        asc::std::holds_alternative<short>(left) || left.index() == asc::std::variant_npos)
+        return 11;
+    left = static_cast<short>(seed);
+    const auto* assigned = asc::std::get_if<short>(&left);
+    if (left.index() != 1 || left.valueless_by_exception() || assigned == nullptr || *assigned != seed)
+        return 12;
+    int destroyed = 0;
+    {
+        using lifetime = asc::std::variant<int, tracked>;
+        lifetime value(asc::std::in_place_index<1>, &destroyed);
+        value.emplace<0>(seed);
+        if (destroyed != 1 || value.valueless_by_exception())
+            return 13;
+        value.emplace<1>(&destroyed);
+    }
+    if (destroyed != 2)
+        return 14;
     choice first(seed - 3), second(asc::std::in_place_index<1>, static_cast<short>(-2));
     choice* no_value = nullptr;
     if (asc::std::get_if<int>(no_value) || asc::std::get_if<1>(&first) || !asc::std::holds_alternative<short>(second) ||

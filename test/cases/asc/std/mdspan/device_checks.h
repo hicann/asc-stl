@@ -21,9 +21,92 @@
 
 #include "layout_checks.h"
 
+#include "support/deduced_shapes.h"
+
 namespace asc_stl_test_mdspan {
+CANN_ASC_STL_API bool slice_boundaries(int seed)
+{
+    namespace s = ::asc::std;
+    int values[] = {seed, 0, 0, -seed, seed + 1};
+    using one_axis = s::dextents<int, 1>;
+    s::mdspan<int, one_axis> line(values, 5);
+    const s::strided_slice<int, int, int> one_element{3, 2, 4};
+    const auto slice_shape = s::submdspan_extents(line.extents(), one_element);
+    const auto one = s::submdspan(line, one_element);
+    if (slice_shape.extent(0) != 1 || one.extents() != slice_shape || one.stride(0) != 1 || &one[0] != values + 3 ||
+        one[0] != -seed)
+        return false;
+    const auto every_other = s::submdspan(line, s::strided_slice<int, int, int>{0, 5, 2});
+    if (every_other.extent(0) != 3 || every_other.stride(0) != 2 || &every_other[2] != values + 4)
+        return false;
+    const s::pair<int, int> last{5, 5};
+    const auto none = s::submdspan_mapping(line.mapping(), last);
+    const auto empty = s::submdspan(line, last);
+    if (none.offset != 5 || none.mapping.required_span_size() != 0 || !empty.empty() ||
+        empty.data_handle() != values + 5)
+        return false;
+    const auto whole = s::submdspan(line, s::full_extent);
+    if (whole.data_handle() != values || whole.size() != 5 || &whole[4] != values + 4)
+        return false;
+
+    using shape = s::extents<int, 2, 2>;
+    using padded = s::mdspan<int, shape, s::layout_stride>;
+    s::array<int, 2> wide{{3, 1}}, tight{{2, 1}};
+    padded with_gap(values, s::layout_stride::mapping<shape>(shape{}, wide));
+    const padded without_gap(values, s::layout_stride::mapping<shape>(shape{}, tight));
+    if (with_gap.is_exhaustive() || !without_gap.is_exhaustive() || !with_gap.is_unique() || !with_gap.is_strided() ||
+        with_gap.stride(0) != 3 || with_gap.mapping().required_span_size() != 5)
+        return false;
+    if (&(with_gap = without_gap) != &with_gap || !with_gap.is_exhaustive() || with_gap.stride(0) != 2)
+        return false;
+    s::array<int, 2> corner{{1, 1}};
+    if (&with_gap[corner] != values + 3 || &with_gap.accessor().access(with_gap.data_handle(), 3) != values + 3)
+        return false;
+    s::mdspan<int, s::extents<int>> scalar(values);
+    s::array<int, 0> indices{};
+    return scalar.rank() == 0 && scalar.rank_dynamic() == 0 && scalar.size() == 1 && !scalar.empty() &&
+        &scalar[indices] == values;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    namespace s = asc::std;
+    using aligned = s::aligned_accessor<const int, 32>;
+    using plain = s::default_accessor<int>;
+    using read_only = s::default_accessor<const int>;
+    using shape_type = s::extents<short, 2, s::dynamic_extent>;
+    using view_type = s::mdspan<const int, shape_type, s::layout_left, aligned>;
+    static_assert(
+        aligned::byte_alignment == 32 && s::aligned_accessor<int, alignof(int)>::byte_alignment == alignof(int));
+    static_assert(s::is_same_v<aligned::data_handle_type, const int*>);
+    static_assert(s::is_same_v<aligned::element_type, const int>);
+    static_assert(s::is_same_v<aligned::offset_policy, read_only>);
+    static_assert(s::is_same_v<aligned::reference, const int&>);
+    static_assert(s::is_same_v<plain::data_handle_type, int*>);
+    static_assert(s::is_same_v<read_only::element_type, const int>);
+    static_assert(s::is_same_v<plain::offset_policy, plain>);
+    static_assert(s::is_same_v<read_only::reference, const int&>);
+    static_assert(s::is_same_v<shape_type::index_type, short>);
+    static_assert(s::is_same_v<shape_type::rank_type, s::size_t>);
+    static_assert(s::is_same_v<shape_type::size_type, unsigned short>);
+    static_assert(s::is_same_v<view_type::accessor_type, aligned>);
+    static_assert(s::is_same_v<view_type::data_handle_type, const int*>);
+    static_assert(s::is_same_v<view_type::element_type, const int>);
+    static_assert(s::is_same_v<view_type::extents_type, shape_type>);
+    static_assert(s::is_same_v<view_type::index_type, short>);
+    static_assert(s::is_same_v<view_type::layout_type, s::layout_left>);
+    static_assert(s::is_same_v<view_type::mapping_type, s::layout_left::mapping<shape_type>>);
+    static_assert(s::is_same_v<view_type::rank_type, s::size_t>);
+    static_assert(s::is_same_v<view_type::reference, const int&>);
+    static_assert(s::is_same_v<view_type::size_type, unsigned short>);
+    static_assert(s::is_same_v<view_type::value_type, int>);
+    static_assert(s::is_same_v<s::dims<0, short>, s::extents<short>> && s::dims<2, short>::rank_dynamic() == 2);
+    static_assert(s::is_same_v<decltype(s::full_extent), const s::full_extent_t> &&
+        !s::is_constructible_v<s::full_extent_t, int>);
+    if (!slice_boundaries(seed))
+        return 30;
+    if (int result = check_deduced_shapes())
+        return 20 + result;
     if (int result = check_layout(seed))
         return 20 + result;
     using shape = asc::std::dextents<int, 2>;

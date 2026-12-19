@@ -124,6 +124,22 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_special_values(float tw
     return 0;
 }
 
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_exp_axes(int seed)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
+    const float real_input = static_cast<float>(seed - 7);
+    const float angle_scale = static_cast<float>(seed - 6);
+    const z zero_axis = s::exp(z(real_input, -0.0F));
+    const z opposite = s::exp(z(real_input, angle_scale * 0x1.921fb6p+1F));
+    const z quarter_turn = s::exp(z(angle_scale * 0x1.62e43p-1F, angle_scale * 0x1.921fb6p+0F));
+    if (zero_axis.real() != 1.0F || zero_axis.imag() != 0.0F || !s::signbit(zero_axis.imag()) ||
+        !near_principal(opposite.real(), -1.0F) || !near_principal(opposite.imag(), 0.0F) ||
+        !near_principal(quarter_turn.real(), 0.0F) || !near_principal(quarter_turn.imag(), 2.0F))
+        return false;
+    return true;
+}
+
 CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_sqrt_cut(float negative)
 {
     namespace s = ::asc::std;
@@ -181,6 +197,10 @@ CANN_ASC_STL_API int check(int seed = 7)
     vol.imag(-two);
     if (vol.real() != two || vol.imag() != -two || value != z(-2, 2))
         return 5;
+    static_assert(s::tuple_size<z>::value == 2 && s::is_same_v<s::tuple_element_t<1, z>, float>);
+    static_assert(s::is_same_v<decltype(s::get<0>(s::declval<const z&&>())), const float&&>);
+    if (!check_exp_axes(seed))
+        return 38;
     s::get<0>(value) = two;
     const z frozen = value;
     if (s::get<1>(frozen) != two || s::get<0>(z(two, 4)) != two || s::get<1>(static_cast<const z&&>(frozen)) != two)

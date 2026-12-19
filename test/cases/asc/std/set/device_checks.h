@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_SET_DEVICE_CHECKS_H
 
 #include <asc/std/set>
+#include <asc/std/type_traits>
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_set {
@@ -32,7 +33,11 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::set<int, ascending, allocator>;
+    static_assert(asc::std::is_same_v<typename table::size_type, __SIZE_TYPE__>);
     using value = typename table::value_type;
+    using iter = typename table::iterator;
+    static_assert(asc::std::is_same_v<value, int>);
+    static_assert(!asc::std::is_assignable_v<decltype(*asc::std::declval<iter&>()), value>);
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{ascending{}, allocator(&state)};
@@ -45,7 +50,7 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
             auto duplicate = a.insert(static_cast<int>(k));
             if (!inserted.second || duplicate.second || inserted.first != duplicate.first || a.count(k) != 1)
                 return 2;
-            if (*inserted.first != k || *duplicate.first != k)
+            if (*inserted.first != k || *duplicate.first != k || a.find(k) != inserted.first)
                 return 3;
         }
         unsigned visited = 0;
@@ -70,6 +75,16 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         target.clear();
         if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
             return 11;
+        const int freed = state.deallocations;
+        target.clear();
+        if (state.deallocations != freed || target.size() != 0)
+            return 13;
+        const auto only = target.insert(-seed);
+        if (!only.second || target.size() != 1 || target.find(-seed) != target.begin() || target.count(seed + 1) != 0)
+            return 14;
+        auto it = target.begin();
+        if (*it != -seed || ++it != target.end())
+            return 15;
     }
     return state.allocations == state.deallocations ? 0 : 12;
 }
