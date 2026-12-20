@@ -41,6 +41,7 @@ class transform_iterator;
 
 ## Constraints
 
+- Bind a valid range before accessing the underlying iterator. Assertions diagnose attempts to read unbound iterator state.
 Reads are stable and do not consume the callable or input. Referents must remain valid. Navigation follows the base; the legacy category stays input, independently of the C++20 concept.
 
 Supports C++17 and C++20. Stored callables are copyable; borrowed objects remain alive. Compare positions only in the same logical sequence. constexpr and conditional noexcept follow actual operations; internal constraint parameters and conditional exception specifications are omitted below.

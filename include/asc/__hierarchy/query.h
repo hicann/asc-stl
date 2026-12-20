@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___HIERARCHY_QUERY_H
 #define CANN_ASC_STL_ASC___HIERARCHY_QUERY_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -88,7 +89,9 @@
         // 2^64 is outside every supported launch configuration.
         CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr unsigned long long count() const noexcept
         {
-            return static_cast<unsigned long long>(x) * y * z;
+            const auto xy = static_cast<unsigned long long>(x) * y;
+            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(z == 0 || xy <= ~0ULL / z, "extent3d count overflow");
+            return xy * z;
         }
         CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr bool operator==(extent3d other) const noexcept
         {

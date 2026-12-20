@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___CMATH_INTEGER_H
 #define CANN_ASC_STL_ASC___CMATH_INTEGER_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -49,14 +50,13 @@ inline constexpr bool cmath_integer_v =
 template <class T>
 using cmath_integer_t = ::asc::std::enable_if_t<cmath_integer_v<T>, int>;
 
-// A violated precondition is not a core constant expression. No runtime
-// termination behavior is promised (Device trap may require unavailable abort).
-// Runtime validity is the caller's contract, not a generated error-handling path.
+// Invalid constant expressions must be rejected even when runtime checks are off.
 CANN_ASC_STL_API constexpr void cmath_require(bool condition) noexcept
 {
     if (::asc::std::__default_is_constant_evaluated() && !condition) {
         __builtin_unreachable();
     }
+    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(condition, "invalid integer math argument or unrepresentable result");
 }
 
 template <class T>
@@ -73,10 +73,8 @@ CANN_ASC_STL_API constexpr void cmath_division_domain(T a, T b) noexcept
 template <class T>
 CANN_ASC_STL_API constexpr T cmath_product(T a, T b) noexcept
 {
-    // Final representability is a runtime precondition. Checking it here is
-    // only needed to reject invalid constant expressions; valid runtime powers
-    // need no extra 64-bit divisions beyond their actual multiplications.
-    if (::asc::std::__default_is_constant_evaluated()) {
+    // Overflow checks use additional divisions. Compile them out on the fast path.
+    if (CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED || ::asc::std::__default_is_constant_evaluated()) {
         constexpr T highest = ::asc::std::numeric_limits<T>::max();
         if constexpr (::asc::std::is_signed_v<T>) {
             constexpr T lowest = ::asc::std::numeric_limits<T>::min();

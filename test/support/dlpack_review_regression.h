@@ -21,12 +21,28 @@
 
 #if defined(CANN_ASC_STL_HAS_DLPACK) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 namespace asc_stl_dlpack_review {
+using extents_type = asc::std::dextents<asc::std::size_t, 1>;
+using mapping_type = asc::layout_stride_relaxed::mapping<extents_type>;
+
+inline bool check_broadcast(int* values, asc::dlpack_tensor<1>& exported)
+{
+    if constexpr (sizeof(asc::std::size_t) == 8) {
+        // Zero stride broadcasts one valid value over a shape too large for DLPack.
+        const mapping_type huge(extents_type(static_cast<asc::std::size_t>(-1)), asc::steps<1>(0));
+        if (huge.required_span_size() != 1 || huge.is_unique())
+            return false;
+        asc::host_mdspan<int, extents_type, asc::layout_stride_relaxed> broadcast(values, huge);
+        if (asc::to_dlpack_tensor(broadcast, kDLCPU, 0, exported) || exported.get().data != values + 4 ||
+            exported.get().shape[0] != 3)
+            return false;
+    }
+    return true;
+}
+
 inline bool evaluate()
 {
     int values[6] = {10, 20, 30, 40, 50, 60};
-    using extents_type = asc::std::dextents<asc::std::size_t, 1>;
     const extents_type extents(3);
-    using mapping_type = asc::layout_stride_relaxed::mapping<extents_type>;
     mapping_type mapping(extents, asc::steps<1>(1), 2);
     asc::host_mdspan<int, extents_type, asc::layout_stride_relaxed> offset(values, mapping);
     asc::dlpack_tensor<1> exported;
@@ -51,7 +67,16 @@ inline bool evaluate()
     asc::gm_mdspan<int, extents_type, asc::layout_stride_relaxed> gm;
     if (!asc::to_gm_mdspan<int, 1>(tensor, gm) || gm[0] != 50 || gm[2] != 30)
         return false;
+    tensor.data = reinterpret_cast<unsigned char*>(values) + 1;
+    const int* gm_retained = gm.data_handle();
+    if (asc::to_gm_mdspan<int, 1>(tensor, gm) || gm.data_handle() != gm_retained)
+        return false;
     tensor.device.device_type = kDLCPU;
+    if (asc::to_host_mdspan<int, 1>(tensor, reversed) || reversed[0] != 50)
+        return false;
+    tensor.data = values + 4;
+    if (!check_broadcast(values, exported))
+        return false;
     shape[0] = 3;
     strides[0] = __PTRDIFF_MAX__;
     const int* retained = reversed.data_handle();

@@ -16,6 +16,7 @@
 
 #include <asc/std/bit>
 #include <asc/std/cmath>
+#include <asc/std/limits>
 
 #include <climits>
 #include <cmath>
@@ -150,8 +151,34 @@ bool floating_contracts()
     return check_floating<float>() && check_floating<double>() && check_floating<long double>();
 }
 
-int main()
+static int check_precondition(const char* name)
 {
+    volatile int zero = 0;
+    volatile int largest = (asc::std::numeric_limits<int>::max)();
+    float output = 0;
+    if (name[0] == 'v')
+        return asc::integer_pow(3, 4) == 81 && asc::ceil_div(largest, 1) == largest ? 0 : 1;
+    if (!CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED)
+        return 2;
+    switch (name[0]) {
+        case 'd':
+            return asc::ceil_div(3, zero);
+        case 'r':
+            return asc::round_up(largest, 2);
+        case 'p':
+            return asc::integer_pow(largest, 2);
+        case 's':
+            asc::sincos(1.0f, &output, &output);
+            return 0;
+        default:
+            return 2;
+    }
+}
+
+int main(int argc, char** argv)
+{
+    if (argc == 2)
+        return check_precondition(argv[1]);
     if (asc_stl_cmath_test::evaluate(~0ULL, -7) != 0)
         return 1;
     if (!floating_contracts())

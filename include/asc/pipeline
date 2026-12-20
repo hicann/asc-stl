@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_PIPELINE
 #define CANN_ASC_STL_ASC_PIPELINE
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -51,6 +52,7 @@ class pipeline_ref {
 public:
     CANN_ASC_STL_DEVICE_API explicit pipeline_ref(pipeline_event_id load_event, pipeline_event_id store_event) noexcept
     {
+        CANN_ASC_STL_DETAIL_PRECONDITION(load_event < 4 && store_event < 4, "pipeline event out of range");
         state_.stages = 1;
         state_.load_events[0] = load_event;
         state_.store_events[0] = store_event;
@@ -65,6 +67,10 @@ public:
     CANN_ASC_STL_DEVICE_API pipeline_ref(pipeline_event_id load_event0, pipeline_event_id store_event0,
         pipeline_event_id load_event1, pipeline_event_id store_event1) noexcept
     {
+        CANN_ASC_STL_DETAIL_PRECONDITION(load_event0 < 4 && store_event0 < 4 && load_event1 < 4 && store_event1 < 4 &&
+                load_event0 != store_event0 && load_event0 != load_event1 && load_event0 != store_event1 &&
+                store_event0 != load_event1 && store_event0 != store_event1 && load_event1 != store_event1,
+            "two-stage pipeline requires four distinct events in [0, 3]");
         state_.stages = 2;
         state_.load_events[0] = load_event0;
         state_.store_events[0] = store_event0;
@@ -190,6 +196,11 @@ CANN_ASC_STL_DEVICE_API void copy_async(
 {
     static_assert(detail::is_pipeline_copy_element<T>::value,
         "copy_async supports the approved int8/uint8/int16/uint16/int32/uint32/float element set only");
+    CANN_ASC_STL_DETAIL_PRECONDITION(destination.size() >= source.size() && source.size() <= ~0U / sizeof(T),
+        "copy_async requires a sufficient destination and a representable byte count");
+    CANN_ASC_STL_DETAIL_PRECONDITION(reinterpret_cast<unsigned long long>(source.data()) % 32 == 0 &&
+            reinterpret_cast<unsigned long long>(destination.data()) % 32 == 0,
+        "copy_async addresses must be 32-byte aligned");
     // The source determines the transfer length; extra destination capacity
     // must not cause a read beyond the source view.
     (void)pipeline.load_event(stage);
@@ -202,6 +213,11 @@ CANN_ASC_STL_DEVICE_API void copy_async(
 {
     static_assert(detail::is_pipeline_copy_element<T>::value,
         "copy_async supports the approved int8/uint8/int16/uint16/int32/uint32/float element set only");
+    CANN_ASC_STL_DETAIL_PRECONDITION(destination.size() >= source.size() && source.size() <= ~0U / sizeof(T),
+        "copy_async requires a sufficient destination and a representable byte count");
+    CANN_ASC_STL_DETAIL_PRECONDITION(reinterpret_cast<unsigned long long>(source.data()) % 32 == 0 &&
+            reinterpret_cast<unsigned long long>(destination.data()) % 32 == 0,
+        "copy_async addresses must be 32-byte aligned");
     detail::pipeline_copy_ub2gm<T>(
         pipeline.store_event(stage), destination.data(), source.data(), static_cast<unsigned int>(source.size_bytes()));
 }

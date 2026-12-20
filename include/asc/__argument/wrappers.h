@@ -17,6 +17,8 @@
 #ifndef CANN_ASC_STL_ASC___ARGUMENT_WRAPPERS_H
 #define CANN_ASC_STL_ASC___ARGUMENT_WRAPPERS_H
 
+#include <asc/__detail/precondition.h>
+#include <asc/std/__type_traits/is_arithmetic.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -48,6 +50,7 @@ struct no_bounds_state {
 
 template <auto LowerBound, auto UpperBound>
 struct static_bounds_state {
+    static_assert(LowerBound <= UpperBound, "lower bound must not exceed upper bound");
     static constexpr bool bounded = true;
     static constexpr auto lower = LowerBound;
     static constexpr auto upper = UpperBound;
@@ -60,7 +63,11 @@ struct runtime_bounds_state {
     T upper{};
 
     CANN_ASC_STL_API constexpr runtime_bounds_state(T low, T high) noexcept : lower(low), upper(high)
-    {}
+    {
+        if constexpr (::asc::std::is_arithmetic_v<T>) {
+            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(lower <= upper, "lower bound exceeds upper bound");
+        }
+    }
 };
 
 template <auto Value>

@@ -62,6 +62,7 @@ template<class T> constexpr asc::std::size_t block_collective_workspace_bytes(as
 
 ## Constraints
 
+- Assertions check the thread count range and divisibility by 32 before computing the byte count.
 - T can only be int32_t, uint32_t, or float.
 - thread_count must be a multiple of 32 and within the range [32, 1024].
 

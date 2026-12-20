@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___TENSOR_COPY_DESCRIPTOR_H
 #define CANN_ASC_STL_ASC___TENSOR_COPY_DESCRIPTOR_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -213,14 +214,11 @@ public:
         return extents_[Rank - 1] + left_padding_[Rank - 1] + right_padding_[Rank - 1];
     }
 
-    // A dimension outside [0, Rank) is a caller precondition violation the
-    // no-status vocabulary reports nowhere: the write is silently skipped,
-    // exactly as the registered dynamic-violation contract prescribes.
-    // make_tensor_copy_descriptor is the sanctioned bulk writer and never
-    // crosses the bound.
+    // Unchecked builds retain the defensive no-op on a bad dimension.
     CANN_ASC_STL_API constexpr void set_dimension(unsigned dimension, size_type extent_value, size_type source_stride,
         size_type destination_stride, size_type left_pad, size_type right_pad) noexcept
     {
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(dimension < Rank, "tensor copy dimension out of range");
         if (dimension < Rank) {
             extents_[dimension] = extent_value;
             source_strides_[dimension] = source_stride;

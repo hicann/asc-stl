@@ -5844,7 +5844,7 @@
     ],
     "required_headers": [
       "asc/simd_types",
-      "asc/__memory/spans.h"
+      "asc/__memory/vector_access.h"
     ],
     "sdk": "asc"
   },

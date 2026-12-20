@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___ITERATOR_SUPPORT_H
 #define CANN_ASC_STL_ASC___ITERATOR_SUPPORT_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -49,12 +50,9 @@ inline constexpr bool stored_callable_v = ::asc::std::is_copy_constructible_v<::
 
 CANN_ASC_STL_API constexpr void require(bool condition) noexcept
 {
+    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(condition, "invalid iterator operation or offset");
     if (!condition) {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
         CANN_ASC_STL_DETAIL_BUILTIN_ASSUME_UNREACHABLE();
-#else
-        CANN_ASC_STL_DETAIL_BUILTIN_TRAP();
-#endif
     }
 }
 
@@ -200,10 +198,12 @@ public:
     }
     CANN_ASC_STL_API constexpr T& get() noexcept
     {
+        require(bound());
         return *value_;
     }
     CANN_ASC_STL_API constexpr const T& get() const noexcept
     {
+        require(bound());
         return *value_;
     }
 

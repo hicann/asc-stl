@@ -97,6 +97,7 @@ float block_reduce_min(asc::block_collective_workspace<float> workspace, float v
 
 ## 约束说明
 
+- 开启断言时，先检查线程数为 `[32, 1024]` 内的 32 的倍数，并检查工作区至少能容纳每个 Warp 的一个元素。
 - 仅可在AI Core SIMT编程中调用。
 - 同一block的所有线程以相同顺序会合调用；总线程数必须为32的正整数倍。
 - 工作区来自该block的动态共享UB，至少包含thread_count()/32个T，且调用期间不得被其他并发操作复用。

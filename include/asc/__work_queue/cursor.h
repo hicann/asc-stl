@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___WORK_QUEUE_CURSOR_H
 #define CANN_ASC_STL_ASC___WORK_QUEUE_CURSOR_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -64,6 +65,21 @@ CANN_ASC_STL_API constexpr __UINT64_TYPE__ work_saturating_stop(
     return current > maximum - grain_size ? maximum : current + grain_size;
 }
 
+CANN_ASC_STL_API bool finish_work_claim(__UINT64_TYPE__ current, __UINT64_TYPE__ grain_size, __UINT64_TYPE__ end,
+    __UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
+{
+    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+        grain_size > 0 && !work_uint64_less(~static_cast<__UINT64_TYPE__>(0) - grain_size, current),
+        "invalid cursor increment");
+    if (!work_uint64_less(current, end)) {
+        return false;
+    }
+    claimed_begin = current;
+    const __UINT64_TYPE__ claimed_stop = work_saturating_stop(current, grain_size);
+    claimed_end = work_uint64_less(claimed_stop, end) ? claimed_stop : end;
+    return true;
+}
+
 // Caller-owned global-memory work cursor for dynamic work claiming.  The cell
 // must live in caller-owned GM storage; a claim advances the cursor by the
 // grain size with a relaxed fetch-add and is then clamped to the end bound.
@@ -88,13 +104,7 @@ struct work_cursor {
 #else
         const __UINT64_TYPE__ current = __atomic_fetch_add(&next, grain_size, __ATOMIC_RELAXED);
 #endif
-        if (!work_uint64_less(current, end)) {
-            return false;
-        }
-        claimed_begin = current;
-        const __UINT64_TYPE__ claimed_stop = work_saturating_stop(current, grain_size);
-        claimed_end = work_uint64_less(claimed_stop, end) ? claimed_stop : end;
-        return true;
+        return finish_work_claim(current, grain_size, end, claimed_begin, claimed_end);
     }
 };
 
@@ -109,13 +119,7 @@ CANN_ASC_STL_DEVICE_API bool work_cursor_try_claim(__gm__ work_cursor* cursor, _
     __UINT64_TYPE__ end, __UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
 {
     const __UINT64_TYPE__ current = asc_atomic_add(&cursor->next, grain_size);
-    if (!work_uint64_less(current, end)) {
-        return false;
-    }
-    claimed_begin = current;
-    const __UINT64_TYPE__ claimed_stop = work_saturating_stop(current, grain_size);
-    claimed_end = work_uint64_less(claimed_stop, end) ? claimed_stop : end;
-    return true;
+    return finish_work_claim(current, grain_size, end, claimed_begin, claimed_end);
 }
 #endif
 

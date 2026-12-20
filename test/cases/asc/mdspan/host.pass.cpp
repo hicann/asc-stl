@@ -17,6 +17,17 @@
 #include "../../../support/w09_w10_semantics.h"
 #include "../../../support/dlpack_review_regression.h"
 
+constexpr bool check_relaxed_bounds()
+{
+    using dims = asc::std::extents<unsigned, 2>;
+    using layout = asc::layout_stride_relaxed::mapping<dims, asc::steps<1, int>, int>;
+    const layout backward(dims{}, asc::steps<1, int>(-1), 1);
+    const layout wide(dims{}, asc::steps<1, int>(__INT_MAX__));
+    return backward(1) == 0 && backward.stride(0) == -1 && backward.required_span_size() == 2 &&
+        wide.required_span_size() == static_cast<unsigned>(__INT_MAX__) + 1u;
+}
+static_assert(check_relaxed_bounds());
+
 int main()
 {
     const int core = asc_stl_w09_w10_test::evaluate_extension_mdspan();

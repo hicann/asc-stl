@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_WORK_QUEUE
 #define CANN_ASC_STL_ASC_WORK_QUEUE
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -111,7 +112,11 @@ public:
         : cursor_(&cursor),
           end_(static_cast<Index>(cursor.end)),
           grain_(cursor.grain_size > 0 ? static_cast<Index>(cursor.grain_size) : Index(1))
-    {}
+    {
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+            end_ == cursor.end && (cursor.grain_size == 0 || grain_ == cursor.grain_size),
+            "work queue bound or grain does not fit Index");
+    }
     CANN_ASC_STL_API constexpr work_queue_ref(work_cursor& cursor, Index end, Index grain_size) noexcept
         : cursor_(&cursor), end_(end), grain_(grain_size > 0 ? grain_size : Index(1))
     {}
@@ -172,11 +177,13 @@ CANN_ASC_STL_API bool acquire_work(work_cursor* cursor, Index end, Index grain_s
 #else
     const __UINT64_TYPE__ current = __atomic_fetch_add(&cursor->next, grain, __ATOMIC_RELAXED);
 #endif
+    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+        !detail::work_uint64_less(~static_cast<__UINT64_TYPE__>(0) - grain, current), "work cursor overflow");
     if (!detail::work_uint64_less(current, bound)) {
         chunk = work_chunk<Index>();
         return false;
     }
-    const __UINT64_TYPE__ claimed_stop = current + grain;
+    const __UINT64_TYPE__ claimed_stop = detail::work_saturating_stop(current, grain);
     const __UINT64_TYPE__ claimed_end = detail::work_uint64_less(claimed_stop, bound) ? claimed_stop : bound;
     chunk = work_chunk<Index>(static_cast<Index>(current), static_cast<Index>(claimed_end));
     return true;
@@ -198,11 +205,13 @@ CANN_ASC_STL_API bool acquire_work(
     const __UINT64_TYPE__ grain = static_cast<__UINT64_TYPE__>(grain_size > 0 ? grain_size : Index(1));
     const __UINT64_TYPE__ bound = static_cast<__UINT64_TYPE__>(end);
     const __UINT64_TYPE__ current = asc_atomic_add(&cursor->next, grain);
+    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+        !detail::work_uint64_less(~static_cast<__UINT64_TYPE__>(0) - grain, current), "work cursor overflow");
     if (!detail::work_uint64_less(current, bound)) {
         chunk = work_chunk<Index>();
         return false;
     }
-    const __UINT64_TYPE__ claimed_stop = current + grain;
+    const __UINT64_TYPE__ claimed_stop = detail::work_saturating_stop(current, grain);
     const __UINT64_TYPE__ claimed_end = detail::work_uint64_less(claimed_stop, bound) ? claimed_stop : bound;
     chunk = work_chunk<Index>(static_cast<Index>(current), static_cast<Index>(claimed_end));
     return true;

@@ -40,6 +40,7 @@ class pipeline_ref;
 
 ## Constraints
 
+- With assertions enabled, construction checks event IDs against `[0, 3]` and checks that all four IDs of a two-stage pipeline are distinct.
 - Event numbers must be within `[0, 3]` and held exclusively by the caller for the entire lifetime of the pipeline; the two-stage form uses four distinct numbers.
 - Besides the per-stage MTE2→S load event and the S→MTE3 store permission event, the coordinator also uses an MTE3→S drain event and an S→MTE2 reuse event. The single-stage form selects them from the remaining numbers; the two-stage form, which exhausts the numbers, reuses load_event0 and load_event1 respectively, but in different directions. The same direction and number must not be occupied by another TPipe/TQue.
 

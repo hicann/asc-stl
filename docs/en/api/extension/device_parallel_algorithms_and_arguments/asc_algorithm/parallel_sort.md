@@ -65,6 +65,7 @@ asc::execution_status sort(asc::device_policy policy, Random first, Random last,
 
 ## Constraints
 
+- The endpoints must belong to the same sequence, with the end at or after the beginning. Assertions check that an integral distance is nonnegative before converting it to an element count.
 - The public frontend requires a Clang-compatible ASC translation unit and an explicit definition of `CANN_ASC_STL_USE_SIMT_LAUNCH`; the value 1 selects SIMT and the value 0 selects SIMD. When it is not defined, these parallel names are not provided.
 
 - All GM ranges of the inputs and outputs, scalar results, and the temporary storage actually consumed must remain valid from before submission until the stream task completes. Function objects are copied by value, but the device pointers they capture are also subject to the same lifetime constraint.

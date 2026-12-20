@@ -28,6 +28,7 @@
       "dependencies": [
         "asc/__algorithm/byte_operations.h",
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/__parallel/adjacent_difference.h",
         "asc/__parallel/find.h",
         "asc/__parallel/for.h",
@@ -65,7 +66,9 @@
       "target": "asc/__argument/wrappers.h",
       "visibility": "private",
       "dependencies": [
-        "asc/__config"
+        "asc/__config",
+        "asc/__detail/precondition.h",
+        "asc/std/__type_traits/is_arithmetic.h"
       ],
       "applicability": {
         "host_header": true,
@@ -140,6 +143,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/hierarchy",
         "asc/__warp/operations.h"
       ],
@@ -162,6 +166,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/__memory/compat_views.h"
       ],
       "semantic_case": "asc/__collectives/block.h",
@@ -397,7 +402,8 @@
       "target": "asc/__hierarchy/query.h",
       "visibility": "private",
       "dependencies": [
-        "asc/__config"
+        "asc/__config",
+        "asc/__detail/precondition.h"
       ],
       "semantic_case": "asc/execution.policy.h",
       "applicability": {
@@ -906,7 +912,8 @@
       "target": "asc/__tensor_copy/descriptor.h",
       "visibility": "private",
       "dependencies": [
-        "asc/__config"
+        "asc/__config",
+        "asc/__detail/precondition.h"
       ],
       "applicability": {
         "host_header": true,
@@ -1030,6 +1037,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/std/__atomic/backend.h"
       ],
       "applicability": {
@@ -1172,6 +1180,7 @@
         "asc/__collectives/block.h",
         "asc/__collectives/ub_range.h",
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/__memory/compat_views.h",
         "asc/atomic",
         "asc/hierarchy",
@@ -1439,6 +1448,7 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/__memory/compat_views.h",
         "asc/__pipeline/pipeline.h",
         "asc/memory"
@@ -14205,6 +14215,7 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/__warp/operations.h",
         "asc/hierarchy"
       ],
@@ -14229,6 +14240,7 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/__work_queue/cursor.h",
         "asc/atomic",
         "asc/hierarchy"
@@ -16504,8 +16516,10 @@
       "visibility": "public",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/__mdspan/accessors.h",
         "asc/memory",
+        "asc/std/limits",
         "asc/std/mdspan"
       ],
       "semantic_case": "asc/mdspan",
@@ -17839,7 +17853,9 @@
       "visibility": "public",
       "dependencies": [
         "asc/__argument/wrappers.h",
-        "asc/__config"
+        "asc/__config",
+        "asc/__detail/precondition.h",
+        "asc/std/__type_traits/is_arithmetic.h"
       ],
       "semantic_case": "asc/argument",
       "applicability": {
@@ -19720,6 +19736,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/std/functional",
         "asc/std/iterator",
         "asc/std/limits",
@@ -19925,6 +19942,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
+        "asc/__detail/precondition.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/is_constant_evaluated.h",
         "asc/std/__type_traits/is_same.h",

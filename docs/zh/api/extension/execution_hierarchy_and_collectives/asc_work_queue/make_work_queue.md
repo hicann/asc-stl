@@ -55,7 +55,7 @@ constexpr asc::work_queue_ref<Index> make_work_queue(asc::work_cursor& cursor, I
 | --- | --- | --- |
 | `cursor` | 输入/输出 | 调用方管理的GM原子工作游标（work_cursor）引用：本调用仅借用不拥有，后续领取工作时以原子fetch-add前进其next值；须保持有效直至不再领取。 |
 | `end` | 输入 | 工作索引上界（排他）：领取到的块被裁剪到该值以内。 |
-| `grain_size` | 输入 | 每次领取的粒度（单个块的索引个数）：须为正，且游标值加该值不得溢出。 |
+| `grain_size` | 输入 | 每次领取的粒度（单个块的索引个数）：0 按 1 处理，每次领取时游标加实际粒度不得溢出。 |
 
 ## 返回值说明
 
@@ -70,7 +70,7 @@ constexpr asc::work_queue_ref<Index> make_work_queue(asc::work_cursor& cursor, I
 游标的构造和生命周期见[`asc::work_cursor`](work_cursor.md)。
 
 - Index必须为受支持的32位或64位无符号整数。
-- grain_size必须大于零。
+- `grain_size == 0` 时使用 1。
 - cursor在队列引用使用期间必须保持有效。
 
 ## 调用示例

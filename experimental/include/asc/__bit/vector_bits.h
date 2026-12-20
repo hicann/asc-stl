@@ -17,6 +17,7 @@
 #ifndef asc_stl_lib_experimental_bit_vector_bits_h
 #define asc_stl_lib_experimental_bit_vector_bits_h
 
+#include <asc/__detail/precondition.h>
 #include "../__detail/compiler_config.h"
 
 #if defined(asc_stl_lib_experimental_detail_implicit_system_header_gcc)
@@ -33,24 +34,6 @@
 namespace asc {
 
 #if asc_stl_lib_experimental_registers
-namespace detail {
-template <class T>
-__aicore__ inline status check_shift_inputs(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y) noexcept
-{
-    if ASCEND_IS_AIC {
-        return status(execution_errc::unsupported);
-    }
-    if (dst.size() != x.size() || x.size() != y.size()) {
-        return status(execution_errc::invalid_argument);
-    }
-    for (asc::std::size_t i = 0; i < y.size(); ++i) {
-        if (static_cast<asc::std::make_unsigned_t<T>>(y[i]) >= sizeof(T) * 8) {
-            return status(execution_errc::invalid_argument);
-        }
-    }
-    return {};
-}
-}  // namespace detail
 
 template <class T>
 __simd_callee__ inline vector_value<T> bit_and(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept
@@ -62,10 +45,10 @@ __simd_callee__ inline vector_value<T> bit_and(vector_value<T> x, vector_value<T
 }
 
 template <class T>
-__aicore__ inline status bit_and(
-    asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void bit_and(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
-    return detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ { return static_cast<T>(lhs & rhs); });
+    detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ { return static_cast<T>(lhs & rhs); });
 }
 
 template <class T>
@@ -78,10 +61,10 @@ __simd_callee__ inline vector_value<T> bit_or(vector_value<T> x, vector_value<T>
 }
 
 template <class T>
-__aicore__ inline status bit_or(
-    asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void bit_or(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
-    return detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ { return static_cast<T>(lhs | rhs); });
+    detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ { return static_cast<T>(lhs | rhs); });
 }
 
 template <class T>
@@ -94,10 +77,10 @@ __simd_callee__ inline vector_value<T> bit_xor(vector_value<T> x, vector_value<T
 }
 
 template <class T>
-__aicore__ inline status bit_xor(
-    asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void bit_xor(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
-    return detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ { return static_cast<T>(lhs ^ rhs); });
+    detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ { return static_cast<T>(lhs ^ rhs); });
 }
 
 template <class T>
@@ -112,14 +95,12 @@ __simd_callee__ inline vector_value<T> shift_left(vector_value<T> x, vector_valu
 }
 
 template <class T>
-__aicore__ inline status shift_left(
-    asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void shift_left(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
-    const auto checked = detail::check_shift_inputs(dst, x, y);
-    if (!checked.success()) {
-        return checked;
-    }
-    return detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ {
+    detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ {
+        CANN_ASC_STL_DETAIL_PRECONDITION(static_cast<asc::std::make_unsigned_t<T>>(rhs) < sizeof(T) * 8,
+            "shift count must be in the element bit range");
         using Word = asc::std::make_unsigned_t<T>;
         return asc::std::bit_cast<T>(static_cast<Word>(static_cast<asc::std::uint64_t>(static_cast<Word>(lhs)) << rhs));
     });
@@ -137,14 +118,14 @@ __simd_callee__ inline vector_value<T> shift_right(vector_value<T> x, vector_val
 }
 
 template <class T>
-__aicore__ inline status shift_right(
-    asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void shift_right(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
-    const auto checked = detail::check_shift_inputs(dst, x, y);
-    if (!checked.success()) {
-        return checked;
-    }
-    return detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ { return static_cast<T>(lhs >> rhs); });
+    detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ {
+        CANN_ASC_STL_DETAIL_PRECONDITION(static_cast<asc::std::make_unsigned_t<T>>(rhs) < sizeof(T) * 8,
+            "shift count must be in the element bit range");
+        return static_cast<T>(lhs >> rhs);
+    });
 }
 
 template <class T>
@@ -156,9 +137,10 @@ __simd_callee__ inline vector_value<T> bit_not(vector_value<T> x, vector_mask ac
 }
 
 template <class T>
-__aicore__ inline status bit_not(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void bit_not(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
-    return detail::map_unary(dst, x, [](T value) __aicore__ { return static_cast<T>(~value); });
+    detail::map_unary(dst, x, [](T value) __aicore__ { return static_cast<T>(~value); });
 }
 
 #endif

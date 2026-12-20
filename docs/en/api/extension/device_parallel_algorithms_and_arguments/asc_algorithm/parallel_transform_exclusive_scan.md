@@ -72,6 +72,7 @@ asc::execution_status transform_exclusive_scan(asc::device_policy policy, Input 
 
 ## Constraints
 
+- Input and output can start at the same position. An in-place scan reads each input before writing its prefix. Otherwise the input and output ranges must be disjoint.
 - The public frontend requires a Clang-compatible ASC translation unit and an explicit definition of `CANN_ASC_STL_USE_SIMT_LAUNCH`; the value 1 selects SIMT and the value 0 selects SIMD. When it is not defined, these parallel names are not provided.
 
 - All GM ranges of the inputs and outputs, scalar results, and the temporary storage actually consumed must remain valid from before submission until the stream task completes. Function objects are copied by value, but the device pointers they capture are also subject to the same lifetime constraint.

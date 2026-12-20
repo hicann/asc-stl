@@ -91,10 +91,10 @@ No return value.
 
 ## Constraints
 
+- Assertions check equal input and output lengths before scanning. Two empty views are valid. Callers cannot rely on truncation for unequal lengths.
 - The input/output are UB ranges managed by the caller; all intermediate and final values of a signed sum or scan must be representable. The scan input and output sizes must be identical; fully in-place or fully non-overlapping operation is allowed, while partially offset overlap is not.
 
 - Can only be called in AI Core SIMD programming.
-- The length actually computed and written is clamped to min(input.size(), output.size()): when the output is shorter than the input, the operation is truncated at the shorter end and does not write out of bounds.
 - Parameter types, address spaces, value ranges, and object lifetimes must satisfy the declarations on this page.
 
 ## Example

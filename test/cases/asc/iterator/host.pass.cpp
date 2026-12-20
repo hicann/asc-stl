@@ -30,5 +30,9 @@ static_assert(std::random_access_iterator<strided_pointer>);
 
 int main()
 {
+    int values[] = {4, 5};
+    const strided_pointer bound(values, 2);
+    if (bound.base() != values || *(bound + 1) != 5 || (bound + 2).base() != values)
+        return 1;
     return asc_stl_w09_w10_test::evaluate_iterator();
 }

@@ -32,6 +32,8 @@ int main()
 {
     static_assert(asc::args::static_bounds<1, 9>::lower() == 1);
     static_assert(asc::args::constant<7>::value() == 7);
+    constexpr auto single = asc::args::bounds(2, 2);
+    static_assert(single.lower() == single.upper());
     auto dynamic = asc::args::bounds(2, 8);
     if (dynamic.lower() != 2 || dynamic.upper() != 8)
         return 1;

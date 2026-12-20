@@ -65,6 +65,11 @@ int main()
     constexpr asc::execution_status backend{asc::execution_errc::backend_error, 17};
     static_assert(!backend.success());
     static_assert(backend.native_code() == 17);
+    static_assert(static_cast<int>(asc::execution_errc::backend_error) == 3);
+    static_assert(!asc::execution_status(asc::execution_errc::unsupported).success());
+    static_assert(asc::execution_status(asc::execution_errc::timeout, 17).native_code() == 0);
+    static_assert(asc::execution_status(asc::execution_errc::resource_exhausted).code() ==
+        asc::execution_errc::resource_exhausted);
     constexpr auto requirements = asc::require(asc::determinism::run_to_run);
     constexpr auto policy = asc::execution::device.require(requirements);
     static_assert(policy.requirements().determinism_value() == asc::determinism::run_to_run);

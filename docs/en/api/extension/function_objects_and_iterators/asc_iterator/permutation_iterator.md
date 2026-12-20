@@ -41,6 +41,7 @@ class permutation_iterator;
 
 ## Constraints
 
+- Bind a valid range before accessing the underlying iterator. Assertions diagnose attempts to read unbound iterator state.
 Indices must be nonnegative, representable and in range. Repeats support gather and ordered writes. Rearrangement requires independent targets; the caller prevents write races. Positions follow the index iterator.
 
 Supports C++17 and C++20. Stored callables are copyable; borrowed objects remain alive. Compare positions only in the same logical sequence. constexpr and conditional noexcept follow actual operations; internal constraint parameters and conditional exception specifications are omitted below.

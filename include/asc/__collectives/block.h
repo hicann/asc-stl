@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___COLLECTIVES_BLOCK_H
 #define CANN_ASC_STL_ASC___COLLECTIVES_BLOCK_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -109,15 +110,11 @@ CANN_ASC_STL_SIMT_API T block_reduce_max_impl(T* workspace, T value) noexcept
     return block_reduce_impl(workspace, value, collective_max<T>);
 }
 
-// The source thread must be a valid flat thread index of the invoking block
-// in the fixed flat-thread order the registered contract names: no thread
-// matches an out-of-range index, workspace[0] keeps whatever a previous
-// collective left there and every thread broadcasts that stale value.  The
-// no-status, no-trap contract keeps this a documented caller precondition
-// rather than a runtime check.
+// All threads must name the same source in the current block.
 template <class T>
 CANN_ASC_STL_SIMT_API T block_broadcast_impl(T* workspace, T value, unsigned int source_thread) noexcept
 {
+    CANN_ASC_STL_DETAIL_PRECONDITION(source_thread < thread_count(), "broadcast source thread out of range");
     if (thread_index() == source_thread) {
         workspace[0] = value;
     }

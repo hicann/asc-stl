@@ -47,6 +47,7 @@ struct extent3d {
 
 ## Constraints
 
+- With assertions enabled, `count()` checks that the product fits in `unsigned long long` before multiplying by the third dimension.
 - The per-axis sizes must satisfy the legal launch limits of the current device, and x*y*z must be representable in unsigned long long; being non-zero alone is not sufficient to guarantee this condition. Value operations here do not validate actual hardware limits.
 
 - Provides C++17 constexpr Host/Device hierarchy interfaces.

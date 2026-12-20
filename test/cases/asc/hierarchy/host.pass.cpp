@@ -16,6 +16,9 @@
 
 #include "../../../support/b016_semantics.h"
 #include "../std/iterator/support/counted_order_semantics.h"
+static_assert(asc::extent3d(65536U, 65536U, 2U).count() == (1ULL << 33));
+static_assert(asc::extent3d(0, 1, 1).count() == 0);
+
 int main()
 {
     const int order_result = asc_stl_counted_order_test::evaluate();

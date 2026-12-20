@@ -55,7 +55,7 @@ constexpr asc::work_queue_ref<Index> make_work_queue(asc::work_cursor& cursor, I
 | --- | --- | --- |
 | `cursor` | Input/Output | Reference to the caller-managed GM atomic work cursor (work_cursor): this call only borrows it without taking ownership, later work acquisitions advance its next value with an atomic fetch-add; it must remain valid until no further acquisition happens. |
 | `end` | Input | The upper bound of the work index (exclusive): acquired chunks are clipped to this value. |
-| `grain_size` | Input | The granularity of each acquisition (the number of indices in a single chunk): it must be positive, and the cursor value plus this value must not overflow. |
+| `grain_size` | Input | The granularity of each acquisition (the number of indices in a single chunk): zero selects a grain of one. Adding the effective grain to the cursor must not overflow. |
 
 ## Return Value
 
@@ -70,7 +70,7 @@ constexpr asc::work_queue_ref<Index> make_work_queue(asc::work_cursor& cursor, I
 See [`asc::work_cursor`](work_cursor.md) for cursor construction and lifetime.
 
 - Index must be a supported 32-bit or 64-bit unsigned integer.
-- grain_size must be greater than zero.
+- A `grain_size` of zero selects one element.
 - cursor must remain valid while the queue reference is in use.
 
 ## Example

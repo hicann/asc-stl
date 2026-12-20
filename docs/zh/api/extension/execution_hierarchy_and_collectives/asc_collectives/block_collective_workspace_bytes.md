@@ -62,6 +62,7 @@ template<class T> constexpr asc::std::size_t block_collective_workspace_bytes(as
 
 ## 约束说明
 
+- 开启断言时，在计算字节数前检查线程数范围和整除条件。
 - T仅可为int32_t、uint32_t或float。
 - thread_count必须是32的倍数且位于[32, 1024] 范围内。
 

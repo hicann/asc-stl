@@ -64,8 +64,8 @@ constexpr void set_dimension(unsigned int dimension, unsigned int extent, unsign
 
 ## 约束说明
 
+- `dimension` 须小于 `Rank`。开启断言时诊断越界，关闭断言时跳过越界写入。
 - 可在Host、AI Core SIMD编程和AI Core SIMT编程中调用；本操作同步处理描述符，不启动数据搬运。
-- `dimension`应小于`Rank`；当前实现对越界索引不写入任何字段。
 - 设置仅复制给定数值，不自动执行[validate](tensor_copy_descriptor_validate.md)；实际搬运前须保证有效长度和步长非零、各侧填充不超过255，并通过大小及跨度校验。
 
 ## 调用示例

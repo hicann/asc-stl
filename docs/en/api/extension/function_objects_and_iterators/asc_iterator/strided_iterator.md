@@ -41,6 +41,7 @@ class strided_iterator;
 
 ## Constraints
 
+- Bind a valid range before accessing the underlying iterator. Assertions diagnose attempts to read unbound iterator state.
 The base is readable and random access. Extent is nonnegative and stride nonzero. Extent5 with strides2/-2 selects0,2,4 /4,2,0. count() is3. Ends never form invalid physical pointers; base() always returns the anchor.
 
 Supports C++17 and C++20. Stored callables are copyable; borrowed objects remain alive. Compare positions only in the same logical sequence. constexpr and conditional noexcept follow actual operations; internal constraint parameters and conditional exception specifications are omitted below.

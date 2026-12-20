@@ -17,6 +17,20 @@
 #include <asc/__algorithm/frontend.h>
 
 namespace {
+bool check_in_place_scans()
+{
+    int plain[] = {1, 2, 3};
+    int transformed[] = {1, 2, 3};
+    auto plus = [](int left, int right) { return left + right; };
+    auto twice = [](int value) { return 2 * value; };
+    asc::detail::scan_operation<int*, int*, int, decltype(plus), asc::detail::identity_operation<int>>{
+        plain, plain + 3, plain, 10, plus, {}, false}();
+    asc::detail::scan_operation<int*, int*, int, decltype(plus), decltype(twice)>{
+        transformed, transformed + 3, transformed, 10, plus, twice, false}();
+    return plain[0] == 10 && plain[1] == 11 && plain[2] == 13 && transformed[0] == 10 && transformed[1] == 12 &&
+        transformed[2] == 16;
+}
+
 bool check_insertion_sort()
 {
     int values[] = {3, 1, 2};
@@ -62,6 +76,8 @@ bool check_radix_sort()
 
 int main()
 {
+    if (!check_in_place_scans())
+        return 4;
     static_assert(__is_trivially_copyable(asc::device_policy));
     if (!check_insertion_sort())
         return 1;

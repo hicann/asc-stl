@@ -101,6 +101,7 @@ float block_broadcast(
 
 ## 约束说明
 
+- 开启断言时，检查块内线程数、工作区容量和 `source_thread < thread_count()`，防止从未写入的位置广播。
 - 仅可在AI Core SIMT编程中调用。
 - 同一block的所有线程以相同顺序会合调用；总线程数必须为32的正整数倍。
 - 工作区来自该block的动态共享UB，至少包含thread_count()/32个T，且调用期间不得被其他并发操作复用。

@@ -65,6 +65,7 @@ bool to_gm_mdspan(const DLTensor& tensor,
 
 ## Constraints
 
+- Both the `data` address and `byte_offset` must be multiples of `alignof(Element)`. A failed alignment check returns `false` and leaves the view unchanged.
 - The DLPack bridge is provided only when the real `<dlpack/dlpack.h>` can be included, and it is called only on the Host; the conversion neither allocates nor takes over data.
 
 - Host import accepts only kDLCPU, and GM import accepts only kDLExtDev; ndim must equal Rank, and a non-zero Rank requires shape.

@@ -15,32 +15,32 @@ namespace asc {
 template <class T>
 __simd_callee__ vector_value<T> bit_and(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_and(
+__aicore__ void bit_and(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> bit_or(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_or(
+__aicore__ void bit_or(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> bit_xor(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_xor(
+__aicore__ void bit_xor(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> shift_left(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status shift_left(
+__aicore__ void shift_left(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> shift_right(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status shift_right(
+__aicore__ void shift_right(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> bit_not(vector_value<T> x, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_not(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
+__aicore__ void bit_not(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 
 template <class To, class From>
 __simd_callee__ vector_value<To> pack_bits(vector_value<From> source, unsigned part, vector_mask active) noexcept;
@@ -61,7 +61,7 @@ __simd_callee__ vector_value<To> unpack_bits(
 
 ## 返回值说明
 
-寄存器重载返回结果向量。UB 重载将结果写入 `dst` 并返回状态。视图长度不一致，或移位量为负或不小于元素位宽时，返回 `invalid_argument`。在 AIC 上调用 UB 重载返回 `unsupported`。
+寄存器重载返回结果向量。AIV 上的 UB 重载返回 `void`，直接写入 `dst`。输入、输出须等长，移位量必须非负且小于元素位宽。定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 时，违反先决条件会终止执行。默认关闭检查。
 
 ## 约束说明
 
@@ -95,21 +95,21 @@ __simd_vf__ inline void register_bits(__ubuf__ unsigned* data)
     asc::store_vector(dst, 0, 1, asc::bit_and(a, b, m), m);
 }
 
-__aicore__ bool ub_bits(asc::std::span<__ubuf__ unsigned> dst, asc::std::span<__ubuf__ const unsigned> x,
+__aicore__ void ub_bits(asc::std::span<__ubuf__ unsigned> dst, asc::std::span<__ubuf__ const unsigned> x,
                         asc::std::span<__ubuf__ const unsigned> y)
 {
     asc::std::span<__ubuf__ asc::std::byte> tmp;
-    return asc::bit_and(dst, x, y, tmp).success() &&
-           asc::bit_or(dst, x, y, tmp).success() &&
-           asc::bit_xor(dst, x, y, tmp).success() &&
-           asc::bit_not(dst, x, tmp).success() &&
-           asc::shift_left(dst, x, y, tmp).success() &&
-           asc::shift_right(dst, x, y, tmp).success();
+    asc::bit_and(dst, x, y, tmp);
+    asc::bit_or(dst, x, y, tmp);
+    asc::bit_xor(dst, x, y, tmp);
+    asc::bit_not(dst, x, tmp);
+    asc::shift_left(dst, x, y, tmp);
+    asc::shift_right(dst, x, y, tmp);
 }
 #endif
 ```
 
-**预期结果**　给 `register_bits` 至少 128 个 unsigned 元素。若 data[0..31] 为 1 到 32，则 data[64..95] 也为 1 到 32。给 `ub_bits` 的 x、y 分别为 {6, 8}、{1, 2} 时，返回 true，最后一次右移将 {3, 2} 写入 dst。
+**预期结果**　给 `register_bits` 至少 128 个 unsigned 元素。若 data[0..31] 为 1 到 32，则 data[64..95] 也为 1 到 32。给 `ub_bits` 的 x、y 分别为 {6, 8}、{1, 2} 时，最后一次右移将 {3, 2} 写入 dst。
 
 ## 关联API
 

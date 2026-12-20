@@ -41,6 +41,7 @@ class strides;
 
 ## 约束说明
 
+- 开启断言时，`stride(i)` 和 `static_stride(i)` 检查 `i < rank()`。
 - 步长以元素计；构造参数数量须等于总维数或动态槽数，查询维度索引须小于rank。步长及后续索引乘加须在offset_type中可表示。
 
 

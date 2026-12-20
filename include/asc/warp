@@ -5,6 +5,7 @@
 #ifndef CANN_ASC_STL_ASC_WARP
 #define CANN_ASC_STL_ASC_WARP
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -95,10 +96,12 @@ public:
     }
     CANN_ASC_STL_API constexpr lane_mask operator<<(int shift) const noexcept
     {
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
         return lane_mask{value_ << shift};
     }
     CANN_ASC_STL_API constexpr lane_mask operator>>(int shift) const noexcept
     {
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
         return lane_mask{value_ >> shift};
     }
     CANN_ASC_STL_API constexpr lane_mask& operator&=(lane_mask other) noexcept
@@ -118,11 +121,13 @@ public:
     }
     CANN_ASC_STL_API constexpr lane_mask& operator<<=(int shift) noexcept
     {
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
         value_ <<= shift;
         return *this;
     }
     CANN_ASC_STL_API constexpr lane_mask& operator>>=(int shift) noexcept
     {
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
         value_ >>= shift;
         return *this;
     }
@@ -204,30 +209,34 @@ template <int Width = 32, class T>
 CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_idx(
     T value, int source_lane, lane_mask participants) noexcept
 {
-    const int target = static_cast<int>(lane_id() / Width) * Width + source_lane;
+    const bool in_range = source_lane >= 0 && source_lane < Width;
+    const int target = in_range ? static_cast<int>(lane_id() / Width) * Width + source_lane : -1;
     const bool valid = __warp_shuffle_valid<Width, T>(target, participants);
-    return {detail::warp_shuffle_index<Width>(value, source_lane), valid};
+    return {detail::warp_shuffle_index<Width>(value, in_range ? source_lane : 0), valid};
 }
 template <int Width = 32, class T>
 CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_up(T value, int delta, lane_mask participants) noexcept
 {
-    const int target = static_cast<int>(lane_id()) - delta;
+    const bool in_range = delta >= 0 && delta < Width;
+    const int target = in_range ? static_cast<int>(lane_id()) - delta : -1;
     const bool valid = __warp_shuffle_valid<Width, T>(target, participants);
-    return {detail::warp_shuffle_up_value<Width>(value, delta), valid};
+    return {detail::warp_shuffle_up_value<Width>(value, in_range ? delta : 0), valid};
 }
 template <int Width = 32, class T>
 CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_down(T value, int delta, lane_mask participants) noexcept
 {
-    const int target = static_cast<int>(lane_id()) + delta;
+    const bool in_range = delta >= 0 && delta < Width;
+    const int target = in_range ? static_cast<int>(lane_id()) + delta : -1;
     const bool valid = __warp_shuffle_valid<Width, T>(target, participants);
-    return {detail::warp_shuffle_down_value<Width>(value, delta), valid};
+    return {detail::warp_shuffle_down_value<Width>(value, in_range ? delta : 0), valid};
 }
 template <int Width = 32, class T>
 CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_xor(T value, int xor_mask, lane_mask participants) noexcept
 {
-    const int target = static_cast<int>(lane_id()) ^ xor_mask;
+    const bool in_range = xor_mask >= 0 && xor_mask < Width;
+    const int target = in_range ? static_cast<int>(lane_id()) ^ xor_mask : -1;
     const bool valid = __warp_shuffle_valid<Width, T>(target, participants);
-    return {detail::warp_shuffle_xor_value<Width>(value, xor_mask), valid};
+    return {detail::warp_shuffle_xor_value<Width>(value, in_range ? xor_mask : 0), valid};
 }
 
 #define CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(type)                                        \

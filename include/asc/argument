@@ -17,6 +17,8 @@
 #ifndef CANN_ASC_STL_ASC_ARGUMENT
 #define CANN_ASC_STL_ASC_ARGUMENT
 
+#include <asc/__detail/precondition.h>
+#include <asc/std/__type_traits/is_arithmetic.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -56,7 +58,11 @@ public:
     CANN_ASC_STL_API constexpr runtime_bounds() noexcept : lower_{}, upper_{}
     {}
     CANN_ASC_STL_API constexpr runtime_bounds(T lower, T upper) noexcept : lower_(lower), upper_(upper)
-    {}
+    {
+        if constexpr (::asc::std::is_arithmetic_v<T>) {
+            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(lower <= upper, "lower bound exceeds upper bound");
+        }
+    }
     CANN_ASC_STL_API constexpr T lower() const noexcept
     {
         return lower_;

@@ -85,7 +85,7 @@ constexpr asc::args::runtime_bounds<T> bounds(T lower, T upper) noexcept;
 
 ## 约束说明
 
-- 运行期边界按值保存，调用方须保证lower不大于upper；构造或查询不执行参数范围检查。编译期bounds的Lower必须不大于Upper。
+- 运行期边界按值保存，要求 `lower <= upper`。开启断言时，对算术类型的边界在构造时检查顺序。编译期边界通过 `static_assert` 检查顺序。
 
 - 使用C++17，可在Host、AI Core SIMD编程 和AI Core SIMT编程中使用。
 

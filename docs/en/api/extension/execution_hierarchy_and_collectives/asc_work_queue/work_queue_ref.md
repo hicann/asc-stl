@@ -42,6 +42,7 @@ template<class Index> class work_queue_ref;
 
 ## Constraints
 
+- The one-argument constructor requires the bound and grain in `work_cursor` to fit in `Index`. Assertions check both conversions.
 It borrows [`asc::work_cursor`](work_cursor.md) at construction and does not take ownership of the cursor.
 
 - Index must be a supported 32-bit or 64-bit unsigned integer.

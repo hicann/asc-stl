@@ -146,6 +146,8 @@ namespace detail {
 template <class T>
 CANN_ASC_STL_HOST_SIMT_API bool cmath_sincos_special(T value, T* sin_out, T* cos_out) noexcept
 {
+    CANN_ASC_STL_DETAIL_PRECONDITION(sin_out != nullptr && cos_out != nullptr && sin_out != cos_out,
+        "sincos requires two distinct writable outputs");
     if (value == T{0}) {
         *sin_out = value;
         *cos_out = T{1};

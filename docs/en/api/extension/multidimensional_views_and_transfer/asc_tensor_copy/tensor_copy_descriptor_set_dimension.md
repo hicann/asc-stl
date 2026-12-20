@@ -64,8 +64,8 @@ No return value.
 
 ## Constraints
 
+- `dimension` must be less than `Rank`. Assertions diagnose an out-of-range index. With assertions disabled, the out-of-range write is skipped.
 - Can be called in Host, AI Core SIMD programming, and AI Core SIMT programming; this operation processes the descriptor synchronously and does not start any data transfer.
-- `dimension` should be less than `Rank`; the current implementation writes no field for an out-of-range index.
 - Setting only copies the given values and does not automatically run [validate](tensor_copy_descriptor_validate.md); before an actual transfer, the valid lengths and strides must be non-zero, the padding on each side must not exceed 255, and the size and span checks must pass.
 
 ## Example

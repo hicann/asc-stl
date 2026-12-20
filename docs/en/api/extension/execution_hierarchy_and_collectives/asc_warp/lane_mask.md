@@ -38,6 +38,7 @@ class lane_mask;
 
 ## Constraints
 
+- The shift count for `<<`, `>>`, `<<=` and `>>=` must be in `[0, 31]`. Assertions check this range before shifting.
 - Construction, observation, and bitwise operations on mask values are available on Host, in AI Core SIMD programming, and in AI Core SIMT programming.
 - Each bit corresponds to a lane numbered 0-31 in the warp; 1 indicates that the lane is selected.
 - The mask value itself performs no synchronization; when using it in a warp operation, the participant rendezvous requirements of that operation must also be satisfied.

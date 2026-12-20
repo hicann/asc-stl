@@ -41,6 +41,7 @@ class strides;
 
 ## Constraints
 
+- With assertions enabled, `stride(i)` and `static_stride(i)` check `i < rank()`.
 - Strides are counted in elements; the number of construction arguments must equal the total number of dimensions or the number of dynamic slots, and queried dimension indices must be less than the rank. The strides and subsequent index multiply-adds must be representable in offset_type.
 
 

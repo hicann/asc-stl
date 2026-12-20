@@ -19,6 +19,12 @@
 
 int main()
 {
+    static_assert(asc::detail::parallel_range_count(0) == 0);
+    static_assert(asc::detail::parallel_range_count(123) == 123);
+    const auto empty = asc::detail::elementwise_launch_state(0);
+    const auto full = asc::detail::elementwise_launch_state(static_cast<__SIZE_TYPE__>(-1));
+    if (empty.threads != 1 || empty.blocks != 1 || full.threads != 256 || full.blocks != 65535)
+        return 1;
     static_assert(__is_trivially_copyable(asc::device_policy));
     static_assert(__is_same(decltype(asc::copy_bytes(asc::stream_ref{}, nullptr, nullptr, 0)), asc::execution_status));
     static_assert(__is_same(decltype(asc::fill_bytes(asc::stream_ref{}, nullptr, 0, 0)), asc::execution_status));

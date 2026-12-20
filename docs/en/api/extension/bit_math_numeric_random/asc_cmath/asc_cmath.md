@@ -6,6 +6,10 @@
 #include <asc/cmath>
 ```
 
+## Preconditions
+
+Integer functions retain their value results. Respect the allowed divisors, exponents, radicands and representable result range. Pass two distinct writable output objects to `sincos`. Define `ASC_ENABLE_HOST_ASSERTIONS` or `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate on violations on Host or Device respectively. The preconditions apply even with checks off. Device checks for integer functions apply to SIMD scalar code, pure SIMT kernels and SIMT VFs launched with `asc_vf_call`.
+
 ## Description
 
 Exact scalar integer mathematics and paired sine/cosine in radians. Requires C++17 and supports C++20.
@@ -20,4 +24,4 @@ Exact scalar integer mathematics and paired sine/cosine in radians. Requires C++
 | [asc::mul_hi](mul_hi.md) | For W unsigned value bits of T, returns floor(left*right/2^W), the high W bits of the full mathematical product. |
 | [asc::sincos](sincos.md) | Takes an angle in radians, writes its sine to sin_out and cosine to cos_out, and returns void. |
 
-Integer templates preserve T; sincos is selected by type and execution space. Each API page specifies its preconditions, special values, accuracy and output-object requirements.
+The integer power deduces the base and exponent independently and returns the base type. Scalar `sincos` writes through two output pointers. Each reference page specifies its preconditions, special values, accuracy and output-object requirements.

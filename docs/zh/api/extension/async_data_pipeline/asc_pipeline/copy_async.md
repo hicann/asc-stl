@@ -177,7 +177,8 @@ void copy_async(const asc::pipeline_ref& pipeline, unsigned int stage, asc::ub_s
 
 ## 约束说明
 
-- 两端存储须32字节对齐，目标容量至少等于源容量，源字节数须能由unsigned int表示；本接口不负责分配或容量校验。
+- 两个方向都按源视图的字节数搬运。开启断言时，在发起搬运前检查目标容量、字节数范围和两端地址的 32 字节对齐。
+- 两端存储须32字节对齐，目标容量至少等于源容量，源字节数须能由unsigned int表示。
 - 每轮按producer_acquire、GM→UB copy、producer_commit、consumer_wait、计算、consumer_release、UB→GM copy排序，末轮调用wait。返回不表示数据完成；在相应等待前不得读目标或复用源。
 
 - 仅可在AI Core SIMD编程中调用。

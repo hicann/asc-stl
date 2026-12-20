@@ -85,7 +85,7 @@ constexpr asc::args::runtime_bounds<T> bounds(T lower, T upper) noexcept;
 
 ## Constraints
 
-- Runtime bounds are stored by value, and the caller must ensure that lower is not greater than upper; construction and queries perform no argument range check. For compile-time bounds, Lower must not be greater than Upper.
+- Runtime bounds are stored by value and require `lower <= upper`. Assertions check the order of arithmetic bounds at construction. Compile-time bounds use `static_assert`.
 
 - Uses C++17 and is available in Host, AI Core SIMD programming, and AI Core SIMT programming.
 

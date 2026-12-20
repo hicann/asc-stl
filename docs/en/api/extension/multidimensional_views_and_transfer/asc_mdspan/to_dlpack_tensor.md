@@ -68,6 +68,7 @@ bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents, Layout, Accessor>
 
 ## Constraints
 
+- If any extent or unsigned stride exceeds the maximum `int64_t` value, conversion returns `false` and leaves `output` unchanged. Negative mapping strides are preserved.
 - The DLPack bridge is provided only when the real `<dlpack/dlpack.h>` can be included, and it is called only on the Host; the conversion neither allocates nor takes over data.
 
 - The output data points to the address corresponding to the view's logical zero coordinates, including the origin offset of the relaxed layout; byte_offset is 0, and the shapes and strides are held by output.

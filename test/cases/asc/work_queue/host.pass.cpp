@@ -102,5 +102,14 @@ int main()
     // A non-positive grain size is clamped to one by the cursor constructor.
     asc::work_cursor unit_cursor{0, 5, 0};
     assert(unit_cursor.grain_size == 1);
+    const auto unit_queue = asc::make_work_queue<std::uint32_t>(unit_cursor, 5, 0);
+    assert(unit_queue.grain_size() == 1);
+    assert(asc::acquire_work(unit_queue, piece) && piece.begin == 0 && piece.end == 1);
+    constexpr auto limit = ~std::uint64_t{0};
+    asc::work_cursor tail{limit - 3, limit, 3};
+    const asc::work_queue_ref<std::uint64_t> tail_queue(tail);
+    assert(asc::acquire_work(tail_queue, wide_piece));
+    assert(wide_piece.begin == limit - 3 && wide_piece.end == limit);
+    static_assert(asc::detail::work_saturating_stop(limit - 1, 2) == limit);
     return 0;
 }

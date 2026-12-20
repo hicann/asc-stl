@@ -40,6 +40,7 @@ struct layout_stride_relaxed;
 
 ## Constraints
 
+- With assertions enabled, the mapping checks integer coordinates before conversion to the offset type and checks stride products and sums for standard integer offset types. The span returned by `required_span_size()` must fit in `size_type`.
 - The mapping does not own the data; coordinates must be within the extents, the multiply-add of signed strides and the origin must be representable, and all positions covered by the mapping must belong to valid storage. A zero stride can produce duplicate addresses, so is_unique must not be assumed to be true by default.
 
 - The default and Host/GM/UB accessors use non-negative element offsets; when negative strides are used manually, the mapping origin must guarantee that the offsets of all valid coordinates are non-negative and still within the storage.

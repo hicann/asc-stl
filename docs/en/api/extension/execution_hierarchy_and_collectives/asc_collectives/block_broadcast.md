@@ -101,6 +101,7 @@ float block_broadcast(
 
 ## Constraints
 
+- Assertions check the block size, workspace capacity and `source_thread < thread_count()` before broadcasting.
 - Can only be called in AI Core SIMT programming.
 - All threads of the same block must rendezvous and call it in the same order; the total thread count must be a positive integer multiple of 32.
 - The workspace comes from the dynamic shared UB of the block, holds at least thread_count()/32 elements of T, and must not be reused by other concurrent operations during the call.

@@ -85,6 +85,7 @@ bool acquire_work(__gm__ work_cursor* cursor, Index end, Index grain_size, work_
 
 ## Constraints
 
+- The atomic increment precedes the exhaustion check. Every attempt must leave the cursor representable. Assertions check the old value returned by the atomic operation.
 - Index must be a supported 32-bit or 64-bit unsigned integer.
 - The queue reference and its cursor must remain valid during concurrent acquisition.
 - Adding a positive granularity to the current cursor value must be representable by a 64-bit unsigned integer; acquisition must not rely on overflow wrap-around to continue.

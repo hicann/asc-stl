@@ -32,7 +32,8 @@
 #include "__bit/bit_reverse.h"
 #include "__bit/bitfield.h"
 #include "__bit/permute.h"
-#if asc_stl_lib_experimental_registers && __has_include(<asc/simd_types>) && __has_include(<asc/__memory/spans.h>)
+#if asc_stl_lib_experimental_registers && __has_include(<asc/simd_types>) && \
+    __has_include(<asc/__memory/vector_access.h>)
 #include "__bit/vector_bits.h"
 #include "__bit/packing.h"
 #endif

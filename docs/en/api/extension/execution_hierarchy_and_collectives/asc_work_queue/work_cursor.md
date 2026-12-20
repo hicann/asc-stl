@@ -46,6 +46,7 @@ Default construction initializes `next` and `end` to 0 and `grain_size` to 1. Th
 
 ## Constraints
 
+- The atomic increment precedes the exhaustion check. Every attempt must leave the cursor representable. Assertions check the old value returned by the atomic operation.
 - The cursor is owned by the caller; it must remain valid until all queues borrowing it and all acquisition operations have finished.
 - For concurrent acquisition on the device, the cursor must be located in GM commonly accessible to the participants and must be initialized before concurrent access.
 - These fields must not be modified with ordinary reads and writes during concurrency; the range upper bound and granularity of the queue are determined by the values used when the queue was created.

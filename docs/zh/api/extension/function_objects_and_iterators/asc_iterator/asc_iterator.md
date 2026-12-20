@@ -8,6 +8,10 @@
 #include <asc/iterator>
 ```
 
+## 先决条件
+
+需要绑定对象的迭代器须在使用前绑定有效对象。位置和偏移量须在相应类型的可表示范围内。定义 `ASC_ENABLE_ASSERTIONS` 可在检查失败时终止执行。只在设备侧检查时，可定义 `ASC_ENABLE_DEVICE_ASSERTIONS`，适用于 SIMD 标量代码、纯 SIMT 内核和通过 `asc_vf_call` 调用的 SIMT VF。关闭检查仍须满足这些条件。
+
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

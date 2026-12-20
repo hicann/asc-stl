@@ -176,6 +176,7 @@ asc::warp_shuffle_result<unsigned long long> warp_shuffle_idx(
 
 ## Constraints
 
+- If the source lies outside the current group, the result has `valid == false`. Read `data` only when `valid` is `true`.
 - The returned valid must be checked before data is used; when the source is not in the same Width group, is not an active participant, or is outside the valid lane range, data is not used as a valid result.
 - source_lane is an index within the group; delta must be non-negative and the target must remain in the current group; xor_mask must keep the target in the same group. The participant mask and call site must be converged and consistent across the participating lanes.
 

@@ -97,6 +97,7 @@ float block_inclusive_scan(asc::block_collective_workspace<float> workspace, flo
 
 ## Constraints
 
+- Assertions check that the thread count is a multiple of 32 in `[32, 1024]` and that the workspace holds at least one element per warp.
 - Can only be called in AI Core SIMT programming.
 - All threads of the same block must rendezvous and call it in the same order; the total thread count must be a positive integer multiple of 32.
 - The workspace comes from the dynamic shared UB of the block, holds at least thread_count()/32 elements of T, and must not be reused by other concurrent operations during the call.

@@ -65,6 +65,7 @@ bool to_gm_mdspan(const DLTensor& tensor,
 
 ## 约束说明
 
+- `data` 地址和 `byte_offset` 均须按 `alignof(Element)` 对齐。对齐检查失败时返回 `false` 并保留原视图。
 - DLPack桥接仅在可包含真实`<dlpack/dlpack.h>`时提供，且仅在Host调用；转换不分配或接管数据。
 
 - Host导入仅接受kDLCPU，GM导入仅接受kDLExtDev；ndim必须等于Rank，非零Rank需要shape。

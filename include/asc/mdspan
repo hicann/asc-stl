@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_MDSPAN
 #define CANN_ASC_STL_ASC_MDSPAN
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -29,6 +30,7 @@
 
 #include <asc/__mdspan/accessors.h>
 #include <asc/memory>
+#include <asc/std/limits>
 #include <asc/std/mdspan>
 
 #if defined(__has_include)
@@ -87,10 +89,12 @@ public:
     CANN_ASC_STL_API static constexpr __PTRDIFF_TYPE__ static_stride(rank_type index) noexcept
     {
         const __PTRDIFF_TYPE__ values[rank() == 0 ? 1 : rank()] = {StaticStrides...};
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index < rank(), "stride index out of range");
         return values[index];
     }
     CANN_ASC_STL_API constexpr offset_type stride(rank_type index) const noexcept
     {
+        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index < rank(), "stride index out of range");
         return values_[index];
     }
 
@@ -149,11 +153,13 @@ struct layout_stride_relaxed {
         CANN_ASC_STL_API constexpr offset_type operator()(Indices... indices) const noexcept
         {
             static_assert(sizeof...(Indices) == Extents::rank(), "incorrect mdspan rank");
-            const offset_type supplied[Extents::rank() == 0 ? 1 : Extents::rank()] = {
-                static_cast<offset_type>(indices)...};
+            [[maybe_unused]] rank_type axis = 0;
+            const offset_type supplied[Extents::rank() == 0 ? 1 : Extents::rank()] = {coordinate(indices, axis++)...};
             offset_type result = offset_;
-            for (rank_type i = 0; i < Extents::rank(); ++i)
-                result += supplied[i] * strides_.stride(i);
+            for (rank_type i = 0; i < Extents::rank(); ++i) {
+                if (stride(i) != 0)
+                    result = accumulate(result, supplied[i], stride(i));
+            }
             return result;
         }
 
@@ -180,13 +186,22 @@ struct layout_stride_relaxed {
             for (rank_type i = 0; i < Extents::rank(); ++i) {
                 if (extents_.extent(i) == 0)
                     return 0;
-                const offset_type delta = static_cast<offset_type>(extents_.extent(i) - 1) * stride(i);
-                if (delta < 0)
-                    low += delta;
-                else
-                    high += delta;
             }
-            return static_cast<size_type>(high - low + 1);
+            for (rank_type i = 0; i < Extents::rank(); ++i) {
+                // Broadcast axes need no offset, even if the extent exceeds offset_type.
+                if (stride(i) == 0)
+                    continue;
+                const auto limit = coordinate(extents_.extent(i) - 1, i);
+                if (stride(i) < 0)
+                    low = accumulate(low, limit, stride(i));
+                else
+                    high = accumulate(high, limit, stride(i));
+            }
+            // The span may fit size_type even when high - low + 1 exceeds offset_type.
+            const auto reach = static_cast<unsigned long long>(high) - static_cast<unsigned long long>(low);
+            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+                reach < static_cast<size_type>(-1), "relaxed mdspan span size is not representable");
+            return static_cast<size_type>(reach + 1);
         }
         CANN_ASC_STL_API static constexpr bool is_always_unique() noexcept
         {
@@ -207,17 +222,26 @@ struct layout_stride_relaxed {
             for (rank_type i = 0; i < Extents::rank(); ++i) {
                 if (extents_.extent(i) == 0)
                     return true;
-                limits[i] = static_cast<offset_type>(extents_.extent(i) - 1);
+            }
+            for (rank_type i = 0; i < Extents::rank(); ++i) {
+                if (extents_.extent(i) > 1 && stride(i) == 0)
+                    return false;
+                limits[i] = coordinate(extents_.extent(i) - 1, i);
                 deltas[i] = -limits[i];
             }
             for (;;) {
-                offset_type difference = 0;
+                // Compare two reachable offsets. Their difference may overflow offset_type.
+                offset_type left = offset_;
+                offset_type right = offset_;
                 bool changed = false;
                 for (rank_type i = 0; i < Extents::rank(); ++i) {
-                    difference += deltas[i] * stride(i);
+                    if (deltas[i] < 0)
+                        left = accumulate(left, static_cast<offset_type>(-deltas[i]), stride(i));
+                    else
+                        right = accumulate(right, deltas[i], stride(i));
                     changed = changed || deltas[i] != 0;
                 }
-                if (changed && difference == 0)
+                if (changed && left == right)
                     return false;
                 bool advanced = false;
                 for (rank_type i = Extents::rank(); i > 0; --i) {
@@ -242,6 +266,46 @@ struct layout_stride_relaxed {
         }
 
     private:
+        template <class Index>
+        CANN_ASC_STL_API constexpr offset_type coordinate(Index value, [[maybe_unused]] rank_type axis) const noexcept
+        {
+#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+            if constexpr (::asc::std::numeric_limits<Index>::is_integer) {
+                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(value >= 0 &&
+                        static_cast<unsigned long long>(value) < static_cast<unsigned long long>(extents_.extent(axis)),
+                    "relaxed mdspan index out of range");
+                if constexpr (::asc::std::numeric_limits<offset_type>::is_integer) {
+                    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(stride(axis) == 0 ||
+                            static_cast<unsigned long long>(value) <=
+                                static_cast<unsigned long long>((::asc::std::numeric_limits<offset_type>::max)()),
+                        "relaxed mdspan index is not representable");
+                }
+            }
+#endif
+            return static_cast<offset_type>(value);
+        }
+
+        CANN_ASC_STL_API static constexpr offset_type accumulate(
+            offset_type origin, offset_type index, offset_type step) noexcept
+        {
+#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+            using limits = ::asc::std::numeric_limits<offset_type>;
+            if constexpr (limits::is_integer) {
+                // Every caller supplies a coordinate or a nonnegative distance.
+                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index >= 0, "negative relaxed mdspan distance");
+                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+                    index == 0 || (step >= (limits::min)() / index && step <= (limits::max)() / index),
+                    "relaxed mdspan stride product overflow");
+                const auto product = static_cast<offset_type>(index * step);
+                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+                    product < 0 ? origin >= (limits::min)() - product : origin <= (limits::max)() - product,
+                    "relaxed mdspan offset overflow");
+                return static_cast<offset_type>(origin + product);
+            }
+#endif
+            return static_cast<offset_type>(origin + index * step);
+        }
+
         template <class OtherMapping, __SIZE_TYPE__... I>
         CANN_ASC_STL_API static constexpr Strides make_strides_impl(
             const OtherMapping& other, asc::std::index_sequence<I...>) noexcept
@@ -427,6 +491,7 @@ CANN_ASC_STL_HOST bool to_host_mdspan(
     if (tensor.device.device_type != kDLCPU || tensor.ndim != static_cast<int>(Rank) ||
         (Rank != 0 && tensor.shape == nullptr) || !detail::dlpack_dtype_supported<Element> ||
         !detail::dlpack_dtype_matches<Element>(tensor.dtype) || tensor.data == nullptr ||
+        reinterpret_cast<__UINTPTR_TYPE__>(tensor.data) % alignof(Element) != 0 ||
         tensor.byte_offset % alignof(Element) != 0)
         return false;
     asc::std::array<asc::std::size_t, Rank> extents{};
@@ -455,6 +520,7 @@ CANN_ASC_STL_HOST bool to_gm_mdspan(
     if (tensor.device.device_type != kDLExtDev || tensor.ndim != static_cast<int>(Rank) ||
         (Rank != 0 && tensor.shape == nullptr) || !detail::dlpack_dtype_supported<Element> ||
         !detail::dlpack_dtype_matches<Element>(tensor.dtype) || tensor.data == nullptr ||
+        reinterpret_cast<__UINTPTR_TYPE__>(tensor.data) % alignof(Element) != 0 ||
         tensor.byte_offset % alignof(Element) != 0)
         return false;
     asc::std::array<asc::std::size_t, Rank> extents{};
@@ -483,6 +549,16 @@ CANN_ASC_STL_HOST bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents,
     if (!detail::dlpack_dtype_supported<Element> || view.data_handle() == nullptr ||
         (device_type != kDLCPU && device_type != kDLExtDev))
         return false;
+    // Check the entire shape and stride array before modifying the caller's holder.
+    for (__SIZE_TYPE__ i = 0; i < Extents::rank(); ++i) {
+        if (static_cast<unsigned long long>(view.extent(i)) > static_cast<unsigned long long>(__INT64_MAX__))
+            return false;
+        if constexpr (!::asc::std::numeric_limits<decltype(view.mapping().stride(i))>::is_signed) {
+            if (static_cast<unsigned long long>(view.mapping().stride(i)) >
+                static_cast<unsigned long long>(__INT64_MAX__))
+                return false;
+        }
+    }
     // DLPack data denotes logical index zero, including a relaxed mapping's
     // origin. Its shape/strides continue to borrow only the holder metadata.
     output.tensor_.data = const_cast<void*>(
@@ -493,7 +569,7 @@ CANN_ASC_STL_HOST bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents,
     output.tensor_.byte_offset = 0;
     for (__SIZE_TYPE__ i = 0; i < Extents::rank(); ++i) {
         output.shape_[i] = static_cast<int64_t>(view.extent(i));
-        output.strides_[i] = static_cast<int64_t>(view.stride(i));
+        output.strides_[i] = static_cast<int64_t>(view.mapping().stride(i));
     }
     return true;
 }

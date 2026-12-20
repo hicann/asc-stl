@@ -177,7 +177,8 @@ No return value.
 
 ## Constraints
 
-- The storage at both ends must be 32-byte aligned, the destination capacity must be at least equal to the source capacity, and the source size in bytes must be representable by unsigned int; this interface is not responsible for allocation or capacity validation.
+- Both directions transfer the source byte count. Assertions check destination capacity, byte count range and 32-byte alignment of both addresses before issuing the copy.
+- The storage at both ends must be 32-byte aligned, the destination capacity must be at least equal to the source capacity, and the source size in bytes must be representable by unsigned int.
 - Each round is ordered as producer_acquire, GM→UB copy, producer_commit, consumer_wait, compute, consumer_release, UB→GM copy, and wait is called after the final round. Returning does not indicate data completion; before the corresponding wait, the destination must not be read and the source must not be reused.
 
 - Can only be called in AI Core SIMD programming.

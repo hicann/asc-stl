@@ -68,6 +68,7 @@ bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents, Layout, Accessor>
 
 ## 约束说明
 
+- 各维长度或无符号步长超出 `int64_t` 上限时返回 `false`，并保持 `output` 不变。导出时保留映射的负步长。
 - DLPack桥接仅在可包含真实`<dlpack/dlpack.h>`时提供，且仅在Host调用；转换不分配或接管数据。
 
 - 输出data指向视图逻辑零坐标对应的地址，包含宽松布局的origin偏移；byte_offset为0，形状和步长由output保存。

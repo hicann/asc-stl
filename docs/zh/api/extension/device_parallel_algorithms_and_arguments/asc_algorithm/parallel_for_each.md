@@ -67,6 +67,7 @@ asc::execution_status for_each(asc::device_policy policy, Input first, Input las
 
 ## 约束说明
 
+- 范围的起点与终点必须属于同一序列，终点不得先于起点。开启断言时，在将整数距离转换为元素数前检查其非负性。
 - 公开前端要求Clang兼容的ASC翻译单元，并显式定义`CANN_ASC_STL_USE_SIMT_LAUNCH`；值1选择SIMT、值0选择SIMD。未定义时不提供这些parallel名字。
 
 - 输入和输出的全部GM范围、标量结果以及实际消费的临时区须从提交前持续有效到该Stream任务完成。函数对象按值复制，但其捕获的Device指针也受相同存活期约束。

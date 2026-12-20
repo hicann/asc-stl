@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___COLLECTIVES_UB_RANGE_H
 #define CANN_ASC_STL_ASC___COLLECTIVES_UB_RANGE_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -79,12 +80,11 @@ CANN_ASC_STL_DEVICE_API T ub_reduce_max_impl(ub_span<const T> input) noexcept
 // Registered scan contract: the two ranges have equal size and may alias
 // only by exact in-place equality.  In-place aliasing is safe for both scan
 // directions here because every element is read before the same-index write.
-// A short output is a size-contract violation the no-status, no-trap
-// vocabulary cannot report, so each walk is clipped to the shorter range
-// instead of writing past the output's end.
+// Matching sizes are a precondition. Retain the defensive bound for unchecked builds.
 template <class T>
 CANN_ASC_STL_DEVICE_API void ub_inclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
 {
+    CANN_ASC_STL_DETAIL_PRECONDITION(input.size() == output.size(), "UB scan ranges must have equal length");
     const __SIZE_TYPE__ count = input.size() < output.size() ? input.size() : output.size();
     T prefix{};
     for (__SIZE_TYPE__ index = 0; index < count; ++index) {
@@ -96,6 +96,7 @@ CANN_ASC_STL_DEVICE_API void ub_inclusive_scan_add_impl(ub_span<T> output, ub_sp
 template <class T>
 CANN_ASC_STL_DEVICE_API void ub_exclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
 {
+    CANN_ASC_STL_DETAIL_PRECONDITION(input.size() == output.size(), "UB scan ranges must have equal length");
     const __SIZE_TYPE__ count = input.size() < output.size() ? input.size() : output.size();
     T prefix{};
     for (__SIZE_TYPE__ index = 0; index < count; ++index) {

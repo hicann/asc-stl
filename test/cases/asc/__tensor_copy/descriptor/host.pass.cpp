@@ -79,6 +79,13 @@ int main()
     const auto descriptor5 = asc::make_tensor_copy_descriptor<5>(extents5, strides5, strides5, pads5, pads5);
     assert(descriptor5.validate() == asc::tensor_copy_status::success);
     assert(descriptor5.required_elements() == 32);
+    auto edited = descriptor5;
+    edited.set_dimension(4, 3, 1, 1, 0, 0);
+    assert(edited.extent(4) == 3 && edited.extent(5) == 0);
+#if !CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+    edited.set_dimension(5, 9, 1, 1, 0, 0);
+    assert(edited.extent(4) == 3 && edited.extent(5) == 0);
+#endif
 
     // The native ND-DMA element set is gated; 64-bit and float types match.
     static_assert(asc::detail::is_ndim_copy_element<float>::value);

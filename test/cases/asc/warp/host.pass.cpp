@@ -16,6 +16,17 @@
 
 /* Copyright 2026 湖北多样性算力应用创新研究院 */
 #include "../../../support/b017_semantics.h"
+constexpr bool mask_boundaries()
+{
+    asc::lane_mask mask(1u);
+    mask <<= 31;
+    if ((mask >> 31).value() != 1u)
+        return false;
+    mask >>= 31;
+    return (mask << 0).value() == 1u;
+}
+static_assert(mask_boundaries());
+
 int main()
 {
     return asc_stl_b017_test::evaluate_common();

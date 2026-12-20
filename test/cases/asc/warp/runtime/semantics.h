@@ -60,6 +60,10 @@ CANN_ASC_STL_DEVICE_API void evaluate(OutputPointer output)
                         expected, 1, asc::std::memory_order_relaxed, asc::std::memory_order_relaxed))
             << 14U;
     }
+    failures |= static_cast<unsigned int>(asc::warp_shuffle_idx<8>(lane, __INT_MAX__).valid) << 15U;
+    failures |= static_cast<unsigned int>(asc::warp_shuffle_down<8>(lane, __INT_MAX__).valid) << 16U;
+    failures |= static_cast<unsigned int>(asc::warp_shuffle_up<8>(lane, 8).valid) << 17U;
+    failures |= static_cast<unsigned int>(asc::warp_shuffle_xor<8>(lane, 8).valid) << 18U;
     if (lane == 0U) {
         asc::std::atomic_ref<int> count(output[1]);
         (void)count.fetch_add(1, asc::std::memory_order_relaxed);

@@ -94,6 +94,7 @@ asc::warp_shuffle_result<unsigned long long> warp_shuffle_idx(
 
 ## 约束说明
 
+- 当源线程超出当前组时，返回结果的 `valid` 为 `false`。仅在 `valid` 为 `true` 时读取 `data`。
 参与的线程须在同一调用点使用相同的掩码。仅在 `valid` 为真时使用 `data` 作为源线程的值。
 
 ## 调用示例

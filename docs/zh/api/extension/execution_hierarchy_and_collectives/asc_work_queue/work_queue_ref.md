@@ -42,6 +42,7 @@ template<class Index> class work_queue_ref;
 
 ## 约束说明
 
+- 从 `work_cursor` 单参数构造时，游标中的上界与粒度须能用 `Index` 表示。开启断言时检查这一条件。
 构造时借用[`asc::work_cursor`](work_cursor.md)，不取得游标所有权。
 
 - Index必须为受支持的32位或64位无符号整数。

@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC___ALGORITHM_FRONTEND_H
 #define CANN_ASC_STL_ASC___ALGORITHM_FRONTEND_H
 
+#include <asc/__detail/precondition.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -51,6 +52,15 @@
 #include <asc/std/cstdint>
 
 namespace asc::detail {
+
+template <class Difference>
+CANN_ASC_STL_HOST_API constexpr __SIZE_TYPE__ parallel_range_count(Difference distance) noexcept
+{
+    if constexpr (asc::std::is_integral<Difference>::value) {
+        CANN_ASC_STL_DETAIL_PRECONDITION(distance >= 0, "reversed parallel range");
+    }
+    return static_cast<__SIZE_TYPE__>(distance);
+}
 
 template <class T>
 struct equal_value {
@@ -104,7 +114,7 @@ CANN_ASC_STL_HOST_API launch_state elementwise_launch_state(__SIZE_TYPE__ count)
     if (state.threads == 0) {
         state.threads = 1;
     }
-    const __SIZE_TYPE__ blocks_needed = (count + state.threads - 1) / state.threads;
+    const __SIZE_TYPE__ blocks_needed = count == 0 ? 0 : 1 + (count - 1) / state.threads;
     state.blocks = blocks_needed > block_limit ? block_limit : static_cast<unsigned int>(blocks_needed);
     if (state.blocks == 0) {
         state.blocks = 1;
@@ -263,7 +273,7 @@ template <class Input, class Output>
 CANN_ASC_STL_HOST_API execution_status copy(
     device_policy policy, Input first, Input last, Output result) noexcept  // NOLINT(build/include_what_you_use)
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(
         policy, count, detail::grid_strided_copy_operation<Input, Output>{first, count, result});
 }
@@ -328,7 +338,7 @@ CANN_ASC_STL_HOST_API execution_status exclusive_scan(
 template <class Forward, class T>
 CANN_ASC_STL_HOST_API execution_status fill(device_policy policy, Forward first, Forward last, const T& value) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(
         policy, count, detail::grid_strided_fill_operation<Forward, T>{first, count, value});
 }
@@ -375,7 +385,7 @@ template <class Input, class Function>
 CANN_ASC_STL_HOST_API execution_status for_each(
     device_policy policy, Input first, Input last, Function function) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(
         policy, count, detail::grid_strided_for_each_operation<Input, Function>{first, count, function});
 }
@@ -393,7 +403,7 @@ template <class Forward, class Generator>
 CANN_ASC_STL_HOST_API execution_status generate(
     device_policy policy, Forward first, Forward last, Generator generator) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(
         policy, count, detail::grid_strided_generate_operation<Forward, Generator>{first, count, generator});
 }
@@ -591,7 +601,7 @@ template <class Forward, class T>
 CANN_ASC_STL_HOST_API execution_status replace(
     device_policy policy, Forward first, Forward last, const T& old_value, const T& new_value) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(
         policy, count, detail::grid_strided_replace_value_operation<Forward, T>{first, count, old_value, new_value});
 }
@@ -600,7 +610,7 @@ template <class Input, class Output, class T>
 CANN_ASC_STL_HOST_API execution_status replace_copy(
     device_policy policy, Input first, Input last, Output result, const T& old_value, const T& new_value) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(policy, count,
         detail::grid_strided_replace_copy_equal_operation<Input, Output, T, detail::equal_value<T>>{
             first, count, result, {old_value}, new_value});
@@ -610,7 +620,7 @@ template <class Input, class Output, class UnaryPredicate, class T>
 CANN_ASC_STL_HOST_API execution_status replace_copy_if(
     device_policy policy, Input first, Input last, Output result, UnaryPredicate predicate, const T& new_value) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(policy, count,
         detail::grid_strided_replace_copy_operation<Input, Output, T, UnaryPredicate>{
             first, count, result, predicate, new_value});
@@ -620,7 +630,7 @@ template <class Forward, class UnaryPredicate, class T>
 CANN_ASC_STL_HOST_API execution_status replace_if(
     device_policy policy, Forward first, Forward last, UnaryPredicate predicate, const T& new_value) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(policy, count,
         detail::grid_strided_replace_operation<Forward, T, UnaryPredicate>{first, count, predicate, new_value});
 }
@@ -671,7 +681,7 @@ CANN_ASC_STL_HOST_API execution_status sort(
     device_policy policy, Random first, Random last, Compare compare) noexcept  // NOLINT(build/include_what_you_use)
 {
     using element = typename asc::std::remove_cvref<decltype(*first)>::type;
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     // Natural-order arithmetic keys of at most eight bytes take the LSD radix
     // kernel; every other comparator drives the iterative bottom-up merge
     // kernel. Both are non-recursive and hold the O(N log N) frontend contract
@@ -701,7 +711,7 @@ CANN_ASC_STL_HOST_API execution_status stable_partition(device_policy policy, Ra
         return execution_status{execution_errc::invalid_argument};
     // One scratch element per input permits a single classification pass and O(n) moves.
     using element = typename asc::std::remove_cvref<decltype(*first)>::type;
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     element* buffer = detail::temporary_storage_pointer<element>(policy, 0, count);
     return detail::submit(policy,
         detail::stable_partition_operation<Random, UnaryPredicate>{first, last, output_count, predicate, buffer});
@@ -711,7 +721,7 @@ template <class Forward1, class Forward2>
 CANN_ASC_STL_HOST_API execution_status swap_ranges(
     device_policy policy, Forward1 first1, Forward1 last1, Forward2 first2) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last1 - first1);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last1 - first1);
     return detail::submit_elementwise(
         policy, count, detail::grid_strided_swap_ranges_operation<Forward1, Forward2>{first1, count, first2});
 }
@@ -720,7 +730,7 @@ template <class Input, class Output, class UnaryOperation>
 CANN_ASC_STL_HOST_API execution_status transform(
     device_policy policy, Input first, Input last, Output result, UnaryOperation operation) noexcept
 {
-    const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
+    const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(policy, count,
         detail::grid_strided_transform_operation<Input, Output, UnaryOperation>{first, count, result, operation});
 }

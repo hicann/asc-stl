@@ -17,6 +17,7 @@
 #ifndef asc_stl_lib_experimental_detail_elements_h
 #define asc_stl_lib_experimental_detail_elements_h
 
+#include <asc/__detail/precondition.h>
 #include "../__detail/config.h"
 
 #if defined(asc_stl_lib_experimental_detail_implicit_system_header_gcc)
@@ -38,33 +39,32 @@
 namespace asc::detail {
 
 template <class D, class T, class Operation>
-__aicore__ inline status map_unary(asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T> input, Operation fn) noexcept
+__aicore__ inline void map_unary(
+    asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T> input, Operation fn) noexcept
 {
     if ASCEND_IS_AIC {
-        return status(execution_errc::unsupported);
+        CANN_ASC_STL_DETAIL_PRECONDITION(false, "elementwise operation requires AIV");
+        return;
     }
-    if (dst.size() != input.size()) {
-        return status(execution_errc::invalid_argument);
-    }
+    CANN_ASC_STL_DETAIL_PRECONDITION(dst.size() == input.size(), "elementwise lengths must match");
     for (asc::std::size_t i = 0; i < dst.size(); ++i) {
         dst[i] = static_cast<D>(fn(input[i]));
     }
-    return {};
 }
 
 template <class D, class T, class Operation>
-__aicore__ inline status map_binary(asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, Operation fn) noexcept
+__aicore__ inline void map_binary(asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, Operation fn) noexcept
 {
     if ASCEND_IS_AIC {
-        return status(execution_errc::unsupported);
+        CANN_ASC_STL_DETAIL_PRECONDITION(false, "elementwise operation requires AIV");
+        return;
     }
-    if (dst.size() != x.size() || dst.size() != y.size()) {
-        return status(execution_errc::invalid_argument);
-    }
+    CANN_ASC_STL_DETAIL_PRECONDITION(
+        dst.size() == x.size() && dst.size() == y.size(), "elementwise lengths must match");
     for (asc::std::size_t i = 0; i < dst.size(); ++i) {
         dst[i] = static_cast<D>(fn(x[i], y[i]));
     }
-    return {};
 }
 
 }  // namespace asc::detail

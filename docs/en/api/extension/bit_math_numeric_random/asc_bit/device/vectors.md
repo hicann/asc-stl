@@ -15,32 +15,32 @@ namespace asc {
 template <class T>
 __simd_callee__ vector_value<T> bit_and(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_and(
+__aicore__ void bit_and(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> bit_or(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_or(
+__aicore__ void bit_or(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> bit_xor(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_xor(
+__aicore__ void bit_xor(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> shift_left(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status shift_left(
+__aicore__ void shift_left(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> shift_right(vector_value<T> x, vector_value<T> y, vector_mask active) noexcept;
 template <class T>
-__aicore__ status shift_right(
+__aicore__ void shift_right(
     asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 template <class T>
 __simd_callee__ vector_value<T> bit_not(vector_value<T> x, vector_mask active) noexcept;
 template <class T>
-__aicore__ status bit_not(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
+__aicore__ void bit_not(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte> scratch) noexcept;
 
 template <class To, class From>
 __simd_callee__ vector_value<To> pack_bits(vector_value<From> source, unsigned part, vector_mask active) noexcept;
@@ -61,7 +61,7 @@ __simd_callee__ vector_value<To> unpack_bits(
 
 ## Return Value
 
-Register operations return a vector. UB operations write to dst and return a status. Mismatched view sizes and negative or out-of-range shift distances return `invalid_argument`. The UB overloads return `unsupported` on AIC.
+Register operations return a vector. AIV UB overloads return `void` and write `dst`. Use equal lengths and nonnegative shifts smaller than the element bit width. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
 
 ## Constraints
 
@@ -95,21 +95,21 @@ __simd_vf__ inline void register_bits(__ubuf__ unsigned* data)
     asc::store_vector(dst, 0, 1, asc::bit_and(a, b, m), m);
 }
 
-__aicore__ bool ub_bits(asc::std::span<__ubuf__ unsigned> dst, asc::std::span<__ubuf__ const unsigned> x,
+__aicore__ void ub_bits(asc::std::span<__ubuf__ unsigned> dst, asc::std::span<__ubuf__ const unsigned> x,
                         asc::std::span<__ubuf__ const unsigned> y)
 {
     asc::std::span<__ubuf__ asc::std::byte> tmp;
-    return asc::bit_and(dst, x, y, tmp).success() &&
-           asc::bit_or(dst, x, y, tmp).success() &&
-           asc::bit_xor(dst, x, y, tmp).success() &&
-           asc::bit_not(dst, x, tmp).success() &&
-           asc::shift_left(dst, x, y, tmp).success() &&
-           asc::shift_right(dst, x, y, tmp).success();
+    asc::bit_and(dst, x, y, tmp);
+    asc::bit_or(dst, x, y, tmp);
+    asc::bit_xor(dst, x, y, tmp);
+    asc::bit_not(dst, x, tmp);
+    asc::shift_left(dst, x, y, tmp);
+    asc::shift_right(dst, x, y, tmp);
 }
 #endif
 ```
 
-Provide at least 128 unsigned elements to `register_bits`. With values 1 through 32 at offsets 0 through 31, offsets 64 through 95 receive 1 through 32. For `ub_bits`, use inputs [6, 8] and [1, 2]. The function returns true and the final right shift writes [3, 2].
+Provide at least 128 unsigned elements to `register_bits`. With values 1 through 32 at offsets 0 through 31, offsets 64 through 95 receive 1 through 32. For `ub_bits`, use inputs [6, 8] and [1, 2]. The final right shift writes [3, 2].
 
 ## Related APIs
 

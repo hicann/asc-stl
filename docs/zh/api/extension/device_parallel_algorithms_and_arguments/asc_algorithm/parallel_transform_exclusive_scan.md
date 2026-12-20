@@ -72,6 +72,7 @@ asc::execution_status transform_exclusive_scan(asc::device_policy policy, Input 
 
 ## 约束说明
 
+- 允许输入和输出从同一位置开始。原地扫描在写入当前前缀之前读取当前输入。其余情况下，输入区间与输出区间须互不重叠。
 - 公开前端要求Clang兼容的ASC翻译单元，并显式定义`CANN_ASC_STL_USE_SIMT_LAUNCH`；值1选择SIMT、值0选择SIMD。未定义时不提供这些parallel名字。
 
 - 输入和输出的全部GM范围、标量结果以及实际消费的临时区须从提交前持续有效到该Stream任务完成。函数对象按值复制，但其捕获的Device指针也受相同存活期约束。
