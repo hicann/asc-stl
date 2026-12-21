@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/__detail/attributes.h>
 #include <asc/std/__concepts/concept_macros.h>
 #include <asc/std/__concepts/invocable.h>
@@ -222,26 +223,32 @@ public:
 
     CANN_ASC_STL_API constexpr T* operator->() noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return ::asc::std::addressof(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr const T* operator->() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return ::asc::std::addressof(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr T& operator*() & noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return this->storage_.value_;
     }
     CANN_ASC_STL_API constexpr const T& operator*() const& noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return this->storage_.value_;
     }
     CANN_ASC_STL_API constexpr T&& operator*() && noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return ::asc::std::move(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr const T&& operator*() const&& noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return ::asc::std::move(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr explicit operator bool() const noexcept
@@ -312,10 +319,12 @@ public:
     }
     CANN_ASC_STL_API constexpr T& operator*() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return *pointer_;
     }
     CANN_ASC_STL_API constexpr T* operator->() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
         return pointer_;
     }
 

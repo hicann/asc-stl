@@ -45,6 +45,7 @@ using iterator = typename table_type::iterator;
 
 ## 约束说明
 
+- `end()` 可用于比较。解引用、箭头访问和自增要求迭代器指向现存节点。开启库断言时，这些操作会诊断空节点。
 - Host及AI Core SIMT编程下unordered_map<Key,T,Hash,Equal,A>显式GM arena。
 - empty/size/bucket_count/begin/end/insert/find/count/`operator[]`/clear。
 - allocator回绑桶数组并在默认负载阈值上自动rehash。

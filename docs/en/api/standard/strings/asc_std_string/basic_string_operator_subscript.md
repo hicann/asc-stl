@@ -58,7 +58,7 @@ reference operator[](size_type index) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `index` | Input | Subscript of the character to access (starting from 0); the caller must guarantee index < size(), and this operator performs no out-of-bounds checking. |
+| `index` | Input | Character index satisfying `index <= size()`. The index `size()` denotes the terminator. |
 
 ### Parameters of Prototype 2
 
@@ -66,7 +66,7 @@ reference operator[](size_type index) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `index` | Input | Subscript of the character to access (starting from 0); the caller must guarantee index < size(), and this operator performs no out-of-bounds checking. |
+| `index` | Input | Character index satisfying `index <= size()`. The index `size()` denotes the terminator. |
 
 ## Return Value
 
@@ -77,6 +77,7 @@ reference operator[](size_type index) noexcept;
 
 ## Constraints
 
+- With library assertions enabled, access checks the upper bound. You may read the terminator, but must leave its value zero.
 - The returned pointer, reference, or iterator borrows the current string's character storage; destroying the string or an operation that triggers reallocation invalidates it. Confirm that the object and the corresponding element are still alive before use, and do not keep this borrowed result across capacity growth.
 
 - Explicit-allocator construction of basic_string<char,Traits,A>.

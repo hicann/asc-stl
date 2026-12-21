@@ -8,7 +8,7 @@
 #include <asc/std/ctime>
 ```
 
-[clock](clock.md) 在单个设备线程内采样 tick，[difftime](difftime.md) 对给定的两个秒值求差。需记录日历时间时，在 Host 调用 [timespec_get](timespec_get.md)。
+设备端的 `clock` 返回本地计时值。`timespec_get` 仅支持 Host。
 
 ## API列表
 

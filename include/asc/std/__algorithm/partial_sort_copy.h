@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_PARTIAL_SORT_COPY_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_PARTIAL_SORT_COPY_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -51,6 +52,7 @@ CANN_ASC_STL_API constexpr RandomAccessIterator partial_sort_copy(InputIterator 
     static_assert(
         __is_callable<Compare, decltype(*first), decltype(*result_first)>::value, "Comparator has to be callable");
 
+    CANN_ASC_STL_DETAIL_ASSERT(result_last - result_first >= 0, "partial_sort_copy: invalid range");
     RandomAccessIterator result = result_first;
     if (result_first != result_last) {
         for (; first != last && result != result_last; ++first, ++result) {

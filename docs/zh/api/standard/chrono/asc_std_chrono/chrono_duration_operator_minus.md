@@ -54,6 +54,7 @@ constexpr common_type_t<duration<Rep, Period>> operator-() const;
 ## 约束说明
 
 - 提供值运算以及六个显式关系运算符。
+- 开启断言时，整型计数的相反数必须能用原类型表示。
 
 ## 调用示例
 

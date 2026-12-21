@@ -77,7 +77,11 @@ struct interface_view : asc::std::ranges::view_interface<interface_view> {
 static_assert(asc::std::ranges::enable_view<view>);
 static_assert(asc::std::ranges::enable_view<interface_view>);
 static_assert(!asc::std::ranges::enable_view<int>);
+#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+static_assert(asc::std::is_same_v<asc::std::__comp_ref_type<compare>, asc::std::__debug_less<compare>>);
+#else
 static_assert(asc::std::is_same_v<asc::std::__comp_ref_type<compare>, compare&>);
+#endif
 static_assert(asc::std::size("abc") == 4);
 static_assert(asc::std::ssize("abc") == 4);
 static_assert(asc::std::__fp_sign_mask_of_v<float> == 0x80000000U);

@@ -58,6 +58,7 @@ constexpr char* strncat(char* destination, const char* source, size_t count) noe
 
 ## 约束说明
 
+- 目标须指向可写的终止字符串。开启库断言时检查目标指针，计数非零时也检查源指针。即使计数为零，也需要有效的目标。
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
 - 两个范围不得重叠。`count` 只限制从源串追加的字符数。目标还需要保留原字符串以及一个新的终止空字符。

@@ -57,8 +57,8 @@ T asc::std::atomic_ref::fetch_xor(T value, asc::std::memory_order order = asc::s
 
 ## Constraints
 
-- The type, address space, scope, and memory order of the atomic object must match
-- 64-bit objects in the device scope are located in GM, and UB atomic operations only use memory_order_relaxed
+- The object must outlive all `atomic_ref` instances bound to it. Access it only through `atomic_ref` while any such reference exists.
+- In pure SIMT, place shared 32-bit and 64-bit integers in GM and initialize them before concurrent access.
 
 ## Example
 

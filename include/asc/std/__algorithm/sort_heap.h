@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_SORT_HEAP_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_SORT_HEAP_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -48,7 +49,9 @@ CANN_ASC_STL_API constexpr void __sort_heap(
     __comp_ref_type<_Compare> __comp_ref = __comp;
 
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
-    for (difference_type __n = __last - __first; __n > 1; --__last, (void)--__n) {
+    difference_type __n = __last - __first;
+    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "sort_heap: invalid range");
+    for (; __n > 1; --__last, (void)--__n) {
         ::asc::std::__pop_heap<_AlgPolicy>(__first, __last, __comp_ref, __n);
     }
 }

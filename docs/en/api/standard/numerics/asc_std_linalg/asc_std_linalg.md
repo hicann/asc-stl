@@ -1,16 +1,12 @@
 # Header asc/std/linalg
 
-Provides non-owning vector and matrix view transformations: scaling, conjugation, transposition, and conjugate transposition. The delivered subset does not include matrix multiplication, matrix-vector multiplication, inner-product, or norm-reduction algorithms; callers implement those computations.
-
-Composed views apply transformations when elements are read, without allocating or filling a transformed temporary matrix. For example, the [conjugate-transpose covariance example](linalg_conjugate_transposed.md) uses `scaled(1/N, conjugate_transposed(A))` to express `Aᴴ/N`, then computes `AᴴA/N` with explicit reduction loops. Views borrow the original storage and must be used while that storage remains valid. Execution-space support for a composed call also depends on its element type, accessor, and any mathematical functions it calls.
+Provides scaled, conjugated, transposed and conjugate-transposed views. Transformations apply on access. Keep the underlying storage alive while using a view. Execution support depends on the element type, accessor and math functions.
 
 ## Usage
 
 ```cpp
 #include <asc/std/linalg>
 ```
-
-See [scaled](linalg_scaled.md) for calibration weights read through a scaled view and [conjugate_transposed](linalg_conjugate_transposed.md) for adjoint coefficients and complex second moments.
 
 ## API List
 

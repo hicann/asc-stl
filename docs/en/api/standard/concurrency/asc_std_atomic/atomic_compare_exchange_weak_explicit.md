@@ -58,7 +58,8 @@ template<class T> bool atomic_compare_exchange_weak_explicit(atomic<T>* object, 
 | `expected` | Input/Output | Provides the address of the expected value or target value; on comparison failure the function writes the observed current atomic value into `*expected`; the weak form allows spurious failure (it may return `false` even when the values are equal), while the strong form does not allow spurious failure. |
 | `desired` | Input | The target value written into the atomic object when the comparison is equal. |
 | `success` | Input | The memory order used by the success branch of the compare-exchange, constraining the visibility order of the exchange write. |
-| `failure` | Input | The memory order used by the failure branch (read-only) of the compare-exchange; it must not be release or acq_rel, and must not be stronger than success. |
+| `failure` | Input | The memory order used by the failure branch (read-only) of the compare-exchange; it must not be release or acq_rel. |
+
 ## Return Value
 
 | Return type | Description |
@@ -70,7 +71,7 @@ template<class T> bool atomic_compare_exchange_weak_explicit(atomic<T>* object, 
 - Atomic operations can be called in Host and AI Core SIMT programming; atomic objects shared by SIMT threads must be located in GM and initialized before concurrent access.
 - `object` must point to a valid [atomic](atomic.md) object whose value type must match the template parameter `T`.
 - On comparison failure the observed current value is written back to `expected`; the caller must provide a writable expected-value object that remains valid for the duration of the call.
-- In the two-memory-order-parameter form, `failure` must not be `memory_order_release` or `memory_order_acq_rel`, and must not be stronger than the success memory order.
+- In the two-memory-order-parameter form, `failure` must not be `memory_order_release` or `memory_order_acq_rel`.
 
 ## Example
 

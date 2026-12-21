@@ -8,10 +8,6 @@ Provides the ability to pass an outer allocator to nested objects
 #include <asc/std/scoped_allocator>
 ```
 
-[allocate](scoped_allocator_adaptor_allocate.md) and [deallocate](scoped_allocator_adaptor_deallocate.md) use bounded caller-owned scratch. [inner_allocator](scoped_allocator_adaptor_inner_allocator.md) accesses a separate inner resource. The compatibility entries consult the actual [outer allocator traits](scoped_allocator_adaptor_outer_traits.md).
-
-In the SIMD examples the tile metadata determines how many elements of each row to copy through UB from input to output. In the SIMT examples each thread computes the valid length of one tile.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

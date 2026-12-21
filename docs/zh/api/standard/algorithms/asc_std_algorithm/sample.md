@@ -71,6 +71,7 @@ SampleIterator sample(PopulationIterator first, PopulationIterator last, SampleI
 
 ## 约束说明
 
+- 开启库断言时，在移动或采样前检查 `n >= 0`。零是有效数量。
 - `n >= 0`；输出范围可容纳`min(n, 输入长度)`个元素。
 - 若总体仅满足输入迭代器要求，输出迭代器须支持随机访问；总体为前向迭代器时可使用普通输出迭代器，并保持选中元素的相对顺序。
 

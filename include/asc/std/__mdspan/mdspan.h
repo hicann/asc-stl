@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MDSPAN_MDSPAN_H
 #define CANN_ASC_STL_ASC_STD___MDSPAN_MDSPAN_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -214,7 +215,8 @@ public:
     template <class... OtherIndexTypes,
         enable_if_t<constraints::template __can_construct_from_handle_and_variadic<OtherIndexTypes...>, int> = 0>
     CANN_ASC_STL_API explicit constexpr mdspan(data_handle_type pointer, OtherIndexTypes... exts)
-        : base(::asc::std::move(pointer), extents_type(static_cast<index_type>(::asc::std::move(exts))...))
+        : base(::asc::std::move(pointer),
+              extents_type(__mdspan_detail::__index_value<index_type>(::asc::std::move(exts))...))
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
@@ -429,9 +431,13 @@ public:
     {
         bool result = true;
         if constexpr (extents_type::rank() > 0) {
-            size_t product = 1;
             for (size_t r = 0; r < extents_type::rank(); ++r) {
-                const auto extent_value = static_cast<size_t>(mapping().extents().extent(r));
+                if (mapping().extents().extent(r) == 0)
+                    return true;
+            }
+            size_type product = 1;
+            for (size_t r = 0; r < extents_type::rank(); ++r) {
+                const auto extent_value = static_cast<size_type>(mapping().extents().extent(r));
                 if (__mdspan_detail::__mul_overflow(product, extent_value, &product)) {
                     result = false;
                     break;
@@ -444,6 +450,8 @@ public:
     template <size_t... Idxs>
     CANN_ASC_STL_API constexpr size_type __op_size(index_sequence<Idxs...>) const noexcept
     {
+        if (((mapping().extents().extent(Idxs) == 0) || ...))
+            return size_type{0};
         return (size_type{1} * ... * static_cast<size_type>(mapping().extents().extent(Idxs)));
     }
 

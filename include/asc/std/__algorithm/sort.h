@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_SORT_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_SORT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -900,9 +901,29 @@ CANN_ASC_STL_API constexpr void __sort_impl(_RandomAccessIterator __first, _Rand
     }
 }
 
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+template <class RandomAccessIterator, class Difference, class Compare>
+CANN_ASC_STL_API constexpr void __sort_sift_down(
+    RandomAccessIterator first, Difference parent, Difference count, Compare& compare)
+{
+    while (parent * 2 + 1 < count) {
+        auto child = parent * 2 + 1;
+        if (child + 1 < count && compare(first[child], first[child + 1])) {
+            ++child;
+        }
+        if (!compare(first[parent], first[child])) {
+            break;
+        }
+        ::asc::std::iter_swap(first + parent, first + child);
+        parent = child;
+    }
+}
+#endif
+
 template <class RandomAccessIterator, class Compare>
 CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIterator last, Compare compare)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(last - first >= 0, "sort: invalid range");
 #if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
     // Recursive calls are forbidden on the AI Core: the device side uses an
     // iterative in-place heapsort (no allocation, no recursion, preserving the
@@ -919,18 +940,7 @@ CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIte
 #pragma clang loop unroll(disable)
 #endif
     for (difference_type root = (count - 2) / 2;; --root) {
-        auto parent = root;
-        while (parent * 2 + 1 < count) {
-            auto child = parent * 2 + 1;
-            if (child + 1 < count && compare(first[child], first[child + 1])) {
-                ++child;
-            }
-            if (!compare(first[parent], first[child])) {
-                break;
-            }
-            ::asc::std::iter_swap(first + parent, first + child);
-            parent = child;
-        }
+        ::asc::std::__sort_sift_down(first, root, count, compare);
         if (root == 0) {
             break;
         }
@@ -940,18 +950,7 @@ CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIte
 #endif
     for (auto remaining = count; remaining > 1; --remaining) {
         ::asc::std::iter_swap(first, first + remaining - 1);
-        difference_type parent = 0;
-        while (parent * 2 + 1 < remaining - 1) {
-            auto child = parent * 2 + 1;
-            if (child + 1 < remaining - 1 && compare(first[child], first[child + 1])) {
-                ++child;
-            }
-            if (!compare(first[parent], first[child])) {
-                break;
-            }
-            ::asc::std::iter_swap(first + parent, first + child);
-            parent = child;
-        }
+        ::asc::std::__sort_sift_down(first, difference_type{0}, static_cast<difference_type>(remaining - 1), compare);
     }
 #else
     ::asc::std::__sort_impl<__classic_algorithm_iterator_operations>(

@@ -45,6 +45,7 @@ using iterator = typename tree_type::iterator;
 
 ## 约束说明
 
+- `end()` 可用于比较。解引用、箭头访问和自增要求迭代器指向现存节点。开启库断言时，这些操作会诊断空节点。
 - Host及AI Core SIMT编程下map<Key,T,Compare,A>显式GM arena。
 - allocator以及Compare+allocator构造。
 - empty/size/begin/end/insert/find/count/`operator[]`/clear。

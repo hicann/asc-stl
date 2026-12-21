@@ -8,8 +8,6 @@ Provides a doubly linked sequence container
 #include <asc/std/list>
 ```
 
-The examples allocate pending tiles from an explicit per-row arena. Each SIMT thread owns its container and workspace.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

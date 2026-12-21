@@ -8,7 +8,7 @@
 #include <asc/std/cerrno>
 ```
 
-Host 可读写平台的 [errno](errno.md)。在设备端，需要报告错误的 Kernel 可将 [EDOM](edom.md)、[EILSEQ](eilseq.md) 或 [ERANGE](erange.md) 显式写入调用方的状态槽。
+`errno` 仅在 Host 端可读写。
 
 ## API列表
 

@@ -79,6 +79,7 @@ pair<iterator, bool> insert(const Key& key);
 
 ## Constraints
 
+- Insertion returns `{new_iterator, true}`. A duplicate returns `{existing_iterator, false}`. A null node allocation calls `asc::std::terminate()` regardless of the assertion settings.
 - In Host and AI Core SIMT programming, set<Key,Compare,A> uses an explicit GM arena.
 - Construction from an allocator and from Compare+allocator.
 - empty/size/begin/end/insert/find/count/clear.

@@ -8,8 +8,6 @@
 #include <asc/std/cmath>
 ```
 
-[atan2](atan2.md) 从 I/Q 分量恢复相位，[erf](erf.md) 计算 GELU 激活，[frexp](frexp.md) 提取块浮点尾数。每个接口的可用位置见相应重载。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

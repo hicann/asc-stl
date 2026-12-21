@@ -8,10 +8,6 @@ Provides smart pointers, allocators, object construction and destruction, and un
 #include <asc/std/memory>
 ```
 
-[allocate_at_least](allocate_at_least.md) uses the actual capacity of tile scratch storage, [construct_at](construct_at.md) constructs a range record in place, and [uninitialized_move_n](uninitialized_move_n.md) transfers move-only tile records. [pointer_traits](pointer_traits.md) works with a custom tile handle.
-
-In the SIMD examples the tile metadata determines how many elements of each row to copy through UB from input to output. In the SIMT examples each thread computes the valid length of one tile.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

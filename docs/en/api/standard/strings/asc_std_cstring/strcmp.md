@@ -57,6 +57,7 @@ namespace asc::std {
 
 ## Constraints
 
+- String arguments require valid non-null pointers. Empty strings are valid. Library assertions check for null pointers. The caller must ensure valid storage and termination.
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
 - Each input must contain a terminating null within readable memory. A string can be compared with itself or a suffix. The first differing characters are ordered as unsigned char. Use the sign of the result.

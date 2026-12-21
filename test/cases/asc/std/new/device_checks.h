@@ -17,6 +17,7 @@
 #ifndef ASC_STL_TEST_NEW_DEVICE_CHECKS_H
 #define ASC_STL_TEST_NEW_DEVICE_CHECKS_H
 
+#include <asc/std/exception>
 #include <asc/std/new>
 #include <asc/std/type_traits>
 

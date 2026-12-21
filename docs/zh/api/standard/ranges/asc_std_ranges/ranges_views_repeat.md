@@ -46,7 +46,7 @@ repeat(value, bound);
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `value` | 输入 | 用于构造视图或填充范围的值。 |
-| `bound` | 输入 | 序列的结束边界值。 |
+| `bound` | 输入 | 重复次数或 `asc::std::unreachable_sentinel`。 |
 
 ## 返回值说明
 
@@ -54,14 +54,14 @@ repeat(value, bound);
 
 | 调用形式 | 返回类型 |
 | --- | --- |
-| 值与界限 | `repeat_view<remove_cvref_t<T>, Bound>` |
+| 值与界限 | `repeat_view<remove_cvref_t<T>, remove_cvref_t<Bound>>` |
 
 ## 约束说明
 
-- 七个列出名称。
-- 有限repeat、两路random-access+sized zip引用写回、单次range|closure。
+- 即使边界为无符号整数，迭代器之差也使用有符号的 `difference_type`。计算的距离须能由该类型表示。
+- 整数次数须非负，零次产生空视图。开启库断言时检查有符号次数的下界。
 - Host、AI Core SIMD编程 和AI Core SIMT编程。
-- 本期仅交付带有限界限的重复视图。
+- 必须显式传入第二个参数。传入不可达哨兵时没有有限终点，可用 `views::take` 截取有限序列。
 
 ## 调用示例
 

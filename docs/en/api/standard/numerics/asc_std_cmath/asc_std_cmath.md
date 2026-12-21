@@ -8,8 +8,6 @@ Provides common scalar math functions and floating-point classification function
 #include <asc/std/cmath>
 ```
 
-Examples recover I/Q phase with [atan2](atan2.md), evaluate GELU with [erf](erf.md) and extract block-floating mantissas with [frexp](frexp.md). Execution support is specified per overload.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

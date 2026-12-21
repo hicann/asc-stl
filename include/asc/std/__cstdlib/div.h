@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___CSTDLIB_DIV_H
 #define CANN_ASC_STL_ASC_STD___CSTDLIB_DIV_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -74,6 +75,8 @@ struct lldiv_t {
 CANN_ASC_STL_API constexpr div_t div(int numerator, int denominator) noexcept
 {
     div_t result{};
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator >= -__INT_MAX__, "quotient is not representable");
     const int __safe_denominator = (denominator == 0) ? 1 : denominator;
     result.quot = numerator / __safe_denominator;
     result.rem = numerator % __safe_denominator;
@@ -83,6 +86,8 @@ CANN_ASC_STL_API constexpr div_t div(int numerator, int denominator) noexcept
 CANN_ASC_STL_API constexpr ldiv_t ldiv(long numerator, long denominator) noexcept
 {
     ldiv_t result{};
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator >= -__LONG_MAX__, "quotient is not representable");
     const long __safe_denominator = (denominator == 0) ? 1 : denominator;
     result.quot = numerator / __safe_denominator;
     result.rem = numerator % __safe_denominator;
@@ -97,6 +102,8 @@ CANN_ASC_STL_API constexpr ldiv_t div(long numerator, long denominator) noexcept
 CANN_ASC_STL_API constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept
 {
     lldiv_t result{};
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator >= -__LONG_LONG_MAX__, "quotient is not representable");
     const long long __safe_denominator = (denominator == 0) ? 1 : denominator;
     result.quot = numerator / __safe_denominator;
     result.rem = numerator % __safe_denominator;

@@ -1,16 +1,12 @@
 # 头文件asc/std/linalg
 
-提供面向向量和矩阵的非拥有视图变换：缩放、共轭、转置和共轭转置。当前交付范围不包括矩阵乘法、矩阵向量乘法、内积或范数归约算法；这些计算仍由调用方实现。
-
-组合视图在读取元素时应用变换，不分配或填充变换后的临时矩阵。例如，[共轭转置的协方差示例](linalg_conjugate_transposed.md)用 `scaled(1/N, conjugate_transposed(A))` 表达 `Aᴴ/N`，随后通过显式归约计算 `AᴴA/N`。视图借用原始存储，必须在存储有效期间使用；组合调用的执行位置还受元素类型、访问器和所调用数学函数的支持范围约束。
+提供缩放、共轭、转置和共轭转置视图。视图在读取时应用变换，使用期间原始存储必须有效。执行位置取决于元素类型、访问器和所调用的数学函数。
 
 ## 使用方式
 
 ```cpp
 #include <asc/std/linalg>
 ```
-
-[scaled](linalg_scaled.md) 展示从缩放视图读取校准权重，[conjugate_transposed](linalg_conjugate_transposed.md) 展示读取共轭转置系数并计算复二阶矩。
 
 ## API列表
 

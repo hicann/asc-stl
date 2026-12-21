@@ -8,8 +8,6 @@
 #include <asc/std/cfloat>
 ```
 
-这些宏描述目标格式的范围、精度、基数和求值方式。[FLT_MIN](flt_min.md) 演示如何识别功率表中的正规分母，[DBL_MANT_DIG](dbl_mant_dig.md) 给出可精确表示计数器的位宽条件，[FLT_ROUNDS](flt_rounds.md) 用于选择量化补偿表并核验各通道要求的舍入方向。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -30,8 +30,23 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__type_traits/conditional.h>
 #include <asc/std/__type_traits/is_integral.h>
+#include <asc/std/__type_traits/make_unsigned.h>
+#include <asc/std/__utility/cmp.h>
 
 namespace asc::std {
+// Form a representable signed distance without overflowing either counter,
+// even when adjacent unsigned positions straddle the signed maximum.
+template <class Difference, class Left, class Right>
+CANN_ASC_STL_API constexpr Difference __counter_difference(Left left, Right right) noexcept
+{
+    using Unsigned = make_unsigned_t<Difference>;
+    if (::asc::std::cmp_less(+left, +right)) {
+        const Unsigned magnitude = static_cast<Unsigned>(right) - static_cast<Unsigned>(left);
+        return -static_cast<Difference>(magnitude - 1) - 1;
+    }
+    return static_cast<Difference>(static_cast<Unsigned>(left) - static_cast<Unsigned>(right));
+}
+
 template <class Value>
 class __iota_iterator {
 public:
@@ -88,14 +103,18 @@ public:
         value_ = static_cast<Value>(value_ + value);
         return *this;
     }
-    // The subtraction is evaluated in difference_type instead of negating
+    // Subtract directly instead of negating
     // the offset: `-value` on the difference_type minimum would be undefined
     // before the addition even starts. Precondition, matching
     // std::counting_iterator: the mathematical result must be representable
     // in Value.
     CANN_ASC_STL_API constexpr __iota_iterator& operator-=(difference_type value) noexcept
     {
-        value_ = static_cast<Value>(static_cast<difference_type>(value_) - value);
+        if constexpr (is_integral_v<Value>) {
+            value_ = static_cast<Value>(value_ - value);
+        } else {
+            value_ = static_cast<Value>(static_cast<difference_type>(value_) - value);
+        }
         return *this;
     }
     friend CANN_ASC_STL_API constexpr __iota_iterator operator+(__iota_iterator value, difference_type offset) noexcept
@@ -118,7 +137,11 @@ public:
     // integral counter even when the true distance is representable.
     friend CANN_ASC_STL_API constexpr difference_type operator-(__iota_iterator left, __iota_iterator right) noexcept
     {
-        return static_cast<difference_type>(left.value_) - static_cast<difference_type>(right.value_);
+        if constexpr (is_integral_v<Value>) {
+            return ::asc::std::__counter_difference<difference_type>(left.value_, right.value_);
+        } else {
+            return static_cast<difference_type>(left.value_) - static_cast<difference_type>(right.value_);
+        }
     }
     friend CANN_ASC_STL_API constexpr bool operator==(__iota_iterator left, __iota_iterator right) noexcept
     {

@@ -8,8 +8,6 @@
 #include <asc/std/cstdalign>
 ```
 
-[描述符偏移示例](alignas_is_defined.md)展示如何获取类型的真实对齐要求，再为每个分块计算起始位置。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

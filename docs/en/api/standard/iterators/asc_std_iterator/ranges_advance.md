@@ -44,10 +44,11 @@ using advance_object_type = decltype(::asc::std::ranges::advance);
 
 ## Constraints
 
+- For a sized sentinel, library assertions also check that a nonzero distance points toward the bound.
 - The interface can be used in C++17 and C++20; calls on the device side must still satisfy the call position requirements of the iterators and element operations used.
 - `advance(i, n)` updates `i` by the signed distance; `advance(i, bound)` advances to the sentinel.
 - `advance(i, n, bound)` stops when the distance is completed or the bound is reached, and returns the uncompleted distance.
-- A non-negative move requires the range from the current position to the bound to be valid; a negative move requires a bidirectional iterator, and a negative move with a bound additionally requires the bound and the iterator to be of the same type.
+- Positive movement requires a bound at or after the current position. Negative movement requires a bidirectional iterator with a same-type bound at or before it. A zero distance permits either direction.
 
 ## Example
 

@@ -8,8 +8,6 @@
 #include <asc/std/cstdlib>
 ```
 
-[div](div.md) 用商、余数定位像素，[fabs](fabs.md) 按浮点残差生成掩码。Host 侧可用 [aligned_alloc](aligned_alloc.md) 准备对齐的分块缓冲区。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

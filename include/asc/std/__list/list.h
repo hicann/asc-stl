@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/std/__exception/terminate.h>
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__list/node.h>
@@ -61,14 +62,17 @@ public:
         {}
         CANN_ASC_STL_HOST_SIMT_API reference operator*() const
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "list::operator*: invalid iterator");
             return current_->value;
         }
         CANN_ASC_STL_HOST_SIMT_API pointer operator->() const
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "list::operator->: invalid iterator");
             return &current_->value;
         }
         CANN_ASC_STL_HOST_SIMT_API iterator& operator++()
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "list::operator++: invalid iterator");
             current_ = current_->next;
             return *this;
         }
@@ -80,6 +84,8 @@ public:
         }
         CANN_ASC_STL_HOST_SIMT_API iterator& operator--()
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ ? current_->previous != nullptr : owner_ && owner_->tail_,
+                "list::operator--: iterator cannot be decremented");
             current_ = current_ == nullptr ? owner_->tail_ : current_->previous;
             return *this;
         }
@@ -143,18 +149,22 @@ public:
     }
     CANN_ASC_STL_HOST_SIMT_API reference front() noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "list::front: empty container");
         return head_->value;
     }
     CANN_ASC_STL_HOST_SIMT_API const_reference front() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "list::front: empty container");
         return head_->value;
     }
     CANN_ASC_STL_HOST_SIMT_API reference back() noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "list::back: empty container");
         return tail_->value;
     }
     CANN_ASC_STL_HOST_SIMT_API const_reference back() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "list::back: empty container");
         return tail_->value;
     }
     CANN_ASC_STL_HOST_SIMT_API iterator begin() noexcept
@@ -207,11 +217,7 @@ public:
     }
     CANN_ASC_STL_HOST_SIMT_API void pop_front()
     {
-        if (head_ == nullptr) {
-            // Popping an empty list violates the precondition; fail with a
-            // diagnostic instead of dereferencing null.
-            ::asc::std::terminate();
-        }
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "list::pop_front: empty container");
         node* removed = head_;
         head_ = removed->next;
         if (head_ != nullptr)
@@ -223,11 +229,7 @@ public:
     }
     CANN_ASC_STL_HOST_SIMT_API void pop_back()
     {
-        if (tail_ == nullptr) {
-            // Popping an empty list violates the precondition; fail with a
-            // diagnostic instead of dereferencing null.
-            ::asc::std::terminate();
-        }
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "list::pop_back: empty container");
         node* removed = tail_;
         tail_ = removed->previous;
         if (tail_ != nullptr)

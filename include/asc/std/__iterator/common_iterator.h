@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ITERATOR_COMMON_ITERATOR_H
 #define CANN_ASC_STL_ASC_STD___ITERATOR_COMMON_ITERATOR_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -293,6 +294,7 @@ public:
 
     CANN_ASC_STL_API constexpr decltype(auto) operator*()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(hold_.__holds_first(), "common_iterator: expected an iterator");
         return *hold_.__first_;
     }
 #if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
@@ -300,12 +302,14 @@ public:
         requires requires { *::asc::std::declval<const I2&>(); }
     CANN_ASC_STL_API constexpr decltype(auto) operator*() const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(hold_.__holds_first(), "common_iterator: expected an iterator");
         return *hold_.__first_;
     }
 #else
     template <class I2 = Iter, class = decltype(*::asc::std::declval<const I2&>())>
     CANN_ASC_STL_API constexpr decltype(auto) operator*() const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(hold_.__holds_first(), "common_iterator: expected an iterator");
         return *hold_.__first_;
     }
 #endif
@@ -324,6 +328,7 @@ public:
     CANN_ASC_STL_API constexpr decltype(auto) operator->() const
 #endif
     {
+        CANN_ASC_STL_DETAIL_ASSERT(hold_.__holds_first(), "common_iterator: expected an iterator");
         if constexpr (__common_iterator_detail::__ci_has_const_arrow<I2>) {
             return static_cast<const I2&>(hold_.__first_);
         } else if constexpr (is_reference_v<iter_reference_t<I2>>) {
@@ -335,6 +340,7 @@ public:
     }
     CANN_ASC_STL_API constexpr common_iterator& operator++()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(hold_.__holds_first(), "common_iterator: expected an iterator");
         ++hold_.__first_;
         return *this;
     }
@@ -349,6 +355,7 @@ public:
             ++*this;
             return p;
         } else {
+            CANN_ASC_STL_DETAIL_ASSERT(hold_.__holds_first(), "common_iterator: expected an iterator");
             return hold_.__first_++;
         }
     }
@@ -456,6 +463,8 @@ iter_swap(const common_iterator<Iter, Sent>& left, const common_iterator<I2, S2>
     noexcept(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(
         ::asc::std::declval<const Iter&>(), ::asc::std::declval<const I2&>())))
 {
+    CANN_ASC_STL_DETAIL_ASSERT(left.__get_hold().__holds_first() && right.__get_hold().__holds_first(),
+        "common_iterator::iter_swap: expected two iterators");
     return ::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.__get_hold().__first_, right.__get_hold().__first_);
 }
 #else
@@ -465,6 +474,8 @@ iter_swap(const common_iterator<Iter, Sent>& left, const common_iterator<I2, S2>
     noexcept(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(
         ::asc::std::declval<const Iter&>(), ::asc::std::declval<const I2&>())))
 {
+    CANN_ASC_STL_DETAIL_ASSERT(left.__get_hold().__holds_first() && right.__get_hold().__holds_first(),
+        "common_iterator::iter_swap: expected two iterators");
     return ::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.__get_hold().__first_, right.__get_hold().__first_);
 }
 #endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()

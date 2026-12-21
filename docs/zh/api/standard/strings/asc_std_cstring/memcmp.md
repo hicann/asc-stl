@@ -58,6 +58,7 @@ namespace asc::std {
 
 ## 约束说明
 
+- 计数非零时，开启库断言会检查指针非空。计数为零时不访问元素。调用方须保证实际访问范围有效。
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
 - 将两个范围中的字节都当作 unsigned char 比较；可以比较相同或重叠的可读范围。首个差异决定结果的正负，count 为零则相等。

@@ -425,12 +425,28 @@ template <class _Tp>
 // __asc_memmove
 
 template <class _Tp>
+CANN_ASC_STL_API constexpr bool __asc_memmove_backward(const _Tp* __dst, const _Tp* __src, size_t __n) noexcept
+{
+    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    {
+        return __src < __dst && __dst < __src + __n;
+    }
+    // Ordering unrelated pointers is not a constant expression.
+    for (size_t __i = 1; __i < __n; ++__i) {
+        if (__src + __i == __dst) {
+            return true;
+        }
+    }
+    return false;
+}
+
+template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memmove_impl_constexpr(
     _Tp* __dst, const _Tp* __src, size_t __n) noexcept
 {
     const auto __dst_copy = __dst;
 
-    if (__src < __dst && __dst < __src + __n) {
+    if (::asc::std::__asc_memmove_backward(__dst, __src, __n)) {
         __dst += __n;
         __src += __n;
 

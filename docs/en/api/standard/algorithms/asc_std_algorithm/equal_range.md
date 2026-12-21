@@ -110,6 +110,7 @@ evaluate the filter predicate.
 
 ## Constraints
 
+- The input must be a valid range partitioned as required. Library assertions reject negative distances during bisection. The caller remains responsible for the partition property.
 - The overloads execute sequentially without dynamic allocation. The SIMD and SIMT paths search for the lower and upper bounds separately.
 
 ## Example

@@ -8,9 +8,7 @@ Provides copy, compare, find, and fill operations for C strings and byte sequenc
 #include <asc/std/cstring>
 ```
 
-Byte operations take a size_t byte count. Use [memmove](memmove.md) for overlapping ranges and [memcpy](memcpy.md) for disjoint ones. String operations generally stop at the first null. The bounded functions [strncpy](strncpy.md) and [strncat](strncat.md) have different termination rules.
-
-Use [memcmp](memcmp.md) for binary keys containing zero bytes. [strncpy](strncpy.md) pads or truncates fixed-width text fields, while [strncat](strncat.md) appends a bounded field and writes a terminator. The tiled [strcmp](strcmp.md) example compares tags in vector-core control code to select a floor for the whole tile.
+`memcpy` requires disjoint ranges. Use `memmove` if the ranges may overlap.
 
 ## API List
 

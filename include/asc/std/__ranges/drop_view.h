@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_DROP_VIEW_H
 #define CANN_ASC_STL_ASC_STD___RANGES_DROP_VIEW_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -63,39 +64,6 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/forward_like.h>
 #include <asc/std/__utility/move.h>
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#ifndef ASC_ENABLE_ASSERTIONS
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#define ASC_ENABLE_ASSERTIONS
-#endif  // CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // !ASC_ENABLE_ASSERTIONS
-
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#ifdef ASC_ENABLE_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
-#endif  // ASC_ENABLE_ASSERTIONS
-#endif  // !ASC_ENABLE_HOST_ASSERTIONS
-
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-// ASC device side has no assertion mechanism
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#elif defined(ASC_ENABLE_HOST_ASSERTIONS)
-#ifdef NDEBUG
-// <assert.h> is not necessarily included under NDEBUG; declare the prototype manually
-extern "C" {
-void __assert_fail(const char* __assertion, const char* __file, unsigned int __line, const char* __function) noexcept
-    __attribute__((__noreturn__));
-}  // extern "C"
-#else
-#include <assert.h>
-#endif  // NDEBUG
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    __builtin_expect(static_cast<bool>(expression), 1) ? (void)0 : __assert_fail(message, __FILE__, __LINE__, __func__)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#endif  // CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-#endif  // !CANN_ASC_STL_DETAIL_ASSERT
 
 namespace asc::std::ranges {
 // Both language modes and execution spaces share this implementation.
@@ -168,8 +136,7 @@ public:
     CANN_ASC_STL_API constexpr auto begin()
     {
         if constexpr (random_access_range<_View2> && sized_range<_View2>) {
-            const auto __dist = ::asc::std::min<range_difference_t<_View>>(
-                static_cast<range_difference_t<_View>>(::asc::std::ranges::__size_cpo{}(__base_)), __count_);
+            const auto __dist = views::__clamp_count(::asc::std::ranges::__size_cpo{}(__base_), __count_);
             return ::asc::std::ranges::__begin_cpo{}(__base_) + __dist;
         } else if constexpr (_UseCache) {
             if (!__cached_begin_.__has_value()) {
@@ -187,8 +154,7 @@ public:
     CANN_ASC_STL_DETAIL_REQUIRES((random_access_range<const _View2> && sized_range<const _View2>))
     CANN_ASC_STL_API constexpr auto begin() const
     {
-        const auto __dist = ::asc::std::min<range_difference_t<_View>>(
-            static_cast<range_difference_t<_View>>(::asc::std::ranges::__size_cpo{}(__base_)), __count_);
+        const auto __dist = views::__clamp_count(::asc::std::ranges::__size_cpo{}(__base_), __count_);
         return ::asc::std::ranges::__begin_cpo{}(__base_) + __dist;
     }
 
@@ -210,8 +176,8 @@ public:
     CANN_ASC_STL_API static constexpr auto __size(_Self& __self)
     {
         const auto __s = ::asc::std::ranges::__size_cpo{}(__self.__base_);
-        const auto __c = static_cast<decltype(__s)>(__self.__count_);
-        return __s < __c ? 0 : __s - __c;
+        const auto __c = views::__clamp_count(__s, __self.__count_);
+        return static_cast<decltype(__s)>(__s - static_cast<decltype(__s)>(__c));
     }
 
     CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
@@ -329,8 +295,8 @@ struct __fn {
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __rng, _Np&& __n) const -> __passthrough_type_t<_RawRange>
     {
         // Deliberately do not forward __rng, to avoid a double move.
-        const auto distance = static_cast<_Dist>(::asc::std::ranges::size(__rng));
-        const auto count = ::asc::std::min<_Dist>(distance, ::asc::std::forward<_Np>(__n));
+        const auto distance = ::asc::std::ranges::size(__rng);
+        const auto count = views::__clamp_count(distance, static_cast<_Dist>(__n));
         auto first = ::asc::std::ranges::__begin_cpo{}(__rng) + count;
         if constexpr (__is_asc_std_basic_string_view_v<_RawRange>) {
             return __passthrough_type_t<_RawRange>(first, static_cast<typename _RawRange::size_type>(distance - count));
@@ -347,8 +313,8 @@ struct __fn {
         random_access_range<_RawRange> && sized_range<_RawRange> && __is_subrange_with_stored_size<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __rng, _Np&& __n) const -> _RawRange
     {
-        auto __dist = static_cast<_Dist>(::asc::std::ranges::size(__rng));
-        auto __clamped = ::asc::std::min<_Dist>(__dist, ::asc::std::forward<_Np>(__n));
+        auto __dist = ::asc::std::ranges::size(__rng);
+        auto __clamped = views::__clamp_count(__dist, static_cast<_Dist>(__n));
         return _RawRange(::asc::std::ranges::__begin_cpo{}(__rng) + __clamped, ::asc::std::ranges::__end_cpo{}(__rng),
             static_cast<::asc::std::make_unsigned_t<_Dist>>(__dist - __clamped));
     }
@@ -361,11 +327,10 @@ struct __fn {
         __is_repeat_specialization<_RawRange> && sized_range<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const -> _RawRange
     {
-        auto __dist = static_cast<_Dist>(::asc::std::ranges::size(__range));
+        auto __dist = ::asc::std::ranges::size(__range);
         auto __value = *__range.begin();
-        return ::asc::std::ranges::views::repeat(::asc::std::forward_like<_Range>(__value),
-            __dist -
-                ::asc::std::min<_Dist>(__dist, ::asc::std::forward<_Np>(__n)));  // NOLINT(build/include_what_you_use)
+        return _RawRange(
+            ::asc::std::forward_like<_Range>(__value), __dist - views::__clamp_count(__dist, static_cast<_Dist>(__n)));
     }
 
     // repeat_view in the remaining case: drop does not change an unbounded repetition

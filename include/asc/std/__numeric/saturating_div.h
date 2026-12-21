@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___NUMERIC_SATURATING_DIV_H
 #define CANN_ASC_STL_ASC_STD___NUMERIC_SATURATING_DIV_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -32,20 +33,6 @@
 #include <asc/std/__type_traits/is_integer.h>
 #include <asc/std/__type_traits/is_signed.h>
 #include <asc/std/limits>
-
-// __config provides no CANN_ASC_STL_DETAIL_ASSERT: this is a minimal
-// equivalent of its semantics, guarded by #ifndef to avoid clashing with a
-// future definition. Device side has no assertion mechanism and stays a
-// no-op; host side checks only when ASC_ENABLE_HOST_ASSERTIONS is explicitly
-// enabled.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 

@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___UTILITY_EXCEPTION_GUARD_H
 #define CANN_ASC_STL_ASC_STD___UTILITY_EXCEPTION_GUARD_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -54,17 +55,6 @@
 #define CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() 0
 #endif
 #endif  // CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// The device side has no assertion mechanism, so this is always a no-op; on
-// the host it checks only when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 

@@ -64,6 +64,7 @@ The return type is determined per prototype (`float`). Returns the fractional pa
 
 ## Constraints
 
+- The output pointer must refer to writable storage. Host assertions diagnose null output pointers.
 - Provides the float overload and the standard *f aliases; the underlying capability is provided by the Ascend C development suite.
 
 ## Example

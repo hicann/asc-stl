@@ -8,8 +8,6 @@
 #include <asc/std/execution>
 ```
 
-示例中的执行策略是调用方内核的调度参数。[seq](execution_seq.md) 按时间行保存前缀状态，[par](execution_par.md) 跨核处理独立行，[par_unseq](execution_par_unseq.md) 在独立行内执行掩码向量计算。[is_execution_policy](is_execution_policy.md) 展示如何检查去除限定符后的策略类型。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

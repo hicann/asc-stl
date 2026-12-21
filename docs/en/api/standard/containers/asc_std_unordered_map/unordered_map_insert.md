@@ -74,16 +74,17 @@ pair<iterator, bool> insert(value_type&& value);
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `pair<iterator, bool>` | Returns the insertion position and whether a new element was added; the concrete result form is determined by the selected prototype. |
-| Prototype 2 | `pair<iterator, bool>` | Returns the insertion position and whether a new element was added; the concrete result form is determined by the selected prototype. |
+| Prototype 1 | `pair<iterator, bool>` | Check `first != end()` before using `second` to distinguish insertion from a duplicate key. |
+| Prototype 2 | `pair<iterator, bool>` | Check `first != end()` before using `second` to distinguish insertion from a duplicate key. |
 
 ## Constraints
 
+- Insertion returns `{new_iterator, true}`. A duplicate returns `{existing_iterator, false}`. A null bucket or node allocation returns `{end(), false}`.
 - In Host and AI Core SIMT programming, unordered_map<Key,T,Hash,Equal,A> requires an explicit GM arena.
 - empty/size/bucket_count/begin/end/insert/find/count/`operator[]`/clear.
 - The allocator rebinds for the bucket array and automatically rehashes at the default load-factor threshold.
 - Collision chains, duplicate-key rejection, stable node addresses across rehash, old iterators remaining valid after move, and destruction.
-- Only in domains with sufficient capacity and no exceptions thrown.
+- Key, hash, equality and allocator operations must be nonthrowing.
 - Host and AI Core SIMT programming.
 - This operation uses the container's selected `Hash` and `Equal` to locate the key; equivalent keys must produce the same hash, and the key-related state must remain valid. For the requirements on custom keys, ignored fields, and the object-bytes fallback, see the [unordered_map constraints](unordered_map.md).
 

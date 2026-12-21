@@ -43,6 +43,7 @@ class iterator;
 
 ## Constraints
 
+- Iterator arithmetic must stay in `[begin(), end()]`. Only iterators in `[begin(), end())` are dereferenceable. Subtraction and ordering require the same container. Library assertions check these conditions when enabled.
 - Explicit-allocator construction of deque<T,A>.
 - push/emplace/pop_front/back within a bounded block map.
 - empty/size/front/back/`operator[]` and the random-access iteration core.

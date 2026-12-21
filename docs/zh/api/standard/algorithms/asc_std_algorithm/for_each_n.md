@@ -69,10 +69,11 @@ constexpr InputIterator for_each_n(InputIterator first, Size orig_n, Function f)
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `InputIterator` | 返回处理指定数量元素后的迭代器或结果对象。 |
+| 原型1 | `InputIterator` | 返回从 `first` 前进 `orig_n` 个位置的迭代器。 |
 
 ## 约束说明
 
+- `orig_n` 须非负，从 `first` 起须有足够的有效元素。开启库断言时会诊断负数。数量为 0 时不调用函数并返回 `first`。
 - 使用C++17。
 - 支持当前版本列出的迭代器、哨兵和可调用对象重载。
 - 标准执行策略重载采用顺序执行。

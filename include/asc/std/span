@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD_SPAN
 #define CANN_ASC_STL_ASC_STD_SPAN
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -67,18 +68,6 @@
 #include <asc/std/array>
 #include <asc/std/cstddef>
 #include <asc/std/version>
-
-// 断言宏：基座无集中定义（方言层持有），按 __mdspan/empty_base.h 的同形内联，
-// #ifndef 守卫以免与未来集中定义冲突。
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// 设备侧无断言机制恒为 no-op；宿主侧仅在显式开启 ASC_ENABLE_HOST_ASSERTIONS 时检查。
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -156,6 +145,9 @@ public:
     CANN_ASC_STL_API constexpr span(It first, [[maybe_unused]] size_type count) noexcept : data_(to_address(first))
     {
         CANN_ASC_STL_DETAIL_ASSERT(count == Extent, "size mismatch in span's constructor (iterator, count)");
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        CANN_ASC_STL_DETAIL_ASSERT(empty() || data_ != nullptr, "span: nonempty view requires storage");
+#endif
     }
     template <class U, class V, enable_if_t<__span_detail::compatible_sentinel<U*, V*, element_type>::value, int> = 0>
     CANN_ASC_STL_API constexpr span(U* first, [[maybe_unused]] V* last) noexcept : data_(first)
@@ -198,6 +190,9 @@ public:
     CANN_ASC_STL_API constexpr explicit span(Range&& range) noexcept : data_(ranges::data(range))
     {
         CANN_ASC_STL_DETAIL_ASSERT(ranges::size(range) == Extent, "size mismatch in span's constructor (range)");
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        CANN_ASC_STL_DETAIL_ASSERT(empty() || data_ != nullptr, "span: nonempty view requires storage");
+#endif
     }
     CANN_ASC_STL_API constexpr iterator begin() const noexcept
     {
@@ -315,7 +310,11 @@ public:
 
     template <class It, enable_if_t<__span_detail::compatible_iterator<It, element_type>::value, int> = 0>
     CANN_ASC_STL_API constexpr span(It first, size_type count) noexcept : data_(to_address(first)), size_(count)
-    {}
+    {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        CANN_ASC_STL_DETAIL_ASSERT(empty() || data_ != nullptr, "span: nonempty view requires storage");
+#endif
+    }
     template <class U, size_t Size, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
     CANN_ASC_STL_API constexpr span(U (&array_value)[Size]) noexcept : data_(array_value), size_(Size)
     {}
@@ -339,7 +338,11 @@ public:
     template <class Range, enable_if_t<__span_detail::compatible_range<Range, element_type>::value, int> = 0>
     CANN_ASC_STL_API constexpr span(Range&& range) noexcept
         : data_(ranges::data(range)), size_(static_cast<size_type>(ranges::size(range)))
-    {}
+    {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        CANN_ASC_STL_DETAIL_ASSERT(empty() || data_ != nullptr, "span: nonempty view requires storage");
+#endif
+    }
     CANN_ASC_STL_API constexpr iterator begin() const noexcept
     {
         return data_;

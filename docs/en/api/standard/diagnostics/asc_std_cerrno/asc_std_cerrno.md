@@ -8,7 +8,7 @@ Provides C-compatible errno error code macros
 #include <asc/std/cerrno>
 ```
 
-The Host exposes the platform’s mutable [errno](errno.md). Device kernels that need to report an error can explicitly write [EDOM](edom.md), [EILSEQ](eilseq.md) or [ERANGE](erange.md) to a caller-owned status slot.
+The `errno` variable is available only on the host.
 
 ## API List
 

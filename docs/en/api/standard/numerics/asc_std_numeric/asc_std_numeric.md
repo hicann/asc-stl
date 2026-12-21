@@ -8,9 +8,7 @@ Provides numeric algorithms such as reduction, scan, inner product, difference, 
 #include <asc/std/numeric>
 ```
 
-A SIMT thread can compute statistics for one record. For example, [reduce](reduce.md) sums a group of histogram counts or finds its peak, and [exclusive_scan](exclusive_scan.md) computes the starting positions of variable-length fields. In vector-core control code, [midpoint](midpoint.md) can locate the half-row to transfer.
-
-The asc::std numeric algorithms in this header can be called inside C++17 and C++20 kernels. Seven asynchronous interfaces belong to asc::parallel and are defined by `<asc/algorithm>`. In Clang builds with `CANN_ASC_STL_USE_SIMT_LAUNCH`, the host submits them with an `asc::device_policy`, receives an `execution_status` and reads results from the designated device global-memory outputs after completion. Each corresponding API page links to its parallel entry point.
+Standard algorithms are in `asc::std`. Host-submitted algorithms in `asc::parallel` take `asc::device_policy` and return `execution_status`.
 
 ## API List
 

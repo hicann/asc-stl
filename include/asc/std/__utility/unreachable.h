@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_STD_DETAIL_UNREACHABLE_H
 #define CANN_ASC_STL_STD_DETAIL_UNREACHABLE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -28,19 +29,6 @@
 #endif
 
 #include <asc/__detail/attributes.h>
-
-// The following macros are not provided by the library config; define minimal
-// equivalents here, #ifndef-guarded to yield to any future central definition.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// The device side has no assertion mechanism, so this is always a no-op; on
-// the host it checks only when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 #ifndef CANN_ASC_STL_DETAIL_UNREACHABLE
 #define CANN_ASC_STL_DETAIL_UNREACHABLE() __builtin_unreachable()

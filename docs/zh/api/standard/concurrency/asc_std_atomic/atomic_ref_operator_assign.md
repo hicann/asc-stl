@@ -57,8 +57,8 @@ T asc::std::atomic_ref::operator=(T value) const noexcept;
 ## 约束说明
 
 - atomic_ref 自身的拷贝与移动赋值被删除，仅接受对被引用对象的值赋值
-- 原子对象的类型、地址空间、作用域和内存序必须匹配
-- Device 作用域的 64 位对象位于 GM，UB 原子操作仅使用 memory_order_relaxed
+- 被引用对象的生命周期须覆盖所有指向它的 `atomic_ref`。这些引用存在期间，须通过 `atomic_ref` 访问该对象。
+- 在纯 SIMT 中，共享的 32 位和 64 位整数对象均须位于 GM，且在并发访问前完成初始化。
 
 ## 调用示例
 

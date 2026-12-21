@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___FORMAT_OUTPUT_BUFFER_H
 #define CANN_ASC_STL_ASC_STD___FORMAT_OUTPUT_BUFFER_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -39,6 +40,7 @@ struct output_buffer {
     CANN_ASC_STL_API constexpr void put(char value) noexcept
     {
         if (total < capacity) {
+            CANN_ASC_STL_DETAIL_ASSERT(output, "formatting requires writable output storage");
             output[total] = value;
         }
         ++total;

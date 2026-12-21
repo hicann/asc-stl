@@ -97,7 +97,7 @@ constexpr lldiv_t div(long long numerator, long long denominator) noexcept;
 
 ## Constraints
 
-ASC-STL substitutes 1 for a zero denominator. The quotient then equals the numerator and the remainder is zero. The quotient must fit the signed result type. Dividing its minimum by −1 would overflow.
+The divisor must be nonzero and the quotient representable. Assertions diagnose division by zero and division of the signed minimum by `-1`. With assertions disabled, a zero divisor is still treated as `1`.
 
 ## Example
 

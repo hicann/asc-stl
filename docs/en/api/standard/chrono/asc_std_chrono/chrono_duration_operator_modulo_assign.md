@@ -79,7 +79,7 @@ constexpr duration<Rep, Period>& operator%=(const rep& scalar);
 
 - The scalar form uses a rep count; the duration form uses counts of the same duration type.
 - rep must support `%=`; built-in floating-point counts do not support modulo.
-- For integer counts, the current implementation treats a divisor of 0 as 1; use a non-zero divisor when standard portable semantics are required.
+- For integral counts, the converted divisor must be nonzero and the quotient must fit the arithmetic type for both division and remainder. Assertions check both conditions. Without assertions, a zero divisor is still treated as `1`.
 - Must not be called when the signed minimum value divided by -1 is not representable; the result and intermediate values must be representable.
 
 ## Example

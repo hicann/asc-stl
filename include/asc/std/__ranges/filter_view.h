@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_FILTER_VIEW_H
 #define CANN_ASC_STL_ASC_STD___RANGES_FILTER_VIEW_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -60,39 +61,6 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/in_place.h>
 #include <asc/std/__utility/move.h>
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#ifndef ASC_ENABLE_ASSERTIONS
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#define ASC_ENABLE_ASSERTIONS
-#endif  // CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // !ASC_ENABLE_ASSERTIONS
-
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#ifdef ASC_ENABLE_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
-#endif  // ASC_ENABLE_ASSERTIONS
-#endif  // !ASC_ENABLE_HOST_ASSERTIONS
-
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-// ASC device side has no assertion mechanism
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#elif defined(ASC_ENABLE_HOST_ASSERTIONS)
-#ifdef NDEBUG
-// <assert.h> is not necessarily included under NDEBUG; declare the prototype manually
-extern "C" {
-void __assert_fail(const char* __assertion, const char* __file, unsigned int __line, const char* __function) noexcept
-    __attribute__((__noreturn__));
-}  // extern "C"
-#else
-#include <assert.h>
-#endif  // NDEBUG
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    __builtin_expect(static_cast<bool>(expression), 1) ? (void)0 : __assert_fail(message, __FILE__, __LINE__, __func__)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#endif  // CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-#endif  // !CANN_ASC_STL_DETAIL_ASSERT
 
 namespace asc::std::ranges {
 // Both language modes and execution spaces share this implementation.

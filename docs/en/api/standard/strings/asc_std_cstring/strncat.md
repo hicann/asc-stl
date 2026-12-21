@@ -58,6 +58,7 @@ constexpr char* strncat(char* destination, const char* source, size_t count) noe
 
 ## Constraints
 
+- The destination must point to a writable terminated string even for a zero count. Library assertions check the destination and, for a nonzero count, the source.
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
 - The ranges must not overlap. The count bounds only the characters appended from the source. The destination must also hold its original contents and the new terminating null.

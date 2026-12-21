@@ -81,7 +81,7 @@ No return value.
 
 ## Constraints
 
-- All standard integer result types are supported.
+The integer distribution requires `a <= b`. Assertions check the bounds at construction. Equal bounds always yield `a`.
 
 ## Example
 

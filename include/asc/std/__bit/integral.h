@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___BIT_INTEGRAL_H
 #define CANN_ASC_STL_ASC_STD___BIT_INTEGRAL_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -37,9 +38,6 @@
 #include <asc/std/cstdint>
 #include <asc/std/limits>
 
-// The shared <asc/__config> does not provide CANN_ASC_STL_DETAIL_ASSUME /
-// ASSERT: inline minimal equivalents of their semantics, guarded by #ifndef so
-// a future centralized definition wins.
 #ifndef CANN_ASC_STL_DETAIL_ASSUME
 #if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_assume)
 #define CANN_ASC_STL_DETAIL_ASSUME(...) __builtin_assume(__VA_ARGS__)
@@ -47,16 +45,6 @@
 #define CANN_ASC_STL_DETAIL_ASSUME(...) ((void)sizeof(!(__VA_ARGS__)))
 #endif
 #endif  // CANN_ASC_STL_DETAIL_ASSUME
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// Always a no-op on device (no assertion mechanism); on host, checked only
-// when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 

@@ -8,8 +8,6 @@ Provides a non-owning view of an existing contiguous sequence of elements
 #include <asc/std/span>
 ```
 
-Both fixed and dynamic spans borrow existing contiguous storage. In vector code, address-space-qualified element types describe GM rows and UB buffers passed to the copy APIs. A SIMT thread can use ordinary pointer views to operate on one record or pass it to a helper together with its length. See [span](span.md) for the two kernels and their inputs and outputs.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

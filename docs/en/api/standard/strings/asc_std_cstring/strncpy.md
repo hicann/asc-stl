@@ -58,6 +58,7 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 
 ## Constraints
 
+- For a nonzero count, library assertions check for non-null pointers. A zero count accesses no elements. The caller must provide valid storage for every access.
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
 - The ranges must not overlap. Exactly `count` characters are written. If none of the first `count` source characters is null, the copy has no added terminator.

@@ -223,12 +223,12 @@ public:
 
     T load(memory_order order = memory_order_seq_cst) const noexcept
     {
-        return __atomic_load_n(address_, static_cast<int>(order));
+        return ::asc::detail::atomic_load(address_, order);
     }
 
     void store(T value, memory_order order = memory_order_seq_cst) const noexcept
     {
-        __atomic_store_n(address_, value, static_cast<int>(order));
+        ::asc::detail::atomic_store(address_, value, order);
     }
 
     T operator=(T value) const noexcept
@@ -244,8 +244,7 @@ public:
 
     bool compare_exchange_strong(T& expected, T desired, memory_order success, memory_order failure) const noexcept
     {
-        return __atomic_compare_exchange_n(address_, &expected, desired, false, static_cast<int>(success),
-            static_cast<int>(::asc::detail::atomic_failure_order(failure)));
+        return ::asc::detail::atomic_compare_exchange(address_, expected, desired, false, success, failure);
     }
 
     bool compare_exchange_strong(T& expected, T desired, memory_order order = memory_order_seq_cst) const noexcept
@@ -255,8 +254,7 @@ public:
 
     bool compare_exchange_weak(T& expected, T desired, memory_order success, memory_order failure) const noexcept
     {
-        return __atomic_compare_exchange_n(address_, &expected, desired, true, static_cast<int>(success),
-            static_cast<int>(::asc::detail::atomic_failure_order(failure)));
+        return ::asc::detail::atomic_compare_exchange(address_, expected, desired, true, success, failure);
     }
 
     bool compare_exchange_weak(T& expected, T desired, memory_order order = memory_order_seq_cst) const noexcept

@@ -45,6 +45,7 @@ using iterator = typename table_type::iterator;
 
 ## Constraints
 
+- `end()` can be compared. Dereference, member access and increment require an iterator referring to a live node. Library assertions diagnose a null node for these operations.
 - In Host and AI Core SIMT programming, unordered_set<Key,Hash,Equal,A> requires an explicit GM arena.
 - empty/size/bucket_count/begin/end/insert/find/count/clear.
 - The allocator rebinds for the bucket array and automatically rehashes at the default load-factor threshold.

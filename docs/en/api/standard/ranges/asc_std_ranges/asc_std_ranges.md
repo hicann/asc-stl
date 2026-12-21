@@ -8,8 +8,6 @@ Provides range-based traversal, filtering, transformation, and view composition 
 #include <asc/std/ranges>
 ```
 
-Use [subrange](ranges_subrange.md) for valid tensor rows, [filter_view](ranges_filter_view.md) for selected activations and [views::zip](ranges_views_zip.md) for calibration up to the shorter input. Borrowed storage must outlive all reads.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

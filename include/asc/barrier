@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/sync_count.h>
 #include <asc/__synchronization/barrier.h>
 #include <asc/atomic>
 
@@ -52,22 +53,26 @@ public:
         __PTRDIFF_TYPE__ expected, CompletionFunction completion = CompletionFunction()) noexcept
         : state_{static_cast<__INT64_TYPE__>(expected), static_cast<__INT64_TYPE__>(expected), 0},
           completion_(static_cast<CompletionFunction&&>(completion))
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0 && expected <= max(), "barrier initial count outside [0, max()]");
+    }
     CANN_ASC_STL_SIMT_API barrier_arrival_token arrive(__PTRDIFF_TYPE__ update = 1) noexcept
     {
-        // Misuse fails fast instead of hanging: a negative update or more
-        // arrivals than the phase expects drives remaining negative, the
-        // phase never flips, and every waiter spins forever with no trace
-        // (dev parity -- arrive() asserts update and remaining there).
+        // Preserve the unconditional misuse guard in unchecked builds.
         if (update < 0)
             ::asc::detail::atomic_trap();
         atomic_ref<__UINT64_TYPE__, Scope> phase(state_.phase);
         atomic_ref<__INT64_TYPE__, Scope> remaining(state_.remaining);
         const __UINT64_TYPE__ old_phase = phase.load(std::memory_order_relaxed);
+#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+        const __INT64_TYPE__ previous =
+            detail::sync_decrement(remaining, static_cast<__INT64_TYPE__>(update), std::memory_order_acq_rel);
+#else
         const __INT64_TYPE__ previous =
             remaining.fetch_sub(static_cast<__INT64_TYPE__>(update), std::memory_order_acq_rel);
         if (previous < static_cast<__INT64_TYPE__>(update))
             ::asc::detail::atomic_trap();
+#endif
         if (previous == update) {
             atomic_ref<__INT64_TYPE__, Scope> expected(state_.expected);
             completion_();
@@ -99,13 +104,13 @@ public:
     }
     CANN_ASC_STL_SIMT_API void arrive_and_drop() noexcept
     {
-        // Dropping below an expected count of one breaks every later phase;
-        // trap at the source rather than letting phases hang (dev parity:
-        // expected >= 0 assert).
         atomic_ref<__INT64_TYPE__, Scope> expected(state_.expected);
-        const __INT64_TYPE__ previous = expected.fetch_sub(1, std::memory_order_relaxed);
-        if (previous <= 0)
+#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+        (void)detail::sync_decrement(expected, static_cast<__INT64_TYPE__>(1), std::memory_order_relaxed);
+#else
+        if (expected.fetch_sub(1, std::memory_order_relaxed) <= 0)
             ::asc::detail::atomic_trap();
+#endif
         (void)arrive();
     }
     CANN_ASC_STL_SIMT_API static constexpr __PTRDIFF_TYPE__ max() noexcept

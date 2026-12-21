@@ -95,6 +95,7 @@ constexpr void nth_element(RandomAccessIterator first, RandomAccessIterator nth,
 
 ## 约束说明
 
+- `nth` 须位于 `[first, last]` 中。开启库断言时检查两段长度非负。`nth == last` 时不移动元素。
 - sort/nth_element的sequential random-access pointer、默认比较与自定义比较核心。
 - Host、AI Core SIMD编程 和AI Core SIMT编程。
 

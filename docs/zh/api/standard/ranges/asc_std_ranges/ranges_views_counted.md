@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/ranges>`。
 
-`asc::std::ranges::views::counted`从随机访问迭代器和非负元素数量建立有界子范围；从起始位置到起始位置加指定数量的位置必须有效。
+`asc::std::ranges::views::counted` 从迭代器和非负计数构造视图，返回类型取决于迭代器类别。
 
 标准语义参考：[cppreference `ranges`](https://en.cppreference.com/w/cpp/header/ranges)。
 
@@ -54,12 +54,14 @@ counted(iterator, count);
 
 | 调用形式 | 返回类型 |
 | --- | --- |
-| 迭代器与数量 | `subrange<Iterator, Iterator, subrange_kind::sized>` |
+| 连续迭代器 | `span<remove_reference_t<iter_reference_t<Iterator>>>` |
+| 非连续随机访问迭代器 | `subrange<Iterator>` |
+| 其他支持的迭代器 | `subrange<counted_iterator<Iterator>, default_sentinel_t>` |
 
 ## 约束说明
 
 - 视图的元素访问与迭代不额外分配存储；底层范围的生命周期须覆盖所有借用视图的使用。
-- 起始迭代器须支持`first + count`。
+- 开启库断言时，在将计数转为无符号长度或计算尾迭代器之前检查非负条件。
 - `count`不得为负，且区间内的元素须可访问。
 
 ## 调用示例

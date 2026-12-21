@@ -66,6 +66,7 @@ template<class... Args> constexpr char* format_to(char* output, format_string<Ar
 
 ## 约束说明
 
+- 开启断言时，在实际写入字符前检查输出指针。
 - 自C++20起提供。支持bool、char、C字符串的默认格式，以及非bool/char标准整数的默认格式和d/x/X/o/b进制格式。
 - 支持转义花括号，不进行动态分配；格式串与实参须满足类型及字段要求。
 - 调用方负责可写缓冲区容量及其生命周期；format_to需要完整容量，format_to_n最多写入max(count, 0)个字符。

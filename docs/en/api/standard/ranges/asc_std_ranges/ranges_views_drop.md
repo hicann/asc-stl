@@ -63,6 +63,7 @@ The exact result type can be queried on the corresponding input type with `declt
 
 ## Constraints
 
+- With library assertions enabled, direct and piped calls check the converted count before computing offsets. Bounded repeat views retain their original bound type. The count is clamped before narrowing a large unsigned size.
 - The input and return objects must satisfy the range, iterator, and construction conditions of the selected branch; the return type is selected according to the conditions above.
 - The count must be non-negative and representable by the range's difference type; bounded ranges are truncated to the actual length, and elements past the end are not accessed.
 - The view keeps the ownership mode of the original range, and the borrowed element storage must cover the actual access period.

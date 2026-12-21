@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_PUSH_HEAP_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_PUSH_HEAP_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -70,6 +71,7 @@ CANN_ASC_STL_API constexpr void __push_heap(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare& __comp)
 {
     typename iterator_traits<_RandomAccessIterator>::difference_type __len = __last - __first;
+    CANN_ASC_STL_DETAIL_ASSERT(__len > 0, "push_heap: range must contain the new element");
     ::asc::std::__sift_up<_AlgPolicy, __comp_ref_type<_Compare>>(
         ::asc::std::move(__first), ::asc::std::move(__last), __comp, __len);
 }

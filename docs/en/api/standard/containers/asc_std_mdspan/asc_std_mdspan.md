@@ -8,8 +8,6 @@ Provides a non-owning indexed view of existing multidimensional data
 #include <asc/std/mdspan>
 ```
 
-The examples distinguish logical tensor extents, physical row pitch and slice offsets. SIMT extracts channels per tile. The SIMD example loads GM channels into a local view and broadcasts the resulting statistic to consumer shards.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

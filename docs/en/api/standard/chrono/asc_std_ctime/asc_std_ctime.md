@@ -8,7 +8,7 @@ Provides C-compatible date and time types and functions
 #include <asc/std/ctime>
 ```
 
-[clock](clock.md) samples local device ticks. [difftime](difftime.md) subtracts supplied timestamps in seconds. Capture a calendar timestamp on the host with [timespec_get](timespec_get.md).
+On the device, `clock` returns local ticks. `timespec_get` is available only on the host.
 
 ## API List
 

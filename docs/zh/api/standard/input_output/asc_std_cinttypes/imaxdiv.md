@@ -55,7 +55,7 @@ constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept;
 
 ## 约束说明
 
-必须排除最小 intmax_t 除以 −1，该商无法表示。对零除数，本实现使用 1 代替并返回 {numerator, 0}；按标准 C 语义编写的可移植代码应先排除零除数。
+除数必须非零，商必须能用结果类型表示。开启断言时，零除数和有符号最小值除以 `-1` 会触发诊断。关闭断言时，零除数仍按 `1` 处理。
 
 ## 调用示例
 

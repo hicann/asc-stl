@@ -94,6 +94,7 @@ constexpr void stable_sort(RandomAccessIterator first, RandomAccessIterator last
 
 ## 约束说明
 
+- 两个端点须属于同一序列。开启库断言时检查 `last - first >= 0`，允许空区间。
 - stable_sort/stable_partition/inplace_merge的非分配、非递归random-access pointer核心。
 - Host+普通AICore。
 

@@ -246,12 +246,12 @@ public:
 
     T load(memory_order order = memory_order_seq_cst) const noexcept
     {
-        return static_cast<T>(__atomic_load_n(&storage_, static_cast<int>(order)));
+        return static_cast<T>(::asc::detail::atomic_load(&storage_, order));
     }
 
     void store(T value, memory_order order = memory_order_seq_cst) noexcept
     {
-        __atomic_store_n(&storage_, static_cast<storage_type>(value), static_cast<int>(order));
+        ::asc::detail::atomic_store(&storage_, static_cast<storage_type>(value), order);
     }
 
     T operator=(T value) noexcept
@@ -278,7 +278,7 @@ public:
 
     bool compare_exchange_weak(T& expected, T desired, memory_order order) noexcept
     {
-        return compare_exchange_strong(expected, desired, order, order);
+        return compare_exchange_strong(expected, desired, order, ::asc::detail::atomic_failure_order(order));
     }
 
     bool compare_exchange_strong(T& expected, T desired, memory_order success, memory_order failure) noexcept
@@ -286,9 +286,8 @@ public:
         storage_type expected_storage = static_cast<storage_type>(expected);
         if constexpr (sizeof(T) < sizeof(storage_type)) {
             while (true) {
-                const bool swapped =
-                    __atomic_compare_exchange_n(&storage_, &expected_storage, static_cast<storage_type>(desired), false,
-                        static_cast<int>(success), static_cast<int>(::asc::detail::atomic_failure_order(failure)));
+                const bool swapped = ::asc::detail::atomic_compare_exchange(
+                    &storage_, expected_storage, static_cast<storage_type>(desired), false, success, failure);
                 if (swapped)
                     return true;
                 if (static_cast<T>(expected_storage) != expected) {
@@ -297,9 +296,8 @@ public:
                 }
             }
         } else {
-            const bool swapped =
-                __atomic_compare_exchange_n(&storage_, &expected_storage, static_cast<storage_type>(desired), false,
-                    static_cast<int>(success), static_cast<int>(::asc::detail::atomic_failure_order(failure)));
+            const bool swapped = ::asc::detail::atomic_compare_exchange(
+                &storage_, expected_storage, static_cast<storage_type>(desired), false, success, failure);
             if (!swapped) {
                 expected = static_cast<T>(expected_storage);
             }
@@ -309,7 +307,7 @@ public:
 
     bool compare_exchange_strong(T& expected, T desired, memory_order order) noexcept
     {
-        return compare_exchange_strong(expected, desired, order, order);
+        return compare_exchange_strong(expected, desired, order, ::asc::detail::atomic_failure_order(order));
     }
 
     T fetch_add(T value, memory_order order = memory_order_seq_cst) noexcept

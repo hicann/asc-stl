@@ -95,6 +95,7 @@ template<class T> [[nodiscard]] constexpr const T& clamp(const T& value, const T
 
 ## 约束说明
 
+- 开启库断言时额外检查 `compare(upper, lower)` 为假。相等的上下界合法。
 - lower和upper必须按所选比较关系构成有效区间。
 - compare必须建立严格弱序且不能修改参与比较的对象。
 - 返回引用不延长value、lower或upper的生命周期。

@@ -150,6 +150,7 @@ No return value.
 
 ## Constraints
 
+- The end of a bounded sequence must be reachable by incrementing the start. Integral endpoints require `first <= bound`. Equal endpoints form an empty range. Library assertions check the order of integral endpoints.
 - Each form must satisfy the participation conditions listed in its prototype; the actually stored range or value must also satisfy the type requirements of the owning view.
 - Constructing the view does not copy the elements it borrows; the underlying storage and borrowed objects must cover the corresponding iterator and element access periods.
 - Forms marked noexcept must satisfy the requirement that the actual member operations do not throw; see each prototype for the specific exception specification.

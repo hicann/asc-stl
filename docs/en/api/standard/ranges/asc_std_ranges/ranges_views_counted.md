@@ -28,7 +28,7 @@
 
 Header: `<asc/std/ranges>`.
 
-`asc::std::ranges::views::counted` builds a bounded subrange from a random-access iterator and a non-negative element count; the range from the start position to the position of the start plus the specified count must be valid.
+`asc::std::ranges::views::counted` creates a view from an iterator and a nonnegative count. The iterator category determines the return type.
 
 Standard semantics reference: [cppreference `ranges`](https://en.cppreference.com/w/cpp/header/ranges).
 
@@ -54,12 +54,14 @@ Returns a view starting from the starting iterator that contains the specified n
 
 | Call form | Return type |
 | --- | --- |
-| Iterator and count | `subrange<Iterator, Iterator, subrange_kind::sized>` |
+| Contiguous iterator | `span<remove_reference_t<iter_reference_t<Iterator>>>` |
+| Noncontiguous random-access iterator | `subrange<Iterator>` |
+| Other supported iterator | `subrange<counted_iterator<Iterator>, default_sentinel_t>` |
 
 ## Constraints
 
 - Element access and iteration of the view do not allocate additional storage; the lifetime of the underlying range must cover all uses of the borrowing views.
-- The starting iterator must support `first + count`.
+- Library assertions check for a negative count before conversion to an unsigned size or computation of the end iterator.
 - `count` must not be negative, and the elements within the interval must be accessible.
 
 ## Example

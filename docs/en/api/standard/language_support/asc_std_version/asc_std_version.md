@@ -1,18 +1,12 @@
 # Header asc/std/version
 
-Use a `CANN_ASC_STL_HAS_*` flag in `#if` to test whether a facility is available (1 or 0). A `CANN_ASC_STL_LIB_*` macro gives the supported standard revision as a year and month, such as `201907L`. It is undefined when the revision is unavailable. The compiler options `-std=c++17` and `-std=c++20` select the language mode. For the product release date, include `<asc/version>` and read `CANN_ASC_STL` in `YYYYMMDD` format.
-
-See [standard library feature revisions](../../../../guide/std_feature_test.md) for all 49 mappings, revision requirements, conditions and withheld features. Host std retains its own __cpp_lib_* vocabulary.
+Use `CANN_ASC_STL_HAS_*` to check feature availability (0 or 1) and `CANN_ASC_STL_LIB_*` to check the supported revision date. See [feature-test macros](../../../../guide/std_feature_test.md). `CANN_ASC_STL` in `<asc/version>` gives the product release date.
 
 ## Usage
 
 ```cpp
 #include <asc/std/version>
 ```
-
-See [has_allocate_at_least](has_allocate_at_least.md) for a kernel call and its output. The flag is 1. LocalAllocator borrows space for three int values and only provides allocate(size_t). For a request of two elements the adapter calls that member and returns the original pointer and a count of two.
-
-Include `<asc/std/version>` before selecting implementations and their headers. `CANN_ASC_STL_HAS_*` macros advertise a subset in the active configuration; use the year-month value of `CANN_ASC_STL_LIB_*` for minimum-revision checks. The examples apply these gates to real tile data.
 
 ## API List
 

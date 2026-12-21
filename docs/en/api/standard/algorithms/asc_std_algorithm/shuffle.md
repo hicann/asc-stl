@@ -64,6 +64,7 @@ No return value.
 
 ## Constraints
 
+- The endpoints must belong to the same sequence. Library assertions check `last - first >= 0` and permit empty ranges.
 - The random number engine is provided by the caller and must satisfy the URBG requirements.
 - This function rearranges the elements in place and has no return value.
 

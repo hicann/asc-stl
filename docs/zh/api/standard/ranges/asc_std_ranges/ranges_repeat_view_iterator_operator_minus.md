@@ -77,6 +77,7 @@ friend constexpr difference_type operator-(iterator left, iterator right);
 
 ## 约束说明
 
+- 对有界重复视图，位移不得越过起点。开启库断言时会在更新位置前检查该下界，包括无符号边界。
 - 迭代器须关联同一重复序列；所有算术结果须可由difference_type及实际位置类型表示。
 - 有界序列的位置不得移到0之前；访问时还须位于结束位置之前。递减不得越过序列起点。
 - 迭代器保存指向view中被重复值的指针；该view及保存值须覆盖迭代器使用期。

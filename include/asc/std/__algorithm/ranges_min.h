@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_RANGES_MIN_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_RANGES_MIN_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -39,20 +40,6 @@
 #include <asc/std/__ranges/concepts.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
-
-// Assert macro: no centralized definition exists yet (mirrors the inline shape
-// of __mdspan/empty_base.h); the #ifndef guard avoids conflicts with a future
-// centralized definition.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// Always a no-op on the device side (no assertion mechanism there); checked on
-// the host side only when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 namespace ranges {
 struct __min_fn {

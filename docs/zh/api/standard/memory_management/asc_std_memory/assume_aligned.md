@@ -65,7 +65,7 @@ template<size_t Align, class T> [[nodiscard]] constexpr T* assume_aligned(T* poi
 
 - 本重载只接受原始对象指针`T*`，不接受fancy pointer对象。
 - `Align`须为2的非负整数次幂；当元素类型非void时还须不小于`alignof(T)`。
-- 输入地址必须已满足指定字节对齐；本函数表达对齐假设，不检查、修复或分配地址。
+- 地址须符合指定对齐。开启库断言时，运行期会诊断对齐不符。函数返回原指针，不调整地址，也不分配存储。
 
 ## 调用示例
 

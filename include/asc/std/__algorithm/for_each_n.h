@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_FOR_EACH_N_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_FOR_EACH_N_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -37,6 +38,7 @@ CANN_ASC_STL_API constexpr _InputIterator for_each_n(_InputIterator __first, _Si
 {
     using _IntegralSize = decltype(::asc::std::__convert_to_integral(__orig_n));
     _IntegralSize __n = __orig_n;
+    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "for_each_n: count must be nonnegative");
     while (__n > 0) {
         __f(*__first);
         ++__first;

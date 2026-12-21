@@ -59,6 +59,7 @@ int wcscoll(const wchar_t* left, const wchar_t* right) noexcept;
 
 ## 约束说明
 
+- 开启断言时检查本次访问所需的指针。
 - Host行为遵循系统`<cwchar>`提供的同名接口；字符转换和排序受当前C语言区域设置影响。
 - Device固定使用C语言区域设置，按宽字符编码顺序处理，不支持区域设置相关排序规则。
 

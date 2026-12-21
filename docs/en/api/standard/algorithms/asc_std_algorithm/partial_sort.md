@@ -95,6 +95,7 @@ No return value.
 
 ## Constraints
 
+- `middle` must be in `[first, last]`. Library assertions check that both lengths are nonnegative. An empty prefix is valid.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 
 ## Example

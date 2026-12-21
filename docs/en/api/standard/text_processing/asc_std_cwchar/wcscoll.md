@@ -59,6 +59,7 @@ int wcscoll(const wchar_t* left, const wchar_t* right) noexcept;
 
 ## Constraints
 
+- Assertions check the pointers required for the operation.
 - The Host behavior follows the interface of the same name provided by the system `<cwchar>`; character conversion and collation are affected by the current C locale.
 - Device uses the C locale as fixed, processes in wide character encoding order, and does not support locale-dependent collation rules.
 

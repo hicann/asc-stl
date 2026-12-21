@@ -69,10 +69,11 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `InputIterator` | Returns the iterator or result object after processing the specified number of elements. |
+| Prototype 1 | `InputIterator` | Returns the iterator obtained by advancing `first` by `orig_n` positions. |
 
 ## Constraints
 
+- `orig_n` must be nonnegative and the input must contain enough elements from `first`. Library assertions diagnose negative counts. A count of zero returns `first` without invoking the function.
 - Uses C++17.
 - Supports the iterator, sentinel, and callable object overloads listed in the current version.
 - The standard execution policy overloads execute sequentially.

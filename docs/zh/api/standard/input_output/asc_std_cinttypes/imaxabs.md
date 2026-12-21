@@ -54,7 +54,7 @@ constexpr intmax_t imaxabs(intmax_t value) noexcept;
 
 ## 约束说明
 
-输入的数学绝对值必须能用 intmax_t 表示。对 950PR 上的最小负数，调用前需排除或单独处理。函数没有溢出状态返回值。
+整数绝对值必须能用原类型表示。开启断言时，传入有符号最小值会触发诊断。
 
 ## 调用示例
 

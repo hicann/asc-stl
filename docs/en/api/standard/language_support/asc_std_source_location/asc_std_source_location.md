@@ -8,8 +8,6 @@ Provides source location information such as the file name, function name, line,
 #include <asc/std/source_location>
 ```
 
-[current](source_location_current.md) captures the caller of a shared diagnostic helper. [line](source_location_line.md) covers per-record validation and vector-core tile diagnostics. [column](source_location_column.md) maps failures from generated code back to a rule file.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

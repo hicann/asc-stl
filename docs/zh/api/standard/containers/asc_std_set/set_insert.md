@@ -79,6 +79,7 @@ pair<iterator, bool> insert(const Key& key);
 
 ## 约束说明
 
+- 新增时返回 `{新元素迭代器, true}`，重复键返回 `{已有元素迭代器, false}`。节点分配返回空指针时调用 `asc::std::terminate()`，不受断言开关控制。
 - Host及AI Core SIMT编程下set<Key,Compare,A>显式GM arena。
 - allocator以及Compare+allocator构造。
 - empty/size/begin/end/insert/find/count/clear。

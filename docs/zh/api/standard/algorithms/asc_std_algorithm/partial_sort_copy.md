@@ -103,6 +103,7 @@ constexpr RandomAccessIterator partial_sort_copy(
 
 ## 约束说明
 
+- 输出范围允许为空。开启库断言时检查输出末端不在起点之前。返回值指向实际写入部分之后。
 - 提供顺序执行且不进行动态内存分配的重载。
 
 ## 调用示例

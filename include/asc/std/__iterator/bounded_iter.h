@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ITERATOR_BOUNDED_ITER_H
 #define CANN_ASC_STL_ASC_STD___ITERATOR_BOUNDED_ITER_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -58,48 +59,6 @@
 #ifndef CANN_ASC_STL_DETAIL_HIDE_FROM_ABI
 #define CANN_ASC_STL_DETAIL_HIDE_FROM_ABI inline
 #endif
-
-// Minimal equivalent inlining of the assertion chain (#ifndef guarded
-// against other headers): debug builds (_DEBUG/DEBUG) enable assertions;
-// the device side has no assertion mechanism and stays a no-op.
-#ifndef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#if defined(_DEBUG) || defined(DEBUG)
-#define CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // defined(_DEBUG) || defined(DEBUG)
-#endif  // !CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-
-#ifndef ASC_ENABLE_ASSERTIONS
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#define ASC_ENABLE_ASSERTIONS
-#endif  // CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // !ASC_ENABLE_ASSERTIONS
-
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#ifdef ASC_ENABLE_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
-#endif  // ASC_ENABLE_ASSERTIONS
-#endif  // !ASC_ENABLE_HOST_ASSERTIONS
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-// No assertion mechanism exists on the ASC device side.
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#elif defined(ASC_ENABLE_HOST_ASSERTIONS)
-#ifdef NDEBUG
-// <assert.h> may not have been included under NDEBUG, so declare __assert_fail manually
-extern "C" {
-void __assert_fail(const char* __assertion, const char* __file, unsigned int __line, const char* __function) noexcept
-    __attribute__((__noreturn__));
-}  // extern "C"
-#else
-#include <assert.h>
-#endif  // NDEBUG
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    __builtin_expect(static_cast<bool>(expression), 1) ? (void)0 : __assert_fail(message, __FILE__, __LINE__, __func__)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#endif  // ASC_ENABLE_HOST_ASSERTIONS
-#endif  // !CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -213,7 +172,7 @@ public:
     CANN_ASC_STL_API constexpr reference operator[](difference_type __n) const noexcept
     {
         CANN_ASC_STL_DETAIL_ASSERT(
-            __in_bounds(__current_ + __n), "__bounded_iter::operator[]: Attempt to index an iterator out-of-range");
+            __n >= __begin_ - __current_ && __n < __end_ - __current_, "__bounded_iter::operator[]: invalid index");
         return __current_[__n];
     }
 

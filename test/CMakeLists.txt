@@ -52,6 +52,26 @@ set_tests_properties(gate.product-version compatibility.product-version.records
     PROPERTIES LABELS "static-rules;affected-regression;nightly" TIMEOUT 30)
 
 if(ASC_STL_ENABLE_HOST_TESTS)
+    foreach(standard IN ITEMS 17 20)
+        add_test(NAME semantic.host.cxx${standard}.asc.std.cassert.preconditions
+            COMMAND ${Python3_EXECUTABLE} ${ASC_STL_CASES_ROOT}/asc/std/cassert/verify_preconditions.py
+                    ${CMAKE_CXX_COMPILER} ${ASC_STL_INCLUDE_ROOT} ${standard})
+        add_test(NAME semantic.host.cxx${standard}.asc.std.containers.preconditions
+            COMMAND ${Python3_EXECUTABLE} ${ASC_STL_TEST_ROOT}/scripts/verify_std_contracts.py
+                    ${ASC_STL_CASES_ROOT}/asc/std/cassert/container_preconditions.cpp
+                    ${CMAKE_CXX_COMPILER} ${ASC_STL_INCLUDE_ROOT} ${standard})
+        add_test(NAME semantic.host.cxx${standard}.asc.std.arithmetic.preconditions
+            COMMAND ${Python3_EXECUTABLE} ${ASC_STL_TEST_ROOT}/scripts/verify_std_contracts.py
+                    ${ASC_STL_CASES_ROOT}/asc/std/cassert/arithmetic_preconditions.cpp
+                    ${CMAKE_CXX_COMPILER} ${ASC_STL_INCLUDE_ROOT} ${standard})
+        add_test(NAME semantic.host.cxx${standard}.asc.std.ranges.preconditions
+            COMMAND ${Python3_EXECUTABLE} ${ASC_STL_TEST_ROOT}/scripts/verify_std_contracts.py
+                    ${ASC_STL_CASES_ROOT}/asc/std/ranges/contract_checks.cpp
+                    ${CMAKE_CXX_COMPILER} ${ASC_STL_INCLUDE_ROOT} ${standard})
+        add_test(NAME semantic.host.cxx${standard}.asc.std.atomic.preconditions
+            COMMAND ${Python3_EXECUTABLE} ${ASC_STL_CASES_ROOT}/asc/std/atomic/verify_preconditions.py
+                    ${CMAKE_CXX_COMPILER} ${ASC_STL_INCLUDE_ROOT} ${standard})
+    endforeach()
     add_test(NAME compatibility.product-version.host
         COMMAND ${Python3_EXECUTABLE} ${ASC_STL_TEST_ROOT}/scripts/test_product_version.py
                 --compiler ${CMAKE_CXX_COMPILER}

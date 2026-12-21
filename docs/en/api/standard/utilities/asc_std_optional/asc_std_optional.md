@@ -8,8 +8,6 @@ Provides objects that may or may not contain a value
 #include <asc/std/optional>
 ```
 
-[value_or](optional_value_or.md) supplies a fallback. The [reference specialization](optional_t_optional.md) can bind an optional work slot. [swap](swap.md) exchanges task positions.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

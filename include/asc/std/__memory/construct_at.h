@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MEMORY_CONSTRUCT_AT_H
 #define CANN_ASC_STL_ASC_STD___MEMORY_CONSTRUCT_AT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -46,20 +47,6 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
-
-// Assertion macro: no centralized definition is provided by the shared
-// configuration, so inline the minimal equivalent here, #ifndef-guarded
-// against a future centralized definition.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// No-op on the device side (no assertion mechanism there); on the host side,
-// checked only when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 #ifndef CANN_ASC_STL_DETAIL_PLACEMENT_NEW_DECLARED
 #define CANN_ASC_STL_DETAIL_PLACEMENT_NEW_DECLARED

@@ -56,6 +56,7 @@ constexpr index_type stride(rank_type rank_index) const;
 
 ## Constraints
 
+- Only dimensions satisfying `r < rank()` have strides. A rank-zero scalar has no valid dimension index.
 - This query is provided starting from C++17; for the element access forms and language conditions, see [`mdspan`](mdspan.md#constraints).
 
 - `rank_index` must be smaller than `rank()`; the mapping must support the stride query, and the result must be representable by `index_type`.

@@ -42,7 +42,7 @@ template<class IntType = int> class uniform_int_distribution;
 
 ## Constraints
 
-- All standard integer result types are supported.
+The integer distribution requires `a <= b`. Assertions check the bounds at construction. Equal bounds always yield `a`.
 
 ## Example
 

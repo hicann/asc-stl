@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_SAMPLE_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_SAMPLE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -38,17 +39,6 @@
 #include <asc/std/__type_traits/is_signed.h>
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/move.h>
-
-// Always a no-op on the device side (no assertion mechanism there); checked on
-// the host side only when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -153,7 +143,7 @@ CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _Populati
             __sample_detail::__has_random_access_traversal<_SampleIterator>,
         "SampleIterator must meet the requirements of RandomAccessIterator");
     using _CommonType = typename common_type<_Distance, _Difference>::type;
-    CANN_ASC_STL_DETAIL_ASSERT(!is_signed_v<_Distance> || __n >= 0, "N must be a positive number.");
+    CANN_ASC_STL_DETAIL_ASSERT(!is_signed_v<_Distance> || __n >= 0, "sample: count must be nonnegative");
     return ::asc::std::__sample(__first, __last, __output_iter, _CommonType(__n), __g, _PopCategory());
 }
 

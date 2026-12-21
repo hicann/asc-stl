@@ -8,8 +8,6 @@
 #include <asc/std/type_traits>
 ```
 
-[extent](extent.md) 从静态形状取得行宽，[alignment_of](alignment_of.md) 验证缓冲区偏移，[invoke_result](invoke_result.md) 保留回调的结果类型。[has_virtual_destructor](has_virtual_destructor.md) 展示 Host 校准策略的生命周期。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/__detail/attributes.h>
 #include <asc/std/__concepts/invocable.h>
 #include <asc/std/__expected/expected_base.h>
@@ -380,26 +381,32 @@ public:
 
     CANN_ASC_STL_API constexpr Value& operator*() & noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
         return this->__value();
     }
     CANN_ASC_STL_API constexpr const Value& operator*() const& noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
         return this->__value();
     }
     CANN_ASC_STL_API constexpr Value&& operator*() && noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
         return ::asc::std::move(this->__value());  // NOLINT(build/include_what_you_use)
     }
     CANN_ASC_STL_API constexpr const Value&& operator*() const&& noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
         return ::asc::std::move(this->__value());  // NOLINT(build/include_what_you_use)
     }
     CANN_ASC_STL_API constexpr Value* operator->() noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
         return ::asc::std::addressof(this->__value());
     }
     CANN_ASC_STL_API constexpr const Value* operator->() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
         return ::asc::std::addressof(this->__value());
     }
 
@@ -409,18 +416,22 @@ public:
 
     CANN_ASC_STL_API constexpr Error& error() & noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
         return this->__error();
     }
     CANN_ASC_STL_API constexpr const Error& error() const& noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
         return this->__error();
     }
     CANN_ASC_STL_API constexpr Error&& error() && noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
         return ::asc::std::move(this->__error());  // NOLINT(build/include_what_you_use)
     }
     CANN_ASC_STL_API constexpr const Error&& error() const&& noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
         return ::asc::std::move(this->__error());  // NOLINT(build/include_what_you_use)
     }
 

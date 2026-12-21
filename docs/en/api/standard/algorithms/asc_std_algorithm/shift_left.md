@@ -72,6 +72,7 @@ This prototype applies to `C++17+`; availability: Host, AI Core SIMD programming
 
 ## Constraints
 
+- Library assertions check `n >= 0` before shifting or sampling. Zero is a valid count.
 - Uses C++17.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 

@@ -61,6 +61,7 @@ size_t wcsrtombs(char* destination, const wchar_t** source, size_t count, mbstat
 
 ## Constraints
 
+- The source pointer and the string it points to must be valid. The destination may be null for a length query.
 - The Host behavior follows the interface of the same name provided by the system `<cwchar>`; character conversion and collation are affected by the current C locale.
 - Device is fixed to stateless single-byte conversion and supports only ASCII and the null character; out-of-range input reports failure as described in the return value of this interface.
 - Different character sequences use independent state objects; string output buffers must have sufficient capacity.

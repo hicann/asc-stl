@@ -65,6 +65,7 @@ The return type is determined per prototype (`float`). Returns the IEEE remainde
 
 ## Constraints
 
+- The output pointer must refer to writable storage. Host assertions diagnose null output pointers.
 - The caller relies only on the sign of the quotient and at least 3 low-order bits, and must not assume the returned quotient information has exactly 3 bits. quotient must point to a valid and writable int object.
 
 ## Example

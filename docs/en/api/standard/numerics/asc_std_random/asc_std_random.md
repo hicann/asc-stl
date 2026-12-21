@@ -8,8 +8,6 @@ Provides random number engines, distributions, and random number generation help
 #include <asc/std/random>
 ```
 
-Use [set_counter](philox_engine_set_counter.md) to replay masks by position, [generate_canonical](generate_canonical.md) for multiplicative jitter and [uniform_int_distribution](uniform_int_distribution.md) for discrete gain levels.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

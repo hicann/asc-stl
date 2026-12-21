@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_COUNTED_ADAPTOR_H
 #define CANN_ASC_STL_ASC_STD___RANGES_COUNTED_ADAPTOR_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -38,7 +39,9 @@
 #include <asc/std/__ranges/range_adaptor.h>
 #include <asc/std/__type_traits/decay.h>
 #include <asc/std/__type_traits/enable_if.h>
+#include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/__type_traits/void_t.h>
+#include <asc/std/__utility/cmp.h>
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 
@@ -52,6 +55,19 @@ struct __counted_adaptor_result<Function, Range, Difference,
     using type = decltype(Function{}(::asc::std::declval<Range>(), ::asc::std::declval<Difference>()));
 };
 
+// Clamp before narrowing. A size can exceed the signed difference type,
+// or a narrow size type may not represent an otherwise valid count.
+template <class Size, class Difference>
+CANN_ASC_STL_API constexpr Difference __clamp_count(Size size, Difference count)
+{
+    if constexpr (is_integral_v<Size> && is_integral_v<Difference>) {
+        return ::asc::std::cmp_less(+size, +count) ? static_cast<Difference>(size) : count;
+    } else {
+        const auto distance = static_cast<Difference>(size);
+        return distance < count ? distance : count;
+    }
+}
+
 // take and drop share count validation and binding while dispatching to their
 // own algorithms. Bind the derived CPO so closures retain its original type.
 template <class Derived, class Function>
@@ -61,7 +77,10 @@ struct __counted_adaptor {
     CANN_ASC_STL_API constexpr auto operator()(Range&& range, Difference&& count) const ->
         typename __counted_adaptor_result<Function, Range, Difference>::type
     {
-        return Function{}(::asc::std::forward<Range>(range), ::asc::std::forward<Difference>(count));
+        // Convert a user-defined count only once, before any fast path forms an iterator or unsigned size.
+        range_difference_t<View> n = ::asc::std::forward<Difference>(count);
+        CANN_ASC_STL_DETAIL_ASSERT(n >= 0, "views::take/drop: count must be nonnegative");
+        return Function{}(::asc::std::forward<Range>(range), n);
     }
 
     CANN_ASC_STL_DETAIL_TEMPLATE(class Difference)

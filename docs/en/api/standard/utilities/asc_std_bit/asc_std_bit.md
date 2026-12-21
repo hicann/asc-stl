@@ -8,10 +8,6 @@ Provides counting, rotation, byte swapping, and bit-level conversion operations
 #include <asc/std/bit>
 ```
 
-Each SIMT thread can use `popcount` to compute the Hamming distance between two binary descriptors. [Hamming distance example](popcount.md)
-
-In the SIMD kernel control code, `bit_cast` restores a floating-point fill value from a configuration word for a vector broadcast. [Fill a feature tile](bit_cast.md)
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

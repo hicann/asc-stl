@@ -57,12 +57,13 @@ using object_type = decltype(asc::std::ranges::views::take);
 
 ## 返回值说明
 
-empty_view直接返回原空视图类型。随机访问且有大小的span、basic_string_view及适用subrange使用直通重建；span结果可为动态extent；iota_view按起点和截断终点重建，Bound类型可能变化。repeat_view调整次数。其它输入返回`take_view<views::all_t<Range>>`。
+empty_view直接返回原空视图类型。随机访问且有大小的span、basic_string_view及适用subrange使用直通重建；span结果可为动态extent；有界整数 `iota_view` 截断后使用 `iota_view<Value, Value>`，新终点为起点加实际保留数。repeat_view调整次数。其它输入返回`take_view<views::all_t<Range>>`。
 
 精确结果类型可用`decltype(asc::std::ranges::views::take(输入, 数量))`在对应输入类型上查询；不能统一写成一个包装view类型。
 
 ## 约束说明
 
+- 开启库断言时，直接调用和管道调用均在计算偏移前检查转换后的数量非负。按次数重复的有界视图保留原边界类型。先按范围大小截取次数，再进行类型转换，避免大尺寸被误作负数。
 - 输入及返回对象须满足所选择分支的范围、迭代器和构造条件；返回类型按上述条件选择。
 - 数量须非负且可由范围差值类型表示；有界范围截断到实际长度，不访问尾后元素。
 - 视图沿用原范围的持有方式，借用的元素存储须覆盖实际访问期。

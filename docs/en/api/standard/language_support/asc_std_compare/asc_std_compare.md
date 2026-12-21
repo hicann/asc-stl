@@ -8,9 +8,7 @@ Provides three-way comparison result categories and comparison helpers
 #include <asc/std/compare>
 ```
 
-[Sparse index merging](strong_ordering.md) uses the comparison result to emit the left item, emit the right item or combine matching columns. [Confidence masking](is_gteq.md) covers per-detection selection and a vector tile fill, including unordered NaN scores.
-
-In C++17, the header exposes the three comparison classes, their operators and conversions, six predicates and three fallback comparator types. C++20 also exposes compare_three_way, and the fallback comparators can use a user-defined three-way operator. The named outcomes such as less and unordered are static objects of their category class.
+`compare_three_way` and user-defined `operator<=>` require C++20.
 
 ## API List
 

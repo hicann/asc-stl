@@ -8,8 +8,6 @@
 #include <asc/std/tuple>
 ```
 
-[apply](apply.md) 将形状元组展开为计算参数，[tie](tie.md) 解包已有字段，[tuple_cat](tuple_cat_function_template.md) 组合独立构造的描述符。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

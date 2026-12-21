@@ -8,8 +8,6 @@ This header provides integer quotient and remainder, absolute values, and a host
 #include <asc/std/cstdlib>
 ```
 
-Use [div](div.md) to locate pixels and [fabs](fabs.md) to classify residuals. On the host, [aligned_alloc](aligned_alloc.md) prepares aligned storage for a tile.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

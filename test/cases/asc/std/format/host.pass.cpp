@@ -95,6 +95,9 @@ int main()
     if (negative.out != untouched || negative.size != 4 || untouched[0] != 'x' || untouched[1] != 'y' ||
         untouched[2] != 'z')
         return 14;
+    const auto empty_probe = asc::std::format_to_n(nullptr, 0, "{}", 17);
+    if (empty_probe.out != nullptr || empty_probe.size != 2)
+        return 20;
     const auto zero = asc::std::format_to_n(untouched, 0, "{}", "text");
     if (zero.out != untouched || zero.size != 4 || untouched[0] != 'x')
         return 15;

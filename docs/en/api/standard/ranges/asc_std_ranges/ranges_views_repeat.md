@@ -46,7 +46,7 @@ repeat(value, bound);
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `value` | Input | The value used to construct the view or fill the range. |
-| `bound` | Input | The end bound value of the sequence. |
+| `bound` | Input | The repetition count or `asc::std::unreachable_sentinel`. |
 
 ## Return Value
 
@@ -54,14 +54,14 @@ Returns a view that repeats the given value within the specified bound.
 
 | Call form | Return type |
 | --- | --- |
-| Value and bound | `repeat_view<remove_cvref_t<T>, Bound>` |
+| Value and bound | `repeat_view<remove_cvref_t<T>, remove_cvref_t<Bound>>` |
 
 ## Constraints
 
-- Seven names are listed.
-- Bounded repeat, two-way random-access+sized zip reference write-back, single range|closure.
+- Iterator distances use a signed `difference_type` even for an unsigned bound. The requested distance must be representable in this type.
+- An integral count must be nonnegative. Zero produces an empty view. Library assertions check the lower bound for signed counts.
 - Host, AI Core SIMD programming, and AI Core SIMT programming.
-- This release delivers only the repeat view with a finite bound.
+- Both arguments are required. An unreachable sentinel gives an unbounded view. Use `views::take` to keep a finite prefix.
 
 ## Example
 

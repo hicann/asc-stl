@@ -66,6 +66,7 @@ constexpr auto iter_swap(ForwardIterator1 left, ForwardIterator2 right) noexcept
 
 ## 约束说明
 
+- 对 `common_iterator` 的专用重载要求两端均持有可解引用的迭代器。开启库断言时会拒绝哨兵状态。
 - 提供顺序执行且不进行动态内存分配的重载。
 - 支持非I/O范围、数组和用户容器。
 

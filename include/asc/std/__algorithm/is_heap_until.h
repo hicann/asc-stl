@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_IS_HEAP_UNTIL_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_IS_HEAP_UNTIL_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -40,6 +41,7 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __is_heap_until(
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
     difference_type __len = __last - __first;
+    CANN_ASC_STL_DETAIL_ASSERT(__len >= 0, "is_heap_until: invalid range");
     difference_type __p = 0;
     difference_type __c = 1;
     _RandomAccessIterator __pp = __first;

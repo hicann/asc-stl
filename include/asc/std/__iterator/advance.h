@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ITERATOR_ADVANCE_H
 #define CANN_ASC_STL_ASC_STD___ITERATOR_ADVANCE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -37,49 +38,6 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/convert_to_integral.h>
 #include <asc/std/__utility/move.h>
-
-// Minimal equivalent inlining of the <asc/std/__asc/assert.h> assertion chain
-// (#ifndef guards prevent redefinition): debug builds (_DEBUG/DEBUG) enable
-// ENABLE_DEBUG_MODE and thereby host assertions; the device side has no
-// assertion mechanism and stays a no-op.
-#ifndef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#if defined(_DEBUG) || defined(DEBUG)
-#define CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // defined(_DEBUG) || defined(DEBUG)
-#endif  // !CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-
-#ifndef ASC_ENABLE_ASSERTIONS
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#define ASC_ENABLE_ASSERTIONS
-#endif  // CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // !ASC_ENABLE_ASSERTIONS
-
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#ifdef ASC_ENABLE_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
-#endif  // ASC_ENABLE_ASSERTIONS
-#endif  // !ASC_ENABLE_HOST_ASSERTIONS
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-// No assertion mechanism exists on the ASC device side.
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#elif defined(ASC_ENABLE_HOST_ASSERTIONS)
-#ifdef NDEBUG
-// <assert.h> may not have been included under NDEBUG, so declare __assert_fail manually
-extern "C" {
-void __assert_fail(const char* __assertion, const char* __file, unsigned int __line, const char* __function) noexcept
-    __attribute__((__noreturn__));
-}  // extern "C"
-#else
-#include <assert.h>
-#endif  // NDEBUG
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    __builtin_expect(static_cast<bool>(expression), 1) ? (void)0 : __assert_fail(message, __FILE__, __LINE__, __func__)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#endif  // ASC_ENABLE_HOST_ASSERTIONS
-#endif  // !CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -237,6 +195,8 @@ public:
             // If |n| >= |bound_sentinel - i|, equivalent to `ranges::advance(i, bound_sentinel)`.
             // __magnitude_geq(a, b) returns |a| >= |b|, assuming they have the same sign.
             const auto __M = __bound_sentinel - __i;
+            CANN_ASC_STL_DETAIL_ASSERT((__n <= 0 || __M >= 0) && (__n >= 0 || __M <= 0),
+                "ranges::advance: bound is in the opposite direction");
             if (__magnitude_geq(__n, __M)) {
                 (*this)(__i, __bound_sentinel);
                 return __n - __M;

@@ -66,6 +66,7 @@ template<class RealType, size_t Bits, class URng> constexpr RealType generate_ca
 
 - The random number engine is provided by the caller and must satisfy the URBG requirements.
 - The result type is float.
+The generator must satisfy `min() < max()`. This condition is checked at compile time.
 
 ## Example
 

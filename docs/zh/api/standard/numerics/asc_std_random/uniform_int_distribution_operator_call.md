@@ -76,7 +76,9 @@ template<class URng> constexpr result_type operator()(URng& generator, const par
 
 ## 约束说明
 
-- 支持全部标准整数结果类型。
+整数分布要求 `a <= b`。构造参数时可开启断言检查，`a == b` 时始终返回 `a`。
+
+生成器必须满足 `min() < max()`。此条件在编译期检查。
 
 ## 调用示例
 

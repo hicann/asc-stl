@@ -8,8 +8,6 @@ Provides `shared_lock<Mutex>` and its `swap` overload for managing a caller-supp
 #include <asc/std/shared_mutex>
 ```
 
-The caller's lock manages reader counts and writer reservations. A `shared_lock<Mutex>` guard manages one reader share. See the [constructors](shared_lock_shared_lock.md) for direct, deferred, attempted, adopted, moved and empty guards, and [release](shared_lock_release.md) for explicit release after a handoff.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/sync_count.h>
 #include <asc/__synchronization/latch.h>
 #include <asc/atomic>
 
@@ -39,21 +40,23 @@ public:
 #if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
     CANN_ASC_STL_SIMT_API constexpr explicit latch(__PTRDIFF_TYPE__ expected) noexcept
         : state_{static_cast<__INT64_TYPE__>(expected)}
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0 && expected <= max(), "latch initial count outside [0, max()]");
+    }
     CANN_ASC_STL_SIMT_API void count_down(__PTRDIFF_TYPE__ update = 1) noexcept
     {
-        // Misuse fails fast instead of hanging: a non-positive update or a
-        // combined count_down past the initial value drives the counter
-        // negative, try_wait() never observes zero, and wait() spins
-        // forever (dev parity -- count_down asserts update > 0 and
-        // old >= update there).
+        // Preserve the unconditional misuse guard in unchecked builds.
         if (update <= 0)
             ::asc::detail::atomic_trap();
         atomic_ref<__INT64_TYPE__, Scope> counter(state_.count);
+#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+        (void)detail::sync_decrement(counter, static_cast<__INT64_TYPE__>(update), std::memory_order_release);
+#else
         const __INT64_TYPE__ previous =
             counter.fetch_sub(static_cast<__INT64_TYPE__>(update), std::memory_order_release);
         if (previous < static_cast<__INT64_TYPE__>(update))
             ::asc::detail::atomic_trap();
+#endif
     }
     CANN_ASC_STL_SIMT_API bool try_wait() const noexcept
     {

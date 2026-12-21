@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/std/__deque/block_map.h>
 #include <asc/std/__exception/terminate.h>
 #include <asc/std/__iterator/iterator_traits.h>
@@ -76,10 +77,12 @@ public:
         {}
         CANN_ASC_STL_API reference operator*() const
         {
+            CANN_ASC_STL_DETAIL_ASSERT(owner_ != nullptr, "deque::operator*: invalid iterator");
             return owner_->value_at(position_);
         }
         CANN_ASC_STL_API iterator& operator++()
         {
+            CANN_ASC_STL_DETAIL_ASSERT(__in_range(position_ + 1), "deque: cannot increment end");
             ++position_;
             return *this;
         }
@@ -91,16 +94,21 @@ public:
         }
         CANN_ASC_STL_API iterator& operator--()
         {
+            CANN_ASC_STL_DETAIL_ASSERT(__in_range(position_ - 1), "deque: cannot decrement begin");
             --position_;
             return *this;
         }
         CANN_ASC_STL_API iterator& operator+=(difference_type offset)
         {
+            CANN_ASC_STL_DETAIL_ASSERT(
+                __in_range(position_ + static_cast<size_type>(offset)), "deque: invalid iterator offset");
             position_ += static_cast<size_type>(offset);
             return *this;
         }
         CANN_ASC_STL_API iterator& operator-=(difference_type offset)
         {
+            CANN_ASC_STL_DETAIL_ASSERT(
+                __in_range(position_ - static_cast<size_type>(offset)), "deque: invalid iterator offset");
             position_ -= static_cast<size_type>(offset);
             return *this;
         }
@@ -122,6 +130,7 @@ public:
         }
         friend CANN_ASC_STL_API difference_type operator-(iterator left, iterator right)
         {
+            CANN_ASC_STL_DETAIL_ASSERT(left.owner_ == right.owner_, "deque: iterators have different owners");
             // Valid iterators are at most one deque capacity apart, even when
             // their unsigned positions straddle zero.
             const size_type forward = left.position_ - right.position_;
@@ -154,6 +163,11 @@ public:
         }
 
     private:
+        CANN_ASC_STL_API bool __in_range(size_type position) const noexcept
+        {
+            return owner_ != nullptr && position - owner_->begin_ <= owner_->size();
+        }
+
         deque* owner_ = nullptr;
         size_type position_ = 0;
     };
@@ -248,11 +262,13 @@ public:
     }
     CANN_ASC_STL_API void pop_front()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "deque::pop_front: empty container");
         address_at(begin_, false)->~T();
         ++begin_;
     }
     CANN_ASC_STL_API void pop_back()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "deque::pop_back: empty container");
         --end_;
         address_at(end_, false)->~T();
     }
@@ -296,10 +312,12 @@ private:
     }
     CANN_ASC_STL_API reference value_at(size_type position)
     {
+        CANN_ASC_STL_DETAIL_ASSERT(position - begin_ < size(), "deque::value_at: position out of range");
         return *address_at(position, false);
     }
     CANN_ASC_STL_API const_reference value_at(size_type position) const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(position - begin_ < size(), "deque::value_at: position out of range");
         return *address_at(position, false);
     }
     CANN_ASC_STL_API void release() noexcept

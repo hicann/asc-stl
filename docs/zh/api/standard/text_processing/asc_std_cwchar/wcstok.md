@@ -60,6 +60,7 @@ wchar_t* wcstok(wchar_t* input, const wchar_t* delimiters, wchar_t** state) noex
 
 ## 约束说明
 
+- 分隔符和状态指针必须有效。继续分词时可传入空的输入指针。
 - Host行为遵循系统`<cwchar>`提供的同名接口；字符转换和排序受当前C语言区域设置影响。
 - 输入宽字符串须可写且以空字符结尾。该操作会写入分隔符终止位置；保存后续扫描位置的状态指针须有效。
 

@@ -60,6 +60,7 @@ constexpr iterator& operator-=(difference_type value);
 
 ## Constraints
 
+- An iterator into a bounded repeat view must not move before the beginning. Library assertions check this lower bound before changing the position, including for unsigned bounds.
 - The iterators must be associated with the same repetition sequence; all arithmetic results must be representable by difference_type and the actual position type.
 - The position of a bounded sequence must not move before 0; when accessing, it must also be before the end position. Decrement must not move past the start of the sequence.
 - The iterator stores a pointer to the repeated value in the view; the view and the stored value must cover the iterator's period of use.

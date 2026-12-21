@@ -8,7 +8,7 @@ Provides narrow character classification, case determination, and case conversio
 #include <asc/std/cctype>
 ```
 
-Device code processes ASCII bytes. The [two-digit class ID](isdigit.md) example parses labels, [word starts](isspace.md) marks tokens in contiguous input, and [case conversion](toupper.md) also selects a color plane in vector-core control code.
+Device character operations use ASCII.
 
 ## API List
 

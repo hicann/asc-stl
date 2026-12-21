@@ -343,6 +343,7 @@ No return value.
 
 ## Constraints
 
+- Each extent must be nonnegative and representable in `index_type`. Library assertions check integral arguments before narrowing. For the default and aligned accessors, Host assertions require a non-null pointer when the mapping needs storage. A zero extent permits a null pointer.
 - The construction forms listed on this page are provided starting from C++17; for the element access forms and language conditions, see [`mdspan`](mdspan.md#constraints).
 
 - The view does not own the underlying storage. The storage, accessor, and mapping must together guarantee that every valid index accesses a valid element.

@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/std/__exception/terminate.h>
 #include <asc/std/__atomic/memory_order.h>
 #include <asc/std/__type_traits/is_same.h>
@@ -348,42 +349,38 @@ struct spin_backoff {
 
 #if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 
-// Hosted backend: the single place the GCC/Clang __atomic_* builtins are
-// spelled, so the three consumers (atomic.h, atomic_flag.h, atomic_ref.h)
-// share one forwarding layer and cannot drift apart. Memory-order arguments
-// are validated here with the same fail-fast policy the SIMT branch applies
-// (an invalid order is a standard precondition violation, i.e. undefined
-// behavior; the hosted answer is to terminate rather than pass garbage to
-// the builtin). The enumerator-to-int cast is the one the memory_order.h
-// static_asserts pin against the compiler's __ATOMIC_* values.
-
-CANN_ASC_STL_API void atomic_validate_load(std::memory_order order) noexcept
+// Host order checks run before the builtin and follow the library assertion switch.
+// Pure SIMT keeps its unconditional checks above.
+CANN_ASC_STL_API void atomic_validate_load([[maybe_unused]] std::memory_order order) noexcept
 {
-    if (order == std::memory_order_release || order == std::memory_order_acq_rel)
-        ::asc::std::terminate();
+    CANN_ASC_STL_DETAIL_ASSERT(
+        order != std::memory_order_release && order != std::memory_order_acq_rel, "invalid atomic load order");
 }
 
-CANN_ASC_STL_API void atomic_validate_store(std::memory_order order) noexcept
+CANN_ASC_STL_API void atomic_validate_store([[maybe_unused]] std::memory_order order) noexcept
 {
-    if (order == std::memory_order_consume || order == std::memory_order_acquire || order == std::memory_order_acq_rel)
-        ::asc::std::terminate();
+    CANN_ASC_STL_DETAIL_ASSERT(
+        order != std::memory_order_consume && order != std::memory_order_acquire && order != std::memory_order_acq_rel,
+        "invalid atomic store order");
 }
 
-CANN_ASC_STL_API void atomic_validate_compare_exchange(std::memory_order failure) noexcept
+CANN_ASC_STL_API void atomic_validate_compare_exchange([[maybe_unused]] std::memory_order failure) noexcept
 {
-    if (failure == std::memory_order_release || failure == std::memory_order_acq_rel)
-        ::asc::std::terminate();
+    CANN_ASC_STL_DETAIL_ASSERT(failure != std::memory_order_release && failure != std::memory_order_acq_rel,
+        "invalid atomic compare-exchange failure order");
 }
 
 template <class T>
 CANN_ASC_STL_API T atomic_load(const T* address, std::memory_order order) noexcept
 {
+    atomic_validate_load(order);
     return __atomic_load_n(address, static_cast<int>(order));
 }
 
 template <class T, class V>
 CANN_ASC_STL_API void atomic_store(T* address, V value, std::memory_order order) noexcept
 {
+    atomic_validate_store(order);
     __atomic_store_n(address, value, static_cast<int>(order));
 }
 
@@ -397,6 +394,18 @@ template <class T, class V>
 CANN_ASC_STL_API bool atomic_compare_exchange(
     T* address, T& expected, V desired, bool weak, std::memory_order success, std::memory_order failure) noexcept
 {
+    atomic_validate_compare_exchange(failure);
+    // C++17 permits a stronger failure order. GCC's builtin requires success
+    // to cover failure, so strengthen success only when necessary.
+    if (failure == std::memory_order_seq_cst) {
+        success = std::memory_order_seq_cst;
+    } else if (failure == std::memory_order_acquire || failure == std::memory_order_consume) {
+        if (success == std::memory_order_release) {
+            success = std::memory_order_acq_rel;
+        } else if (success == std::memory_order_relaxed || success == std::memory_order_consume) {
+            success = failure;
+        }
+    }
     return __atomic_compare_exchange_n(
         address, &expected, desired, weak, static_cast<int>(success), static_cast<int>(failure));
 }

@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_COMP_REF_TYPE_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_COMP_REF_TYPE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -29,48 +30,6 @@
 
 #include <asc/__detail/attributes.h>
 #include <asc/std/__utility/declval.h>
-
-// Minimal inline assertion macros, each guarded with #ifndef against redefinition:
-// debug builds (_DEBUG/DEBUG) enable ENABLE_DEBUG_MODE and thus host assertions;
-// the device side has no assertion mechanism and is always a no-op.
-#ifndef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#if defined(_DEBUG) || defined(DEBUG)
-#define CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // defined(_DEBUG) || defined(DEBUG)
-#endif  // !CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-
-#ifndef ASC_ENABLE_ASSERTIONS
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#define ASC_ENABLE_ASSERTIONS
-#endif  // CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // !ASC_ENABLE_ASSERTIONS
-
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#ifdef ASC_ENABLE_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
-#endif  // ASC_ENABLE_ASSERTIONS
-#endif  // !ASC_ENABLE_HOST_ASSERTIONS
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-// The device side has no assertion mechanism.
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#elif defined(ASC_ENABLE_HOST_ASSERTIONS)
-#ifdef NDEBUG
-// Under NDEBUG <assert.h> may not have been included; declare __assert_fail manually.
-extern "C" {
-void __assert_fail(const char* __assertion, const char* __file, unsigned int __line, const char* __function) noexcept
-    __attribute__((__noreturn__));
-}  // extern "C"
-#else
-#include <assert.h>
-#endif  // NDEBUG
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    __builtin_expect(static_cast<bool>(expression), 1) ? (void)0 : __assert_fail(message, __FILE__, __LINE__, __func__)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#endif  // ASC_ENABLE_HOST_ASSERTIONS
-#endif  // !CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -112,15 +71,14 @@ struct __debug_less {
     {}
 };
 
-// Pass the comparator by lvalue reference. Or in debug mode, using a
-// debugging wrapper that stores a reference.
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
+// Check the reverse comparison only when library checks are enabled.
+#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
 template <class _Comp>
 using __comp_ref_type = __debug_less<_Comp>;
-#else   // ^^^ CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE ^^^ / vvv !CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE vvv
+#else
 template <class _Comp>
 using __comp_ref_type = _Comp&;
-#endif  // !CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
+#endif
 
 CANN_ASC_STL_END_NAMESPACE
 

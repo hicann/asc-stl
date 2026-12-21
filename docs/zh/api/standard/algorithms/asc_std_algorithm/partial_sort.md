@@ -95,6 +95,7 @@ constexpr void partial_sort(RandomAccessIterator first, RandomAccessIterator mid
 
 ## 约束说明
 
+- `middle` 须位于 `[first, last]` 中。开启库断言时检查两段长度非负。允许空前缀。
 - 提供顺序执行且不进行动态内存分配的重载。
 
 ## 调用示例

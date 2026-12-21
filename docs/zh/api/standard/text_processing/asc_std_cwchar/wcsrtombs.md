@@ -61,6 +61,7 @@ size_t wcsrtombs(char* destination, const wchar_t** source, size_t count, mbstat
 
 ## 约束说明
 
+- 源指针及其指向的字符串必须有效。查询所需长度时允许目标指针为空。
 - Host行为遵循系统`<cwchar>`提供的同名接口；字符转换和排序受当前C语言区域设置影响。
 - Device固定为无状态单字节转换，仅支持ASCII及空字符；超出范围时按本接口返回值说明报告失败。
 - 不同字符序列使用独立状态对象；字符串输出缓冲区须具有足够容量。

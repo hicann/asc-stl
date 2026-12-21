@@ -96,6 +96,7 @@ template<class InputIterator, class OutputIterator> constexpr OutputIterator mov
 
 ## 约束说明
 
+- 返回与输出参数同类型的迭代器，保留计数等适配器状态。连续指针优化路径开启库断言时检查输入距离非负。调用方须保证输出容量足够。
 - 一参数形式只进行值类别转换，返回引用不延长原对象生命周期。
 - 三参数形式要求[first, last)是有效范围、输出范围容量充足，且源与目标不得以违反标准前置条件的方式重叠。
 

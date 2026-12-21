@@ -8,8 +8,6 @@
 #include <asc/std/algorithm>
 ```
 
-[all_of](all_of.md) 对每个检测框进行范围校验，[partition_copy](partition_copy.md) 将局部候选拆为两组，[stable_sort](stable_sort.md) 按优先级保留并列项的输入次序。SIMT 示例按记录并行，同一记录内按接口语义处理。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

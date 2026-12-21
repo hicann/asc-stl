@@ -43,6 +43,7 @@ class iterator;
 
 ## 约束说明
 
+- 移动后的迭代器须位于 `[begin(), end()]`，只有 `[begin(), end())` 可解引用。求差和顺序比较要求迭代器属于同一容器。开启库断言时检查这些条件。
 - deque<T,A>显式allocator构造。
 - 有限块映射内的push/emplace/pop_front/back。
 - empty/size/front/back/`operator[]`/随机访问迭代核心。

@@ -46,7 +46,7 @@ void arrive_and_wait(ptrdiff_t update = 1) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `update` | Input | The number of arrivals (count decrements) this time; must be a positive number and must not exceed the remaining count; afterwards blocks waiting for the count to reach zero. |
+| `update` | Input | The number of arrivals (count decrements) this time; must be nonnegative and must not exceed the remaining count; afterwards blocks waiting for the count to reach zero. |
 
 ## Return Value
 

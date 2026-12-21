@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_SUBRANGE_H
 #define CANN_ASC_STL_ASC_STD___RANGES_SUBRANGE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -65,6 +66,7 @@
 #include <asc/std/__type_traits/remove_cvref.h>
 #include <asc/std/__type_traits/remove_pointer.h>
 #include <asc/std/__type_traits/void_t.h>
+#include <asc/std/__utility/cmp.h>
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/move.h>
 namespace asc::std::ranges {
@@ -177,8 +179,7 @@ public:
           __size_(size)
     {
         if constexpr (sized_sentinel_for<Sent, Iter>) {
-            CANN_ASC_STL_DETAIL_ASSERT(
-                (__end_ - __begin_) == static_cast<iter_difference_t<Iter>>(size), "invalid subrange size hint");
+            CANN_ASC_STL_DETAIL_ASSERT(::asc::std::cmp_equal(__end_ - __begin_, size), "invalid subrange size hint");
         }
     }
 
@@ -242,7 +243,9 @@ public:
         if constexpr (_StoreSize) {
             return __size_;
         } else {
-            return static_cast<make_unsigned_t<iter_difference_t<Iter>>>(__end_ - __begin_);
+            const auto count = __end_ - __begin_;
+            CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "subrange: negative size");
+            return static_cast<make_unsigned_t<iter_difference_t<Iter>>>(count);
         }
     }
 

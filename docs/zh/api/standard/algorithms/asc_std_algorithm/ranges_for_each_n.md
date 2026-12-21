@@ -47,7 +47,7 @@ for_each_n(first, count, function, projection);
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器。 |
-| `count` | 输入 | 要处理的元素数量；非正值不调用函数并保留起始迭代器。 |
+| `count` | 输入 | 要处理的元素数量；数量为 0 时不调用函数并保留起始迭代器。 |
 | `function` | 输入 | 对输入元素执行操作的可调用对象。 |
 | `projection` | 输入 | 在比较或判断前作用于元素的投影函数；省略时使用`asc::std::identity`。 |
 
@@ -61,7 +61,7 @@ for_each_n(first, count, function, projection);
 
 ## 约束说明
 
-- `count`为正时，起始位置之后必须至少有`count`个有效元素；`count`非正时不访问范围。
+- `count` 须非负，从 `first` 起至少有 `count` 个有效元素。数量为 0 时不访问元素。开启库断言时会诊断负数。
 - 函数对象须能接收投影后的元素。
 
 ## 调用示例

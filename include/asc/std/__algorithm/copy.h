@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_COPY_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_COPY_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -117,6 +118,7 @@ CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __copy(  // NOLINT(build/include_wha
     _Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
+    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "copy: invalid range");
     if (__n > 0) {
         if (::asc::std::__memmove_dispatch(__result, __first, static_cast<size_t>(__n))) {
             return {__last, __result + __n};
@@ -138,9 +140,7 @@ template <class InputIterator, class OutputIterator>
 CANN_ASC_STL_API constexpr OutputIterator copy(  // NOLINT(build/include_what_you_use)
     InputIterator first, InputIterator last, OutputIterator result)
 {
-    return ::asc::std::__copy(
-        ::asc::std::__unwrap_iter(first), ::asc::std::__unwrap_iter(last), ::asc::std::__unwrap_iter(result))
-        .second;
+    return ::asc::std::__copy(::asc::std::__unwrap_iter(first), ::asc::std::__unwrap_iter(last), result).second;
 }
 
 CANN_ASC_STL_END_NAMESPACE

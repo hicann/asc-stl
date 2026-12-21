@@ -53,7 +53,7 @@ constexpr long long abs(long long value) noexcept;
 
 ## 约束说明
 
-整数幅值须能用原类型表示。long double 重载仅在启用该类型的 Host 配置中声明。
+整数绝对值必须能用原类型表示。开启断言时，传入有符号最小值会触发诊断。 `long double` 重载仅在启用该类型的 Host 配置中声明。
 
 ## 调用示例
 

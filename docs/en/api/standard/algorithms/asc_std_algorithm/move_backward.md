@@ -67,6 +67,7 @@ constexpr BidirectionalIterator2 move_backward(
 
 ## Constraints
 
+- The result has the output iterator type and preserves adaptor state such as the remaining count. Library assertions check for a negative input distance on the pointer fast path. The caller must provide enough output storage.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 
 ## Example

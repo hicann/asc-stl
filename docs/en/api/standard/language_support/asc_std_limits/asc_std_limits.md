@@ -8,8 +8,6 @@ Provides the minimum, maximum, precision, and representation properties of numer
 #include <asc/std/limits>
 ```
 
-The [numeric_limits](numeric_limits.md) member table describes the type properties. Its examples use numeric bounds to initialize max pooling and saturate pixel values. See also [subnormal weights](float_denorm_style.md) and [rounding error checks](float_round_style.md).
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

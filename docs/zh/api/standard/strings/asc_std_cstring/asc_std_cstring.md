@@ -8,9 +8,7 @@
 #include <asc/std/cstring>
 ```
 
-字节操作以 size_t 表示字节数。[memmove](memmove.md) 可移动重叠范围；[memcpy](memcpy.md) 用于互不重叠的范围。字符串操作通常在第一个空字符停止，带计数上限的 [strncpy](strncpy.md) 与 [strncat](strncat.md) 对终止符的处理不同。
-
-带零字节的二进制键可用 [memcmp](memcmp.md) 按指定长度比较。定宽文本字段用 [strncpy](strncpy.md) 补零或截断，需要追加后仍保留字符串终止符时见 [strncat](strncat.md)。[strcmp](strcmp.md) 的分块示例在向量核控制段比较标签，再对整块采样施加选定的激活下界。
+`memcpy` 要求源区间和目标区间不重叠。区间可能重叠时请使用 `memmove`。
 
 ## API列表
 

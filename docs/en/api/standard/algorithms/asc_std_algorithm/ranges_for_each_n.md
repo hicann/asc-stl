@@ -47,7 +47,7 @@ for_each_n(first, count, function, projection);
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `first` | Input | Iterator to the start of the input range. |
-| `count` | Input | Number of elements to process; when non-positive, the function is not invoked and the start iterator is retained. |
+| `count` | Input | Number of elements to process; when zero, the function is not invoked and the start iterator is retained. |
 | `function` | Input | Callable object that performs an operation on each input element. |
 | `projection` | Input | Projection function applied to elements before comparison or evaluation; when omitted, `asc::std::identity` is used. |
 
@@ -61,7 +61,7 @@ Returns a result object containing the iterator after processing the specified n
 
 ## Constraints
 
-- When `count` is positive, there must be at least `count` valid elements after the start position; when `count` is non-positive, the range is not accessed.
+- `count` must be nonnegative. At least `count` valid elements must be available starting at `first`. Zero accesses no elements. Library assertions diagnose negative counts.
 - The function object must be able to accept projected elements.
 
 ## Example

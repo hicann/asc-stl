@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MDSPAN_EMPTY_BASE_H
 #define CANN_ASC_STL_ASC_STD___MDSPAN_EMPTY_BASE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -44,23 +45,11 @@
 #include <asc/std/__type_traits/remove_cvref.h>
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/cmp.h>
+#include <asc/std/limits>
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/integer_sequence.h>
 #include <asc/std/__utility/swap.h>
 #include <asc/std/cstddef>
-
-// Minimal inline equivalents of macros that no other header in this library provides;
-// the #ifndef guards avoid conflicts with any future external definitions.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// The device side has no assertion mechanism, so this is always a no-op there; on the
-// host it checks only when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 #ifndef CANN_ASC_STL_DETAIL_STD_VER
 // Simplified standard-version number corresponding to __cplusplus.
@@ -114,25 +103,59 @@ template <class IndexType, class... Indices>
 inline constexpr bool __all_convertible_to_index_type = ((is_convertible_v<Indices, IndexType> && ... && true) &&
     (is_nothrow_constructible_v<IndexType, Indices> && ... && true));
 
-// Detects multiplication overflow: returns whether the product overflows and writes it through res.
+// Extents and strides are nonnegative. Check before multiplying so the
+// diagnostic itself cannot overflow a signed index.
 template <class T>
 CANN_ASC_STL_API constexpr bool __mul_overflow(T left, T right, T* res) noexcept
 {
-    *res = left * right;
-    return left != T{0} && ((*res / left) != right);
+    constexpr T limit = (::asc::std::numeric_limits<T>::max)();
+    if constexpr (is_signed_v<T>) {
+        if (left < 0 || right < 0)
+            return true;
+    }
+#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    if constexpr (sizeof(T) == 8) {
+        // Avoid lowering an overflow test to the unavailable __multi3 helper.
+        using U = unsigned long long;
+        constexpr U mask = 0xffffffffULL;
+        const U a = static_cast<U>(left), b = static_cast<U>(right);
+        const U hi_a = a >> 32, hi_b = b >> 32;
+        if (hi_a && hi_b)
+            return true;
+        const U low = (a & mask) * (b & mask);
+        const U high = (low >> 32) + hi_a * (b & mask) + hi_b * (a & mask);
+        if (high > (static_cast<U>(limit) >> 32))
+            return true;
+        *res = static_cast<T>((high << 32) | (low & mask));
+        return false;
+    }
+#endif
+    if (left != 0 && right > limit / left)
+        return true;
+    *res = static_cast<T>(left * right);
+    return false;
+}
+
+// Preserve the original width and sign for bounds checks. Promote character
+// arguments before using the integer comparison helpers.
+template <class Index, class From>
+CANN_ASC_STL_API constexpr auto __index_value(From value) noexcept
+{
+    if constexpr (is_integral_v<From>) {
+        return +value;
+    } else if constexpr (__integral_constant_like_v<From>) {
+        return +static_cast<remove_cvref_t<decltype(From::value)>>(value);
+    } else {
+        return static_cast<Index>(value);
+    }
 }
 
 // Whether a non-negative integer value is losslessly representable in the target integer type.
 template <class To, class From, enable_if_t<__is_integer_v<To>, int> = 0>
 CANN_ASC_STL_API constexpr bool __is_representable_as(From value) noexcept
 {
-    if constexpr (is_integral_v<From> && !is_same_v<From, bool>) {
-        return in_range<To>(value);
-    } else if constexpr (is_signed_v<To>) {
-        return static_cast<To>(value) >= To{0};
-    } else {
-        return true;
-    }
+    const auto index = __mdspan_detail::__index_value<To>(value);
+    return cmp_greater_equal(index, 0) && in_range<To>(index);
 }
 
 // Whether the product of all extents fits in index_type without overflow.
@@ -143,6 +166,10 @@ CANN_ASC_STL_API constexpr bool __required_span_size_is_representable(const Exte
     if constexpr (Extents::rank() != 0) {
         using index_type = typename Extents::index_type;
         using rank_type = typename Extents::rank_type;
+        for (rank_type r = 0; r < Extents::rank(); ++r) {
+            if (ext.extent(r) == 0)
+                return true;
+        }
         index_type product = ext.extent(0);
         for (rank_type r = 1; r < Extents::rank(); ++r) {
             if (__mul_overflow(product, ext.extent(r), &product)) {
@@ -158,16 +185,8 @@ CANN_ASC_STL_API constexpr bool __required_span_size_is_representable(const Exte
 template <class IndexType, class From, enable_if_t<__is_integer_v<IndexType>, int> = 0>
 CANN_ASC_STL_API constexpr bool __is_index_in_extent(IndexType extent, From value) noexcept
 {
-    if constexpr (is_integral_v<From> && !is_same_v<From, bool>) {
-        return cmp_greater_equal(value, From{0}) && cmp_less(value, extent);
-    } else if constexpr (is_signed_v<From>) {
-        if (static_cast<IndexType>(value) < IndexType{0}) {
-            return false;
-        }
-        return static_cast<IndexType>(value) < extent;
-    } else {
-        return static_cast<IndexType>(value) < extent;
-    }
+    const auto index = __mdspan_detail::__index_value<IndexType>(value);
+    return cmp_greater_equal(index, 0) && cmp_less(index, extent);
 }
 
 template <size_t... Indices, class Extents, class... From>

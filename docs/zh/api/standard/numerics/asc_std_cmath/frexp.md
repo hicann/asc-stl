@@ -115,6 +115,7 @@ template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
 
 ## 约束说明
 
+- 输出指针须指向可写存储。开启 Host 断言时检查空指针。
 - 指数和缩放族的扩展浮点模板仅接受half和bfloat16；FP8未提供该族扩展重载。
 
 - 提供float重载和标准 *f别名，底层能力由Ascend C开发套件提供。

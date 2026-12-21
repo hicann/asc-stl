@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___CHRONO_DURATION_H
 #define CANN_ASC_STL_ASC_STD___CHRONO_DURATION_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -65,14 +66,18 @@ inline constexpr bool __is_asc_std_ratio_v = false;
 template <intmax_t _Num, intmax_t _Den>
 inline constexpr bool __is_asc_std_ratio_v<ratio<_Num, _Den>> = true;
 
-// Division-by-zero guard: only integral reps substitute 1 for a zero divisor
-// to avoid divide-by-zero diagnostics in device-side static checks;
-// floating-point reps keep the standard semantics (division by 0.0 yields
-// +/-inf, modulus yields NaN) and are not substituted.
+// Keep the existing device guard for integral counts in unchecked builds.
+// Floating-point and user-defined representations retain their own operators.
 template <class _Rep>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Rep __safe_divisor(const _Rep& __rhs)
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Rep __safe_divisor(
+    [[maybe_unused]] const _Rep& __lhs, const _Rep& __rhs)
 {
     if constexpr (is_integral_v<_Rep>) {
+        CANN_ASC_STL_DETAIL_ASSERT(__rhs != 0, "duration division by zero");
+        if constexpr (numeric_limits<_Rep>::is_signed && sizeof(_Rep) >= sizeof(int)) {
+            CANN_ASC_STL_DETAIL_ASSERT(
+                __rhs != -1 || __lhs != (numeric_limits<_Rep>::min)(), "duration quotient is not representable");
+        }
         return __rhs == _Rep{0} ? _Rep{1} : __rhs;
     } else {
         return __rhs;
@@ -260,6 +265,10 @@ public:
     }
     CANN_ASC_STL_API constexpr common_type_t<duration> operator-() const
     {
+        if constexpr (is_integral_v<rep> && ::asc::std::numeric_limits<rep>::is_signed) {
+            CANN_ASC_STL_DETAIL_ASSERT(
+                __rep_ != (::asc::std::numeric_limits<rep>::min)(), "negated duration is not representable");
+        }
         return common_type_t<duration>(-__rep_);
     }
     CANN_ASC_STL_API constexpr duration& operator++()
@@ -299,17 +308,17 @@ public:
     }
     CANN_ASC_STL_API constexpr duration& operator/=(const rep& rhs)
     {
-        __rep_ /= __safe_divisor(rhs);
+        __rep_ /= __safe_divisor(__rep_, rhs);
         return *this;
     }
     CANN_ASC_STL_API constexpr duration& operator%=(const rep& rhs)
     {
-        __rep_ %= __safe_divisor(rhs);
+        __rep_ %= __safe_divisor(__rep_, rhs);
         return *this;
     }
     CANN_ASC_STL_API constexpr duration& operator%=(const duration& rhs)
     {
-        __rep_ %= __safe_divisor(rhs.count());
+        __rep_ %= __safe_divisor(__rep_, rhs.count());
         return *this;
     }
 
@@ -435,7 +444,8 @@ public:
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
         using _Cd = duration<_Cr, _Period>;
-        return _Cd(_Cd(__d).count() / __safe_divisor(static_cast<_Cr>(__s)));
+        const auto __count = _Cd(__d).count();
+        return _Cd(__count / __safe_divisor(__count, static_cast<_Cr>(__s)));
     }
 
     template <class _Rep2, class _Period2>
@@ -443,7 +453,8 @@ public:
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         using _Ct = common_type_t<duration, duration<_Rep2, _Period2>>;
-        return _Ct(__lhs).count() / __safe_divisor(_Ct(__rhs).count());
+        const auto __count = _Ct(__lhs).count();
+        return __count / __safe_divisor(__count, _Ct(__rhs).count());
     }
 
     template <class _Rep2,
@@ -454,7 +465,8 @@ public:
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
         using _Cd = duration<_Cr, _Period>;
-        return _Cd(_Cd(__d).count() % __safe_divisor(static_cast<_Cr>(__s)));
+        const auto __count = _Cd(__d).count();
+        return _Cd(__count % __safe_divisor(__count, static_cast<_Cr>(__s)));
     }
 
     template <class _Rep2, class _Period2>
@@ -463,7 +475,8 @@ public:
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
         using _Cd = common_type_t<duration, duration<_Rep2, _Period2>>;
-        return _Cd(static_cast<_Cr>(_Cd(__lhs).count()) % __safe_divisor(static_cast<_Cr>(_Cd(__rhs).count())));
+        const auto __count = static_cast<_Cr>(_Cd(__lhs).count());
+        return _Cd(__count % __safe_divisor(__count, static_cast<_Cr>(_Cd(__rhs).count())));
     }
 };
 

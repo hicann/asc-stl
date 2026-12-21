@@ -58,7 +58,7 @@ reference operator[](size_type index) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `index` | 输入 | 待访问字符的下标（从0起）；调用方须保证index < size()，本运算符不做越界检查。 |
+| `index` | 输入 | 字符下标，须满足 `index <= size()`。`index == size()` 时访问终止字符。 |
 
 ### 原型2的参数
 
@@ -66,7 +66,7 @@ reference operator[](size_type index) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `index` | 输入 | 待访问字符的下标（从0起）；调用方须保证index < size()，本运算符不做越界检查。 |
+| `index` | 输入 | 字符下标，须满足 `index <= size()`。`index == size()` 时访问终止字符。 |
 
 ## 返回值说明
 
@@ -77,6 +77,7 @@ reference operator[](size_type index) noexcept;
 
 ## 约束说明
 
+- 开启库断言时检查上界。允许读取终止字符，不得将它改为非零值。
 - 返回的指针、引用或迭代器借用当前字符串的字符存储；字符串析构或导致重分配的操作使其失效。使用前须确认对象及相应元素仍存活，不能跨扩容保存该借用结果。
 
 - basic_string<char,Traits,A>显式allocator构造。

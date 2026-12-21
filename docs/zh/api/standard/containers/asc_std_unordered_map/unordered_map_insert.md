@@ -74,16 +74,17 @@ pair<iterator, bool> insert(value_type&& value);
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `pair<iterator, bool>` | 返回插入位置及是否新增元素的信息；具体结果形式由所选原型确定。 |
-| 原型2 | `pair<iterator, bool>` | 返回插入位置及是否新增元素的信息；具体结果形式由所选原型确定。 |
+| 原型1 | `pair<iterator, bool>` | 先检查 `first != end()`，再用 `second` 区分新增和重复键。 |
+| 原型2 | `pair<iterator, bool>` | 先检查 `first != end()`，再用 `second` 区分新增和重复键。 |
 
 ## 约束说明
 
+- 新增时返回 `{新元素迭代器, true}`，重复键返回 `{已有元素迭代器, false}`。桶或节点分配返回空指针时返回 `{end(), false}`。
 - Host及AI Core SIMT编程下unordered_map<Key,T,Hash,Equal,A>显式GM arena。
 - empty/size/bucket_count/begin/end/insert/find/count/`operator[]`/clear。
 - allocator回绑桶数组并在默认负载阈值上自动rehash。
 - 碰撞链、重复键拒绝、rehash节点地址稳定、移动后旧迭代器有效与析构。
-- 仅容量充足和不抛出异常域。
+- 键操作、哈希、相等比较和分配器操作须不抛出异常。
 - Host和AI Core SIMT编程。
 - 本操作使用容器选定的`Hash`及`Equal`定位键；等价键必须产生相同哈希，且键相关状态须保持有效。自定义键、忽略字段和对象字节回退的要求见[unordered_map约束](unordered_map.md)。
 

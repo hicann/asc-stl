@@ -27,6 +27,8 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
+
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace detail {
@@ -67,6 +69,7 @@ public:
     }
     CANN_ASC_STL_API constexpr const_reference top() const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "priority_queue::top: empty container");
         return c.front();
     }
     CANN_ASC_STL_API constexpr void push(const value_type& value)
@@ -87,6 +90,7 @@ public:
     }
     CANN_ASC_STL_API constexpr void pop()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "priority_queue::pop: empty container");
         exchange(c[0], c[c.size() - 1]);
         c.pop_back();
         if (!c.empty()) {

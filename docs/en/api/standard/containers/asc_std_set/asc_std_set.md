@@ -8,8 +8,6 @@ Provides an associative container with unique keys stored in sorted key order
 #include <asc/std/set>
 ```
 
-The SIMT grouping operator owns one GM arena per row. Use asc::monotonic_arena with asc::arena_allocator to store distinct labels. The ordered traversal emits labels in ascending order.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

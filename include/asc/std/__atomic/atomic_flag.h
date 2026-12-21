@@ -61,7 +61,7 @@ public:
 
     bool test(memory_order order = memory_order_seq_cst) const noexcept
     {
-        return __atomic_load_n(&value_, static_cast<int>(order)) != 0U;
+        return ::asc::detail::atomic_load(&value_, order) != 0U;
     }
 
     bool test_and_set(memory_order order = memory_order_seq_cst) noexcept
@@ -71,7 +71,7 @@ public:
 
     void clear(memory_order order = memory_order_seq_cst) noexcept
     {
-        __atomic_store_n(&value_, 0U, static_cast<int>(order));
+        ::asc::detail::atomic_store(&value_, 0U, order);
     }
 #else
     atomic_flag() = delete;

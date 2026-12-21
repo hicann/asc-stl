@@ -8,7 +8,7 @@
 #include <asc/std/cuchar>
 ```
 
-设备端按固定 C 区域设置处理 ASCII。可从 [mbrtoc32](mbrtoc32.md) 查看缺失字节与非法输入的区别，从 [c32rtomb](c32rtomb.md) 查看逐码点转换以及分块描述符的 SIMD 写回。`char8_t` 相关的两个接口要求 C++20。
+设备端采用固定的 C 区域设置，仅支持 ASCII 转换。
 
 ## API列表
 

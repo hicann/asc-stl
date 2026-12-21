@@ -67,6 +67,7 @@ constexpr to_chars_result to_chars(char* first, char* last, char value, int base
 
 ## Constraints
 
+- Integer conversion requires a valid `[first, last)` range. Assertions check endpoint order. Empty ranges use the ordinary result code.
 - Supports all standard signed/unsigned integer types and bases 2 through 36.
 - In AI Core SIMD programming, the buffer must be a plain char pointer in the local or generic address space.
 

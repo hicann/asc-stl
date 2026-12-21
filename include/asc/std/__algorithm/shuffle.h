@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_SHUFFLE_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_SHUFFLE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -66,6 +67,7 @@ template <class _RandomAccessIterator, class _UniformRandomNumberGenerator>
 CANN_ASC_STL_API void shuffle(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _UniformRandomNumberGenerator&& __g)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(__last - __first >= 0, "shuffle: invalid range");
     (void)::asc::std::__shuffle<__classic_algorithm_iterator_operations>(  // NOLINT(build/include_what_you_use)
                                                                            // NOLINTNEXTLINE(build/include_what_you_use)
         ::asc::std::move(__first), ::asc::std::move(__last), ::asc::std::forward<_UniformRandomNumberGenerator>(__g));

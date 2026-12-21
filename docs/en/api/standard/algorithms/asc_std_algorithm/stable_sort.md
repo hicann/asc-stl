@@ -94,6 +94,7 @@ No return value.
 
 ## Constraints
 
+- The endpoints must belong to the same sequence. Library assertions check `last - first >= 0` and permit empty ranges.
 - Non-allocating, non-recursive random-access pointer cores of stable_sort/stable_partition/inplace_merge.
 - Host + ordinary AI Core.
 

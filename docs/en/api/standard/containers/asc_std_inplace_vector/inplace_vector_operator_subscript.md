@@ -60,12 +60,12 @@ constexpr const_reference operator[](size_type index) const noexcept;
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `reference` | A writable element reference borrowing the position index; no bounds check is performed. |
-| Prototype 2 | `const_reference` | A read-only element reference borrowing the position index; no bounds check is performed. |
+| Prototype 1 | `reference` | A writable element reference borrowing the position index. |
+| Prototype 2 | `const_reference` | A read-only element reference borrowing the position index. |
 
 ## Constraints
 
-- index must be less than size(), and no bounds check is performed; the returned reference is valid only while the corresponding element is alive.
+- With library assertions enabled, access checks `index < size()`. The returned reference is valid only while the element is alive.
 
 ## Example
 

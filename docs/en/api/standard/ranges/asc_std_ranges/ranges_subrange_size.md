@@ -65,6 +65,7 @@ No function parameters.
 
 ## Constraints
 
+- An explicit size must match the valid range distance. For sized sentinels, library assertions verify the hint against the distance and reject a negative distance when reading the size.
 - For the participation constraints of each form, see the prototypes; a query with no arguments is generally called directly and does not require specifying a template selection type.
 
 ## Example

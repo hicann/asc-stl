@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MDSPAN_ALIGNED_ACCESSOR_H
 #define CANN_ASC_STL_ASC_STD___MDSPAN_ALIGNED_ACCESSOR_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -77,14 +78,27 @@ public:
         return {};
     }
 
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_API static constexpr bool __detectably_invalid(data_handle_type pointer, size_t count) noexcept
+    {
+        return count != 0 && pointer == nullptr;
+    }
+#endif
+
     CANN_ASC_STL_API constexpr reference access(data_handle_type pointer, size_t index) const noexcept
     {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        CANN_ASC_STL_DETAIL_ASSERT(pointer != nullptr, "aligned_accessor::access: invalid data handle");
+#endif
         return ::asc::std::assume_aligned<byte_alignment>(pointer)[index];
     }
 
     CANN_ASC_STL_API constexpr typename offset_policy::data_handle_type offset(
         data_handle_type pointer, size_t index) const noexcept
     {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        CANN_ASC_STL_DETAIL_ASSERT(index == 0 || pointer != nullptr, "aligned_accessor::offset: invalid data handle");
+#endif
         return ::asc::std::assume_aligned<byte_alignment>(pointer) + index;
     }
 };

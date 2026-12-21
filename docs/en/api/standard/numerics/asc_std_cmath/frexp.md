@@ -115,6 +115,7 @@ The return type is determined per prototype (`float`, `Tp`, `double`, `long doub
 
 ## Constraints
 
+- The output pointer must refer to writable storage. Host assertions diagnose null output pointers.
 - The extended floating-point templates of the exponential and scaling family accept only half and bfloat16; no extended overloads of this family are provided for FP8.
 
 - Provides the float overload and the standard *f aliases; the underlying capability is provided by the Ascend C development kit.

@@ -8,8 +8,6 @@ Provides wide character classification, case tests, and case conversion.
 #include <asc/std/cwctype>
 ```
 
-[iswctype](iswctype.md) and [towctrans](towctrans.md) use descriptors for character classes and transformations. [WEOF](weof.md) shows how to retain an end marker in fixed-width device records.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

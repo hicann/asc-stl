@@ -44,7 +44,9 @@ CANN_ASC_STL_API bool convert_rank_one(int n)
         decltype(initial)::is_always_exhaustive();
 }
 
-CANN_ASC_STL_API int check_layout(int seed)
+// Keep this independent matrix out of the nested indexing loops. Inlining
+// both into one checked SIMT kernel overwhelms the dav-3510 optimizer.
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_layout(int seed)
 {
     namespace s = asc::std;
     if (!convert_rank_one<s::layout_left, s::layout_right>(seed) ||
@@ -108,6 +110,18 @@ CANN_ASC_STL_API int check_layout(int seed)
     if (default_view.extent(1) != static_cast<unsigned>(seed) || &default_view(2, 6) != raw + 20 ||
         &second(1, 6) != &third(1, 6) || &third(1, 6) != &fourth(1, 6) || &with_accessor(2, 6) != raw + 24)
         return 5;
+    using zero = s::integral_constant<int, 0>;
+    using two = s::integral_constant<int, 2>;
+    using three = s::integral_constant<int, 3>;
+    constexpr s::strided_slice<zero, three, two> every_other{};
+    static_assert(s::submdspan_extents(s::extents<int, 3>{}, every_other).extent(0) == 2);
+    const auto stepped = s::submdspan_mapping(padded, every_other, s::full_extent);
+    const auto empty = s::submdspan_mapping(padded, s::full_extent, s::strided_slice<int, int, int>{seed, 0, 2});
+    const auto end = s::submdspan_mapping(padded, s::pair<int, int>{3, 3}, s::full_extent);
+    if (stepped.mapping.stride(0) != 18 || stepped.mapping.extents().extent(0) != 2 ||
+        empty.mapping.required_span_size() != 0 || empty.offset != 25 || end.mapping.required_span_size() != 0 ||
+        end.offset != 25)
+        return 9;
     auto sub = s::submdspan_mapping(padded, s::full_extent, 4);
     auto ext = s::submdspan_extents(a, s::full_extent, 4);
     return sub.offset == 4 && sub.mapping.stride(0) == 9 && sub.mapping.extents() == ext && ext.extent(0) == 3 ? 0 : 6;

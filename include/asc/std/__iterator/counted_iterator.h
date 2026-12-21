@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ITERATOR_COUNTED_ITERATOR_H
 #define CANN_ASC_STL_ASC_STD___ITERATOR_COUNTED_ITERATOR_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -40,6 +41,7 @@
 #include <asc/std/__iterator/iter_swap.h>
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__iterator/readable_traits.h>
+#include <asc/std/__limits/numeric_limits.h>
 #include <asc/std/__memory/pointer_traits.h>
 #include <asc/std/__type_traits/add_pointer.h>
 #include <asc/std/__type_traits/conditional.h>
@@ -292,6 +294,8 @@ public:
         requires bidirectional_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator& operator--()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(
+            count_ < (::asc::std::numeric_limits<difference_type>::max)(), "counted_iterator: count overflow");
         --current_;
         ++count_;
         return *this;
@@ -308,7 +312,7 @@ public:
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator& operator+=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count <= count_, "Cannot advance iterator past end.");
+        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
         current_ += count;
         count_ -= count;
         return *this;
@@ -317,9 +321,7 @@ public:
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator& operator-=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(-count <= count_,
-            "Attempt to subtract too large of a size: counted_iterator would be decremented before "
-            "the first element of its range.");
+        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
         current_ -= count;
         count_ += count;
         return *this;
@@ -328,12 +330,14 @@ public:
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator operator+(iter_difference_t<I2> count) const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
         return counted_iterator(current_ + count, count_ - count);
     }
     template <class I2 = Iter>
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator operator-(iter_difference_t<I2> count) const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
         return counted_iterator(current_ - count, count_ + count);
     }
     template <class I2 = Iter>
@@ -347,6 +351,8 @@ public:
     template <class I2 = Iter, enable_if_t<bidirectional_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator& operator--()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(
+            count_ < (::asc::std::numeric_limits<difference_type>::max)(), "counted_iterator: count overflow");
         --current_;
         ++count_;
         return *this;
@@ -361,7 +367,7 @@ public:
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator& operator+=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count <= count_, "Cannot advance iterator past end.");
+        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
         current_ += count;
         count_ -= count;
         return *this;
@@ -369,9 +375,7 @@ public:
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator& operator-=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(-count <= count_,
-            "Attempt to subtract too large of a size: counted_iterator would be decremented before "
-            "the first element of its range.");
+        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
         current_ -= count;
         count_ += count;
         return *this;
@@ -379,11 +383,13 @@ public:
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator operator+(iter_difference_t<I2> count) const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
         return counted_iterator(current_ + count, count_ - count);
     }
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator operator-(iter_difference_t<I2> count) const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
         return counted_iterator(current_ - count, count_ + count);
     }
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
@@ -395,6 +401,17 @@ public:
 #endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 
 private:
+    // Validate the new remaining count before changing the underlying iterator.
+    // Subtract the nonnegative count from max() instead of negating an arbitrary difference.
+    CANN_ASC_STL_API constexpr bool __can_add(difference_type n) const noexcept
+    {
+        return n <= count_ && n >= count_ - (::asc::std::numeric_limits<difference_type>::max)();
+    }
+    CANN_ASC_STL_API constexpr bool __can_subtract(difference_type n) const noexcept
+    {
+        return n >= -count_ && n <= (::asc::std::numeric_limits<difference_type>::max)() - count_;
+    }
+
     Iter current_{};
     difference_type count_{};
 };

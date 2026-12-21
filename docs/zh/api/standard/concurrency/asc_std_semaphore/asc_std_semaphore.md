@@ -8,8 +8,6 @@
 #include <asc/std/semaphore>
 ```
 
-[binary_semaphore](binary_semaphore.md) 演示两个线程之间发布与消费行均值。[release](counting_semaphore_release.md) 演示按分块批次发放许可，[try_acquire](counting_semaphore_try_acquire.md) 演示可选偏置尚未发布时的处理。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

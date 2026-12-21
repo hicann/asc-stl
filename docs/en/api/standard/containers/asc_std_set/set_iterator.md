@@ -45,6 +45,7 @@ using iterator = typename tree_type::iterator;
 
 ## Constraints
 
+- `end()` can be compared. Dereference, member access and increment require an iterator referring to a live node. Library assertions diagnose a null node for these operations.
 - In Host and AI Core SIMT programming, set<Key,Compare,A> uses an explicit GM arena.
 - Construction from an allocator and from Compare+allocator.
 - empty/size/begin/end/insert/find/count/clear.

@@ -738,7 +738,7 @@ Located in the `asc::std::chrono` namespace.
 
 - The count and intermediate operations must be representable.
 - Calendar arithmetic does not implicitly correct invalid dates; whether the result is valid is determined by the corresponding type's `ok()`.
-- For integer counts, the current implementation treats a divisor that converts to 0 as 1; this is not the standard chrono guarantee for zero divisors. Use a non-zero divisor when standard portable semantics are required; must not be called when the signed minimum value divided by -1 is not representable.
+- For integral counts, the converted divisor must be nonzero and the quotient must fit the arithmetic type for both division and remainder. Assertions check both conditions. Without assertions, a zero divisor is still treated as `1`.
 
 ## Example
 

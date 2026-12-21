@@ -32,8 +32,23 @@ constexpr bool empty_regions()
         traits::assign(nullptr, 0, Char(8)) == nullptr && marker == Char(3);
 }
 
+template <class Char>
+constexpr bool move_regions()
+{
+    using traits = asc::std::char_traits<Char>;
+    Char input[] = {Char(1), Char(2), Char(3)};
+    Char output[3] = {};
+    return traits::move(output, input, 3) == output && output[1] == Char(2) &&
+        traits::move(output + 1, output, 2) == output + 1 && output[2] == Char(2) &&
+        traits::move(output, output + 1, 2) == output && output[1] == Char(2);
+}
+
 int main()
 {
+    static_assert(move_regions<char>() && move_regions<char16_t>());
+    if (!move_regions<char>() || !move_regions<char32_t>() || !move_regions<wchar_t>()) {
+        return 2;
+    }
     static_assert(empty_regions<char>() && empty_regions<char16_t>());
     return empty_regions<char>() && empty_regions<char16_t>() && empty_regions<char32_t>() && empty_regions<wchar_t>() ?
         0 :

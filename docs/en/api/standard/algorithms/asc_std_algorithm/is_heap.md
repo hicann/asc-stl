@@ -99,6 +99,7 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Constraints
 
+- The endpoints must belong to the same sequence. Library assertions check `last - first >= 0` and permit empty ranges.
 - Uses C++17.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 

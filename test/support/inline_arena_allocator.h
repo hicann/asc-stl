@@ -19,6 +19,12 @@
 
 #include <asc/std/new>
 
+// In a mixed translation unit the arena is a Host helper. Include its
+// placement-new declaration directly instead of relying on <exception>.
+#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#include <new>
+#endif
+
 namespace asc_stl_test {
 
 struct alignas(64) inline_arena {

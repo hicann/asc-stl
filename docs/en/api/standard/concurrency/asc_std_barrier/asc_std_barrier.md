@@ -8,8 +8,6 @@ Provides reusable synchronization barriers so that multiple threads continue exe
 #include <asc/std/barrier>
 ```
 
-[barrier](barrier.md) runs a completion function after two threads publish partial sums. [arrive](barrier_arrive.md) counts logical stripes, and [arrive_and_drop](barrier_arrive_and_drop.md) handles an input stream that ends early.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

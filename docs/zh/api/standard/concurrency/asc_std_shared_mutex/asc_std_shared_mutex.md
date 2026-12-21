@@ -8,8 +8,6 @@
 #include <asc/std/shared_mutex>
 ```
 
-调用方的读写锁管理实际读者数与写者预留，`shared_lock<Mutex>` 管理单个读取份额。[构造函数](shared_lock_shared_lock.md) 展示直接、延迟、单次尝试、接管、移动与空状态，[release](shared_lock_release.md) 演示移交后显式释放。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

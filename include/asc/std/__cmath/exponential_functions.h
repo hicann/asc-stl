@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___CMATH_EXPONENTIAL_FUNCTIONS_H
 #define CANN_ASC_STL_ASC_STD___CMATH_EXPONENTIAL_FUNCTIONS_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -141,12 +142,18 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float frexp(
     float value, int* exponent) noexcept
 {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_DETAIL_ASSERT(exponent != nullptr, "math function needs writable output storage");
+#endif
     return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(frexpf, __builtin_frexpf, (value, exponent));
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float frexpf(
     float value, int* exponent) noexcept
 {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_DETAIL_ASSERT(exponent != nullptr, "math function needs writable output storage");
+#endif
     return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(frexpf, __builtin_frexpf, (value, exponent));
 }
 
@@ -182,6 +189,9 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float modf(
     float value, float* integer_part) noexcept
 {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_DETAIL_ASSERT(integer_part != nullptr, "math function needs writable output storage");
+#endif
 #if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
     // Split binary32 directly. The device runtime has no modff symbol.
     const auto bits = ::asc::std::__fp_get_storage(value);
@@ -348,17 +358,26 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double expm1(Tp value) no
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double frexp(double value, int* exponent) noexcept
 {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_DETAIL_ASSERT(exponent != nullptr, "math function needs writable output storage");
+#endif
     return __builtin_frexp(value, exponent);
 }
 
 #if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double frexp(long double value, int* exponent) noexcept
 {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_DETAIL_ASSERT(exponent != nullptr, "math function needs writable output storage");
+#endif
     return __builtin_frexpl(value, exponent);
 }
 
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double frexpl(long double value, int* exponent) noexcept
 {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_DETAIL_ASSERT(exponent != nullptr, "math function needs writable output storage");
+#endif
     return __builtin_frexpl(value, exponent);
 }
 #endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()

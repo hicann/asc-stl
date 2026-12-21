@@ -103,6 +103,7 @@ constexpr RandomAccessIterator partial_sort_copy(
 
 ## Constraints
 
+- An empty output range is valid. Library assertions check that the output end does not precede its beginning. The return value points past the elements written.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 
 ## Example

@@ -57,6 +57,7 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 
 ## 约束说明
 
+- 字符串输入须为有效的非空指针，允许指向空字符串。开启库断言时检查空指针。调用方仍须保证终止字符和存储范围有效。
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
 - 两个字符串不得重叠。`destination` 至少能容纳两个原字符串的字符数之和再加一个终止空字符。

@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___CMATH_REMAINDER_H
 #define CANN_ASC_STL_ASC_STD___CMATH_REMAINDER_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -167,6 +168,9 @@ CANN_ASC_STL_API constexpr float __remquo_binary32(float x, float y, int* quotie
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float remquo(
     float x, float y, int* quotient) noexcept
 {
+#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    CANN_ASC_STL_DETAIL_ASSERT(quotient != nullptr, "math function needs writable output storage");
+#endif
 #if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
     return __cmath_backend::__remquo_binary32(x, y, quotient);
 #else

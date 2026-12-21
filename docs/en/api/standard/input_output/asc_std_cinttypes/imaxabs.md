@@ -54,7 +54,7 @@ constexpr intmax_t imaxabs(intmax_t value) noexcept;
 
 ## Constraints
 
-The mathematical magnitude must fit intmax_t. On 950PR, exclude or separately handle the most negative value before calling. There is no overflow status return.
+The integer magnitude must fit in the original type. Assertions diagnose the minimum signed value.
 
 ## Example
 

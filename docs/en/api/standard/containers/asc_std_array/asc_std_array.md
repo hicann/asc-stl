@@ -8,7 +8,7 @@ Provides a sequence container with contiguous storage and a compile-time fixed l
 #include <asc/std/array>
 ```
 
-Specify the element type and extent on the device, for example `asc::std::array<unsigned, 3>`. With planar image data, a vector core can use three channel indices to reorder data blocks. With interleaved RGB, a SIMT thread can hold one pixel in the array and swap red and blue before writing it. See [array](array.md) for the kernels, inputs and outputs.
+Specify the element type and extent explicitly on the device.
 
 ## API List
 

@@ -98,6 +98,7 @@ No return value.
 
 ## Constraints
 
+- The endpoints must belong to the same sequence. Library assertions check `last - first >= 0` and permit empty ranges.
 - Uses C++17.
 - Sequential random-access pointer, default comparison, and custom comparison cores of sort/nth_element.
 - Host, AI Core SIMD programming, and AI Core SIMT programming.

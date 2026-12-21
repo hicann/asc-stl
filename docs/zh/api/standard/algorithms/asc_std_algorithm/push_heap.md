@@ -92,6 +92,7 @@ constexpr void push_heap(RandomAccessIterator first, RandomAccessIterator last);
 
 ## 约束说明
 
+- 输入至少包含一个元素，`[first, last - 1)` 须已成堆。开启库断言时检查区间非空，不额外遍历验证堆序。
 - 提供顺序执行且不进行动态内存分配的重载。
 
 ## 调用示例

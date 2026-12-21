@@ -8,7 +8,7 @@ Provides type-safe format string parsing and formatting
 #include <asc/std/format>
 ```
 
-Use the end pointer from [format_to](format_to.md) to append characters. [format_to_n](format_to_n.md) bounds each record and [formatted_size](formatted_size.md) predicts its capacity. The [bounded result type](format_to_n_result.md) can be used independently in C++17. Typed formatting calls require C++20.
+`format_to_n_result` is available in C++17. Typed format strings require C++20.
 
 ## API List
 

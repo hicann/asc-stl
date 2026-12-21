@@ -64,6 +64,7 @@ void shuffle(RandomAccessIterator first, RandomAccessIterator last, UniformRando
 
 ## 约束说明
 
+- 两个端点须属于同一序列。开启库断言时检查 `last - first >= 0`，允许空区间。
 - 随机数引擎由调用方提供，并且必须满足URBG要求。
 - 本函数原地重排元素，无返回值。
 

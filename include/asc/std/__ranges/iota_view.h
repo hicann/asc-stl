@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_IOTA_VIEW_H
 #define CANN_ASC_STL_ASC_STD___RANGES_IOTA_VIEW_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -39,6 +40,7 @@
 #include <asc/std/__functional/ranges_operations.h>
 #include <asc/std/__iterator/concepts.h>
 #include <asc/std/__iterator/incrementable_traits.h>
+#include <asc/std/__iterator/iota_iterator.h>
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__iterator/unreachable_sentinel.h>
 #include <asc/std/__ranges/enable_borrowed_range.h>
@@ -118,7 +120,12 @@ public:
         }
         CANN_ASC_STL_API constexpr iterator& operator-=(difference_type value) noexcept
         {
-            return *this += -value;
+            if constexpr (is_integral_v<Value>) {
+                value_ = static_cast<Value>(value_ - value);
+                return *this;
+            } else {
+                return *this += -value;
+            }
         }
         friend CANN_ASC_STL_API constexpr iterator operator+(iterator value, difference_type offset) noexcept
         {
@@ -137,7 +144,11 @@ public:
         }
         friend CANN_ASC_STL_API constexpr difference_type operator-(iterator left, iterator right) noexcept
         {
-            return static_cast<difference_type>(left.value_ - right.value_);
+            if constexpr (is_integral_v<Value>) {
+                return ::asc::std::__counter_difference<difference_type>(left.value_, right.value_);
+            } else {
+                return static_cast<difference_type>(left.value_ - right.value_);
+            }
         }
         friend CANN_ASC_STL_API constexpr bool operator==(iterator left, iterator right) noexcept
         {
@@ -177,19 +188,6 @@ public:
     private:
         Bound bound_sentinel_ = Bound();
 
-        template <class Left, class Right>
-        CANN_ASC_STL_API static constexpr typename __iterator::difference_type __integer_difference(
-            Left left, Right right) noexcept
-        {
-            using Difference = typename __iterator::difference_type;
-            using Unsigned = make_unsigned_t<Difference>;
-            if (::asc::std::cmp_less(+left, +right)) {
-                const auto magnitude = static_cast<Unsigned>(right) - static_cast<Unsigned>(left);
-                return -static_cast<Difference>(magnitude - 1) - 1;
-            }
-            return static_cast<Difference>(static_cast<Unsigned>(left) - static_cast<Unsigned>(right));
-        }
-
     public:
         __sentinel() = default;
         CANN_ASC_STL_API constexpr explicit __sentinel(Bound bound_sentinel) noexcept(
@@ -225,7 +223,7 @@ public:
             const __iterator& x, const __sentinel& y) noexcept
         {
             if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
-                return __integer_difference(*x, y.bound_sentinel_);
+                return ::asc::std::__counter_difference<typename __iterator::difference_type>(*x, y.bound_sentinel_);
             } else {
                 return static_cast<typename __iterator::difference_type>(*x - y.bound_sentinel_);
             }
@@ -238,7 +236,7 @@ public:
             const __sentinel& x, const __iterator& y) noexcept
         {
             if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
-                return __integer_difference(x.bound_sentinel_, *y);
+                return ::asc::std::__counter_difference<typename __iterator::difference_type>(x.bound_sentinel_, *y);
             } else {
                 return static_cast<typename __iterator::difference_type>(x.bound_sentinel_ - *y);
             }
@@ -254,12 +252,16 @@ public:
     CANN_ASC_STL_API constexpr iota_view()
     {}
 #endif
-    CANN_ASC_STL_API constexpr explicit iota_view(Value value) noexcept
-        : value_(::asc::std::move(value)), bound_sentinel_{}
+    CANN_ASC_STL_API constexpr explicit iota_view(Value value) noexcept : iota_view(::asc::std::move(value), Bound{})
     {}
     CANN_ASC_STL_API constexpr iota_view(type_identity_t<Value> value, type_identity_t<Bound> bound_sentinel) noexcept
         : value_(::asc::std::move(value)), bound_sentinel_(::asc::std::move(bound_sentinel))
-    {}
+    {
+        if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
+            CANN_ASC_STL_DETAIL_ASSERT(
+                ::asc::std::cmp_less_equal(+value_, +bound_sentinel_), "iota_view: bound precedes start");
+        }
+    }
 
     CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
     CANN_ASC_STL_DETAIL_REQUIRES((same_as<Value, Bound2>))

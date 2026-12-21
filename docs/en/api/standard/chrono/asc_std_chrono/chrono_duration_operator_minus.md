@@ -54,6 +54,7 @@ No parameters.
 ## Constraints
 
 - Provides value operations and the six explicit relational operators.
+- Assertions check that a negated integral count fits in its original type.
 
 ## Example
 

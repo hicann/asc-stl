@@ -8,8 +8,6 @@ Provides macros for the precision, range, and representation characteristics of 
 #include <asc/std/cfloat>
 ```
 
-These macros describe the range, precision, radix and evaluation rules of the target format. Examples use [FLT_MIN](flt_min.md) to identify normal denominators, [DBL_MANT_DIG](dbl_mant_dig.md) to validate counter widths and [FLT_ROUNDS](flt_rounds.md) to select a quantization correction table and check each channel’s rounding requirement.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

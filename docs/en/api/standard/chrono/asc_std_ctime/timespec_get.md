@@ -59,6 +59,7 @@ namespace asc::std {
 
 ## Constraints
 
+- Assertions check that `ts` is non-null. Unsupported time bases still return `0`.
 - A successful Host call writes the time into the supplied timespec and returns its time base.
 
 ## Example

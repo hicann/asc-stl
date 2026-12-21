@@ -8,8 +8,6 @@ Provides the `tuple` type that combines multiple values of different types into 
 #include <asc/std/tuple>
 ```
 
-[apply](apply.md) expands a shape into computation arguments, [tie](tie.md) unpacks fields, and [tuple_cat](tuple_cat_function_template.md) joins independent descriptors.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

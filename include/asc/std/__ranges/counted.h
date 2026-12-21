@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_COUNTED_H
 #define CANN_ASC_STL_ASC_STD___RANGES_COUNTED_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -51,6 +52,7 @@ struct __counted_fn {
         noexcept(span(::asc::std::to_address(it), static_cast<size_t>(count))))
     // Deliberately omit return-type SFINAE, because to_address is not SFINAE-friendly
     {
+        CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "views::counted: count must be nonnegative");
         return span(::asc::std::to_address(it), static_cast<size_t>(count));
     }
 
@@ -59,6 +61,7 @@ struct __counted_fn {
     CANN_ASC_STL_API static constexpr auto __go(Iterator it, iter_difference_t<Iterator> count) noexcept(
         noexcept(subrange(it, it + count))) -> subrange<Iterator>
     {
+        CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "views::counted: count must be nonnegative");
         return subrange(it, it + count);
     }
 
@@ -69,9 +72,6 @@ struct __counted_fn {
             static_cast<make_unsigned_t<iter_difference_t<Iterator>>>(
                 count)))) -> subrange<counted_iterator<Iterator>, default_sentinel_t>
     {
-        // default_sentinel difference sign conventions are inconsistent across the
-        // dependencies, so the size is passed explicitly; this keeps size() equal to
-        // count on this path instead of relying on a sign convention.
         return subrange(counted_iterator(::asc::std::move(it), count), default_sentinel,
             static_cast<make_unsigned_t<iter_difference_t<Iterator>>>(count));
     }

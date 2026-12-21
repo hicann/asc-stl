@@ -95,6 +95,7 @@ No return value.
 
 ## Constraints
 
+- `nth` must lie in `[first, last]`. Library assertions check that both subranges have nonnegative lengths. If `nth == last`, no elements move.
 - Sequential random-access pointer, default comparison, and custom comparison cores of sort/nth_element.
 - Host, AI Core SIMD programming, and AI Core SIMT programming.
 

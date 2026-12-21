@@ -8,8 +8,6 @@
 #include <asc/std/iterator>
 ```
 
-[counted_iterator](counted_iterator.md) 与哨兵控制有效输入长度，[reverse_iterator](reverse_iterator.md) 从逻辑尾部读取分块，[back_inserter](back_inserter.md) 将筛选后的数据写入调用方的定长设备容器。[ranges::advance](ranges_advance.md) 展示有界前移和剩余步数。 SIMD 路径一次将两条记录搬入 UB，奇数尾条仅读取四个有效元素；SIMT 路径按线程分配记录。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

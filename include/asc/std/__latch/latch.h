@@ -29,21 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 #include <asc/__detail/execution_space.h>
+#include <asc/__detail/sync_count.h>
 #include <asc/std/__atomic/atomic_ref.h>
 #include <asc/std/cstddef>
 #include <asc/std/limits>
-
-// Inline equivalent of the assertion gate covering the two count_down
-// contracts: AI-core compilation has no assertion mechanism (device asserts
-// are no-ops), and host asserts are opt-in through ASC_ENABLE_HOST_ASSERTIONS.
-#if !defined(CANN_ASC_STL_DETAIL_LATCH_ASSERT)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(ASC_ENABLE_HOST_ASSERTIONS)
-#include <cassert>
-#define CANN_ASC_STL_DETAIL_LATCH_ASSERT(expression, message) assert(((void)(message), static_cast<bool>(expression)))
-#else
-#define CANN_ASC_STL_DETAIL_LATCH_ASSERT(expression, message) ((void)0)
-#endif
-#endif  // CANN_ASC_STL_DETAIL_LATCH_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -55,16 +44,15 @@ public:
         return numeric_limits<ptrdiff_t>::max();
     }
     CANN_ASC_STL_SIMT_API constexpr explicit latch(ptrdiff_t expected) noexcept : counter_(expected)
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0, "latch initial count cannot be negative");
+    }
     latch(const latch&) = delete;
     latch& operator=(const latch&) = delete;
     CANN_ASC_STL_SIMT_API void count_down(ptrdiff_t update = 1) noexcept
     {
-        CANN_ASC_STL_DETAIL_LATCH_ASSERT(update > 0, "latch count_down update must be positive");
         atomic_ref<ptrdiff_t> counter(counter_);
-        const ptrdiff_t old = counter.fetch_sub(update, memory_order_release);
-        (void)old;  // feeds only the contract assertion below; cast silences unused warnings when asserts are off
-        CANN_ASC_STL_DETAIL_LATCH_ASSERT(old >= update, "latch count_down exceeds remaining count");
+        (void)::asc::detail::sync_decrement(counter, update, memory_order_release);
     }
     CANN_ASC_STL_SIMT_API bool try_wait() const noexcept
     {
@@ -90,14 +78,15 @@ public:
         return numeric_limits<ptrdiff_t>::max();  // NOLINT(build/include_what_you_use)
     }
     constexpr explicit latch(ptrdiff_t expected) noexcept : counter_(expected)
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0, "latch initial count cannot be negative");
+    }
     latch(const latch&) = delete;
     latch& operator=(const latch&) = delete;
     void count_down(ptrdiff_t update = 1) noexcept
     {
-        CANN_ASC_STL_DETAIL_LATCH_ASSERT(update > 0, "latch count_down update must be positive");
-        const ptrdiff_t old [[maybe_unused]] = __atomic_fetch_sub(&counter_, update, __ATOMIC_RELEASE);
-        CANN_ASC_STL_DETAIL_LATCH_ASSERT(old >= update, "latch count_down exceeds remaining count");
+        atomic_ref<ptrdiff_t> counter(counter_);
+        (void)::asc::detail::sync_decrement(counter, update, memory_order_release);
     }
     bool try_wait() const noexcept
     {

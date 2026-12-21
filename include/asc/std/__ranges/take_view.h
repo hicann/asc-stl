@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_TAKE_VIEW_H
 #define CANN_ASC_STL_ASC_STD___RANGES_TAKE_VIEW_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -165,7 +166,9 @@ public:
 
     CANN_ASC_STL_API constexpr take_view(_View __base, range_difference_t<_View> __count)
         : __base_(::asc::std::move(__base)), __count_(__count)
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(__count_ >= 0, "take_view: count must be nonnegative");
+    }
 
     CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
     CANN_ASC_STL_DETAIL_REQUIRES((copy_constructible<_View2>))
@@ -248,7 +251,7 @@ public:
     CANN_ASC_STL_API constexpr auto size()
     {
         const auto __n = ::asc::std::ranges::__size_cpo{}(__base_);
-        return (::asc::std::ranges::min)(__n, static_cast<decltype(__n)>(__count_));
+        return static_cast<decltype(__n)>(views::__clamp_count(__n, __count_));
     }
 
     CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
@@ -256,7 +259,7 @@ public:
     CANN_ASC_STL_API constexpr auto size() const
     {
         auto __n = ::asc::std::ranges::__size_cpo{}(__base_);
-        return (::asc::std::ranges::min)(__n, static_cast<decltype(__n)>(__count_));
+        return static_cast<decltype(__n)>(views::__clamp_count(__n, __count_));
     }
 };
 
@@ -343,8 +346,7 @@ struct __fn {
         random_access_range<_RawRange> && sized_range<_RawRange> && __is_passthrough_specialization<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __rng, _Np&& __n) const -> __passthrough_type_t<_RawRange>
     {
-        const auto count =
-            ::asc::std::min<_Dist>(static_cast<_Dist>(::asc::std::ranges::size(__rng)), ::asc::std::forward<_Np>(__n));
+        const auto count = views::__clamp_count(::asc::std::ranges::size(__rng), static_cast<_Dist>(__n));
         auto first = ::asc::std::ranges::__begin_cpo{}(__rng);
         if constexpr (__is_asc_std_basic_string_view_v<_RawRange>) {
             // ASC string_view exposes (pointer, count), not (first, last).
@@ -362,10 +364,10 @@ struct __fn {
         __is_repeat_specialization<_RawRange> && sized_range<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const -> _RawRange
     {
-        auto __dist = static_cast<_Dist>(::asc::std::ranges::size(__range));
+        const auto __dist = ::asc::std::ranges::size(__range);
         auto __value = *__range.begin();
-        return ::asc::std::ranges::views::repeat(::asc::std::forward_like<_Range>(__value),
-            ::asc::std::min<_Dist>(__dist, ::asc::std::forward<_Np>(__n)));  // NOLINT(build/include_what_you_use)
+        return _RawRange(
+            ::asc::std::forward_like<_Range>(__value), views::__clamp_count(__dist, static_cast<_Dist>(__n)));
     }
 
     // repeat_view in the remaining case: n becomes the new repetition count.
@@ -388,12 +390,11 @@ struct __fn {
     CANN_ASC_STL_DETAIL_REQUIRES((convertible_to<_Np, range_difference_t<_Range>> && (!__is_empty_view<_RawRange>) &&
         random_access_range<_RawRange> && sized_range<_RawRange> && __is_iota_specialization<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(
-        _Range&& __rng, _Np&& __n) const -> iota_view<range_value_t<_RawRange>, _Dist>
+        _Range&& __rng, _Np&& __n) const -> iota_view<range_value_t<_RawRange>, range_value_t<_RawRange>>
     {
-        return ::asc::std::ranges::iota_view(*::asc::std::ranges::__begin_cpo{}(__rng),
-            *::asc::std::ranges::__begin_cpo{}(__rng) +
-                ::asc::std::min<_Dist>(
-                    static_cast<_Dist>(::asc::std::ranges::size(__rng)), ::asc::std::forward<_Np>(__n)));
+        auto first = ::asc::std::ranges::__begin_cpo{}(__rng);
+        auto count = views::__clamp_count(::asc::std::ranges::size(__rng), static_cast<_Dist>(__n));
+        return {*first, *(first + count)};
     }
 
     // General case: wrap in a take_view.

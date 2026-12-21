@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___STRING_CHAR_TRAITS_H
 #define CANN_ASC_STL_ASC_STD___STRING_CHAR_TRAITS_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -34,19 +35,6 @@
 #include <asc/std/__string/constexpr_c_functions.h>
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/cstdint>
-
-// The assertion gate is not provided centrally here, so its minimal
-// equivalent is inlined (same shape as __utility/unreachable.h). Device
-// compilation has no assertion mechanism; host checks are opt-in via
-// ASC_ENABLE_HOST_ASSERTIONS.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 // Inline three-way-comparison gate: the comparison_category member stays
 // disabled until the ordering vocabulary (asc::std::strong_ordering from

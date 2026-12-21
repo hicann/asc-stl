@@ -57,6 +57,7 @@ constexpr char* strcat(char* destination, const char* source) noexcept;
 
 ## Constraints
 
+- String arguments require valid non-null pointers. Empty strings are valid. Library assertions check for null pointers. The caller must ensure valid storage and termination.
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
 - The strings must not overlap. The destination must hold the characters of both strings plus the terminating null.

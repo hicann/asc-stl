@@ -72,6 +72,7 @@ This prototype applies to `C++17+` and is available in Host, AI Core SIMD progra
 
 ## Constraints
 
+- The result has the output iterator type and preserves adaptor state such as the remaining count. Library assertions check for a negative input distance on the pointer fast path. The caller must provide enough output storage.
 - Uses C++17.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 

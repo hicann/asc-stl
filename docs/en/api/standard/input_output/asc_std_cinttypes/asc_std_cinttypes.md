@@ -8,7 +8,7 @@ Provides maximum-width integer types and arithmetic, plus the two decimal output
 #include <asc/std/cinttypes>
 ```
 
-Use [imaxdiv](imaxdiv.md) to obtain both results and [imaxdiv_t](imaxdiv_t.md) for their field definitions. This header supplies [PRIdMAX](pridmax.md) and [PRIuMAX](priumax.md) only when each name is still undefined. Any other `PRI` output macros or `SCN` input macros must come from another header.
+This header defines `PRIdMAX` and `PRIuMAX` if absent. Other `PRI` and `SCN` macros come from system headers.
 
 ## API List
 

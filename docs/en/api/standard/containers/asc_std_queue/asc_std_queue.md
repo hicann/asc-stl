@@ -8,8 +8,6 @@ Provides first-in first-out queue and priority queue adaptors
 #include <asc/std/queue>
 ```
 
-Use an inline four-slot buffer to dispatch valid tiles per row. SIMT maintains thread-local state. SIMD broadcasts the next task ID to a group of shards.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

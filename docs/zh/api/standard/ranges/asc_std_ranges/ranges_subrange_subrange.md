@@ -136,6 +136,7 @@ template<class Range> constexpr subrange(Range&& base, make_unsigned_t<iter_diff
 
 ## 约束说明
 
+- 显式长度须与有效范围的距离相等。可以直接求差时，库断言检查长度提示与实际距离，读取长度时检查距离非负。
 - 视图的元素访问与迭代不额外分配存储；底层范围的生命周期须覆盖所有借用视图的使用。
 
 ## 调用示例

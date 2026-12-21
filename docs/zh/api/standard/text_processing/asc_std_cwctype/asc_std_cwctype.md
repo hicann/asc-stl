@@ -8,8 +8,6 @@
 #include <asc/std/cwctype>
 ```
 
-[iswctype](iswctype.md) 和 [towctrans](towctrans.md) 分别用描述符选择字符类别和转换规则。[WEOF](weof.md) 展示如何在定宽设备记录中保留结束标记。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

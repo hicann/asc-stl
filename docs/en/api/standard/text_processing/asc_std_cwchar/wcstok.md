@@ -60,6 +60,7 @@ wchar_t* wcstok(wchar_t* input, const wchar_t* delimiters, wchar_t** state) noex
 
 ## Constraints
 
+- The delimiter and state pointers must be valid. Pass a null input pointer to continue tokenization.
 - The Host behavior follows the interface of the same name provided by the system `<cwchar>`; character conversion and collation are affected by the current C locale.
 - The input wide string must be writable and terminated by a null character. This operation writes zero characters at the delimiter termination positions; the state pointer that saves the next scan position must be valid.
 

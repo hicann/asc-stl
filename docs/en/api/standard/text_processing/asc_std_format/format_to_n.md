@@ -67,6 +67,7 @@ template<class... Args> constexpr format_to_n_result<char*> format_to_n(char* ou
 
 ## Constraints
 
+- Assertions check the output pointer when writing a character.
 - Provided starting from C++20. Supports the default formats of bool, char, and C strings, as well as the default format and the d/x/X/o/b radix formats of standard integers other than bool/char.
 - Escaped braces are supported and no dynamic allocation is performed; the format string and the arguments must satisfy the type and field requirements.
 - The caller is responsible for the writable buffer capacity and its lifetime; format_to requires the full capacity, and format_to_n writes at most max(count, 0) characters.

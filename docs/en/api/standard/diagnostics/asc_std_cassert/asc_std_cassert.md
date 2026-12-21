@@ -8,8 +8,6 @@ Provides the assertion macro for checking runtime conditions
 #include <asc/std/cassert>
 ```
 
-The [assert examples](assert.md) check a row stride before copying a tile and validate an index before gathering a feature in a SIMT thread.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

@@ -66,6 +66,7 @@ template<class RealType, size_t Bits, class URng> constexpr RealType generate_ca
 
 - 随机数引擎由调用方提供，并且必须满足URBG要求。
 - 结果类型为float。
+生成器必须满足 `min() < max()`。此条件在编译期检查。
 
 ## 调用示例
 

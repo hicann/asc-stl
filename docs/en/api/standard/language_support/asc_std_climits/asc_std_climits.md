@@ -8,9 +8,7 @@ Provides macros for the value ranges of the fundamental integer types
 #include <asc/std/climits>
 ```
 
-[UINT_MAX](uint_max.md) marks a missing match within a group. [UCHAR_MAX](uchar_max.md) shows tiled vector inversion of an alpha channel and per-pixel SIMT exposure clipping. [MB_LEN_MAX](mb_len_max.md) checks that an encoded character fits a fixed-capacity slot.
-
-This header forwards the 19 integer and character limit macros specified for C++17/20 from the platform’s `<limits.h>`. MB_LEN_MAX counts bytes in a multibyte character. The remaining macros describe integer widths and bounds. Platform extensions depend on the toolchain.
+`MB_LEN_MAX` is measured in bytes. Macro values come from the target platform’s `<limits.h>`.
 
 ## API List
 

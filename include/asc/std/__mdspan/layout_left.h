@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MDSPAN_LAYOUT_LEFT_H
 #define CANN_ASC_STL_ASC_STD___MDSPAN_LAYOUT_LEFT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -173,6 +174,10 @@ public:
         index_type size = 1;
         if constexpr (extents_type::rank() != 0) {
             for (size_t r = 0; r != extents_type::rank(); ++r) {
+                if (extents().extent(r) == index_type{0})
+                    return index_type{0};
+            }
+            for (size_t r = 0; r != extents_type::rank(); ++r) {
                 size *= extents().extent(r);
             }
         }
@@ -201,7 +206,6 @@ public:
             int> = 0>
     CANN_ASC_STL_API constexpr index_type operator()(Indices... index) const noexcept
     {
-        // mdspan performs its own bounds checking; keep this light to avoid double checking.
         CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), index...),
             "layout_left::mapping: out of bounds indexing");
 
@@ -240,11 +244,12 @@ public:
     {
         // An out-of-range r is equivalent to an out-of-bounds access on the stored information.
         CANN_ASC_STL_DETAIL_ASSERT(r < extents_type::rank(), "layout_left::mapping::stride(): invalid rank index");
-        index_type s = 1;
+        // A zero extent may follow a partial product too large for a signed index.
+        decltype(size_type{} + 0u) s = 1;
         for (rank_type i = 0; i < r; ++i) {
             s *= extents().extent(i);
         }
-        return s;
+        return static_cast<index_type>(s);
     }
 
     template <class OtherExtents, class Extents2 = Extents,

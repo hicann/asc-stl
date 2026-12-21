@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MDSPAN_LAYOUT_RIGHT_H
 #define CANN_ASC_STL_ASC_STD___MDSPAN_LAYOUT_RIGHT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -146,7 +147,7 @@ public:
         : base(other.extents())
     {
         CANN_ASC_STL_DETAIL_ASSERT(__check_strides(other),
-            "layout_right::mapping from layout_stride ctor: strides are not compatible with layout_left.");
+            "layout_right::mapping from layout_stride ctor: strides are not compatible with layout_right.");
         CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_representable_as<index_type>(other.required_span_size()),
             "layout_right::mapping from layout_stride ctor: other.required_span_size() must be representable as "
             "index_type.");
@@ -171,6 +172,8 @@ private:
     CANN_ASC_STL_API constexpr index_type __required_span_size(index_sequence<Ranks...>) const noexcept
     {
         index_type size = 1;
+        if (((extents().extent(Ranks) == index_type{0}) || ...))
+            return index_type{0};
         ((size *= extents().extent(Ranks)), ...);
         return size;
     }
@@ -200,7 +203,6 @@ public:
             int> = 0>
     CANN_ASC_STL_API constexpr index_type operator()(Indices... index) const noexcept
     {
-        // mdspan performs its own bounds checking; keep this light to avoid double checking.
         CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), index...),
             "layout_right::mapping: out of bounds indexing");
         return __op_index(make_index_sequence<sizeof...(Indices)>(), index...);
@@ -237,11 +239,12 @@ public:
     {
         // An out-of-range r is equivalent to an out-of-bounds access on the stored information.
         CANN_ASC_STL_DETAIL_ASSERT(r < extents_type::rank(), "layout_right::mapping::stride(): invalid rank index");
-        index_type s = 1;
+        // A zero extent may follow a partial product too large for a signed index.
+        decltype(size_type{} + 0u) s = 1;
         for (rank_type i = extents_type::rank() - 1; i > r; --i) {
             s *= extents().extent(i);
         }
-        return s;
+        return static_cast<index_type>(s);
     }
 
     template <class OtherExtents, class Extents2 = Extents,

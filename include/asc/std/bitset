@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/__detail/attributes.h>
 #include <asc/std/__algorithm/count.h>
 #include <asc/std/__algorithm/fill.h>
@@ -218,10 +219,12 @@ public:
     }
     CANN_ASC_STL_API constexpr reference operator[](size_t position) noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(position < Size, "bitset index out of bounds");
         return this->reference_at(position);
     }
     CANN_ASC_STL_API constexpr const_reference operator[](size_t position) const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(position < Size, "bitset index out of bounds");
         return this->value_at(position);
     }
     CANN_ASC_STL_API constexpr bool operator==(const bitset& other) const noexcept

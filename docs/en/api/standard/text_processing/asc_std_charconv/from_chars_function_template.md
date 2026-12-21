@@ -80,6 +80,7 @@ constexpr from_chars_result from_chars(const char* first, const char* last, unsi
 
 ## Constraints
 
+- Integer conversion requires a valid `[first, last)` range. Assertions check endpoint order. Empty ranges use the ordinary result code.
 - Supports all standard signed/unsigned integer types and bases 2 through 36.
 - Leading whitespace and `+` are not accepted; only signed destinations accept `-`. A `0x` prefix is not skipped automatically, even when `base` is 16.
 - In a string-tensor-to-integer operator, `ec == errc{}` only means that a numeric prefix was parsed successfully. To accept an entire field, also require `ptr == last`: `"42x"` parses 42 successfully and stops at `x`. Any whitespace trimming is an explicit caller policy. On failure, do not reuse the old `value` as this row's output.

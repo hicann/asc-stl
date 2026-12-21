@@ -58,6 +58,7 @@ constexpr reference access(data_handle_type pointer, size_t index) const noexcep
 
 ## Constraints
 
+- The pointer must allow access to the indexed element. Host library assertions diagnose null pointers. The caller must ensure that storage is sufficient.
 - Host, AI Core SIMD programming, and AI Core SIMT programming are compatible with the plain pointer domain.
 
 ## Example

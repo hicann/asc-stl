@@ -76,7 +76,9 @@ Prototype 1 uses the parameters currently saved in the object.
 
 ## Constraints
 
-- All standard integer result types are supported.
+The integer distribution requires `a <= b`. Assertions check the bounds at construction. Equal bounds always yield `a`.
+
+The generator must satisfy `min() < max()`. This condition is checked at compile time.
 
 ## Example
 

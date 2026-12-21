@@ -85,6 +85,7 @@ The return type is determined per prototype (`float`, `Tp`). Returns the IEEE re
 
 ## Constraints
 
+- The output pointer must refer to writable storage. Host assertions diagnose null output pointers.
 - The caller relies only on the sign of the quotient and at least 3 low-order bits, and must not assume the returned quotient information has exactly 3 bits. quotient must point to a valid and writable int object.
 
 - Whether an extended type can be instantiated depends on target type support; ordinary transcendental functions are computed in float and converted back to the original format, and the rules for integer rounding and adjacent values are given in the dedicated notes on this page.

@@ -56,6 +56,7 @@ constexpr index_type stride(rank_type rank_index) const;
 
 ## 约束说明
 
+- 只有满足 `r < rank()` 的维度才有步长。零秩标量不接受任何维度下标。
 - 本查询从C++17起提供；元素访问形式及语言条件见[`mdspan`](mdspan.md#约束说明)。
 
 - `rank_index`须小于`rank()`；映射须支持stride查询，结果须能由`index_type`表示。

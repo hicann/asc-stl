@@ -58,6 +58,7 @@ int wcsncmp(const wchar_t* left, const wchar_t* right, size_t count) noexcept;
 
 ## Constraints
 
+- Assertions check the pointers required for the operation.
 - 18 standard function names and 23 callable signatures: wmemcpy/wmemmove/wmemchr/wmemcmp/wmemset, wcscpy/wcsncpy/wcscat/wcsncat, wcschr/wcsrchr, wcscmp/wcsncmp, wcsspn/wcscspn/wcspbrk/wcsstr/wcslen.
 - The 5 search functions include const and mutable pointer overloads.
 - Host delegates to the system, and Device is a pure computation implementation.

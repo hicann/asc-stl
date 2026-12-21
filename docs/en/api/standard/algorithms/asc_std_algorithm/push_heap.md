@@ -92,6 +92,7 @@ No return value.
 
 ## Constraints
 
+- The range must contain at least one element, with `[first, last - 1)` already a heap. Library assertions check that the range is nonempty without scanning the heap.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 
 ## Example

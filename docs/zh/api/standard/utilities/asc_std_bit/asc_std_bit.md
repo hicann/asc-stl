@@ -8,10 +8,6 @@
 #include <asc/std/bit>
 ```
 
-每个 SIMT 线程可以用 `popcount` 计算一对二值描述子的汉明距离。[汉明距离示例](popcount.md)
-
-在 SIMD 核的控制段，`bit_cast` 将配置字还原为浮点数，供向量函数填充特征块。[按位还原浮点填充值](bit_cast.md)
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___CINTTYPES_INTEGER_INTMAX_H
 #define CANN_ASC_STL_ASC_STD___CINTTYPES_INTEGER_INTMAX_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -31,9 +32,7 @@
 // vocabulary (intmax_t/uintmax_t/imaxdiv_t plus imaxabs/imaxdiv) and its
 // helpers live here so the facade stays a pure forwarding unit. The
 // arithmetic is pure integer with no runtime dependency, so it stays valid
-// in every execution space. INTMAX_MIN keeps its two's-complement identity:
-// intmax_abs reports the sentinel pair and intmax_abs_representable lets
-// callers reject the minimum as a domain error instead of wrapping.
+// in every execution space.
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -51,6 +50,7 @@ CANN_ASC_STL_API constexpr __INTMAX_TYPE__ intmax_min() noexcept
 
 CANN_ASC_STL_API constexpr __INTMAX_TYPE__ intmax_abs(__INTMAX_TYPE__ value) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value != intmax_min(), "absolute value is not representable");
     return value < 0 ? -value : value;
 }
 
@@ -73,8 +73,9 @@ CANN_ASC_STL_API constexpr intmax_t imaxabs(intmax_t value) noexcept
 }
 CANN_ASC_STL_API constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept
 {
-    // 除零守卫：零除数替换为 1（与 __chrono/__safe_divisor 同例，避免设备侧
-    // 静态检查的除零告警），此时 quot = numerator、rem = 0。
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
+    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator != detail::intmax_min(), "quotient is not representable");
+    // Retain the existing device guard when diagnostics are disabled.
     const intmax_t divisor = denominator == intmax_t(0) ? intmax_t(1) : denominator;
     return {numerator / divisor, numerator % divisor};
 }

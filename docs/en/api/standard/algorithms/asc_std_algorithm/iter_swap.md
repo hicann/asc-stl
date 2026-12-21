@@ -66,6 +66,7 @@ No return value.
 
 ## Constraints
 
+- The `common_iterator` overload requires two dereferenceable iterators. Library assertions reject a sentinel in either operand.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 - Supports non-I/O ranges, arrays, and user containers.
 

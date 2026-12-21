@@ -130,6 +130,40 @@ CANN_ASC_STL_API constexpr auto __de_ice(T) noexcept
     return T::value;
 }
 
+// Check each source dimension before removing scalar indices, narrowing
+// endpoints to index_type, or dividing by the stride.
+template <class Index, class Slice>
+CANN_ASC_STL_API constexpr bool __valid_submdspan_slice(Index bound, Slice& slice) noexcept
+{
+    if constexpr (is_convertible_v<Slice, Index>) {
+        return __mdspan_detail::__is_index_in_extent(bound, slice);
+    } else if constexpr (__index_pair_like<Slice, Index>) {
+        using ::asc::std::get;
+        const auto first = __mdspan_detail::__index_value<Index>(get<0>(slice));
+        const auto last = __mdspan_detail::__index_value<Index>(get<1>(slice));
+        return __mdspan_detail::__is_representable_as<Index>(first) &&
+            __mdspan_detail::__is_representable_as<Index>(last) &&
+            static_cast<Index>(first) <= static_cast<Index>(last) && static_cast<Index>(last) <= bound;
+    } else if constexpr (__is_strided_slice<Slice>) {
+        const auto offset = __mdspan_detail::__index_value<Index>(slice.offset);
+        const auto length = __mdspan_detail::__index_value<Index>(slice.extent);
+        const auto stride = __mdspan_detail::__index_value<Index>(slice.stride);
+        return __mdspan_detail::__is_representable_as<Index>(offset) &&
+            __mdspan_detail::__is_representable_as<Index>(length) &&
+            __mdspan_detail::__is_representable_as<Index>(stride) && stride > 0 &&
+            static_cast<Index>(offset) <= bound && static_cast<Index>(length) <= bound - static_cast<Index>(offset);
+    } else {
+        return true;
+    }
+}
+
+template <size_t... Indices, class Extents, class... Slices>
+CANN_ASC_STL_API constexpr bool __valid_submdspan_slices(
+    index_sequence<Indices...>, const Extents& source, Slices&... slices) noexcept
+{
+    return (::asc::std::__valid_submdspan_slice(source.extent(Indices), slices) && ...);
+}
+
 template <class IndexType, class From>
 CANN_ASC_STL_API constexpr auto __index_cast(From&& from) noexcept
 {

@@ -50,7 +50,7 @@ def verify_simd_trap(objdump, output, machine_code, symbol):
             raise SystemExit(f"Invalid SIMD kernel extent in {kind}: offset {entry}, size {size}")
         offsets = [i for i in range(entry, entry + size, 4) if code[i:i + 4] == opcode]
         LOGGER.info("%s: SIMD TRAP %s at kernel offsets %s", kind, opcode.hex(), [i - entry for i in offsets])
-        if bool(offsets) != (kind in {"reference", "product"}):
+        if bool(offsets) != (kind in {"reference", "product", "library"}):
             raise SystemExit(f"Unexpected SIMD TRAP presence in the {kind} kernel")
 
 
@@ -84,6 +84,12 @@ def main():
         variants["product"].append("-UNDEBUG")
         variants["debug-true"] = ["-UNDEBUG", "-DASC_STL_TEST_ASSERT_TRUE=1"]
         variants["disabled"] = ["-DNDEBUG"]
+        variants["library"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS", "-DNDEBUG"]
+        variants["host-only"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_HOST_ASSERTIONS"]
+        if not simt:
+            # Compile an actual SIMT VF using a dynamic standard-library index.
+            subprocess.run([*common, "-DASC_STL_TEST_MIXED_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS",
+                            "-DNDEBUG", "-c", args.source, "-o", args.output / "mixed.o"], check=True)
     for kind, defines in variants.items():
         elf = args.output / f"{kind}.o"
         section = args.output / f"{kind}.bin"
@@ -95,6 +101,9 @@ def main():
 
     if args.assertion and machine_code["debug-true"] != machine_code["disabled"]:
         raise SystemExit("assert(true) in Debug and disabled assert(false) differ")
+    if args.assertion and (machine_code["host-only"] != machine_code["disabled"] or
+                           machine_code["library"] != machine_code["product"]):
+        raise SystemExit("Library device assertion switch does not select the expected termination path")
     # SIMD tests the fault opcode independently of scheduling and register allocation.
     if not simt:
         symbol = "assert_device_codegen" if args.assertion else "terminate_device_compile"

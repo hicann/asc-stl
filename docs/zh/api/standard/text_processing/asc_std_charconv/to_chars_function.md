@@ -67,6 +67,7 @@ constexpr to_chars_result to_chars(char* first, char* last, char value, int base
 
 ## 约束说明
 
+- 整数转换要求区间 `[first, last)` 有效。开启断言时检查区间顺序，空区间仍通过返回值报告转换结果。
 - 支持所有标准有符号/无符号整数类型以及2至36进制。
 - AI Core SIMD编程 缓冲区必须是local或generic地址空间的普通char指针。
 

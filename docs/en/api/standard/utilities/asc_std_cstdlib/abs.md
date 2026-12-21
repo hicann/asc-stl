@@ -53,7 +53,7 @@ The magnitude has the input type. Floating-point overloads clear the sign bit, s
 
 ## Constraints
 
-The integral magnitude must fit the original type. The long double overload is declared only in host configurations with long double support.
+The integer magnitude must fit in the original type. Assertions diagnose the minimum signed value. The `long double` overload is available only on hosts that enable that type.
 
 ## Example
 

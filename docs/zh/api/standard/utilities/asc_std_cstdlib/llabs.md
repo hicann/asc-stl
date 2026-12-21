@@ -52,7 +52,7 @@ constexpr long long llabs(long long value) noexcept;
 
 ## 约束说明
 
-调用前排除 `long long` 的最小负数，因为其绝对值超出了 `long long` 的最大值。
+整数绝对值必须能用原类型表示。开启断言时，传入有符号最小值会触发诊断。
 
 ## 调用示例
 

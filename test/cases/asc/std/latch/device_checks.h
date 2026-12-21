@@ -29,6 +29,7 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     ::new (static_cast<void*>(countdown)) gate(seed);
     if (countdown->try_wait())
         return 1;
+    countdown->count_down(0);
     countdown->count_down(5);
     if (countdown->try_wait())
         return 2;
@@ -41,6 +42,7 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     auto* open = static_cast<gate*>(workspace);
     ::new (static_cast<void*>(open)) gate(0);
     open->wait();
+    open->arrive_and_wait(0);
     const bool ready = open->try_wait();
     open->~gate();
     if (!ready)

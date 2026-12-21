@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_HALF_POSITIVE_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_HALF_POSITIVE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -38,6 +39,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 template <class T, enable_if_t<is_integral_v<T>, int> = 0>
 CANN_ASC_STL_API constexpr T __half_positive(T value) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value >= 0, "binary search: range length must be nonnegative");
     return static_cast<T>(static_cast<make_unsigned_t<T>>(value) / 2);
 }
 

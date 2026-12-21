@@ -28,6 +28,7 @@
 #endif
 
 #include <asc/__detail/attributes.h>
+#include <asc/__detail/sync_count.h>
 #include <asc/std/__atomic/atomic_ref.h>
 #include <asc/std/climits>
 #include <asc/std/cstddef>
@@ -51,7 +52,9 @@ public:
     }
 
     CANN_ASC_STL_SIMT_API explicit counting_semaphore(long long initial) noexcept : count_(initial)
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(initial >= 0 && initial <= max(), "semaphore initial count outside [0, max()]");
+    }
 
     counting_semaphore(const counting_semaphore&) = delete;
     counting_semaphore& operator=(const counting_semaphore&) = delete;
@@ -59,7 +62,7 @@ public:
     CANN_ASC_STL_SIMT_API void release(long long update = 1) noexcept
     {
         ::asc::std::atomic_ref<__INT64_TYPE__> counter(count_);
-        (void)counter.fetch_add(static_cast<__INT64_TYPE__>(update), memory_order_release);
+        ::asc::detail::sync_release(counter, static_cast<__INT64_TYPE__>(update), static_cast<__INT64_TYPE__>(max()));
     }
 
     CANN_ASC_STL_SIMT_API bool try_acquire() noexcept
@@ -86,14 +89,17 @@ public:
     }
 
     explicit counting_semaphore(long long initial = 0) noexcept : count_(initial)
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(initial >= 0 && initial <= max(), "semaphore initial count outside [0, max()]");
+    }
 
     counting_semaphore(const counting_semaphore&) = delete;
     counting_semaphore& operator=(const counting_semaphore&) = delete;
 
     void release(long long update = 1) noexcept
     {
-        __atomic_fetch_add(&count_, static_cast<__INT64_TYPE__>(update), __ATOMIC_RELEASE);
+        ::asc::std::atomic_ref<__INT64_TYPE__> counter(count_);
+        ::asc::detail::sync_release(counter, static_cast<__INT64_TYPE__>(update), static_cast<__INT64_TYPE__>(max()));
     }
 
     bool try_acquire() noexcept

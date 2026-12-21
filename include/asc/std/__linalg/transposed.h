@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___LINALG_TRANSPOSED_H
 #define CANN_ASC_STL_ASC_STD___LINALG_TRANSPOSED_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -33,50 +34,6 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/array>
 #include <asc/std/mdspan>
-
-// Minimal inline equivalent of the <asc/std/__asc/assert.h> assertion chain,
-// guarded with #ifndef against duplicate definitions:
-// debug builds (_DEBUG/DEBUG) enable host assertions; the device side has no
-// assertion mechanism and is always a no-op.
-#ifndef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#if defined(_DEBUG) || defined(DEBUG)
-#define CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // defined(_DEBUG) || defined(DEBUG)
-#endif  // !CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-
-#ifndef ASC_ENABLE_ASSERTIONS
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#define ASC_ENABLE_ASSERTIONS
-#endif  // CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // !ASC_ENABLE_ASSERTIONS
-
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#ifdef ASC_ENABLE_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
-#endif  // ASC_ENABLE_ASSERTIONS
-#endif  // !ASC_ENABLE_HOST_ASSERTIONS
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-// The ASC device side has no assertion mechanism
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#elif defined(ASC_ENABLE_HOST_ASSERTIONS)
-#ifdef NDEBUG
-// <assert.h> is not necessarily included under NDEBUG, so declare
-// __assert_fail manually
-extern "C" {
-void __assert_fail(const char* __assertion, const char* __file, unsigned int __line, const char* __function) noexcept
-    __attribute__((__noreturn__));
-}  // extern "C"
-#else
-#include <assert.h>
-#endif  // NDEBUG
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    __builtin_expect(static_cast<bool>(expression), 1) ? (void)0 : __assert_fail(message, __FILE__, __LINE__, __func__)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#endif  // ASC_ENABLE_HOST_ASSERTIONS
-#endif  // !CANN_ASC_STL_DETAIL_ASSERT
 
 namespace asc::std::linalg {
 

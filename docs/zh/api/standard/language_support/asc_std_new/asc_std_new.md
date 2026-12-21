@@ -8,10 +8,6 @@
 #include <asc/std/new>
 ```
 
-[placement new](operator_new.md) 和 [placement new[]](operator_new_array.md) 在调用方提供的局部存储中构造分块记录和元素。[launder](launder.md) 取回替换后记录的指针，[nothrow](nothrow.md) 用标签选择可失败的通道查找。
-
-在 SIMD 示例中，每个矢量核一次将最多八对分块元数据搬入 UB，完成本页的对象或标签操作后，将有效结果批量写回。SIMT 示例中每个线程独立处理一个分块。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

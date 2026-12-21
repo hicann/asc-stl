@@ -58,6 +58,7 @@ constexpr data_handle_type offset(data_handle_type pointer, size_t index) const 
 
 ## Constraints
 
+- With Host library assertions enabled, a nonzero offset requires a non-null pointer. The result must be within the same array or one past its end.
 - Host, AI Core SIMD programming, and AI Core SIMT programming are compatible with the plain pointer domain.
 
 ## Example

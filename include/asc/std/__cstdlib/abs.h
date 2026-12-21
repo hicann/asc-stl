@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___CSTDLIB_ABS_H
 #define CANN_ASC_STL_ASC_STD___CSTDLIB_ABS_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -33,11 +34,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 CANN_ASC_STL_API constexpr int abs(int value) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value >= -__INT_MAX__, "absolute value is not representable");
     return (value < 0) ? -value : value;
 }
 
 CANN_ASC_STL_API constexpr long labs(long value) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value >= -__LONG_MAX__, "absolute value is not representable");
     return (value < 0l) ? -value : value;
 }
 
@@ -48,6 +51,7 @@ CANN_ASC_STL_API constexpr long abs(long value) noexcept
 
 CANN_ASC_STL_API constexpr long long llabs(long long value) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value >= -__LONG_LONG_MAX__, "absolute value is not representable");
     return (value < 0ll) ? -value : value;
 }
 

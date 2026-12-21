@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANDOM_UNIFORM_INT_DISTRIBUTION_H
 #define CANN_ASC_STL_ASC_STD___RANDOM_UNIFORM_INT_DISTRIBUTION_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -67,6 +68,7 @@ private:
     engine_result_type small_mask_{};
     engine_result_type large_mask_{};
 
+    static_assert(Engine::min() < Engine::max(), "random generator must have a nontrivial range");
     static constexpr working_result_type range = Engine::max() - Engine::min() + working_result_type(1);
     static constexpr size_t log2_range = static_cast<size_t>(::asc::std::__bit_log2(range));
     static constexpr size_t working_digits = static_cast<size_t>(numeric_limits<working_result_type>::digits);
@@ -157,7 +159,9 @@ public:
         CANN_ASC_STL_API explicit constexpr param_type(
             result_type lower = 0, result_type upper = numeric_limits<result_type>::max()) noexcept
             : lower_(lower), upper_(upper)
-        {}
+        {
+            CANN_ASC_STL_DETAIL_ASSERT(lower <= upper, "reversed uniform integer interval");
+        }
         CANN_ASC_STL_API constexpr result_type a() const noexcept
         {
             return lower_;

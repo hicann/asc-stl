@@ -8,10 +8,6 @@
 #include <asc/std/cstddef>
 ```
 
-SIMT 示例把一组 `[1, 2, 0, 3]` 两位标签按列打包为字节 `0x63`。[打包四个标签](operator_shift_left_assign.md)
-
-SIMD 示例用 `size_t` 计算行首的元素偏移，将每个核负责的 32 字节从输入搬至输出。[按行搬运特征](size_t.md)
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -42,6 +42,7 @@ template<class CharT> class char_traits;
 
 ## 约束说明
 
+- 元素个数大于零时，源和目标区间均须有效。`move` 允许区间重叠，也支持在常量求值时跨数组移动。`copy` 要求两个区间不重叠。二者都返回原目标指针。
 - 提供字符类型及整数表示类型，以及assign、eq、lt、compare、length、find、move、copy等静态字符操作；它本身不保存字符串视图或拥有字符存储。
 - AI Core SIMD编程 仅支持local或generic地址空间的普通字符指针。
 - `compare` 按顺序最多比较 `count` 个码元。首个不同码元按 `lt` 决定顺序，全部相等时返回零。对于 `char16_t` 和 `char32_t`，`0x00FF` 排在 `0x0100` 之前。对于 `wchar_t`，按 `wchar_t` 的值比较。

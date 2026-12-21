@@ -60,12 +60,12 @@ constexpr const_reference operator[](size_type index) const noexcept;
 
 | 适用原型 | 返回值类型 | 含义 |
 | --- | --- | --- |
-| 原型1 | `reference` | 借用index位置的可写元素引用，不执行边界检查。 |
-| 原型2 | `const_reference` | 借用index位置的只读元素引用，不执行边界检查。 |
+| 原型1 | `reference` | 借用index位置的可写元素引用。 |
+| 原型2 | `const_reference` | 借用index位置的只读元素引用。 |
 
 ## 约束说明
 
-- index须小于size()，不执行边界检查；返回引用仅在对应元素存活期间有效。
+- 开启库断言时，访问前检查 `index < size()`。引用仅在对应元素存活期间有效。
 
 ## 调用示例
 

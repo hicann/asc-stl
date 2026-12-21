@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MDSPAN_LAYOUT_STRIDE_H
 #define CANN_ASC_STL_ASC_STD___MDSPAN_LAYOUT_STRIDE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -161,6 +162,18 @@ struct __constraints {
     static constexpr bool __converts_implicit = __converts_implicit_impl<StridedLayoutMapping, Extents>::value;
 };
 
+// A valid positive-step slice of an injective mapping is still injective.
+// Its strides need not satisfy the ordering required of user-supplied
+// strides: slicing columns 0 and 2 of a 2x3 matrix yields strides {3, 2}.
+struct __slice_access {
+    template <class E>
+    CANN_ASC_STL_API static constexpr auto __make(
+        const E& ext, const array<typename E::index_type, E::rank()>& strides) noexcept
+    {
+        return layout_stride::mapping<E>(ext, strides, __slice_access{});
+    }
+};
+
 }  // namespace __layout_stride_detail
 
 template <class Extents>
@@ -191,8 +204,10 @@ private:
     // Addition overflow detection, used by the default-construction checks and mandates.
     CANN_ASC_STL_API static constexpr bool __add_overflow(index_type x, index_type y, index_type* res) noexcept
     {
-        *res = x + y;
-        return *res < y;
+        if (x > (numeric_limits<index_type>::max)() - y)
+            return true;
+        *res = static_cast<index_type>(x + y);
+        return false;
     }
 
     template <class OtherIndexType>
@@ -213,18 +228,16 @@ private:
     {
         bool result = true;
         if constexpr (extents_type::rank() != 0) {
+            bool empty = false;
+            for (rank_type r = 0; r != extents_type::rank(); ++r) {
+                if (__conversion_may_overflow(strides[r]))
+                    return false;
+                empty = empty || ext.extent(r) == index_type{0};
+            }
+            if (empty)
+                return true;
             index_type size = 1;
             for (rank_type r = 0; r != extents_type::rank(); ++r) {
-                // The conversion can only be checked correctly when OtherIndexType is an integral type.
-                if (__conversion_may_overflow(strides[r])) {
-                    result = false;
-                    break;
-                }
-                if (ext.extent(r) == index_type{0}) {
-                    result = true;
-                    break;
-                }
-
                 index_type product = (ext.extent(r) - 1);
                 if (__mdspan_detail::__mul_overflow(product, static_cast<index_type>(strides[r]), &product)) {
                     result = false;
@@ -270,12 +283,13 @@ public:
     CANN_ASC_STL_API constexpr mapping() noexcept : base(extents_type())
     {
         if constexpr (extents_type::rank() > 0) {
-            index_type stride = 1;
+            // A zero extent may follow a partial product too large for a signed index.
+            decltype(size_type{} + 0u) stride = 1;
             for (rank_type r = rank_value - 1; r > rank_type{0}; --r) {
-                strides_m()[r] = stride;
+                strides_m()[r] = static_cast<index_type>(stride);
                 stride *= extents().extent(r);
             }
-            strides_m()[0] = stride;
+            strides_m()[0] = static_cast<index_type>(stride);
         }
     }
 
@@ -338,8 +352,10 @@ public:
 
         bool result = true;
         for (rank_type i = 1; i < rank_value; ++i) {
-            if (static_cast<index_type>(strides_m()[permute[i]]) <
-                static_cast<index_type>(strides_m()[permute[i - 1]]) * extents().extent(permute[i - 1])) {
+            index_type minimum = 0;
+            const auto previous = permute[i - 1];
+            if (__mdspan_detail::__mul_overflow(strides_m()[previous], extents().extent(previous), &minimum) ||
+                strides_m()[permute[i]] < minimum) {
                 result = false;
                 break;
             }
@@ -374,6 +390,20 @@ public:
         return stride_array{static_cast<index_type>(::asc::std::as_const(strides[Position]))...};
     }
 
+private:
+    friend struct __layout_stride_detail::__slice_access;
+
+    CANN_ASC_STL_API constexpr mapping(const extents_type& ext, const array<index_type, rank_value>& strides,
+        __layout_stride_detail::__slice_access) noexcept
+        : base(ext, __to_strides_array(strides, rank_sequence))
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(__required_span_size_is_representable_from(ext, strides),
+            "submdspan: required span size is not representable as index_type");
+        CANN_ASC_STL_DETAIL_ASSERT(__check_strides(strides, rank_sequence) || required_span_size() == 0,
+            "submdspan: nonempty slices require positive strides");
+    }
+
+public:
     // span has no constructor from a const array in C++17, so the array path does not
     // delegate through span.
     template <class OtherIndexType,
@@ -478,8 +508,7 @@ public:
     template <size_t... Position>
     CANN_ASC_STL_API constexpr index_type __required_span_size(index_sequence<Position...>) const noexcept
     {
-        const index_type product = (index_type{1} * ... * extents().extent(Position));
-        if (product == index_type{0}) {
+        if (((extents().extent(Position) == index_type{0}) || ...)) {
             return index_type{0};
         } else {
             return (index_type{1} + ... + ((extents().extent(Position) - index_type{1}) * strides_m()[Position]));
@@ -508,7 +537,8 @@ public:
             int> = 0>
     CANN_ASC_STL_API constexpr index_type operator()(Indices... index) const noexcept
     {
-        // mdspan performs its own bounds checking; keep this light to avoid double checking.
+        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), index...),
+            "layout_stride::mapping: out of bounds indexing");
         if constexpr (extents_type::rank() == 0) {
             return index_type{0};
         } else {
@@ -588,6 +618,7 @@ public:
             CANN_ASC_STL_DETAIL_ASSERT(r < rank_value, "layout_stride::mapping::stride(): invalid rank index");
             return strides_m()[r];
         } else {
+            CANN_ASC_STL_DETAIL_ASSERT(false, "layout_stride::mapping::stride(): rank is zero");
             return index_type{0};
         }
     }

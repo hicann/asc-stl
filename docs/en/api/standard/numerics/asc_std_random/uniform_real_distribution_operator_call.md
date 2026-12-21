@@ -72,8 +72,9 @@ Prototype 1 uses the parameters currently saved in the object.
 
 ## Constraints
 
-- Only `uniform_real_distribution<float>` is provided.
-- Results lie within the specified half-open interval; no double, long double, or other statistical distributions are provided.
+Only `float` is supported. Construction requires `a <= b` and `b - a <= numeric_limits<float>::max()`. Assertions check both conditions. Samples lie in `[a, b)` for `a < b`. Equal bounds yield `a` in this implementation.
+
+The generator must satisfy `min() < max()`. This condition is checked at compile time.
 
 ## Example
 

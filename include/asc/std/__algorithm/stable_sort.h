@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_STABLE_SORT_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_STABLE_SORT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -58,6 +59,7 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void stable_sort(
 {
     using difference_type = typename iterator_traits<RandomAccessIterator>::difference_type;
     const difference_type count = last - first;
+    CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "stable_sort: invalid range");
     for (difference_type width = 1; width < count;) {
         for (difference_type offset = 0; offset < count - width; offset += width * 2) {
             const auto right = count - offset < width * 2 ? count : offset + width * 2;

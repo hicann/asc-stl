@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANGES_REPEAT_VIEW_H
 #define CANN_ASC_STL_ASC_STD___RANGES_REPEAT_VIEW_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -28,13 +29,13 @@
 #endif
 
 #include <asc/__detail/attributes.h>
-#include <asc/std/__concepts/concept_macros.h>
-#include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__concepts/arithmetic.h>
+#include <asc/std/__concepts/concept_macros.h>
 #include <asc/std/__concepts/constructible.h>
 #include <asc/std/__concepts/same_as.h>
 #include <asc/std/__concepts/semiregular.h>
 #include <asc/std/__iterator/concepts.h>
+#include <asc/std/__iterator/iota_iterator.h>
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__iterator/unreachable_sentinel.h>
 #include <asc/std/__memory/addressof.h>
@@ -43,52 +44,22 @@
 #include <asc/std/__ranges/view_interface.h>
 #include <asc/std/__type_traits/common_type.h>
 #include <asc/std/__type_traits/conditional.h>
+#include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/__type_traits/is_nothrow_copy_constructible.h>
 #include <asc/std/__type_traits/is_object.h>
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/is_signed.h>
+#include <asc/std/__type_traits/make_signed.h>
 #include <asc/std/__type_traits/make_unsigned.h>
 #include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/__type_traits/remove_cvref.h>
+#include <asc/std/__utility/cmp.h>
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/in_place.h>
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/piecewise_construct.h>
 #include <asc/std/tuple>
-
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#ifndef ASC_ENABLE_ASSERTIONS
-#ifdef CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#define ASC_ENABLE_ASSERTIONS
-#endif  // CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
-#endif  // !ASC_ENABLE_ASSERTIONS
-
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#ifdef ASC_ENABLE_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
-#endif  // ASC_ENABLE_ASSERTIONS
-#endif  // !ASC_ENABLE_HOST_ASSERTIONS
-
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-// ASC device side has no assertion mechanism
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#elif defined(ASC_ENABLE_HOST_ASSERTIONS)
-#ifdef NDEBUG
-// <assert.h> is not necessarily included under NDEBUG; declare the prototype manually
-extern "C" {
-void __assert_fail(const char* __assertion, const char* __file, unsigned int __line, const char* __function) noexcept
-    __attribute__((__noreturn__));
-}  // extern "C"
-#else
-#include <assert.h>
-#endif  // NDEBUG
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    __builtin_expect(static_cast<bool>(expression), 1) ? (void)0 : __assert_fail(message, __FILE__, __LINE__, __func__)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#endif  // CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-#endif  // !CANN_ASC_STL_DETAIL_ASSERT
 
 namespace asc::std::ranges {
 
@@ -106,10 +77,10 @@ CANN_ASC_STL_DETAIL_CONCEPT __integer_like_with_usable_difference_type =
     __signed_integer_like<T> || (__integer_like<T> && weakly_incrementable<T>);
 
 // Equivalent of _IotaDiffT: a signed-integer-like type maps to itself; otherwise
-// take the common type of ptrdiff_t and T.
+// use the signed counterpart of the common type of ptrdiff_t and T.
 template <class T>
 using __repeat_view_iterator_difference_t =
-    conditional_t<__signed_integer_like<T>, T, common_type_t<__PTRDIFF_TYPE__, T>>;
+    conditional_t<__signed_integer_like<T>, T, make_signed_t<common_type_t<__PTRDIFF_TYPE__, T>>>;
 
 #if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 template <move_constructible T, semiregular Bound = __PTRDIFF_TYPE__>
@@ -146,6 +117,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
 
         CANN_ASC_STL_API constexpr const T& operator*() const noexcept
         {
+            CANN_ASC_STL_DETAIL_ASSERT(value_ != nullptr, "repeat_view: singular iterator");
             return *value_;
         }
         CANN_ASC_STL_API constexpr iterator& operator++()
@@ -177,7 +149,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
                 CANN_ASC_STL_DETAIL_ASSERT(
-                    current_ + value >= 0, "The value of bound must be greater than or equal to 0");
+                    value >= 0 || ::asc::std::cmp_less(-(value + 1), +current_), "repeat_view: before begin");
             }
             current_ += static_cast<decltype(current_)>(value);
             return *this;
@@ -185,8 +157,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
         CANN_ASC_STL_API constexpr iterator& operator-=(difference_type value)
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
-                CANN_ASC_STL_DETAIL_ASSERT(
-                    current_ - value >= 0, "The value of bound must be greater than or equal to 0");
+                CANN_ASC_STL_DETAIL_ASSERT(::asc::std::cmp_less_equal(+value, +current_), "repeat_view: before begin");
             }
             current_ -= static_cast<decltype(current_)>(value);
             return *this;
@@ -236,7 +207,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
         }
         friend CANN_ASC_STL_API constexpr difference_type operator-(iterator left, iterator right)
         {
-            return static_cast<difference_type>(left.current_) - static_cast<difference_type>(right.current_);
+            return ::asc::std::__counter_difference<difference_type>(left.current_, right.current_);
         }
 
     private:

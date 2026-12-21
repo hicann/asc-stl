@@ -8,8 +8,6 @@
 #include <asc/std/ranges>
 ```
 
-[subrange](ranges_subrange.md) 表示有效张量行，[filter_view](ranges_filter_view.md) 筛选行内激活，[views::zip](ranges_views_zip.md) 按较短输入配对校准数据。借用视图的输入存储必须覆盖其所有读取。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

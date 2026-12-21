@@ -42,6 +42,7 @@ template<class CharT> class char_traits;
 
 ## Constraints
 
+- For a positive count both ranges must be valid. `move` accepts overlapping ranges and distinct arrays, including during constant evaluation. `copy` requires disjoint ranges. Both return the original destination pointer.
 - Provides the character type and its integer representation type, plus static character operations such as assign, eq, lt, compare, length, find, move, and copy; it does not itself hold a string view or own character storage.
 - AI Core SIMD programming supports only plain character pointers in the local or generic address space.
 - `compare` compares up to `count` code units in order. The first unequal pair is ordered by `lt`. If all pairs are equal, the result is zero. For `char16_t` and `char32_t`, `0x00FF` precedes `0x0100`. For `wchar_t`, the order follows the values of that type.

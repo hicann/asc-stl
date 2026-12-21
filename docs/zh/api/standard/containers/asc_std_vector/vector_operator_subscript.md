@@ -58,7 +58,7 @@ reference operator[](size_type index) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `index` | 输入 | 待访问元素的下标，从0起；本接口不检查越界，调用方须保证index < size()。 |
+| `index` | 输入 | 从 0 开始的元素下标，须满足 `index < size()`。 |
 
 ### 原型2的参数
 
@@ -66,7 +66,7 @@ reference operator[](size_type index) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `index` | 输入 | 待访问元素的下标，从0起；本接口不检查越界，调用方须保证index < size()。 |
+| `index` | 输入 | 从 0 开始的元素下标，须满足 `index < size()`。 |
 
 ## 返回值说明
 
@@ -77,7 +77,7 @@ reference operator[](size_type index) noexcept;
 
 ## 约束说明
 
-- 下标须满足`index < size()`；本接口不执行边界检查，越界访问后果未定义。
+- 开启库断言时，访问前检查 `index < size()`。关闭断言后，调用方仍须保证下标有效。
 - 返回引用不延长元素生命周期；释放或重新分配存储、销毁对应元素后，原引用失效。
 
 ## 调用示例

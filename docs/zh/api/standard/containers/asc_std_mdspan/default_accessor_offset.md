@@ -58,6 +58,7 @@ constexpr data_handle_type offset(data_handle_type pointer, size_t index) const 
 
 ## 约束说明
 
+- 开启 Host 库断言时，非零偏移要求指针非空。偏移结果须位于同一数组或其尾后位置。
 - Host、AI Core SIMD编程 和AI Core SIMT编程兼容plain pointer域。
 
 ## 调用示例

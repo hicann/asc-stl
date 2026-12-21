@@ -69,7 +69,7 @@ No parameters.
 
 ## Constraints
 
-- The container must be non-empty before the call; this interface performs no bounds checking.
+- The container must be nonempty. With library assertions enabled, access to an empty container fails before returning a reference.
 - The returned reference does not extend the element's lifetime; the original reference is invalidated after the storage is freed or reallocated or the corresponding element is destroyed.
 
 ## Example

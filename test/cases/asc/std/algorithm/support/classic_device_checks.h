@@ -333,7 +333,7 @@ CANN_ASC_STL_API int writes(int seed)
     int total = 0;
     const auto accumulate = [&total](int x) { total += x; };
     if (s::for_each_n(out + 1, 2, accumulate) != out + 3 || total != 2 * seed + 1 ||
-        s::for_each_n(out + 1, -1, accumulate) != out + 1 || total != 2 * seed + 1)
+        s::for_each_n(out + 1, 0, accumulate) != out + 1 || total != 2 * seed + 1)
         return 4;
     const int transformed[] = {-21, seed + 2, seed + 3, seed + 2, -22};
     const auto plus_two = [](int x) { return x + 2; };

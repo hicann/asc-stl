@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_NTH_ELEMENT_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_NTH_ELEMENT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -294,6 +295,7 @@ template <class _RandomAccessIterator, class _Compare>
 CANN_ASC_STL_API constexpr void __nth_element_impl(
     _RandomAccessIterator __first, _RandomAccessIterator __nth, _RandomAccessIterator __last, _Compare& __comp)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(__nth - __first >= 0 && __last - __nth >= 0, "nth_element: invalid range");
     if (__nth == __last) {
         return;
     }

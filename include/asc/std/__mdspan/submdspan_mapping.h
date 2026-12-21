@@ -182,6 +182,9 @@ struct __subextents_impl {
     template <class Extents, class... Slices>
     CANN_ASC_STL_API constexpr auto operator()(const Extents& source, Slices... slices) noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(
+            ::asc::std::__valid_submdspan_slices(::asc::std::index_sequence_for<Slices...>{}, source, slices...),
+            "submdspan: invalid index, range, or stride");
         const auto filtered_indices =
             ::asc::std::__mdspan_detail::__filter_slices_convertible_to_index<typename Extents::index_type, Slices...>(
                 ::asc::std::index_sequence<>{}, ::asc::std::index_sequence_for<Slices...>());
@@ -253,12 +256,11 @@ CANN_ASC_STL_API constexpr auto __get_submdspan_strides(const LayoutMapping& map
     using index_type = typename extents_type::index_type;
     if constexpr (__is_strided_slice<remove_cv_t<slice_type>>) {
         slice_type& slice = ::asc::std::__get_slice_at<SliceIndex>(slices...);
-        using unsigned_stride = make_unsigned_t<typename slice_type::stride_type>;
-        using unsigned_extent = make_unsigned_t<typename slice_type::extent_type>;
-        return static_cast<index_type>(mapping.stride(SliceIndex) *
-            (static_cast<unsigned_stride>(slice.stride) < static_cast<unsigned_extent>(slice.extent) ?
-                    ::asc::std::__de_ice(slice.stride) :
-                    1));
+        const auto step = static_cast<index_type>(::asc::std::__de_ice(slice.stride));
+        const auto length = static_cast<index_type>(::asc::std::__de_ice(slice.extent));
+        using product_type = decltype(typename extents_type::size_type{} + 0u);
+        return static_cast<index_type>(
+            static_cast<product_type>(mapping.stride(SliceIndex)) * (step < length ? step : 1));
     } else {
         return static_cast<index_type>(mapping.stride(SliceIndex));
     }
@@ -395,7 +397,8 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
             // [mdspan.sub.map.left-1.5]
             using sub_mapping_t = layout_stride::template mapping<sub_extents>;
             const auto sub_strides = ::asc::std::__submdspan_strides(mapping, slices...);
-            return submdspan_mapping_result<sub_mapping_t>{sub_mapping_t{sub_ext, sub_strides}, offset};
+            return submdspan_mapping_result<sub_mapping_t>{
+                __layout_stride_detail::__slice_access::__make(sub_ext, sub_strides), offset};
         }
     }
 }
@@ -449,7 +452,8 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
             // [mdspan.sub.map.right-1.5]
             using sub_mapping_t = layout_stride::template mapping<sub_extents>;
             const auto sub_strides = ::asc::std::__submdspan_strides(mapping, slices...);
-            return submdspan_mapping_result<sub_mapping_t>{sub_mapping_t{sub_ext, sub_strides}, offset};
+            return submdspan_mapping_result<sub_mapping_t>{
+                __layout_stride_detail::__slice_access::__make(sub_ext, sub_strides), offset};
         }
     }
 }
@@ -468,7 +472,8 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
         const auto sub_ext = ::asc::std::__mdspan_detail::__subextents_of(mapping.extents(), slices...);
         const auto offset = ::asc::std::__submdspan_offset(mapping, slices...);
         const auto sub_strides = ::asc::std::__submdspan_strides(mapping, slices...);
-        return submdspan_mapping_result<sub_mapping_t>{sub_mapping_t{sub_ext, sub_strides}, offset};
+        return submdspan_mapping_result<sub_mapping_t>{
+            __layout_stride_detail::__slice_access::__make(sub_ext, sub_strides), offset};
     }
 }
 

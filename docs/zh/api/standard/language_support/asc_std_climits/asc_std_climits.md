@@ -8,9 +8,7 @@
 #include <asc/std/climits>
 ```
 
-[UINT_MAX](uint_max.md) 用无符号最大值标记组内缺失的匹配。[UCHAR_MAX](uchar_max.md) 分别演示向量核对整块透明度求反，以及 SIMT 线程对单个像素的曝光结果限幅。[MB_LEN_MAX](mb_len_max.md) 检查编码字符是否能放入一个固定容量槽位。
-
-本头文件从平台的 `<limits.h>` 引入 C++17/20 规定的 19 个整数及字符界限宏。其中 `MB_LEN_MAX` 的单位是字节，其他条目描述整数类型的位数或取值边界。平台扩展宏随目标工具链变化。
+`MB_LEN_MAX` 以字节为单位。具体宏值由目标平台的 `<limits.h>` 提供。
 
 ## API列表
 

@@ -40,8 +40,7 @@ class asc::std::uniform_real_distribution<float>::param_type;
 
 ## 约束说明
 
-- 仅提供`uniform_real_distribution<float>`。
-- 结果位于指定的半开区间内，不提供double、long double及其他统计分布。
+仅支持 `float`。构造参数时要求 `a <= b` 且 `b - a` 不超过 `numeric_limits<float>::max()`。开启断言时检查这两项。`a < b` 时结果位于 `[a, b)`，本实现对相等的端点返回 `a`。
 
 ## 调用示例
 

@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___MEMORY_ASSUME_ALIGNED_H
 #define CANN_ASC_STL_ASC_STD___MEMORY_ASSUME_ALIGNED_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -34,19 +35,6 @@
 #include <asc/std/__type_traits/remove_volatile.h>
 #include <asc/std/cstddef>
 #include <asc/std/cstdint>
-
-// The shared configuration provides no assertion macro, so inline the minimal
-// equivalent here, #ifndef-guarded against a future centralized definition.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// No-op on the device side (no assertion mechanism there); on the host side,
-// checked only when ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 

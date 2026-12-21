@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD_CSTRING
 #define CANN_ASC_STL_ASC_STD_CSTRING
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -38,63 +39,82 @@ using size_t = __SIZE_TYPE__;
 
 CANN_ASC_STL_API constexpr char* strcpy(char* destination, const char* source)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(destination && source, "strcpy: null pointer");
     return __asc_strcpy(destination, source);
 }
 CANN_ASC_STL_API constexpr char* strncpy(char* destination, const char* source, size_t count)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(count == 0 || (destination && source), "strncpy: null pointer");
+    if (count == 0)
+        return destination;
     return __asc_strncpy(destination, source, count);
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr size_t strlen(const char* value)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value, "strlen: null pointer");
     return __asc_strlen(value);
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int strcmp(const char* left, const char* right)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(left && right, "strcmp: null pointer");
     return __asc_strcmp(left, right);
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int strncmp(const char* left, const char* right, size_t count)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(count == 0 || (left && right), "strncmp: null pointer");
+    if (count == 0)
+        return 0;
     return __asc_strncmp(left, right, count);
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const char* strchr(const char* value, int character)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value, "strchr: null pointer");
     return __asc_strchr(value, static_cast<char>(character));
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr char* strchr(char* value, int character)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value, "strchr: null pointer");
     return __asc_strchr(value, static_cast<char>(character));
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const char* strrchr(const char* value, int character)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value, "strrchr: null pointer");
     return __asc_strrchr(value, static_cast<char>(character));
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr char* strrchr(char* value, int character)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value, "strrchr: null pointer");
     return __asc_strrchr(value, static_cast<char>(character));
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API const void* memchr(const void* value, int character, size_t count) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(count == 0 || value, "memchr: null pointer");
     return __asc_memchr(static_cast<const unsigned char*>(value), static_cast<unsigned char>(character), count);
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API void* memchr(void* value, int character, size_t count) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(count == 0 || value, "memchr: null pointer");
     return __asc_memchr(static_cast<unsigned char*>(value), static_cast<unsigned char>(character), count);
 }
 CANN_ASC_STL_API void* memmove(void* destination, const void* source, size_t count) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(count == 0 || (destination && source), "memmove: null pointer");
     return __asc_memmove(static_cast<unsigned char*>(destination), static_cast<const unsigned char*>(source), count);
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API int memcmp(const void* left, const void* right, size_t count) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(count == 0 || (left && right), "memcmp: null pointer");
     return __asc_memcmp(static_cast<const unsigned char*>(left), static_cast<const unsigned char*>(right), count);
 }
 CANN_ASC_STL_API constexpr char* strcat(char* destination, const char* source) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(destination && source, "strcat: null pointer");
     __asc_strcpy(destination + __asc_strlen(destination), source);
     return destination;
 }
 CANN_ASC_STL_API constexpr char* strncat(char* destination, const char* source, size_t count) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(destination && (count == 0 || source), "strncat: null pointer");
     char* output = destination + __asc_strlen(destination);
     size_t index = 0;
     for (; index < count && source[index] != '\0'; ++index) {
@@ -105,6 +125,7 @@ CANN_ASC_STL_API constexpr char* strncat(char* destination, const char* source, 
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr size_t strspn(const char* value, const char* accepted) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value && accepted, "strspn: null pointer");
     size_t count = 0;
     while (value[count] != '\0' && __asc_strchr(accepted, value[count]) != nullptr) {
         ++count;
@@ -113,6 +134,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr size_t strspn(const char* valu
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr size_t strcspn(const char* value, const char* rejected) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value && rejected, "strcspn: null pointer");
     size_t count = 0;
     while (value[count] != '\0' && __asc_strchr(rejected, value[count]) == nullptr) {
         ++count;
@@ -129,6 +151,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr char* strpbrk(char* value, con
 }
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const char* strstr(const char* value, const char* needle) noexcept
 {
+    CANN_ASC_STL_DETAIL_ASSERT(value && needle, "strstr: null pointer");
     if (*needle == '\0') {
         return value;
     }

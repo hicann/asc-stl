@@ -46,7 +46,7 @@ constexpr reverse_iterator rend() const noexcept;
 
 ## Constraints
 
-front() and back() require at least one element. operator[] requires index < size(). end() and rend() mark the ends of their ranges. The caller checks bounds when using device code.
+`front()` and `back()` require a nonempty view. `operator[]` requires `index < size()`. Library assertions check these conditions when enabled. Do not dereference `end()` or `rend()`.
 
 ## Example
 

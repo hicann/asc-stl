@@ -58,7 +58,7 @@ reference operator[](size_type index) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `index` | Input | Subscript of the element to access, starting from 0; this interface performs no bounds checking, and the caller must guarantee index < size(). |
+| `index` | Input | Zero-based element index satisfying `index < size()`. |
 
 ### Parameters of Prototype 2
 
@@ -66,7 +66,7 @@ reference operator[](size_type index) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `index` | Input | Subscript of the element to access, starting from 0; this interface performs no bounds checking, and the caller must guarantee index < size(). |
+| `index` | Input | Zero-based element index satisfying `index < size()`. |
 
 ## Return Value
 
@@ -77,7 +77,7 @@ reference operator[](size_type index) noexcept;
 
 ## Constraints
 
-- The subscript must satisfy `index < size()`; this interface performs no bounds checking, and out-of-range access has undefined behavior.
+- With library assertions enabled, access checks `index < size()`. The caller must also provide a valid index when assertions are disabled.
 - The returned reference does not extend the element's lifetime; the original reference is invalidated after the storage is freed or reallocated or the corresponding element is destroyed.
 
 ## Example

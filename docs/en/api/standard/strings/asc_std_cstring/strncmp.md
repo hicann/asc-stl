@@ -58,6 +58,7 @@ namespace asc::std {
 
 ## Constraints
 
+- For a nonzero count, library assertions check for non-null pointers. A zero count accesses no elements. The caller must provide valid storage for every access.
 - Use plain pointers on the Host side and in AI Core SIMT programming.
 - In AI Core SIMD programming, use plain pointers in the local or generic address space.
 - At most count characters are compared, stopping early at a null character. An unterminated input needs at least count readable characters. A zero count returns 0.

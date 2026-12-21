@@ -58,7 +58,8 @@ template<class T> bool atomic_compare_exchange_weak_explicit(atomic<T>* object, 
 | `expected` | 输入/输出 | 提供预期值或目标值的地址；比较失败时函数把观察到的当前原子值写入`*expected`；weak形式允许伪失败（值相等也可能返回`false`），strong形式不允许伪失败。 |
 | `desired` | 输入 | 比较相等时写入原子对象的目标值。 |
 | `success` | 输入 | 比较交换成功分支使用的内存序，约束交换写入的可见性顺序。 |
-| `failure` | 输入 | 比较交换失败分支（仅读取）使用的内存序；不得为release或acq_rel，且不得强于success。 |
+| `failure` | 输入 | 比较交换失败分支（仅读取）使用的内存序；不得为release或acq_rel。 |
+
 ## 返回值说明
 
 | 返回值类型 | 含义 |
@@ -70,7 +71,7 @@ template<class T> bool atomic_compare_exchange_weak_explicit(atomic<T>* object, 
 - 原子操作可在Host和AI Core SIMT编程中调用；SIMT线程共享的原子对象须位于GM，并在并发访问前完成初始化。
 - `object`须指向有效的[atomic](atomic.md)对象，其值类型须与模板参数`T`一致。
 - 比较失败时将观察到的当前值写回`expected`；调用方须提供可写且在调用期间有效的预期值对象。
-- 两内存序参数形式的`failure`不得为`memory_order_release`或`memory_order_acq_rel`，且不得强于成功内存序。
+- 两内存序参数形式的`failure`不得为`memory_order_release`或`memory_order_acq_rel`。
 
 ## 调用示例
 

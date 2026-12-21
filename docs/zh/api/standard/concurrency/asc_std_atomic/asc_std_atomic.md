@@ -2,13 +2,19 @@
 
 提供原子读写、交换、比较交换和标准内存序控制
 
+## 内存序先决条件
+
+- `atomic::load`、`atomic_ref::load` 和 `atomic_flag::test` 不接受 `memory_order_release`、`memory_order_acq_rel`。
+- `atomic::store`、`atomic_ref::store` 和 `atomic_flag::clear` 不接受 `memory_order_consume`、`memory_order_acquire`、`memory_order_acq_rel`。
+- 比较交换显式指定的失败内存序不能为 `memory_order_release` 或 `memory_order_acq_rel`。只传一个内存序时，这两种内存序分别在失败路径上转换为 `memory_order_relaxed` 和 `memory_order_acquire`，其余值保持不变。
+
+相应的非成员函数遵循相同规则。Host 端可定义 `ASC_ENABLE_HOST_ASSERTIONS` 或 `ASC_ENABLE_ASSERTIONS`，在执行原子操作前检查上述条件，检查失败时终止。关闭检查仍须满足这些条件。纯 SIMT 端保留原有的强制检查。
+
 ## 使用方式
 
 ```cpp
 #include <asc/std/atomic>
 ```
-
-[atomic](atomic.md) 在 SIMT 线程间汇总分块状态，[atomic_ref](atomic_ref.md) 操作调用方已有的 GM 整数。[compare_exchange_strong](atomic_compare_exchange_strong_member_function.md) 展示失败时的期望值回写，[atomic_thread_fence](atomic_thread_fence.md) 展示设备支持的发布栅栏。
 
 ## API列表
 

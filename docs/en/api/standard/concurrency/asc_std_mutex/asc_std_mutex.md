@@ -8,8 +8,6 @@ Provides mutual-exclusion access interfaces and lock object management utilities
 #include <asc/std/mutex>
 ```
 
-[lock_guard](lock_guard.md) manages tile-statistics slots, [try_lock](try_lock.md) attempts to reserve two slots together, and the [unique_lock constructors](unique_lock_unique_lock.md) cover immediate, deferred, attempted, adopted and moved ownership. The caller supplies the slot-lock implementation used on device.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

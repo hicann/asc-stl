@@ -91,6 +91,8 @@ template <class RealType, size_t Bits, class UniformRandomBitGenerator>
 CANN_ASC_STL_API constexpr typename __generate_canonical_result<RealType>::type generate_canonical(
     UniformRandomBitGenerator& generator) noexcept
 {
+    static_assert(UniformRandomBitGenerator::min() < UniformRandomBitGenerator::max(),
+        "random generator must have a nontrivial range");
     constexpr size_t digits =
         static_cast<size_t>(numeric_limits<RealType>::digits);  // NOLINT(build/include_what_you_use)
     const size_t requested = Bits < digits ? Bits : digits;

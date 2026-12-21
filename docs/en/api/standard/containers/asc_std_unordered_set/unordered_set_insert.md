@@ -68,16 +68,17 @@ auto insert(Key&& key);
 
 | Applicable prototype | Return type | Description |
 | --- | --- | --- |
-| Prototype 1 | `Result object with first/second` | first points to the element with the key, and second indicates whether it was newly inserted; for a duplicate key, second is false. first borrows the container and must not be used after the container or element is destroyed. |
-| Prototype 2 | `Result object with first/second` | first points to the element with the key, and second indicates whether it was newly inserted; for a duplicate key, second is false. first borrows the container and must not be used after the container or element is destroyed. |
+| Prototype 1 | `Result object with first/second` | Check `first != end()` before using `second` to distinguish insertion from a duplicate key. |
+| Prototype 2 | `Result object with first/second` | Check `first != end()` before using `second` to distinguish insertion from a duplicate key. |
 
 ## Constraints
 
+- Insertion returns `{new_iterator, true}`. A duplicate returns `{existing_iterator, false}`. A null bucket or node allocation returns `{end(), false}`.
 - In Host and AI Core SIMT programming, unordered_set<Key,Hash,Equal,A> requires an explicit GM arena.
 - empty/size/bucket_count/begin/end/insert/find/count/clear.
 - The allocator rebinds for the bucket array and automatically rehashes at the default load-factor threshold.
 - Collision chains, duplicate-key rejection, stable node addresses across rehash, old iterators remaining valid after move, and destruction.
-- Only in domains with sufficient capacity and no exceptions thrown.
+- Key, hash, equality and allocator operations must be nonthrowing.
 - Host and AI Core SIMT programming.
 - This operation uses the container's selected `Hash` and `Equal` to locate the key; equivalent keys must produce the same hash, and the key-related state must remain valid. For the requirements on custom keys, ignored fields, and the object-bytes fallback, see the [unordered_set constraints](unordered_set.md).
 

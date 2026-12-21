@@ -58,6 +58,7 @@ void* memmove(void* destination, const void* source, size_t count) noexcept;
 
 ## 约束说明
 
+- 计数非零时，开启库断言会检查指针非空。计数为零时不访问元素。调用方须保证实际访问范围有效。
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
 - 允许源与目标范围重叠，两个范围均须容纳count字节。

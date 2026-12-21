@@ -104,6 +104,7 @@ For example, querying `4` in `{2, 2, 5}` returns the position of `5`. Use
 
 ## Constraints
 
+- The input must be a valid range partitioned as required. Library assertions reject negative distances during bisection. The caller remains responsible for the partition property.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 
 - Accepts ordinary iterators and Device GM/UB object pointers; the returned iterator or pointer preserves the input address space.

@@ -96,6 +96,7 @@ This prototype corresponds to the header `<asc/std/algorithm>`.
 
 ## Constraints
 
+- The result has the output iterator type and preserves adaptor state such as the remaining count. Library assertions check for a negative input distance on the pointer fast path. The caller must provide enough output storage.
 - The one-argument form performs only a value category conversion; the returned reference does not extend the lifetime of the original object.
 - The three-argument form requires [first, last) to be a valid range and the output range to have sufficient capacity, and the source and destination must not overlap in a way that violates the standard preconditions.
 

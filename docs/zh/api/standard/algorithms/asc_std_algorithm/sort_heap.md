@@ -92,6 +92,7 @@ constexpr void sort_heap(RandomAccessIterator first, RandomAccessIterator last);
 
 ## 约束说明
 
+- 两个端点须属于同一序列。开启库断言时检查 `last - first >= 0`，允许空区间。
 - 提供顺序执行且不进行动态内存分配的重载。
 
 ## 调用示例

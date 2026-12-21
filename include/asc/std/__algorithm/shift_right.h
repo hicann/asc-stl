@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_SHIFT_RIGHT_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_SHIFT_RIGHT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -185,6 +186,7 @@ template <class _ForwardIterator>
 CANN_ASC_STL_API constexpr _ForwardIterator shift_right(
     _ForwardIterator __first, _ForwardIterator __last, typename iterator_traits<_ForwardIterator>::difference_type __n)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "shift_right: count must be nonnegative");
     if (__n == 0) {
         return __first;
     }

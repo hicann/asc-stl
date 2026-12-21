@@ -80,6 +80,7 @@ In the symmetric form, count is a signed distance and value is a const reference
 
 ## Constraints
 
+- Library assertions check that the resulting count is nonnegative and representable before moving the iterator. The caller must ensure backward movement stays within the underlying range because the count carries no start position.
 - `Iter` must satisfy the traversal capabilities required by this operation; the adaptor does not own the underlying range.
 - `count()` gives the number of elements remaining from the current position; dereference and increment require the remaining count to be greater than 0.
 - The underlying position after the shift and the corresponding count must be valid and must not go beyond the actually valid range.

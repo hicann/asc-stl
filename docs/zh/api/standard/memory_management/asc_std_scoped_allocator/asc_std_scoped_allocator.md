@@ -8,10 +8,6 @@
 #include <asc/std/scoped_allocator>
 ```
 
-[allocate](scoped_allocator_adaptor_allocate.md) 与 [deallocate](scoped_allocator_adaptor_deallocate.md) 使用有容量上限的调用方暂存区。[inner_allocator](scoped_allocator_adaptor_inner_allocator.md) 访问独立内层资源。兼容性条目通过真实外层 [allocator_traits](scoped_allocator_adaptor_outer_traits.md) 查询特征。
-
-在 SIMD 示例中，分块记录给出每行的有效元素数，矢量核据此将有效前缀从 GM 经 UB 搬到输出行。SIMT 示例中每个线程独立计算一个分块的有效长度。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/std/__fwd/inplace_vector.h>
 #include <asc/std/__memory/construct_at.h>
 #include <asc/std/__optional/optional.h>
@@ -233,33 +234,40 @@ public:
 
     CANN_ASC_STL_API constexpr reference front() noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "inplace_vector::front: empty container");
         return data()[0];
     }
     CANN_ASC_STL_API constexpr const_reference front() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "inplace_vector::front: empty container");
         return data()[0];
     }
     CANN_ASC_STL_API constexpr reference back() noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "inplace_vector::back: empty container");
         return data()[size_ - 1];
     }
     CANN_ASC_STL_API constexpr const_reference back() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "inplace_vector::back: empty container");
         return data()[size_ - 1];
     }
 
     CANN_ASC_STL_API constexpr reference operator[](size_type index) noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(index < size(), "inplace_vector::operator[]: index out of range");
         return data()[index];
     }
     CANN_ASC_STL_API constexpr const_reference operator[](size_type index) const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(index < size(), "inplace_vector::operator[]: index out of range");
         return data()[index];
     }
 
     template <class... Args>
     CANN_ASC_STL_API constexpr reference unchecked_emplace_back(Args&&... args)
     {
+        CANN_ASC_STL_DETAIL_ASSERT(size_ < Capacity, "inplace_vector::unchecked_emplace_back: capacity exhausted");
         pointer result = ::asc::std::construct_at(
             data() + size_, ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)
         ++size_;
@@ -298,6 +306,7 @@ public:
 
     CANN_ASC_STL_API constexpr void pop_back() noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "inplace_vector::pop_back: empty container");
         --size_;
         ::asc::std::__destroy_at(data() + size_);
     }
@@ -311,6 +320,8 @@ public:
 
     CANN_ASC_STL_API constexpr iterator erase(const_iterator position)
     {
+        CANN_ASC_STL_DETAIL_ASSERT(
+            __contains(position) && position != cend(), "inplace_vector::erase: invalid position");
         iterator where = data() + (position - data());
         for (iterator moved = where + 1; moved != end(); ++moved) {
             *(moved - 1) = ::asc::std::move(*moved);  // NOLINT(build/include_what_you_use)
@@ -321,6 +332,8 @@ public:
 
     CANN_ASC_STL_API constexpr iterator erase(const_iterator first, const_iterator last)
     {
+        CANN_ASC_STL_DETAIL_ASSERT(
+            __contains(first) && __contains(last) && first <= last, "inplace_vector::erase: invalid range");
         iterator head = data() + (first - data());
         const size_type removed = static_cast<size_type>(last - first);
         if (removed == 0) {
@@ -386,6 +399,16 @@ public:
     }
 
 private:
+    // Equality is defined even if the caller accidentally supplies a pointer to another array.
+    CANN_ASC_STL_API constexpr bool __contains(const_iterator it) const noexcept
+    {
+        for (auto current = cbegin(); current != cend(); ++current) {
+            if (current == it)
+                return true;
+        }
+        return it == cend();
+    }
+
     detail::inplace_vector_storage<T, Capacity> storage_;
     size_type size_;
 };

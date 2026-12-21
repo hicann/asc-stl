@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___TREE_TREE_H
 #define CANN_ASC_STL_ASC_STD___TREE_TREE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -113,14 +114,17 @@ public:
         {}
         CANN_ASC_STL_API reference operator*() const
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "tree iterator: invalid position");
             return current_->value;
         }
         CANN_ASC_STL_API pointer operator->() const
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "tree iterator: invalid position");
             return ::asc::std::addressof(current_->value);
         }
         CANN_ASC_STL_API iterator& operator++()
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "tree iterator: invalid position");
             if (current_->right != nullptr) {
                 current_ = minimum(current_->right);
             } else {

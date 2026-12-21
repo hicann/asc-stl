@@ -58,6 +58,7 @@ constexpr char* strncpy(char* destination, const char* source, size_t count);
 
 ## 约束说明
 
+- 计数非零时，开启库断言会检查指针非空。计数为零时不访问元素。调用方须保证实际访问范围有效。
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
 - 两个范围不得重叠。恰好写入 `count` 个字符；若前 `count` 个源字符均非零，目标中不会自动添加终止符。

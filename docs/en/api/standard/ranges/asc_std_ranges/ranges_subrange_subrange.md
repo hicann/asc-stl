@@ -136,6 +136,7 @@ No return value.
 
 ## Constraints
 
+- An explicit size must match the valid range distance. For sized sentinels, library assertions verify the hint against the distance and reject a negative distance when reading the size.
 - Element access and iteration of the view do not allocate additional storage; the lifetime of the underlying range must cover all uses of the borrowing views.
 
 ## Example

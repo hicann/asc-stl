@@ -55,7 +55,7 @@ constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept;
 
 ## Constraints
 
-Exclude the minimum intmax_t divided by −1, whose quotient cannot be represented. This implementation substitutes one for a zero denominator and returns {numerator, 0}. Code that must also work with standard C division should exclude a zero divisor.
+The divisor must be nonzero and the quotient representable. Assertions diagnose division by zero and division of the signed minimum by `-1`. With assertions disabled, a zero divisor is still treated as `1`.
 
 ## Example
 

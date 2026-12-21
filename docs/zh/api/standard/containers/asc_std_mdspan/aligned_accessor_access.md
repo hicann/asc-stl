@@ -58,6 +58,7 @@ constexpr reference access(data_handle_type pointer, size_t index) const noexcep
 
 ## 约束说明
 
+- 指针必须可用于访问下标对应的元素。开启 Host 库断言时检查空指针。调用方须保证实际存储长度。
 - Host、AI Core SIMD编程 和AI Core SIMT编程兼容plain pointer域。
 
 ## 调用示例

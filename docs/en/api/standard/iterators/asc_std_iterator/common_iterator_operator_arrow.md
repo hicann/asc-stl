@@ -65,6 +65,7 @@ The auxiliary test in the definition excerpt checks whether the underlying const
 
 ## Constraints
 
+- Library assertions check for an active iterator before access or increment. A sentinel can still be used in comparisons.
 - `Iter` and `Sent` are distinct types and must satisfy the pairing requirements of input/output iterators and sentinels; the adaptor stores one of the two states.
 - Dereference, arrow access, and increment can only act on an object that currently holds an iterator for which the operation is valid, not on the sentinel state.
 - The adaptor does not own the underlying range; the pointed-to objects must remain valid during access.

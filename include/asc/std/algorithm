@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD_ALGORITHM
 #define CANN_ASC_STL_ASC_STD_ALGORITHM
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -142,6 +143,7 @@ template <class T, class Compare>
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const T& clamp(
     const T& value, const T& lower, const T& upper, Compare compare)
 {
+    CANN_ASC_STL_DETAIL_ASSERT(!static_cast<bool>(compare(upper, lower)), "clamp: upper precedes lower");
     return compare(value, lower) ? lower : compare(upper, value) ? upper : value;
 }
 

@@ -8,7 +8,7 @@
 #include <asc/std/cinttypes>
 ```
 
-用 [imaxdiv](imaxdiv.md) 同时取得商与余数，字段定义见 [imaxdiv_t](imaxdiv_t.md)。如果此前没有定义，本头文件提供 [PRIdMAX](pridmax.md) 与 [PRIuMAX](priumax.md)。其他 `PRI` 输出格式和 `SCN` 输入格式若可用，则来自先前包含的系统头。
+本头文件仅补充尚未定义的 `PRIdMAX` 和 `PRIuMAX`。其他 `PRI` 和 `SCN` 宏由系统头提供。
 
 ## API列表
 

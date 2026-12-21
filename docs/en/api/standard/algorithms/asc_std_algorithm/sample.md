@@ -71,6 +71,7 @@ SampleIterator sample(PopulationIterator first, PopulationIterator last, SampleI
 
 ## Constraints
 
+- Library assertions check `n >= 0` before shifting or sampling. Zero is a valid count.
 - `n >= 0`; the output range must be able to hold `min(n, input length)` elements.
 - If the population satisfies only the input iterator requirements, the output iterator must support random access; when the population is a forward iterator, an ordinary output iterator may be used, and the relative order of the selected elements is preserved.
 

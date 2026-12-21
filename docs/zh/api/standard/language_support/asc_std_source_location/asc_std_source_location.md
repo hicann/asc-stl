@@ -8,8 +8,6 @@
 #include <asc/std/source_location>
 ```
 
-[current](source_location_current.md) 演示在共用诊断函数中捕获调用位置。[line](source_location_line.md) 展示逐记录校验与向量核分块诊断，[column](source_location_column.md) 则将生成代码中的错误映射回规则文件。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

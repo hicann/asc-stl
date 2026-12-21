@@ -46,7 +46,7 @@ constexpr reverse_iterator rend() const noexcept;
 
 ## 约束说明
 
-front() 和 back() 要求至少一个元素，operator[] 要求 index < size()。end()、rend() 是结束标记。设备端不会进行边界检查；调用方负责保证范围有效。
+`front()` 和 `back()` 要求视图非空，`operator[]` 要求 `index < size()`。开启库断言时检查这些条件。`end()` 和 `rend()` 不可解引用。
 
 ## 调用示例
 

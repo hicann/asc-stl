@@ -92,6 +92,7 @@ No return value.
 
 ## Constraints
 
+- The endpoints must belong to the same sequence. Library assertions check `last - first >= 0` and permit empty ranges.
 - Provides overloads that execute sequentially and perform no dynamic memory allocation.
 
 ## Example

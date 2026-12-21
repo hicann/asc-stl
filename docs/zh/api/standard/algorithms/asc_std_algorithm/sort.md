@@ -98,6 +98,7 @@ constexpr void sort(RandomAccessIterator first, RandomAccessIterator last);
 
 ## 约束说明
 
+- 两个端点须属于同一序列。开启库断言时检查 `last - first >= 0`，允许空区间。
 - 使用C++17。
 - sort/nth_element的sequential random-access pointer、默认比较与自定义比较核心。
 - Host、AI Core SIMD编程 和AI Core SIMT编程。

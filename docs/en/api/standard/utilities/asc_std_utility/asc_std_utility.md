@@ -8,8 +8,6 @@ Provides move, forward, swap, integer sequences, and general utilities
 #include <asc/std/utility>
 ```
 
-[cmp_less](cmp_less.md) compares signed indices with unsigned boundaries. [integer_sequence](integer_sequence.md) selects fixed sampling channels. [make_pair](make_pair.md) organizes a vector-core transfer address.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

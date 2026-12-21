@@ -8,8 +8,6 @@
 #include <asc/std/system_error>
 ```
 
-[定宽字段解析](errc.md) 展示如何逐项上报部分解析与数值越界。两个类型查询示例分别用于[自定义采样错误码](is_error_code_enum.md)与[按错误条件筛选重试项](is_error_condition_enum.md)。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

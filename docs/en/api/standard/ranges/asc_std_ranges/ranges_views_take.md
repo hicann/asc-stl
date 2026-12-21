@@ -57,12 +57,13 @@ using object_type = decltype(asc::std::ranges::views::take);
 
 ## Return Value
 
-empty_view returns the original empty view type directly. Random-access and sized span, basic_string_view, and applicable subrange use pass-through reconstruction; a span result may have dynamic extent; iota_view is rebuilt from its start and truncated end, and the Bound type may change. repeat_view adjusts the count. Other inputs return `take_view<views::all_t<Range>>`.
+empty_view returns the original empty view type directly. Random-access and sized span, basic_string_view, and applicable subrange use pass-through reconstruction; a span result may have dynamic extent; a bounded integral `iota_view` becomes `iota_view<Value, Value>` with the end equal to the start plus the retained count. repeat_view adjusts the count. Other inputs return `take_view<views::all_t<Range>>`.
 
 The exact result type can be queried on the corresponding input type with `decltype(asc::std::ranges::views::take(input, count))`; it cannot be uniformly written as a single wrapping view type.
 
 ## Constraints
 
+- With library assertions enabled, direct and piped calls check the converted count before computing offsets. Bounded repeat views retain their original bound type. The count is clamped before narrowing a large unsigned size.
 - The input and return objects must satisfy the range, iterator, and construction conditions of the selected branch; the return type is selected according to the conditions above.
 - The count must be non-negative and representable by the range's difference type; bounded ranges are truncated to the actual length, and elements past the end are not accessed.
 - The view keeps the ownership mode of the original range, and the borrowed element storage must cover the actual access period.

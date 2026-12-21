@@ -95,6 +95,7 @@ template<class T> [[nodiscard]] constexpr const T& clamp(const T& value, const T
 
 ## Constraints
 
+- When enabled, library assertions make an extra comparison to verify that `compare(upper, lower)` is false. Equal bounds are valid.
 - lower and upper must form a valid range under the selected comparison relation.
 - compare must establish a strict weak ordering and must not modify the objects being compared.
 - The returned reference does not extend the lifetime of value, lower, or upper.

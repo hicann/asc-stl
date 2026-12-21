@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_PARTIAL_SORT_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_PARTIAL_SORT_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -97,6 +98,7 @@ CANN_ASC_STL_API constexpr void partial_sort(
     static_assert(is_copy_constructible_v<_RandomAccessIterator>, "Iterators must be copy constructible.");
     static_assert(is_copy_assignable_v<_RandomAccessIterator>, "Iterators must be copy assignable.");
 
+    CANN_ASC_STL_DETAIL_ASSERT(__middle - __first >= 0 && __last - __middle >= 0, "partial_sort: invalid range");
     (void)::asc::std::__partial_sort<__classic_algorithm_iterator_operations>(::asc::std::move(__first),
         ::asc::std::move(__middle), ::asc::std::move(__last), __comp);  // NOLINT(build/include_what_you_use)
 }

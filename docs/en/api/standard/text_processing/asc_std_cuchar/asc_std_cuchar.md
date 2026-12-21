@@ -8,7 +8,7 @@ This header converts between multibyte characters and char16_t or char32_t code 
 #include <asc/std/cuchar>
 ```
 
-Device conversion uses fixed C-locale ASCII rules. See [mbrtoc32](mbrtoc32.md) for missing and invalid fields and [c32rtomb](c32rtomb.md) for per-code-point conversion and SIMD descriptor writes. The two `char8_t` interfaces require C++20.
+Device conversions use the fixed C locale and support ASCII only.
 
 ## API List
 

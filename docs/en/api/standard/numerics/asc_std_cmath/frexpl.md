@@ -61,6 +61,7 @@ The return type is determined per prototype (`long double`). Returns the signifi
 
 ## Constraints
 
+- The output pointer must refer to writable storage. Host assertions diagnose null output pointers.
 - Host long double significand/exponent decomposition; suffix-l alias.
 
 ## Example

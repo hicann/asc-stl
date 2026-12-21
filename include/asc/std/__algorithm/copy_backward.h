@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___ALGORITHM_COPY_BACKWARD_H
 #define CANN_ASC_STL_ASC_STD___ALGORITHM_COPY_BACKWARD_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -75,6 +76,7 @@ template <class _Tp, class _Up, enable_if_t<is_same_v<remove_const_t<_Tp>, _Up>,
 CANN_ASC_STL_API constexpr _Up* __copy_backward(_Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
+    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "copy_backward: invalid range");
     if (__n > 0) {
         if (__dispatch_memmove(__result - __n, __first, __n)) {
             return __result - __n;
@@ -90,8 +92,7 @@ template <class _BidirectionalIterator1, class _BidirectionalIterator2>
 CANN_ASC_STL_API constexpr _BidirectionalIterator2 copy_backward(
     _BidirectionalIterator1 __first, _BidirectionalIterator1 __last, _BidirectionalIterator2 __result)
 {
-    return ::asc::std::__copy_backward(
-        ::asc::std::__unwrap_iter(__first), ::asc::std::__unwrap_iter(__last), ::asc::std::__unwrap_iter(__result));
+    return ::asc::std::__copy_backward(::asc::std::__unwrap_iter(__first), ::asc::std::__unwrap_iter(__last), __result);
 }
 
 CANN_ASC_STL_END_NAMESPACE

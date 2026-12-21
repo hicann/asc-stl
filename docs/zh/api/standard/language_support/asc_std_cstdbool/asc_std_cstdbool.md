@@ -8,8 +8,6 @@
 #include <asc/std/cstdbool>
 ```
 
-[任务使能示例](bool_true_false_are_defined.md)将 C 配置字段转换为逐任务掩码，并处理兼容宏在不同标准下的可见性。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

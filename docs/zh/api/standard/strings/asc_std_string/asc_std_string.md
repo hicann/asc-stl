@@ -8,9 +8,7 @@
 #include <asc/std/string>
 ```
 
-纯SIMT下组合长字符串、局部arena和别名操作时，须遵循[basic_string的工具链验证边界](basic_string.md#simt工具链验证边界)。
-
-用显式分配器构造每行独立的标签，按固定宽度字段的实际长度追加字符。SIMT 示例组合字符特征、迭代和路径拼接；SIMD 示例将生成的标签长度写入分片描述符。
+纯 SIMT 下使用长字符串、局部 arena 和别名操作时，请参阅 [basic_string 的工具链验证边界](basic_string.md#simt工具链验证边界)。
 
 ## API列表
 

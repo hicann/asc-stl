@@ -8,8 +8,6 @@
 #include <asc/std/optional>
 ```
 
-[value_or](optional_value_or.md) 为缺省字段提供回退值；[引用特化](optional_t_optional.md) 保留可选工作槽的绑定；[swap](swap.md) 交换任务位置。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

@@ -52,7 +52,7 @@ constexpr long long llabs(long long value) noexcept;
 
 ## Constraints
 
-Exclude the most negative `long long` value. Its absolute value exceeds the maximum of `long long`.
+The integer magnitude must fit in the original type. Assertions diagnose the minimum signed value.
 
 ## Example
 

@@ -8,8 +8,6 @@ Provides function objects, callable object wrappers, and invocation and binding 
 #include <asc/std/functional>
 ```
 
-Use [bind](bind.md) to fix a channel bias, [mem_fn](mem_fn.md) to invoke zero-point correction and [default_searcher](default_searcher.md) to locate markers in packed tags.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

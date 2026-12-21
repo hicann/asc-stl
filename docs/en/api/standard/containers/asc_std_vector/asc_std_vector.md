@@ -8,7 +8,7 @@ Provides a sequence container with contiguous storage and dynamically changeable
 #include <asc/std/vector>
 ```
 
-Supply an explicit allocator. The SIMT examples give each thread separate row storage, reserve capacity and collect enabled channel widths. The SIMD example uses a per-core local allocator and broadcasts the packed width into shard descriptors.
+Supply an explicit allocator when constructing a `vector`.
 
 ## API List
 

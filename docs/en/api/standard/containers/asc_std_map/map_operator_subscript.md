@@ -30,7 +30,7 @@ Header: `<asc/std/map>`.
 
 `asc::std::map::operator[]` looks up the mapped value by key: if the key already exists, it returns a reference to the corresponding mapped value; if the key does not exist, it inserts into the container an element consisting of that key and a default-constructed mapped value, and returns a reference to the newly inserted element's mapped value.
 
-Insertion requires the mapped value type to be default-constructible; if node allocation or element construction fails or throws, the container contents remain unchanged.
+A missing key inserts a default-constructed mapped value. If a null allocation prevents insertion, the function calls `asc::std::terminate()` regardless of the assertion settings.
 
 This interface is available in Host and AI Core SIMT programming.
 

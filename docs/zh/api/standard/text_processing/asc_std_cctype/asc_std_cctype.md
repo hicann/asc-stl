@@ -8,7 +8,7 @@
 #include <asc/std/cctype>
 ```
 
-设备端按 ASCII 字节处理文本。[两位类别编号](isdigit.md)用数字分类完成转换，[空白分词](isspace.md)查找连续文本中的词首，[大小写转换](toupper.md)也可用于向量核控制段选择图像通道。
+设备端按 ASCII 处理字符。
 
 ## API列表
 

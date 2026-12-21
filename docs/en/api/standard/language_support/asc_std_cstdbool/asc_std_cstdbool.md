@@ -8,8 +8,6 @@
 #include <asc/std/cstdbool>
 ```
 
-The [task enable example](bool_true_false_are_defined.md) converts C configuration fields to per-task masks and accounts for the visibility of the compatibility macro.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

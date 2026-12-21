@@ -8,8 +8,6 @@
 #include <asc/std/barrier>
 ```
 
-[barrier](barrier.md) 在两个线程完成部分和后调用完成函数。[arrive](barrier_arrive.md) 按逻辑分片数累计到达，[arrive_and_drop](barrier_arrive_and_drop.md) 处理某一路输入提前结束的情况。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

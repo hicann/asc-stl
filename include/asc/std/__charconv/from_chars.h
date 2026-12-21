@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___CHARCONV_FROM_CHARS_H
 #define CANN_ASC_STL_ASC_STD___CHARCONV_FROM_CHARS_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -131,6 +132,7 @@ CANN_ASC_STL_API constexpr from_chars_result __from_chars_integer(
     if (base < 2 || base > 36) {
         return {first, errc::invalid_argument};
     }
+    CANN_ASC_STL_DETAIL_ASSERT(first == last || (first && last && first < last), "invalid character range");
     using U = make_unsigned_t<T>;
     const char* cursor = first;
     bool negative = false;

@@ -8,8 +8,6 @@
 #include <asc/std/cstdalign>
 ```
 
-The [descriptor offset example](alignas_is_defined.md) uses the type’s actual alignment to compute the start of each tile.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

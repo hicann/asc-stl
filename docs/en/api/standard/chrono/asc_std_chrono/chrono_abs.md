@@ -66,6 +66,7 @@ template<class Rep, class Period> [[nodiscard]] constexpr duration<Rep, Period> 
 - Participates in overload resolution only when Rep's numeric_limits::is_signed is true; unsigned counts do not participate.
 - The result must be representable by Rep. When the positive value of the signed minimum negative value cannot be represented, the function must not be called.
 - The tick period is unchanged; returns the same duration type as the input.
+- Assertions check that a negated integral count fits in its original type.
 
 ## Example
 

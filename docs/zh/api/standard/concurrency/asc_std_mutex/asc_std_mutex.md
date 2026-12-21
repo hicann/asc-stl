@@ -8,8 +8,6 @@
 #include <asc/std/mutex>
 ```
 
-[lock_guard](lock_guard.md) 管理分块统计槽的生命周期，[try_lock](try_lock.md) 同时尝试预留两个槽位，[unique_lock 的构造函数](unique_lock_unique_lock.md) 展示直接获取、延迟获取、尝试、接管与移动。设备示例为调用方提供的槽位锁封装加解锁操作。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

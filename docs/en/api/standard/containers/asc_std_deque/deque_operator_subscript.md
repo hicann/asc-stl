@@ -58,7 +58,7 @@ reference operator[](size_type index) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `index` | Input | The subscript of the element to be accessed, starting from 0; this interface does not check for out-of-range access, and the caller must guarantee index < size(). |
+| `index` | Input | Zero-based element index satisfying `index < size()`. |
 
 ### Parameters of Prototype 2
 
@@ -66,7 +66,7 @@ reference operator[](size_type index) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `index` | Input | The subscript of the element to be accessed, starting from 0; this interface does not check for out-of-range access, and the caller must guarantee index < size(). |
+| `index` | Input | Zero-based element index satisfying `index < size()`. |
 
 ## Return Value
 
@@ -77,7 +77,7 @@ reference operator[](size_type index) noexcept;
 
 ## Constraints
 
-- Precondition: `index < size()`; `operator[]` performs no bounds checking, and out-of-range access has undefined consequences.
+- With library assertions enabled, access checks `index < size()`. The caller must also provide a valid index when assertions are disabled.
 - Explicit-allocator construction of deque<T,A>.
 - push/emplace/pop_front/back within a bounded block map.
 - empty/size/front/back/`operator[]` and the random-access iteration core.

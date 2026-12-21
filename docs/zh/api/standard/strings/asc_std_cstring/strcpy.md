@@ -57,6 +57,7 @@ constexpr char* strcpy(char* destination, const char* source);
 
 ## 约束说明
 
+- 字符串输入须为有效的非空指针，允许指向空字符串。开启库断言时检查空指针。调用方仍须保证终止字符和存储范围有效。
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
 - 两个范围不得重叠。目标容量至少为 `strlen(source) + 1` 个字符，其中一个位置用于终止空字符。

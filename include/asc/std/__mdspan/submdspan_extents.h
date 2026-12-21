@@ -173,6 +173,9 @@ struct __get_subextent {
     template <class Extents, class... Slices>
     CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto operator()(const Extents& source, Slices... slices) noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(
+            ::asc::std::__valid_submdspan_slices(::asc::std::index_sequence_for<Slices...>{}, source, slices...),
+            "submdspan: invalid index, range, or stride");
         const auto filtered_indices =
             ::asc::std::__filter_slices_convertible_to_index<typename Extents::index_type, Slices...>(
                 index_sequence<>{}, index_sequence_for<Slices...>());

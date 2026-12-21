@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_STD_DETAIL_CSTRING_MEMSET_H
 #define CANN_ASC_STL_STD_DETAIL_CSTRING_MEMSET_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -30,19 +31,6 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/cstdint>
-
-// No centralized assertion macro is available yet, so it is defined inline
-// behind an #ifndef guard; a future centralized definition then wins.
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-// Always a no-op on device (no assertion mechanism); checked on host only when
-// ASC_ENABLE_HOST_ASSERTIONS is explicitly enabled.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(ASC_ENABLE_HOST_ASSERTIONS)
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) ((void)0)
-#else
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) \
-    ((expression) ? static_cast<void>(0) : (__builtin_trap(), static_cast<void>(0)))
-#endif
-#endif  // CANN_ASC_STL_DETAIL_ASSERT
 
 #if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 #include <cstring>

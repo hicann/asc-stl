@@ -44,7 +44,7 @@ constexpr explicit asc::std::uniform_real_distribution<float>::param_type::param
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `a` | 输入 | 均匀实数分布半开区间的下界；生成值满足a <= x < b，省略时为0.0F。 |
+| `a` | 输入 | 均匀实数分布半开区间的下界；当 a < b 时，生成值满足 a <= x < b，省略时为0.0F。 |
 | `b` | 输入 | 均匀实数分布半开区间的上界；省略时为1.0F。 |
 
 ## 返回值说明
@@ -53,8 +53,7 @@ constexpr explicit asc::std::uniform_real_distribution<float>::param_type::param
 
 ## 约束说明
 
-- 仅提供`uniform_real_distribution<float>`。
-- 结果位于指定的半开区间内，不提供double、long double及其他统计分布。
+仅支持 `float`。构造参数时要求 `a <= b` 且 `b - a` 不超过 `numeric_limits<float>::max()`。开启断言时检查这两项。`a < b` 时结果位于 `[a, b)`，本实现对相等的端点返回 `a`。
 
 ## 调用示例
 

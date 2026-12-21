@@ -29,7 +29,11 @@
 
 #include <asc/__detail/attributes.h>
 
+// The Host exception header may declare Host-only placement delete. It
+// interferes with placement new in the AI Core pass of a mixed translation unit.
+#if !defined(__CCE_AICORE__)
 #include <exception>
+#endif
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -41,10 +45,14 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 #endif
 
 #if defined(__CCE__) || defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
+#if defined(__CCE_AICORE__)
+__host__ void terminate() noexcept;
+#else
 CANN_ASC_STL_NORETURN __host__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline void terminate() noexcept
 {
     ::std::terminate();
 }
+#endif
 
 CANN_ASC_STL_NORETURN __aicore__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline void terminate() noexcept
 {

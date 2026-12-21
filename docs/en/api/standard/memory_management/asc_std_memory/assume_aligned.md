@@ -65,7 +65,7 @@ template<size_t Align, class T> [[nodiscard]] constexpr T* assume_aligned(T* poi
 
 - This overload accepts only raw object pointers `T*`, not fancy pointer objects.
 - `Align` must be a non-negative integer power of two; when the element type is not void, it must also be no less than `alignof(T)`.
-- The input address must already satisfy the specified byte alignment; this function expresses an alignment assumption and does not check, repair, or allocate addresses.
+- The address must satisfy the requested alignment. Library assertions diagnose misalignment at runtime when enabled. The function returns the original pointer without adjusting it or allocating storage.
 
 ## Example
 

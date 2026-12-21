@@ -74,6 +74,7 @@ constexpr iterator erase(const_iterator first, const_iterator last);
 
 ## 约束说明
 
+- 单位置删除要求位置可解引用。范围删除要求两个位置都属于当前容器且顺序正确，允许 `erase(end(), end())`。开启库断言时先验证归属，再计算距离。
 - position须为本容器中可解引用的位置；范围形式要求[first,last)是本容器的有效有序子范围。
 - 通过移动赋值压紧后续元素并销毁尾部；旧位置可能改为其它元素，使用返回的新迭代器。
 - 元素的对应构造、赋值和析构须满足非抛出使用域；constexpr声明不保证任意T和语言模式都能常量求值。

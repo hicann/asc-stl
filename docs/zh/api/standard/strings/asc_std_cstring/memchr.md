@@ -77,6 +77,7 @@ namespace asc::std {
 
 ## 约束说明
 
+- 计数非零时，开启库断言会检查指针非空。计数为零时不访问元素。调用方须保证实际访问范围有效。
 - 在Host侧和AI Core SIMT编程中使用普通指针。
 - AI Core SIMD编程中使用local或generic地址空间的普通指针。
 - value 指向至少 count 个可读字节。只读输入返回 const void*；可写输入返回 void*。成功时得到原缓冲区内的地址，缓冲区需保持有效。count 为零时不匹配任何字节。

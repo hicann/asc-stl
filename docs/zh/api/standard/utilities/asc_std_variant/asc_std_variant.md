@@ -8,8 +8,6 @@
 #include <asc/std/variant>
 ```
 
-[get_if](get_if.md) 安全探测活动分支，[visit](visit.md) 统一读取不同编码的参数。Host 端的[构造失败恢复](variant_valueless_by_exception.md)展示无活动值状态。
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

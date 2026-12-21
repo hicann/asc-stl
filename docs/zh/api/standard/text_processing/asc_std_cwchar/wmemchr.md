@@ -81,6 +81,7 @@ wchar_t* wmemchr(wchar_t* input, wchar_t value, size_t count) noexcept;
 
 ## 约束说明
 
+- 开启断言时检查本次访问所需的指针。
 - 18个标准函数名及23个可调用签名：wmemcpy/wmemmove/wmemchr/wmemcmp/wmemset、wcscpy/wcsncpy/wcscat/wcsncat、wcschr/wcsrchr、wcscmp/wcsncmp、wcsspn/wcscspn/wcspbrk/wcsstr/wcslen。
 - 5个查找函数包含const与可变指针重载。
 - Host委托系统，Device纯计算实现。

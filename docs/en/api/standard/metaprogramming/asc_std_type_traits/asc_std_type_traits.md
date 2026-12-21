@@ -8,8 +8,6 @@ Provides compile-time type traits, type relationship queries, and type transform
 #include <asc/std/type_traits>
 ```
 
-Use [extent](extent.md) for static row widths, [alignment_of](alignment_of.md) for buffer offsets and [invoke_result](invoke_result.md) for callback outputs. [has_virtual_destructor](has_virtual_destructor.md) demonstrates the lifetime of a Host calibration policy.
-
 ## API List
 
 | API | Kind | C++ Mode | Availability | Product Support |

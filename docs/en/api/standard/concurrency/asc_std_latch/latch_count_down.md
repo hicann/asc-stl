@@ -46,7 +46,7 @@ void count_down(ptrdiff_t update = 1) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `update` | Input | The amount by which the count is decremented this time; must be a positive number and must not exceed the remaining count. |
+| `update` | Input | The amount by which the count is decremented this time; must be nonnegative and must not exceed the remaining count. |
 
 ## Return Value
 

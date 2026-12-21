@@ -85,6 +85,7 @@ template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, 
 
 ## 约束说明
 
+- 输出指针须指向可写存储。开启 Host 断言时检查空指针。
 - 调用方仅依赖商的符号及至少3个低位，不应假设返回的商信息恰好只有3位。quotient须指向有效且可写的int对象。
 
 - 扩展类型是否可实例化取决于目标类型支持；普通超越函数以float计算再转换回原格式，整数舍入和相邻数的规则见本页专门说明。

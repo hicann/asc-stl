@@ -74,6 +74,7 @@ constexpr iterator erase(const_iterator first, const_iterator last);
 
 ## Constraints
 
+- Single-position erasure requires a dereferenceable iterator. Range erasure requires ordered endpoints from this container and permits `erase(end(), end())`. Library assertions verify membership before computing distances.
 - position must be a dereferenceable position in this container; the range form requires [first,last) to be a valid ordered sub-range of this container.
 - Compacts the following elements by move assignment and destroys the tail; old positions may come to denote other elements, so use the returned new iterator.
 - The corresponding construction, assignment, and destruction of elements must satisfy the non-throwing usage domain; the constexpr declaration does not guarantee constant evaluation for every T and language mode.

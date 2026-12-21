@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/__detail/attributes.h>
 #include <asc/std/__algorithm/min.h>
 #include <asc/std/__cstddef/types.h>
@@ -85,7 +86,9 @@ public:
     CANN_ASC_STL_API constexpr basic_string_view() noexcept = default;
     CANN_ASC_STL_API constexpr basic_string_view(const Character* text, size_type count) noexcept
         : data_(text), size_(count)
-    {}
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(text != nullptr || count == 0, "nonempty string_view requires storage");
+    }
     CANN_ASC_STL_API constexpr basic_string_view(const Character* text) noexcept
         : data_(text), size_(Traits::length(text))
     {}
@@ -140,14 +143,17 @@ public:
     }
     CANN_ASC_STL_API constexpr const_reference operator[](size_type position) const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(position < size_, "string_view index out of bounds");
         return data_[position];
     }
     CANN_ASC_STL_API constexpr const_reference front() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "string_view is empty");
         return data_[0];
     }
     CANN_ASC_STL_API constexpr const_reference back() const noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "string_view is empty");
         return data_[size_ - 1];
     }
     CANN_ASC_STL_API constexpr const_pointer data() const noexcept
@@ -157,11 +163,13 @@ public:
 
     CANN_ASC_STL_API constexpr void remove_prefix(size_type count) noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(count <= size_, "removing more than string_view size");
         data_ += count;
         size_ -= count;
     }
     CANN_ASC_STL_API constexpr void remove_suffix(size_type count) noexcept
     {
+        CANN_ASC_STL_DETAIL_ASSERT(count <= size_, "removing more than string_view size");
         size_ -= count;
     }
     CANN_ASC_STL_API constexpr void swap(basic_string_view& other) noexcept

@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/assert.h>
 #include <asc/std/__utility/declval.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
@@ -55,10 +56,12 @@ public:
     }
     CANN_ASC_STL_API constexpr reference top()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "stack::top: empty container");
         return c.back();
     }
     CANN_ASC_STL_API constexpr const_reference top() const
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "stack::top: empty container");
         return c.back();
     }
     CANN_ASC_STL_API constexpr void push(const value_type& value)
@@ -76,6 +79,7 @@ public:
     }
     CANN_ASC_STL_API constexpr void pop()
     {
+        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "stack::pop: empty container");
         c.pop_back();
     }
     CANN_ASC_STL_API constexpr void swap(stack& other) noexcept(  // NOLINT(build/include_what_you_use)

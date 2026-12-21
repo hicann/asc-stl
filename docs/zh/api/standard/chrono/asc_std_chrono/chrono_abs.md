@@ -66,6 +66,7 @@ template<class Rep, class Period> [[nodiscard]] constexpr duration<Rep, Period> 
 - 仅当Rep的numeric_limits::is_signed为true时参与重载；无符号计数不参与。
 - 结果必须能由Rep表示。有符号最小负值的正值不能表示时，不得调用。
 - 不改变计时周期，返回与输入相同的duration类型。
+- 开启断言时，整型计数的相反数必须能用原类型表示。
 
 ## 调用示例
 

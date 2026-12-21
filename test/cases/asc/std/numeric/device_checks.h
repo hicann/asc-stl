@@ -120,7 +120,8 @@ CANN_ASC_STL_API int check_values(int seed, int* a)
     if (::asc::std::midpoint(lo, hi) != -1 || ::asc::std::midpoint(hi, lo) != 0 ||
         ::asc::std::midpoint(b, b + 3) != b + 1 || ::asc::std::midpoint(b + 3, b) != b + 2 ||
         ::asc::std::midpoint(-4.0F, 2.0F) != -1.0F || ::asc::std::gcd(-12, 18) != 6 || ::asc::std::gcd(0, 0) != 0 ||
-        ::asc::std::lcm(-12, 18) != 36 || ::asc::std::lcm(0, -12) != 0)
+        ::asc::std::lcm(-12, 18) != 36 || ::asc::std::lcm(0, -12) != 0 || ::asc::std::gcd(lo, 1LL) != 1 ||
+        ::asc::std::lcm(0LL, lo) != 0)
         return 6;
     if (::asc::std::saturating_add(hi, 1) != hi || ::asc::std::saturating_sub(lo, 1) != lo ||
         ::asc::std::saturating_mul(lo, -2) != hi || ::asc::std::saturating_div(lo, -1) != hi ||

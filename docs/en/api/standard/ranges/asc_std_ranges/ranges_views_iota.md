@@ -37,7 +37,7 @@ Standard semantics reference: [cppreference `ranges`](https://en.cppreference.co
 This name is a public constant function object; the implementation type of the object does not constitute an interface commitment. The following is the call form; omitted optional arguments follow the constraints of the prototypes.
 
 ```cpp
-// Excerpt of the declaration inside asc::std::ranges::views; template parameters and other members are provided by the enclosing class.
+iota(first);
 iota(first, bound);
 ```
 
@@ -54,10 +54,13 @@ Returns a view of the incrementing sequence from the starting value to the speci
 
 | Call form | Return type |
 | --- | --- |
-| Start and bound | `iota_view<Value, Bound>` |
+| Start only | `iota_view<Value>` with an unreachable sentinel |
+| Start and bound | `iota_view<Value, Bound>` excluding the bound |
 
 ## Constraints
 
+- Each computed value must fit the value type. Iterator distances must fit the signed `difference_type`.
+- The end of a bounded sequence must be reachable by incrementing the start. Integral endpoints require `first <= bound`. Equal endpoints form an empty range. Library assertions check the order of integral endpoints.
 - Element access and iteration of the view do not allocate additional storage; the lifetime of the underlying range must cover all uses of the borrowing views.
 
 ## Example

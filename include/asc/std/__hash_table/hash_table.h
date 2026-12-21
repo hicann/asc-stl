@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___HASH_TABLE_HASH_TABLE_H
 #define CANN_ASC_STL_ASC_STD___HASH_TABLE_HASH_TABLE_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -99,14 +100,17 @@ public:
         {}
         CANN_ASC_STL_API element_type& operator*() const
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "hash_table iterator: invalid position");
             return current_->value;
         }
         CANN_ASC_STL_API element_type* operator->() const
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "hash_table iterator: invalid position");
             return ::asc::std::addressof(current_->value);
         }
         CANN_ASC_STL_API iterator& operator++()
         {
+            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "hash_table iterator: invalid position");
             current_ = current_->iteration_next;
             return *this;
         }

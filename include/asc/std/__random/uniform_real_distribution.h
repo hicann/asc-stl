@@ -17,6 +17,7 @@
 #ifndef CANN_ASC_STL_ASC_STD___RANDOM_UNIFORM_REAL_DISTRIBUTION_H
 #define CANN_ASC_STL_ASC_STD___RANDOM_UNIFORM_REAL_DISTRIBUTION_H
 
+#include <asc/__detail/assert.h>
 #include <asc/__config>
 
 #if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
@@ -49,7 +50,14 @@ public:
 
         CANN_ASC_STL_API constexpr explicit param_type(result_type low = 0.0F, result_type high = 1.0F) noexcept
             : low_(low), high_(high)
-        {}
+        {
+            CANN_ASC_STL_DETAIL_ASSERT(low <= high, "reversed uniform real interval");
+            // Subtract the larger magnitude from max first, avoiding overflow in high - low.
+            [[maybe_unused]] constexpr auto limit = (numeric_limits<result_type>::max)();
+            CANN_ASC_STL_DETAIL_ASSERT(low >= -limit && high <= limit &&
+                    (low >= 0 || high <= 0 || (high > -low ? -low <= limit - high : high <= limit + low)),
+                "uniform real interval is not representable");
+        }
 
         CANN_ASC_STL_API constexpr result_type a() const noexcept
         {

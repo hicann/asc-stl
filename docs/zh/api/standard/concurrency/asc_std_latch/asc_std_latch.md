@@ -8,8 +8,6 @@
 #include <asc/std/latch>
 ```
 
-一个 latch 记录一轮计算中尚未到达的贡献数。两个生产线程可各算半行，分别报告到达，再发布整行的和。[合并两段行和](latch.md) · [一次报告多个分块](latch_count_down.md)
-
 ## API列表
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |

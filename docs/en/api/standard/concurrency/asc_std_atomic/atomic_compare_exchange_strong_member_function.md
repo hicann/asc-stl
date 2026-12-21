@@ -42,7 +42,7 @@ Member of: [`asc::std::atomic`](atomic.md).
 
 ```cpp
 // Excerpt of the declaration inside the asc::std::atomic class; template parameters and other members are provided by the enclosing class.
-bool compare_exchange_strong(T& expected, T desired, memory_order success) noexcept;
+bool compare_exchange_strong(T& expected, T desired, memory_order order) noexcept;
 ```
 
 ### Prototype 2
@@ -62,7 +62,8 @@ bool compare_exchange_strong(T& expected, T desired, memory_order success, memor
 | --- | --- | --- |
 | `expected` | Input/Output | Provides the expected value or target value; on comparison failure the function writes the observed current atomic value into `expected`; the strong form does not allow spurious failure, while the weak form allows spurious failure (it may return `false` even when the values are equal). |
 | `desired` | Input | The target value written into the atomic object when the comparison is equal. |
-| `success` | Input | The memory order used by the success branch of the compare-exchange, constraining the visibility order of the exchange write. |
+| `order` | Input | Success uses `order`. Failure maps `memory_order_release` to `memory_order_relaxed` and `memory_order_acq_rel` to `memory_order_acquire`, leaving other orders unchanged. |
+
 ### Parameters of Prototype 2
 
 **Function Parameters**
@@ -72,7 +73,8 @@ bool compare_exchange_strong(T& expected, T desired, memory_order success, memor
 | `expected` | Input/Output | Provides the expected value or target value; on comparison failure the function writes the observed current atomic value into `expected`; the strong form does not allow spurious failure, while the weak form allows spurious failure (it may return `false` even when the values are equal). |
 | `desired` | Input | The target value written into the atomic object when the comparison is equal. |
 | `success` | Input | The memory order used by the success branch of the compare-exchange, constraining the visibility order of the exchange write. |
-| `failure` | Input | The memory order used by the failure branch (read-only) of the compare-exchange; it must not be release or acq_rel, and must not be stronger than success. |
+| `failure` | Input | The memory order used by the failure branch (read-only) of the compare-exchange; it must not be release or acq_rel. |
+
 ## Return Value
 
 | Applicable prototype | Return type | Description |
@@ -84,7 +86,7 @@ bool compare_exchange_strong(T& expected, T desired, memory_order success, memor
 
 - Atomic operations can be called in Host and AI Core SIMT programming; atomic objects shared by SIMT threads must be located in GM and initialized before concurrent access.
 - On comparison failure the observed current value is written back to `expected`; the caller must provide a writable expected-value object that remains valid for the duration of the call.
-- In the two-memory-order-parameter form, `failure` must not be `memory_order_release` or `memory_order_acq_rel`, and must not be stronger than the success memory order.
+- In the two-memory-order-parameter form, `failure` must not be `memory_order_release` or `memory_order_acq_rel`.
 
 ## Example
 

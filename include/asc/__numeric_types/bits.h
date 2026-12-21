@@ -27,11 +27,30 @@
 #pragma system_header
 #endif
 
+#include <asc/__detail/precondition.h>
 #include <asc/__numeric_types/traits.h>
 #include <asc/std/__exception/terminate.h>
 #include <asc/std/__type_traits/enable_if.h>
 
 namespace asc {
+namespace detail {
+
+// The installed packing API guarantees termination even without assertions.
+#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+__aicore__ inline void terminate_invalid_packed_element() noexcept
+{
+    shared_precondition_failed();
+}
+
+__host__ inline void terminate_invalid_packed_element() noexcept
+#else
+CANN_ASC_STL_DETAIL_NUMERIC_API void terminate_invalid_packed_element() noexcept
+#endif
+{
+    ::asc::std::terminate();
+}
+
+}  // namespace detail
 
 template <class T>
 CANN_ASC_STL_DETAIL_NUMERIC_API constexpr typename numeric_format_traits<T>::storage_type to_bits(T value) noexcept
@@ -44,7 +63,7 @@ CANN_ASC_STL_DETAIL_NUMERIC_API constexpr T from_bits(typename numeric_format_tr
 {
     if constexpr (numeric_format_traits<T>::format == numeric_format::int4) {
         if (bits > 15) {
-            asc::std::terminate();
+            detail::terminate_invalid_packed_element();
         }
     }
     return detail::numeric_access::make<numeric_format_traits<T>::format>(bits);
@@ -54,7 +73,7 @@ template <class Packed, asc::std::enable_if_t<(numeric_format_traits<Packed>::la
 CANN_ASC_STL_DETAIL_NUMERIC_API constexpr Packed pack_elements(asc::std::uint8_t low, asc::std::uint8_t high) noexcept
 {
     if (low > 15 || high > 15) {
-        asc::std::terminate();
+        detail::terminate_invalid_packed_element();
     }
     return asc::from_bits<Packed>(static_cast<asc::std::uint8_t>(low | (high << 4)));
 }
@@ -63,7 +82,7 @@ template <class Packed, asc::std::enable_if_t<(numeric_format_traits<Packed>::la
 CANN_ASC_STL_DETAIL_NUMERIC_API constexpr asc::std::uint8_t unpack_element(Packed value, unsigned index) noexcept
 {
     if (index > 1) {
-        asc::std::terminate();
+        detail::terminate_invalid_packed_element();
     }
     return static_cast<asc::std::uint8_t>((asc::to_bits(value) >> (index * 4)) & 15);
 }

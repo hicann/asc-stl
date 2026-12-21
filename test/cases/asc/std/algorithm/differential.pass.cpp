@@ -122,10 +122,13 @@ bool writes(Asc asc, Ref ref)
 
 #define WRITE(name, ...) \
     CHECK(writes(        \
-        [&](int* out) { return asc::std::name(__VA_ARGS__); }, [&](int* out) { return std::name(__VA_ARGS__); }))
+        [=](int* out) { return asc::std::name(__VA_ARGS__); }, [=](int* out) { return std::name(__VA_ARGS__); }))
 
 bool copy_and_order(const int* p, int count)
 {
+    // The destination starts one element past the guard at buffer.begin().
+    if (count < 0 || count >= static_cast<int>(buffer{}.size()))
+        return false;
     const int* e = p + count;
     const std::equal_to<int> eq;
     const std::less<int> less;
