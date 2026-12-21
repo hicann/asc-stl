@@ -26,6 +26,8 @@
 
 ## Description
 
+The integer result rounds down. For floating-point UB and register inputs see [sqrt](sqrt.md).
+
 Header: `<asc/cmath>`.
 
 Returns the exact floor square root r in T, satisfying the unbounded mathematical relation r² <= value < (r+1)².
@@ -41,7 +43,7 @@ template<class T>
 
 ## Parameters
 
-Parameter names, types and order are shown in the prototype. T is the integer input/result type; E is an independently selected exponent type, without usual arithmetic conversion with the base.
+value is a nonnegative integer.
 
 ## Return Value
 
@@ -51,7 +53,7 @@ Parameter names, types and order are shown in the prototype. T is the integer in
 
 The input is nonnegative. Zero and one return themselves. The maximum input has an exact integer result; neither square in the definition must fit in T. Floating-point sqrt followed by truncation is not the implementation contract.
 
-Integer templates accept only signed char, short, int, long, long long and their five unsigned counterparts, with at most 64 value/sign bits. Aliases follow their actual type. bool, plain/other character types, enums, floating types and low-precision wrappers are excluded by substitution. Binary operands have the same T; explicitly unify representable values before calling.
+Integer templates accept only signed char, short, int, long, long long and their five unsigned counterparts, with at most 64 value/sign bits. Aliases follow their actual type. bool, plain/other character types, enums, floating types and low-precision wrappers are excluded by substitution.
 
 A violated numerical precondition prevents constant evaluation. Define `ASC_ENABLE_ASSERTIONS` to terminate on a runtime violation. With checks off, the behavior of an invalid call is undefined. C++17/20 constexpr and noexcept are supported. Integer promotion does not change the T result. Available on Host, 950PR/950DT SIMT and ordinary SIMD scalar control code.
 

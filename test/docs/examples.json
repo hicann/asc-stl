@@ -3599,6 +3599,659 @@
     "mode": "host",
     "expression": "verify_example()"
   },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/abs.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/acos.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/acosh.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/asin.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/asinh.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/atan.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/atanh.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/ceil.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/cos.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/cosh.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/cyl_bessel_i0.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/erf.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/erfc.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/exp.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/floor.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/fractional_part.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/lgamma.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/log.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/log10.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/log2.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/rint.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/round.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/sin.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/sinh.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/sqrt.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/tan.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/tanh.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/trunc.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/fma.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/fmod.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/hypot.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/pow.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/isfinite.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/isinf.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/isnan.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/sincos_ub.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/unsigned_abs.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "expression": "verify_example()"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/round_down.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "expression": "verify_example()"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/integer_log10.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "expression": "verify_example()"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/ceil_integer_log10.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "expression": "verify_example()"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/mul_hi_signed.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "host",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "expression": "verify_example()"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/fixed_divisor.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/fixed_divisor_fixed_divisor.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/divide_by.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/remainder_by.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/fast_divide.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/integer_average.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/dot_accumulate.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simt",
+    "include_dirs": [
+      "experimental/include"
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/vector_value.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/vector_mask.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/next_mask.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/first_n_mask.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/mask_bits.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/mask_from_bits.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/with_mask.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/gather.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/scatter.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/load_vector.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/store_vector.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_cmath/load_interleaved_zero.md": {
+    "standards": [
+      17,
+      20
+    ],
+    "mode": "simd",
+    "include_dirs": [
+      "experimental/include"
+    ],
+    "sdk": "asc"
+  },
   "docs/zh/api/extension/bit_math_numeric_random/asc_numeric/add_overflow.md": {
     "standards": [
       17,

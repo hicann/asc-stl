@@ -26,6 +26,8 @@
 
 ## 功能说明
 
+本页描述标量指针输出。AIV 上两个 UB 输出视图的重载见 [sincos（UB）](sincos_ub.md)。
+
 头文件路径为：`<asc/cmath>`。
 
 输入角度单位为弧度，一次调用将正弦写入 sin_out、余弦写入 cos_out，返回 void。
@@ -56,7 +58,7 @@ void sincos(long double value, long double* sin_out, long double* cos_out) noexc
 
 没有整数/枚举模板；普通隐式转换按输出指针类型选择重载，整数可能舍入，bool对应0或1弧度，scoped enum须显式转换。低精度格式先显式转换到所需浮点类型。
 
-float: Host与950 SIMT，要求CANN的simt_api/math_functions.h提供sincosf；double仅Host，long double仅在标准层/Host配置提供该重载时开放。普通SIMD控制代码不提供标量sincos。
+`float` 重载支持 Host 和 950 纯 SIMT。普通有限输入分别调用 `asc::std::sin` 和 `asc::std::cos`。`double` 重载用于 Host，`long double` 还要求 Host 配置启用该类型。
 
 ## 调用示例
 

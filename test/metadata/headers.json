@@ -184,6 +184,26 @@
       "runtime_case": "asc/__collectives/block.h"
     },
     {
+      "target": "asc/__cmath/scalar.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__cmath/integer.h",
+        "asc/__cmath/operations.h",
+        "asc/__config",
+        "asc/std/__cmath/backend.h",
+        "asc/std/cmath"
+      ],
+      "semantic_case": "asc/cmath",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": false,
+        "hardware_runtime": false
+      }
+    },
+    {
       "target": "asc/__config",
       "visibility": "private",
       "dependencies": [
@@ -1135,11 +1155,8 @@
       "target": "asc/cmath",
       "visibility": "public",
       "dependencies": [
-        "asc/__cmath/integer.h",
-        "asc/__cmath/operations.h",
-        "asc/__config",
-        "asc/std/__cmath/backend.h",
-        "asc/std/cmath"
+        "asc/__cmath/scalar.h",
+        "asc/__config"
       ],
       "negative_cases": [
         "int128_excluded.fail.asc",

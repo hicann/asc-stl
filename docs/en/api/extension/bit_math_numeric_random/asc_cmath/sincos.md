@@ -26,6 +26,8 @@
 
 ## Description
 
+This page covers scalar pointer outputs. See [UB sincos](sincos_ub.md) for the AIV overload taking two output spans.
+
 Header: `<asc/cmath>`.
 
 Takes an angle in radians, writes its sine to sin_out and cosine to cos_out, and returns void.
@@ -56,7 +58,7 @@ Signed zero is preserved for sine, with cosine one. NaN or either infinity produ
 
 There is no integer/enum template. Ordinary conversions select the floating overload through the output pointer types; integer conversions may round, bool means zero or one radian, and scoped enums require explicit conversion. Convert low-precision formats explicitly first.
 
-float: Host and 950 SIMT with CANN simt_api/math_functions.h providing sincosf; double: Host only; long double: only when enabled by the Host/standard-layer configuration. No scalar sincos is provided in ordinary SIMD control code.
+The `float` overload supports Host and pure SIMT on the 950. For ordinary finite inputs it calls `asc::std::sin` and `asc::std::cos` separately. The `double` overload is for Host. The `long double` overload additionally requires Host support for that type.
 
 ## Example
 

@@ -26,6 +26,8 @@
 
 ## Description
 
+This scalar function uses exponentiation by squaring. For floating-point powers in UB see [pow](pow.md).
+
 Header: `<asc/cmath>`.
 
 Computes an exact nonnegative integer power, returning the base type T.
@@ -41,7 +43,7 @@ template<class T, class E>
 
 ## Parameters
 
-Parameter names, types and order are shown in the prototype. T is the integer input/result type; E is an independently selected exponent type, without usual arithmetic conversion with the base.
+`base` is the integer base of type `T`. `exponent` is a nonnegative integer of type `E`. The types are deduced independently. For example, `integer_pow(-2, 7u)` returns −128 as an `int`.
 
 ## Return Value
 
@@ -51,7 +53,7 @@ Parameter names, types and order are shown in the prototype. T is the integer in
 
 E is nonnegative and the final mathematical result is representable in T. Exponent zero returns one, including 0^0; positive powers of zero return zero. Base one stays one and base minus one follows exponent parity. Negative exponents and overflow violate the preconditions, including unsigned overflow. No unused final square invalidates an otherwise valid result.
 
-Integer templates accept only signed char, short, int, long, long long and their five unsigned counterparts, with at most 64 value/sign bits. Aliases follow their actual type. bool, plain/other character types, enums, floating types and low-precision wrappers are excluded by substitution. Binary operands have the same T; explicitly unify representable values before calling.
+Integer templates accept only signed char, short, int, long, long long and their five unsigned counterparts, with at most 64 value/sign bits. Aliases follow their actual type. bool, plain/other character types, enums, floating types and low-precision wrappers are excluded by substitution.
 
 A violated numerical precondition prevents constant evaluation. Define `ASC_ENABLE_ASSERTIONS` to terminate on a runtime violation. With checks off, the behavior of an invalid call is undefined. C++17/20 constexpr and noexcept are supported. Integer promotion does not change the T result. Available on Host, 950PR/950DT SIMT and ordinary SIMD scalar control code.
 

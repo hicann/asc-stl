@@ -26,6 +26,8 @@
 
 ## Description
 
+The baseline and experimental entries share the floor-quotient implementation.
+
 Header: `<asc/cmath>`.
 
 Returns the exact integer quotient rounded toward negative infinity, rather than C++ truncation toward zero.
@@ -41,7 +43,7 @@ template<class T>
 
 ## Parameters
 
-Parameter names, types and order are shown in the prototype. T is the integer input/result type; E is an independently selected exponent type, without usual arithmetic conversion with the base.
+a is the dividend and b is a nonzero divisor of the same type.
 
 ## Return Value
 
@@ -51,7 +53,7 @@ Parameter names, types and order are shown in the prototype. T is the integer in
 
 The divisor is nonzero and the final result is representable in T, including the minimum/-1 boundary. Exact division needs no adjustment.
 
-Integer templates accept only signed char, short, int, long, long long and their five unsigned counterparts, with at most 64 value/sign bits. Aliases follow their actual type. bool, plain/other character types, enums, floating types and low-precision wrappers are excluded by substitution. Binary operands have the same T; explicitly unify representable values before calling.
+Integer templates accept only signed char, short, int, long, long long and their five unsigned counterparts, with at most 64 value/sign bits. Aliases follow their actual type. bool, plain/other character types, enums, floating types and low-precision wrappers are excluded by substitution.
 
 A violated numerical precondition prevents constant evaluation. Define `ASC_ENABLE_ASSERTIONS` to terminate on a runtime violation. With checks off, the behavior of an invalid call is undefined. C++17/20 constexpr and noexcept are supported. Integer promotion does not change the T result. Available on Host, 950PR/950DT SIMT and ordinary SIMD scalar control code.
 
