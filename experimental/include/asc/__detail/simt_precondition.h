@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_EXPERIMENTAL_SIMT_PRECONDITION_H
-#define CANN_ASC_STL_EXPERIMENTAL_SIMT_PRECONDITION_H
+#ifndef asc_stl_lib_experimental_detail_simt_precondition_h
+#define asc_stl_lib_experimental_detail_simt_precondition_h
 
 #include <asc/__detail/precondition.h>
 
@@ -41,4 +41,4 @@ __simt_callee__ inline void simt_precondition_failed() noexcept
     CANN_ASC_STL_DETAIL_PRECONDITION(condition, message)
 #endif
 
-#endif  // CANN_ASC_STL_EXPERIMENTAL_SIMT_PRECONDITION_H
+#endif  // asc_stl_lib_experimental_detail_simt_precondition_h

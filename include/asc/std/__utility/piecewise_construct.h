@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_STD_DETAIL_PIECEWISE_CONSTRUCT_H
-#define CANN_ASC_STL_STD_DETAIL_PIECEWISE_CONSTRUCT_H
+#ifndef asc_stl_lib_guard_std_detail_utility_piecewise_construct_h
+#define asc_stl_lib_guard_std_detail_utility_piecewise_construct_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -39,4 +39,4 @@ inline constexpr piecewise_construct_t piecewise_construct{};
 
 CANN_ASC_STL_END_NAMESPACE
 
-#endif  // CANN_ASC_STL_STD_DETAIL_PIECEWISE_CONSTRUCT_H
+#endif  // asc_stl_lib_guard_std_detail_utility_piecewise_construct_h

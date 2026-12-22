@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_STD_DETAIL_FUNCTIONAL_BIND_FRONT_H
-#define CANN_ASC_STL_STD_DETAIL_FUNCTIONAL_BIND_FRONT_H
+#ifndef asc_stl_lib_guard_std_detail_functional_bind_front_h
+#define asc_stl_lib_guard_std_detail_functional_bind_front_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -69,4 +69,4 @@ CANN_ASC_STL_API constexpr auto bind_front(Fn&& function, Args&&... args) noexce
 
 CANN_ASC_STL_END_NAMESPACE
 
-#endif  // CANN_ASC_STL_STD_DETAIL_FUNCTIONAL_BIND_FRONT_H
+#endif  // asc_stl_lib_guard_std_detail_functional_bind_front_h

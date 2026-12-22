@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 from pathlib import Path
 
 
@@ -39,11 +40,11 @@ SHARED_ROOTS = {
 }
 
 SYSTEM_HEADER_BLOCK = [
-    "#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)",
+    "#if defined(asc_stl_lib_detail_implicit_system_header_gcc)",
     "#pragma GCC system_header",
-    "#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)",
+    "#elif defined(asc_stl_lib_detail_implicit_system_header_clang)",
     "#pragma clang system_header",
-    "#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)",
+    "#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)",
     "#pragma system_header",
     "#endif",
 ]
@@ -81,8 +82,8 @@ def audit_guard(lines: list[str]) -> tuple[str | None, list[str]]:
     guard = lines[guard_index][len("#ifndef "):].strip()
     if not guard:
         return None, [f"line {guard_index + 1}: #ifndef guard is missing its macro name"]
-    if not guard.startswith("CANN_ASC_STL_"):
-        errors.append(f"guard lacks CANN_ASC_STL_ prefix: {guard}")
+    if not re.fullmatch(r"asc_stl_lib_guard_[a-z0-9]+(?:_[a-z0-9]+)*", guard):
+        errors.append(f"invalid asc_stl_lib_guard_ name: {guard}")
     define_index = guard_index + 1
     if define_index >= len(lines) or lines[define_index] != f"#define {guard}":
         errors.append("guard #define does not immediately match #ifndef")

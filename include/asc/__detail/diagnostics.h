@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_DIAGNOSTICS_H
-#define CANN_ASC_STL_DETAIL_DIAGNOSTICS_H
+#ifndef asc_stl_lib_guard_detail_diagnostics_h
+#define asc_stl_lib_guard_detail_diagnostics_h
 
 #define CANN_ASC_STL_DETAIL_PRAGMA_IMPL(value) _Pragma(#value)
 #define CANN_ASC_STL_DETAIL_PRAGMA(value) CANN_ASC_STL_DETAIL_PRAGMA_IMPL(value)
@@ -38,4 +38,4 @@
 #define CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE(option)
 #endif
 
-#endif  // CANN_ASC_STL_DETAIL_DIAGNOSTICS_H
+#endif  // asc_stl_lib_guard_detail_diagnostics_h

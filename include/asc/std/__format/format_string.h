@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD___FORMAT_FORMAT_STRING_H
-#define CANN_ASC_STL_ASC_STD___FORMAT_FORMAT_STRING_H
+#ifndef asc_stl_lib_guard_std_detail_format_format_string_h
+#define asc_stl_lib_guard_std_detail_format_format_string_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -148,4 +148,4 @@ using format_string = basic_format_string<char, type_identity_t<Args>...>;
 
 CANN_ASC_STL_END_NAMESPACE
 
-#endif  // CANN_ASC_STL_ASC_STD___FORMAT_FORMAT_STRING_H
+#endif  // asc_stl_lib_guard_std_detail_format_format_string_h

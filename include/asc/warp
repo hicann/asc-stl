@@ -2,17 +2,17 @@
  * Copyright 2026 湖北多样性算力应用创新研究院 (Hubei Institute for Heterogeneous Computing Applications)
  * Licensed under the Apache License, Version 2.0 (the "License");
  */
-#ifndef CANN_ASC_STL_ASC_WARP
-#define CANN_ASC_STL_ASC_WARP
+#ifndef asc_stl_lib_guard_warp
+#define asc_stl_lib_guard_warp
 
 #include <asc/__detail/precondition.h>
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -291,4 +291,4 @@ CANN_ASC_STL_WARP_REDUCE_OVERLOADS(float)
 #endif
 }  // namespace asc
 
-#endif  // CANN_ASC_STL_ASC_WARP
+#endif  // asc_stl_lib_guard_warp

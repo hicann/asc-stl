@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD_CISO646
-#define CANN_ASC_STL_ASC_STD_CISO646
+#ifndef asc_stl_lib_guard_std_ciso646
+#define asc_stl_lib_guard_std_ciso646
 
 // Deliberate empty tombstone: <ciso646> is deprecated by [depr.c.headers]
 // and has no effect in C++ (the alternative operator spellings are core
@@ -23,12 +23,12 @@
 // with deliberately zero registered names.
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
-#endif  // CANN_ASC_STL_ASC_STD_CISO646
+#endif  // asc_stl_lib_guard_std_ciso646

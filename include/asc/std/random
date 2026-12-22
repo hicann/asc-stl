@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD_RANDOM
-#define CANN_ASC_STL_ASC_STD_RANDOM
+#ifndef asc_stl_lib_guard_std_random
+#define asc_stl_lib_guard_std_random
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -34,4 +34,4 @@
 #include <asc/std/__random/uniform_real_distribution.h>
 #include <asc/std/version>
 
-#endif  // CANN_ASC_STL_ASC_STD_RANDOM
+#endif  // asc_stl_lib_guard_std_random

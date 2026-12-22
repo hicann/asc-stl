@@ -14,8 +14,18 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_COMPILER_H
-#define CANN_ASC_STL_DETAIL_COMPILER_H
+#ifndef asc_stl_lib_guard_detail_compiler_h
+#define asc_stl_lib_guard_detail_compiler_h
+
+#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#error "Use asc_stl_lib_detail_implicit_system_header_gcc instead"
+#endif
+#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#error "Use asc_stl_lib_detail_implicit_system_header_clang instead"
+#endif
+#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#error "Use asc_stl_lib_detail_implicit_system_header_msvc instead"
+#endif
 
 // Compiler identity is additive, not exclusive: more than one of the flags
 // below can be 1 at the same time. The legal combinations and the checking
@@ -101,4 +111,4 @@
 #define CANN_ASC_STL_DETAIL_HAS_DEVICE_HEAP() 0
 #endif
 
-#endif  // CANN_ASC_STL_DETAIL_COMPILER_H
+#endif  // asc_stl_lib_guard_detail_compiler_h

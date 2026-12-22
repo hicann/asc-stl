@@ -38,7 +38,7 @@ SHARED_ROOTS = {
     "asc/__detail/visibility.h",
 }
 
-SYSTEM_HEADER_START = "#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)"
+SYSTEM_HEADER_START = "#if defined(asc_stl_lib_detail_implicit_system_header_gcc)"
 
 
 def validate_system_header_contract(include_root: Path, header: str) -> None:
@@ -92,7 +92,7 @@ def check_header(
         suffix = standard.replace("+", "x")
         compiler.compile(standard, source, root / f"header_{index}_{suffix}.o", [])
         if header not in SHARED_ROOTS:
-            definitions = ["CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC=1"]
+            definitions = ["asc_stl_lib_detail_implicit_system_header_gcc=1"]
             compiler.compile(standard, source, root / f"system_{index}_{suffix}.o", definitions)
 
 

@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC___NUMERIC_CHECKED_H
-#define CANN_ASC_STL_ASC___NUMERIC_CHECKED_H
+#ifndef asc_stl_lib_guard_detail_numeric_checked_h
+#define asc_stl_lib_guard_detail_numeric_checked_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -243,4 +243,4 @@ CANN_ASC_STL_API constexpr overflow_result<T> saturating_div_impl(T left, T righ
 // Local gate macro, undefined again to keep the macro surface clean.
 #undef CANN_ASC_STL_DETAIL_CHECKED_HOST_BUILTINS
 
-#endif  // CANN_ASC_STL_ASC___NUMERIC_CHECKED_H
+#endif  // asc_stl_lib_guard_detail_numeric_checked_h

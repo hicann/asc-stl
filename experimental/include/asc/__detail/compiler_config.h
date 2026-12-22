@@ -20,15 +20,15 @@
 #include <asc/__config>
 
 // Forward the standard layer's compiler settings to the experimental headers.
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC) && \
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc) && \
     !defined(asc_stl_lib_experimental_detail_implicit_system_header_gcc)
 #define asc_stl_lib_experimental_detail_implicit_system_header_gcc 1
 #endif
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG) && \
+#if defined(asc_stl_lib_detail_implicit_system_header_clang) && \
     !defined(asc_stl_lib_experimental_detail_implicit_system_header_clang)
 #define asc_stl_lib_experimental_detail_implicit_system_header_clang 1
 #endif
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC) && \
+#if defined(asc_stl_lib_detail_implicit_system_header_msvc) && \
     !defined(asc_stl_lib_experimental_detail_implicit_system_header_msvc)
 #define asc_stl_lib_experimental_detail_implicit_system_header_msvc 1
 #endif

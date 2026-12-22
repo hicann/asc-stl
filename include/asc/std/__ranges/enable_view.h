@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD___RANGES_ENABLE_VIEW_H
-#define CANN_ASC_STL_ASC_STD___RANGES_ENABLE_VIEW_H
+#ifndef asc_stl_lib_guard_std_detail_ranges_enable_view_h
+#define asc_stl_lib_guard_std_detail_ranges_enable_view_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -79,8 +79,8 @@ inline constexpr bool enable_view = __enable_view<T>::value || __has_view_interf
 // the forward declaration; skip it while in the middle of the concepts.h include
 // chain (the concept names used in its body are not visible yet) — in that case
 // downstream code includes view_interface.h directly, as usual.
-#ifndef CANN_ASC_STL_ASC_STD___RANGES_CONCEPTS_H
+#ifndef asc_stl_lib_guard_std_detail_ranges_concepts_h
 #include <asc/std/__ranges/view_interface.h>
 #endif
 
-#endif  // CANN_ASC_STL_ASC_STD___RANGES_ENABLE_VIEW_H
+#endif  // asc_stl_lib_guard_std_detail_ranges_enable_view_h

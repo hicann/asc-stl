@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC___NUMERIC_TYPES_CONVERSION_H
-#define CANN_ASC_STL_ASC___NUMERIC_TYPES_CONVERSION_H
+#ifndef asc_stl_lib_guard_detail_numeric_types_conversion_h
+#define asc_stl_lib_guard_detail_numeric_types_conversion_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -235,4 +235,4 @@ CANN_ASC_STL_DETAIL_NUMERIC_API To numeric_convert(From value) noexcept
 
 }  // namespace asc
 
-#endif  // CANN_ASC_STL_ASC___NUMERIC_TYPES_CONVERSION_H
+#endif  // asc_stl_lib_guard_detail_numeric_types_conversion_h

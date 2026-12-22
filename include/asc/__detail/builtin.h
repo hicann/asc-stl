@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_BUILTIN_H
-#define CANN_ASC_STL_DETAIL_BUILTIN_H
+#ifndef asc_stl_lib_guard_detail_builtin_h
+#define asc_stl_lib_guard_detail_builtin_h
 
 #if defined(__has_builtin)
 #define CANN_ASC_STL_DETAIL_HAS_BUILTIN(builtin) __has_builtin(builtin)
@@ -92,4 +92,4 @@ extern "C" void abort();
 #define CANN_ASC_STL_DETAIL_BUILTIN_COLUMN() 0
 #endif
 
-#endif  // CANN_ASC_STL_DETAIL_BUILTIN_H
+#endif  // asc_stl_lib_guard_detail_builtin_h

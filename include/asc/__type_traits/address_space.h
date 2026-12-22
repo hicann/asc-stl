@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC___TYPE_TRAITS_ADDRESS_SPACE_H
-#define CANN_ASC_STL_ASC___TYPE_TRAITS_ADDRESS_SPACE_H
+#ifndef asc_stl_lib_guard_detail_type_traits_address_space_h
+#define asc_stl_lib_guard_detail_type_traits_address_space_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -61,4 +61,4 @@ using normalized_native_pointer_space = native_pointer_space<asc::std::remove_cv
 }  // namespace detail
 }  // namespace asc
 
-#endif  // CANN_ASC_STL_ASC___TYPE_TRAITS_ADDRESS_SPACE_H
+#endif  // asc_stl_lib_guard_detail_type_traits_address_space_h

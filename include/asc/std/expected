@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD_EXPECTED
-#define CANN_ASC_STL_ASC_STD_EXPECTED
+#ifndef asc_stl_lib_guard_std_expected
+#define asc_stl_lib_guard_std_expected
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -38,4 +38,4 @@
 #include <asc/std/__fwd/unexpected.h>
 #include <asc/std/version>
 
-#endif  // CANN_ASC_STL_ASC_STD_EXPECTED
+#endif  // asc_stl_lib_guard_std_expected

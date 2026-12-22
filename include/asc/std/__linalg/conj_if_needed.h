@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD___LINALG_CONJ_IF_NEEDED_H
-#define CANN_ASC_STL_ASC_STD___LINALG_CONJ_IF_NEEDED_H
+#ifndef asc_stl_lib_guard_std_detail_linalg_conj_if_needed_h
+#define asc_stl_lib_guard_std_detail_linalg_conj_if_needed_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -78,4 +78,4 @@ inline constexpr __conj_if_needed::__conj_if_needed conj_if_needed{};
 
 }  // namespace asc::std::linalg
 
-#endif  // CANN_ASC_STL_ASC_STD___LINALG_CONJ_IF_NEEDED_H
+#endif  // asc_stl_lib_guard_std_detail_linalg_conj_if_needed_h

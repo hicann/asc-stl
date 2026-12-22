@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD___CHARCONV_FROM_CHARS_H
-#define CANN_ASC_STL_ASC_STD___CHARCONV_FROM_CHARS_H
+#ifndef asc_stl_lib_guard_std_detail_charconv_from_chars_h
+#define asc_stl_lib_guard_std_detail_charconv_from_chars_h
 
 #include <asc/__detail/assert.h>
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -52,7 +52,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // presence flag); when this header is compiled standalone, the same
 // definition is inlined behind a shared guard, shared by the two __charconv
 // sub-headers to avoid redefinition.
-#if !defined(CANN_ASC_STL_ASC_STD_CHARCONV) && !defined(CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED)
+#if !defined(asc_stl_lib_guard_std_charconv) && !defined(CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED)
 #define CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED
 // The enumeration values are decoupled from the host standard library; host
 // and device compilations share the same stable representation.
@@ -100,7 +100,7 @@ CANN_ASC_STL_API constexpr chars_format& operator^=(chars_format& lhs, chars_for
     lhs = lhs ^ rhs;
     return lhs;
 }
-#endif  // !CANN_ASC_STL_ASC_STD_CHARCONV && !CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED
+#endif  // !asc_stl_lib_guard_std_charconv && !CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED
 
 namespace __charconv_detail {
 
@@ -199,7 +199,7 @@ CANN_ASC_STL_API constexpr from_chars_result from_chars(
 // on chars_format above and is declared only when this header is compiled
 // standalone (facade absent); the floating-point overloads are not yet
 // provided through <asc/std/charconv>.
-#if !defined(CANN_ASC_STL_ASC_STD_CHARCONV)
+#if !defined(asc_stl_lib_guard_std_charconv)
 template <class T, enable_if_t<is_floating_point_v<T>, int> = 0>
 CANN_ASC_STL_API constexpr from_chars_result from_chars(
     const char* first, const char* last, T& value, chars_format fmt = chars_format::general) noexcept
@@ -211,8 +211,8 @@ CANN_ASC_STL_API constexpr from_chars_result from_chars(
     (void)fmt;
     return {};
 }
-#endif  // !CANN_ASC_STL_ASC_STD_CHARCONV
+#endif  // !asc_stl_lib_guard_std_charconv
 
 CANN_ASC_STL_END_NAMESPACE
 
-#endif  // CANN_ASC_STL_ASC_STD___CHARCONV_FROM_CHARS_H
+#endif  // asc_stl_lib_guard_std_detail_charconv_from_chars_h

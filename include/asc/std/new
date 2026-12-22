@@ -14,20 +14,20 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD_NEW
-#define CANN_ASC_STL_ASC_STD_NEW
+#ifndef asc_stl_lib_guard_std_new
+#define asc_stl_lib_guard_std_new
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
 #include <asc/std/__new/nonallocating_new.h>
 #include <asc/std/version>
 
-#endif  // CANN_ASC_STL_ASC_STD_NEW
+#endif  // asc_stl_lib_guard_std_new

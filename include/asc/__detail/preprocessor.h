@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_PREPROCESSOR_H
-#define CANN_ASC_STL_DETAIL_PREPROCESSOR_H
+#ifndef asc_stl_lib_guard_detail_preprocessor_h
+#define asc_stl_lib_guard_detail_preprocessor_h
 
 // Reserved preprocessing vocabulary. Nothing inside the library consumes
 // these helpers yet - they are the designated spelling for any future
@@ -31,4 +31,4 @@
 #define CANN_ASC_STL_DETAIL_PP_EMPTY()
 #define CANN_ASC_STL_DETAIL_PP_COMMA() ,
 
-#endif  // CANN_ASC_STL_DETAIL_PREPROCESSOR_H
+#endif  // asc_stl_lib_guard_detail_preprocessor_h

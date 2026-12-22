@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD___SYSTEM_ERROR_ERRC_H
-#define CANN_ASC_STL_ASC_STD___SYSTEM_ERROR_ERRC_H
+#ifndef asc_stl_lib_guard_std_detail_system_error_errc_h
+#define asc_stl_lib_guard_std_detail_system_error_errc_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -41,4 +41,4 @@ enum class errc { invalid_argument = 22, result_out_of_range = 34, value_too_lar
 
 CANN_ASC_STL_END_NAMESPACE
 
-#endif  // CANN_ASC_STL_ASC_STD___SYSTEM_ERROR_ERRC_H
+#endif  // asc_stl_lib_guard_std_detail_system_error_errc_h

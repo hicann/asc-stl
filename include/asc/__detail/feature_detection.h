@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_FEATURE_DETECTION_H
-#define CANN_ASC_STL_DETAIL_FEATURE_DETECTION_H
+#ifndef asc_stl_lib_guard_detail_feature_detection_h
+#define asc_stl_lib_guard_detail_feature_detection_h
 
 #if defined(_MSVC_LANG)
 #define CANN_ASC_STL_DETAIL_CPLUSPLUS _MSVC_LANG
@@ -92,4 +92,4 @@
 #define CANN_ASC_STL_DETAIL_HAS_MULTIDIMENSIONAL_SUBSCRIPT() 0
 #endif
 
-#endif  // CANN_ASC_STL_DETAIL_FEATURE_DETECTION_H
+#endif  // asc_stl_lib_guard_detail_feature_detection_h

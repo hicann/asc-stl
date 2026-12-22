@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_WORK_QUEUE
-#define CANN_ASC_STL_ASC_WORK_QUEUE
+#ifndef asc_stl_lib_guard_work_queue
+#define asc_stl_lib_guard_work_queue
 
 #include <asc/__detail/precondition.h>
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -220,4 +220,4 @@ CANN_ASC_STL_API bool acquire_work(
 
 }  // namespace asc
 
-#endif  // CANN_ASC_STL_ASC_WORK_QUEUE
+#endif  // asc_stl_lib_guard_work_queue

@@ -13,16 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef CANN_ASC_STL_ASC_STD_LIMITS
-#define CANN_ASC_STL_ASC_STD_LIMITS
+#ifndef asc_stl_lib_guard_std_limits
+#define asc_stl_lib_guard_std_limits
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -32,4 +32,4 @@
 
 // Public aggregation Header.
 
-#endif  // CANN_ASC_STL_ASC_STD_LIMITS
+#endif  // asc_stl_lib_guard_std_limits

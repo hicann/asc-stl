@@ -48,7 +48,7 @@ def main() -> int:
             if token in text:
                 violations.append(f"{relative}: forbidden token {token}")
         first_guard = next((line.split(maxsplit=1)[1] for line in text.splitlines() if line.startswith("#ifndef ")), "")
-        if not first_guard.startswith("CANN_ASC_STL_"):
+        if not re.fullmatch(r"asc_stl_lib_guard_[a-z0-9]+(?:_[a-z0-9]+)*", first_guard):
             violations.append(f"{relative}: invalid include guard {first_guard!r}")
         if first_guard in guards:
             violations.append(f"{relative}: duplicate include guard also used by {guards[first_guard]}")

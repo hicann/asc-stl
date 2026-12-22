@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC___ALGORITHM_FRONTEND_H
-#define CANN_ASC_STL_ASC___ALGORITHM_FRONTEND_H
+#ifndef asc_stl_lib_guard_detail_algorithm_frontend_h
+#define asc_stl_lib_guard_detail_algorithm_frontend_h
 
 #include <asc/__detail/precondition.h>
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -787,4 +787,4 @@ CANN_ASC_STL_HOST_API execution_status unique_copy(device_policy policy, Input f
 }  // namespace asc::parallel
 #endif
 
-#endif  // CANN_ASC_STL_ASC___ALGORITHM_FRONTEND_H
+#endif  // asc_stl_lib_guard_detail_algorithm_frontend_h

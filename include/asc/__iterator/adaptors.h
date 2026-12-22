@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC___ITERATOR_ADAPTORS_H
-#define CANN_ASC_STL_ASC___ITERATOR_ADAPTORS_H
+#ifndef asc_stl_lib_guard_detail_iterator_adaptors_h
+#define asc_stl_lib_guard_detail_iterator_adaptors_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -67,4 +67,4 @@ CANN_ASC_STL_API constexpr __PTRDIFF_TYPE__ adaptor_remaining(
 
 }  // namespace asc::detail
 
-#endif  // CANN_ASC_STL_ASC___ITERATOR_ADAPTORS_H
+#endif  // asc_stl_lib_guard_detail_iterator_adaptors_h

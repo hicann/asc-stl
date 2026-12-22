@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_VISIBILITY_H
-#define CANN_ASC_STL_DETAIL_VISIBILITY_H
+#ifndef asc_stl_lib_guard_detail_visibility_h
+#define asc_stl_lib_guard_detail_visibility_h
 
 // Visibility policy: every library-internal symbol carries VISIBILITY_HIDDEN
 // (via the CANN_ASC_STL_*_API macros) so nothing leaks from an embedding TU;
@@ -37,4 +37,4 @@
 #define CANN_ASC_STL_DETAIL_VISIBILITY_DEFAULT
 #endif
 
-#endif  // CANN_ASC_STL_DETAIL_VISIBILITY_H
+#endif  // asc_stl_lib_guard_detail_visibility_h

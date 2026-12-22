@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_EXECUTION_SPACE_H
-#define CANN_ASC_STL_DETAIL_EXECUTION_SPACE_H
+#ifndef asc_stl_lib_guard_detail_execution_space_h
+#define asc_stl_lib_guard_detail_execution_space_h
 
 // Design decision (do not "fix"): under CCE the whole translation unit is
 // treated as a device compilation (DEVICE_COMPILATION() == 1) even for its
@@ -63,4 +63,4 @@
 #define ASC_SIMT_UBUF
 #endif
 
-#endif  // CANN_ASC_STL_DETAIL_EXECUTION_SPACE_H
+#endif  // asc_stl_lib_guard_detail_execution_space_h

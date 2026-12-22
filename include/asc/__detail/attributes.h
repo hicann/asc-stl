@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DETAIL_ATTRIBUTES_H
-#define CANN_ASC_STL_DETAIL_ATTRIBUTES_H
+#ifndef asc_stl_lib_guard_detail_attributes_h
+#define asc_stl_lib_guard_detail_attributes_h
 
 #if defined(__has_attribute)
 #define CANN_ASC_STL_DETAIL_HAS_ATTRIBUTE(attribute) __has_attribute(attribute)
@@ -66,4 +66,4 @@
 #define CANN_ASC_STL_DETAIL_NO_INLINE
 #endif
 
-#endif  // CANN_ASC_STL_DETAIL_ATTRIBUTES_H
+#endif  // asc_stl_lib_guard_detail_attributes_h

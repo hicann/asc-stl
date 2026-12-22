@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD___UTILITY_AUTO_CAST_H
-#define CANN_ASC_STL_ASC_STD___UTILITY_AUTO_CAST_H
+#ifndef asc_stl_lib_guard_std_detail_utility_auto_cast_h
+#define asc_stl_lib_guard_std_detail_utility_auto_cast_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -31,4 +31,4 @@
 
 #define CANN_ASC_STL_DETAIL_AUTO_CAST(expression) static_cast<::asc::std::decay_t<decltype((expression))>>(expression)
 
-#endif  // CANN_ASC_STL_ASC_STD___UTILITY_AUTO_CAST_H
+#endif  // asc_stl_lib_guard_std_detail_utility_auto_cast_h

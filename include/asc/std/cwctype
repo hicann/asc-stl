@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD_CWCTYPE
-#define CANN_ASC_STL_ASC_STD_CWCTYPE
+#ifndef asc_stl_lib_guard_std_cwctype
+#define asc_stl_lib_guard_std_cwctype
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -36,4 +36,4 @@
 #define WEOF (static_cast<asc::std::wint_t>(-1))
 #endif
 
-#endif  // CANN_ASC_STL_ASC_STD_CWCTYPE
+#endif  // asc_stl_lib_guard_std_cwctype

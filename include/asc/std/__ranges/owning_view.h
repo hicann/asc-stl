@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_ASC_STD___RANGES_OWNING_VIEW_H
-#define CANN_ASC_STL_ASC_STD___RANGES_OWNING_VIEW_H
+#ifndef asc_stl_lib_guard_std_detail_ranges_owning_view_h
+#define asc_stl_lib_guard_std_detail_ranges_owning_view_h
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -168,4 +168,4 @@ template <class R>
 inline constexpr bool enable_borrowed_range<owning_view<R>> = enable_borrowed_range<R>;
 }  // namespace asc::std::ranges
 
-#endif  // CANN_ASC_STL_ASC_STD___RANGES_OWNING_VIEW_H
+#endif  // asc_stl_lib_guard_std_detail_ranges_owning_view_h
