@@ -125,12 +125,12 @@ union __expected_union_t {
     {}
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_union_t(__expected_construct_from_invoke_tag, in_place_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<T, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __val_(::asc::std::invoke(::asc::std::forward<Fun>(fun), ::asc::std::forward<Args>(args)...))
     {}
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_union_t(__expected_construct_from_invoke_tag, unexpect_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<E, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __unex_(::asc::std::invoke(::asc::std::forward<Fun>(fun), ::asc::std::forward<Args>(args)...))
     {}
 
@@ -139,8 +139,10 @@ union __expected_union_t {
     {}
 
     CANN_ASC_STL_NO_UNIQUE_ADDRESS __empty_cpo __empty_;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS T __val_;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS E __unex_;
+    // The active member must not be a potentially overlapping subobject:
+    // transform constructs its prvalue result here without a copy or move.
+    T __val_;
+    E __unex_;
 };
 
 template <class T, class E>
@@ -170,18 +172,20 @@ union __expected_union_t<T, E, true> {
     {}
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_union_t(__expected_construct_from_invoke_tag, in_place_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<T, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __val_(::asc::std::invoke(::asc::std::forward<Fun>(fun), ::asc::std::forward<Args>(args)...))
     {}
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_union_t(__expected_construct_from_invoke_tag, unexpect_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<E, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __unex_(::asc::std::invoke(::asc::std::forward<Fun>(fun), ::asc::std::forward<Args>(args)...))
     {}
 
     CANN_ASC_STL_NO_UNIQUE_ADDRESS __empty_cpo __empty_;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS T __val_;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS E __unex_;
+    // The active member must not be a potentially overlapping subobject:
+    // transform constructs its prvalue result here without a copy or move.
+    T __val_;
+    E __unex_;
 };
 
 template <class T, class E, bool = is_trivially_destructible_v<T>, bool = is_trivially_destructible_v<E>>
@@ -213,14 +217,14 @@ struct __expected_destruct<T, E, false, false> {
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, in_place_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<T, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, in_place_t{}, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...)
     {}
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, unexpect_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<E, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, unexpect, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...),
           __has_val_(false)
@@ -261,14 +265,14 @@ struct __expected_destruct<T, E, true, false> {
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, in_place_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<T, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, in_place_t{}, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...)
     {}
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, unexpect_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<E, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, unexpect, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...),
           __has_val_(false)
@@ -307,14 +311,14 @@ struct __expected_destruct<T, E, false, true> {
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, in_place_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<T, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, in_place_t{}, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...)
     {}
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, unexpect_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<E, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, unexpect, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...),
           __has_val_(false)
@@ -353,14 +357,14 @@ struct __expected_destruct<T, E, true, true> {
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, in_place_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<T, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, in_place_t{}, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...)
     {}
 
     template <class Fun, class... Args>
     CANN_ASC_STL_API constexpr __expected_destruct(__expected_construct_from_invoke_tag, unexpect_t, Fun&& fun,
-        Args&&... args) noexcept(is_nothrow_constructible_v<E, invoke_result_t<Fun, Args...>>)
+        Args&&... args) noexcept(is_nothrow_invocable_v<Fun, Args...>)
         : __union_(__expected_construct_from_invoke_tag{}, unexpect, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...),
           __has_val_(false)

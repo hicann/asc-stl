@@ -62,9 +62,11 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/is_swappable.h>
 #include <asc/std/__type_traits/make_const_lvalue_ref.h>
+#include <asc/std/__type_traits/nat.h>
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/piecewise_construct.h>
+#include <asc/std/__utility/swap.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -105,8 +107,24 @@ struct pair {
 
     pair(const pair&) = default;
     pair(pair&&) = default;
-    pair& operator=(const pair&) = default;
-    pair& operator=(pair&&) = default;
+    // Reference members assign through their bindings. A defaulted assignment
+    // would be deleted even when both referred-to objects are assignable.
+    CANN_ASC_STL_API constexpr pair& operator=(
+        conditional_t<is_copy_assignable_v<T1> && is_copy_assignable_v<T2>, const pair&, const __nat&>
+            other) noexcept(is_nothrow_copy_assignable_v<T1> && is_nothrow_copy_assignable_v<T2>)
+    {
+        first = other.first;
+        second = other.second;
+        return *this;
+    }
+    CANN_ASC_STL_API constexpr pair&
+    operator=(conditional_t<is_move_assignable_v<T1> && is_move_assignable_v<T2>, pair&&, __nat&&> other) noexcept(
+        is_nothrow_move_assignable_v<T1> && is_nothrow_move_assignable_v<T2>)
+    {
+        first = ::asc::std::forward<T1>(other.first);
+        second = ::asc::std::forward<T2>(other.second);
+        return *this;
+    }
 
     template <class U1 = T1, class U2 = T2,
         enable_if_t<is_constructible_v<T1, U1&&> && is_constructible_v<T2, U2&&> && is_convertible_v<U1&&, T1> &&
@@ -136,7 +154,7 @@ struct pair {
         enable_if_t<is_constructible_v<T1, const U1&&> && is_constructible_v<T2, const U2&&>, int> = 0>
     CANN_ASC_STL_API constexpr pair(const pair<U1, U2>&& other) noexcept(
         is_nothrow_constructible_v<T1, const U1&&> && is_nothrow_constructible_v<T2, const U2&&>)
-        : first(::asc::std::move(other.first)), second(::asc::std::move(other.second))
+        : first(::asc::std::forward<const U1>(other.first)), second(::asc::std::forward<const U2>(other.second))
     {}
 
     template <class PairLike, enable_if_t<__use_pair_like_overload<remove_cvref_t<PairLike>>, int> = 0,
@@ -220,11 +238,11 @@ struct pair {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr void swap(pair& other) noexcept(is_nothrow_move_constructible_v<T1> &&
-        is_nothrow_move_assignable_v<T1> && is_nothrow_move_constructible_v<T2> && is_nothrow_move_assignable_v<T2>)
+    CANN_ASC_STL_API constexpr void swap(pair& other) noexcept(is_nothrow_swappable_v<T1> && is_nothrow_swappable_v<T2>)
     {
-        ::asc::std::swap(first, other.first);
-        ::asc::std::swap(second, other.second);
+        using ::asc::std::swap;
+        swap(first, other.first);
+        swap(second, other.second);
     }
 
 private:
@@ -236,6 +254,12 @@ private:
         : first(::asc::std::get<I1>(::asc::std::move(left))...), second(::asc::std::get<I2>(::asc::std::move(right))...)
     {}
 };
+
+template <class T1, class T2, enable_if_t<is_swappable_v<T1> && is_swappable_v<T2>, int> = 0>
+CANN_ASC_STL_API constexpr void swap(pair<T1, T2>& left, pair<T1, T2>& right) noexcept(noexcept(left.swap(right)))
+{
+    left.swap(right);
+}
 
 template <class T1, class T2>
 pair(T1, T2) -> pair<T1, T2>;
@@ -294,12 +318,12 @@ CANN_ASC_STL_API constexpr const tuple_element_t<Index, pair<T1, T2>>& get(const
 template <size_t Index, class T1, class T2>
 CANN_ASC_STL_API constexpr tuple_element_t<Index, pair<T1, T2>>&& get(pair<T1, T2>&& value) noexcept
 {
-    return ::asc::std::move(::asc::std::get<Index>(value));
+    return ::asc::std::forward<tuple_element_t<Index, pair<T1, T2>>>(::asc::std::get<Index>(value));
 }
 template <size_t Index, class T1, class T2>
 CANN_ASC_STL_API constexpr const tuple_element_t<Index, pair<T1, T2>>&& get(const pair<T1, T2>&& value) noexcept
 {
-    return ::asc::std::move(::asc::std::get<Index>(value));
+    return ::asc::std::forward<const tuple_element_t<Index, pair<T1, T2>>>(::asc::std::get<Index>(value));
 }
 
 template <class T, class U>
@@ -315,12 +339,12 @@ CANN_ASC_STL_API constexpr const T& get(const pair<T, U>& value) noexcept
 template <class T, class U>
 CANN_ASC_STL_API constexpr T&& get(pair<T, U>&& value) noexcept
 {
-    return ::asc::std::move(value.first);
+    return ::asc::std::forward<T>(value.first);
 }
 template <class T, class U>
 CANN_ASC_STL_API constexpr const T&& get(const pair<T, U>&& value) noexcept
 {
-    return ::asc::std::move(value.first);
+    return ::asc::std::forward<const T>(value.first);
 }
 template <class T, class U>
 CANN_ASC_STL_API constexpr T& get(pair<U, T>& value) noexcept
@@ -335,12 +359,12 @@ CANN_ASC_STL_API constexpr const T& get(const pair<U, T>& value) noexcept
 template <class T, class U>
 CANN_ASC_STL_API constexpr T&& get(pair<U, T>&& value) noexcept
 {
-    return ::asc::std::move(value.second);  // NOLINT(build/include_what_you_use)
+    return ::asc::std::forward<T>(value.second);  // NOLINT(build/include_what_you_use)
 }
 template <class T, class U>
 CANN_ASC_STL_API constexpr const T&& get(const pair<U, T>&& value) noexcept
 {
-    return ::asc::std::move(value.second);  // NOLINT(build/include_what_you_use)
+    return ::asc::std::forward<const T>(value.second);  // NOLINT(build/include_what_you_use)
 }
 
 CANN_ASC_STL_END_NAMESPACE

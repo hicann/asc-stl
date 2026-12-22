@@ -76,6 +76,11 @@ struct __deref_move<T, false> {
     }
 };
 
+// Adaptors specialize this fallback to forward iter_move to their base.
+// A free iter_move in this namespace would collide with the customization-point object.
+template <class T, class Iterator = remove_cvref_t<T>, class = void>
+struct __fallback_move : __deref_move<T> {};
+
 template <class T, bool = __has_adl_iter_move<T&&>::value, class = void>
 struct __dispatch {};
 
@@ -90,10 +95,10 @@ struct __dispatch<T, true> {
 
 template <class T>
 struct __dispatch<T, false, void_t<decltype(*::asc::std::declval<T&&>())>> {
-    CANN_ASC_STL_API static constexpr auto call(T&& value) noexcept(noexcept(__deref_move<T&&>::call(
-        ::asc::std::forward<T>(value)))) -> decltype(__deref_move<T&&>::call(::asc::std::forward<T>(value)))
+    CANN_ASC_STL_API static constexpr auto call(T&& value) noexcept(noexcept(__fallback_move<T&&>::call(
+        ::asc::std::forward<T>(value)))) -> decltype(__fallback_move<T&&>::call(::asc::std::forward<T>(value)))
     {
-        return __deref_move<T&&>::call(::asc::std::forward<T>(value));
+        return __fallback_move<T&&>::call(::asc::std::forward<T>(value));
     }
 };
 

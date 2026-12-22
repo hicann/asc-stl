@@ -28,9 +28,9 @@
 
 Header: `<asc/std/unordered_map>`.
 
-`asc::std::unordered_map::operator[]` looks up the mapped value by key: if the key already exists, it returns a reference to the corresponding mapped value; if the key does not exist, it inserts into the container an element consisting of that key and a default-constructed mapped value, and returns a reference to the newly inserted element's mapped value.
+`asc::std::unordered_map::operator[]` returns a reference to the mapped value for the key. Only a missing key causes insertion of a new node. The mapped value is value-initialized in place without a copy or move.
 
-A missing key inserts a default-constructed mapped value. If a null allocation prevents insertion, the function calls `asc::std::terminate()` regardless of the assertion settings.
+If a null allocation prevents insertion, the function calls `asc::std::terminate()` regardless of the assertion settings.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -71,7 +71,7 @@ T& operator[](const Key& key);
 
 ## Example
 
-Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Accumulate frequencies by subscript and retrieve label 2. A missing key is inserted with a zero count. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 0].
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Exclude `INT_MIN` from the input labels to avoid signed overflow during negation. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Accumulate frequencies by subscript and retrieve label 2. A missing key is inserted with a zero count. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 0].
 
 ```cpp
 #include <asc/std/unordered_map>

@@ -24,6 +24,8 @@ int main()
 {
     int results[64] = {};
     asc_stl_b022_runtime_inputs::initialize(results);
+    results[32] = -1;
+    results[31] = -1;
     int* device = nullptr;
     aclrtStream stream = nullptr;
     const size_t bytes = sizeof(results);

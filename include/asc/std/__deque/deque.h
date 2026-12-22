@@ -98,6 +98,12 @@ public:
             --position_;
             return *this;
         }
+        CANN_ASC_STL_API iterator operator--(int)
+        {
+            iterator previous = *this;
+            --*this;
+            return previous;
+        }
         CANN_ASC_STL_API iterator& operator+=(difference_type offset)
         {
             CANN_ASC_STL_DETAIL_ASSERT(
@@ -122,6 +128,10 @@ public:
         {
             value += offset;
             return value;
+        }
+        friend CANN_ASC_STL_API iterator operator+(difference_type offset, iterator value)
+        {
+            return value + offset;
         }
         friend CANN_ASC_STL_API iterator operator-(iterator value, difference_type offset)
         {

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/bitset>`。
 
-`asc::std::bitset::operator~`按`bitset`的可用运算符规则处理当前对象及操作数。
+`asc::std::bitset::operator~` 返回逐位取反后的副本，原对象保持不变。
 
 标准语义参考：[cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset)。
 
@@ -49,7 +49,7 @@ constexpr bitset<Size> operator~() const noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `bitset<Size>` | 返回移位或按位取反后的新位集合。 |
+| `bitset<Size>` | 各位取反后的新位集合。 |
 
 ## 约束说明
 

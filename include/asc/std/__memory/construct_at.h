@@ -109,10 +109,11 @@ CANN_ASC_STL_API constexpr T* construct_at(T* location, Args&&... args)
     // Keep the assignment optimization for trivial, non-narrowing single-source
     // construction. Zero/multiple arguments use the exact placement-new form:
     // in particular, C++20 aggregate T(args...) can permit narrowing that the
-    // fast path's T{args...} rejects. Constant evaluation also uses placement new.
+    // non-narrowing check rejects. Use parentheses on both paths so a
+    // list constructor cannot take precedence over the copy constructor.
     if constexpr (__detail::__can_optimize_construct_at<T, Args...>) {
         if (!__default_is_constant_evaluated()) {
-            *location = T{::asc::std::forward<Args>(args)...};
+            *location = T(::asc::std::forward<Args>(args)...);
             return location;
         }
     }

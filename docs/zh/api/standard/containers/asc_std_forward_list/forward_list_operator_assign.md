@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/forward_list>`。
 
-`asc::std::forward_list::operator=`按所选赋值重载更新对象，并返回规定的结果。
+`asc::std::forward_list::operator=` 将源链表的节点移动到当前链表，返回当前链表的引用。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -49,7 +49,7 @@ forward_list<T, Allocator>& operator=(forward_list<T, Allocator>&& other) noexce
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `other` | 输入/输出 | 赋值来源对象；左值形式复制其状态，右值形式按对应成员的移动操作转移状态。 |
+| `other` | 输入/输出 | 移动赋值的源链表。非自赋值时先清空当前链表，再接管源链表的节点，源链表变空。自移动赋值保持原状。 |
 
 ## 返回值说明
 

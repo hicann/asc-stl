@@ -45,7 +45,7 @@ constexpr optional() noexcept;
 
 ```cpp
 // Excerpt of the declaration inside class asc::std::optional<T&>; template parameters and other members are provided by the owning class.
-constexpr optional(T& value) noexcept;
+template<class U> constexpr optional(U& value) noexcept;
 ```
 
 ### Prototype 3
@@ -98,7 +98,7 @@ No return value.
 
 ## Constraints
 
-- The reference specialization only allows safe same-type lvalue binding.
+- `U` and `T` must be the same after removing cv qualifiers, and `U*` must convert implicitly to `T*`. Bind only to an lvalue that remains alive for the duration of the binding.
 - Borrowed-pointer semantics are adopted; conversions that easily produce dangling references are not provided.
 
 ## Example

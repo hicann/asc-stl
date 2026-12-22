@@ -71,6 +71,55 @@ struct proxy_cursor {
     }
 };
 
+struct custom_move_cursor {
+    using value_type = int;
+    using difference_type = s::ptrdiff_t;
+    using pointer = int*;
+    using reference = int&;
+    using iterator_category = s::bidirectional_iterator_tag;
+    int* p = nullptr;
+    int* n = nullptr;
+    CANN_ASC_STL_API int& operator*() const noexcept
+    {
+        return *p;
+    }
+    CANN_ASC_STL_API custom_move_cursor& operator++() noexcept
+    {
+        ++p;
+        return *this;
+    }
+    CANN_ASC_STL_API custom_move_cursor& operator--() noexcept
+    {
+        --p;
+        return *this;
+    }
+    CANN_ASC_STL_API custom_move_cursor operator++(int) noexcept
+    {
+        auto t = *this;
+        ++*this;
+        return t;
+    }
+    CANN_ASC_STL_API custom_move_cursor operator--(int) noexcept
+    {
+        auto t = *this;
+        --*this;
+        return t;
+    }
+    friend CANN_ASC_STL_API bool operator==(custom_move_cursor a, custom_move_cursor b) noexcept
+    {
+        return a.p == b.p;
+    }
+    friend CANN_ASC_STL_API bool operator!=(custom_move_cursor a, custom_move_cursor b) noexcept
+    {
+        return a.p != b.p;
+    }
+    friend CANN_ASC_STL_API int iter_move(const custom_move_cursor& a) noexcept
+    {
+        ++*a.n;
+        return *a.p;
+    }
+};
+
 struct by_value_cursor {
     int value;
     CANN_ASC_STL_API int operator*() const
@@ -103,6 +152,18 @@ CANN_ASC_STL_API bool movement(int seed)
     int data[] = {seed};
     int&& reference = s::iter_move(data + 0);
     if (&reference != data || s::iter_move(proxy_cursor{3}) != -3 || s::iter_move(by_value_cursor{4}) != 4)
+        return false;
+
+    int calls = 0;
+    custom_move_cursor start{data, &calls};
+    s::counted_iterator<custom_move_cursor> counted(start, 1);
+    s::reverse_iterator<custom_move_cursor> reverse(custom_move_cursor{data + 1, &calls});
+    s::common_iterator<custom_move_cursor, s::unreachable_sentinel_t> common(start);
+    static_assert(s::is_same_v<decltype(s::iter_move(counted)), int> && noexcept(s::iter_move(counted)));
+    static_assert(s::is_same_v<decltype(s::iter_move(reverse)), int> && noexcept(s::iter_move(reverse)));
+    static_assert(s::is_same_v<decltype(s::iter_move(common)), int> && noexcept(s::iter_move(common)));
+    if (s::iter_move(counted) != seed || calls != 1 || s::iter_move(reverse) != seed || calls != 2 ||
+        s::iter_move(common) != seed || calls != 3)
         return false;
 
     using iterator = s::move_iterator<int*>;

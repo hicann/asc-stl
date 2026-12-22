@@ -76,6 +76,7 @@ Returns an expected state object: the called branch uses the expected returned b
 
 ## Constraints
 
+- After removing references and top-level cv-qualifiers, the callback result must be an `expected` specialization with a non-void value type and exactly the same value type `Value`. When the callback is skipped, the original value is propagated with the cv-qualification and value category of the current object.
 - Fun is the only member template parameter; the caller does not provide additional success-value or error template parameters. The callable result and the state of the uncalled branch must satisfy the construction and type-matching requirements.
 
 - Supports all cv/ref-qualified forms.

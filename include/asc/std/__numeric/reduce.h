@@ -57,7 +57,7 @@ template <class InputIterator>
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr typename iterator_traits<InputIterator>::value_type reduce(
     InputIterator first, InputIterator last)
 {
-    return reduce(first, last, typename iterator_traits<InputIterator>::value_type{});
+    return ::asc::std::reduce(first, last, typename iterator_traits<InputIterator>::value_type{});
 }
 
 CANN_ASC_STL_END_NAMESPACE

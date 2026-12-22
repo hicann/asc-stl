@@ -49,7 +49,7 @@ Mutex* mutex() const noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `Mutex *` | 返回当前锁包装器引用的底层Lockable指针。 |
+| `Mutex *` | 返回关联锁对象的实际地址，与是否已加锁无关。未关联锁对象时返回 `nullptr`。 |
 
 ## 约束说明
 

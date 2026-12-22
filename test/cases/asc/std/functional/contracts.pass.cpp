@@ -19,8 +19,39 @@
 #include <cassert>
 #include "device_checks.h"
 
+struct throwing_callable {
+    throwing_callable() = default;
+    throwing_callable(const throwing_callable&)
+    {
+        throw 1;
+    }
+    throwing_callable(throwing_callable&&)
+    {
+        throw 2;
+    }
+    int operator()() const noexcept
+    {
+        return 1;
+    }
+};
+
 int main()
 {
+    throwing_callable source;
+    try {
+        (void)asc::std::bind_front(source);
+        return 1;
+    } catch (int code) {
+        if (code != 1)
+            return 2;
+    }
+    try {
+        (void)asc::std::bind_front(asc::std::move(source));  // NOLINT(build/include_what_you_use)
+        return 3;
+    } catch (int code) {
+        if (code != 2)
+            return 4;
+    }
     int value = 7;
     const asc::std::reference_wrapper<int> reference(value);
     int& alias = reference;

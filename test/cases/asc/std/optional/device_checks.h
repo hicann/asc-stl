@@ -30,6 +30,69 @@ CANN_ASC_STL_API bool ordered(const Left& left, const Right& right, int cmp)
         (left <= right) == (cmp <= 0) && (left > right) == (cmp > 0) && (left >= right) == (cmp >= 0);
 }
 
+struct comparison_value {
+    int value;
+    friend CANN_ASC_STL_API bool operator!=(const comparison_value& x, const comparison_value& y) noexcept
+    {
+        return x.value != y.value;
+    }
+    friend CANN_ASC_STL_API bool operator>(const comparison_value& x, const comparison_value& y) noexcept
+    {
+        return x.value > y.value;
+    }
+    friend CANN_ASC_STL_API bool operator>=(const comparison_value& x, const comparison_value& y) noexcept
+    {
+        return x.value >= y.value;
+    }
+    friend CANN_ASC_STL_API void swap(comparison_value& x, comparison_value& y) noexcept
+    {
+        const int saved = x.value;
+        x.value = y.value;
+        y.value = saved;
+    }
+
+    CANN_ASC_STL_API explicit comparison_value(int n) noexcept : value(n)
+    {}
+    comparison_value(const comparison_value&) = delete;
+    comparison_value& operator=(const comparison_value&) = delete;
+    CANN_ASC_STL_API comparison_value(comparison_value&&) = default;
+};
+
+CANN_ASC_STL_API int conversion_boundaries(int seed)
+{
+    namespace s = ::asc::std;
+    using source = s::optional<int>;
+    using flag = s::optional<bool>;
+    static_assert(!s::is_constructible_v<s::optional<const int&>, int>);
+    static_assert(!s::is_constructible_v<s::optional<const int&>, short&>);
+    static_assert(!s::is_assignable_v<source&, int*>);
+    const source missing, zero(0);
+    flag value(missing), moved(source{0});
+    if (value || !moved || *moved)
+        return 1;
+    value = zero;
+    if (!value || *value)
+        return 2;
+    value = source(seed);
+    if (!value || !*value)
+        return 3;
+    s::optional<source> nested;
+    nested = missing;
+    if (!nested || *nested)
+        return 4;
+    s::optional<comparison_value> a(s::in_place, seed), b(s::in_place, 0);
+    if (!(a != b && a > b && a >= b))
+        return 5;
+    a.swap(b);
+    if (a->value != 0 || b->value != seed)
+        return 6;
+    int x = seed, y = 0;
+    s::optional<int&> lhs(x), rhs(y);
+    using s::swap;
+    swap(lhs, rhs);
+    return &*lhs == &y && &*rhs == &x ? 0 : 7;
+}
+
 CANN_ASC_STL_API int state_boundaries(int seed)
 {
     namespace s = ::asc::std;
@@ -82,6 +145,8 @@ CANN_ASC_STL_API int state_boundaries(int seed)
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    if (int status = conversion_boundaries(seed))
+        return 30 + status;
     if (int status = state_boundaries(seed))
         return 20 + status;
     const int zero = seed - 7;

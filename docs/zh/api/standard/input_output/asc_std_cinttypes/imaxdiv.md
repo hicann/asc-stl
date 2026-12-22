@@ -45,7 +45,7 @@ constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept;
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `numerator` | 输入 | `intmax_t` 类型的被除数。 |
-| `denominator` | 输入 | `intmax_t` 类型的除数。传入 0 时，本实现按 1 计算。 |
+| `denominator` | 输入 | `intmax_t` 类型的非零除数。 |
 
 ## 返回值说明
 

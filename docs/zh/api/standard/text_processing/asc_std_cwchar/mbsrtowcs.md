@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cwchar>`。
 
-`asc::std::mbsrtowcs`在调用方保存的多字节转换状态下处理宽字符或多字节序列。
+`asc::std::mbsrtowcs`将多字节字符串转换为宽字符串。
 
 该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
 
@@ -51,7 +51,7 @@ size_t mbsrtowcs(wchar_t* destination, const char** source, size_t count, mbstat
 | `destination` | 输出 | 用于接收结果的目标存储。本调用为同步执行，返回时写入已完成；目标存储在调用期间保持有效即可，且须为待写入内容预留足够空间。 |
 | `source` | 输入/输出 | 指向当前输入游标的指针；完成空字符转换时将游标设为空，否则更新为下一未转换位置。destination为空的长度查询不修改游标；源序列在调用期间保持有效。 |
 | `count` | 输入 | destination非空时最多写入的wchar_t元素数；为空时计算完整输出长度。 |
-| `state` | 输入/输出 | 存储多字节转换进度的mbstate_t对象；根据转换结果更新它，空指针使用内部状态。 |
+| `state` | 输入/输出 | Host 使用 `mbstate_t` 保存转换状态，传入空指针时使用内部状态。Device 忽略此参数，不读取或修改状态对象。 |
 
 ## 返回值说明
 
@@ -64,7 +64,8 @@ size_t mbsrtowcs(wchar_t* destination, const char** source, size_t count, mbstat
 - 源指针及其指向的字符串必须有效。查询所需长度时允许目标指针为空。
 - Host行为遵循系统`<cwchar>`提供的同名接口；字符转换和排序受当前C语言区域设置影响。
 - Device固定为无状态单字节转换，仅支持ASCII及空字符；超出范围时按本接口返回值说明报告失败。
-- 不同字符序列使用独立状态对象；字符串输出缓冲区须具有足够容量。
+- Host 上并行转换不同字符序列时，每个序列应使用独立的状态对象。
+- Device 上分段转换时，下一次调用从更新后的 `*source` 继续。
 
 ## 调用示例
 

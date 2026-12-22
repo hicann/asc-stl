@@ -222,6 +222,10 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(s::is_same_v<decltype(s::get<0>(s::declval<const z&&>())), const float&&>);
     if (!check_exp_axes(seed))
         return 38;
+    z scaled(3, 4);
+    scaled *= s::get<0>(scaled);
+    if (scaled != z(9, 12) || !s::signbit(s::conj(-two).imag()))
+        return 39;
     s::get<0>(value) = two;
     const z frozen = value;
     if (s::get<1>(frozen) != two || s::get<0>(z(two, 4)) != two || s::get<1>(static_cast<const z&&>(frozen)) != two)

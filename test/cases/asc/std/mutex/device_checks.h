@@ -20,6 +20,7 @@
 #include <asc/std/mutex>
 #include <asc/std/type_traits>
 #include <asc/std/utility>
+#include "../../../../support/lock_address_checks.h"
 
 namespace asc_stl_test_mutex {
 struct counter {
@@ -51,6 +52,8 @@ struct counter {
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using lock = asc::std::unique_lock<counter>;
+    if (const int status = asc_stl_lock_test::check_address<asc::std::unique_lock, counter>())
+        return status;
     namespace s = asc::std;
     static_assert(
         s::is_same_v<decltype(s::adopt_lock), const s::adopt_lock_t> && !s::is_constructible_v<s::adopt_lock_t, int>);

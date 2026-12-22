@@ -36,7 +36,7 @@
 
 ```cpp
 namespace asc::std {
-template<class Fn, class ...Args> constexpr auto bind_front(Fn&& function, Args&&... args) noexcept(is_nothrow_constructible_v<tuple<decay_t<Args>...>, Args&&...>);
+template<class Fn, class ...Args> constexpr auto bind_front(Fn&& function, Args&&... args) noexcept(is_nothrow_constructible_v<tuple<decay_t<Fn>, decay_t<Args>...>, Fn&&, Args&&...>);
 } // namespace asc::std
 ```
 
@@ -65,6 +65,7 @@ template<class Fn, class ...Args> constexpr auto bind_front(Fn&& function, Args&
 ## 约束说明
 
 - 支持标准可调用对象和成员指针形式。
+- 包装器按衰变后的类型保存调用对象和预绑定参数。即使没有预绑定参数，`noexcept` 仍取决于保存调用对象时的构造是否可能抛出异常。
 
 ## 调用示例
 

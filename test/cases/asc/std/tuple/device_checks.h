@@ -21,6 +21,17 @@
 
 namespace asc_stl_test_tuple {
 
+struct item {
+    int value;
+    int* swaps;
+};
+
+CANN_ASC_STL_API void swap(item& a, item& b) noexcept
+{
+    ++*a.swaps;
+    asc::std::swap(a.value, b.value);
+}
+
 struct digits {
     int value;
     CANN_ASC_STL_API digits(int x, int y) : value(10 * x + y)
@@ -31,6 +42,11 @@ CANN_ASC_STL_API int check(int seed = 7)
 {
     using asc::std::swap;
     namespace s = asc::std;
+    int swaps = 0;
+    s::tuple<item> a(item{seed, &swaps}), b(item{seed + 1, &swaps});
+    a.swap(b);
+    if (swaps != 1 || s::get<0>(a).value != seed + 1 || s::get<0>(b).value != seed)
+        return 11;
     auto empty = s::tuple_cat();
     s::tuple<> other_empty;
     if (!(empty == other_empty) || empty != other_empty || empty < other_empty || empty > other_empty ||

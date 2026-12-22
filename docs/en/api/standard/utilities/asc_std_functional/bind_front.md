@@ -36,7 +36,7 @@ Standard semantics reference: [cppreference `functional`](https://en.cppreferenc
 
 ```cpp
 namespace asc::std {
-template<class Fn, class ...Args> constexpr auto bind_front(Fn&& function, Args&&... args) noexcept(is_nothrow_constructible_v<tuple<decay_t<Args>...>, Args&&...>);
+template<class Fn, class ...Args> constexpr auto bind_front(Fn&& function, Args&&... args) noexcept(is_nothrow_constructible_v<tuple<decay_t<Fn>, decay_t<Args>...>, Fn&&, Args&&...>);
 } // namespace asc::std
 ```
 
@@ -65,6 +65,7 @@ template<class Fn, class ...Args> constexpr auto bind_front(Fn&& function, Args&
 ## Constraints
 
 - Standard callable objects and member pointer forms are supported.
+- The wrapper stores the callable and bound arguments using their decayed types. Even with no bound arguments, `noexcept` depends on whether constructing the stored callable can throw.
 
 ## Example
 

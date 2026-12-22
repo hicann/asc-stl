@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/iterator>`。
 
-`asc::std::common_iterator`适配底层迭代器的遍历、计数、逆序、移动或插入方式。
+`asc::std::common_iterator`用同一类型表示迭代器和哨兵。持有可解引用的迭代器时，`iter_move` 转发到底层迭代器。
 
 标准语义参考：[cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator)。
 

@@ -61,7 +61,7 @@ namespace asc::std {
 
 ## 约束说明
 
-- Host标准整型输入提升为double；Device整型提升分支被静态断言拒绝。float、double、long double及扩展类型的实例还须由目标编译模式支持。
+- 形参及返回值均为 `long double`。其他可转换的算术实参在调用前转换为 `long double`。
 
 - NaN感知：仅当两实参均为NaN时返回NaN，恒不抛出。
 

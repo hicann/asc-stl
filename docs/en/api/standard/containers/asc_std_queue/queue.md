@@ -44,7 +44,7 @@ template<class T, class Container> class queue;
 
 - T and Container must be specified explicitly, and T must be the same as Container::value_type.
 - Separate allocator construction, uses_allocator specializations, comparison operators, and explicit deduction guides are not provided.
-- For device-side use, the Container, element operations, and Compare must be callable at the corresponding execution location and satisfy its non-throwing requirements; the exception behavior on Host follows the objects being called, and freedom from throwing is not promised unless noexcept is additionally declared.
+- For device-side use, the Container and element operations must be callable at the corresponding execution location and satisfy its non-throwing requirements; the exception behavior on Host follows the objects being called, and freedom from throwing is not promised unless noexcept is additionally declared.
 
 ## Example
 

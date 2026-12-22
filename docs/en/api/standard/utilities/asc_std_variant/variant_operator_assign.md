@@ -51,9 +51,9 @@ constexpr variant& operator=(variant&& other);
 ### Converting value assignment
 
 ```cpp
-template <class T, size_t Index = __variant_best_match<remove_cvref_t<T>, void, Types...>::value,
+template <class T, size_t Index = __variant_best_match<T, void, Types...>::value,
     enable_if_t<Index != variant_npos &&
-            (is_assignable_v<variant_alternative_t<Index, variant>&, T> ||
+            (is_assignable_v<variant_alternative_t<Index, variant>&, T> &&
                 is_constructible_v<variant_alternative_t<Index, variant>, T>),
         int> = 0>
 constexpr variant& operator=(T&& value);
@@ -82,7 +82,7 @@ Returns a reference to the current `variant` object, i.e. `*this`.
 ## Constraints
 
 - On Host, copy assignment to a different alternative preserves the old value if copying the new alternative throws and moving it is nonthrowing. In other cases that construct the new alternative in place, a construction failure leaves the object valueless.
-- A failed construction while switching alternatives does not preserve the old value; this implementation does not promise to preserve the old alternative through an extra temporary copy.
+- Converting assignment selects the alternative using the argument qualifiers and value category. The selected type must support both construction and assignment from that argument.
 - A failed assignment to the same active alternative does not end the object's lifetime; the index stays unchanged and the state of the value is determined by that alternative type's assignment operation.
 - After copy or move assignment from a source with no active alternative, the target likewise has no active alternative.
 

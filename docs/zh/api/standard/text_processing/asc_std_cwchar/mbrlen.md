@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cwchar>`。
 
-`asc::std::mbrlen`在调用方保存的多字节转换状态下处理宽字符或多字节序列。
+`asc::std::mbrlen`计算下一个多字节字符所占的字节数。
 
 该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
 
@@ -50,7 +50,7 @@ size_t mbrlen(const char* input, size_t count, mbstate_t* state) noexcept;
 | --- | --- | --- |
 | `input` | 输入 | 待解码的多字节序列起点，最多读取长度参数指定的字节数；不要求缓冲区以零终止。空指针按相应函数的空字符串调用规则处理。 |
 | `count` | 输入 | 最多可读取的输入字节数；不要求输入以空字符结尾。 |
-| `state` | 输入/输出 | 存储多字节转换进度的mbstate_t对象；根据转换结果更新它，空指针使用内部状态。 |
+| `state` | 输入/输出 | Host 使用 `mbstate_t` 保存转换状态，传入空指针时使用内部状态。Device 忽略此参数，不读取或修改状态对象。 |
 
 ## 返回值说明
 
@@ -62,7 +62,7 @@ size_t mbrlen(const char* input, size_t count, mbstate_t* state) noexcept;
 
 - Host行为遵循系统`<cwchar>`提供的同名接口；字符转换和排序受当前C语言区域设置影响。
 - Device固定为无状态单字节转换，仅支持ASCII及空字符；超出范围时按本接口返回值说明报告失败。
-- 不同字符序列使用独立状态对象；字符串输出缓冲区须具有足够容量。
+- Host 上并行转换不同字符序列时，每个序列应使用独立的状态对象。
 
 ## 调用示例
 

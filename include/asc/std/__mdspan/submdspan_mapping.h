@@ -381,7 +381,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
 {
     // [mdspan.sub.map.left-1.1]
     if constexpr (Extents::rank() == 0) {
-        return submdspan_mapping_result{mapping, 0};
+        return submdspan_mapping_result<typename layout_left::mapping<Extents>>{mapping, 0};
     } else {
         // [mdspan.sub.map.left-1.2]
         // [mdspan.sub.map.left-1.3]
@@ -435,7 +435,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
 {
     // [mdspan.sub.map.right-1.1]
     if constexpr (Extents::rank() == 0) {
-        return submdspan_mapping_result{mapping, 0};
+        return submdspan_mapping_result<typename layout_right::mapping<Extents>>{mapping, 0};
     } else {
         // [mdspan.sub.map.right-1.2]
         // [mdspan.sub.map.right-1.3]
@@ -464,7 +464,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
 {
     // [mdspan.sub.map.stride-1.1]
     if constexpr (Extents::rank() == 0) {
-        return submdspan_mapping_result{mapping, 0};
+        return submdspan_mapping_result<typename layout_stride::mapping<Extents>>{mapping, 0};
     } else {
         // [mdspan.sub.map.stride-1.2]
         using sub_extents = __mdspan_detail::__get_subextents_t<Extents, Slices...>;

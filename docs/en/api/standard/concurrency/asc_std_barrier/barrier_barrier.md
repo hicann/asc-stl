@@ -58,7 +58,7 @@ No return value.
 
 ## Constraints
 
-Construct the object before other threads access it. A barrier shared by SIMT threads requires GM storage with sufficient size and alignment for its type.
+Construct the object before other threads access it. A barrier shared by SIMT threads requires GM storage with sufficient size and alignment for its type. Every thread that may run the callback must be able to access the objects it references. Keep a shared callback counter in GM as well.
 
 The count and phase preconditions are specified in the [C++ draft barrier preconditions](https://eel.is/c++draft/thread.barrier.class).
 

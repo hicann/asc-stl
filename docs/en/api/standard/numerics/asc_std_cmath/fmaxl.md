@@ -61,7 +61,7 @@ The return type is determined per prototype (`long double`). Returns the larger 
 
 ## Constraints
 
-- Standard integer inputs on Host are promoted to double; the device-side integer promotion branch is rejected by a static assertion. Instantiations of float, double, long double, and extended types must also be supported by the target compilation mode.
+- The parameter and return types are `long double`. Other convertible arithmetic arguments are converted to `long double` before the call.
 
 - NaN-aware: returns NaN only when both arguments are NaN; never throws.
 

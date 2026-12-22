@@ -35,45 +35,9 @@
 #include <asc/std/__memory/allocator_traits.h>
 #include <asc/std/__type_traits/conditional.h>
 #include <asc/std/__type_traits/is_same.h>
+#include <asc/std/__utility/arena_pair.h>
 
 namespace asc::std {
-
-// __arena_pair and the key extractors below are shared verbatim with
-// __hash_table/hash_table.h under the same macro guard; keep the two copies
-// textually identical when editing either file.
-#ifndef CANN_ASC_STL_DETAIL_ARENA_ASSOCIATIVE_SHARED
-#define CANN_ASC_STL_DETAIL_ARENA_ASSOCIATIVE_SHARED
-template <class First, class Second>
-struct __arena_pair {
-    First first;
-    Second second;
-
-    CANN_ASC_STL_API __arena_pair() = default;
-    template <class Left, class Right>
-    CANN_ASC_STL_API __arena_pair(Left&& left, Right&& right)
-        : first(static_cast<Left&&>(left)), second(static_cast<Right&&>(right))
-    {}
-};
-
-namespace __arena_associative_detail {
-
-template <class Key>
-struct identity_key {
-    CANN_ASC_STL_API const Key& operator()(const Key& value) const noexcept
-    {
-        return value;
-    }
-};
-
-template <class Key, class Mapped>
-struct __arena_pair_key {
-    CANN_ASC_STL_API const Key& operator()(const __arena_pair<const Key, Mapped>& value) const noexcept
-    {
-        return value.first;
-    }
-};
-}  // namespace __arena_associative_detail
-#endif
 
 #ifndef CANN_ASC_STL_DETAIL_ARENA_TREE_IMPLEMENTATION
 #define CANN_ASC_STL_DETAIL_ARENA_TREE_IMPLEMENTATION

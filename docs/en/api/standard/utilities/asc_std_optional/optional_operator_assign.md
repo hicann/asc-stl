@@ -110,7 +110,7 @@ template<class U> constexpr asc::std::optional& operator=(const asc::std::option
 
 | Parameter | Description |
 | --- | --- |
-| `U` | The type of the source value of the assignment; it must not be an optional specialization. |
+| `U` | The source must construct `T` and be assignable to `T&`. When `T` is `optional<int>`, an `optional<int>` can be assigned as a complete value. |
 
 **Function Parameters**
 
@@ -159,7 +159,7 @@ template<class U> constexpr asc::std::optional& operator=(const asc::std::option
 
 ## Constraints
 
-- T must be an ordinary non-reference object type.
+- Converting assignment uses the source element to construct or assign the target element. An empty source clears the target. For `optional<bool>`, a stored zero becomes `false`. If the target element takes the whole source wrapper, assigning an empty `optional<int>` to `optional<optional<int>>` leaves the outer optional engaged and the inner one empty.
 - Host follows the valid C++17 operations.
 - The operations that construction, assignment, invocation, and swap rely on must not throw on the device side.
 

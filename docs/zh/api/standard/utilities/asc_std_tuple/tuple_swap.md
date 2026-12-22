@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/tuple>`。
 
-`asc::std::tuple::swap`交换两个对象保存的状态或元素。
+`asc::std::tuple::swap`逐项交换两个元组的元素。每次交换都通过实参依赖查找（ADL）考虑元素类型的自定义 `swap`，并将 `asc::std::swap` 纳入候选。
 
 标准语义参考：[cppreference `tuple`](https://en.cppreference.com/w/cpp/header/tuple)。
 

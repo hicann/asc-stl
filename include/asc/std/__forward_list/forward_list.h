@@ -31,6 +31,7 @@
 #include <asc/std/__exception/terminate.h>
 #include <asc/std/__forward_list/node.h>
 #include <asc/std/__iterator/iterator_traits.h>
+#include <asc/std/__memory/addressof.h>
 #include <asc/std/__memory/pointer_traits.h>
 #include <asc/std/__new/nonallocating_new.h>
 
@@ -68,7 +69,7 @@ public:
         CANN_ASC_STL_HOST_SIMT_API pointer operator->() const
         {
             CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "forward_list::operator->: invalid iterator");
-            return &current_->value;
+            return ::asc::std::addressof(current_->value);
         }
         CANN_ASC_STL_HOST_SIMT_API iterator& operator++()
         {
@@ -169,8 +170,9 @@ public:
         node_allocator nodes(allocator_);
         node* removed = head_;
         head_ = head_->next;
+        node_pointer storage = ::asc::std::pointer_traits<node_pointer>::pointer_to(*removed);
         removed->~node();
-        nodes.deallocate(::asc::std::pointer_traits<node_pointer>::pointer_to(*removed), 1);
+        nodes.deallocate(storage, 1);
     }
     CANN_ASC_STL_HOST_SIMT_API void clear() noexcept
     {

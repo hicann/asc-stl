@@ -28,7 +28,7 @@
 
 Header: `<asc/std/map>`.
 
-`asc::std::map::insert` inserts an element at the specified position and updates iterators according to the container's rules.
+`asc::std::map::insert` inserts only if there is no equivalent key. It returns the element position and a flag indicating whether insertion took place.
 
 This interface is available in Host and AI Core SIMT programming.
 

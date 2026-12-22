@@ -39,18 +39,18 @@ struct __static_max;
 
 template <size_t _I0>
 struct __static_max<_I0> {
-    static const size_t value = _I0;
+    static constexpr size_t value = _I0;
 };
 
 template <size_t _I0, size_t _I1, size_t... _In>
 struct __static_max<_I0, _I1, _In...> {
-    static const size_t value = _I0 >= _I1 ? __static_max<_I0, _In...>::value : __static_max<_I1, _In...>::value;
+    static constexpr size_t value = _I0 >= _I1 ? __static_max<_I0, _In...>::value : __static_max<_I1, _In...>::value;
 };
 
 template <size_t _Len, class _Type0, class... _Types>
 struct aligned_union {
-    static const size_t alignment_value = __static_max<alignof(_Type0), alignof(_Types)...>::value;
-    static const size_t __len = __static_max<_Len, sizeof(_Type0), sizeof(_Types)...>::value;
+    static constexpr size_t alignment_value = __static_max<alignof(_Type0), alignof(_Types)...>::value;
+    static constexpr size_t __len = __static_max<_Len, sizeof(_Type0), sizeof(_Types)...>::value;
     using type = typename aligned_storage<__len, alignment_value>::type;
 };
 

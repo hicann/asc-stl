@@ -62,8 +62,59 @@ CANN_ASC_STL_API bool monads(Item&& item, bool good)
         fallback == -6;
 }
 
+struct dispatch_probe {
+    int tag;
+
+    CANN_ASC_STL_API explicit dispatch_probe(int input) noexcept : tag(input)
+    {}
+    CANN_ASC_STL_API dispatch_probe(const dispatch_probe&) noexcept : tag(1)
+    {}
+    CANN_ASC_STL_API dispatch_probe(const dispatch_probe&&) noexcept : tag(2)
+    {}
+    friend CANN_ASC_STL_API void swap(dispatch_probe& left, dispatch_probe& right) noexcept
+    {
+        const int old = left.tag;
+        left.tag = right.tag;
+        right.tag = old;
+    }
+};
+
+struct recover_probe {
+    CANN_ASC_STL_API asc::std::expected<dispatch_probe, int> operator()(int code) const noexcept
+    {
+        return asc::std::expected<dispatch_probe, int>(asc::std::in_place, code);
+    }
+};
+
+CANN_ASC_STL_API bool check_dispatch(int seed)
+{
+    namespace s = asc::std;
+    const result zero(seed - 7);
+    const result failed(s::unexpect, -3);
+    s::expected<bool, long> flag(zero);
+    if (!flag || *flag)
+        return false;
+    flag = failed;
+    if (flag || flag.error() != -3)
+        return false;
+    flag = result(seed);
+    if (!flag || !*flag)
+        return false;
+    using tracked = s::expected<dispatch_probe, int>;
+    const tracked fixed(s::in_place, seed);
+    if (s::move(fixed).or_else(recover_probe{})->tag != 2 || s::move(fixed).transform_error(plus_one{})->tag != 2)
+        return false;
+    tracked left(s::in_place, seed), right(s::in_place, 3);
+    left.swap(right);
+    s::unexpected<dispatch_probe> a(seed), b(3);
+    a.swap(b);
+    return left->tag == 3 && right->tag == seed && a.error().tag == 3 && b.error().tag == seed;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    if (!check_dispatch(seed))
+        return 33;
     const short zero = static_cast<short>(seed - 7);
     if (int status = state_boundaries::observers(zero))
         return 10 + status;

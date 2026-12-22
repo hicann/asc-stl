@@ -28,7 +28,7 @@
 
 Header: `<asc/std/forward_list>`.
 
-`asc::std::forward_list::operator=` updates the object with the selected assignment overload and returns the specified result.
+`asc::std::forward_list::operator=` transfers nodes from the source list and returns a reference to the destination list.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -49,7 +49,7 @@ forward_list<T, Allocator>& operator=(forward_list<T, Allocator>&& other) noexce
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `other` | Input/Output | The object assigned from; the lvalue form copies its state, and the rvalue form transfers the state through the move operations of the corresponding members. |
+| `other` | Input/Output | Source list for move assignment. The destination clears its nodes and takes over the source nodes, leaving the source empty. Self-move assignment leaves the list unchanged. |
 
 ## Return Value
 

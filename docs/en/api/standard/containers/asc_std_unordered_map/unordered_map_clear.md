@@ -62,7 +62,7 @@ No return value.
 
 ## Example
 
-Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Count labels separately for the two halves. Clear the first half’s state and report distinct keys in the second half. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [1, 0, 2].
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Exclude `INT_MIN` from the input labels to avoid signed overflow during negation. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Count labels separately for the two halves. Clear the first half’s state and report distinct keys in the second half. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [1, 0, 2].
 
 ```cpp
 #include <asc/std/unordered_map>

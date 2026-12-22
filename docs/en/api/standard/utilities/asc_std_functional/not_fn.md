@@ -63,6 +63,7 @@ template<class Fn> [[nodiscard]] constexpr auto not_fn(Fn&& function);
 ## Constraints
 
 - Standard callable objects and pointer-to-member forms are supported.
+- For a copyable predicate, copying the wrapper copies the stored predicate. This also applies to direct initialization from a non-const lvalue.
 
 ## Example
 

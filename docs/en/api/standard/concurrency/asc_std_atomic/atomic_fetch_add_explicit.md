@@ -66,6 +66,8 @@ template<class T> T atomic_fetch_add_explicit(atomic<T>* object, T value, memory
 
 ## Constraints
 
+- For `atomic<bool>`, this library extension stores the logical OR of the previous value and the operand.
+
 - Atomic operations can be called in Host and AI Core SIMT programming; atomic objects shared by SIMT threads must be located in GM and initialized before concurrent access.
 - `object` must point to a valid [atomic](atomic.md) object whose value type must match the template parameter `T`.
 - The read-modify-write returns the value held before the operation; the form without a memory order parameter uses `memory_order_seq_cst`.

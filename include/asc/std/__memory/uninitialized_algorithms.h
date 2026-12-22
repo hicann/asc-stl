@@ -87,7 +87,7 @@ template <class Input, class Forward>
 CANN_ASC_STL_API Forward uninitialized_copy(Input first, Input last, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
-    for (; first != last; ++first, ++guard.current())
+    for (; first != last; ++guard.current(), ++first)
         ::asc::std::__construct_at(::asc::std::addressof(*guard.current()), *first);
     Forward result = guard.current();
     guard.release();
@@ -97,7 +97,7 @@ template <class Input, class Size, class Forward>
 CANN_ASC_STL_API Forward uninitialized_copy_n(Input first, Size count, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
-    for (; count > 0; --count, ++first, ++guard.current())
+    for (; count > 0; --count, ++guard.current(), ++first)
         ::asc::std::__construct_at(::asc::std::addressof(*guard.current()), *first);
     Forward result = guard.current();
     guard.release();
@@ -161,7 +161,7 @@ template <class Input, class Forward>
 CANN_ASC_STL_API Forward uninitialized_move(Input first, Input last, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
-    for (; first != last; ++first, ++guard.current())
+    for (; first != last; ++guard.current(), ++first)
         ::asc::std::__construct_at(::asc::std::addressof(*guard.current()), ::asc::std::move(*first));
     Forward result = guard.current();
     guard.release();
@@ -171,12 +171,22 @@ template <class Input, class Size, class Forward>
 CANN_ASC_STL_API pair<Input, Forward> uninitialized_move_n(Input first, Size count, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
-    for (; count > 0; --count, ++first, ++guard.current())
+    for (; count > 0; --count, ++guard.current(), ++first)
         // NOLINTNEXTLINE(build/include_what_you_use)
         ::asc::std::__construct_at(::asc::std::addressof(*guard.current()), ::asc::std::move(*first));
     Forward result = guard.current();
     guard.release();
+#if CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS()
+    // Copying the input iterator into the returned pair can still throw.
+    try {
+        return {first, result};
+    } catch (...) {
+        ::asc::std::__destroy(output, result);
+        throw;
+    }
+#else
     return {first, result};
+#endif
 }
 
 CANN_ASC_STL_END_NAMESPACE

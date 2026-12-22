@@ -37,11 +37,13 @@ Standard semantics reference: [cppreference `utility`](https://en.cppreference.c
 The following is a **call-form summary** inside class `pair<T1, T2>`, omitting the implementation selectors. Each form participates only when the corresponding elements are constructible or assignable; whether default/value construction is explicit is layered by the elements' implicit conversion capabilities, and the summary must not be merged into unconditional overload definitions.
 
 ```cpp
-pair<T1, T2>& operator=(const pair<T1, T2>& other) = default;
+constexpr pair<T1, T2>& operator=(const pair<T1, T2>& other)
+    noexcept(is_nothrow_copy_assignable_v<T1> && is_nothrow_copy_assignable_v<T2>);
 ```
 
 ```cpp
-pair<T1, T2>& operator=(pair<T1, T2>&& other) = default;
+constexpr pair<T1, T2>& operator=(pair<T1, T2>&& other)
+    noexcept(is_nothrow_move_assignable_v<T1> && is_nothrow_move_assignable_v<T2>);
 ```
 
 ```cpp

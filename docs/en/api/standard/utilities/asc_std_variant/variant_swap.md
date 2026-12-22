@@ -40,7 +40,8 @@ Member of: [`asc::std::variant<Types...>`](variant.md). The following are declar
 
 ```cpp
 constexpr void swap(variant& other) noexcept(
-    __fold_and_v<(is_nothrow_move_constructible_v<Types> && is_nothrow_move_assignable_v<Types>)...>);
+    __fold_and_v<(is_nothrow_move_constructible_v<Types> && is_nothrow_move_assignable_v<Types> &&
+        is_nothrow_swappable_v<Types>)...>);
 ```
 
 ## Parameters
@@ -65,7 +66,7 @@ No return value.
 
 - The object holds one active alternative value at a time; the selected alternative must be confirmed through `index()` before reading.
 - Alternative types used on the device and their construction, assignment, destruction, and swap operations must be available in the corresponding programming mode and must not throw.
-- The swap is performed through move construction and move assignment; all alternative types must support the corresponding operations, and this member is `noexcept` when every operation does not throw.
+- Matching indices use element swap, including a custom `swap` found by argument-dependent lookup. Two valueless objects need no action. Different indices use move construction and move assignment. All alternatives must support all three operations. The member is `noexcept` when none of them can throw.
 
 ## Example
 

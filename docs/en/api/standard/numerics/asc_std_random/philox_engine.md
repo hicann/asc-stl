@@ -42,7 +42,7 @@ template<class UIntType, size_t WordSize, size_t WordCount, size_t NumRounds, UI
 
 ## Constraints
 
-- UIntType must be an unsigned integer without cv qualification. WordSize is only 32 or 64, WordCount is only 2 or 4, the number of Constants must equal WordCount, and NumRounds must be greater than 0.
+- UIntType must be an unsigned integer without cv qualification. WordSize must be 32 or 64 and must not exceed the number of value bits in UIntType, WordCount is only 2 or 4, the number of Constants must equal WordCount, and NumRounds must be greater than 0.
 
 - The random number engine supports only the unsigned integer state, seed, and counter forms declared on this page.
 - No SeedSequence, streaming input/output, or shared global state is provided.

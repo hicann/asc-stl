@@ -179,9 +179,46 @@ CANN_ASC_STL_API int selected_argument(Placeholder position, int last)
     return select(1, -2, 3, -4, 5, -6, 7, -8, 9, last);
 }
 
+struct stateful_predicate {
+    bool answer;
+    CANN_ASC_STL_API stateful_predicate() noexcept : answer(false)
+    {}
+    CANN_ASC_STL_API stateful_predicate(stateful_predicate&) = default;
+    CANN_ASC_STL_API stateful_predicate(const stateful_predicate&) = default;
+    CANN_ASC_STL_API stateful_predicate(stateful_predicate&&) = default;
+    template <class T>
+    CANN_ASC_STL_API explicit stateful_predicate(T&&) noexcept : answer(true)
+    {}
+    CANN_ASC_STL_API bool operator()() const noexcept
+    {
+        return answer;
+    }
+};
+
+struct callable_with_throwing_copy {
+    CANN_ASC_STL_API callable_with_throwing_copy() = default;
+    CANN_ASC_STL_API callable_with_throwing_copy(const callable_with_throwing_copy&) noexcept(false)
+    {}
+    CANN_ASC_STL_API int operator()() const noexcept
+    {
+        return 1;
+    }
+};
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     namespace s = asc::std;
+    callable_with_throwing_copy source;
+    static_assert(!noexcept(s::bind_front(source)) && !noexcept(s::bind_front(s::move(source))));
+    auto original = s::not_fn(stateful_predicate{});
+    const auto& constant = original;
+    auto copied = original;
+    decltype(original) direct(original);
+    decltype(original) from_const(constant);
+    if (!original() || !copied() || !direct() || !from_const())
+        return 81;
+    if (&s::invoke_r<const int&>(s::identity{}, seed) != &seed)
+        return 82;
     static_assert(has_transparency<s::bit_and<>>::value && !has_transparency<s::bit_and<int>>::value);
     static_assert(has_transparency<s::bit_not<>>::value && !has_transparency<s::bit_not<int>>::value);
     static_assert(has_transparency<s::bit_or<>>::value && !has_transparency<s::bit_or<int>>::value);

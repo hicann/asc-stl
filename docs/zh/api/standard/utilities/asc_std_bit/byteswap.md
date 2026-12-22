@@ -36,7 +36,8 @@
 
 ```cpp
 namespace asc::std {
-template<class Integer> [[nodiscard]] constexpr Integer byteswap(Integer value) noexcept;
+template<class Integer, enable_if_t<__byteswap_allowed<remove_cv_t<Integer>>::value, int> = 0>
+[[nodiscard]] constexpr Integer byteswap(Integer value) noexcept;
 } // namespace asc::std
 ```
 
@@ -62,7 +63,7 @@ template<class Integer> [[nodiscard]] constexpr Integer byteswap(Integer value) 
 
 ## 约束说明
 
-Integer 可以是有符号或无符号整数，不能是 bool。函数按字节反转，与机器采用大端还是小端无关；一个字节的输入保持原值。
+仅当去除 cv 限定后的 `Integer` 是除 `bool` 以外的整数类型时，该函数才参与重载决议。函数按字节反转，与机器采用大端还是小端无关；一个字节的输入保持原值。
 
 ## 调用示例
 

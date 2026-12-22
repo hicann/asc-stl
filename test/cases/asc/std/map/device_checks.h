@@ -29,8 +29,25 @@ struct ascending {
     }
 };
 
+struct immovable {
+    int value = 11;
+    CANN_ASC_STL_HOST_SIMT_API immovable() noexcept = default;
+    immovable(const immovable&) = delete;
+    immovable(immovable&&) = delete;
+};
+
 CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
+    {
+        auto& arena = asc_stl_test::start_inline_arena(workspace);
+        using alloc = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, immovable>>;
+        asc::std::map<int, immovable, ascending, alloc> fresh{ascending{}, alloc(&arena)};
+        if (fresh[seed].value != 11)
+            return 71;
+        fresh[seed].value = 42;
+        if (fresh.size() != 1 || fresh[seed].value != 42)
+            return 72;
+    }
     using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
     using table = asc::std::map<int, int, ascending, allocator>;  // NOLINT(build/include_what_you_use)
     using value = typename table::value_type;

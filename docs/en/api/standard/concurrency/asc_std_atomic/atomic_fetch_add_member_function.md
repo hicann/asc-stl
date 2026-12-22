@@ -60,6 +60,8 @@ T fetch_add(T value, memory_order order = memory_order_seq_cst) noexcept;
 
 ## Constraints
 
+- For `atomic<bool>`, this library extension stores the logical OR of the previous value and the operand.
+
 - Atomic operations can be called in Host and AI Core SIMT programming; atomic objects shared by SIMT threads must be located in GM and initialized before concurrent access.
 - The read-modify-write returns the value held before the operation; the form without a memory order parameter uses `memory_order_seq_cst`.
 

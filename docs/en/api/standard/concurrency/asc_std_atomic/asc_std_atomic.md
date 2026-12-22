@@ -2,6 +2,8 @@
 
 Provides atomic reads and writes, exchange, compare-exchange, and standard memory order control
 
+See [atomic_ref members](atomic_ref.md) for construction, assignment, `is_lock_free`, `load`, `store`, `exchange`, `compare_exchange_strong`, `compare_exchange_weak`, `fetch_add` and `fetch_sub`.
+
 ## Memory order preconditions
 
 - `atomic::load`, `atomic_ref::load` and `atomic_flag::test` reject `memory_order_release` and `memory_order_acq_rel`.

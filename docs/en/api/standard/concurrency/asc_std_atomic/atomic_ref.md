@@ -44,10 +44,34 @@ template<class T> class atomic_ref;
 
 ## Constraints
 
-- `T` only supports 32-bit or 64-bit signed or unsigned integers without cv qualification; bool, floating-point, or arbitrary trivially copyable types are not accepted.
+- Unqualified `T` must match `__INT32_TYPE__`, `__UINT32_TYPE__`, `__INT64_TYPE__`, or `__UINT64_TYPE__` exactly. Equal width alone is insufficient.
 
 - The object must outlive all `atomic_ref` instances bound to it. Access it only through `atomic_ref` while any such reference exists.
 - In pure SIMT, place shared 32-bit and 64-bit integers in GM and initialize them before concurrent access.
+
+## Member functions
+
+The following members are available on Host and in SIMT. Exchange and fetch operations return the previous value. Failed comparisons update `expected` with the observed value.
+
+```cpp
+explicit atomic_ref(T& value) noexcept;
+atomic_ref(const atomic_ref&) noexcept = default;
+atomic_ref& operator=(const atomic_ref&) = delete;
+bool is_lock_free() const noexcept;
+T load(memory_order order = memory_order_seq_cst) const noexcept;
+void store(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T operator=(T value) const noexcept;
+T exchange(T value, memory_order order = memory_order_seq_cst) const noexcept;
+bool compare_exchange_strong(T& expected, T desired, memory_order success, memory_order failure) const noexcept;
+bool compare_exchange_strong(T& expected, T desired, memory_order order = memory_order_seq_cst) const noexcept;
+bool compare_exchange_weak(T& expected, T desired, memory_order success, memory_order failure) const noexcept;
+bool compare_exchange_weak(T& expected, T desired, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_add(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_sub(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_and(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_or(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_xor(T value, memory_order order = memory_order_seq_cst) const noexcept;
+```
 
 ## Example
 

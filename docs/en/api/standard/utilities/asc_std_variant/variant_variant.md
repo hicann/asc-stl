@@ -58,7 +58,7 @@ constexpr variant(variant&& other);
 ### Converting value construction
 
 ```cpp
-template <class T, size_t Index = __variant_best_match<remove_cvref_t<T>, void, Types...>::value,
+template <class T, size_t Index = __variant_best_match<T, void, Types...>::value,
     enable_if_t<Index != variant_npos && is_constructible_v<variant_alternative_t<Index, variant>, T>, int> = 0>
 constexpr variant(T&& value) noexcept(
     is_nothrow_constructible_v<variant_alternative_t<Index, variant>, T>);
@@ -135,7 +135,7 @@ No return value.
 - Alternative types used on the device and their construction, assignment, destruction, and swap operations must be available in the corresponding programming mode and must not throw.
 - The by-index form requires the index to be in range; the by-type form requires the type to occur exactly once in the alternative list. The selected type must be constructible from the given arguments.
 - The overloads taking `::std::initializer_list` may be called on the Host only.
-- Default construction requires the first alternative type to be default constructible and activates index 0. Converting value construction requires a selectable and constructible alternative type to exist.
+- Default construction requires a default-constructible first alternative and activates index 0. Converting construction selects a constructible alternative using the argument type, qualifiers and value category.
 
 ## Example
 

@@ -328,9 +328,8 @@ struct __fn {
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const -> _RawRange
     {
         auto __dist = ::asc::std::ranges::size(__range);
-        auto __value = *__range.begin();
-        return _RawRange(
-            ::asc::std::forward_like<_Range>(__value), __dist - views::__clamp_count(__dist, static_cast<_Dist>(__n)));
+        return _RawRange(::asc::std::forward_like<_Range>(*__range.value_),
+            __dist - views::__clamp_count(__dist, static_cast<_Dist>(__n)));
     }
 
     // repeat_view in the remaining case: drop does not change an unbounded repetition

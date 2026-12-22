@@ -66,6 +66,7 @@ template<class Ret, class Fn, class ...Args> constexpr Ret invoke_r(Fn&& functio
 ## 约束说明
 
 - 支持标准可调用对象和成员指针形式。
+- 若 `Ret` 是引用，调用结果也须是引用，且须能直接绑定到原对象或其基类子对象。按值返回或经转换生成临时对象的结果不能用作引用返回值。调用者须保证所引用对象的生命周期。
 - invoke_r为C++23回移提供的接口。
 
 ## 调用示例

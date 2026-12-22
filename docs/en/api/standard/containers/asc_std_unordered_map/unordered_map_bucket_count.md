@@ -64,7 +64,7 @@ No parameters.
 
 ## Example
 
-Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Report the load factor in fixed point with 256 denoting 1.0. There are initially eight buckets and these four inputs do not trigger growth. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [64, 0, 64].
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Exclude `INT_MIN` from the input labels to avoid signed overflow during negation. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Report the load factor in fixed point with 256 denoting 1.0. There are initially eight buckets and these four inputs do not trigger growth. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [64, 0, 64].
 
 ```cpp
 #include <asc/std/unordered_map>

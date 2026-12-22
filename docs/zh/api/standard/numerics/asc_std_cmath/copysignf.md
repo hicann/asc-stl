@@ -30,7 +30,7 @@
 
 `asc::std::copysignf`把第二参数的符号复制到第一参数的幅值；Device侧适用范围以本页float与执行位置约束为准。
 
-该接口的可用位置为Host、AI Core SIMT编程。
+该接口的可用位置为Host、AI Core SIMD编程、AI Core SIMT编程。
 
 标准语义参考：[cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath)。
 
@@ -59,11 +59,11 @@ namespace asc::std {
 
 ## 返回值说明
 
-返回类型按各原型确定（`float`）。返回x的绝对值与y的符号组合后的数值；标准浮点保留原类型，Host整型输入返回double。
+返回类型按各原型确定（`float`）。返回x的绝对值与y的符号组合后的数值。
 
 ## 约束说明
 
-- Host标准整型输入提升为double；Device整型提升分支被静态断言拒绝。float、double、long double及扩展类型的实例还须由目标编译模式支持。
+- 形参及返回值均为 `float`。其他可转换的算术实参在调用前转换为 `float`。
 
 ## 调用示例
 

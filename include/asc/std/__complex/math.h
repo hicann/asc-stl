@@ -58,7 +58,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T norm(T value) noexcept
 template <class T>
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr complex<T> conj(T value) noexcept
 {
-    return complex<T>(value);
+    return complex<T>(value, -T(0));
 }
 template <class T>
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> proj(const complex<T>& value) noexcept

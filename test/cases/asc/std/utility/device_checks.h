@@ -44,6 +44,40 @@ CANN_ASC_STL_API int select_sign(int value)
     return (asc::std::unreachable(), 0);
 }
 
+struct move_probe {
+    int value;
+    CANN_ASC_STL_API explicit move_probe(int x) noexcept : value(x)
+    {}
+    CANN_ASC_STL_API move_probe(const move_probe&) = default;
+    CANN_ASC_STL_API move_probe(move_probe&& source) noexcept : value(source.value)
+    {
+        source.value = -1;
+    }
+    friend CANN_ASC_STL_API void swap(move_probe& left, move_probe& right) noexcept
+    {
+        asc::std::swap(left.value, right.value);
+    }
+};
+
+CANN_ASC_STL_API bool check_pair_references(int seed)
+{
+    namespace s = asc::std;
+    move_probe x(seed), y(3);
+    using view = s::pair<move_probe&, int>;
+    const view first(x, 0);
+    s::pair<move_probe, long> copied(s::move(first));
+    if (x.value != seed || copied.first.value != seed || &s::get<move_probe&>(s::move(first)) != &x)
+        return false;
+    view second(y, 1);
+    view other(x, 0);
+    s::swap(other, second);
+    int a = 0, b = 1;
+    s::pair<int&, int&> dest(a, b);
+    const s::pair<int&, int&> src(x.value, y.value);
+    dest = src;
+    return a == 3 && b == seed && &s::get<0>(s::move(dest)) == &a && &s::get<1>(s::move(src)) == &y.value;
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using asc::std::swap;
@@ -134,6 +168,8 @@ CANN_ASC_STL_API int check(int seed = 7)
     made.swap(made);
     if (made.first != 11 || made.second != 0 || value != -2)
         return 10;
+    if (!check_pair_references(seed))
+        return 12;
     if (!asc_stl_pair_piecewise_test::evaluate(seed))
         return 11;
     return 0;

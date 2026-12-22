@@ -28,7 +28,7 @@
 
 Header: `<asc/std/list>`.
 
-`asc::std::list::operator=` updates the object with the selected assignment overload and returns the specified result.
+`asc::std::list::operator=` moves the contents into the destination and returns a reference to it. Copy assignment is deleted.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -49,7 +49,7 @@ list<T, Allocator>& operator=(list<T, Allocator>&& other) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `other` | Input/Output | The object assigned from; the lvalue form copies its state, and the rvalue form transfers the state through the move operations of the corresponding members. |
+| `other` | Input/Output | Source of the move. A distinct source container is empty after assignment. |
 
 ## Return Value
 

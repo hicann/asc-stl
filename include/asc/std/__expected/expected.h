@@ -125,6 +125,11 @@ public:
     CANN_ASC_STL_API ~expected() = default;
 
 private:
+    // For bool, convert the stored value, never the wrapper's has_value() flag.
+    template <class Up>
+    static constexpr bool __wraps_bool =
+        is_same_v<remove_cv_t<Value>, bool> && __is_asc_std_expected_v<remove_cvref_t<Up>>;
+
     // Cross-type converting construction is legal when both the value and
     // error sides are constructible from the other specialization's
     // arguments, and no construction/conversion path exists between the two
@@ -132,11 +137,14 @@ private:
     template <class Up, class OtherErr, class UpQual, class OtherErrQual>
     static constexpr bool __can_convert =
         is_constructible_v<Value, UpQual> && is_constructible_v<Error, OtherErrQual> &&
-        !is_constructible_v<Value, expected<Up, OtherErr>&> && !is_constructible_v<Value, expected<Up, OtherErr>> &&
-        !is_constructible_v<Value, const expected<Up, OtherErr>&> &&
-        !is_constructible_v<Value, const expected<Up, OtherErr>> && !is_convertible_v<expected<Up, OtherErr>&, Value> &&
-        !is_convertible_v<expected<Up, OtherErr>, Value> && !is_convertible_v<const expected<Up, OtherErr>&, Value> &&
-        !is_convertible_v<const expected<Up, OtherErr>, Value> &&
+        (is_same_v<remove_cv_t<Value>, bool> ||
+            (!is_constructible_v<Value, expected<Up, OtherErr>&> &&
+                !is_constructible_v<Value, expected<Up, OtherErr>> &&
+                !is_constructible_v<Value, const expected<Up, OtherErr>&> &&
+                !is_constructible_v<Value, const expected<Up, OtherErr>> &&
+                !is_convertible_v<expected<Up, OtherErr>&, Value> && !is_convertible_v<expected<Up, OtherErr>, Value> &&
+                !is_convertible_v<const expected<Up, OtherErr>&, Value> &&
+                !is_convertible_v<const expected<Up, OtherErr>, Value>)) &&
         !is_constructible_v<unexpected<Error>, expected<Up, OtherErr>&> &&
         !is_constructible_v<unexpected<Error>, expected<Up, OtherErr>> &&
         !is_constructible_v<unexpected<Error>, const expected<Up, OtherErr>&> &&
@@ -182,7 +190,7 @@ public:
 
     template <class Up = Value,
         enable_if_t<!is_same_v<remove_cvref_t<Up>, in_place_t> && !is_same_v<remove_cvref_t<Up>, expected> &&
-                !__is_asc_std_unexpected<remove_cvref_t<Up>> && is_constructible_v<Value, Up> &&
+                !__is_asc_std_unexpected<remove_cvref_t<Up>> && !__wraps_bool<Up> && is_constructible_v<Value, Up> &&
                 is_convertible_v<Up, Value>,
             int> = 0>
     CANN_ASC_STL_API constexpr expected(Up&& value) noexcept(is_nothrow_constructible_v<Value, Up>)
@@ -191,7 +199,7 @@ public:
 
     template <class Up = Value,
         enable_if_t<!is_same_v<remove_cvref_t<Up>, in_place_t> && !is_same_v<remove_cvref_t<Up>, expected> &&
-                !__is_asc_std_unexpected<remove_cvref_t<Up>> && is_constructible_v<Value, Up> &&
+                !__is_asc_std_unexpected<remove_cvref_t<Up>> && !__wraps_bool<Up> && is_constructible_v<Value, Up> &&
                 !is_convertible_v<Up, Value>,
             int> = 0>
     CANN_ASC_STL_API constexpr explicit expected(Up&& value) noexcept(is_nothrow_constructible_v<Value, Up>)
@@ -264,7 +272,7 @@ public:
 
     template <class Up = Value,
         enable_if_t<!is_same_v<remove_cvref_t<Up>, expected> && !__is_asc_std_unexpected<remove_cvref_t<Up>> &&
-                is_constructible_v<Value, Up> && is_assignable_v<Value&, Up> &&
+                !__wraps_bool<Up> && is_constructible_v<Value, Up> && is_assignable_v<Value&, Up> &&
                 (is_nothrow_constructible_v<Value, Up> || is_nothrow_move_constructible_v<Value> ||
                     is_nothrow_move_constructible_v<Error>),
             int> = 0>
@@ -348,9 +356,10 @@ public:
         static_assert(__expected_can_swap_v<Value, Error>,
             "expected::swap requires both alternatives to be swappable and move constructible, with at "
             "least one nothrow move constructible");
+        using ::asc::std::swap;
         if (this->__has_val_) {
             if (other.__has_val_) {
-                ::asc::std::swap(this->__value(), other.__value());
+                swap(this->__value(), other.__value());
             } else {
                 this->__swap_val_unex_impl(*this, other);
             }
@@ -358,7 +367,7 @@ public:
             if (other.__has_val_) {
                 this->__swap_val_unex_impl(other, *this);
             } else {
-                ::asc::std::swap(this->__error(), other.__error());
+                swap(this->__error(), other.__error());
             }
         }
     }
@@ -463,145 +472,148 @@ public:
                                   ::asc::std::move(this->__error());  // NOLINT(build/include_what_you_use)
     }
 
+private:
+    // Construct the transformed object directly in its active union member.
+    template <class Tag, class Fun, class Arg>
+    CANN_ASC_STL_API constexpr expected(__expected_construct_from_invoke_tag tag, Tag state, Fun&& function, Arg&& arg)
+        : base(tag, state, ::asc::std::forward<Fun>(function), ::asc::std::forward<Arg>(arg))
+    {}
+
+    template <class Self, class Fun>
+    CANN_ASC_STL_API static constexpr auto __and_then(Self&& self, Fun&& function)
+    {
+        using Result = remove_cvref_t<invoke_result_t<Fun, decltype(*::asc::std::forward<Self>(self))>>;
+        static_assert(__is_asc_std_expected_nonvoid_v<Result> && is_same_v<typename Result::error_type, Error>,
+            "and_then must return an expected with the same error type");
+        if (self.has_value())
+            return ::asc::std::invoke(::asc::std::forward<Fun>(function), *::asc::std::forward<Self>(self));
+        return Result(unexpect, ::asc::std::forward<Self>(self).error());
+    }
+
+    template <class Self, class Fun>
+    CANN_ASC_STL_API static constexpr auto __or_else(Self&& self, Fun&& function)
+    {
+        using Result = remove_cvref_t<invoke_result_t<Fun, decltype(::asc::std::forward<Self>(self).error())>>;
+        static_assert(__is_asc_std_expected_nonvoid_v<Result> && is_same_v<typename Result::value_type, Value>,
+            "or_else must return an expected with the same value type");
+        if (self.has_value())
+            return Result(in_place, *::asc::std::forward<Self>(self));
+        return ::asc::std::invoke(::asc::std::forward<Fun>(function), ::asc::std::forward<Self>(self).error());
+    }
+
+    template <class Self, class Fun>
+    CANN_ASC_STL_API static constexpr auto __transform(Self&& self, Fun&& function)
+    {
+        using Mapped = remove_cv_t<invoke_result_t<Fun, decltype(*::asc::std::forward<Self>(self))>>;
+        using Result = expected<Mapped, Error>;
+        if (self.has_value())
+            return Result(__expected_construct_from_invoke_tag{}, in_place, ::asc::std::forward<Fun>(function),
+                *::asc::std::forward<Self>(self));
+        return Result(unexpect, ::asc::std::forward<Self>(self).error());
+    }
+
+    template <class Self, class Fun>
+    CANN_ASC_STL_API static constexpr auto __transform_error(Self&& self, Fun&& function)
+    {
+        using Mapped = remove_cv_t<invoke_result_t<Fun, decltype(::asc::std::forward<Self>(self).error())>>;
+        using Result = expected<Value, Mapped>;
+        if (self.has_value())
+            return Result(in_place, *::asc::std::forward<Self>(self));
+        return Result(__expected_construct_from_invoke_tag{}, unexpect, ::asc::std::forward<Fun>(function),
+            ::asc::std::forward<Self>(self).error());
+    }
+
+public:
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto and_then(_Fun&& function) &
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(this->__value()));
-        return this->__has_val_ ? ::asc::std::forward<_Fun>(function)(this->__value()) :
-                                  _Result(unexpect, this->__error());
+        return __and_then(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto and_then(_Fun&& function) const&
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__value())));
-        return this->__has_val_ ? ::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__value())) :
-                                  _Result(unexpect, this->__error());
+        return __and_then(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto and_then(_Fun&& function) &&
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(
-            ::asc::std::move(this->__value())));  // NOLINT(build/include_what_you_use)
-        return this->__has_val_ ? ::asc::std::forward<_Fun>(function)(
-                                      ::asc::std::move(this->__value())) :  // NOLINT(build/include_what_you_use)
-            _Result(unexpect, ::asc::std::move(this->__error()));           // NOLINT(build/include_what_you_use)
+        return __and_then(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto and_then(_Fun&& function) const&&
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(
-            ::asc::std::move(::asc::std::as_const(this->__value()))));  // NOLINT(build/include_what_you_use)
-        return this->__has_val_ ? ::asc::std::forward<_Fun>(function)(::asc::std::move(
-                                      ::asc::std::as_const(this->__value()))) :  // NOLINT(build/include_what_you_use)
-            _Result(unexpect, ::asc::std::move(this->__error()));                // NOLINT(build/include_what_you_use)
+        return __and_then(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
 
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto or_else(_Fun&& function) &
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(this->__error()));
-        return this->__has_val_ ? _Result(this->__value()) : ::asc::std::forward<_Fun>(function)(this->__error());
+        return __or_else(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto or_else(_Fun&& function) const&
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__error())));
-        return this->__has_val_ ? _Result(this->__value()) :
-                                  ::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__error()));
+        return __or_else(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto or_else(_Fun&& function) &&
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(
-            ::asc::std::move(this->__error())));                                // NOLINT(build/include_what_you_use)
-        return this->__has_val_ ? _Result(::asc::std::move(this->__value())) :  // NOLINT(build/include_what_you_use)
-                                  ::asc::std::forward<_Fun>(function)(
-                ::asc::std::move(this->__error()));  // NOLINT(build/include_what_you_use)
+        return __or_else(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto or_else(_Fun&& function) const&&
     {
-        using _Result = decltype(::asc::std::forward<_Fun>(function)(
-            ::asc::std::move(::asc::std::as_const(this->__error()))));  // NOLINT(build/include_what_you_use)
-        return this->__has_val_ ? _Result(this->__value()) :
-                                  ::asc::std::forward<_Fun>(function)(::asc::std::move(
-                                      ::asc::std::as_const(this->__error())));  // NOLINT(build/include_what_you_use)
+        return __or_else(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
 
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto transform(_Fun&& function) &  // NOLINT(build/include_what_you_use)
     {
-        using _Result = expected<decltype(::asc::std::forward<_Fun>(function)(this->__value())), Error>;
-        return this->__has_val_ ? _Result(::asc::std::forward<_Fun>(function)(this->__value())) :
-                                  _Result(unexpect, this->__error());
+        return __transform(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
-    CANN_ASC_STL_API constexpr auto transform(_Fun&& function) const&
+    CANN_ASC_STL_API constexpr auto transform(_Fun&& function) const&  // NOLINT(build/include_what_you_use)
     {
-        using _Result =
-            expected<decltype(::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__value()))), Error>;
-        return this->__has_val_ ? _Result(::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__value()))) :
-                                  _Result(unexpect, this->__error());
+        return __transform(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
-    CANN_ASC_STL_API constexpr auto transform(_Fun&& function) &&
+    CANN_ASC_STL_API constexpr auto transform(_Fun&& function) &&  // NOLINT(build/include_what_you_use)
     {
-        using _Result = expected<decltype(::asc::std::forward<_Fun>(function)(
-                                     ::asc::std::move(this->__value()))),  // NOLINT(build/include_what_you_use)
-            Error>;
-        return this->__has_val_ ? _Result(::asc::std::forward<_Fun>(function)(
-                                      ::asc::std::move(this->__value()))) :  // NOLINT(build/include_what_you_use)
-            _Result(unexpect, ::asc::std::move(this->__error()));            // NOLINT(build/include_what_you_use)
+        return __transform(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto transform(_Fun&& function) const&&  // NOLINT(build/include_what_you_use)
     {
-        using _Result = expected<decltype(::asc::std::forward<_Fun>(function)(::asc::std::move(
-                                     ::asc::std::as_const(this->__value())))),  // NOLINT(build/include_what_you_use)
-            Error>;
-        return this->__has_val_ ? _Result(::asc::std::forward<_Fun>(function)(::asc::std::move(
-                                      ::asc::std::as_const(this->__value())))) :  // NOLINT(build/include_what_you_use)
-            _Result(unexpect, ::asc::std::move(this->__error()));                 // NOLINT(build/include_what_you_use)
+        return __transform(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
 
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto transform_error(_Fun&& function) &
     {
-        using _Result = expected<Value, decltype(::asc::std::forward<_Fun>(function)(this->__error()))>;
-        return this->__has_val_ ? _Result(this->__value()) :
-                                  _Result(unexpect, ::asc::std::forward<_Fun>(function)(this->__error()));
+        return __transform_error(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto transform_error(_Fun&& function) const&
     {
-        using _Result =
-            expected<Value, decltype(::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__error())))>;
-        return this->__has_val_ ?
-            _Result(this->__value()) :
-            _Result(unexpect, ::asc::std::forward<_Fun>(function)(::asc::std::as_const(this->__error())));
+        return __transform_error(*this, ::asc::std::forward<_Fun>(function));
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto transform_error(_Fun&& function) &&
     {
-        using _Result = expected<Value,
-            decltype(::asc::std::forward<_Fun>(function)(
-                ::asc::std::move(this->__error())))>;                           // NOLINT(build/include_what_you_use)
-        return this->__has_val_ ? _Result(::asc::std::move(this->__value())) :  // NOLINT(build/include_what_you_use)
-                                  _Result(unexpect,
-                                      ::asc::std::forward<_Fun>(function)(
-                    ::asc::std::move(this->__error())));  // NOLINT(build/include_what_you_use)
+        return __transform_error(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
     template <class _Fun>
     CANN_ASC_STL_API constexpr auto transform_error(_Fun&& function) const&&
     {
-        using _Result = expected<Value,
-            decltype(::asc::std::forward<_Fun>(function)(
-                ::asc::std::move(::asc::std::as_const(this->__error()))))>;  // NOLINT(build/include_what_you_use)
-        return this->__has_val_ ?
-            _Result(this->__value()) :
-            _Result(unexpect,
-                ::asc::std::forward<_Fun>(function)(
-                    ::asc::std::move(::asc::std::as_const(this->__error()))));  // NOLINT(build/include_what_you_use)
+        return __transform_error(
+            ::asc::std::move(*this), ::asc::std::forward<_Fun>(function));  // NOLINT(build/include_what_you_use)
     }
 
     // [expected.object.eq]: value states compare values, error states compare
@@ -663,7 +675,7 @@ public:
     friend CANN_ASC_STL_API constexpr bool operator!=(const expected& left, const T2& value) noexcept(
         noexcept(static_cast<bool>(left.__value() == value)))
     {
-        return !left.__has_val_ || static_cast<bool>(left.__value() != value);
+        return !(left == value);
     }
     template <class T2, enable_if_t<!__is_asc_std_expected_nonvoid_v<T2>, int> = 0>
     friend CANN_ASC_STL_API constexpr bool operator!=(const T2& value, const expected& left) noexcept(
@@ -688,13 +700,13 @@ public:
     }
     template <class E2>
     friend CANN_ASC_STL_API constexpr bool operator!=(const expected& left, const unexpected<E2>& error) noexcept(
-        noexcept(static_cast<bool>(left.__error() != error.error())))
+        noexcept(static_cast<bool>(left.__error() == error.error())))
     {
-        return left.__has_val_ || static_cast<bool>(left.__error() != error.error());
+        return !(left == error);
     }
     template <class E2>
     friend CANN_ASC_STL_API constexpr bool operator!=(const unexpected<E2>& error, const expected& left) noexcept(
-        noexcept(static_cast<bool>(left.__error() != error.error())))
+        noexcept(static_cast<bool>(left.__error() == error.error())))
     {
         return !(left == error);
     }

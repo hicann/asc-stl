@@ -115,7 +115,7 @@ No return value.
 
 ## Constraints
 
-- T must be a valid object type; value construction and converting construction from a different optional type must be able to construct T, and forms with in_place tags and forms that conflict with conversion from optional itself are excluded. Implicit construction is used when the source is implicitly convertible to T; otherwise explicit construction is used. An empty source stays empty; the copy and move forms require the corresponding element construction to be valid.
+- Value and converting constructors require a constructible `T` and are implicit when the conversion is implicit. Converting construction preserves an empty source. Conversion from `optional<int>` to `optional<bool>` uses the stored integer, so zero yields an engaged `false`. If `T` accepts the source wrapper itself, value construction stores the entire wrapper.
 - User-provided construction, allocation, and callable operations must be valid at the selected execution location; device instances must suit the target's non-throwing environment.
 
 ## Example

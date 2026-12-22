@@ -41,5 +41,6 @@ static_assert(
 static_assert(!std::is_copy_constructible_v<s::scoped_lock<mutex, mutex>> &&
     !std::is_copy_assignable_v<s::scoped_lock<mutex, mutex>>);
 
+static_assert(!std::is_copy_constructible_v<s::scoped_lock<>> && !std::is_copy_assignable_v<s::scoped_lock<>>);
 int main()
 {}

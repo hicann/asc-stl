@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/unordered_map>`。
 
-`asc::std::unordered_map::operator=`按所选赋值重载更新对象，并返回规定的结果。
+`asc::std::unordered_map::operator=`通过移动赋值接管源容器的桶和节点，返回当前对象的引用。复制赋值已删除。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -49,7 +49,7 @@ unordered_map<Key, T, Hash, Equal, Allocator>& operator=(unordered_map<Key, T, H
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `other` | 输入/输出 | 赋值来源对象；左值形式复制其状态，右值形式按对应成员的移动操作转移状态。 |
+| `other` | 输入/输出 | 源容器。移动赋值后源容器为空，桶数为 0。自移动赋值保持原状态。 |
 
 ## 返回值说明
 
@@ -68,7 +68,7 @@ unordered_map<Key, T, Hash, Equal, Allocator>& operator=(unordered_map<Key, T, H
 
 ## 调用示例
 
-每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。将本行构建的表移动给派发阶段，记录不同标签数。工作区持续有效直到派发完成。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 2]。
+每个 SIMT 线程处理 4 个分组标签，0 为空位，负标签取绝对值。输入标签须排除 `INT_MIN`，以免取负时发生有符号整数溢出。Host 分配至少 count × sizeof(RowStorage) 字节、按 RowStorage 对齐的 GM 工作区，节点和桶仅在本行的 512 字节区间内分配。将本行构建的表移动给派发阶段，记录不同标签数。工作区持续有效直到派发完成。 三行 [-2,2,5,0]、全 0 行、[4,-1,4,1] 的结果为 [2, 0, 2]。
 
 ```cpp
 #include <asc/std/unordered_map>

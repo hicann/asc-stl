@@ -28,7 +28,7 @@
 
 Header: `<asc/std/iterator>`.
 
-`asc::std::common_iterator` adapts the traversal, counting, reversing, moving, or insertion behavior of the underlying iterator.
+`asc::std::common_iterator` represents an iterator or a sentinel with a single type. When it holds a dereferenceable iterator, `iter_move` forwards to that iterator.
 
 Standard semantics reference: [cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator).
 

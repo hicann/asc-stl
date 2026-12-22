@@ -47,7 +47,7 @@ template<class InputIterator, class ForwardIterator> ForwardIterator uninitializ
 | 参数名 | 描述 |
 | --- | --- |
 | `InputIterator` | 读取输入范围元素的迭代器类型；须满足原型要求的遍历能力。 |
-| `ForwardIterator` | 遍历输入范围所使用的迭代器类型；须满足原型要求的遍历能力。 |
+| `ForwardIterator` | 遍历未初始化输出存储的前向迭代器类型。其复制、递增、比较和解引用操作须不抛出异常。 |
 
 **函数参数**
 
@@ -55,7 +55,7 @@ template<class InputIterator, class ForwardIterator> ForwardIterator uninitializ
 | --- | --- | --- |
 | `first` | 输入 | 输入范围的起始迭代器或指针。 |
 | `last` | 输入 | 输入范围的结束位置，不包含该位置。 |
-| `result` | 输出 | 指向本次操作位置的迭代器；所指范围须在调用期间有效。 |
+| `result` | 输出 | 指向未初始化目标存储的起始位置。 |
 
 ## 返回值说明
 
@@ -66,7 +66,7 @@ template<class InputIterator, class ForwardIterator> ForwardIterator uninitializ
 ## 约束说明
 
 - 存储由调用方提供并满足对齐要求。
-- 当回滚会引发异常时，Device侧相关操作必须不抛出异常。
+- 在启用异常的 Host 上，若对象构造或输入迭代器递增抛出异常，函数销毁已构造的目标对象并传播异常。Device 上的相关操作须不抛出异常。
 
 ## 调用示例
 

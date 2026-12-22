@@ -30,7 +30,7 @@
 
 对 `array<T, Size>`，`get<Index>(a)` 返回第 `Index` 个元素的引用，要求 `Index < Size`。可写左值、只读左值、可写右值和只读右值分别返回 `T&`、`const T&`、`T&&` 和 `const T&&`。
 
-`tuple` 和 `pair` 可按索引或唯一类型取元素；`complex<float>` 可按索引取实部或虚部。`variant` 的索引或类型必须与当前保存的值匹配，匹配失败会触发 trap。需要先判断时使用 `get_if`。整数序列按值返回常量，子范围按值返回起点或终点。
+`tuple` 和 `pair` 均可按索引或类型取元素。按类型访问时，`tuple` 取第一个匹配元素，`pair` 要求类型唯一。`complex<float>` 可按索引取实部或虚部。`variant` 的索引或类型必须与当前保存的值匹配，匹配失败会触发 trap。需要先判断时使用 `get_if`。整数序列按值返回常量，子范围按值返回起点或终点。
 
 标准语义参考：[cppreference `array`](https://en.cppreference.com/w/cpp/header/array)。
 
@@ -433,7 +433,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | 参数名 | 描述 |
 | --- | --- |
-| `T1` | 按类型访问的目标元素类型；须在tuple的元素类型中恰好出现一次。 |
+| `T1` | 目标类型须在元组中至少出现一次。重复时取第一个匹配元素。 |
 | `Args` | tuple各元素的类型列表。 |
 
 **函数参数**
@@ -448,7 +448,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | 参数名 | 描述 |
 | --- | --- |
-| `T1` | 按类型访问的目标元素类型；须在tuple的元素类型中恰好出现一次。 |
+| `T1` | 目标类型须在元组中至少出现一次。重复时取第一个匹配元素。 |
 | `Args` | tuple各元素的类型列表。 |
 
 **函数参数**
@@ -463,7 +463,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | 参数名 | 描述 |
 | --- | --- |
-| `T1` | 按类型访问的目标元素类型；须在tuple的元素类型中恰好出现一次。 |
+| `T1` | 目标类型须在元组中至少出现一次。重复时取第一个匹配元素。 |
 | `Args` | tuple各元素的类型列表。 |
 
 **函数参数**
@@ -478,7 +478,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | 参数名 | 描述 |
 | --- | --- |
-| `T1` | 按类型访问的目标元素类型；须在tuple的元素类型中恰好出现一次。 |
+| `T1` | 目标类型须在元组中至少出现一次。重复时取第一个匹配元素。 |
 | `Args` | tuple各元素的类型列表。 |
 
 **函数参数**

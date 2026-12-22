@@ -116,13 +116,13 @@ constexpr Result visit(Visitor&& visitor, Variants&&... variants);
 
 ## Return Value
 
-The default entry computes the common type of the invocation results over all possible combinations of active alternatives and converts the actual result to that type; even though the declaration uses decltype(auto), it does not guarantee preservation of the reference or value category returned by the visitor. The explicit Result entry further converts the default visit result to Result, requiring that conversion to be valid.
+The default overload forwards the visitor and alternatives with their original value categories and returns the common type of the invocation results. `visit<Result>` converts each invocation result directly to `Result`. A `void` result discards the value.
 
 ## Constraints
 
 - Before the call, every `variant` being visited must have an active alternative; check `valueless_by_exception()` first, and an object with no active alternative must not be visited.
 
-- At least one variant must be provided, and all inputs must hold a valid active alternative before the visit. The visitor must be callable for the required combinations of alternatives and the results must have a common type; the explicit Result form still relies on the default entry's result computation.
+- Supply at least one `variant`. The visitor must handle all combinations of alternatives. The default overload requires a common result type. For a reference `Result`, every invocation must return a reference whose referent pointer converts implicitly to a pointer to the target type. Keep the referred object alive while using the result.
 
 - Alternative types on the device side and the selected construction, assignment, and swap operations must not throw.
 

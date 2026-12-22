@@ -54,7 +54,7 @@ constexpr bool empty() const;
 ## 约束说明
 
 - 对初始化过的底层Container执行对应查询；不访问或弹出元素。
-- Device使用的Container、元素操作及Compare须可在对应执行位置调用并满足其非抛出要求；Host的异常行为遵循所调用对象，未额外声明noexcept时不承诺不抛出。
+- Device 上的底层容器和元素操作须能在对应位置调用且不抛异常。Host 上的异常行为取决于所调用的操作。
 
 ## 调用示例
 

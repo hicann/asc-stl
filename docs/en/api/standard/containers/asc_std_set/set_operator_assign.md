@@ -28,7 +28,7 @@
 
 Header: `<asc/std/set>`.
 
-`asc::std::set::operator=` updates the object according to the selected assignment overload and returns the specified result.
+`asc::std::set::operator=` moves the contents into the destination and returns a reference to it. Copy assignment is deleted.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -49,7 +49,7 @@ set<Key, Compare, Allocator>& operator=(set<Key, Compare, Allocator>&& other) no
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `other` | Input/Output | The assignment source object; the lvalue form copies its state, and the rvalue form transfers state through the corresponding members' move operations. |
+| `other` | Input/Output | Source of the move. A distinct source container is empty after assignment. |
 
 ## Return Value
 

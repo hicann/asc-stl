@@ -30,7 +30,7 @@
 
 `FP_LLOGBNAN`是兼容数值宏；当前头文件不提供llogb函数。
 
-CANN 9.2.2 的 950PR 设备头未定义此宏。本例使用 Host 的 `<cmath>` 环境。
+该宏由 Host 数学库提供。CANN 9.2.2 的 950PR 设备头未定义此宏。
 
 标准语义参考：[cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath)。
 
@@ -48,7 +48,7 @@ constexpr auto nan_exponent = FP_LLOGBNAN;
 
 - 该宏作为兼容数值常量提供；不能据此推断头文件还声明了llogb函数。
 
-- 包含`<asc/std/cmath>`后始终定义。
+- 可用性和具体数值取决于 Host 数学库，使用前可用预处理条件检查。
 - 宏值为LONG_MIN或LONG_MAX，由当前数学实现决定。
 
 ## 调用示例

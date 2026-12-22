@@ -65,7 +65,7 @@ CANN_ASC_STL_API bool slice_boundaries(int seed)
     s::mdspan<int, s::extents<int>> scalar(values);
     s::array<int, 0> indices{};
     return scalar.rank() == 0 && scalar.rank_dynamic() == 0 && scalar.size() == 1 && !scalar.empty() &&
-        &scalar[indices] == values;
+        &scalar[indices] == values && &s::submdspan(scalar)() == values;
 }
 
 CANN_ASC_STL_API int check(int seed = 7)

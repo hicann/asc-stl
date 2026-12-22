@@ -29,6 +29,106 @@ constexpr int kPadding = 431;
 constexpr std::size_t kCapacity = 257;
 using values = std::array<int, kCapacity + 1>;
 
+using offset_type = signed char;
+struct narrow_iterator {
+    using difference_type = offset_type;
+    using value_type = int;
+    using iterator_category = asc::std::random_access_iterator_tag;
+    using reference = int&;
+    using pointer = int*;
+    pointer base;
+    int pos;
+    narrow_iterator& operator+=(offset_type i)
+    {
+        pos += i;
+        return *this;
+    }
+    narrow_iterator& operator-=(offset_type i)
+    {
+        return *this += -i;
+    }
+    narrow_iterator& operator++()
+    {
+        return *this += 1;
+    }
+    narrow_iterator& operator--()
+    {
+        return *this -= 1;
+    }
+    narrow_iterator operator++(int)
+    {
+        auto a = *this;
+        ++*this;
+        return a;
+    }
+    narrow_iterator operator--(int)
+    {
+        auto a = *this;
+        --*this;
+        return a;
+    }
+    int& operator*() const
+    {
+        return base[pos];
+    }
+    int* operator->() const
+    {
+        return &base[pos];
+    }
+    int& operator[](offset_type i) const
+    {
+        return base[pos + i];
+    }
+    friend narrow_iterator operator+(narrow_iterator a, offset_type i)
+    {
+        return a += i;
+    }
+    friend narrow_iterator operator+(offset_type i, narrow_iterator a)
+    {
+        return a += i;
+    }
+    friend narrow_iterator operator-(narrow_iterator a, offset_type i)
+    {
+        return a -= i;
+    }
+    friend offset_type operator-(narrow_iterator a, narrow_iterator b)
+    {
+        return a.pos - b.pos;
+    }
+    friend bool operator==(narrow_iterator a, narrow_iterator b)
+    {
+        return a.pos == b.pos;
+    }
+    friend bool operator!=(narrow_iterator a, narrow_iterator b)
+    {
+        return a.pos != b.pos;
+    }
+    friend bool operator<(narrow_iterator a, narrow_iterator b)
+    {
+        return a.pos < b.pos;
+    }
+    friend bool operator>(narrow_iterator a, narrow_iterator b)
+    {
+        return a.pos > b.pos;
+    }
+    friend bool operator<=(narrow_iterator a, narrow_iterator b)
+    {
+        return a.pos <= b.pos;
+    }
+    friend bool operator>=(narrow_iterator a, narrow_iterator b)
+    {
+        return a.pos >= b.pos;
+    }
+};
+
+bool check_narrow_sort(values input, int count)
+{
+    auto expected = input;
+    std::stable_sort(expected.begin(), expected.begin() + count);
+    ast::stable_sort(narrow_iterator{input.data(), 0}, narrow_iterator{input.data(), count});
+    return input == expected;
+}
+
 struct order {
     bool descending;
     constexpr bool operator()(int left, int right) const
@@ -204,7 +304,8 @@ int main()
         for (unsigned pattern = 0; pattern < 6; ++pattern) {
             make_input(left, count, pattern);
             make_input(right, count / 2, (pattern + 1) % 6);
-            if (!check_selection(left, count, {false}) || !check_selection(left, count, {true}) ||
+            if (((count == 64 || count == 65 || count == 127) && !check_narrow_sort(left, static_cast<int>(count))) ||
+                !check_selection(left, count, {false}) || !check_selection(left, count, {true}) ||
                 !check_stability(left, count) || !check_sorted_ranges(left, count, right, count / 2, {false}) ||
                 !check_sorted_ranges(left, count, right, count / 2, {true})) {
                 std::cerr << "Algorithm result mismatch for length " << count << " and pattern " << pattern << '\n';

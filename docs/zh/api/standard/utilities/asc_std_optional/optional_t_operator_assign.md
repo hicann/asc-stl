@@ -75,7 +75,7 @@ constexpr asc::std::optional<T&>& operator=(const asc::std::optional<T&>&) noexc
 
 ## 约束说明
 
-- 引用特化仅允许安全的同类型左值绑定。
+- 将兼容的左值赋给 `optional<T&>` 时，左值先隐式构造引用包装器，再通过复制赋值更新绑定。原先引用的对象保持不变。
 - 采用借用指针语义，不提供容易产生悬空引用的转换。
 
 ## 调用示例

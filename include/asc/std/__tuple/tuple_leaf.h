@@ -133,7 +133,8 @@ public:
 
     CANN_ASC_STL_API constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
     {
-        ::asc::std::swap(value_, other.value_);
+        using ::asc::std::swap;
+        swap(value_, other.value_);
     }
 
 private:
@@ -201,7 +202,8 @@ public:
 
     CANN_ASC_STL_API constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
     {
-        ::asc::std::swap(__get(), other.__get());
+        using ::asc::std::swap;
+        swap(__get(), other.__get());
     }
 
 private:
@@ -265,7 +267,8 @@ public:
 
     CANN_ASC_STL_API constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
     {
-        ::asc::std::swap(__get(), other.__get());  // NOLINT(build/include_what_you_use)
+        using ::asc::std::swap;
+        swap(__get(), other.__get());  // NOLINT(build/include_what_you_use)
     }
 };
 

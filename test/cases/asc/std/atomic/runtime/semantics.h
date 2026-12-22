@@ -20,6 +20,7 @@
 #define ASC_STL_TEST_ASC_STD_ATOMIC_RUNTIME_SEMANTICS_H
 
 #include <asc/std/atomic>
+#include <asc/std/new>
 #include <asc/std/ccomplex>
 #include <asc/std/__algorithm/rotate.h>
 #include <asc/std/__algorithm/shift_left.h>
@@ -50,7 +51,7 @@ CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
     failures +=
         asc_stl_test_atomic::value_boundaries::check(output + 4, output[asc_stl_b022_runtime_inputs::seed_slot] + 7);
 
-    auto* shared = reinterpret_cast<asc::std::atomic<__INT32_TYPE__>*>(&output[0]);
+    auto* shared = ::new (output) asc::std::atomic<__INT32_TYPE__>(0);
     shared->store(0, asc::std::memory_order_relaxed);
     failures += shared->fetch_add(3, asc::std::memory_order_acq_rel) != 0;
     failures += shared->fetch_add(4, asc::std::memory_order_relaxed) != 3;
@@ -71,12 +72,12 @@ CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
     failures += !shared->compare_exchange_weak(
         weak_expected, 8, asc::std::memory_order_acq_rel, asc::std::memory_order_acquire);
 
-    auto* narrow = reinterpret_cast<asc::std::atomic<__UINT16_TYPE__>*>(&output[8]);
+    auto* narrow = ::new (output + 8) asc::std::atomic<__UINT16_TYPE__>(0);
     narrow->store(65535, asc::std::memory_order_relaxed);
     failures += narrow->fetch_add(1, asc::std::memory_order_release) != 65535;
     failures += narrow->load(asc::std::memory_order_relaxed) != 0;
 
-    auto* flag = reinterpret_cast<asc::std::atomic_flag*>(&output[16]);
+    auto* flag = ::new (output + 16) asc::std::atomic_flag{};
     flag->clear(asc::std::memory_order_relaxed);
     failures += flag->test_and_set(asc::std::memory_order_acq_rel);
     failures += !flag->test(asc::std::memory_order_acquire);
@@ -88,8 +89,7 @@ CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
     asc::std::atomic_thread_fence(asc::std::memory_order_release);
     failures += asc::std::kill_dependency(3) != 3;
 
-    *reinterpret_cast<__INT64_TYPE__*>(&output[24]) = 0;
-    auto& semaphore = *reinterpret_cast<asc::std::counting_semaphore<2>*>(&output[24]);
+    auto& semaphore = *::new (output + 24) asc::std::counting_semaphore<2>(0);
     semaphore.release(2);
     failures += !semaphore.try_acquire();
     failures += !semaphore.try_acquire();

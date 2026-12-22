@@ -79,7 +79,7 @@ No return value.
 ## Constraints
 
 - The default form requires Container to be default-constructible; the Container-source forms require the corresponding copy or move construction to be valid.
-- On the device side, the Container, element operations, and Compare used must be callable at the corresponding execution location and satisfy its non-throwing requirements; on Host, exception behavior follows the invoked object, and non-throwing is not promised unless noexcept is explicitly declared.
+- On the device, the underlying container and element operations must be callable at the execution location and must not throw. On the host, exception behavior depends on the operations invoked.
 
 ## Example
 

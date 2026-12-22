@@ -64,7 +64,7 @@ template<class T> constexpr complex<T> conj(const complex<T>& value) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `value` | Input | Real-number input whose conjugate is requested (treated as a complex number with an imaginary part of 0; its conjugate is itself). |
+| `value` | Input | A real input has an implicit imaginary part of positive zero. Its conjugate retains the real part and has negative zero as its imaginary part. |
 
 ### Parameters of Prototype 2
 

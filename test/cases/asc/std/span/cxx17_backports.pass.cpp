@@ -31,8 +31,43 @@ static_assert(asc_stl_cxx17_container_test::evaluate_pointer_constexpr());
 static_assert(asc_stl_cxx17_container_test::evaluate_span_slicing(4));
 static_assert(asc_stl_cxx17_container_test::evaluate_span_constraints());
 
+struct distance_error {};
+struct size_error {};
+
+struct throwing_end : asc_stl_cxx17_container_test::sized_sentinel {
+    friend asc::std::ptrdiff_t operator-(throwing_end, int*)
+    {
+        throw distance_error{};
+    }
+};
+
+struct throwing_range : asc_stl_cxx17_container_test::range_view<false> {
+    asc::std::size_t size() const
+    {
+        throw size_error{};
+    }
+};
+
 int main()
 {
+    using asc::std::span;
+    int data[2]{};
+    throwing_end end{{data + 2}};
+    throwing_range range{{data, 2}};
+    static_assert(noexcept(span<int>(data, data + 2)));
+    static_assert(!noexcept(span<int, 2>(data, end)));
+    static_assert(!noexcept(span<int, 2>(range)));
+    try {
+        span<int> view(data, end);
+        return 2;
+    } catch (const distance_error&) {
+    }
+    try {
+        span<int> view(range);
+        return 3;
+    } catch (const size_error&) {
+    }
+
 #if CANN_ASC_STL_DETAIL_HAS_CXX20()
     std::vector<int> values{1, 2};
     asc::std::span<int> view(values);

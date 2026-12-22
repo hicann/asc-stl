@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/iterator>`。
 
-`asc::std::counted_iterator`适配底层迭代器的遍历、计数、逆序、移动或插入方式。
+`asc::std::counted_iterator`保存底层迭代器和剩余元素数。每前进一步，剩余数减一。`iter_move` 在当前位置调用底层迭代器的移动定制，不改变计数。
 
 标准语义参考：[cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator)。
 

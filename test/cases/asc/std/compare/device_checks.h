@@ -21,6 +21,18 @@
 #include "support/comparison_helpers_semantics.h"
 
 namespace asc_stl_test_compare {
+#if CANN_ASC_STL_DETAIL_HAS_THREE_WAY_COMPARISON()
+struct rvalue_key {
+    int value;
+    friend CANN_ASC_STL_API constexpr asc::std::strong_ordering operator<=>(rvalue_key&& a, rvalue_key&& b)
+    {
+        using order = asc::std::strong_ordering;
+        return a.value == b.value ? order::equal : (a.value < b.value ? order::less : order::greater);
+    }
+};
+static_assert(
+    asc::std::compare_strong_order_fallback{}(rvalue_key{1}, rvalue_key{2}) == asc::std::strong_ordering::less);
+#endif
 
 CANN_ASC_STL_API int check(int seed = 7)
 {

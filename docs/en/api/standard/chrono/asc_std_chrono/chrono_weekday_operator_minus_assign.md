@@ -47,7 +47,7 @@ constexpr weekday& operator-=(const days& offset) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `offset` | Input | Provides the object reference used to "update the current value in reverse by the given distance or operand"; the referenced object must remain valid during the call. |
+| `offset` | Input | Number of days to subtract, wrapping modulo 7. Negative offsets advance the weekday. |
 
 ## Return Value
 

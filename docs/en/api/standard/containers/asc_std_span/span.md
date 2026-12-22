@@ -50,6 +50,7 @@ template<class T, size_t Extent = dynamic_extent> class span;
 - A non-borrowed range must be an lvalue, or the span's element type must be `const`. A span does not own the data; the original elements must remain valid for the whole duration of access.
 - A fixed extent must match the input count. Arrays and fixed spans whose static extent does not match do not participate in construction; dynamic counts and range counts are guaranteed correct by the caller.
 - A second argument convertible to a count is treated as the count; a heterogeneous sentinel must support two-way distance operations with the iterator.
+- On the host, construction propagates exceptions from sentinel subtraction and from obtaining the range data pointer or size. On the device, these operations must not throw.
 - In Ascend 950 AIV control code, a qualified pointer and a count deduce a span with the same GM or UB element address space.
 - Template slicing of a dynamic-extent span requires valid runtime bounds. For `first<Count>()` and `last<Count>()`, `Count` must not exceed `size()`. For `subspan<Offset, Count>()`, `Offset` must not exceed `size()`, and an explicit `Count` must not exceed `size()` minus `Offset`.
 
@@ -69,7 +70,7 @@ Both specializations can be copied and assigned. The table lists the constructio
 | `span(It first, End last)` | Use the distance over [first,last). The fixed view has a dedicated pointer/pointer overload. Its separate non-pointer-pair sentinel constructor is explicit. |
 | `span(U (&a)[N])` | Built-in array; element constness is preserved. |
 | `span(array<U,N>& a), span(const array<U,N>& a)` | Separate overloads take mutable and const arrays. A fixed view must match N. |
-| `span(const span<U,N>& other)` | Element types must be array-pointer compatible. When converting from dynamic to fixed extent the caller ensures matching counts. |
+| `span(const span<U,N>& other)` | Element types must be array-pointer compatible. Conversion from dynamic to fixed extent is explicit and requires matching counts. |
 | `span(Range&& range)` | A sized contiguous range. The fixed view has an explicit range constructor. A temporary non-borrowed range requires read-only elements and storage that survives access. |
 
 ### Fixed- and dynamic-extent views on the host

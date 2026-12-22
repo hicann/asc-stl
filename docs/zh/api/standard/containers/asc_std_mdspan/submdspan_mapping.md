@@ -63,7 +63,7 @@ constexpr auto submdspan_mapping(const LayoutMapping& mapping, Slices... slices)
 
 ## 约束说明
 
-- 切片数量等于源映射的维数，结果维数等于非整数切片的数量。
+- 切片数量等于源映射的维数，结果维数等于非整数切片的数量。零维映射无需切片参数，结果保留原映射，偏移为零。
 - 整数索引满足`0 <= index < extent`。
 - 区间对表示半开区间`[first, last)`，满足`0 <= first <= last <= extent`；例如`[1, 3)`保留两个位置。
 - `full_extent`保留当前维度的完整范围。

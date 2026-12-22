@@ -57,11 +57,11 @@ namespace asc::std {
 
 ## 返回值说明
 
-返回类型按各原型确定（`long double`）。返回x的绝对值与y的符号组合后的数值；标准浮点保留原类型，Host整型输入返回double。
+返回类型按各原型确定（`long double`）。返回x的绝对值与y的符号组合后的数值。
 
 ## 约束说明
 
-- Host标准整型输入提升为double；Device整型提升分支被静态断言拒绝。float、double、long double及扩展类型的实例还须由目标编译模式支持。
+- 形参及返回值均为 `long double`。其他可转换的算术实参在调用前转换为 `long double`。
 
 - 把第二个参数的符号位复制到第一个参数的幅值上，返回long double结果。
 

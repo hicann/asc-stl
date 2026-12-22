@@ -28,6 +28,7 @@
 #endif
 
 #include <asc/__detail/assert.h>
+#include <asc/std/__type_traits/is_same.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -43,6 +44,9 @@ struct priority_less {
 
 template <class T, class Container, class Compare = detail::priority_less<typename Container::value_type>>
 class priority_queue {
+    static_assert(
+        is_same_v<T, typename Container::value_type>, "priority_queue requires T to match Container::value_type");
+
 public:
     using container_type = Container;
     using value_compare = Compare;

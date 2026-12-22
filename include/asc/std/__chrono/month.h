@@ -86,7 +86,7 @@ public:
 
     CANN_ASC_STL_API constexpr month& operator-=(const months& __dm) noexcept
     {
-        __add_clamped(-__dm.count());
+        __add_clamped(-static_cast<long long>(__dm.count()));
         return *this;
     }
 
@@ -122,7 +122,7 @@ public:
         const month& __lhs, const months& __rhs) noexcept
     {
         month __ret{__lhs};
-        __ret.__add_clamped(-__rhs.count());
+        __ret.__add_clamped(-static_cast<long long>(__rhs.count()));
         return __ret;
     }
 

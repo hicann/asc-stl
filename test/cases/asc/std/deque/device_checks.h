@@ -51,8 +51,15 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         int& front = a.emplace_front(-1);
         if (&front != &a.front() || c.front() != -1 || c.back() != 3 || c.size() != 6)
             return 2;
+        auto tail = a.end();
+        const auto old_tail = tail--;
+        if (old_tail != a.end() || tail != 5 + a.begin() || *tail != 3 || -5 + tail != a.begin())
+            return 14;
         auto it = a.end();
-        if (*--it != 3 || *--it != 2 || *it++ != 2 || *it != 3)
+        const int last = *--it;
+        const int previous = *--it;
+        const int before_increment = *it++;
+        if (last != 3 || previous != 2 || before_increment != 2 || *it != 3)
             return 3;
         a.pop_front();
         a.pop_back();

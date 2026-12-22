@@ -121,7 +121,8 @@ public:
     CANN_ASC_STL_API constexpr void swap(unexpected& other) noexcept(is_nothrow_swappable_v<Error>)
     {
         static_assert(is_swappable_v<Error>, "Error must be swappable");
-        ::asc::std::swap(error_, other.error_);  // NOLINT(build/include_what_you_use)
+        using ::asc::std::swap;
+        swap(error_, other.error_);  // NOLINT(build/include_what_you_use)
     }
     template <class Error2 = Error, enable_if_t<is_swappable_v<Error2>, int> = 0>
     CANN_ASC_STL_API friend constexpr void swap(unexpected& lhs,  // NOLINT(build/include_what_you_use)
@@ -139,9 +140,9 @@ public:
 #if !CANN_ASC_STL_DETAIL_HAS_CXX20()
     template <class UError>
     CANN_ASC_STL_API friend constexpr bool operator!=(const unexpected& lhs, const unexpected<UError>& rhs) noexcept(
-        noexcept(static_cast<bool>(lhs.error() != rhs.error())))
+        noexcept(static_cast<bool>(lhs.error() == rhs.error())))
     {
-        return lhs.error() != rhs.error();
+        return !(lhs == rhs);
     }
 #endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
 

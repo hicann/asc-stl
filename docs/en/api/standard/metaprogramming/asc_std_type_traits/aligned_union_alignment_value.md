@@ -34,7 +34,7 @@ Standard semantics reference: [cppreference `type_traits`](https://en.cppreferen
 
 ## Declaration
 
-`alignment_value` is a static `const size_t` integral constant of `aligned_union<Len, First, Types...>` that can be used in constant expressions; its value is the maximum of the alignment values of all the listed types.
+`alignment_value` is a static `constexpr size_t` integral constant of `aligned_union<Len, First, Types...>` that can be used in constant expressions; its value is the maximum of the alignment values of all the listed types.
 
 ```cpp
 using storage = asc::std::aligned_union<16, int, float>;

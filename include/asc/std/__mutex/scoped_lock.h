@@ -71,6 +71,8 @@ template <>
 class scoped_lock<> {
 public:
     CANN_ASC_STL_API scoped_lock() noexcept = default;
+    scoped_lock(const scoped_lock&) = delete;
+    scoped_lock& operator=(const scoped_lock&) = delete;
     CANN_ASC_STL_API explicit scoped_lock(adopt_lock_t) noexcept
     {}
 

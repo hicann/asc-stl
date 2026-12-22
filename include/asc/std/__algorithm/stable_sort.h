@@ -61,9 +61,11 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void stable_sort(
     const difference_type count = last - first;
     CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "stable_sort: invalid range");
     for (difference_type width = 1; width < count;) {
-        for (difference_type offset = 0; offset < count - width; offset += width * 2) {
-            const auto right = count - offset < width * 2 ? count : offset + width * 2;
-            ::asc::std::inplace_merge(first + offset, first + offset + width, first + right, compare);
+        for (difference_type offset = 0; offset < count - width;) {
+            const difference_type middle = offset + width;
+            const difference_type right = count - middle < width ? count : middle + width;
+            ::asc::std::inplace_merge(first + offset, first + middle, first + right, compare);
+            offset = right;
         }
         if (width > count / 2) {
             break;

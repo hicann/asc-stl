@@ -390,7 +390,13 @@ CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(>=)
 
 template <class C, class T>
 struct hash<basic_string_view<C, T>> {
-    CANN_ASC_STL_API constexpr size_t operator()(basic_string_view<C, T> value) const noexcept
+    // Custom traits can make distinct character sequences equal.
+    hash() = delete;
+};
+
+template <class C>
+struct hash<basic_string_view<C>> {
+    CANN_ASC_STL_API constexpr size_t operator()(basic_string_view<C> value) const noexcept
     {
         size_t result = sizeof(size_t) == 8 ? static_cast<size_t>(14695981039346656037ULL) : 2166136261U;
         const size_t prime = sizeof(size_t) == 8 ? static_cast<size_t>(1099511628211ULL) : 16777619U;

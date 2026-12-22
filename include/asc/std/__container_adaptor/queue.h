@@ -28,12 +28,15 @@
 #endif
 
 #include <asc/__detail/assert.h>
+#include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__utility/declval.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T, class Container>
 class queue {
+    static_assert(is_same_v<T, typename Container::value_type>, "queue requires T to match Container::value_type");
+
 public:
     using container_type = Container;
     using value_type = typename Container::value_type;

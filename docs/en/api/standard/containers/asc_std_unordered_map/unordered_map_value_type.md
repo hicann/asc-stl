@@ -51,7 +51,7 @@ using entry_type =
 
 ## Example
 
-Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Sum labels weighted by their frequency independently of hash-table iteration order. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [9, 0, 10].
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Exclude `INT_MIN` from the input labels to avoid signed overflow during negation. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Sum labels weighted by their frequency independently of hash-table iteration order. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [9, 0, 10].
 
 ```cpp
 #include <asc/std/unordered_map>

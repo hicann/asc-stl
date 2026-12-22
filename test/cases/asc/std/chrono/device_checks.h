@@ -24,6 +24,10 @@
 #include "calendar_composite_boundaries.h"
 
 namespace asc_stl_test_chrono {
+namespace calendar_check = asc::std::chrono;
+static_assert(calendar_check::weekday(calendar_check::sys_days(calendar_check::days::max())).c_encoding() == 5);
+static_assert((calendar_check::weekday(0) - calendar_check::days::min()).c_encoding() == 2);
+static_assert(unsigned(calendar_check::month(1) - calendar_check::months::min()) == 9);
 namespace literals = asc::std::literals::chrono_literals;
 inline constexpr bool literal_h_bounds =
     literals::operator"" h(0ULL).count() == 0 && literals::operator"" h(1.5L).count() == 1.5L;

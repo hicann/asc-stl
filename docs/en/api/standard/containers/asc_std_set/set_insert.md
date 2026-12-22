@@ -28,7 +28,7 @@
 
 Header: `<asc/std/set>`.
 
-`asc::std::set::insert` inserts an element at the specified position and updates iterators according to the container's rules.
+`asc::std::set::insert` inserts only if there is no equivalent key. It returns the element position and a flag indicating whether insertion took place.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -60,7 +60,7 @@ pair<iterator, bool> insert(const Key& key);
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `key` | Input/Output | Provides a reference to the object used by "inserting an element at the specified position and updating iterators according to the container's rules"; the referenced object must be valid for the duration of the call. |
+| `key` | Input/Output | Moved into a new element only if there is no equivalent key. |
 
 ### Parameters of Prototype 2
 
@@ -68,7 +68,7 @@ pair<iterator, bool> insert(const Key& key);
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `key` | Input | Provides a reference to the object used by "inserting an element at the specified position and updating iterators according to the container's rules"; the referenced object must be valid for the duration of the call. |
+| `key` | Input | Copied into a new element only if there is no equivalent key. |
 
 ## Return Value
 

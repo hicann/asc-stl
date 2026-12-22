@@ -28,7 +28,7 @@
 
 Header: `<asc/std/map>`.
 
-`asc::std::map::operator=` updates the object through the selected assignment overload and returns the specified result.
+`asc::std::map::operator=` moves the contents into the destination and returns a reference to it. Copy assignment is deleted.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -49,7 +49,7 @@ map<Key, T, Compare, Allocator>& operator=(map<Key, T, Compare, Allocator>&& oth
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `other` | Input/Output | The object assigned from; an lvalue form copies its state, and an rvalue form transfers the state through the corresponding members' move operations. |
+| `other` | Input/Output | Source of the move. A distinct source container is empty after assignment. |
 
 ## Return Value
 

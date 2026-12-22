@@ -1,6 +1,6 @@
 # Header asc/std/scoped_allocator
 
-Provides the ability to pass an outer allocator to nested objects
+Stores an outer allocator and optional inner allocators. The outer allocator manages storage. Object construction forwards only the arguments supplied by the caller.
 
 ## Usage
 

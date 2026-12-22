@@ -28,7 +28,7 @@
 
 Header: `<asc/std/iterator>`.
 
-`asc::std::front_insert_iterator` adapts the traversal, counting, reversing, moving, or insertion behavior of the underlying iterator.
+`asc::std::front_insert_iterator` is an output iterator. Assigning through it prepends an element with the container’s `push_front`.
 
 Standard semantics reference: [cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator).
 

@@ -56,8 +56,8 @@ No return value.
 
 ## Constraints
 
-- The two objects have the same capacity; common elements are swapped, and the elements corresponding to the size difference on each side are move-constructed or destroyed.
-- The corresponding construction, assignment, and destruction of elements must satisfy the non-throwing usage domain; the constexpr declaration does not guarantee constant evaluation for every T and language mode.
+- The containers must have the same capacity. Matching elements are exchanged with `swap`, which supports overloads found by argument-dependent lookup (ADL). Extra elements are move-constructed at the end of the shorter sequence and destroyed in the original sequence.
+- Element swap, move construction and destruction must not throw. The `constexpr` declaration does not guarantee constant evaluation for every `T` and language mode.
 
 ## Example
 

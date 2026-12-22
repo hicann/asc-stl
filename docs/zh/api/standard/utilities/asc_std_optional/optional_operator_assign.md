@@ -110,7 +110,7 @@ template<class U> constexpr asc::std::optional& operator=(const asc::std::option
 
 | 参数名 | 描述 |
 | --- | --- |
-| `U` | 赋值来源值的类型；不能是optional特化。 |
+| `U` | 来源类型须能构造 `T` 并可赋给 `T&`。当 `T` 本身是 `optional<int>` 时，可将 `optional<int>` 整体作为值赋入。 |
 
 **函数参数**
 
@@ -159,7 +159,7 @@ template<class U> constexpr asc::std::optional& operator=(const asc::std::option
 
 ## 约束说明
 
-- T必须是普通的非引用对象类型。
+- 异类型转换赋值从源对象的元素进行构造或赋值，空来源会清空目标。对 `optional<bool>`，已存储的零转换为 `false`。若目标元素直接接收整个来源包装器，如向 `optional<optional<int>>` 赋入空的 `optional<int>`，则外层有值，内层为空。
 - Host遵循有效的C++17操作。
 - Device侧构造、赋值、调用和交换所依赖的操作必须不抛出异常。
 

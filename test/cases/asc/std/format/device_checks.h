@@ -21,11 +21,32 @@
 
 namespace asc_stl_test_format {
 
+#if asc_stl_lib_has_format
+CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_mixed()
+{
+    namespace s = asc::std;
+    char mixed[] = "{-80:377:false:Q}";
+    char rendered[32] = {};
+    signed char lower = -128;
+    unsigned char upper = 255;
+    auto length = s::formatted_size("{{{:X}:{:o}:{}:{}}}", lower, upper, false, 'Q');
+    if (length != sizeof(mixed) - 1 ||
+        s::format_to(rendered, "{{{:X}:{:o}:{}:{}}}", lower, upper, false, 'Q') != rendered + length)
+        return 9;
+    for (int i = 0; i < static_cast<int>(length); ++i)
+        if (rendered[i] != mixed[i])
+            return 10;
+    return 0;
+}
+#endif
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
     namespace s = asc::std;
     char output[12] = {'!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!'};
 #if asc_stl_lib_has_format
+    if (const int status = check_mixed())
+        return status;
     const s::basic_format_string<char, int> pattern("{:x}");
     if (pattern.size() != 4 || pattern.data()[0] != '{' || pattern.data()[3] != '}')
         return 6;

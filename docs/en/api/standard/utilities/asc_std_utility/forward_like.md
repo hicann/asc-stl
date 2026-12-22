@@ -50,7 +50,7 @@ template<class T, class U>
 | Parameter | Description |
 | --- | --- |
 | `T` | The reference type providing the target const/volatile qualification and lvalue/rvalue reference category. |
-| `U` | The deduced type of the forwarded argument; the returned expression merges the const/volatile qualification specified by T while preserving U's existing qualification and reference category. |
+| `U` | Deduced argument type. The result retains the argument’s const/volatile qualifiers and adds those from `T`. Reference collapsing of `T&&` determines the result’s reference category. |
 
 **Function Parameters**
 

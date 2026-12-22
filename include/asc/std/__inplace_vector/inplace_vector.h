@@ -32,6 +32,7 @@
 #include <asc/std/__memory/construct_at.h>
 #include <asc/std/__optional/optional.h>
 #include <asc/std/__type_traits/is_trivially_destructible.h>
+#include <asc/std/__utility/swap.h>
 
 #if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 #include <new>
@@ -382,9 +383,8 @@ public:
             }
             const size_type common = size_ < other.size_ ? size_ : other.size_;
             for (size_type index = 0; index < common; ++index) {
-                T temporary = ::asc::std::move((*this)[index]);   // NOLINT(build/include_what_you_use)
-                (*this)[index] = ::asc::std::move(other[index]);  // NOLINT(build/include_what_you_use)
-                other[index] = ::asc::std::move(temporary);       // NOLINT(build/include_what_you_use)
+                using ::asc::std::swap;
+                swap((*this)[index], other[index]);
             }
             inplace_vector& smaller = size_ < other.size_ ? *this : other;
             inplace_vector& larger = size_ < other.size_ ? other : *this;

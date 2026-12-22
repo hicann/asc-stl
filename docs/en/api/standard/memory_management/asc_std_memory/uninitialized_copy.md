@@ -47,7 +47,7 @@ template<class InputIterator, class ForwardIterator> ForwardIterator uninitializ
 | Parameter | Description |
 | --- | --- |
 | `InputIterator` | The iterator type used to read the input range's elements; must satisfy the traversal capabilities required by the prototype. |
-| `ForwardIterator` | The iterator type used to traverse the input range; must satisfy the traversal capabilities required by the prototype. |
+| `ForwardIterator` | Forward iterator into uninitialized output storage. Copy, increment, comparison and dereference must not throw. |
 
 **Function Parameters**
 
@@ -55,7 +55,7 @@ template<class InputIterator, class ForwardIterator> ForwardIterator uninitializ
 | --- | --- | --- |
 | `first` | Input | The start iterator or pointer of the input range. |
 | `last` | Input | The end position of the input range, exclusive. |
-| `result` | Output | The iterator pointing to the position of this operation; the pointed-to range must be valid for the duration of the call. |
+| `result` | Output | Start of the uninitialized destination storage. |
 
 ## Return Value
 
@@ -66,7 +66,7 @@ template<class InputIterator, class ForwardIterator> ForwardIterator uninitializ
 ## Constraints
 
 - The storage is provided by the caller and satisfies the alignment requirements.
-- When a rollback would throw, the related operations on the device side must not throw.
+- On Host with exceptions enabled, if construction or input iterator increment throws, the function destroys all destination objects it constructed and propagates the exception. The operations must not throw on Device.
 
 ## Example
 

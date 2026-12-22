@@ -34,7 +34,7 @@
 
 ## 声明
 
-`alignment_value`是`aligned_union<Len, First, Types...>`的静态`const size_t`整型常量，可在常量表达式中使用，其值为所有候选类型对齐值的最大值。
+`alignment_value`是`aligned_union<Len, First, Types...>`的静态`constexpr size_t`整型常量，可在常量表达式中使用，其值为所有候选类型对齐值的最大值。
 
 ```cpp
 using storage = asc::std::aligned_union<16, int, float>;

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cwchar>`.
 
-`asc::std::wcrtomb` processes wide characters or multibyte sequences under a multibyte conversion state saved by the caller.
+`asc::std::wcrtomb` encodes one wide character as a multibyte sequence.
 
 This interface is available on Host (full interface) and Device (C locale related interfaces).
 
@@ -48,9 +48,9 @@ size_t wcrtomb(char* output, wchar_t input, mbstate_t* state) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `output` | Output | The pointer to the destination buffer that receives the multibyte result, whose capacity must be at least MB_CUR_MAX bytes; when it is a null pointer, no external storage is written. |
+| `output` | Output | The destination buffer needs at least `MB_CUR_MAX` bytes on Host and one byte on Device. A null pointer suppresses writes to external storage. |
 | `input` | Input | The wide character to convert to a multibyte sequence. |
-| `state` | Input/Output | The mbstate_t conversion state, maintained across calls; this conversion continues from that state and updates it when it finishes. |
+| `state` | Input/Output | Host uses the supplied `mbstate_t` object for conversion state or an internal state if the pointer is null. Device ignores this parameter and neither reads nor modifies the state object. |
 
 ## Return Value
 
@@ -62,7 +62,7 @@ size_t wcrtomb(char* output, wchar_t input, mbstate_t* state) noexcept;
 
 - The Host behavior follows the interface of the same name provided by the system `<cwchar>`; character conversion and collation are affected by the current C locale.
 - Device is fixed to stateless single-byte conversion and supports only ASCII and the null character; out-of-range input reports failure as described in the return value of this interface.
-- Different character sequences use independent state objects; string output buffers must have sufficient capacity.
+- On Host, use separate state objects when converting multiple sequences concurrently.
 
 ## Example
 

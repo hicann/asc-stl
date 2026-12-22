@@ -28,7 +28,7 @@
 
 Header: `<asc/std/complex>`.
 
-`asc::std::operator-` produces a new value according to the subtraction or shift rules defined for the type.
+`asc::std::operator-` negates a complex number or computes the difference of two operands.
 
 Standard semantics reference: [cppreference `complex`](https://en.cppreference.com/w/cpp/header/complex).
 

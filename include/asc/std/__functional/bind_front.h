@@ -61,7 +61,8 @@ template <class Fn, class... Args,
     class = enable_if_t<is_constructible_v<decay_t<Fn>, Fn> && is_move_constructible_v<decay_t<Fn>> &&
         (is_constructible_v<decay_t<Args>, Args> && ...) && (is_move_constructible_v<decay_t<Args>> && ...)>>
 CANN_ASC_STL_API constexpr auto bind_front(Fn&& function, Args&&... args) noexcept(
-    is_nothrow_constructible_v<tuple<decay_t<Args>...>, Args&&...>)  // NOLINT(build/include_what_you_use)
+    is_nothrow_constructible_v<tuple<decay_t<Fn>, decay_t<Args>...>, Fn&&,  // NOLINT(build/include_what_you_use)
+        Args&&...>)
 {
     return __bind_front_t<decay_t<Fn>, decay_t<Args>...>(
         ::asc::std::forward<Fn>(function), ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)

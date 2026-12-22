@@ -40,7 +40,8 @@
 
 ```cpp
 constexpr void swap(variant& other) noexcept(
-    __fold_and_v<(is_nothrow_move_constructible_v<Types> && is_nothrow_move_assignable_v<Types>)...>);
+    __fold_and_v<(is_nothrow_move_constructible_v<Types> && is_nothrow_move_assignable_v<Types> &&
+        is_nothrow_swappable_v<Types>)...>);
 ```
 
 ## 参数说明
@@ -65,7 +66,7 @@ constexpr void swap(variant& other) noexcept(
 
 - 对象一次保存一个活动备选值，读取前须通过`index()`确认所选备选项。
 - Device使用的备选类型及构造、赋值、析构和交换操作须在对应编程模式可用且不抛出异常。
-- 交换通过移动构造和移动赋值完成；所有备选类型须支持相应操作，全部操作不抛出异常时本成员为`noexcept`。
+- 索引相同时交换活动元素，支持按参数相关查找选择自定义 `swap`。两个对象均无活动项时不执行操作。索引不同时通过移动构造和移动赋值交换状态。所有备选类型均须支持这三种操作，三种操作均不抛出异常时本成员为 `noexcept`。
 
 ## 调用示例
 

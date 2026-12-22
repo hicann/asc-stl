@@ -28,7 +28,7 @@
 
 Header: `<asc/std/tuple>`.
 
-`asc::std::tuple::swap` exchanges the states or elements stored by two objects.
+`asc::std::tuple::swap` swaps corresponding elements using an unqualified call to `swap`. Candidates include `asc::std::swap` and overloads found by argument-dependent lookup (ADL).
 
 Standard semantics reference: [cppreference `tuple`](https://en.cppreference.com/w/cpp/header/tuple).
 

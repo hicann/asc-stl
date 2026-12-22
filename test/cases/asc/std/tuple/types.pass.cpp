@@ -44,6 +44,7 @@ static_assert(std::is_same_v<s::tuple_element_t<1, const numbers>, const float>)
 
 int main()
 {
+    static_assert(asc::std::get<int>(asc::std::tuple<int, int>{3, 5}) == 3);
     char c = 'x';
     fields data{11L, 9, c};
     auto& [first, second, third] = data;

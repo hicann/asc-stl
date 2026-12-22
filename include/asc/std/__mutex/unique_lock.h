@@ -28,6 +28,7 @@
 #endif
 
 #include <asc/std/__exception/terminate.h>
+#include <asc/std/__memory/addressof.h>
 #include <asc/std/__mutex/lock_tags.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
@@ -38,15 +39,17 @@ public:
     using mutex_type = Mutex;
 
     CANN_ASC_STL_API unique_lock() noexcept = default;
-    CANN_ASC_STL_API explicit unique_lock(mutex_type& mutex) : mutex_(&mutex), owns_(true)
+    CANN_ASC_STL_API explicit unique_lock(mutex_type& mutex) : mutex_(::asc::std::addressof(mutex)), owns_(true)
     {
         mutex_->lock();
     }
-    CANN_ASC_STL_API unique_lock(mutex_type& mutex, defer_lock_t) noexcept : mutex_(&mutex)
+    CANN_ASC_STL_API unique_lock(mutex_type& mutex, defer_lock_t) noexcept : mutex_(::asc::std::addressof(mutex))
     {}
-    CANN_ASC_STL_API unique_lock(mutex_type& mutex, try_to_lock_t) : mutex_(&mutex), owns_(mutex.try_lock())
+    CANN_ASC_STL_API unique_lock(mutex_type& mutex, try_to_lock_t)
+        : mutex_(::asc::std::addressof(mutex)), owns_(mutex.try_lock())
     {}
-    CANN_ASC_STL_API unique_lock(mutex_type& mutex, adopt_lock_t) noexcept : mutex_(&mutex), owns_(true)
+    CANN_ASC_STL_API unique_lock(mutex_type& mutex, adopt_lock_t) noexcept
+        : mutex_(::asc::std::addressof(mutex)), owns_(true)
     {}
     unique_lock(const unique_lock&) = delete;
     unique_lock& operator=(const unique_lock&) = delete;

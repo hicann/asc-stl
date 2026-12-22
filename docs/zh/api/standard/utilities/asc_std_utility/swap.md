@@ -42,12 +42,18 @@ constexpr void swap(T (&left)[N], T (&right)[N])
     noexcept(asc::std::is_nothrow_swappable_v<T>);
 ```
 
+```cpp
+template <class T1, class T2, enable_if_t<is_swappable_v<T1> && is_swappable_v<T2>, int> = 0>
+constexpr void swap(pair<T1, T2>& left, pair<T1, T2>& right) noexcept(noexcept(left.swap(right)));
+```
+
 ## 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `T` | 输入 | 两个对象或数组元素的类型。 |
 | `N` | 输入 | 两个数组的相同长度。 |
+| `T1`、`T2` | 输入 | 两个可交换的元素类型。 |
 | `left` | 输入/输出 | 第一个有效对象或数组。 |
 | `right` | 输入/输出 | 第二个有效对象或数组。 |
 
@@ -56,6 +62,8 @@ constexpr void swap(T (&left)[N], T (&right)[N])
 无返回值。
 
 ## 约束说明
+
+`pair` 重载逐项交换，支持元素自定义的 `swap`。若成员为引用，交换所引用的值，保持原绑定。
 
 普通对象重载要求类型可移动构造并可移动赋值；数组重载要求元素可交换，且不覆盖可适用的数组参数相关查找重载。Device 支持满足类型约束的原生 GM/UB 算术对象引用，以寄存器临时值完成交换；调用方须保证地址有效并提供必要的线程间同步。Host 保留按对象类型构造临时值的行为。
 

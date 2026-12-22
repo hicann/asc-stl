@@ -27,6 +27,7 @@
 #pragma system_header
 #endif
 
+#include <asc/std/__memory/addressof.h>
 #include <asc/std/__mutex/lock_tags.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
@@ -37,15 +38,17 @@ public:
     using mutex_type = Mutex;
 
     CANN_ASC_STL_API shared_lock() noexcept = default;
-    CANN_ASC_STL_API explicit shared_lock(mutex_type& mutex) : mutex_(&mutex), owns_(true)
+    CANN_ASC_STL_API explicit shared_lock(mutex_type& mutex) : mutex_(::asc::std::addressof(mutex)), owns_(true)
     {
         mutex_->lock_shared();
     }
-    CANN_ASC_STL_API shared_lock(mutex_type& mutex, defer_lock_t) noexcept : mutex_(&mutex)
+    CANN_ASC_STL_API shared_lock(mutex_type& mutex, defer_lock_t) noexcept : mutex_(::asc::std::addressof(mutex))
     {}
-    CANN_ASC_STL_API shared_lock(mutex_type& mutex, try_to_lock_t) : mutex_(&mutex), owns_(mutex.try_lock_shared())
+    CANN_ASC_STL_API shared_lock(mutex_type& mutex, try_to_lock_t)
+        : mutex_(::asc::std::addressof(mutex)), owns_(mutex.try_lock_shared())
     {}
-    CANN_ASC_STL_API shared_lock(mutex_type& mutex, adopt_lock_t) noexcept : mutex_(&mutex), owns_(true)
+    CANN_ASC_STL_API shared_lock(mutex_type& mutex, adopt_lock_t) noexcept
+        : mutex_(::asc::std::addressof(mutex)), owns_(true)
     {}
     shared_lock(const shared_lock&) = delete;
     shared_lock& operator=(const shared_lock&) = delete;

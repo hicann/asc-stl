@@ -35,14 +35,18 @@ namespace detail {
 // the node layout stays addressable without instantiating the container's
 // allocator rebound to the node type.
 template <class T>
-struct list_node {
-    list_node* previous;
-    list_node* next;
+struct list_link {
+    list_link* previous;
+    list_link* next;
+};
+
+template <class T>
+struct list_node : list_link<T> {
     T value;
 
     template <class... Args>
-    CANN_ASC_STL_HOST_SIMT_API list_node(list_node* before, list_node* after, Args&&... args)
-        : previous(before), next(after), value(static_cast<Args&&>(args)...)
+    CANN_ASC_STL_HOST_SIMT_API list_node(list_link<T>* before, list_link<T>* after, Args&&... args)
+        : list_link<T>{before, after}, value(static_cast<Args&&>(args)...)
     {}
 };
 

@@ -27,6 +27,12 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     namespace s = asc::std;
     if (const int result = check_aliases(workspace))
         return result;
+    using flag_type = s::atomic<bool>;
+    auto* state = ::new (workspace) flag_type(true);
+    if (!state->fetch_add(true) || !state->fetch_and(true) || !state->load() || !state->fetch_sub(true) ||
+        state->fetch_sub(true) || !state->load())
+        return 17;
+    state->~flag_type();
     using cell = s::atomic<int>;
     auto* c = static_cast<cell*>(workspace);
     ::new (static_cast<void*>(c)) cell(seed);

@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cwchar>`.
 
-`asc::std::wcsrtombs` processes wide characters or multibyte sequences under a multibyte conversion state saved by the caller.
+`asc::std::wcsrtombs` converts a wide string to a multibyte string.
 
 This interface is available on Host (full interface) and Device (C locale related interfaces).
 
@@ -51,7 +51,7 @@ size_t wcsrtombs(char* destination, const wchar_t** source, size_t count, mbstat
 | `destination` | Output | The destination storage that receives the result. This call executes synchronously and the writes are complete when it returns; the destination storage only needs to remain valid for the duration of the call, and sufficient space must be reserved for the content to be written. |
 | `source` | Input/Output | The pointer to the current input cursor; when the null character conversion completes, the cursor is set to null, otherwise it is updated to the next unconverted position. A length query with a null destination does not modify the cursor; the source sequence must remain valid for the duration of the call. |
 | `count` | Input | When destination is non-null, the maximum number of bytes to write; when it is null, the full output length is computed. |
-| `state` | Input/Output | The mbstate_t object that stores the multibyte conversion progress; it is updated according to the conversion result, and a null pointer uses the internal state. |
+| `state` | Input/Output | Host uses the supplied `mbstate_t` object for conversion state or an internal state if the pointer is null. Device ignores this parameter and neither reads nor modifies the state object. |
 
 ## Return Value
 
@@ -64,7 +64,8 @@ size_t wcsrtombs(char* destination, const wchar_t** source, size_t count, mbstat
 - The source pointer and the string it points to must be valid. The destination may be null for a length query.
 - The Host behavior follows the interface of the same name provided by the system `<cwchar>`; character conversion and collation are affected by the current C locale.
 - Device is fixed to stateless single-byte conversion and supports only ASCII and the null character; out-of-range input reports failure as described in the return value of this interface.
-- Different character sequences use independent state objects; string output buffers must have sufficient capacity.
+- On Host, use separate state objects when converting multiple sequences concurrently.
+- On Device, resume a partial conversion from the updated `*source`.
 
 ## Example
 

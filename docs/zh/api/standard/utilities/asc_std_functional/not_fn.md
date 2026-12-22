@@ -63,6 +63,7 @@ template<class Fn> [[nodiscard]] constexpr auto not_fn(Fn&& function);
 ## 约束说明
 
 - 支持标准可调用对象和成员指针形式。
+- 若谓词可复制，复制包装器时会复制其中的谓词。从非常量左值直接构造副本也遵循此规则。
 
 ## 调用示例
 

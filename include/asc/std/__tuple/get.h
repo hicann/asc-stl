@@ -59,10 +59,7 @@ CANN_ASC_STL_API constexpr const tuple_element_t<Index, tuple<Types...>>&& get(c
 {
     return ::asc::std::move(value).template __get<Index>();
 }
-// get<T> requires T to occur exactly once in the tuple. The index of the
-// occurrence is located with a fold over the element list; duplicate and
-// missing types are rejected with a targeted diagnostic instead of silently
-// binding the first copy or hard-erroring inside tuple_element.
+// get<T> selects the first occurrence of T and diagnoses missing types.
 // First-match index via template recursion: pure instantiation with no
 // constexpr control flow, which device compilers evaluate without the
 // constant-expression loop limitation.

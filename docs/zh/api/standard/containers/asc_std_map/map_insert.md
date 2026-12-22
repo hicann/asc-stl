@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/map>`。
 
-`asc::std::map::insert`在指定位置插入元素并按容器规则更新迭代器。
+`asc::std::map::insert`仅在不存在等价键时插入元素，返回元素位置和是否插入成功。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 

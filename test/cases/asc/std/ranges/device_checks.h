@@ -39,12 +39,26 @@ struct square {
     }
 };
 
+struct move_only_value {
+    int n;
+    CANN_ASC_STL_API explicit move_only_value(int value) noexcept : n(value)
+    {}
+    move_only_value(const move_only_value&) = delete;
+    CANN_ASC_STL_API move_only_value(move_only_value&&) = default;
+    CANN_ASC_STL_API move_only_value& operator=(move_only_value&&) = default;
+};
+
 CANN_ASC_STL_API int endpoints(int seed)
 {
     if (!qualified_member_data(seed))
         return 71;
     namespace s = ::asc::std;
     namespace r = ::asc::std::ranges;
+    auto repeated = r::views::repeat(move_only_value(seed), 4);
+    auto prefix_view = r::views::take(s::move(repeated), 3);
+    auto tail_view = r::views::drop(s::move(prefix_view), 1);
+    if (tail_view.size() != 2 || (*tail_view.begin()).n != seed)
+        return 72;
     int data[] = {seed - 2, seed - 1, seed, seed + 1};
     const auto below = [seed](int x) { return x < seed; };
     auto base = r::views::all(data);

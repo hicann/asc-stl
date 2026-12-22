@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/iterator>`。
 
-`asc::std::move_iterator`适配底层迭代器的遍历、计数、逆序、移动或插入方式。
+`asc::std::move_iterator`在解引用时对底层迭代器调用 `iter_move`，取得可移动的引用或值。
 
 标准语义参考：[cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator)。
 

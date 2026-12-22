@@ -35,6 +35,7 @@
 #include <asc/std/array>
 #include <asc/std/cstddef>
 #include <asc/std/cstdint>
+#include <asc/std/limits>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -42,6 +43,8 @@ template <class UIntType, size_t WordSize, size_t WordCount, size_t NumRounds, U
 class philox_engine {
     static_assert(__asc_random_is_valid_uinttype<UIntType>, "philox_engine requires an unsigned result type");
     static_assert(WordSize == 32 || WordSize == 64, "philox_engine supports 32-bit or 64-bit words");
+    static_assert(WordSize <= numeric_limits<UIntType>::digits,  // NOLINT(build/include_what_you_use)
+        "philox_engine word must fit in UIntType");
     static_assert(WordCount == 2 || WordCount == 4, "philox_engine word count must be two or four");
     static_assert(sizeof...(Constants) == WordCount, "philox_engine requires one constant per word");
     static_assert(NumRounds > 0, "philox_engine requires at least one round");

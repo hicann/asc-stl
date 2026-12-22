@@ -28,7 +28,7 @@
 
 Header: `<asc/std/unordered_map>`.
 
-`asc::std::unordered_map::insert` inserts an element at the specified position and updates iterators according to the container's rules.
+`asc::std::unordered_map::insert` inserts an element only if no equivalent key exists. For a duplicate key it returns an iterator to the existing element and `false`, leaving the element unchanged.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -90,7 +90,7 @@ pair<iterator, bool> insert(value_type&& value);
 
 ## Example
 
-Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Insert positive IDs directly and normalized negative IDs by value. Update the existing frequency on duplicate keys and report the distinct count. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 2].
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Exclude `INT_MIN` from the input labels to avoid signed overflow during negation. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Insert positive IDs directly and normalized negative IDs by value. Update the existing frequency on duplicate keys and report the distinct count. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 2].
 
 ```cpp
 #include <asc/std/unordered_map>

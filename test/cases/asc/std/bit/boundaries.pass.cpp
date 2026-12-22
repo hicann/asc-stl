@@ -14,7 +14,16 @@
  * limitations under the License.
  */
 
+#include <type_traits>
+
 #include "device_checks.h"
+
+template <class T, class = void>
+struct can_byteswap : std::false_type {};
+template <class T>
+struct can_byteswap<T, std::void_t<decltype(asc::std::byteswap<T>(T{}))>> : std::true_type {};
+static_assert(can_byteswap<unsigned>::value && !can_byteswap<bool>::value && !can_byteswap<const bool>::value &&
+    !can_byteswap<float>::value);
 
 int main()
 {

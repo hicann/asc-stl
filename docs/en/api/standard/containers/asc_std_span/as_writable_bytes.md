@@ -65,7 +65,7 @@ constexpr auto as_writable_bytes(span<T, Extent> value) noexcept
 
 ## Constraints
 
-The input `value` may have fixed or dynamic extent. In the return type, `N` is `Extent * sizeof(T)` for a fixed extent and `dynamic_extent` otherwise. The underlying storage must stay valid for as long as the byte view is used.Elements must be writable and neither const nor volatile.
+The input `value` may have fixed or dynamic extent. In the return type, `N` is `Extent * sizeof(T)` for a fixed extent and `dynamic_extent` otherwise. The underlying storage must stay valid for as long as the byte view is used. This function does not participate in overload resolution for `const` or `volatile` elements.
 
 ## Example
 

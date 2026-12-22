@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/set>`。
 
-`asc::std::set::operator=`按所选赋值重载更新对象，并返回规定的结果。
+`asc::std::set::operator=`移动赋值后返回当前容器的引用。复制赋值已删除。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -49,7 +49,7 @@ set<Key, Compare, Allocator>& operator=(set<Key, Compare, Allocator>&& other) no
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `other` | 输入/输出 | 赋值来源对象；左值形式复制其状态，右值形式按对应成员的移动操作转移状态。 |
+| `other` | 输入/输出 | 移动来源。若为不同对象，赋值后源容器为空。 |
 
 ## 返回值说明
 

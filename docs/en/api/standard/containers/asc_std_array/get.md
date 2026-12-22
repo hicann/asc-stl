@@ -30,7 +30,7 @@ Headers: `<asc/std/array>`, `<asc/std/tuple>`, `<asc/std/utility>`, `<asc/std/va
 
 For an `array<T, Size>`, `get<Index>(a)` returns a reference to element `Index`, which must be less than `Size`. A mutable lvalue, const lvalue, mutable rvalue, or const rvalue gives `T&`, `const T&`, `T&&`, or `const T&&`, respectively.
 
-For a `tuple` or `pair`, select an element by index or by its unique type. For `complex<float>`, the index selects the real or imaginary part. A `variant` must hold the requested alternative; a mismatch triggers a trap. Use `get_if` to test first. Integer sequences return values, and subranges return their begin iterator or end sentinel by value.
+Select an element by index or type. Type-based access selects the first matching element of a `tuple` and requires a unique match in a `pair`. For `complex<float>`, the index selects the real or imaginary part. A `variant` must hold the requested alternative; a mismatch triggers a trap. Use `get_if` to test first. Integer sequences return values, and subranges return their begin iterator or end sentinel by value.
 
 Standard semantics reference: [cppreference `array`](https://en.cppreference.com/w/cpp/header/array).
 
@@ -433,7 +433,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | Parameter | Description |
 | --- | --- |
-| `T1` | The target element type for access by type; it must occur exactly once among the element types of the tuple. |
+| `T1` | The target type must occur at least once in the tuple. The first match is selected. |
 | `Args` | The list of element types of the tuple. |
 
 **Function Parameters**
@@ -448,7 +448,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | Parameter | Description |
 | --- | --- |
-| `T1` | The target element type for access by type; it must occur exactly once among the element types of the tuple. |
+| `T1` | The target type must occur at least once in the tuple. The first match is selected. |
 | `Args` | The list of element types of the tuple. |
 
 **Function Parameters**
@@ -463,7 +463,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | Parameter | Description |
 | --- | --- |
-| `T1` | The target element type for access by type; it must occur exactly once among the element types of the tuple. |
+| `T1` | The target type must occur at least once in the tuple. The first match is selected. |
 | `Args` | The list of element types of the tuple. |
 
 **Function Parameters**
@@ -478,7 +478,7 @@ constexpr auto get(subrange<Iter, Sent, Kind>&& value);
 
 | Parameter | Description |
 | --- | --- |
-| `T1` | The target element type for access by type; it must occur exactly once among the element types of the tuple. |
+| `T1` | The target type must occur at least once in the tuple. The first match is selected. |
 | `Args` | The list of element types of the tuple. |
 
 **Function Parameters**

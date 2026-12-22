@@ -36,7 +36,8 @@ Standard semantics reference: [cppreference `bit`](https://en.cppreference.com/w
 
 ```cpp
 namespace asc::std {
-template<class Integer> [[nodiscard]] constexpr Integer byteswap(Integer value) noexcept;
+template<class Integer, enable_if_t<__byteswap_allowed<remove_cv_t<Integer>>::value, int> = 0>
+[[nodiscard]] constexpr Integer byteswap(Integer value) noexcept;
 } // namespace asc::std
 ```
 
@@ -62,7 +63,7 @@ template<class Integer> [[nodiscard]] constexpr Integer byteswap(Integer value) 
 
 ## Constraints
 
-Integer may be a signed or unsigned integral type other than bool. Byte reversal is independent of native endianness. A one-byte value is unchanged.
+This overload participates only when the cv-unqualified `Integer` is an integral type other than `bool`. Byte reversal is independent of native endianness. A one-byte value is unchanged.
 
 ## Example
 

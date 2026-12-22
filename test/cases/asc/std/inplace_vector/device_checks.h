@@ -20,6 +20,27 @@
 #include <asc/std/inplace_vector>
 
 namespace asc_stl_test_inplace_vector {
+struct reference_entry {
+    int& value;
+    int* calls;
+    CANN_ASC_STL_API reference_entry(int& i, int* p) noexcept : value(i), calls(p)
+    {}
+    CANN_ASC_STL_API reference_entry(const reference_entry&) = default;
+    CANN_ASC_STL_API reference_entry& operator=(const reference_entry& b) noexcept
+    {
+        value = b.value;
+        return *this;
+    }
+    friend CANN_ASC_STL_API void swap(
+        reference_entry& a, reference_entry& b) noexcept  // NOLINT(build/include_what_you_use)
+    {
+        ++*a.calls;
+        int tmp = a.value;
+        a.value = b.value;
+        b.value = tmp;
+    }
+};
+
 struct fixed_identity {
     fixed_identity() = delete;
     fixed_identity(const fixed_identity&) = delete;
@@ -98,6 +119,14 @@ CANN_ASC_STL_API int single_slot(int seed)
 CANN_ASC_STL_API int check(int seed = 7)
 {
     namespace s = asc::std;
+    int swaps = 0, left = seed, right = seed + 1;
+    s::inplace_vector<reference_entry, 1> ref_left, ref_right;
+    ref_left.unchecked_emplace_back(left, &swaps);
+    ref_right.unchecked_emplace_back(right, &swaps);
+    ref_left.swap(ref_right);
+    if (swaps != 1 || left != seed + 1 || right != seed || ref_left.front().value != left ||
+        ref_right.front().value != right)
+        return 8;
     using empty_vector = s::inplace_vector<int, 0>;
     using one_vector = s::inplace_vector<int, 1>;
     static_assert(

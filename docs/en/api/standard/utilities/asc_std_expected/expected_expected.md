@@ -184,6 +184,7 @@ No return value.
 
 ## Constraints
 
+- When the destination value type is `bool`, conversion from another specialization preserves the source state. A stored zero becomes a successful `false`. An error remains an error, with the stored error converted to the destination error type.
 - Value is a non-void value type, and Error is a valid error object type. Default construction requires Value to be default constructible; the value, unexpected, and in-place forms each require the corresponding component to be constructible. Cross-expected conversion requires both the value side and the error side to be constructible, and excludes conflicting forms convertible directly from the whole expected; explicit is omitted when both sides are implicitly convertible, otherwise it is explicit. The availability of the move special members is determined by the move capability of Value and Error.
 - User-provided construction, allocation, and callable operations must be valid at the selected execution location; Device instances must suit the non-throwing target environment.
 

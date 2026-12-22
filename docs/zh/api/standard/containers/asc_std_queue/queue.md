@@ -44,7 +44,7 @@ template<class T, class Container> class queue;
 
 - 显式指定T与Container，且T与Container::value_type一致。
 - 不提供独立allocator构造、uses_allocator特化、比较运算符或显式推导指引。
-- Device使用的Container、元素操作及Compare须可在对应执行位置调用并满足其非抛出要求；Host的异常行为遵循所调用对象，未额外声明noexcept时不承诺不抛出。
+- Device使用的Container及元素操作须可在对应执行位置调用并满足其非抛出要求；Host的异常行为遵循所调用对象，未额外声明noexcept时不承诺不抛出。
 
 ## 调用示例
 

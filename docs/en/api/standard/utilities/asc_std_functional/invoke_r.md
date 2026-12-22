@@ -66,6 +66,7 @@ template<class Ret, class Fn, class ...Args> constexpr Ret invoke_r(Fn&& functio
 ## Constraints
 
 - Standard callable objects and member pointer forms are supported.
+- If `Ret` is a reference, the call must return a reference that binds directly to the original object or a base subobject. A result returned by value or converted through a temporary cannot be returned by reference. The caller must keep the referenced object alive.
 - invoke_r is an interface provided as a C++23 backport.
 
 ## Example

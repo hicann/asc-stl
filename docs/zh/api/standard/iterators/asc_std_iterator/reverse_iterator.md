@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/iterator>`。
 
-`asc::std::reverse_iterator`适配底层迭代器的遍历、计数、逆序、移动或插入方式。
+`asc::std::reverse_iterator`按相反方向遍历序列。解引用访问底层位置的前一个元素，`iter_move` 对底层迭代器的副本先递减再调用移动定制。
 
 标准语义参考：[cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator)。
 

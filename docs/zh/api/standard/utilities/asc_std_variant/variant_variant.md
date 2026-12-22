@@ -58,7 +58,7 @@ constexpr variant(variant&& other);
 ### 值转换构造
 
 ```cpp
-template <class T, size_t Index = __variant_best_match<remove_cvref_t<T>, void, Types...>::value,
+template <class T, size_t Index = __variant_best_match<T, void, Types...>::value,
     enable_if_t<Index != variant_npos && is_constructible_v<variant_alternative_t<Index, variant>, T>, int> = 0>
 constexpr variant(T&& value) noexcept(
     is_nothrow_constructible_v<variant_alternative_t<Index, variant>, T>);
@@ -135,7 +135,7 @@ constexpr explicit variant(in_place_type_t<T>, ::std::initializer_list<Up> list,
 - Device使用的备选类型及构造、赋值、析构和交换操作须在对应编程模式可用且不抛出异常。
 - 按索引形式要求索引在范围内；按类型形式要求该类型在备选列表中恰好出现一次。所选类型必须能由给定实参构造。
 - 带`::std::initializer_list`的重载仅可在Host调用。
-- 默认构造要求首个备选类型可默认构造，并激活索引0。值转换构造要求存在可选择且可构造的备选类型。
+- 默认构造要求首个备选类型可默认构造，并激活索引 0。值转换构造按照实参的类型、限定和左值或右值类别选择可构造的备选项。
 
 ## 调用示例
 

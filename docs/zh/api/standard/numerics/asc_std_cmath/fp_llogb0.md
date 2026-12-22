@@ -28,24 +28,26 @@
 
 头文件路径为：`<asc/std/cmath>`。
 
-`FP_LLOGB0`是`asc::std::llogb(0)`返回的标准失败值。
+`FP_LLOGB0` 表示 Host 数学库的 `llogb` 对零输入返回的整数值。
 
-CANN 9.2.2 的 950PR 设备头未定义此宏。本例使用 Host 的 `<cmath>` 环境。
+该宏由 Host 数学库提供。CANN 9.2.2 的 950PR 设备头未定义此宏。
 
 标准语义参考：[cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath)。
 
 ## 声明
 
 ```cpp
-#define FP_LLOGB0 (-9223372036854775807LL - 1)
+#include <asc/std/cmath>
+
+constexpr auto zero_exponent = FP_LLOGB0;
 ```
 
 ## 约束说明
 
 - 该宏作为兼容数值常量提供；不能据此推断头文件还声明了llogb函数。
 
-- 包含`<asc/std/cmath>`后始终定义。
-- 宏值等于`(-9223372036854775807LL - 1)`。
+- 可用性和具体数值取决于 Host 数学库，使用前可用预处理条件检查。
+
 
 ## 调用示例
 

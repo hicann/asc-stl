@@ -22,6 +22,16 @@
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_forward_list {
+struct overloaded_address {
+    int value;
+    CANN_ASC_STL_HOST_SIMT_API explicit overloaded_address(int n) noexcept : value(n)
+    {}
+    CANN_ASC_STL_HOST_SIMT_API overloaded_address* operator&() noexcept  // NOLINT(runtime/operator)
+    {
+        return nullptr;
+    }
+};
+
 CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
@@ -77,6 +87,14 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         a = static_cast<table&&>(alias);
         if (a.empty() || a.front() != -seed)
             return 12;
+    }
+    {
+        using address_allocator = asc_stl_test::inline_arena_allocator<overloaded_address>;
+        asc::std::forward_list<overloaded_address, address_allocator> values{address_allocator(&state)};
+        values.emplace_front(seed);
+        auto ptr = values.begin().operator->();
+        if (!ptr || ptr->value != seed)
+            return 13;
     }
     return state.allocations == state.deallocations ? 0 : 7;
 }

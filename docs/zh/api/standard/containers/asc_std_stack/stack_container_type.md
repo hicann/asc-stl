@@ -43,7 +43,7 @@ using container_type = Container;
 
 ## 约束说明
 
-- 该别名取自选定的Container或Compare；别名查询本身不构造容器或调用比较器。
+- 该别名由底层容器类型决定。查询别名无需构造容器。
 
 ## 调用示例
 

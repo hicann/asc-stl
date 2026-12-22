@@ -28,7 +28,7 @@
 
 Header: `<asc/std/bitset>`.
 
-`asc::std::bitset::to_ulong` converts the bitset to unsigned long and fails when the value is outside the representable range.
+`asc::std::bitset::to_ulong` converts the bitset to `unsigned long`. This overload participates in overload resolution only when both `Size` and `Width` fit within the bit width of the target type.
 
 Standard semantics reference: [cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset).
 
@@ -55,7 +55,7 @@ No function parameters.
 
 | Return type | Description |
 | --- | --- |
-| `unsigned long` | Returns the unsigned integer converted from the current bitset; values outside the target type's range are handled according to the constraints. |
+| `unsigned long` | Returns the unsigned integer represented by the bitset. |
 
 ## Constraints
 

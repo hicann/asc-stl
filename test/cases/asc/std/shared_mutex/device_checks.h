@@ -18,6 +18,7 @@
 #define ASC_STL_TEST_SHARED_MUTEX_DEVICE_CHECKS_H
 
 #include <asc/std/shared_mutex>
+#include "../../../../support/lock_address_checks.h"
 
 namespace asc_stl_test_shared_mutex {
 struct counter {
@@ -49,6 +50,8 @@ struct counter {
 CANN_ASC_STL_API int check(int seed = 7)
 {
     using lock = asc::std::shared_lock<counter>;
+    if (const int status = asc_stl_lock_test::check_address<asc::std::shared_lock, counter>())
+        return status;
     counter a, b;
     a.failures = seed - 6;
     lock empty;

@@ -45,7 +45,7 @@ constexpr optional() noexcept;
 
 ```cpp
 // asc::std::optional<T&> 类内的声明节选；模板形参和其他成员由所属类提供。
-constexpr optional(T& value) noexcept;
+template<class U> constexpr optional(U& value) noexcept;
 ```
 
 ### 原型3
@@ -98,7 +98,7 @@ constexpr optional(const asc::std::optional<T&>&) noexcept;
 
 ## 约束说明
 
-- 引用特化仅允许安全的同类型左值绑定。
+- `U` 与 `T` 去除 cv 限定后须为同一类型，且 `U*` 可隐式转换为 `T*`。引用只能绑定左值，绑定期间对象须保持存活。
 - 采用借用指针语义，不提供容易产生悬空引用的转换。
 
 ## 调用示例

@@ -75,7 +75,7 @@ constexpr asc::std::optional<T&>& operator=(const asc::std::optional<T&>&) noexc
 
 ## Constraints
 
-- The reference specialization only allows safe same-type lvalue binding.
+- Assigning a compatible lvalue to `optional<T&>` implicitly constructs a reference wrapper and copies its binding. The previously referenced object remains unchanged.
 - Borrowed-pointer semantics are adopted; conversions that easily produce dangling references are not provided.
 
 ## Example

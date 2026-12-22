@@ -21,6 +21,10 @@
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_list {
+struct element {
+    element* operator&() = delete;  // NOLINT(runtime/operator)
+};
+
 CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
@@ -56,8 +60,15 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         --it;
         if (*it-- != 2 || *it.operator->() != 1)
             return 4;
+        auto survivor = it;
         table moved(static_cast<table&&>(a));
+        a.push_back(seed);
+        ++survivor;
+        if (++survivor != moved.end() || *--survivor != 2)
+            return 12;
         a = static_cast<table&&>(moved);
+        if (++survivor != a.end() || *--survivor != 2)
+            return 13;
         if (!moved.empty() || a.size() != 4 || a.front() != 0 || a.back() != 2)
             return 5;
         a.clear();
@@ -66,6 +77,13 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     }
     if (state.allocations != state.deallocations)
         return 7;
+    {
+        using alloc = asc_stl_test::inline_arena_allocator<element>;
+        asc::std::list<element, alloc> elements{alloc(&state)};
+        auto& item = elements.emplace_back();
+        if (elements.begin().operator->() != asc::std::addressof(item))
+            return 14;
+    }
     const int before = state.deallocations;
     {
         table one{allocator(&state)};

@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/iterator>`。
 
-`asc::std::insert_iterator`适配底层迭代器的遍历、计数、逆序、移动或插入方式。
+`asc::std::insert_iterator`是输出迭代器，向解引用结果赋值时在指定位置前插入元素，再把插入位置移到新元素之后。
 
 标准语义参考：[cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator)。
 

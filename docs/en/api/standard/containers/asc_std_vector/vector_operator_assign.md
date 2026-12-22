@@ -47,7 +47,7 @@ vector<T, Allocator>& operator=(vector<T, Allocator>&& other) noexcept;
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `other` | Input/Output | Source object of the assignment; the lvalue form copies its state, and the rvalue form transfers the state via the move operations of the corresponding members. |
+| `other` | Input/Output | Source of the move assignment. It becomes empty when the target takes its storage. Self-move assignment leaves it unchanged. |
 
 ## Return Value
 

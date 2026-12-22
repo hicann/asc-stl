@@ -28,7 +28,7 @@
 
 Header: `<asc/std/iterator>`.
 
-`asc::std::reverse_iterator` adapts the traversal, counting, reversing, moving, or insertion behavior of the underlying iterator.
+`asc::std::reverse_iterator` traverses a sequence in reverse. Dereferencing accesses the element before the base position. `iter_move` decrements a copy of the base before forwarding to it.
 
 Standard semantics reference: [cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator).
 

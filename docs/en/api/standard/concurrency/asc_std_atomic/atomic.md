@@ -45,6 +45,7 @@ template<class T> class atomic;
 ## Constraints
 
 - `T` must be an integer or character type supported by the current implementation, including `bool`; do not treat this template as a general-purpose atomic wrapper for arbitrary trivially copyable types.
+- As a library extension, `atomic<bool>` converts sums and differences to bool. Thus `fetch_add` acts as logical OR and `fetch_sub` as XOR. Both return the previous value.
 - It can be called in Host and AI Core SIMT programming; calling atomic operations in AI Core SIMD programming is not supported.
 - Atomic objects shared by the participating threads in SIMT must be placed in GM and initialized before concurrent access; GM atomic operations must not be performed on objects local to individual threads.
 - `load`, `store`, and compare-exchange each have valid memory order requirements; see the individual member pages; construction and destruction of the object provide no concurrent synchronization.

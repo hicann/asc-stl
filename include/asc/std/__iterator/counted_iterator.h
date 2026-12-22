@@ -527,12 +527,16 @@ CANN_ASC_STL_API constexpr auto iter_swap(const counted_iterator<I1>& left, cons
 }
 #endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 
-// Note: a hidden-friend iter_move cannot be declared here:
-// asc::std::iter_move is a customization-point object (a namespace-scope
-// variable), and a same-named function at asc::std scope would be redeclared
-// as a different kind of entity. The equivalent behavior is provided by the
-// customization point itself: iter_move(ci) dispatches to *ci, which already
-// yields the element-wise move of the underlying iterator.
+template <class T, class Iter>
+struct __iter_move_detail::__fallback_move<T, counted_iterator<Iter>,
+    void_t<decltype(::asc::std::iter_move(::asc::std::declval<const Iter&>()))>> {
+    CANN_ASC_STL_API static constexpr decltype(auto) call(const counted_iterator<Iter>& it) noexcept(
+        noexcept(::asc::std::iter_move(it.base())))
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(it.count() > 0, "Iterator is equal to or past end.");
+        return ::asc::std::iter_move(it.base());
+    }
+};
 
 // iterator_traits specialization: passes the underlying traits through when
 // the underlying trait is available (non-empty primary template) and corrects

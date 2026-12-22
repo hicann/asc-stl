@@ -35,7 +35,7 @@ Standard semantics reference: [cppreference `optional`](https://en.cppreference.
 ## Function Prototype
 
 ```cpp
-template <class T> constexpr enable_if_t<is_move_constructible_v<T> && is_swappable_v<T>, void> swap(optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)));
+template <class T> constexpr enable_if_t<!is_reference_v<T> && is_move_constructible_v<T> && is_swappable_v<T>, void> swap(optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)));
 ```
 
 ## Parameters
@@ -61,7 +61,7 @@ template <class T> constexpr enable_if_t<is_move_constructible_v<T> && is_swappa
 
 ## Constraints
 
-- A free-function swap that is found by ADL and unqualified call sites and forwards to the member swap.
+- This overload calls member `swap` only for object types. For `optional<T&>`, generic swap exchanges the two bindings and preserves the referenced values.
 
 ## Example
 

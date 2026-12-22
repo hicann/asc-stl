@@ -16,6 +16,8 @@
 
 #include <algorithm>
 #include <limits>
+#include <numeric>
+#include <vector>
 
 #include "device_checks.h"
 
@@ -41,6 +43,9 @@ bool all_byte_pairs()
 
 int main()
 {
+    const std::vector<int> values{4, -1, 5};
+    if (asc::std::reduce(values.begin(), values.end()) != 8)
+        return 9;
     int workspace[15];
     if (const int error = asc_stl_test_numeric::check(7, workspace))
         return error;

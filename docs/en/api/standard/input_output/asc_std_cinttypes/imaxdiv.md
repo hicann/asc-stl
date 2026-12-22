@@ -45,7 +45,7 @@ constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept;
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `numerator` | Input | The dividend, of type `intmax_t`. |
-| `denominator` | Input | The divisor, of type `intmax_t`. This implementation uses 1 when the argument is zero. |
+| `denominator` | Input | A nonzero divisor of type `intmax_t`. |
 
 ## Return Value
 

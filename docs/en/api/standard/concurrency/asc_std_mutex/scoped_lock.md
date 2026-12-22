@@ -54,9 +54,9 @@ template<class Mutex> class scoped_lock<Mutex>;
 
 - Device-side spin waiting must guarantee that the lock holder can make progress concurrently; a waiter must not continuously occupy the same scheduling group and thereby prevent the holder from executing. Custom Mutex types must satisfy the forward-progress guarantee of the corresponding execution model.
 
-- `lock_guard<Mutex>`: plain/adopt constructors, mutex_type, deleted copy, and destructor.
-- scoped_lock<> and `scoped_lock<Mutex>`: plain/adopt constructors, deleted copy, and destructor.
-- Only the domain in which lock/unlock of the explicit Mutex are valid in the current execution space and the call satisfies the adopt preconditions.
+- All specializations delete copy construction and copy assignment. `scoped_lock<>` holds no locks.
+- Ordinary construction calls `lock()` for one mutex. For multiple distinct mutexes it calls `try_lock()` on each in turn, releasing the locks acquired in that attempt and retrying on failure. These `try_lock()` calls must not throw.
+- For `adopt_lock`, the caller must already hold all supplied locks. Destruction calls `unlock()` on each held mutex.
 - Host, AI Core SIMD programming, and AI Core SIMT programming.
 
 ## Example

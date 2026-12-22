@@ -28,7 +28,7 @@
 
 Header: `<asc/std/iterator>`.
 
-`asc::std::insert_iterator` adapts the traversal, counting, reversing, moving, or insertion behavior of the underlying iterator.
+`asc::std::insert_iterator` is an output iterator. Assigning through it inserts an element before the stored position and advances the position past the new element.
 
 Standard semantics reference: [cppreference `iterator`](https://en.cppreference.com/w/cpp/header/iterator).
 

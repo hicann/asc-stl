@@ -18,5 +18,6 @@
 
 int main()
 {
-    return 0;
+    const auto* volatile address = &asc::std::aligned_union<1, char, double>::alignment_value;
+    return *address == alignof(double) ? 0 : 1;
 }

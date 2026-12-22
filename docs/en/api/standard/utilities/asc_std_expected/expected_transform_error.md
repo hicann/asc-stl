@@ -76,6 +76,7 @@ Returns an expected state object: the called branch wraps the transformed error 
 
 ## Constraints
 
+- The callback can be a member function pointer. The new error type is the callback return type without top-level cv-qualifiers and must be a valid non-reference object type. When the callback is skipped, the other alternative retains the cv-qualification and value category of the current object during propagation.
 - Fun is the only member template parameter; the caller does not provide additional success-value or error template parameters. The callable result and the state of the uncalled branch must satisfy the construction and type-matching requirements.
 
 - Supports all cv/ref-qualified forms.

@@ -47,8 +47,54 @@ bool observers(E&& value, E&& failure)
         static_cast<E&&>(value).value_or(19) == 4 && static_cast<E&&>(failure).value_or(19) == 19;
 }
 
+namespace {
+struct equality_only {
+    int n;
+    friend bool operator==(equality_only a, equality_only b) noexcept
+    {
+        return a.n == b.n;
+    }
+};
+
+struct mapped {
+    int n;
+    explicit mapped(int value) : n(value)
+    {}
+    mapped(const mapped&) = delete;
+    mapped(mapped&&) = delete;
+};
+
+struct input {
+    int n;
+    const mapped convert() const
+    {
+        return mapped(n);
+    }
+};
+
+bool check_callbacks()
+{
+    namespace s = asc::std;
+    s::expected<input, int> x(input{7});
+    auto a = x.transform(&input::convert);
+    static_assert(s::is_same_v<typename decltype(a)::value_type, mapped>);
+    s::expected<int, input> y(s::unexpect, input{8});
+    auto b = y.transform_error(&input::convert);
+    static_assert(s::is_same_v<typename decltype(b)::error_type, mapped>);
+    s::expected<int, int> result(9);
+    auto by_reference = [&result](const auto&) -> auto& { return result; };
+    if (x.and_then(by_reference) != 9 || y.or_else(by_reference) != 9)
+        return false;
+    s::expected<equality_only, int> value(equality_only{1});
+    const equality_only other{2};
+    return value != other && other != value && a->n == 7 && b.error().n == 8;
+}
+}  // namespace
+
 int main()
 {
+    if (!check_callbacks())
+        return 20;
     using asc::std::expected;
     using asc::std::in_place;
     using asc::std::unexpect;

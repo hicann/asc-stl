@@ -29,9 +29,11 @@
 
 #include <asc/__detail/attributes.h>
 #include <asc/std/__concepts/concept_macros.h>
+#include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/__type_traits/make_nbit_int.h>
 #include <asc/std/__type_traits/make_unsigned.h>
+#include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/cstdint>
 #include <asc/std/limits>
 
@@ -144,11 +146,10 @@ template <class _Tp>
 //! @brief Reverses the byte order of @p value (per-byte reversal of the object
 //! representation); single-byte types are the identity, and bool and
 //! non-integral types do not participate (bool is explicitly excluded).
-template <class Integer>
+template <class Integer, enable_if_t<__byteswap_allowed<remove_cv_t<Integer>>::value, int> = 0>
 CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr Integer byteswap(Integer value) noexcept
 {
-    static_assert(__byteswap_allowed<Integer>::value, "byteswap requires a non-bool integral type");
-    if constexpr (!__byteswap_allowed<Integer>::value || sizeof(Integer) == 1) {
+    if constexpr (sizeof(Integer) == 1) {
         return value;
     } else if constexpr (sizeof(Integer) == 2) {
         return static_cast<Integer>(

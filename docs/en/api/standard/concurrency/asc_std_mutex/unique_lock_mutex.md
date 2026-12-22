@@ -49,7 +49,7 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `Mutex *` | Returns the pointer to the underlying Lockable referenced by the current lock wrapper. |
+| `Mutex *` | The actual address of the associated mutex, regardless of ownership. Returns `nullptr` if there is no associated mutex. |
 
 ## Constraints
 

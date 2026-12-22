@@ -63,6 +63,13 @@
 
 namespace asc::std::ranges {
 
+namespace views::__take_detail {
+struct __fn;
+}
+namespace views::__drop_detail {
+struct __fn;
+}
+
 // Integer-like constraints for iterators/sentinels, inlined here because
 // __iterator/concepts.h does not provide these internals.
 
@@ -278,6 +285,10 @@ public:
     }
 
 private:
+    // Iteration exposes only const T&. The adaptors must be able to move the stored value from an rvalue view.
+    friend struct views::__take_detail::__fn;
+    friend struct views::__drop_detail::__fn;
+
     // The shared movable box reconstructs a non-assignable stored value.
     CANN_ASC_STL_NO_UNIQUE_ADDRESS __movable_box<T> value_;
     CANN_ASC_STL_NO_UNIQUE_ADDRESS Bound bound_ = Bound();

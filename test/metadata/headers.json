@@ -6999,8 +6999,10 @@
         "asc/std/__type_traits/is_core_convertible.h",
         "asc/std/__type_traits/is_member_function_pointer.h",
         "asc/std/__type_traits/is_member_object_pointer.h",
+        "asc/std/__type_traits/is_reference.h",
         "asc/std/__type_traits/is_void.h",
         "asc/std/__type_traits/remove_cvref.h",
+        "asc/std/__type_traits/remove_reference.h",
         "asc/std/__type_traits/void_t.h",
         "asc/std/__utility/declval.h",
         "asc/std/__utility/forward.h"
@@ -7505,7 +7507,8 @@
         "asc/std/__fwd/inplace_vector.h",
         "asc/std/__memory/construct_at.h",
         "asc/std/__optional/optional.h",
-        "asc/std/__type_traits/is_trivially_destructible.h"
+        "asc/std/__type_traits/is_trivially_destructible.h",
+        "asc/std/__utility/swap.h"
       ],
       "applicability": {
         "host_header": true,
@@ -9144,6 +9147,7 @@
         "asc/std/__optional/nullopt.h",
         "asc/std/__optional/optional_base.h",
         "asc/std/__type_traits/disjunction.h",
+        "asc/std/__type_traits/is_assignable.h",
         "asc/std/__type_traits/is_constructible.h",
         "asc/std/__type_traits/is_convertible.h",
         "asc/std/__type_traits/is_copy_constructible.h",
@@ -12870,9 +12874,11 @@
         "asc/std/__type_traits/is_same.h",
         "asc/std/__type_traits/is_swappable.h",
         "asc/std/__type_traits/make_const_lvalue_ref.h",
+        "asc/std/__type_traits/nat.h",
         "asc/std/__utility/forward.h",
         "asc/std/__utility/move.h",
-        "asc/std/__utility/piecewise_construct.h"
+        "asc/std/__utility/piecewise_construct.h",
+        "asc/std/__utility/swap.h"
       ],
       "applicability": {
         "host_header": true,
@@ -13101,6 +13107,7 @@
       "dependencies": [
         "asc/__config",
         "asc/__detail/attributes.h",
+        "asc/std/__functional/operations.h",
         "asc/std/__fwd/variant.h",
         "asc/std/__type_traits/conditional.h",
         "asc/std/__type_traits/dependent_type.h",
@@ -13121,10 +13128,12 @@
         "asc/std/__type_traits/is_nothrow_move_constructible.h",
         "asc/std/__type_traits/is_reference.h",
         "asc/std/__type_traits/is_same.h",
+        "asc/std/__type_traits/is_swappable.h",
         "asc/std/__type_traits/is_void.h",
         "asc/std/__type_traits/remove_cvref.h",
         "asc/std/__utility/forward.h",
         "asc/std/__utility/in_place.h",
+        "asc/std/__utility/swap.h",
         "asc/std/__variant/sfinae_helpers.h",
         "asc/std/__variant/variant_access.h",
         "asc/std/__variant/variant_base.h",
@@ -13338,7 +13347,10 @@
         "asc/std/__type_traits/common_type.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/integral_constant.h",
+        "asc/std/__type_traits/is_convertible.h",
+        "asc/std/__type_traits/is_reference.h",
         "asc/std/__type_traits/remove_cvref.h",
+        "asc/std/__type_traits/remove_reference.h",
         "asc/std/__type_traits/void_t.h",
         "asc/std/__utility/declval.h",
         "asc/std/__utility/forward.h",
@@ -14469,7 +14481,8 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
-        "asc/__detail/assert.h"
+        "asc/__detail/assert.h",
+        "asc/std/__type_traits/is_same.h"
       ],
       "semantic_case": "asc/std/bitset",
       "applicability": {
@@ -14488,6 +14501,7 @@
       "dependencies": [
         "asc/__config",
         "asc/__detail/assert.h",
+        "asc/std/__type_traits/is_same.h",
         "asc/std/__utility/declval.h"
       ],
       "semantic_case": "asc/std/bitset",
@@ -14507,6 +14521,7 @@
       "dependencies": [
         "asc/__config",
         "asc/__detail/assert.h",
+        "asc/std/__type_traits/is_same.h",
         "asc/std/__utility/declval.h"
       ],
       "semantic_case": "asc/std/bitset",
@@ -14568,6 +14583,7 @@
         "asc/std/__exception/terminate.h",
         "asc/std/__forward_list/node.h",
         "asc/std/__iterator/iterator_traits.h",
+        "asc/std/__memory/addressof.h",
         "asc/std/__memory/pointer_traits.h",
         "asc/std/__new/nonallocating_new.h"
       ],
@@ -14630,6 +14646,7 @@
         "asc/std/__exception/terminate.h",
         "asc/std/__iterator/iterator_traits.h",
         "asc/std/__list/node.h",
+        "asc/std/__memory/addressof.h",
         "asc/std/__memory/pointer_traits.h",
         "asc/std/__new/nonallocating_new.h"
       ],
@@ -14681,6 +14698,23 @@
       "runtime_case": "asc/std/bitset"
     },
     {
+      "target": "asc/std/__utility/arena_pair.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config"
+      ],
+      "semantic_case": "asc/std/bitset",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": true,
+        "hardware_runtime": true
+      },
+      "runtime_case": "asc/std/bitset"
+    },
+    {
       "target": "asc/std/__tree/tree.h",
       "visibility": "private",
       "dependencies": [
@@ -14692,7 +14726,8 @@
         "asc/std/__memory/addressof.h",
         "asc/std/__memory/allocator_traits.h",
         "asc/std/__type_traits/conditional.h",
-        "asc/std/__type_traits/is_same.h"
+        "asc/std/__type_traits/is_same.h",
+        "asc/std/__utility/arena_pair.h"
       ],
       "semantic_case": "asc/std/bitset",
       "applicability": {
@@ -14753,7 +14788,8 @@
         "asc/std/__memory/addressof.h",
         "asc/std/__new/nonallocating_new.h",
         "asc/std/__type_traits/conditional.h",
-        "asc/std/__type_traits/is_same.h"
+        "asc/std/__type_traits/is_same.h",
+        "asc/std/__utility/arena_pair.h"
       ],
       "semantic_case": "asc/std/bitset",
       "applicability": {
@@ -14995,6 +15031,7 @@
         "asc/std/__type_traits/is_constructible.h",
         "asc/std/__type_traits/is_move_constructible.h",
         "asc/std/__type_traits/is_nothrow_constructible.h",
+        "asc/std/__type_traits/is_same.h",
         "asc/std/__type_traits/void_t.h",
         "asc/std/__utility/declval.h",
         "asc/std/__utility/forward.h",
@@ -15037,9 +15074,11 @@
         "asc/__config",
         "asc/__detail/attributes.h",
         "asc/std/__concepts/concept_macros.h",
+        "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/is_integral.h",
         "asc/std/__type_traits/make_nbit_int.h",
         "asc/std/__type_traits/make_unsigned.h",
+        "asc/std/__type_traits/remove_cv.h",
         "asc/std/cstdint",
         "asc/std/limits"
       ],
@@ -15313,6 +15352,7 @@
         "comparison_category_excluded.fail.cpp",
         "cref_rvalue.fail.cpp",
         "function_excluded.fail.cpp",
+        "invoke_r_temporary.fail.cpp",
         "ref_rvalue.fail.cpp",
         "searcher_excluded.fail.cpp"
       ],
@@ -15409,6 +15449,7 @@
       "dependencies": [
         "asc/__config",
         "asc/std/__exception/terminate.h",
+        "asc/std/__memory/addressof.h",
         "asc/std/__mutex/lock_tags.h"
       ],
       "semantic_case": "asc/std/semaphore",
@@ -15427,6 +15468,7 @@
       "visibility": "private",
       "dependencies": [
         "asc/__config",
+        "asc/std/__memory/addressof.h",
         "asc/std/__mutex/lock_tags.h"
       ],
       "semantic_case": "asc/std/latch",
@@ -15698,7 +15740,8 @@
       ],
       "semantic_case": "asc/std/bitset",
       "negative_cases": [
-        "default_stack.fail.cpp"
+        "default_stack.fail.cpp",
+        "mismatched_value_type.fail.cpp"
       ],
       "applicability": {
         "host_header": true,
@@ -19263,7 +19306,8 @@
         "asc/std/__utility/pair.h",
         "asc/std/array",
         "asc/std/cstddef",
-        "asc/std/cstdint"
+        "asc/std/cstdint",
+        "asc/std/limits"
       ],
       "semantic_case": "asc/std/linalg",
       "applicability": {

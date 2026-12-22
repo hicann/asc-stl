@@ -445,15 +445,16 @@ CANN_ASC_STL_API constexpr auto operator-(
 }
 #endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 
-// Note: a hidden-friend iter_move cannot be declared here:
-// asc::std::iter_move is a customization-point object (a namespace-scope
-// variable), and a same-named friend function in an asc::std class is
-// ill-formed ("redeclared as a different kind of entity"). The equivalent
-// behavior is provided by the customization point itself: iter_move(ci)
-// dispatches to move(*ci), which yields the moved element.
-// iter_swap keeps full underlying-element semantics through the
-// namespace-scope overload below (overloading the function template is
-// legal, unlike the iter_move variable case).
+template <class T, class Iter, class Sent>
+struct __iter_move_detail::__fallback_move<T, common_iterator<Iter, Sent>,
+    void_t<decltype(::asc::std::iter_move(::asc::std::declval<const Iter&>()))>> {
+    CANN_ASC_STL_API static constexpr decltype(auto) call(const common_iterator<Iter, Sent>& it) noexcept(
+        noexcept(::asc::std::iter_move(it.__get_hold().__first_)))
+    {
+        CANN_ASC_STL_DETAIL_ASSERT(it.__get_hold().__holds_first(), "common_iterator: expected an iterator");
+        return ::asc::std::iter_move(it.__get_hold().__first_);
+    }
+};
 
 #if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 template <class Iter, class Sent, class I2, class S2>

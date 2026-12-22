@@ -36,8 +36,10 @@
 #include <asc/std/__type_traits/is_core_convertible.h>
 #include <asc/std/__type_traits/is_member_function_pointer.h>
 #include <asc/std/__type_traits/is_member_object_pointer.h>
+#include <asc/std/__type_traits/is_reference.h>
 #include <asc/std/__type_traits/is_void.h>
 #include <asc/std/__type_traits/remove_cvref.h>
+#include <asc/std/__type_traits/remove_reference.h>
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
@@ -200,6 +202,12 @@ template <class R, class F, class... Args>
 CANN_ASC_STL_API constexpr auto invoke_r(F&& function, Args&&... arguments) noexcept(
     is_nothrow_invocable_r_v<R, F, Args...>) -> enable_if_t<is_invocable_r_v<R, F, Args...>, R>
 {
+    if constexpr (is_reference_v<R>) {
+        using Raw = invoke_result_t<F, Args...>;
+        static_assert(
+            is_reference_v<Raw> && __is_core_convertible<remove_reference_t<Raw>*, remove_reference_t<R>*>::value,
+            "invoke_r reference result must refer to the callable's original object");
+    }
     if constexpr (is_void_v<R>) {
         ::asc::std::__invoke(::asc::std::forward<F>(function), ::asc::std::forward<Args>(arguments)...);
     } else {

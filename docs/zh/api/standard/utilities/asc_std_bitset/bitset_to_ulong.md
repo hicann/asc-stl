@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/bitset>`。
 
-`asc::std::bitset::to_ulong`把位集合转换为unsigned long，超出可表示范围时失败。
+`asc::std::bitset::to_ulong` 将位集合转换为 `unsigned long`。仅当 `Size` 和 `Width` 都不超过目标类型的位数时，该重载才参与重载决议。
 
 标准语义参考：[cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset)。
 
@@ -55,7 +55,7 @@ constexpr unsigned long to_ulong() const noexcept;
 
 | 返回值类型 | 含义 |
 | --- | --- |
-| `unsigned long` | 返回由当前位集合转换得到的无符号整数；超出目标类型范围时按约束处理。 |
+| `unsigned long` | 返回位集合表示的无符号整数。 |
 
 ## 约束说明
 

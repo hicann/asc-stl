@@ -64,7 +64,7 @@ template<class T> constexpr complex<T> conj(const complex<T>& value) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `value` | 输入 | 待求共轭的实数输入（按虚部为0的复数处理，共轭为其自身）。 |
+| `value` | 输入 | 实数输入按虚部为正零的复数处理，返回值的实部保持不变，虚部为负零。 |
 
 ### 原型2的参数
 

@@ -54,7 +54,7 @@ template<class T, class ...Args> constexpr T* construct_at(T* location, Args&&..
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | `location` | 输出 | 满足目标对象大小与对齐的未初始化存储地址；调用在该处开始对象生命周期，构造实参决定其初值。 |
-| `args` | 输入/输出 | 转发给对象构造或函数调用的实参列表。 |
+| `args` | 输入/输出 | 按原值类别转发，以圆括号直接初始化 `T`。 |
 
 ## 返回值说明
 
@@ -65,7 +65,7 @@ template<class T, class ...Args> constexpr T* construct_at(T* location, Args&&..
 ## 约束说明
 
 - 存储由调用方提供并满足对齐要求。
-- 当回滚会引发异常时，Device侧相关操作必须不抛出异常。
+- 在启用异常的 Host 上，构造异常会传播给调用方。Device 上的构造须不抛出异常。
 
 ## 调用示例
 

@@ -46,7 +46,7 @@ template<class CharT, class Traits, class Allocator> class basic_string;
 - The space required for the new length plus the terminating null character must be representable; if it cannot be represented, terminate is called, and allocator operations must still satisfy this type's non-throwing usage domain.
 
 - Explicit-allocator construction of basic_string<char,Traits,A>.
-- Assignment from a null-terminated const CharT* pointer (operator=(const CharT*), which appends after overwriting the original content); copy and move assignment are not delivered.
+- `operator=(const CharT*)` replaces the contents with the null-terminated source string. The source may be a suffix of the same string. Copy and move assignment are unavailable.
 - append/push_back/clear for plain/local character sources.
 - size/capacity/data/c_str/iteration/indexing and destruction.
 - Only the sufficient-capacity and non-throwing exception domains.

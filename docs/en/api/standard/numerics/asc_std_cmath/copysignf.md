@@ -30,7 +30,7 @@ Header: `<asc/std/cmath>`.
 
 `asc::std::copysignf` copies the sign of the second argument to the magnitude of the first argument; on the device side, the applicable scope is subject to the float and execution-location constraints on this page.
 
-This interface is available on Host and in AI Core SIMT programming.
+This interface is available on Host and in AI Core SIMD and SIMT programming.
 
 Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath).
 
@@ -59,11 +59,11 @@ Available locations: Host, AI Core SIMD programming, AI Core SIMT programming.
 
 ## Return Value
 
-The return type is determined per prototype (`float`). Returns the value combining the absolute value of x with the sign of y; standard floating-point types keep their original type, and Host integer inputs return double.
+The return type is determined per prototype (`float`). Returns the value combining the absolute value of x with the sign of y.
 
 ## Constraints
 
-- Standard integer inputs on Host are promoted to double; the device-side integer promotion branch is rejected by a static assertion. Instantiations of float, double, long double, and extended types must also be supported by the target compilation mode.
+- The parameter and return types are `float`. Other convertible arithmetic arguments are converted to `float` before the call.
 
 ## Example
 

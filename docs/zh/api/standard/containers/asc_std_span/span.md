@@ -50,6 +50,7 @@ template<class T, size_t Extent = dynamic_extent> class span;
 - 非借用range须为左值，或者span的元素类型为`const`。span不拥有数据，原始元素在整个访问期间须保持有效。
 - 固定extent须与输入数量一致。数组和固定span的静态extent不匹配时不参与构造；动态数量和range数量由调用方保证正确。
 - 与数量可转换的第二实参按数量处理；异型哨兵须支持与迭代器的双向距离运算。
+- Host 构造函数会传播哨兵求距、获取范围数据指针或取长时抛出的异常。Device 上的这些操作不得抛出异常。
 - 在 950PR 的 AIV 控制段，传入 `__gm__ T*` 或 `__ubuf__ T*` 和元素数量，可分别推导出 `span<__gm__ T>` 或 `span<__ubuf__ T>`。显式指定元素类型时也要保留对应的地址限定。
 - 取前段或后段时，元素数不得超过 `size()`。取子区间时，起点可等于末尾，显式长度不得超过从起点到末尾的剩余元素数。省略长度或传入 `dynamic_extent` 表示一直取到末尾。这些条件同时适用于模板参数和运行时参数。
 
@@ -69,7 +70,7 @@ C++17和C++20均提供类模板实参推导。内建数组和`asc::std::array`�
 | `span(It first, End last)` | 用 [first,last) 的距离确定长度；固定视图的两指针形式有独立重载，非双指针的结束标记形式是 explicit。 |
 | `span(U (&a)[N])` | 内置数组；保留元素的 const 限定。 |
 | `span(array<U,N>& a), span(const array<U,N>& a)` | 分别处理可写和只读数组，固定视图须匹配 N。 |
-| `span(const span<U,N>& other)` | 元素指针类型须兼容。动态来源转换为固定视图时，调用者保证长度相等。 |
+| `span(const span<U,N>& other)` | 元素指针类型须兼容。从动态长度视图构造固定长度视图须显式构造，并保证长度相等。 |
 | `span(Range&& range)` | 连续且有大小的范围。固定视图的范围构造为 explicit。临时非借用范围只允许只读元素，仍须确保底层对象存活。 |
 
 ### Host 上的固定长度与动态长度视图

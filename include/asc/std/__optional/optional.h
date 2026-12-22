@@ -37,6 +37,7 @@
 #include <asc/std/__optional/nullopt.h>
 #include <asc/std/__optional/optional_base.h>
 #include <asc/std/__type_traits/disjunction.h>
+#include <asc/std/__type_traits/is_assignable.h>
 #include <asc/std/__type_traits/is_constructible.h>
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/is_copy_constructible.h>
@@ -81,11 +82,19 @@ inline constexpr bool __opt_is_explicitly_constructible = is_constructible_v<T, 
 
 template <class T, class U>
 inline constexpr bool __opt_is_constructible_from_value =
-    !is_same_v<remove_cvref_t<U>, in_place_t> && !is_same_v<remove_cvref_t<U>, optional<T>>;
+    !is_same_v<remove_cvref_t<U>, in_place_t> && !is_same_v<remove_cvref_t<U>, optional<T>> &&
+    !(is_same_v<remove_cv_t<T>, bool> && __is_asc_std_optional_v<remove_cvref_t<U>>);
 
 template <class T, class U>
 inline constexpr bool __opt_is_constructible_from_opt =
-    !is_same_v<U, T> && !__opt_check_constructible_from_opt<T, U>::value;
+    !is_same_v<U, T> && (is_same_v<remove_cv_t<T>, bool> || !__opt_check_constructible_from_opt<T, U>::value);
+
+// Preserve a source wrapper when T itself accepts it, except that bool must always use the contained value.
+template <class T, class U>
+inline constexpr bool __opt_is_assignable_from_opt = __opt_is_constructible_from_opt<T, U> &&
+    (is_same_v<remove_cv_t<T>, bool> ||
+        !disjunction<is_assignable<T&, optional<U>&>, is_assignable<T&, const optional<U>&>,
+            is_assignable<T&, optional<U>&&>, is_assignable<T&, const optional<U>&&>>::value);
 
 template <class T>
 class optional : private __optional_base<T> {
@@ -111,32 +120,32 @@ public:
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_implicitly_constructible<T, const U&>, int> = 0>
     CANN_ASC_STL_API constexpr optional(const optional<U>& other)
     {
-        if (other.engaged_) {
-            this->construct(other.storage_.value_);
+        if (other.has_value()) {
+            this->construct(*other);
         }
     }
     template <class U,
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_explicitly_constructible<T, const U&>, int> = 0>
     CANN_ASC_STL_API constexpr explicit optional(const optional<U>& other)
     {
-        if (other.engaged_) {
-            this->construct(other.storage_.value_);
+        if (other.has_value()) {
+            this->construct(*other);
         }
     }
     template <class U,
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_implicitly_constructible<T, U>, int> = 0>
     CANN_ASC_STL_API constexpr optional(optional<U>&& other)
     {
-        if (other.engaged_) {
-            this->construct(::asc::std::move(other.storage_.value_));
+        if (other.has_value()) {
+            this->construct(*::asc::std::move(other));
         }
     }
     template <class U,
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_explicitly_constructible<T, U>, int> = 0>
     CANN_ASC_STL_API constexpr explicit optional(optional<U>&& other)
     {
-        if (other.engaged_) {
-            this->construct(::asc::std::move(other.storage_.value_));
+        if (other.has_value()) {
+            this->construct(*::asc::std::move(other));
         }
     }
     template <class U = T,
@@ -166,7 +175,9 @@ public:
     CANN_ASC_STL_API constexpr optional& operator=(const optional&) = default;
     CANN_ASC_STL_API constexpr optional& operator=(optional&&) = default;
 
-    template <class U, enable_if_t<!__is_asc_std_optional_v<remove_cvref_t<U>>, int> = 0>
+    template <class U,
+        enable_if_t<__opt_is_constructible_from_value<T, U> && is_constructible_v<T, U> && is_assignable_v<T&, U>,
+            int> = 0>
     CANN_ASC_STL_API constexpr optional& operator=(U&& value)
     {
         if (this->engaged_) {
@@ -176,13 +187,17 @@ public:
         }
         return *this;
     }
-    template <class U, enable_if_t<!is_same_v<U, T>, int> = 0>
+    template <class U,
+        enable_if_t<__opt_is_assignable_from_opt<T, U> && is_constructible_v<T, const U&> &&
+                is_assignable_v<T&, const U&>,
+            int> = 0>
     CANN_ASC_STL_API constexpr optional& operator=(const optional<U>& other)
     {
         assign(other);
         return *this;
     }
-    template <class U, enable_if_t<!is_same_v<U, T>, int> = 0>
+    template <class U,
+        enable_if_t<__opt_is_assignable_from_opt<T, U> && is_constructible_v<T, U> && is_assignable_v<T&, U>, int> = 0>
     CANN_ASC_STL_API constexpr optional& operator=(optional<U>&& other)
     {
         assign(::asc::std::move(other));
@@ -211,7 +226,8 @@ public:
         is_nothrow_move_constructible_v<T> && is_nothrow_swappable_v<T>)
     {
         if (this->engaged_ && other.engaged_) {
-            ::asc::std::swap(this->storage_.value_, other.storage_.value_);
+            using ::asc::std::swap;
+            swap(this->storage_.value_, other.storage_.value_);
         } else if (this->engaged_) {
             other.construct(::asc::std::move(this->storage_.value_));
             reset();
@@ -275,21 +291,18 @@ private:
     template <class Other>
     CANN_ASC_STL_API constexpr void assign(Other&& other)
     {
-        if (this->engaged_ && other.engaged_) {
-            this->storage_.value_ =
-                ::asc::std::forward<Other>(other).storage_.value_;  // NOLINT(build/include_what_you_use)
-        } else if (other.engaged_) {
-            this->construct(::asc::std::forward<Other>(other).storage_.value_);  // NOLINT(build/include_what_you_use)
-        } else {
+        if (!other.has_value()) {
             reset();
+        } else if (this->engaged_) {
+            this->storage_.value_ = *::asc::std::forward<Other>(other);  // NOLINT(build/include_what_you_use)
+        } else {
+            this->construct(*::asc::std::forward<Other>(other));  // NOLINT(build/include_what_you_use)
         }
     }
 };
 
-// Restricted reference specialization: it borrows a same-type lvalue and
-// never binds a temporary or a cross-type value, so no dangling path exists.
-// Rebinding assignment, monadic, value-result and interoperability surfaces
-// are deliberately not provided.
+// Copy assignment copies the binding. An implicit conversion from a compatible
+// lvalue can therefore rebind the wrapper without writing through the old reference.
 template <class T>
 class optional<T&> {
 public:
@@ -299,7 +312,8 @@ public:
     CANN_ASC_STL_API constexpr optional(nullopt_t) noexcept
     {}
     CANN_ASC_STL_API constexpr optional(const optional&) noexcept = default;
-    CANN_ASC_STL_API constexpr optional(T& value) noexcept : pointer_(::asc::std::addressof(value))
+    template <class U, enable_if_t<is_same_v<remove_cv_t<U>, remove_cv_t<T>> && is_convertible_v<U*, T*>, int> = 0>
+    CANN_ASC_STL_API constexpr optional(U& value) noexcept : pointer_(::asc::std::addressof(value))
     {}
 
     CANN_ASC_STL_API constexpr optional& operator=(nullopt_t) noexcept
@@ -340,7 +354,7 @@ CANN_ASC_STL_API constexpr bool operator==(const optional<T>& left, const option
 template <class T, class U>
 CANN_ASC_STL_API constexpr bool operator!=(const optional<T>& left, const optional<U>& right)
 {
-    return !(left == right);
+    return left ? (!right || *left != *right) : static_cast<bool>(right);
 }
 template <class T, class U>
 CANN_ASC_STL_API constexpr bool operator<(const optional<T>& left, const optional<U>& right)
@@ -355,12 +369,12 @@ CANN_ASC_STL_API constexpr bool operator<=(const optional<T>& left, const option
 template <class T, class U>
 CANN_ASC_STL_API constexpr bool operator>(const optional<T>& left, const optional<U>& right)
 {
-    return right < left;
+    return left && (!right || *left > *right);
 }
 template <class T, class U>
 CANN_ASC_STL_API constexpr bool operator>=(const optional<T>& left, const optional<U>& right)
 {
-    return right <= left;
+    return !right || (left && *left >= *right);
 }
 
 template <class T>
@@ -487,11 +501,10 @@ CANN_ASC_STL_API constexpr bool operator>=(const T& left, const optional<U>& rig
 
 // Free-function swap: ADL and unqualified swap call sites resolve to this
 // overload, which forwards to member swap. The restricted optional<T&>
-// specialization has no swap member and deliberately does not participate
-// (reference rebinding is out of scope).
+// specialization has no swap member, so it uses ordinary wrapper exchange.
 template <class T>
-CANN_ASC_STL_API constexpr enable_if_t<is_move_constructible_v<T> && is_swappable_v<T>, void> swap(
-    optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)))
+CANN_ASC_STL_API constexpr enable_if_t<!is_reference_v<T> && is_move_constructible_v<T> && is_swappable_v<T>, void>
+swap(optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)))
 {
     left.swap(right);
 }

@@ -43,7 +43,7 @@ using value_type = typename Container::value_type;
 
 ## Constraints
 
-- This alias is taken from the selected Container or Compare; querying the alias itself constructs no container and invokes no comparator.
+- The underlying container determines this alias. Querying it does not construct a container.
 
 ## Example
 

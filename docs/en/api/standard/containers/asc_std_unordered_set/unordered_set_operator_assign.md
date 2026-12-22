@@ -28,7 +28,7 @@
 
 Header: `<asc/std/unordered_set>`.
 
-`asc::std::unordered_set::operator=` updates the object through the selected assignment overload and returns the specified result.
+`asc::std::unordered_set::operator=` takes ownership of the source container’s buckets and nodes by move assignment and returns a reference to the destination. Copy assignment is deleted.
 
 This interface is available in Host and AI Core SIMT programming.
 
@@ -49,7 +49,7 @@ unordered_set<Key, Hash, Equal, Allocator>& operator=(unordered_set<Key, Hash, E
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `other` | Input/Output | The object assigned from; an lvalue form copies its state, and an rvalue form transfers the state through the corresponding members' move operations. |
+| `other` | Input/Output | Source container. After the move it is empty and has zero buckets. Self-move assignment leaves it unchanged. |
 
 ## Return Value
 
@@ -68,7 +68,7 @@ unordered_set<Key, Hash, Equal, Allocator>& operator=(unordered_set<Key, Hash, E
 
 ## Example
 
-Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Move the completed table into the dispatch stage and report its distinct count. The row storage outlives that stage. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 2].
+Each SIMT thread processes four group labels, ignores zero and normalizes negative labels by magnitude. Exclude `INT_MIN` from the input labels to avoid signed overflow during negation. Allocate RowStorage-aligned GM workspace of at least count × sizeof(RowStorage) bytes. Nodes and buckets use the row’s 512-byte arena. Move the completed table into the dispatch stage and report its distinct count. The row storage outlives that stage. Rows [-2,2,5,0], all zeros, and [4,-1,4,1] produce [2, 0, 2].
 
 ```cpp
 #include <asc/std/unordered_set>

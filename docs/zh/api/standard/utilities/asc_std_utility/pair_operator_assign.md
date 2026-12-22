@@ -37,11 +37,13 @@
 以下为`pair<T1, T2>`类内的**调用形态摘要**，省略实现选择器。各形态只在对应元素可构造或可赋值时参与；默认/值构造是否explicit按元素的隐式转换能力分层，不能把摘要合并为无条件重载定义。
 
 ```cpp
-pair<T1, T2>& operator=(const pair<T1, T2>& other) = default;
+constexpr pair<T1, T2>& operator=(const pair<T1, T2>& other)
+    noexcept(is_nothrow_copy_assignable_v<T1> && is_nothrow_copy_assignable_v<T2>);
 ```
 
 ```cpp
-pair<T1, T2>& operator=(pair<T1, T2>&& other) = default;
+constexpr pair<T1, T2>& operator=(pair<T1, T2>&& other)
+    noexcept(is_nothrow_move_assignable_v<T1> && is_nothrow_move_assignable_v<T2>);
 ```
 
 ```cpp

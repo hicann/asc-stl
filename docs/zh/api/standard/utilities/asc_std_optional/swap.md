@@ -35,7 +35,7 @@
 ## 函数原型
 
 ```cpp
-template <class T> constexpr enable_if_t<is_move_constructible_v<T> && is_swappable_v<T>, void> swap(optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)));
+template <class T> constexpr enable_if_t<!is_reference_v<T> && is_move_constructible_v<T> && is_swappable_v<T>, void> swap(optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)));
 ```
 
 ## 参数说明
@@ -61,7 +61,7 @@ template <class T> constexpr enable_if_t<is_move_constructible_v<T> && is_swappa
 
 ## 约束说明
 
-- 自由函数swap，ADL与非限定调用点命中并转发成员swap。
+- 此重载仅为对象类型的 `optional<T>` 调用成员 `swap`。对 `optional<T&>` 可使用通用交换函数交换两个绑定，被引用对象的值保持不变。
 
 ## 调用示例
 

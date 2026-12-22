@@ -91,13 +91,7 @@ public:
     }
     CANN_ASC_STL_API T& operator[](const Key& key)
     {
-        iterator found = find(key);
-        if (found != end())
-            return found->second;
-        // insert() reports arena exhaustion by failing fast instead of
-        // returning an invalid iterator, so the returned node is always
-        // dereferenceable and the extra find() round trip is unnecessary.
-        return tree_.insert(value_type(key, T{})).first->second;
+        return tree_.insert(key).first->second;
     }
     CANN_ASC_STL_API void clear() noexcept
     {

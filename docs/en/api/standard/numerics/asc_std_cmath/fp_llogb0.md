@@ -28,24 +28,26 @@
 
 Header: `<asc/std/cmath>`.
 
-`FP_LLOGB0` is the standard failure value returned by `asc::std::llogb(0)`.
+`FP_LLOGB0` is the integer result of the Host math library’s `llogb` for zero input.
 
-This interface is available on Host and in AI Core SIMT programming.
+The Host math library supplies this macro. The CANN 9.2.2 device headers for 950PR do not define it.
 
 Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath).
 
 ## Declaration
 
 ```cpp
-#define FP_LLOGB0 (-9223372036854775807LL - 1)
+#include <asc/std/cmath>
+
+constexpr auto zero_exponent = FP_LLOGB0;
 ```
 
 ## Constraints
 
 - This macro is provided as a compatibility numeric constant; it must not be taken to imply that the header also declares an llogb function.
 
-- Always defined once `<asc/std/cmath>` is included.
-- The macro value equals `(-9223372036854775807LL - 1)`.
+- Availability and the exact value depend on the Host math library. Check for the macro before use.
+
 
 ## Example
 

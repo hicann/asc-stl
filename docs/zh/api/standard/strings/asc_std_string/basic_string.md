@@ -46,7 +46,7 @@ template<class CharT, class Traits, class Allocator> class basic_string;
 - 新长度加终止空字符所需空间必须可表示；无法表示时调用terminate，分配器操作仍须满足本类型的非抛出使用域。
 
 - basic_string<char,Traits,A>显式allocator构造。
-- 来自以空字符结尾 const CharT* 指针的赋值（operator=(const CharT*)，覆盖原内容后追加）；拷贝与移动赋值不交付。
+- `operator=(const CharT*)` 用源字符串替换原有内容。源指针可以指向自身的后缀。不支持拷贝赋值和移动赋值。
 - plain/local字符来源的append/push_back/clear。
 - size/capacity/data/c_str/迭代/索引与析构。
 - 仅容量充足和不抛出异常域。

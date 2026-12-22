@@ -365,9 +365,8 @@ struct __fn {
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const -> _RawRange
     {
         const auto __dist = ::asc::std::ranges::size(__range);
-        auto __value = *__range.begin();
         return _RawRange(
-            ::asc::std::forward_like<_Range>(__value), views::__clamp_count(__dist, static_cast<_Dist>(__n)));
+            ::asc::std::forward_like<_Range>(*__range.value_), views::__clamp_count(__dist, static_cast<_Dist>(__n)));
     }
 
     // repeat_view in the remaining case: n becomes the new repetition count.
@@ -378,9 +377,8 @@ struct __fn {
     CANN_ASC_STL_API constexpr auto operator()(
         _Range&& __range, _Np&& __n) const -> repeat_view<range_value_t<_RawRange>, _Dist>
     {
-        auto __value = *__range.begin();
         return ::asc::std::ranges::views::repeat(
-            ::asc::std::forward_like<_Range>(__value), static_cast<_Dist>(::asc::std::forward<_Np>(__n)));
+            ::asc::std::forward_like<_Range>(*__range.value_), static_cast<_Dist>(::asc::std::forward<_Np>(__n)));
     }
 
     // iota_view specialization: the new sentinel is the first value plus

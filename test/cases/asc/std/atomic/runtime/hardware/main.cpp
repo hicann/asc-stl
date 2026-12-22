@@ -25,6 +25,10 @@ int main()
     asc_stl_test::hardware_runtime runtime;
     int results[64] = {};
     asc_stl_b022_runtime_inputs::initialize(results);
+    results[32] = -1;
+#if ASC_STL_B022_SIMT
+    results[31] = -1;
+#endif
     int* device = nullptr;
     aclrtStream stream = nullptr;
     const size_t bytes = sizeof(results);

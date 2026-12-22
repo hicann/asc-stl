@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cwchar>`。
 
-`asc::std::wcrtomb`在调用方保存的多字节转换状态下处理宽字符或多字节序列。
+`asc::std::wcrtomb`将一个宽字符编码为多字节序列。
 
 该接口的可用位置为Host（完整接口）、Device（C locale相关接口）。
 
@@ -48,9 +48,9 @@ size_t wcrtomb(char* output, wchar_t input, mbstate_t* state) noexcept;
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `output` | 输出 | 指向接收多字节结果的目标缓冲区，容量须至少为MB_CUR_MAX字节；为空指针时不写入外部存储。 |
+| `output` | 输出 | 目标缓冲区在 Host 上至少需要 `MB_CUR_MAX` 字节，在 Device 上只需 1 字节。传入空指针时不写入外部存储。 |
 | `input` | 输入 | 待转换为多字节序列的宽字符。 |
-| `state` | 输入/输出 | mbstate_t转换状态，跨调用保持；本次转换从该状态继续并在结束时更新它。 |
+| `state` | 输入/输出 | Host 使用 `mbstate_t` 保存转换状态，传入空指针时使用内部状态。Device 忽略此参数，不读取或修改状态对象。 |
 
 ## 返回值说明
 
@@ -62,7 +62,7 @@ size_t wcrtomb(char* output, wchar_t input, mbstate_t* state) noexcept;
 
 - Host行为遵循系统`<cwchar>`提供的同名接口；字符转换和排序受当前C语言区域设置影响。
 - Device固定为无状态单字节转换，仅支持ASCII及空字符；超出范围时按本接口返回值说明报告失败。
-- 不同字符序列使用独立状态对象；字符串输出缓冲区须具有足够容量。
+- Host 上并行转换不同字符序列时，每个序列应使用独立的状态对象。
 
 ## 调用示例
 

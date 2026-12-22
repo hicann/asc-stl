@@ -54,7 +54,7 @@ template<class T, class ...Args> constexpr T* construct_at(T* location, Args&&..
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `location` | Output | The address of uninitialized storage satisfying the target object's size and alignment; the call starts the object's lifetime there, and the construction arguments determine its initial value. |
-| `args` | Input/Output | The list of arguments forwarded to the object construction or function call. |
+| `args` | Input/Output | Arguments forwarded with their original value categories for parenthesized direct initialization of `T`. |
 
 ## Return Value
 
@@ -65,7 +65,7 @@ template<class T, class ...Args> constexpr T* construct_at(T* location, Args&&..
 ## Constraints
 
 - The storage is provided by the caller and satisfies the alignment requirements.
-- When a rollback would throw, the related operations on the device side must not throw.
+- On Host with exceptions enabled, constructor exceptions propagate to the caller. Construction must not throw on Device.
 
 ## Example
 

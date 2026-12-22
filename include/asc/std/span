@@ -167,27 +167,28 @@ public:
         enable_if_t<Size == Extent && is_convertible_v<const U (*)[], element_type (*)[]>, int> = 0>
     CANN_ASC_STL_API constexpr span(const array<U, Size>& value) noexcept : data_(value.data())
     {}
-    template <class U, size_t OtherExtent,
-        enable_if_t<(OtherExtent == Extent || OtherExtent == dynamic_extent) &&
-                is_convertible_v<U (*)[], element_type (*)[]>,
-            int> = 0>
-    CANN_ASC_STL_API constexpr span(const span<U, OtherExtent>& other) noexcept : data_(other.data())
+    template <class U, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
+    CANN_ASC_STL_API constexpr span(const span<U, Extent>& other) noexcept : data_(other.data())
+    {}
+    template <class U, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
+    CANN_ASC_STL_API constexpr explicit span(const span<U, dynamic_extent>& other) noexcept : data_(other.data())
     {
-        if constexpr (OtherExtent == dynamic_extent) {
-            CANN_ASC_STL_DETAIL_ASSERT(other.size() == Extent, "size mismatch in span's constructor (other span)");
-        }
+        CANN_ASC_STL_DETAIL_ASSERT(other.size() == Extent, "size mismatch in span's constructor (other span)");
     }
     template <class It, class End,
         enable_if_t<__span_detail::compatible_sentinel<It, End, element_type>::value &&
                 !(is_pointer_v<It> && is_pointer_v<End>),
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit span(It first, [[maybe_unused]] End last) noexcept : data_(to_address(first))
+    CANN_ASC_STL_API constexpr explicit span(It first, [[maybe_unused]] End last) noexcept(noexcept(last - first))
+        : data_(to_address(first))
     {
         CANN_ASC_STL_DETAIL_ASSERT(last - first >= 0 && static_cast<size_type>(last - first) == Extent,
             "size mismatch in span's constructor (iterator, sentinel)");
     }
     template <class Range, enable_if_t<__span_detail::compatible_range<Range, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr explicit span(Range&& range) noexcept : data_(ranges::data(range))
+    CANN_ASC_STL_API constexpr explicit span(Range&& range) noexcept(
+        noexcept(ranges::data(range)) && noexcept(ranges::size(range)))
+        : data_(ranges::data(range))
     {
         CANN_ASC_STL_DETAIL_ASSERT(ranges::size(range) == Extent, "size mismatch in span's constructor (range)");
 #if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
@@ -330,13 +331,14 @@ public:
     {}
     template <class It, class End,
         enable_if_t<__span_detail::compatible_sentinel<It, End, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr span(It first, End last) noexcept
+    CANN_ASC_STL_API constexpr span(It first, End last) noexcept(noexcept(last - first))
         : data_(to_address(first)), size_(static_cast<size_type>(last - first))
     {
         CANN_ASC_STL_DETAIL_ASSERT(last - first >= 0, "invalid range in span's constructor (iterator, sentinel)");
     }
     template <class Range, enable_if_t<__span_detail::compatible_range<Range, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr span(Range&& range) noexcept
+    CANN_ASC_STL_API constexpr span(Range&& range) noexcept(
+        noexcept(ranges::data(range)) && noexcept(ranges::size(range)))
         : data_(ranges::data(range)), size_(static_cast<size_type>(ranges::size(range)))
     {
 #if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
@@ -441,11 +443,10 @@ CANN_ASC_STL_API constexpr auto as_bytes(
 {
     return {reinterpret_cast<const byte*>(value.data()), value.size_bytes()};
 }
-template <class T, size_t Extent>
+template <class T, size_t Extent, enable_if_t<is_same_v<T, remove_cv_t<T>>, int> = 0>
 CANN_ASC_STL_API constexpr auto as_writable_bytes(
     span<T, Extent> value) noexcept -> span<byte, Extent == dynamic_extent ? dynamic_extent : Extent * sizeof(T)>
 {
-    static_assert(!is_const_v<T>, "as_writable_bytes requires writable elements");
     return {reinterpret_cast<byte*>(value.data()), value.size_bytes()};
 }
 

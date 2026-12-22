@@ -200,11 +200,17 @@ public:
 
     CANN_ASC_STL_SIMT_API T fetch_add(T value, memory_order order = memory_order_seq_cst) noexcept
     {
+        if constexpr (::asc::std::is_same_v<T, bool>) {
+            return fetch_or(value, order);
+        }
         return static_cast<T>(::asc::detail::atomic_ordered_add(&storage_, static_cast<storage_type>(value), order));
     }
 
     CANN_ASC_STL_SIMT_API T fetch_sub(T value, memory_order order = memory_order_seq_cst) noexcept
     {
+        if constexpr (::asc::std::is_same_v<T, bool>) {
+            return fetch_xor(value, order);
+        }
         return static_cast<T>(::asc::detail::atomic_ordered_sub(&storage_, static_cast<storage_type>(value), order));
     }
 
@@ -312,11 +318,17 @@ public:
 
     T fetch_add(T value, memory_order order = memory_order_seq_cst) noexcept
     {
+        if constexpr (::asc::std::is_same_v<T, bool>) {
+            return fetch_or(value, order);
+        }
         return static_cast<T>(__atomic_fetch_add(&storage_, static_cast<storage_type>(value), static_cast<int>(order)));
     }
 
     T fetch_sub(T value, memory_order order = memory_order_seq_cst) noexcept
     {
+        if constexpr (::asc::std::is_same_v<T, bool>) {
+            return fetch_xor(value, order);
+        }
         return static_cast<T>(__atomic_fetch_sub(&storage_, static_cast<storage_type>(value), static_cast<int>(order)));
     }
 

@@ -42,12 +42,18 @@ constexpr void swap(T (&left)[N], T (&right)[N])
     noexcept(asc::std::is_nothrow_swappable_v<T>);
 ```
 
+```cpp
+template <class T1, class T2, enable_if_t<is_swappable_v<T1> && is_swappable_v<T2>, int> = 0>
+constexpr void swap(pair<T1, T2>& left, pair<T1, T2>& right) noexcept(noexcept(left.swap(right)));
+```
+
 ## Parameters
 
 | Name | Direction | Description |
 | --- | --- | --- |
 | `T` | Input | Object or array element type. |
 | `N` | Input | Equal array extent. |
+| `T1`, `T2` | Input | The two swappable element types. |
 | `left` | Input/output | First valid object or array. |
 | `right` | Input/output | Second valid object or array. |
 
@@ -56,6 +62,8 @@ constexpr void swap(T (&left)[N], T (&right)[N])
 No return value.
 
 ## Constraints
+
+The `pair` overload swaps the elements using their custom `swap` when available. Reference members keep their bindings and exchange the referred values.
 
 The object overload requires move construction and move assignment. The array overload requires swappable elements and does not replace an applicable array ADL overload. Device calls support native GM/UB arithmetic object references satisfying the type constraints, using a register temporary. Callers must provide valid addresses and required inter-thread synchronization. Host calls retain a temporary of the object type.
 

@@ -63,7 +63,7 @@ Returns `submdspan_mapping_result<ResultMapping>`. The `mapping` member is the i
 
 ## Constraints
 
-- The number of slices equals the number of dimensions of the source mapping, and the result rank equals the number of non-integer slices.
+- The number of slices equals the source rank. The result rank equals the number of non-integer slices. A rank-zero mapping takes no slices and yields the original mapping with zero offset.
 - An integer index satisfies `0 <= index < extent`.
 - A range pair denotes the half-open interval `[first, last)` satisfying `0 <= first <= last <= extent`; for example, `[1, 3)` keeps two positions.
 - `full_extent` keeps the full range of the current dimension.

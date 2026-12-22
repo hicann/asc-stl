@@ -56,11 +56,11 @@ namespace asc::std {
 
 ## 返回值说明
 
-返回类型按各原型确定（`long double`）。返回清除符号后的绝对值；float、double、long double保留原类型，Host整数输入返回double。
+返回类型按各原型确定（`long double`）。返回清除符号后的绝对值。
 
 ## 约束说明
 
-- Host标准整型输入提升为double；Device整型提升分支被静态断言拒绝。float、double、long double及扩展类型的实例还须由目标编译模式支持。
+- 形参及返回值均为 `long double`。其他可转换的算术实参在调用前转换为 `long double`。
 
 - 参数为负时返回其相反数，恒不抛出。
 

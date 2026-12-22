@@ -16,6 +16,7 @@
 
 #include <asc/std/memory>
 
+#include <initializer_list>
 #include <memory>
 
 namespace {
@@ -49,6 +50,52 @@ struct counted {
 int counted::live = 0;
 int counted::allowed = 4;
 
+struct throwing_input {
+    counted* value;
+
+    counted& operator*() const
+    {
+        return *value;
+    }
+    throwing_input& operator++()
+    {
+        throw failure{};
+    }
+    bool operator!=(throwing_input other) const
+    {
+        return value != other.value;
+    }
+};
+
+struct throwing_end {
+    counted* value;
+    bool advanced = false;
+    explicit throwing_end(counted* first) : value(first)
+    {}
+    throwing_end(const throwing_end& other) : value(other.value), advanced(other.advanced)
+    {
+        if (advanced)
+            throw failure{};
+    }
+    counted& operator*() const
+    {
+        return *value;
+    }
+    throwing_end& operator++()
+    {
+        ++value;
+        advanced = true;
+        return *this;
+    }
+};
+
+struct copy_source {
+    int value = 7;
+    copy_source() = default;
+    copy_source(std::initializer_list<copy_source>) : value(99)
+    {}
+};
+
 template <class Construct>
 bool rolled_back(Construct construct, counted* output)
 {
@@ -73,7 +120,20 @@ int main()
     std::allocator<counted> a;
     counted* out = a.allocate(4);
     namespace s = asc::std;
-    const bool passed = rolled_back([&](auto p) { s::uninitialized_copy(input, input + 4, p); }, out) &&
+    std::allocator<copy_source> copies;
+    copy_source src;
+    auto* dest = s::construct_at(copies.allocate(1), src);
+    const bool copied = dest->value == src.value;
+    s::destroy_at(dest);
+    copies.deallocate(dest, 1);
+
+    const throwing_input begin{input}, end{input + 4};
+    const bool passed = copied && rolled_back([&](auto p) { s::uninitialized_copy(begin, end, p); }, out) &&
+        rolled_back([&](auto p) { s::uninitialized_move(begin, end, p); }, out) &&
+        rolled_back([&](auto p) { s::uninitialized_copy_n(begin, 4, p); }, out) &&
+        rolled_back([&](auto p) { s::uninitialized_move_n(begin, 4, p); }, out) &&
+        rolled_back([&](auto p) { s::uninitialized_move_n(throwing_end(input), 1, p); }, out) &&
+        rolled_back([&](auto p) { s::uninitialized_copy(input, input + 4, p); }, out) &&
         rolled_back([&](auto p) { s::uninitialized_copy_n(input, 4, p); }, out) &&
         rolled_back([&](auto p) { s::uninitialized_move(input, input + 4, p); }, out) &&
         rolled_back([&](auto p) { s::uninitialized_move_n(input, 4, p); }, out) &&

@@ -30,7 +30,7 @@ Header: `<asc/std/cmath>`.
 
 `FP_LLOGBNAN` is a compatibility numeric macro; the current header does not provide an llogb function.
 
-This interface is available on Host and in AI Core SIMT programming.
+The Host math library supplies this macro. The CANN 9.2.2 device headers for 950PR do not define it.
 
 Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com/w/cpp/header/cmath).
 
@@ -48,7 +48,7 @@ constexpr auto nan_exponent = FP_LLOGBNAN;
 
 - This macro is provided as a compatibility numeric constant; it must not be taken to imply that the header also declares an llogb function.
 
-- Always defined once `<asc/std/cmath>` is included.
+- Availability and the exact value depend on the Host math library. Check for the macro before use.
 - The macro value is LONG_MIN or LONG_MAX, as determined by the current math implementation.
 
 ## Example

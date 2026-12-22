@@ -99,7 +99,7 @@ public:
         iterator found = find(key);
         if (found != end())
             return found->second;
-        auto inserted = table_.insert(value_type(key, T{}));
+        auto inserted = table_.insert(key);
         if (inserted.first == end())
             asc::std::terminate();
         return inserted.first->second;

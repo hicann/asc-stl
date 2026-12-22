@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/complex>`。
 
-`asc::std::operator-`按该类型定义的减法或位移规则产生新值。
+`asc::std::operator-` 对复数取负，或计算两个操作数的差。
 
 标准语义参考：[cppreference `complex`](https://en.cppreference.com/w/cpp/header/complex)。
 

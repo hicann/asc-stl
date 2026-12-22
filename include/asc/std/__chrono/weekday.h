@@ -49,7 +49,7 @@ private:
     CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr unsigned char __weekday_from_days(int __days) noexcept
     {
         return static_cast<unsigned char>(
-            static_cast<unsigned>(__days >= -4 ? (__days + 4) % 7 : (__days + 5) % 7 + 6));
+            static_cast<unsigned>(__days >= -4 ? (__days % 7 + 4) % 7 : (__days + 5) % 7 + 6));
     }
 
 public:
@@ -143,7 +143,7 @@ public:
     CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr weekday operator-(
         const weekday& __lhs, const days& __rhs) noexcept
     {
-        return __lhs + -__rhs;
+        return __lhs + days{-(__rhs.count() % 7)};
     }
 
     // comparisons

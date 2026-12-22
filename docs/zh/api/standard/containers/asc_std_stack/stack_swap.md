@@ -56,7 +56,7 @@ constexpr void swap(stack<T, Container>& other) noexcept(noexcept(this->c.swap(o
 ## 约束说明
 
 - Container须支持swap；异常规格与所选Container的swap一致。
-- Device使用的Container、元素操作及Compare须可在对应执行位置调用并满足其非抛出要求；Host的异常行为遵循所调用对象，未额外声明noexcept时不承诺不抛出。
+- Device 上的底层容器和元素操作须能在对应位置调用且不抛异常。Host 上的异常行为取决于所调用的操作。
 
 ## 调用示例
 

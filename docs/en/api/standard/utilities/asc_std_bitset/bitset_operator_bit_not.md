@@ -28,7 +28,7 @@
 
 Header: `<asc/std/bitset>`.
 
-`asc::std::bitset::operator~` processes the current object and the operand according to the operators available for `bitset`.
+`asc::std::bitset::operator~` returns a copy after inverting every bit. The original bitset is unchanged.
 
 Standard semantics reference: [cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset).
 
@@ -49,7 +49,7 @@ No parameters.
 
 | Return type | Description |
 | --- | --- |
-| `bitset<Size>` | Returns the new bitset after the shift or bitwise inversion. |
+| `bitset<Size>` | A new bitset with every bit inverted. |
 
 ## Constraints
 

@@ -34,6 +34,7 @@
 #include <asc/std/__type_traits/is_constructible.h>
 #include <asc/std/__type_traits/is_move_constructible.h>
 #include <asc/std/__type_traits/is_nothrow_constructible.h>
+#include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
@@ -57,9 +58,9 @@ class __not_fn_t {
     F function_;
 
 public:
-    template <class... Args, enable_if_t<is_constructible_v<F, Args&&...>, int> = 0>
-    CANN_ASC_STL_API explicit constexpr __not_fn_t(Args&&... args) noexcept(is_nothrow_constructible_v<F, Args&&...>)
-        : function_(::asc::std::forward<Args>(args)...)
+    template <class Arg, enable_if_t<!is_same_v<decay_t<Arg>, __not_fn_t> && is_constructible_v<F, Arg&&>, int> = 0>
+    CANN_ASC_STL_API explicit constexpr __not_fn_t(Arg&& arg) noexcept(is_nothrow_constructible_v<F, Arg&&>)
+        : function_(::asc::std::forward<Arg>(arg))
     {}
 
     template <class... Args, enable_if_t<__can_invoke_and_negate<F&, Args...>, int> = 0>

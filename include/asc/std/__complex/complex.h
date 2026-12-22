@@ -194,8 +194,10 @@ public:
     }
     CANN_ASC_STL_API constexpr complex& operator*=(const T& value) noexcept
     {
-        real_ *= value;
-        imag_ *= value;
+        // A reference obtained through get<0> may alias real_.
+        const T factor = value;
+        real_ *= factor;
+        imag_ *= factor;
         return *this;
     }
     CANN_ASC_STL_API constexpr complex& operator/=(const T& value) noexcept;

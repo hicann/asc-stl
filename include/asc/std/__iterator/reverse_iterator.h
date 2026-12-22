@@ -317,6 +317,16 @@ private:
     Iter current{};
 };
 
+template <class T, class Iter>
+struct __iter_move_detail::__fallback_move<T, reverse_iterator<Iter>> {
+    CANN_ASC_STL_API static constexpr decltype(auto) call(const reverse_iterator<Iter>& it) noexcept(
+        is_nothrow_copy_constructible_v<Iter> && noexcept(::asc::std::iter_move(--::asc::std::declval<Iter&>())))
+    {
+        auto base = it.base();
+        return ::asc::std::iter_move(--base);
+    }
+};
+
 template <class Iter1, class Iter2>
 inline constexpr bool disable_sized_sentinel_for<reverse_iterator<Iter1>, reverse_iterator<Iter2>> =
     !sized_sentinel_for<Iter1, Iter2>;

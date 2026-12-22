@@ -8,6 +8,13 @@
 - `asc::std::deque` 一端弹出元素后，另一端的插入可以复用腾出的槽位，仍受容器容量与分配器可用空间限制。
 - `asc::std::map` 和 `asc::std::set` 的迭代器支持后置 `it++`，返回推进前的位置。`asc::std::ranges::find` 可直接查找 set 的键，查找 map 的键时可传入键投影。
 - GCC 9.5 在 Host C++17 模式下可以包含 `<asc/std/algorithm>` 并解析其依赖的作用域原子类型声明。
+- `stable_sort` 在迭代器差值类型很窄时也能正确推进合并区间。日期在整数极值处的运算、实数共轭的虚部符号和复数原地乘法的别名处理已修正。
+- `list` 移动后，原元素迭代器可沿目的容器遍历和回退。`map` 与 `unordered_map` 的下标访问可为缺失的键直接构造不可移动的映射值。
+- `pair` 的引用成员可通过同型赋值写入所引用的对象。逐成员赋值可能改变赋值运算的平凡性。`tuple`、`variant` 和 `inplace_vector` 等使用元素的定制交换。
+- `visit` 保留访问器的值类别。`invoke_r` 和显式结果类型的 `visit` 要求引用结果可直接绑定。需要用户自定义转换的代理应显式返回目标引用。
+- `optional` 和 `expected` 转换为布尔值类型时会区分空或错误状态与成功值零。未初始化的复制和移动在输入迭代器抛出异常时会回滚已完成的构造。
+- 动态长度的 `span` 转换为固定长度需要显式构造。使用自定义字符特征的 `basic_string_view` 作键时，请提供与判等一致的哈希函数。容器适配器要求元素类型与底层容器一致。
+- `atomic<bool>` 扩展的加减操作按布尔值写回。`byteswap` 对布尔和非整数类型不参与重载决议。锁和链表在类型自定义取址运算符时仍使用真实地址。
 
 ## Changes (unreleased)
 
@@ -19,3 +26,10 @@
 - After a pop at one end of `asc::std::deque`, an insertion at the other end can reuse the vacated slot, subject to container capacity and available allocator storage.
 - Iterators of `asc::std::map` and `asc::std::set` support postfix `it++`, which returns the previous position. `asc::std::ranges::find` can search set keys directly or search map keys with a key projection.
 - GCC 9.5 in Host C++17 mode can include `<asc/std/algorithm>` and parse the scoped atomic type declarations it depends on.
+- `stable_sort` advances through merge ranges even with narrow iterator difference types. Fixes date arithmetic at integer limits, the sign of the imaginary part of a real conjugate, and aliased scalar multiplication of complex numbers.
+- Element iterators follow a moved `list` to the destination and can step back from its end. Subscript access in `map` and `unordered_map` can now construct an immovable mapped value in place for a missing key.
+- Same-type assignment of a `pair` writes through reference members. Memberwise assignment can change assignment triviality. Containers and wrappers including `tuple`, `variant` and `inplace_vector` honor custom element swaps.
+- `visit` preserves the visitor’s value category. Reference results of `invoke_r` and explicit-result `visit` require direct binding. For proxies that need a user-defined conversion, return the target reference explicitly.
+- Converting `optional` and `expected` to wrappers of bool distinguishes empty or error states from a successful zero value. Uninitialized copy and move roll back constructed objects when input iterators throw.
+- Converting a dynamic `span` to a fixed extent requires explicit construction. Supply a matching hash for `basic_string_view` keys with custom character traits. Container adaptors require matching element types.
+- The arithmetic extensions of `atomic<bool>` store normalized boolean values. `byteswap` excludes boolean and non-integral types from overload resolution. Locks and lists use actual addresses even for types that overload the address-of operator.

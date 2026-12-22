@@ -35,5 +35,10 @@ static_assert(std::is_same_v<view::size_type, std::size_t>);
 static_assert(std::is_same_v<view::difference_type, std::ptrdiff_t>);
 static_assert(std::is_invocable_r_v<std::size_t, s::hash<view>, view>);
 
+struct custom_traits : s::char_traits<char> {};
+using custom_view = s::basic_string_view<char, custom_traits>;
+static_assert(!std::is_default_constructible_v<s::hash<custom_view>>);
+static_assert(!std::is_invocable_v<s::hash<custom_view>, custom_view>);
+
 int main()
 {}

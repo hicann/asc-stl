@@ -128,8 +128,31 @@ CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int check_no_space(int 
     return state.allocations == state.deallocations ? 0 : 19;
 }
 
+struct immovable {
+    int value;
+    CANN_ASC_STL_HOST_SIMT_API immovable() noexcept : value(11)
+    {}
+    immovable(const immovable&) = delete;
+    immovable(immovable&&) = delete;
+};
+
 CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
 {
+    using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, immovable>>;
+    using table = asc::std::unordered_map<int, immovable, collide, equal, allocator>;
+    auto& state = asc_stl_test::start_inline_arena(workspace);
+    {
+        table index{allocator(&state)};
+        auto& entry = index[seed];
+        if (entry.value != 11)
+            return 22;
+        entry.value = 42;
+        const auto allocations = state.allocations;
+        if (&index[seed] != &entry || index[seed].value != 42 || state.allocations != allocations)
+            return 23;
+    }
+    if (state.allocations != state.deallocations)
+        return 24;
     const int normal = check_values(seed, workspace);
     return normal != 0 ? normal : check_no_space(seed, workspace);
 }

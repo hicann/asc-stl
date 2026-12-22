@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cwchar>`.
 
-`asc::std::mbrtowc` processes wide characters or multibyte sequences under a multibyte conversion state saved by the caller.
+`asc::std::mbrtowc` decodes the next multibyte character into a wide character.
 
 This interface is available on Host (full interface) and Device (C locale related interfaces).
 
@@ -48,10 +48,10 @@ size_t mbrtowc(wchar_t* output, const char* input, size_t count, mbstate_t* stat
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `output` | Output | The writable wchar_t pointer that receives the decoding result; when it is null, the conversion state is still processed, but no character is saved. |
+| `output` | Output | Pointer to the writable wide character that receives the result. A null pointer requests conversion without storing the character. |
 | `input` | Input | The start of the multibyte sequence to decode, from which at most the number of bytes specified by the length parameter is read; the buffer is not required to be zero-terminated. A null pointer is handled according to the empty-string call rule of the corresponding function. |
 | `count` | Input | The maximum number of input bytes that may be read; the output object must be valid at the time of writing. |
-| `state` | Input/Output | The mbstate_t object that stores the multibyte conversion progress; it is updated according to the conversion result, and a null pointer uses the internal state. |
+| `state` | Input/Output | Host uses the supplied `mbstate_t` object for conversion state or an internal state if the pointer is null. Device ignores this parameter and neither reads nor modifies the state object. |
 
 ## Return Value
 
@@ -63,7 +63,7 @@ size_t mbrtowc(wchar_t* output, const char* input, size_t count, mbstate_t* stat
 
 - The Host behavior follows the interface of the same name provided by the system `<cwchar>`; character conversion and collation are affected by the current C locale.
 - Device is fixed to stateless single-byte conversion and supports only ASCII and the null character; out-of-range input reports failure as described in the return value of this interface.
-- Different character sequences use independent state objects; string output buffers must have sufficient capacity.
+- On Host, use separate state objects when converting multiple sequences concurrently.
 
 ## Example
 

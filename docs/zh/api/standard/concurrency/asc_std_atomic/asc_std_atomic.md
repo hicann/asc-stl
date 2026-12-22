@@ -2,6 +2,8 @@
 
 提供原子读写、交换、比较交换和标准内存序控制
 
+参见 [atomic_ref 成员函数](atomic_ref.md)，包括构造、赋值、`is_lock_free`、`load`、`store`、`exchange`、`compare_exchange_strong`、`compare_exchange_weak`、`fetch_add` 和 `fetch_sub`。
+
 ## 内存序先决条件
 
 - `atomic::load`、`atomic_ref::load` 和 `atomic_flag::test` 不接受 `memory_order_release`、`memory_order_acq_rel`。

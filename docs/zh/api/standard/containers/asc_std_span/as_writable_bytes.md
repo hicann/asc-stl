@@ -65,7 +65,7 @@ constexpr auto as_writable_bytes(span<T, Extent> value) noexcept
 
 ## 约束说明
 
-参数 `value` 可以是固定或动态长度的视图。固定长度时，返回类型中的 `N` 为 `Extent * sizeof(T)`；动态长度时为 `dynamic_extent`。底层数组须在使用字节视图期间保持有效。 元素必须可写，不能是 `const` 或 `volatile`。
+参数 `value` 可以是固定或动态长度的视图。固定长度时，返回类型中的 `N` 为 `Extent * sizeof(T)`；动态长度时为 `dynamic_extent`。底层数组须在使用字节视图期间保持有效。元素类型含 `const` 或 `volatile` 限定时，此函数不参与重载决议。
 
 ## 调用示例
 

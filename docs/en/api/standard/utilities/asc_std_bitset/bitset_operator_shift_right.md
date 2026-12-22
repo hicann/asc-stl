@@ -28,7 +28,7 @@
 
 Header: `<asc/std/bitset>`.
 
-`asc::std::bitset::operator>>` processes the current object and the operand according to the operators available for `bitset`.
+`asc::std::bitset::operator>>` returns a copy after shifting the bits to the right. The original bitset is unchanged.
 
 Standard semantics reference: [cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset).
 
@@ -53,7 +53,7 @@ constexpr bitset<Size> operator>>(size_t shift) const noexcept;
 
 | Return type | Description |
 | --- | --- |
-| `bitset<Size>` | Returns the new bitset after the shift or bitwise inversion. |
+| `bitset<Size>` | The right-shifted bitset with zeros in the vacated high bits. |
 
 ## Constraints
 

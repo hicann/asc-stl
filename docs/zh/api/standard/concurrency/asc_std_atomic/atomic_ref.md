@@ -44,10 +44,34 @@ template<class T> class atomic_ref;
 
 ## 约束说明
 
-- T仅支持32位或64位的有符号、无符号整数，且不带cv限定；不接受bool、浮点或任意可平凡复制类型。
+- `T` 必须与 `__INT32_TYPE__`、`__UINT32_TYPE__`、`__INT64_TYPE__`、`__UINT64_TYPE__` 之一为同一类型，不带 cv 限定。位宽相同的其他类型也不满足约束。
 
 - 被引用对象的生命周期须覆盖所有指向它的 `atomic_ref`。这些引用存在期间，须通过 `atomic_ref` 访问该对象。
 - 在纯 SIMT 中，共享的 32 位和 64 位整数对象均须位于 GM，且在并发访问前完成初始化。
+
+## 成员函数
+
+以下成员均可在 Host 和 SIMT 使用。交换和 fetch 操作返回旧值，比较交换失败时将读取的值写回 `expected`。
+
+```cpp
+explicit atomic_ref(T& value) noexcept;
+atomic_ref(const atomic_ref&) noexcept = default;
+atomic_ref& operator=(const atomic_ref&) = delete;
+bool is_lock_free() const noexcept;
+T load(memory_order order = memory_order_seq_cst) const noexcept;
+void store(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T operator=(T value) const noexcept;
+T exchange(T value, memory_order order = memory_order_seq_cst) const noexcept;
+bool compare_exchange_strong(T& expected, T desired, memory_order success, memory_order failure) const noexcept;
+bool compare_exchange_strong(T& expected, T desired, memory_order order = memory_order_seq_cst) const noexcept;
+bool compare_exchange_weak(T& expected, T desired, memory_order success, memory_order failure) const noexcept;
+bool compare_exchange_weak(T& expected, T desired, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_add(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_sub(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_and(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_or(T value, memory_order order = memory_order_seq_cst) const noexcept;
+T fetch_xor(T value, memory_order order = memory_order_seq_cst) const noexcept;
+```
 
 ## 调用示例
 

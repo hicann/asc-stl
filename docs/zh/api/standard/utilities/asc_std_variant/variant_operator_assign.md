@@ -51,9 +51,9 @@ constexpr variant& operator=(variant&& other);
 ### 值转换赋值
 
 ```cpp
-template <class T, size_t Index = __variant_best_match<remove_cvref_t<T>, void, Types...>::value,
+template <class T, size_t Index = __variant_best_match<T, void, Types...>::value,
     enable_if_t<Index != variant_npos &&
-            (is_assignable_v<variant_alternative_t<Index, variant>&, T> ||
+            (is_assignable_v<variant_alternative_t<Index, variant>&, T> &&
                 is_constructible_v<variant_alternative_t<Index, variant>, T>),
         int> = 0>
 constexpr variant& operator=(T&& value);
@@ -82,7 +82,7 @@ constexpr variant& operator=(T&& value);
 ## 约束说明
 
 - Host 上，复制赋值切换备选项时，如果新类型的复制构造可能抛出异常且移动构造不会抛出异常，会先复制到临时对象。复制失败时保留原值。直接在目标位置构造新值的路径若抛出异常，对象将没有活动备选项。
-- 切换备选项的构造失败不保留旧值；本实现不承诺通过额外临时副本保留旧备选项。
+- 值转换赋值按实参的限定和值类别选择备选项。所选类型须能从该实参构造，也须能接受该实参的赋值。
 - 同一活动备选项的赋值失败不结束该对象的寿命；索引保持不变，值的状态由备选类型的赋值操作决定。
 - 从没有活动备选项的来源复制或移动赋值后，目标同样没有活动备选项。
 

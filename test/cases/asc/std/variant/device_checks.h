@@ -44,8 +44,96 @@ struct tracked {
 template <class T>
 using single_variant = asc::std::variant<T>;
 
+struct qualified_visitor {
+    CANN_ASC_STL_API int operator()(int x) & noexcept
+    {
+        return x;
+    }
+    CANN_ASC_STL_API unsigned char operator()(int value) && noexcept
+    {
+        return static_cast<unsigned char>(value);
+    }
+    CANN_ASC_STL_API int operator()(int x, int y) & noexcept
+    {
+        return x + y;
+    }
+    CANN_ASC_STL_API int operator()(const int& x, const int& y, const int& z) && noexcept
+    {
+        return x + y + z;
+    }
+};
+
+struct conversion {
+    CANN_ASC_STL_API operator int() & noexcept
+    {
+        return 7;
+    }
+    CANN_ASC_STL_API operator long() && noexcept
+    {
+        return 17;
+    }
+};
+
+struct borrowed {
+    int& value;
+    CANN_ASC_STL_API explicit borrowed(int& source) noexcept : value(source)
+    {}
+    CANN_ASC_STL_API borrowed(const borrowed&) = default;
+    CANN_ASC_STL_API borrowed& operator=(const borrowed& source) noexcept
+    {
+        value = source.value;
+        return *this;
+    }
+    friend CANN_ASC_STL_API void swap(borrowed& a, borrowed& b) noexcept
+    {
+        asc::std::swap(a.value, b.value);
+    }
+};
+
+struct point {
+    int x;
+    int y;
+    friend CANN_ASC_STL_API bool operator<=(point a, point b) noexcept
+    {
+        return a.x <= b.x && a.y <= b.y;
+    }
+    friend CANN_ASC_STL_API bool operator>=(point a, point b) noexcept
+    {
+        return b <= a;
+    }
+};
+
+CANN_ASC_STL_API bool check_dispatch(int seed)
+{
+    namespace s = asc::std;
+    const s::variant<int> v(seed + 256);
+    qualified_visitor visitor;
+    if (s::visit(visitor, v) != seed + 256 || s::visit(visitor, v, v) != 2 * (seed + 256) ||
+        s::visit(qualified_visitor{}, v, v, v) != 3 * (seed + 256))
+        return false;
+    const auto identity = [](const int& value) -> const int& { return value; };
+    const auto& ref = s::visit<const int&>(identity, v);
+    if (&ref != &s::get<0>(v))
+        return false;
+    static_assert(!s::is_assignable_v<s::variant<const int>&, int>);
+    conversion source;
+    s::variant<int, long> a(source), b(conversion{});
+    if (a.index() != 0 || b.index() != 1)
+        return false;
+    b = source;
+    if (b.index() != 0)
+        return false;
+    int left = seed, right = 3;
+    s::variant<borrowed> l(s::in_place_index<0>, left), r(s::in_place_index<0>, right);
+    l.swap(r);
+    const s::variant<point> x(point{1, 2}), y(point{2, 1});
+    return left == 3 && right == seed && !(x <= y) && !(x >= y);
+}
+
 CANN_ASC_STL_API int check(int seed = 7)
 {
+    if (!check_dispatch(seed))
+        return 10;
     using asc::std::swap;
     using choice = asc::std::variant<int, short>;
     static_assert(asc::std::variant_size<choice>::value == 2 && asc::std::variant_size_v<choice> == 2);
