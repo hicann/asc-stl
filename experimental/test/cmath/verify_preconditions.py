@@ -17,6 +17,14 @@ import tempfile
 from pathlib import Path
 
 
+def verify_failures(exe):
+    for case in ("division", "round-up", "power", "alias", "log10", "ceil-log10",
+                 "round-down", "sqrt", "null"):
+        result = subprocess.run([exe, case], capture_output=True, cwd=exe.parent)
+        if result.returncode == 0 or b"ASC-STL precondition failed:" not in result.stderr:
+            raise RuntimeError(f"missing precondition diagnostic for {case}")
+
+
 def main():
     compiler, root, standard = sys.argv[1:]
     root = Path(root)
@@ -36,11 +44,7 @@ def main():
                             *options, source, "-o", exe], check=True)
             subprocess.run([exe, "valid"], check=True)
             if options:
-                for case in ("division", "round-up", "power", "alias", "log10", "ceil-log10",
-                             "round-down", "sqrt", "null"):
-                    result = subprocess.run([exe, case], capture_output=True, cwd=directory)
-                    if result.returncode == 0 or b"ASC-STL precondition failed:" not in result.stderr:
-                        raise RuntimeError(f"missing precondition diagnostic for {case}")
+                verify_failures(exe)
 
 
 if __name__ == "__main__":

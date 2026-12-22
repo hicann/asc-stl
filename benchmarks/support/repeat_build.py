@@ -1,13 +1,29 @@
+# Copyright 2026 湖北多样性算力应用创新研究院 (Hubei Institute for Heterogeneous Computing Applications)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # SPDX-License-Identifier: Apache-2.0
 """Relink a built bench with an isolated, reusable ACL session and fresh case inputs."""
 import argparse
 import fcntl
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 import tempfile
 
 
@@ -61,7 +77,8 @@ def relink(build, target, out, signature):
     subprocess.run([*cmd, str(main_obj), str(case_object)], check=True)
     driver = out / "driver.o"
     src = Path(__file__).resolve().with_name("repeat_driver.cpp")
-    subprocess.run(["g++", "-std=c++17", "-O2", "-I" + header + "/include", "-c", str(src), "-o", str(driver)], check=True)
+    subprocess.run(["g++", "-std=c++17", "-O2", "-I" + header + "/include", "-c", str(src), "-o", str(driver)],
+                   check=True)
     link = signature["original_link"].copy()
     index = next(i for i, a in enumerate(link) if a.endswith(".o") and (build / a).resolve() == main_obj)
     link[index:index+1] = [str(case_object), str(driver)]
@@ -104,4 +121,5 @@ if __name__ == "__main__":
     parser.add_argument("target")
     parser.add_argument("cache", type=Path)
     args = parser.parse_args()
-    print(ensure_driver(args.build, args.target, args.cache))
+    logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
+    logging.info("%s", ensure_driver(args.build, args.target, args.cache))

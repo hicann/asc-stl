@@ -11,10 +11,20 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import itertools
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+
+def verify_orders(exe, invalid, flags):
+    for cases, orders, diagnostic in invalid:
+        for case, order in itertools.product(cases, orders):
+            result = subprocess.run([exe, case, order], capture_output=True, cwd=exe.parent)
+            if (result.returncode == 0 or b"ASC-STL precondition failed:" not in result.stderr
+                    or diagnostic not in result.stderr):
+                raise RuntimeError(f"missing {case} diagnostic for order {order} and {flags}")
 
 
 def main():
@@ -40,13 +50,7 @@ def main():
                             *flags, source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
             if enabled:
-                for cases, orders, diagnostic in invalid:
-                    for case in cases:
-                        for order in orders:
-                            result = subprocess.run([exe, case, order], capture_output=True, cwd=directory)
-                            if (result.returncode == 0 or b"ASC-STL precondition failed:" not in result.stderr
-                                    or diagnostic not in result.stderr):
-                                raise RuntimeError(f"missing {case} diagnostic for order {order} and {flags}")
+                verify_orders(exe, invalid, flags)
 
 
 if __name__ == "__main__":

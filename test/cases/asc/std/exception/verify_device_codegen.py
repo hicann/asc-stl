@@ -54,6 +54,22 @@ def verify_simd_trap(objdump, output, machine_code, symbol):
             raise SystemExit(f"Unexpected SIMD TRAP presence in the {kind} kernel")
 
 
+def codegen_variants(args, common, simt):
+    variants = {"product": [], "reference": ["-DASC_STL_TEST_TERMINATION_REFERENCE=1"],
+                "loop": ["-DASC_STL_TEST_TERMINATION_REFERENCE=0"]}
+    if args.assertion:
+        variants["product"].append("-UNDEBUG")
+        variants["debug-true"] = ["-UNDEBUG", "-DASC_STL_TEST_ASSERT_TRUE=1"]
+        variants["disabled"] = ["-DNDEBUG"]
+        variants["library"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS", "-DNDEBUG"]
+        variants["host-only"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_HOST_ASSERTIONS"]
+        if not simt:
+            # Compile an actual SIMT VF using a dynamic standard-library index.
+            subprocess.run([*common, "-DASC_STL_TEST_MIXED_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS",
+                            "-DNDEBUG", "-c", args.source, "-o", args.output / "mixed.o"], check=True)
+    return variants
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -78,18 +94,7 @@ def main():
     if simt:
         common.append("--enable-simt")
     machine_code = {}
-    variants = {"product": [], "reference": ["-DASC_STL_TEST_TERMINATION_REFERENCE=1"],
-                "loop": ["-DASC_STL_TEST_TERMINATION_REFERENCE=0"]}
-    if args.assertion:
-        variants["product"].append("-UNDEBUG")
-        variants["debug-true"] = ["-UNDEBUG", "-DASC_STL_TEST_ASSERT_TRUE=1"]
-        variants["disabled"] = ["-DNDEBUG"]
-        variants["library"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS", "-DNDEBUG"]
-        variants["host-only"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_HOST_ASSERTIONS"]
-        if not simt:
-            # Compile an actual SIMT VF using a dynamic standard-library index.
-            subprocess.run([*common, "-DASC_STL_TEST_MIXED_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS",
-                            "-DNDEBUG", "-c", args.source, "-o", args.output / "mixed.o"], check=True)
+    variants = codegen_variants(args, common, simt)
     for kind, defines in variants.items():
         elf = args.output / f"{kind}.o"
         section = args.output / f"{kind}.bin"

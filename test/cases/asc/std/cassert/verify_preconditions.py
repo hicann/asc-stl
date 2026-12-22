@@ -17,6 +17,19 @@ import tempfile
 from pathlib import Path
 
 
+CASES = ("out-of-bounds", "extent", "latch", "add", "stride", "comparator",
+         "gcd", "magnitude", "zero-stride", "too-long", "pair", "index",
+         "negative-stride", "wrapped-range", "reversed-pair", "big-endpoint",
+         "direct-index", "fixed-negative-index", "very-wide-index")
+
+
+def verify_diagnostics(exe, cases, flags):
+    for case in cases:
+        result = subprocess.run([exe, case], capture_output=True, cwd=exe.parent, timeout=10)
+        if result.returncode == 0 or b"ASC-STL precondition failed:" not in result.stderr:
+            raise RuntimeError(f"missing {case} diagnostic for {flags}")
+
+
 def main():
     compiler, include, standard = sys.argv[1:]
     source = Path(__file__).with_name("precondition.cpp")
@@ -32,16 +45,10 @@ def main():
         ]:
             for order in ([], ["-DSPAN_FIRST"]):
                 subprocess.run([compiler, f"-std=c++{standard}", "-O2", f"-I{include}",
-                                f"-DEXPECT_CHECK={int(enabled)}", *order, *flags, source, "-o", exe], check=True)
+                                f"-DEXPECT_CHECK={int(enabled)}", *order, *flags,
+                                source, "-o", exe], check=True)
                 subprocess.run([exe], check=True)
-                if enabled:
-                    for case in ("out-of-bounds", "extent", "latch", "add", "stride", "comparator",
-                                 "gcd", "magnitude", "zero-stride", "too-long", "pair", "index",
-                                 "negative-stride", "wrapped-range", "reversed-pair", "big-endpoint",
-                                 "direct-index", "fixed-negative-index", "very-wide-index"):
-                        result = subprocess.run([exe, case], capture_output=True, cwd=directory)
-                        if result.returncode == 0 or b"ASC-STL precondition failed:" not in result.stderr:
-                            raise RuntimeError(f"missing {case} diagnostic for {flags}, {order}")
+                verify_diagnostics(exe, CASES if enabled else (), [*flags, *order])
 
 
 def verify_cases(filename, cases):
@@ -54,10 +61,7 @@ def verify_cases(filename, cases):
                             *flags, source, "-o", exe], check=True)
             subprocess.run([exe], check=True, timeout=10)
             if flags:
-                for case in cases:
-                    result = subprocess.run([exe, case], capture_output=True, cwd=directory, timeout=10)
-                    if result.returncode == 0 or b"ASC-STL precondition failed:" not in result.stderr:
-                        raise RuntimeError(f"missing {case} diagnostic")
+                verify_diagnostics(exe, cases, flags)
 
 
 if __name__ == "__main__":

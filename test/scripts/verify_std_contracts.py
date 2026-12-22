@@ -25,7 +25,8 @@ def verify_diagnostics(exe, cases, flags):
             raise RuntimeError(f"missing {case} diagnostic for {flags}")
 
 
-def verify_configuration(command, source, exe, cases, flags, enabled):
+def verify_configuration(command, source, exe, cases, configuration):
+    flags, enabled = configuration
     subprocess.run([*command, f"-DEXPECT_CHECK={int(enabled)}", *flags, source, "-o", exe], check=True)
     subprocess.run([exe], check=True, timeout=10)
     if source.name == "contract_checks.cpp":
@@ -40,7 +41,8 @@ def verify_configuration(command, source, exe, cases, flags, enabled):
 def main():
     filename, compiler, include, standard = sys.argv[1:]
     source = Path(filename).resolve()
-    cases = re.findall(r"^\s+CHECK_INVALID\((.+)\)$", source.read_text(encoding="utf-8"), re.MULTILINE)
+    pattern = r"^\s+CHECK_INVALID\((.+)\)$"
+    cases = re.findall(pattern, source.read_text(encoding="utf-8"), re.MULTILINE)
     if not cases or len(set(cases)) != len(cases):
         raise RuntimeError(f"missing or duplicate cases in {source}")
     configurations = [
@@ -54,8 +56,8 @@ def main():
     command = [compiler, f"-std=c++{standard}", "-O2", f"-I{include}"]
     with tempfile.TemporaryDirectory() as directory:
         exe = Path(directory) / "contracts"
-        for flags, enabled in configurations:
-            verify_configuration(command, source, exe, cases, flags, enabled)
+        for configuration in configurations:
+            verify_configuration(command, source, exe, cases, configuration)
 
 
 if __name__ == "__main__":
