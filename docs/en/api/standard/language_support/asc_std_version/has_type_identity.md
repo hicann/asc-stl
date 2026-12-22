@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_TYPE_IDENTITY
+# asc_stl_lib_has_type_identity
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_TYPE_IDENTITY` to find out whether you can preserve the reference and qualifiers of `T` with `type_identity_t<T>` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_type_identity` to find out whether you can preserve the reference and qualifiers of `T` with `type_identity_t<T>` in the current configuration.
 
 ## Declaration
 
@@ -43,11 +43,11 @@ Use the width to deduce the template argument and convert the threshold to that 
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+#if asc_stl_lib_has_type_identity
 #include <asc/std/type_traits>
 #endif
 
-#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+#if asc_stl_lib_has_type_identity
 template <class T>
 CANN_ASC_STL_API T capped_width(T width, asc::std::type_identity_t<T> limit)
 {
@@ -61,7 +61,7 @@ __global__ void select_has_type_identity(const int* input, int* output, unsigned
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+#if asc_stl_lib_has_type_identity
     output[row] = capped_width(input[row], 8u);
 #else
     output[row] = input[row] < 8 ? input[row] : 8;

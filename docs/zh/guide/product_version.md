@@ -1,20 +1,20 @@
 # 产品版本与扩展接口交付标识
 
-`<asc/version>` 提供日期版本 `CANN_ASC_STL` 和三个扩展模块的交付标识，并包含
+`<asc/version>` 提供日期版本 `asc_stl_lib_version` 和三个扩展模块的交付标识，并包含
 `<asc/std/version>`。用户可检查最低库版本，或按交付标识选择扩展接口代码。
 最低要求为 C++17，同时支持 C++20；在 Host、SIMD、SIMT 中均可独立包含。
 
 | 信息 | 含义 |
 | --- | --- |
-| `CANN_ASC_STL` | 固定的公历发行日期 `YYYYMMDD`，当前值为 `20261023`。整数比较保持日期先后顺序。 |
-| `CANN_ASC_STL_HAS_*` | 当前发行包是否已交付约定的全部基础接口并通过适用验收，始终为 `0` 或 `1`。 |
-| `CANN_ASC_STL_LIB_*` | 标准层某项特性的修订版本，由标准层按语言和编译器条件维护。 |
+| `asc_stl_lib_version` | 固定的公历发行日期 `YYYYMMDD`，当前值为 `20261023`。整数比较保持日期先后顺序。 |
+| `asc_stl_lib_has_*` | 当前发行包是否已交付约定的全部基础接口并通过适用验收，始终为 `0` 或 `1`。 |
+| `asc_stl_lib_type_identity` | 标准层某项特性的修订版本，由标准层按语言和编译器条件维护。 |
 
 四个产品宏由 `include/asc/__version/product.h` 统一定义。同一发行包在各编译模式和
 语言模式下取值一致，调用方的 `__DATE__` 和编译时间不影响它们。日期使用有效公历
 日期，年份为 1000–9999；同一天的源码快照通过发行提交区分。
 
-标准层使用独立的 `CANN_ASC_STL_LIB_*` 前缀。例如 `CANN_ASC_STL_LIB_type_identity`
+标准层按[特性清单](std_feature_test.md)报告修订值。例如 `asc_stl_lib_type_identity`
 的 `201806L` 表示该标准特性的修订版本，与产品发行日期分别维护。Host 程序可同时
 包含 `<version>` 和 `<asc/version>`；宿主的 `__cpp_lib_*` 继续报告宿主标准库的实现。
 
@@ -24,16 +24,16 @@
 #include <asc/version>
 
 // 20260101 is an illustrative minimum release date.
-#if CANN_ASC_STL < 20260101
+#if asc_stl_lib_version < 20260101
 #error "ASC-STL release 20260101 or newer is required"
 #endif
 
-#if CANN_ASC_STL_HAS_PIPELINE
+#if asc_stl_lib_has_pipeline
 constexpr bool select_pipeline_code = true;
 #else
 constexpr bool select_pipeline_code = false;
 #endif
-static_assert(select_pipeline_code == (CANN_ASC_STL_HAS_PIPELINE == 1));
+static_assert(select_pipeline_code == (asc_stl_lib_has_pipeline == 1));
 ```
 
 使用 `#if` 判断交付标识的值。值为 `0` 时选择替代路径；值为 `1` 时，实际调用仍遵循
@@ -48,9 +48,9 @@ pipeline 和 cache 的基础接口继续按各自 Issue 推进。
 
 | 宏 | 基础接口与模块 Issue | 当前值 |
 | --- | --- | --- |
-| `CANN_ASC_STL_HAS_PIPELINE` | [#105](https://gitcode.com/cann/asc-stl/issues/105)：SIMT 线程组流水线 | `0` |
-| `CANN_ASC_STL_HAS_NUMERIC_TYPES` | [#85](https://gitcode.com/cann/asc-stl/issues/85)：扩展数值类型与标量转换 | `1` |
-| `CANN_ASC_STL_HAS_CACHE` | [#99](https://gitcode.com/cann/asc-stl/issues/99)：缓存控制 | `0` |
+| `asc_stl_lib_has_pipeline` | [#105](https://gitcode.com/cann/asc-stl/issues/105)：SIMT 线程组流水线 | `0` |
+| `asc_stl_lib_has_numeric_types` | [#85](https://gitcode.com/cann/asc-stl/issues/85)：扩展数值类型与标量转换 | `1` |
+| `asc_stl_lib_has_cache` | [#99](https://gitcode.com/cann/asc-stl/issues/99)：缓存控制 | `0` |
 
 本次将产品宏统一为上述日期宏和三个交付标识，替换旧分段版本宏及设备策略、
 collectives 标识；pipeline 标识按 #105 的 SIMT 基础接口重新登记。

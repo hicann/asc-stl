@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+# asc_stl_lib_has_concept_predicates
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_CONCEPT_PREDICATES` to find out whether you can check type, iterator and range requirements at compile time in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_concept_predicates` to find out whether you can check type, iterator and range requirements at compile time in the current configuration.
 
 ## Declaration
 
@@ -43,11 +43,11 @@ Instantiate the doubled pitch calculation for an integral channel width. The pre
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_concept_predicates
 #include <asc/std/concepts>
 #endif
 
-#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_concept_predicates
 template <class T>
 CANN_ASC_STL_API T doubled_pitch(T width)
 {
@@ -62,7 +62,7 @@ __global__ void select_has_concept_predicates(const int* input, int* output, uns
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_concept_predicates
     output[row] = doubled_pitch(input[row]);
 #else
     output[row] = input[row] * 2;

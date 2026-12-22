@@ -23,7 +23,7 @@
 
 int main()
 {
-    static_assert(CANN_ASC_STL_LIB_unreachable == 202202L);
-    static_assert(CANN_ASC_STL_HAS_SOURCE_LOCATION && CANN_ASC_STL_HAS_UNREACHABLE);
+    static_assert(asc_stl_lib_unreachable == 202202L);
+    static_assert(asc_stl_lib_has_source_location && asc_stl_lib_has_unreachable);
     return 0;
 }

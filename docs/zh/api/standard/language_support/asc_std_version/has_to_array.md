@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_TO_ARRAY
+# asc_stl_lib_has_to_array
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_TO_ARRAY` 可以判断当前配置能否用 `to_array` 将内建数组转换为 `array`。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_to_array` 可以判断当前配置能否用 `to_array` 将内建数组转换为 `array`。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_TO_ARRAY
+#if asc_stl_lib_has_to_array
 #include <asc/std/array>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_to_array(const int* input, int* output, unsigned coun
         return;
     }
     int parts[] = {input[row], input[row]};
-#if CANN_ASC_STL_HAS_TO_ARRAY
+#if asc_stl_lib_has_to_array
     const auto dimensions = asc::std::to_array(parts);
     output[row] = dimensions.front() + dimensions.back();
 #else

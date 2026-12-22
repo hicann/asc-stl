@@ -5969,28 +5969,28 @@
     "mode": "host",
     "expression": "verify_example()"
   },
-  "docs/zh/api/extension/type_traits_and_utilities/asc_version/cann_asc_stl.md": {
+  "docs/zh/api/extension/type_traits_and_utilities/asc_version/asc_stl_lib_version.md": {
     "standards": [
       17,
       20
     ],
     "mode": "host"
   },
-  "docs/zh/api/extension/type_traits_and_utilities/asc_version/cann_asc_stl_has_pipeline.md": {
+  "docs/zh/api/extension/type_traits_and_utilities/asc_version/asc_stl_lib_has_pipeline.md": {
     "standards": [
       17,
       20
     ],
     "mode": "host"
   },
-  "docs/zh/api/extension/type_traits_and_utilities/asc_version/cann_asc_stl_has_numeric_types.md": {
+  "docs/zh/api/extension/type_traits_and_utilities/asc_version/asc_stl_lib_has_numeric_types.md": {
     "standards": [
       17,
       20
     ],
     "mode": "host"
   },
-  "docs/zh/api/extension/type_traits_and_utilities/asc_version/cann_asc_stl_has_cache.md": {
+  "docs/zh/api/extension/type_traits_and_utilities/asc_version/asc_stl_lib_has_cache.md": {
     "standards": [
       17,
       20

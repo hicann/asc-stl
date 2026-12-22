@@ -19,7 +19,7 @@
 
 #include <asc/mdspan>
 
-#if defined(CANN_ASC_STL_HAS_DLPACK) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if defined(asc_stl_lib_has_dlpack) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 namespace asc_stl_dlpack_review {
 using extents_type = asc::std::dextents<asc::std::size_t, 1>;
 using mapping_type = asc::layout_stride_relaxed::mapping<extents_type>;

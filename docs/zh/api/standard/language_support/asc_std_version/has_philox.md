@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_PHILOX
+# asc_stl_lib_has_philox
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_PHILOX` 可以判断当前配置能否使用基于计数器的 Philox 随机数引擎。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_philox` 可以判断当前配置能否使用基于计数器的 Philox 随机数引擎。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_PHILOX
+#if asc_stl_lib_has_philox
 #include <asc/std/random>
 #endif
 
@@ -53,7 +53,7 @@ __global__ void select_has_philox(const int* input, int* output, unsigned count)
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_PHILOX
+#if asc_stl_lib_has_philox
     asc::std::philox4x32 generator(static_cast<unsigned>(input[row]));
     output[row] = static_cast<int>(generator() & 255u);
 #else

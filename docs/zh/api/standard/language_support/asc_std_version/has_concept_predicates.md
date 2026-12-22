@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+# asc_stl_lib_has_concept_predicates
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_CONCEPT_PREDICATES` 可以判断当前配置能否在编译期检查类型、迭代器和范围是否满足条件。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_concept_predicates` 可以判断当前配置能否在编译期检查类型、迭代器和范围是否满足条件。
 
 ## 声明
 
@@ -43,11 +43,11 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_concept_predicates
 #include <asc/std/concepts>
 #endif
 
-#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_concept_predicates
 template <class T>
 CANN_ASC_STL_API T doubled_pitch(T width)
 {
@@ -62,7 +62,7 @@ __global__ void select_has_concept_predicates(const int* input, int* output, uns
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_concept_predicates
     output[row] = doubled_pitch(input[row]);
 #else
     output[row] = input[row] * 2;

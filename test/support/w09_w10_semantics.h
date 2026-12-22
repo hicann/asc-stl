@@ -380,7 +380,7 @@ CANN_ASC_STL_API int evaluate_extension_mdspan()
     return 0;
 }
 
-#if defined(CANN_ASC_STL_HAS_DLPACK) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if defined(asc_stl_lib_has_dlpack) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
 inline int evaluate_dlpack()
 {
     int values[6] = {1, 2, 3, 4, 5, 6};

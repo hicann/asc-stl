@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_INPLACE_VECTOR
+# asc_stl_lib_has_inplace_vector
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_INPLACE_VECTOR` 可以判断当前配置能否用 `inplace_vector` 在对象内部保存固定容量的元素。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_inplace_vector` 可以判断当前配置能否用 `inplace_vector` 在对象内部保存固定容量的元素。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_INPLACE_VECTOR
+#if asc_stl_lib_has_inplace_vector
 #include <asc/std/inplace_vector>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_inplace_vector(const int* input, int* output, unsigne
         return;
     }
     const int width = input[row];
-#if CANN_ASC_STL_HAS_INPLACE_VECTOR
+#if asc_stl_lib_has_inplace_vector
     asc::std::inplace_vector<int, 1> pending;
     if (width > 0) {
         pending.unchecked_push_back(width);

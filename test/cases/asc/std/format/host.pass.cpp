@@ -71,7 +71,7 @@ int main()
 {
 #if CANN_ASC_STL_DETAIL_HAS_CXX20()
     static_assert(CANN_ASC_STL_DETAIL_HAS_CONSTEVAL());
-    static_assert(CANN_ASC_STL_HAS_FORMAT);
+    static_assert(asc_stl_lib_has_format);
     char output[32] = {};
     auto result = asc::std::format_to_n(output, 8, "{} {:x} {}", -42, 255U, true);
     if (result.size != 11 || result.out != output + 8)
@@ -103,7 +103,7 @@ int main()
         return 15;
 #else
     static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEVAL());
-    static_assert(!CANN_ASC_STL_HAS_FORMAT);
+    static_assert(!asc_stl_lib_has_format);
 #endif
     int sum = 0;
     if (!asc::add_overflow(2147483647, 1, sum) || sum != 0)

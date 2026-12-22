@@ -13,7 +13,7 @@ the delivered overloads and execution locations.
 Public predicate names in `<asc/std/concepts>`, `<asc/std/iterator>` and
 `<asc/std/ranges>` are `inline constexpr bool` variable templates in C++17 and
 native concepts in configurations that support concepts in C++20 or later.
-Query `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` for the actual form.
+Query `asc_stl_lib_has_native_concepts` for the actual form.
 `static_assert(asc::std::integral<int>)` works in both modes; the C++17 Boolean
 result can also control `enable_if`.
 
@@ -56,11 +56,11 @@ revision.
 
 ## Query ASC-STL capabilities
 
-After including `<asc/std/version>`, query the `CANN_ASC_STL_HAS_*` macros. Every
+After including `<asc/std/version>`, query the `asc_stl_lib_has_*` macros. Every
 query is defined as 0 or 1. A value of 1 still requires each API's overload, type
 and execution constraints. These macros describe ASC-STL, not Host `std`.
 
-| Macro suffix after `CANN_ASC_STL_HAS_` | Capability |
+| Macro suffix after `asc_stl_lib_has_` | Capability |
 | --- | --- |
 | `SOURCE_LOCATION`, `UNREACHABLE`, `TYPE_IDENTITY`, `ENDIAN` | Corresponding vocabulary facilities |
 | `IS_CONSTANT_EVALUATED` | Reliable compiler distinction between constant and runtime evaluation |
@@ -76,7 +76,7 @@ A Host example can branch on the ASC-STL capability:
 #include <asc/std/version>
 #include <asc/std/array>
 
-#if CANN_ASC_STL_HAS_TO_ARRAY
+#if asc_stl_lib_has_to_array
 constexpr int input[2] = {2, 4};
 constexpr auto values = asc::std::to_array(input);
 static_assert(values[1] == 4);
@@ -85,7 +85,7 @@ static_assert(values[1] == 4);
 
 ## Migrate old feature checks
 
-Use CANN_ASC_STL_LIB_x >= YYYYMML for complete standard features. Partial features
+Use asc_stl_lib_x >= YYYYMML for complete standard features. Partial features
 have no revision macro. See the [feature inventory](std_feature_test.md) for the
 mapping, requirements and conditions; HAS queries retain their subset meaning.
 
@@ -93,14 +93,14 @@ mapping, requirements and conditions; HAS queries retain their subset meaning.
 #include <asc/std/version>
 #include <asc/std/array>
 
-#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+#if defined(asc_stl_lib_to_array) && asc_stl_lib_to_array >= 201907L
 constexpr auto values = asc::std::to_array({2, 4});
 static_assert(values[1] == 4);
 #endif
 ```
 
 CANN_ASC_STL_ENABLE_LEGACY_STD_FEATURE_MACROS is now inert. Migrate old ASC checks
-to CANN_ASC_STL_LIB_source_location / CANN_ASC_STL_LIB_unreachable, or retain HAS
+to asc_stl_lib_source_location / asc_stl_lib_unreachable, or retain HAS
 queries for the original subsets. Host __cpp_lib_* describes Host std only.
 
 Host C++20 source_location::current is consteval when immediate functions are
@@ -121,7 +121,7 @@ atomic declarations included by this header use `asc::std::is_same_v` to check
 the four supported integer types.
 On a compiler without `__builtin_bit_cast`, floating-point codecs remain usable
 at runtime, but conversions requiring that operation are not constant expressions.
-Check whether `CANN_ASC_STL_LIB_bit_cast` is defined before requiring constexpr
+Check whether `asc_stl_lib_bit_cast` is defined before requiring constexpr
 bit casts. Pair-like constructor constraints reject non-tuple-like sources before
 attempting element access; this also permits reference tuples used by slicing.
 

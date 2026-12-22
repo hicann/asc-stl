@@ -1,4 +1,4 @@
-# CANN_ASC_STL_LIB_*
+# asc_stl_lib_*
 
 ## 产品支持情况
 
@@ -30,7 +30,7 @@
 
 ## 声明
 
-对象式宏，满足对应标准修订时定义为标准年月整数，未满足时不定义。名称映射为 `__cpp_lib_x` → `CANN_ASC_STL_LIB_x`。
+对象式宏，满足对应标准修订时定义为标准年月整数，未满足时不定义。名称映射为 `__cpp_lib_x` → `asc_stl_lib_x`。
 
 ## 约束说明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+#if defined(asc_stl_lib_to_array) && asc_stl_lib_to_array >= 201907L
 #include <asc/std/array>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_feature_test_macros(const int* input, int* output, unsign
         return;
     }
     const int width = input[row];
-#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+#if defined(asc_stl_lib_to_array) && asc_stl_lib_to_array >= 201907L
     int segments[] = {width, 4};
     const auto lengths = asc::std::to_array(segments);
     output[row] = lengths[0] + lengths[1];
@@ -68,7 +68,7 @@ __global__ void select_feature_test_macros(const int* input, int* output, unsign
 
 - [本头文件的接口列表](asc_std_version.md)
 
-当前设备编译配置下，18 个能力开关中有两个随语言模式变化。C++17 中 `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` 与 `CANN_ASC_STL_HAS_FORMAT` 均为 0，C++20 中均为 1。其余 16 个开关在这两种模式下均为 1。
+当前设备编译配置下，18 个能力开关中有两个随语言模式变化。C++17 中 `asc_stl_lib_has_native_concepts` 与 `asc_stl_lib_has_format` 均为 0，C++20 中均为 1。其余 16 个开关在这两种模式下均为 1。
 
 - [类型、调用与元组的修订宏](type_revision_macros.md)
 - [算法、数值与工具的修订宏](algorithm_revision_macros.md)

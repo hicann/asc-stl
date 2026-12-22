@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+# asc_stl_lib_has_optional_reference
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_OPTIONAL_REFERENCE` to find out whether you can bind an optional reference to an existing object with `optional<T&>` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_optional_reference` to find out whether you can bind an optional reference to an existing object with `optional<T&>` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ A negative value denotes a missing channel. Bind valid channels by optional refe
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+#if asc_stl_lib_has_optional_reference
 #include <asc/std/optional>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_optional_reference(const int* input, int* output, uns
         return;
     }
     int value = input[row];
-#if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+#if asc_stl_lib_has_optional_reference
     auto channel = value >= 0 ? asc::std::optional<int&>{value} : asc::std::optional<int&>{};
     if (channel) {
         ++*channel;

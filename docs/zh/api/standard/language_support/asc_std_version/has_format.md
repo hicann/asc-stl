@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_FORMAT
+# asc_stl_lib_has_format
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_FORMAT` 可以判断当前配置能否在编译期检查格式字符串。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_format` 可以判断当前配置能否在编译期检查格式字符串。
 
 ## 声明
 
@@ -43,7 +43,7 @@ C++17 下为 0。C++20 及以上模式中，编译器支持 `consteval`（标准
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_FORMAT
+#if asc_stl_lib_has_format
 #include <asc/std/format>
 #endif
 
@@ -55,7 +55,7 @@ __global__ void select_has_format(const int* input, int* output, unsigned count)
     }
     const int id = input[row];
     char tag[2];
-#if CANN_ASC_STL_HAS_FORMAT
+#if asc_stl_lib_has_format
     asc::std::format_to_n(tag, 2, "T{}", id);
     output[row] = tag[1];
 #else

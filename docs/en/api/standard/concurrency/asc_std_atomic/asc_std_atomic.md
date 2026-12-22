@@ -20,19 +20,19 @@ The corresponding free functions follow the same rules. On Host, define `ASC_ENA
 
 | API | Kind | C++ Mode | Availability | Product Support |
 | --- | --- | --- | --- | --- |
-| [CANN_ASC_STL_ATOMIC_BOOL_LOCK_FREE](cann_asc_stl_atomic_bool_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR16_T_LOCK_FREE](cann_asc_stl_atomic_char16_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR32_T_LOCK_FREE](cann_asc_stl_atomic_char32_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR8_T_LOCK_FREE](cann_asc_stl_atomic_char8_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR_LOCK_FREE](cann_asc_stl_atomic_char_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_FLAG_INIT](cann_asc_stl_atomic_flag_init.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_INT_LOCK_FREE](cann_asc_stl_atomic_int_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_LLONG_LOCK_FREE](cann_asc_stl_atomic_llong_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_LONG_LOCK_FREE](cann_asc_stl_atomic_long_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_POINTER_LOCK_FREE](cann_asc_stl_atomic_pointer_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_SHORT_LOCK_FREE](cann_asc_stl_atomic_short_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_VAR_INIT](cann_asc_stl_atomic_var_init.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_WCHAR_T_LOCK_FREE](cann_asc_stl_atomic_wchar_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_bool_lock_free](asc_stl_lib_atomic_bool_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_char16_t_lock_free](asc_stl_lib_atomic_char16_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_char32_t_lock_free](asc_stl_lib_atomic_char32_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_char8_t_lock_free](asc_stl_lib_atomic_char8_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_char_lock_free](asc_stl_lib_atomic_char_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_flag_init](asc_stl_lib_atomic_flag_init.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_int_lock_free](asc_stl_lib_atomic_int_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_llong_lock_free](asc_stl_lib_atomic_llong_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_long_lock_free](asc_stl_lib_atomic_long_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_pointer_lock_free](asc_stl_lib_atomic_pointer_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_short_lock_free](asc_stl_lib_atomic_short_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_var_init](asc_stl_lib_atomic_var_init.md) | Macro | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
+| [asc_stl_lib_atomic_wchar_t_lock_free](asc_stl_lib_atomic_wchar_t_lock_free.md) | Macro | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::atomic](atomic.md) | Class template | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::atomic::atomic](atomic_atomic.md) | Constructor | C++17+ | Host, AI Core SIMT programming | Ascend 950 |
 | [asc::std::atomic::compare_exchange_strong](atomic_compare_exchange_strong_member_function.md) | Member function | C++17+ | Host, AI Core SIMT programming | Ascend 950 |

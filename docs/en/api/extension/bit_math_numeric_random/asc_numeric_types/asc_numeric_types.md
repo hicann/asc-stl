@@ -145,7 +145,7 @@ int main()
 ## Modules and delivery
 
 The private storage definition is shared with type_traits. Generic classification belongs to type_traits;
-ordinary checked integer conversions belong to numeric. CANN_ASC_STL_HAS_NUMERIC_TYPES is defined once in the
+ordinary checked integer conversions belong to numeric. asc_stl_lib_has_numeric_types is defined once in the
 version product-information root and represents the complete minimum Issue #85 delivery and applicable acceptance.
 Native acceleration, other chips and later format conversions have their own conditions. Consult the macro and PR
 validation for the current delivery status.

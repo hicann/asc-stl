@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+# asc_stl_lib_has_is_constant_evaluated
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED` 可以判断当前配置能否判断表达式是否正在常量求值。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_is_constant_evaluated` 可以判断当前配置能否判断表达式是否正在常量求值。
 
 ## 声明
 
@@ -43,11 +43,11 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+#if asc_stl_lib_has_is_constant_evaluated
 #include <asc/std/type_traits>
 #endif
 
-#if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+#if asc_stl_lib_has_is_constant_evaluated
 CANN_ASC_STL_API constexpr unsigned pitch_alignment()
 {
     return asc::std::is_constant_evaluated() ? 2u : sizeof(unsigned short);
@@ -60,7 +60,7 @@ __global__ void select_has_is_constant_evaluated(const int* input, int* output, 
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+#if asc_stl_lib_has_is_constant_evaluated
     constexpr unsigned alignment = pitch_alignment();
     const unsigned width = static_cast<unsigned>(input[row]);
     output[row] = static_cast<int>((width + alignment - 1) / alignment * alignment);

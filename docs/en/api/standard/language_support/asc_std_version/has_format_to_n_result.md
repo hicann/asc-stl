@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+# asc_stl_lib_has_format_to_n_result
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT` to find out whether you can store the output position and full output length in `format_to_n_result` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_format_to_n_result` to find out whether you can store the output position and full output length in `format_to_n_result` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ A descriptor can hold two diagnostic characters. Given the full text width, stor
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+#if asc_stl_lib_has_format_to_n_result
 #include <asc/std/format>
 #endif
 
@@ -55,7 +55,7 @@ __global__ void select_has_format_to_n_result(const int* input, int* output, uns
     }
     const int total = input[row];
     const int kept = total < 2 ? total : 2;
-#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+#if asc_stl_lib_has_format_to_n_result
     char field[2];
     asc::std::format_to_n_result<char*> result{field + kept, total};
     output[row] = static_cast<int>(result.out - field);

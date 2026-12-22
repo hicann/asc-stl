@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_SUBMDSPAN
+# asc_stl_lib_has_submdspan
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_SUBMDSPAN` to find out whether you can select a slice of a multidimensional view with `submdspan` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_submdspan` to find out whether you can select a slice of a multidimensional view with `submdspan` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Treat the raw and padded widths as two metadata rows and slice the second row to
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SUBMDSPAN
+#if asc_stl_lib_has_submdspan
 #include <asc/std/mdspan>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_submdspan(const int* input, int* output, unsigned cou
         return;
     }
     const int layout[] = {input[row], input[row] + 1};
-#if CANN_ASC_STL_HAS_SUBMDSPAN
+#if asc_stl_lib_has_submdspan
     const asc::std::mdspan<const int, asc::std::extents<int, 2, 1>> desc(layout);
     const auto halo = asc::std::submdspan(desc, 1, asc::std::full_extent);
     output[row] = halo(0);

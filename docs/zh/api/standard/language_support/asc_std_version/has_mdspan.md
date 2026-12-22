@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_MDSPAN
+# asc_stl_lib_has_mdspan
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_MDSPAN` 可以判断当前配置能否通过 `mdspan` 用多维索引访问已有存储。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_mdspan` 可以判断当前配置能否通过 `mdspan` 用多维索引访问已有存储。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_MDSPAN
+#if asc_stl_lib_has_mdspan
 #include <asc/std/mdspan>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_mdspan(const int* input, int* output, unsigned count)
         return;
     }
     const int fields[] = {input[row], input[row] * 2};
-#if CANN_ASC_STL_HAS_MDSPAN
+#if asc_stl_lib_has_mdspan
     asc::std::mdspan<const int, asc::std::extents<int, 1, 2>> features(fields);
     output[row] = features(0, 1);
 #else

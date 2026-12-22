@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_PHILOX
+# asc_stl_lib_has_philox
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_PHILOX` to find out whether you can use a counter-based Philox random number engine in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_philox` to find out whether you can use a counter-based Philox random number engine in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Generate a deterministic sampling byte from each row seed. Use the low eight bit
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_PHILOX
+#if asc_stl_lib_has_philox
 #include <asc/std/random>
 #endif
 
@@ -53,7 +53,7 @@ __global__ void select_has_philox(const int* input, int* output, unsigned count)
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_PHILOX
+#if asc_stl_lib_has_philox
     asc::std::philox4x32 generator(static_cast<unsigned>(input[row]));
     output[row] = static_cast<int>(generator() & 255u);
 #else

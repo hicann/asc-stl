@@ -15,6 +15,6 @@
  */
 
 #include <asc/mdspan>
-#ifndef CANN_ASC_STL_HAS_DLPACK
+#ifndef asc_stl_lib_has_dlpack
 #error "DLPack bridge unavailable"
 #endif

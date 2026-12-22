@@ -68,24 +68,24 @@ static_assert(ast::is_execution_policy<ast::execution::sequenced_policy>::value)
 static_assert(ast::is_execution_policy<ast::execution::parallel_unsequenced_policy>::value);
 static_assert(!ast::is_execution_policy<int>::value);
 
-static_assert(CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST == 1);
-static_assert(CANN_ASC_STL_HAS_CONCEPT_PREDICATES == 1);
-static_assert(CANN_ASC_STL_HAS_EXPECTED == 1);
-static_assert(CANN_ASC_STL_HAS_INPLACE_VECTOR == 1);
-static_assert(CANN_ASC_STL_HAS_MDSPAN == 1);
-static_assert(CANN_ASC_STL_HAS_OPTIONAL_REFERENCE == 1);
-static_assert(CANN_ASC_STL_HAS_PHILOX == 1);
-static_assert(CANN_ASC_STL_HAS_SPAN == 1);
-static_assert(CANN_ASC_STL_HAS_SUBMDSPAN == 1);
-static_assert(CANN_ASC_STL_HAS_TO_ARRAY == 1);
+static_assert(asc_stl_lib_has_allocate_at_least == 1);
+static_assert(asc_stl_lib_has_concept_predicates == 1);
+static_assert(asc_stl_lib_has_expected == 1);
+static_assert(asc_stl_lib_has_inplace_vector == 1);
+static_assert(asc_stl_lib_has_mdspan == 1);
+static_assert(asc_stl_lib_has_optional_reference == 1);
+static_assert(asc_stl_lib_has_philox == 1);
+static_assert(asc_stl_lib_has_span == 1);
+static_assert(asc_stl_lib_has_submdspan == 1);
+static_assert(asc_stl_lib_has_to_array == 1);
 #if CANN_ASC_STL_DETAIL_HAS_CXX20()
-static_assert(CANN_ASC_STL_HAS_NATIVE_CONCEPTS == 1);
-static_assert(CANN_ASC_STL_HAS_FORMAT == 1);
-static_assert(CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT == 1);
+static_assert(asc_stl_lib_has_native_concepts == 1);
+static_assert(asc_stl_lib_has_format == 1);
+static_assert(asc_stl_lib_has_format_to_n_result == 1);
 #else
-static_assert(CANN_ASC_STL_HAS_NATIVE_CONCEPTS == 0);
-static_assert(CANN_ASC_STL_HAS_FORMAT == 0);
-static_assert(CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT == 1);
+static_assert(asc_stl_lib_has_native_concepts == 0);
+static_assert(asc_stl_lib_has_format == 0);
+static_assert(asc_stl_lib_has_format_to_n_result == 1);
 #endif
 
 bool check_integers_and_time()

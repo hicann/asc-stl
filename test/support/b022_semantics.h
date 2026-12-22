@@ -268,7 +268,7 @@ CANN_ASC_STL_API int evaluate_atomic()
     asc::std::atomic_ref<int> reference(referenced);
     failures += reference.fetch_sub(1) != 10 || reference.load() != 9;
 
-    asc::std::atomic_flag flag = CANN_ASC_STL_ATOMIC_FLAG_INIT;
+    asc::std::atomic_flag flag = asc_stl_lib_atomic_flag_init;
     failures += flag.test_and_set();
     failures += !flag.test();
     failures += !flag.test_and_set();
@@ -281,7 +281,7 @@ CANN_ASC_STL_API int evaluate_atomic()
     asc::std::atomic_thread_fence(asc::std::memory_order_relaxed);
     asc::std::atomic_thread_fence(asc::std::memory_order_release);
     failures += asc::std::kill_dependency(3) != 3;
-    asc::std::atomic_int initialized CANN_ASC_STL_ATOMIC_VAR_INIT(5);
+    asc::std::atomic_int initialized asc_stl_lib_atomic_var_init(5);
     failures += initialized.load() != 5;
     failures += static_cast<int>(asc_stl_narrow_atomic_cas_test::evaluate_host());
     return failures;

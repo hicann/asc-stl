@@ -15,14 +15,14 @@
  */
 #include <asc/version>
 
-#if CANN_ASC_STL < 20261023
+#if asc_stl_lib_version < 20261023
 #error "This test requires the 20261023 release or newer"
 #endif
-#if CANN_ASC_STL_HAS_PIPELINE || CANN_ASC_STL_HAS_CACHE || CANN_ASC_STL_HAS_NUMERIC_TYPES != 1
+#if asc_stl_lib_has_pipeline || asc_stl_lib_has_cache || asc_stl_lib_has_numeric_types != 1
 #error "Unexpected extension delivery flags"
 #endif
-static_assert(CANN_ASC_STL == 20261023);
-static_assert(CANN_ASC_STL_LIB_type_identity == 201806L);
+static_assert(asc_stl_lib_version == 20261023);
+static_assert(asc_stl_lib_type_identity == 201806L);
 static_assert(20261231 < 20270101);
 static_assert(20260131 < 20260201);
 

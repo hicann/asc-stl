@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_SOURCE_LOCATION
+# asc_stl_lib_has_source_location
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_SOURCE_LOCATION` 可以判断当前配置能否用 `source_location::current()` 读取调用位置。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_source_location` 可以判断当前配置能否用 `source_location::current()` 读取调用位置。
 
 ## 声明
 
@@ -34,7 +34,7 @@
 
 ## 约束说明
 
-C++17 和 C++20 中均为 1。950PR 可读取调用行号。若需完整的标准修订（含文件名和函数名），在 Host 上另外判断 `CANN_ASC_STL_LIB_source_location` 是否定义。
+C++17 和 C++20 中均为 1。950PR 可读取调用行号。若需完整的标准修订（含文件名和函数名），在 Host 上另外判断 `asc_stl_lib_source_location` 是否定义。
 
 ## 调用示例
 
@@ -45,7 +45,7 @@ C++17 和 C++20 中均为 1。950PR 可读取调用行号。若需完整的标�
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#if asc_stl_lib_has_source_location
 #include <asc/std/source_location>
 #endif
 
@@ -55,7 +55,7 @@ __global__ void select_has_source_location(const int* input, int* output, unsign
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#if asc_stl_lib_has_source_location
     const auto here = asc::std::source_location::current();
     output[row] = input[row] < 0 ? static_cast<int>(here.line()) : 0;
 #else
@@ -70,7 +70,7 @@ Host 为非法宽度选择诊断级别。级别 2 可记录文件和函数，级
 
 ```cpp
 #include <asc/std/version>
-#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#if asc_stl_lib_has_source_location
 #include <asc/std/source_location>
 #endif
 
@@ -79,10 +79,10 @@ long long prepare_host_location(int width)
     if (width >= 0) {
         return 0;
     }
-#if defined(CANN_ASC_STL_LIB_source_location) && CANN_ASC_STL_LIB_source_location >= 201907L
+#if defined(asc_stl_lib_source_location) && asc_stl_lib_source_location >= 201907L
     const auto site = asc::std::source_location::current();
     return site.file_name()[0] != 0 && site.function_name()[0] != 0 ? 2 : -1;
-#elif CANN_ASC_STL_HAS_SOURCE_LOCATION
+#elif asc_stl_lib_has_source_location
     return asc::std::source_location::current().line() != 0 ? 1 : -1;
 #else
     return -1;

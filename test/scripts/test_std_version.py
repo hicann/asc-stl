@@ -52,7 +52,18 @@ WITHHELD = (
     "concepts", "forward_like", "byteswap", "array_constexpr", "to_chars",
     "nonmember_container_access", "transformation_trait_aliases", "type_trait_variable_templates",
 )
-PREFIX = "CANN_ASC_STL_LIB_"
+PREFIX = "asc_stl_lib_"
+CONDITIONAL = {
+    "addressof_constexpr": 201603, "bit_cast": 201806,
+    "has_unique_object_representations": 201606, "is_aggregate": 201703,
+    "is_final": 201402, "is_constant_evaluated": 201811, "source_location": 201907,
+}
+# Release dates, subset flags and header guards also use PREFIX.
+REVISION_NAMES = {PREFIX + name for name in (*VALUES, *CONDITIONAL, *WITHHELD)}
+
+
+def revisions(macros):
+    return {key: value for key, value in macros.items() if key in REVISION_NAMES}
 
 
 def includes(headers):
@@ -115,12 +126,10 @@ class Matrix:
 
     def check_values(self, standard):
         macros = self.run("version", includes(["asc/std/version"]), standard)
+        assert not family(macros, "CANN_ASC_STL_LIB_")
         for name, value in VALUES.items():
             assert macros.get(PREFIX + name) == f"{value}L", name
-        conditional = {"addressof_constexpr": 201603, "bit_cast": 201806,
-                       "has_unique_object_representations": 201606, "is_aggregate": 201703,
-                       "is_final": 201402, "is_constant_evaluated": 201811, "source_location": 201907}
-        for name, value in conditional.items():
+        for name, value in CONDITIONAL.items():
             if PREFIX + name in macros:
                 assert macros[PREFIX + name] == f"{value}L", name
         for name in WITHHELD:
@@ -129,16 +138,16 @@ class Matrix:
         assert family(macros, "__cpp_lib_") == family(baseline, "__cpp_lib_")
         # These older revisions are supported; their newer additions are absent.
         self.run("thresholds", includes(["asc/std/version"]) + """
-#if CANN_ASC_STL_LIB_not_fn < 201603L || CANN_ASC_STL_LIB_not_fn >= 202306L
+#if asc_stl_lib_not_fn < 201603L || asc_stl_lib_not_fn >= 202306L
 #error "stateless not_fn must not be reported"
 #endif
-#if CANN_ASC_STL_LIB_raw_memory_algorithms >= 202411L
+#if asc_stl_lib_raw_memory_algorithms >= 202411L
 #error "constexpr raw memory algorithms must not be reported"
 #endif
-#if CANN_ASC_STL_LIB_shift < 201806L || CANN_ASC_STL_LIB_shift >= 202202L
+#if asc_stl_lib_shift < 201806L || asc_stl_lib_shift >= 202202L
 #error "ranges shift overloads must not be reported"
 #endif
-static_assert(CANN_ASC_STL_LIB_type_identity >= 201806L);
+static_assert(asc_stl_lib_type_identity >= 201806L);
 """, standard, Options(preprocess=False))
         self.run("no-stateless-not-fn", includes(["asc/std/functional"]) + """
 bool predicate(int value) { return value != 0; }
@@ -147,7 +156,7 @@ auto newer = asc::std::not_fn<predicate>();
         self.run("no-ranges-shift", includes(["asc/std/algorithm"]) + """
 void newer(int* begin, int* end) { asc::std::ranges::shift_left(begin, end, 1); }
 """, standard, Options(preprocess=False, failure=True))
-        return family(macros, PREFIX)
+        return revisions(macros)
 
     def check_order(self, standard, expected):
         for header in HEADERS:
@@ -155,9 +164,9 @@ void newer(int* begin, int* end) { asc::std::ranges::shift_left(begin, end, 1); 
             for index, headers in enumerate(((product,), ("asc/std/version", product),
                                               (product, "asc/std/version", product, "asc/std/version"))):
                 actual = self.run(f"{header}-{index}", includes(headers), standard)
-                assert family(actual, PREFIX) == expected, (header, index)
+                assert revisions(actual) == expected, (header, index)
         repeated = self.run("repeated", includes(["asc/std/version"] * 2), standard)
-        assert family(repeated, PREFIX) == expected
+        assert revisions(repeated) == expected
 
     def check_host_isolation(self, standard, expected):
         self.check_reserved_macros(standard)
@@ -173,7 +182,7 @@ void newer(int* begin, int* end) { asc::std::ranges::shift_left(begin, end, 1); 
                              ("interleaved", self.interleaved_headers(host_headers) + host)):
             actual = self.run(name, source, standard)
             assert family(actual, "__cpp_lib_") == family(baseline, "__cpp_lib_"), name
-            assert family(actual, PREFIX) == expected, name
+            assert revisions(actual) == expected, name
 
     def not_applicable(self, name, standard, reason):
         self.records.append({"case": name, "standard": standard, "mode": self.args.mode,
@@ -231,7 +240,7 @@ void newer(int* begin, int* end) { asc::std::ranges::shift_left(begin, end, 1); 
 #define CANN_ASC_STL_DETAIL_HAS_BUILTIN(x) 0
 #include <asc/std/bit>
 #include <asc/std/version>
-#ifdef CANN_ASC_STL_LIB_bit_cast
+#ifdef asc_stl_lib_bit_cast
 #error "memcpy fallback is not constexpr bit_cast"
 #endif
 static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST());
@@ -245,10 +254,10 @@ static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST());
 #define __GNUC__ 8
 #include <asc/std/__type_traits/is_constant_evaluated.h>
 #include <asc/std/version>
-#ifdef CANN_ASC_STL_LIB_is_constant_evaluated
+#ifdef asc_stl_lib_is_constant_evaluated
 #error "constant false fallback must not be reported as standard support"
 #endif
-static_assert(CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED == 0);
+static_assert(asc_stl_lib_has_is_constant_evaluated == 0);
 static_assert(!asc::std::is_constant_evaluated());
 """, standard, Options(preprocess=False))
         if self.args.mode == "host":

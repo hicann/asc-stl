@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_ENDIAN
+# asc_stl_lib_has_endian
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_ENDIAN` 可以判断当前配置能否用 `endian` 查询字节顺序。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_endian` 可以判断当前配置能否用 `endian` 查询字节顺序。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_ENDIAN
+#if asc_stl_lib_has_endian
 #include <asc/std/bit>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_endian(const int* input, int* output, unsigned count)
         return;
     }
     const unsigned short tag = static_cast<unsigned short>(input[row]);
-#if CANN_ASC_STL_HAS_ENDIAN
+#if asc_stl_lib_has_endian
     const auto* bytes = reinterpret_cast<const unsigned char*>(&tag);
     output[row] = asc::std::endian::native == asc::std::endian::little ? bytes[0] : bytes[1];
 #else

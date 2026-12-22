@@ -1,17 +1,19 @@
 # 标准库特性修订检测
 
 `<asc/std/version>` 报告 `asc::std` 的标准特性修订。标准名 `__cpp_lib_x` 一一映射为
-`CANN_ASC_STL_LIB_x`，保留后缀大小写和标准规定的 `YYYYMML` 整数值。例如
-`__cpp_lib_type_identity` 对应 `CANN_ASC_STL_LIB_type_identity == 201806L`。
+`asc_stl_lib_x`，保留后缀大小写和标准规定的 `YYYYMML` 整数值。例如
+`__cpp_lib_type_identity` 对应 `asc_stl_lib_type_identity == 201806L`。
 这些是对象式宏，能用于预处理和版本阈值比较；未支持的特性不定义，不定义成 0。
 
-`CANN_ASC_STL_HAS_*` 继续报告选定接口子集是否可用（0/1），不保证完整标准特性。
+`asc_stl_lib_has_*` 继续报告选定接口子集是否可用（0/1），不保证完整标准特性。
 `CANN_ASC_STL_DETAIL_*` 是私有实现词汇，不是稳定接口。产品版本与扩展模块信息仍由
 `<asc/version>` 负责，不使用产品发布日期作为标准特性的修订值。
 
 定义描述当前翻译单元的语言、编译器内建和执行配置。除表中特别注明外，回移功能在
 C++17/C++20 的 Host、AI Core SIMD/SIMT 中均可查询。Host 支持不推导 Device 支持。
 当前支持编译器为 GCC、Clang 和 CANN BiSheng；表中的内建条件在实际编译器上检测。
+
+按清单区分修订值与能力开关。例如 `asc_stl_lib_has_unique_object_representations` 对应标准特性，定义时值为 `201606L`，不能单凭 `has_` 判断取值范围。
 
 ## 已报告的修订
 
@@ -111,7 +113,7 @@ C++17/C++20 的 Host、AI Core SIMD/SIMT 中均可查询。Host 支持不推导 
 定义集中维护，`<asc/std/version>` 和对应功能头共用。ASC-STL 不转引宿主 `<version>` 的值，
 也不定义任何宿主 `__cpp_lib_*`；两套名字可在任意包含顺序下同时使用。
 旧开关 `CANN_ASC_STL_ENABLE_LEGACY_STD_FEATURE_MACROS` 现在不产生作用；旧代码改为
-`CANN_ASC_STL_LIB_source_location`/`CANN_ASC_STL_LIB_unreachable`，或继续用 HAS 查询子集。
+`asc_stl_lib_source_location`/`asc_stl_lib_unreachable`，或继续用 HAS 查询子集。
 
 验证覆盖双语言的独立/重复/交叉包含、宿主宏快照、内建不足和新旧阈值分支，并通过
 公开功能头独立调用关键接口。`source_location::current` 的 Host C++20 入口为 consteval；

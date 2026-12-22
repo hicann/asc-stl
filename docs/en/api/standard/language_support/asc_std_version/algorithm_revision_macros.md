@@ -34,27 +34,27 @@ These macros take no arguments. A defined macro expands to a long integer consta
 
 | Output index | Public macro | Revision | Feature header | What it covers |
 | --- | --- | --- | --- | --- |
-| 0 | `CANN_ASC_STL_LIB_as_const` | `201510L` | `<asc/std/utility>` | Preserve lvalue identity and delete the const-rvalue overload |
-| 1 | `CANN_ASC_STL_LIB_bitops` | `201907L` | `<asc/std/bit>` | Counting, rotation and zero boundaries for unsigned integers |
-| 2 | `CANN_ASC_STL_LIB_byte` | `201603L` | `<asc/std/cstddef>` | byte enum, bitwise/shift operators and to_integer |
-| 3 | `CANN_ASC_STL_LIB_clamp` | `201603L` | `<asc/std/algorithm>` | Default/custom comparison and a reference to the selected argument |
-| 4 | `CANN_ASC_STL_LIB_constexpr_numeric` | `201911L` | `<asc/std/numeric>` | Constant evaluation for accumulation, inner product, reduction, scans, adjacent difference and iota |
-| 5 | `CANN_ASC_STL_LIB_endian` | `201907L` | `<asc/std/bit>` | little/big/native enum values from the current target byte order |
-| 6 | `CANN_ASC_STL_LIB_exchange_function` | `201304L` | `<asc/std/utility>` | Move the old value, assign the replacement and return the old value |
-| 7 | `CANN_ASC_STL_LIB_gcd_lcm` | `201606L` | `<asc/std/numeric>` | Mixed integral types, signs, zero and common result type |
-| 8 | `CANN_ASC_STL_LIB_int_pow2` | `202002L` | `<asc/std/bit>` | has_single_bit/bit_ceil/bit_floor/bit_width, including zero and boundaries |
-| 9 | `CANN_ASC_STL_LIB_integer_comparison_functions` | `202002L` | `<asc/std/utility>` | Six signed/unsigned-safe comparisons and in_range |
-| 10 | `CANN_ASC_STL_LIB_integer_sequence` | `201304L` | `<asc/std/utility>` | Integer/index sequences and generating aliases |
-| 11 | `CANN_ASC_STL_LIB_make_reverse_iterator` | `201402L` | `<asc/std/iterator>` | Reverse iterator factory |
-| 12 | `CANN_ASC_STL_LIB_raw_memory_algorithms` | `201606L` | `<asc/std/memory>` | Uninitialized move/default/value construction, destruction and rollback; excludes the 202411 constexpr revision |
-| 13 | `CANN_ASC_STL_LIB_robust_nonmodifying_seq_ops` | `201304L` | `<asc/std/algorithm>` | Two-range equal/mismatch/is_permutation overloads |
-| 14 | `CANN_ASC_STL_LIB_sample` | `201603L` | `<asc/std/algorithm>` | Input/forward dispatch and bounded uniform sampling |
-| 15 | `CANN_ASC_STL_LIB_shift` | `201806L` | `<asc/std/algorithm>` | Classic shift_left/right with forward/bidirectional traversal; excludes 202202 ranges overloads |
-| 16 | `CANN_ASC_STL_LIB_ssize` | `201902L` | `<asc/std/iterator>` | Signed sizes for containers and built-in arrays |
-| 17 | `CANN_ASC_STL_LIB_to_address` | `201711L` | `<asc/std/memory>` | Raw pointers, pointer_traits customization and recursive operator-> |
-| 18 | `CANN_ASC_STL_LIB_to_array` | `201907L` | `<asc/std/array>` | Copy/move built-in arrays, strip cv and reject multidimensional arrays |
-| 19 | `CANN_ASC_STL_LIB_to_underlying` | `202102L` | `<asc/std/utility>` | constexpr/noexcept enum conversion to the exact underlying type |
-| 20 | `CANN_ASC_STL_LIB_unreachable` | `202202L` | `<asc/std/utility>` | noreturn, noexcept unreachable marker |
+| 0 | `asc_stl_lib_as_const` | `201510L` | `<asc/std/utility>` | Preserve lvalue identity and delete the const-rvalue overload |
+| 1 | `asc_stl_lib_bitops` | `201907L` | `<asc/std/bit>` | Counting, rotation and zero boundaries for unsigned integers |
+| 2 | `asc_stl_lib_byte` | `201603L` | `<asc/std/cstddef>` | byte enum, bitwise/shift operators and to_integer |
+| 3 | `asc_stl_lib_clamp` | `201603L` | `<asc/std/algorithm>` | Default/custom comparison and a reference to the selected argument |
+| 4 | `asc_stl_lib_constexpr_numeric` | `201911L` | `<asc/std/numeric>` | Constant evaluation for accumulation, inner product, reduction, scans, adjacent difference and iota |
+| 5 | `asc_stl_lib_endian` | `201907L` | `<asc/std/bit>` | little/big/native enum values from the current target byte order |
+| 6 | `asc_stl_lib_exchange_function` | `201304L` | `<asc/std/utility>` | Move the old value, assign the replacement and return the old value |
+| 7 | `asc_stl_lib_gcd_lcm` | `201606L` | `<asc/std/numeric>` | Mixed integral types, signs, zero and common result type |
+| 8 | `asc_stl_lib_int_pow2` | `202002L` | `<asc/std/bit>` | has_single_bit/bit_ceil/bit_floor/bit_width, including zero and boundaries |
+| 9 | `asc_stl_lib_integer_comparison_functions` | `202002L` | `<asc/std/utility>` | Six signed/unsigned-safe comparisons and in_range |
+| 10 | `asc_stl_lib_integer_sequence` | `201304L` | `<asc/std/utility>` | Integer/index sequences and generating aliases |
+| 11 | `asc_stl_lib_make_reverse_iterator` | `201402L` | `<asc/std/iterator>` | Reverse iterator factory |
+| 12 | `asc_stl_lib_raw_memory_algorithms` | `201606L` | `<asc/std/memory>` | Uninitialized move/default/value construction, destruction and rollback; excludes the 202411 constexpr revision |
+| 13 | `asc_stl_lib_robust_nonmodifying_seq_ops` | `201304L` | `<asc/std/algorithm>` | Two-range equal/mismatch/is_permutation overloads |
+| 14 | `asc_stl_lib_sample` | `201603L` | `<asc/std/algorithm>` | Input/forward dispatch and bounded uniform sampling |
+| 15 | `asc_stl_lib_shift` | `201806L` | `<asc/std/algorithm>` | Classic shift_left/right with forward/bidirectional traversal; excludes 202202 ranges overloads |
+| 16 | `asc_stl_lib_ssize` | `201902L` | `<asc/std/iterator>` | Signed sizes for containers and built-in arrays |
+| 17 | `asc_stl_lib_to_address` | `201711L` | `<asc/std/memory>` | Raw pointers, pointer_traits customization and recursive operator-> |
+| 18 | `asc_stl_lib_to_array` | `201907L` | `<asc/std/array>` | Copy/move built-in arrays, strip cv and reject multidimensional arrays |
+| 19 | `asc_stl_lib_to_underlying` | `202102L` | `<asc/std/utility>` | constexpr/noexcept enum conversion to the exact underlying type |
+| 20 | `asc_stl_lib_unreachable` | `202202L` | `<asc/std/utility>` | noreturn, noexcept unreachable marker |
 
 ## Constraints
 
@@ -67,7 +67,7 @@ Clamp widths to [1,8] and round up to a power of two for tiling. Check both revi
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if defined(CANN_ASC_STL_LIB_clamp) && CANN_ASC_STL_LIB_clamp >= 201603L && defined(CANN_ASC_STL_LIB_int_pow2) && CANN_ASC_STL_LIB_int_pow2 >= 202002L
+#if defined(asc_stl_lib_clamp) && asc_stl_lib_clamp >= 201603L && defined(asc_stl_lib_int_pow2) && asc_stl_lib_int_pow2 >= 202002L
 #include <asc/std/algorithm>
 #include <asc/std/bit>
 #endif
@@ -79,7 +79,7 @@ __global__ void select_algorithm_revision_macros(const int* input, int* output, 
         return;
     }
     const int width = input[row];
-#if defined(CANN_ASC_STL_LIB_clamp) && CANN_ASC_STL_LIB_clamp >= 201603L && defined(CANN_ASC_STL_LIB_int_pow2) && CANN_ASC_STL_LIB_int_pow2 >= 202002L
+#if defined(asc_stl_lib_clamp) && asc_stl_lib_clamp >= 201603L && defined(asc_stl_lib_int_pow2) && asc_stl_lib_int_pow2 >= 202002L
     const unsigned limited = static_cast<unsigned>(asc::std::clamp(width, 1, 8));
     output[row] = static_cast<int>(asc::std::bit_ceil(limited));
 #else

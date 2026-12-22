@@ -741,91 +741,91 @@
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_bool_lock_free.md": {
+    "asc_stl_lib_atomic_bool_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_char16_t_lock_free.md": {
+    "asc_stl_lib_atomic_char16_t_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_char32_t_lock_free.md": {
+    "asc_stl_lib_atomic_char32_t_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_char8_t_lock_free.md": {
+    "asc_stl_lib_atomic_char8_t_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_char_lock_free.md": {
+    "asc_stl_lib_atomic_char_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_flag_init.md": {
+    "asc_stl_lib_atomic_flag_init.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_int_lock_free.md": {
+    "asc_stl_lib_atomic_int_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_llong_lock_free.md": {
+    "asc_stl_lib_atomic_llong_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_long_lock_free.md": {
+    "asc_stl_lib_atomic_long_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_pointer_lock_free.md": {
+    "asc_stl_lib_atomic_pointer_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_short_lock_free.md": {
+    "asc_stl_lib_atomic_short_lock_free.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_var_init.md": {
+    "asc_stl_lib_atomic_var_init.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
     },
-    "cann_asc_stl_atomic_wchar_t_lock_free.md": {
+    "asc_stl_lib_atomic_wchar_t_lock_free.md": {
       "standards": [
         17,
         20

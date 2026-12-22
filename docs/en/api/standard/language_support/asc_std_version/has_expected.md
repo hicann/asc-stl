@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_EXPECTED
+# asc_stl_lib_has_expected
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_EXPECTED` to find out whether you can store either a value or an error in `expected<T, E>` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_expected` to find out whether you can store either a value or an error in `expected<T, E>` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Validate channel widths. Report the byte count for int storage on success and -1
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_EXPECTED
+#if asc_stl_lib_has_expected
 #include <asc/std/expected>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_expected(const int* input, int* output, unsigned coun
         return;
     }
     const int width = input[row];
-#if CANN_ASC_STL_HAS_EXPECTED
+#if asc_stl_lib_has_expected
     const auto bytes = width < 0 ? asc::std::expected<int, int>(asc::std::unexpect, width)
                                : asc::std::expected<int, int>(width * 4);
     output[row] = bytes.value_or(-1);

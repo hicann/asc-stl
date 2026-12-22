@@ -25,7 +25,7 @@ CANN_ASC_STL_API int check(int seed = 7)
 {
     namespace s = asc::std;
     char output[12] = {'!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!'};
-#if CANN_ASC_STL_HAS_FORMAT
+#if asc_stl_lib_has_format
     const s::basic_format_string<char, int> pattern("{:x}");
     if (pattern.size() != 4 || pattern.data()[0] != '{' || pattern.data()[3] != '}')
         return 6;

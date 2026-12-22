@@ -37,10 +37,10 @@ class ProductVersionRecords(unittest.TestCase):
         shutil.copytree(product / "docs/release", self.root / "docs/release")
         for name, row in self.registry["features"].items():
             if row["value"] == 1:
-                header = Path("include/asc") / name.removeprefix("CANN_ASC_STL_HAS_").lower()
+                header = Path("include/asc") / name.removeprefix("asc_stl_lib_has_").lower()
                 (self.root / header).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(product / header, self.root / header)
-        self.name = "CANN_ASC_STL_HAS_PIPELINE"
+        self.name = "asc_stl_lib_has_pipeline"
         self.row = self.registry["features"][self.name]
         self.write()
 
@@ -75,7 +75,7 @@ class ProductVersionRecords(unittest.TestCase):
         self.write()
 
     def test_current_package(self):
-        self.assertEqual(checker.check(self.root)["CANN_ASC_STL"], 20261023)
+        self.assertEqual(checker.check(self.root)["asc_stl_lib_version"], 20261023)
 
     def test_invalid_registry_schema(self):
         self.registry["schema_version"] = True
@@ -105,7 +105,7 @@ class ProductVersionRecords(unittest.TestCase):
 
     def test_missing_or_extra_header_macro(self):
         original = self.header
-        for header in (original.replace("#define CANN_ASC_STL_HAS_CACHE 0", ""),
+        for header in (original.replace("#define asc_stl_lib_has_cache 0", ""),
                        original + "#define CANN_ASC_STL_VERSION 10000\n"):
             self.header = header
             self.write()

@@ -1,4 +1,4 @@
-# CANN_ASC_STL_LIB_*
+# asc_stl_lib_*
 
 ## Product Support
 
@@ -30,7 +30,7 @@ Query the standard feature revision implemented by ASC-STL. The [inventory](../.
 
 ## Declaration
 
-Object-like integer macros use standard year/month values and remain undefined when unsupported. Map __cpp_lib_x to CANN_ASC_STL_LIB_x.
+Object-like integer macros use standard year/month values and remain undefined when unsupported. Map __cpp_lib_x to asc_stl_lib_x.
 
 ## Constraints
 
@@ -43,7 +43,7 @@ Each thread combines its row length with four guard elements. Use to_array when 
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+#if defined(asc_stl_lib_to_array) && asc_stl_lib_to_array >= 201907L
 #include <asc/std/array>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_feature_test_macros(const int* input, int* output, unsign
         return;
     }
     const int width = input[row];
-#if defined(CANN_ASC_STL_LIB_to_array) && CANN_ASC_STL_LIB_to_array >= 201907L
+#if defined(asc_stl_lib_to_array) && asc_stl_lib_to_array >= 201907L
     int segments[] = {width, 4};
     const auto lengths = asc::std::to_array(segments);
     output[row] = lengths[0] + lengths[1];
@@ -68,7 +68,7 @@ __global__ void select_feature_test_macros(const int* input, int* output, unsign
 
 - [Header API list](asc_std_version.md)
 
-Two of the 18 capability flags change with the language mode in the current device configuration. Both `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` and `CANN_ASC_STL_HAS_FORMAT` are 0 in C++17 and 1 in C++20. The other 16 flags are 1 in both modes.
+Two of the 18 capability flags change with the language mode in the current device configuration. Both `asc_stl_lib_has_native_concepts` and `asc_stl_lib_has_format` are 0 in C++17 and 1 in C++20. The other 16 flags are 1 in both modes.
 
 - [Type, callable and tuple revision macros](type_revision_macros.md)
 - [Algorithm, numeric and utility revision macros](algorithm_revision_macros.md)

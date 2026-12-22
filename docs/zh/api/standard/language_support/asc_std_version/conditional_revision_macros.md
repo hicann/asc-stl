@@ -34,18 +34,18 @@
 
 | 输出下标 | 公开宏 | 修订值 | 使用该特性的头文件 | 对应功能 | 定义条件 |
 | --- | --- | --- | --- | --- | --- |
-| 0 | `CANN_ASC_STL_LIB_launder` | `201606L` | `<asc/std/new>` | 取得指向原地址中新对象的指针 | 有 __builtin_launder（或 GCC 路径） |
-| 1 | `CANN_ASC_STL_LIB_addressof_constexpr` | `201603L` | `<asc/std/memory>` | constexpr 真地址，绕过重载 operator& | 有 __builtin_addressof（或 GCC 路径） |
-| 2 | `CANN_ASC_STL_LIB_bit_cast` | `201806L` | `<asc/std/bit>` | 等尺寸平凡复制类型、常量求值、非默认构造目标 | 有 constexpr bit_cast 内建；memcpy 回退时未定义 |
-| 3 | `CANN_ASC_STL_LIB_has_unique_object_representations` | `201606L` | `<asc/std/type_traits>` | 完整对象表示判定及变量模板 | 编译器有 __has_unique_object_representations |
-| 4 | `CANN_ASC_STL_LIB_is_aggregate` | `201703L` | `<asc/std/type_traits>` | 聚合判定及变量模板 | 编译器有 __is_aggregate |
-| 5 | `CANN_ASC_STL_LIB_is_final` | `201402L` | `<asc/std/type_traits>` | final 类判定及变量模板 | 编译器有 __is_final |
-| 6 | `CANN_ASC_STL_LIB_is_constant_evaluated` | `201811L` | `<asc/std/type_traits>` | 判断表达式是否在编译时按常量求值 | 有可靠 is_constant_evaluated 内建；否则未定义 |
-| 7 | `CANN_ASC_STL_LIB_source_location` | `201907L` | `<asc/std/source_location>` | 在调用处记录文件、函数、行号和列号 | 仅 Host C++20 且有 consteval 和调用点内建；C++17/Device 未定义 |
+| 0 | `asc_stl_lib_launder` | `201606L` | `<asc/std/new>` | 取得指向原地址中新对象的指针 | 有 __builtin_launder（或 GCC 路径） |
+| 1 | `asc_stl_lib_addressof_constexpr` | `201603L` | `<asc/std/memory>` | constexpr 真地址，绕过重载 operator& | 有 __builtin_addressof（或 GCC 路径） |
+| 2 | `asc_stl_lib_bit_cast` | `201806L` | `<asc/std/bit>` | 等尺寸平凡复制类型、常量求值、非默认构造目标 | 有 constexpr bit_cast 内建；memcpy 回退时未定义 |
+| 3 | `asc_stl_lib_has_unique_object_representations` | `201606L` | `<asc/std/type_traits>` | 完整对象表示判定及变量模板 | 编译器有 __has_unique_object_representations |
+| 4 | `asc_stl_lib_is_aggregate` | `201703L` | `<asc/std/type_traits>` | 聚合判定及变量模板 | 编译器有 __is_aggregate |
+| 5 | `asc_stl_lib_is_final` | `201402L` | `<asc/std/type_traits>` | final 类判定及变量模板 | 编译器有 __is_final |
+| 6 | `asc_stl_lib_is_constant_evaluated` | `201811L` | `<asc/std/type_traits>` | 判断表达式是否在编译时按常量求值 | 有可靠 is_constant_evaluated 内建；否则未定义 |
+| 7 | `asc_stl_lib_source_location` | `201907L` | `<asc/std/source_location>` | 在调用处记录文件、函数、行号和列号 | 仅 Host C++20 且有 consteval 和调用点内建；C++17/Device 未定义 |
 
 ## 约束说明
 
-先用 `defined` 判断该宏是否存在，再读取年月值。设备端 `CANN_ASC_STL_HAS_SOURCE_LOCATION` 为 1，可以使用行列号接口；完整修订还要求字符串观察接口，因此设备端没有 `CANN_ASC_STL_LIB_source_location`。
+先用 `defined` 判断该宏是否存在，再读取年月值。设备端 `asc_stl_lib_has_source_location` 为 1，可以使用行列号接口；完整修订还要求字符串观察接口，因此设备端没有 `asc_stl_lib_source_location`。
 
 ## 调用示例
 
@@ -54,7 +54,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if defined(CANN_ASC_STL_LIB_bit_cast) && CANN_ASC_STL_LIB_bit_cast >= 201806L
+#if defined(asc_stl_lib_bit_cast) && asc_stl_lib_bit_cast >= 201806L
 #include <asc/std/bit>
 #endif
 
@@ -65,7 +65,7 @@ __global__ void select_conditional_revision_macros(const float* input, int* outp
         return;
     }
     const float value = input[row];
-#if defined(CANN_ASC_STL_LIB_bit_cast) && CANN_ASC_STL_LIB_bit_cast >= 201806L
+#if defined(asc_stl_lib_bit_cast) && asc_stl_lib_bit_cast >= 201806L
     const unsigned bits = asc::std::bit_cast<unsigned>(value);
     output[row] = value != 0.0f && (bits >> 31) != 0;
 #else

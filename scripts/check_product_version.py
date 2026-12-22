@@ -24,9 +24,9 @@ import re
 
 LOGGER = logging.getLogger(__name__)
 ISSUES = {
-    "CANN_ASC_STL_HAS_PIPELINE": 105,
-    "CANN_ASC_STL_HAS_NUMERIC_TYPES": 85,
-    "CANN_ASC_STL_HAS_CACHE": 99,
+    "asc_stl_lib_has_pipeline": 105,
+    "asc_stl_lib_has_numeric_types": 85,
+    "asc_stl_lib_has_cache": 99,
 }
 
 
@@ -43,8 +43,8 @@ def release_date(value):
 
 def product_macros(root):
     source = (root / "include/asc/__version/product.h").read_text(encoding="utf-8")
-    definitions = re.findall(r"^#define (CANN_ASC_STL\b|CANN_ASC_STL_\w+)[ \t]+([^\n]+)$", source, re.MULTILINE)
-    expected = {"CANN_ASC_STL", *ISSUES}
+    definitions = re.findall(r"^#define (\w+)[ \t]+([^\n]+)$", source, re.MULTILINE)
+    expected = {"asc_stl_lib_version", *ISSUES}
     names = [name for name, value in definitions]
     if set(names) != expected or len(names) != len(expected):
         raise ValueError("Product version header must define exactly the four registered integer macros")
@@ -53,7 +53,7 @@ def product_macros(root):
         if not re.fullmatch(r"[1-9][0-9]*|0", value):
             raise ValueError(f"{name}: expected a fixed decimal integer")
         values[name] = int(value)
-    release_date(values.get("CANN_ASC_STL"))
+    release_date(values.get("asc_stl_lib_version"))
     if any(values[name] not in (0, 1) for name in ISSUES):
         raise ValueError("Delivery flags must be 0 or 1")
     return values
@@ -120,8 +120,8 @@ def check(root):
     if not integer(registry.get("schema_version")) or registry["schema_version"] != 1:
         raise ValueError("Unsupported extension delivery registry schema")
     package_date = release_date(registry.get("release_date"))
-    if package_date != values["CANN_ASC_STL"]:
-        raise ValueError("Release date disagrees with CANN_ASC_STL")
+    if package_date != values["asc_stl_lib_version"]:
+        raise ValueError("Release date disagrees with asc_stl_lib_version")
     features = registry.get("features")
     if not isinstance(features, dict) or set(features) != set(ISSUES):
         raise ValueError("Delivery registry must contain exactly the three extension features")
@@ -132,7 +132,7 @@ def check(root):
         if row.get("issue") != f"https://gitcode.com/cann/asc-stl/issues/{issue}":
             raise ValueError(f"{name}: incorrect module Issue")
         if row["value"] == 1:
-            header = name.removeprefix("CANN_ASC_STL_HAS_").lower()
+            header = name.removeprefix("asc_stl_lib_has_").lower()
             if not (root / "include/asc" / header).is_file():
                 raise ValueError(f"{name}: delivered feature requires its public module header")
             delivered_feature(root, row, package_date)

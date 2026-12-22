@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_SPAN
+# asc_stl_lib_has_span
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_SPAN` 可以判断当前配置能否用 `span` 访问一段连续元素。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_span` 可以判断当前配置能否用 `span` 访问一段连续元素。
 
 ## 声明
 
@@ -45,7 +45,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
 #include <asc/std/span>
 #endif
 
@@ -56,7 +56,7 @@ __global__ void select_has_span(const int* input, int* output, unsigned count)
         return;
     }
     const int extents[] = {input[row], 1};
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
     const asc::std::span<const int, 2> widths(extents);
     output[row] = widths.front() + widths.back();
 #else
@@ -72,7 +72,7 @@ __global__ void select_has_span(const int* input, int* output, unsigned count)
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
 #include <asc/std/span>
 #endif
 #include "c_api/asc_simd.h"
@@ -94,7 +94,7 @@ __global__ __vector__ void publish_versioned_pitch(__gm__ int* input, __gm__ int
         return;
     }
     const int extents[] = {input[row], 1};
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
     const asc::std::span<const int, 2> dimensions(extents);
     const int pitch = dimensions.front() + dimensions.back();
 #else

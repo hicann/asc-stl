@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+# asc_stl_lib_has_native_concepts
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` to find out whether you can express template requirements with C++ `concept` syntax in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_native_concepts` to find out whether you can express template requirements with C++ `concept` syntax in the current configuration.
 
 ## Declaration
 
@@ -43,18 +43,18 @@ Constrain the pitch helper to integer widths. C++20 selects native constrained-t
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS || CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_native_concepts || asc_stl_lib_has_concept_predicates
 #include <asc/std/concepts>
 #endif
 
-#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+#if asc_stl_lib_has_native_concepts
 template <asc::std::integral T>
 #else
 template <class T>
 #endif
 CANN_ASC_STL_API T guarded_pitch(T width)
 {
-#if !CANN_ASC_STL_HAS_NATIVE_CONCEPTS && CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if !asc_stl_lib_has_native_concepts && asc_stl_lib_has_concept_predicates
     static_assert(asc::std::integral<T>);
 #endif
     return width * 2;

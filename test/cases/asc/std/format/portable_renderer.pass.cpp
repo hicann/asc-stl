@@ -20,7 +20,7 @@
 
 int main()
 {
-    static_assert(CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT);
+    static_assert(asc_stl_lib_has_format_to_n_result);
     char buffer[20]{};
     const auto rendered = asc::std::__format_detail::render_unchecked(buffer, 20, "{}:{}:{}", 8, 42, true, 'x');
     if (rendered.total != 9 || buffer[0] != '4' || buffer[1] != '2' || buffer[2] != ':' || buffer[3] != 't' ||
@@ -33,7 +33,7 @@ int main()
     asc::std::format_to_n_result<char*> result{short_buffer + 3, static_cast<asc::std::ptrdiff_t>(truncated.total)};
     if (result.out != short_buffer + 3 || result.size != 5)
         return 3;
-#if CANN_ASC_STL_HAS_FORMAT
+#if asc_stl_lib_has_format
     char checked[8]{};
     char* end = asc::std::format_to(checked, "{}", 17);
     if (end != checked + 2 || checked[0] != '1' || checked[1] != '7')

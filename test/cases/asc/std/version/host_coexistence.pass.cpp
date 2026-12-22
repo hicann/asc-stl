@@ -24,7 +24,7 @@
 
 int main()
 {
-    static_assert(CANN_ASC_STL_HAS_SOURCE_LOCATION);
+    static_assert(asc_stl_lib_has_source_location);
 #if defined(__cpp_lib_source_location)
     const auto location = ::std::source_location::current();
     return location.line() == 0;

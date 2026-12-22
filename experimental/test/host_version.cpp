@@ -21,7 +21,7 @@
 #endif
 
 static_assert(asc_stl_lib_version == 20261023);
-static_assert(CANN_ASC_STL_LIB_type_identity == 201806L);
+static_assert(asc_stl_lib_type_identity == 201806L);
 
 int main()
 {}

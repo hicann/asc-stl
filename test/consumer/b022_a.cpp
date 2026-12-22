@@ -24,7 +24,7 @@
 
 int asc_stl_b022_consumer_a()
 {
-    static_assert(CANN_ASC_STL_ATOMIC_INT_LOCK_FREE == 2);
+    static_assert(asc_stl_lib_atomic_int_lock_free == 2);
     static_assert(asc::std::atomic_int::is_always_lock_free);
     asc::std::atomic_int value{4};
     value.store(6, asc::std::memory_order_release);

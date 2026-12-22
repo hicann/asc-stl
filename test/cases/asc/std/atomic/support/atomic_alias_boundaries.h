@@ -46,17 +46,17 @@ CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_atomic_alias
 CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
 {
     namespace s = asc::std;
-    static_assert(CANN_ASC_STL_ATOMIC_BOOL_LOCK_FREE == 2 && s::atomic<bool>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_CHAR16_T_LOCK_FREE == 2 && s::atomic<char16_t>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_CHAR32_T_LOCK_FREE == 2 && s::atomic<char32_t>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_CHAR8_T_LOCK_FREE == 2);
-    static_assert(CANN_ASC_STL_ATOMIC_CHAR_LOCK_FREE == 2 && s::atomic<char>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_INT_LOCK_FREE == 2 && s::atomic<int>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_LLONG_LOCK_FREE == 2 && s::atomic<long long>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_LONG_LOCK_FREE == 2 && s::atomic<long>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_POINTER_LOCK_FREE == 0);
-    static_assert(CANN_ASC_STL_ATOMIC_SHORT_LOCK_FREE == 2 && s::atomic<short>::is_always_lock_free);
-    static_assert(CANN_ASC_STL_ATOMIC_WCHAR_T_LOCK_FREE == 2 && s::atomic<wchar_t>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_bool_lock_free == 2 && s::atomic<bool>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_char16_t_lock_free == 2 && s::atomic<char16_t>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_char32_t_lock_free == 2 && s::atomic<char32_t>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_char8_t_lock_free == 2);
+    static_assert(asc_stl_lib_atomic_char_lock_free == 2 && s::atomic<char>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_int_lock_free == 2 && s::atomic<int>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_llong_lock_free == 2 && s::atomic<long long>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_long_lock_free == 2 && s::atomic<long>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_pointer_lock_free == 0);
+    static_assert(asc_stl_lib_atomic_short_lock_free == 2 && s::atomic<short>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_wchar_t_lock_free == 2 && s::atomic<wchar_t>::is_always_lock_free);
     static_assert(s::atomic<bool>::is_always_lock_free && s::atomic<s::uint64_t>::is_always_lock_free);
     static_assert(
         sizeof(s::atomic<unsigned char>::storage_type) == 4 && sizeof(s::atomic<s::uint64_t>::storage_type) == 8);

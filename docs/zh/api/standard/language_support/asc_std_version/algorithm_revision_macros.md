@@ -34,27 +34,27 @@
 
 | 输出下标 | 公开宏 | 修订值 | 使用该特性的头文件 | 对应功能 |
 | --- | --- | --- | --- | --- |
-| 0 | `CANN_ASC_STL_LIB_as_const` | `201510L` | `<asc/std/utility>` | 保留左值对象身份，拒绝 const 右值 |
-| 1 | `CANN_ASC_STL_LIB_bitops` | `201907L` | `<asc/std/bit>` | 计数、旋转及零输入边界，限制无符号整数 |
-| 2 | `CANN_ASC_STL_LIB_byte` | `201603L` | `<asc/std/cstddef>` | byte 枚举、按位/移位操作及 to_integer |
-| 3 | `CANN_ASC_STL_LIB_clamp` | `201603L` | `<asc/std/algorithm>` | 默认/自定义比较，返回选定实参的引用 |
-| 4 | `CANN_ASC_STL_LIB_constexpr_numeric` | `201911L` | `<asc/std/numeric>` | 累加、内积、归约、扫描、相邻差与 iota 的常量求值 |
-| 5 | `CANN_ASC_STL_LIB_endian` | `201907L` | `<asc/std/bit>` | little/big/native 枚举，依据当前目标字节序 |
-| 6 | `CANN_ASC_STL_LIB_exchange_function` | `201304L` | `<asc/std/utility>` | 移动旧值、赋新值并返回旧值 |
-| 7 | `CANN_ASC_STL_LIB_gcd_lcm` | `201606L` | `<asc/std/numeric>` | 混合整型、正负值、零及共同结果类型 |
-| 8 | `CANN_ASC_STL_LIB_int_pow2` | `202002L` | `<asc/std/bit>` | has_single_bit/bit_ceil/bit_floor/bit_width，含零与边界 |
-| 9 | `CANN_ASC_STL_LIB_integer_comparison_functions` | `202002L` | `<asc/std/utility>` | 六种有符号/无符号安全比较及 in_range |
-| 10 | `CANN_ASC_STL_LIB_integer_sequence` | `201304L` | `<asc/std/utility>` | 整型序列、索引序列及生成别名 |
-| 11 | `CANN_ASC_STL_LIB_make_reverse_iterator` | `201402L` | `<asc/std/iterator>` | 逆向迭代器工厂 |
-| 12 | `CANN_ASC_STL_LIB_raw_memory_algorithms` | `201606L` | `<asc/std/memory>` | 未初始化的移动/默认及值构造、销毁和异常回滚；不报告 202411 的 constexpr 修订 |
-| 13 | `CANN_ASC_STL_LIB_robust_nonmodifying_seq_ops` | `201304L` | `<asc/std/algorithm>` | equal/mismatch/is_permutation 的双范围重载 |
-| 14 | `CANN_ASC_STL_LIB_sample` | `201603L` | `<asc/std/algorithm>` | 输入/前向遍历分派及有界均匀采样 |
-| 15 | `CANN_ASC_STL_LIB_shift` | `201806L` | `<asc/std/algorithm>` | 经典 shift_left/right，前向及双向遍历；不报告 202202 的 ranges 重载 |
-| 16 | `CANN_ASC_STL_LIB_ssize` | `201902L` | `<asc/std/iterator>` | 容器与内建数组的有符号长度 |
-| 17 | `CANN_ASC_STL_LIB_to_address` | `201711L` | `<asc/std/memory>` | 原始指针、pointer_traits 定制及递归 operator-> |
-| 18 | `CANN_ASC_STL_LIB_to_array` | `201907L` | `<asc/std/array>` | 复制/移动内建数组，去 cv，拒绝多维数组 |
-| 19 | `CANN_ASC_STL_LIB_to_underlying` | `202102L` | `<asc/std/utility>` | 枚举到准确底层类型的 constexpr/noexcept 转换 |
-| 20 | `CANN_ASC_STL_LIB_unreachable` | `202202L` | `<asc/std/utility>` | noreturn、noexcept 的不可达标记 |
+| 0 | `asc_stl_lib_as_const` | `201510L` | `<asc/std/utility>` | 保留左值对象身份，拒绝 const 右值 |
+| 1 | `asc_stl_lib_bitops` | `201907L` | `<asc/std/bit>` | 计数、旋转及零输入边界，限制无符号整数 |
+| 2 | `asc_stl_lib_byte` | `201603L` | `<asc/std/cstddef>` | byte 枚举、按位/移位操作及 to_integer |
+| 3 | `asc_stl_lib_clamp` | `201603L` | `<asc/std/algorithm>` | 默认/自定义比较，返回选定实参的引用 |
+| 4 | `asc_stl_lib_constexpr_numeric` | `201911L` | `<asc/std/numeric>` | 累加、内积、归约、扫描、相邻差与 iota 的常量求值 |
+| 5 | `asc_stl_lib_endian` | `201907L` | `<asc/std/bit>` | little/big/native 枚举，依据当前目标字节序 |
+| 6 | `asc_stl_lib_exchange_function` | `201304L` | `<asc/std/utility>` | 移动旧值、赋新值并返回旧值 |
+| 7 | `asc_stl_lib_gcd_lcm` | `201606L` | `<asc/std/numeric>` | 混合整型、正负值、零及共同结果类型 |
+| 8 | `asc_stl_lib_int_pow2` | `202002L` | `<asc/std/bit>` | has_single_bit/bit_ceil/bit_floor/bit_width，含零与边界 |
+| 9 | `asc_stl_lib_integer_comparison_functions` | `202002L` | `<asc/std/utility>` | 六种有符号/无符号安全比较及 in_range |
+| 10 | `asc_stl_lib_integer_sequence` | `201304L` | `<asc/std/utility>` | 整型序列、索引序列及生成别名 |
+| 11 | `asc_stl_lib_make_reverse_iterator` | `201402L` | `<asc/std/iterator>` | 逆向迭代器工厂 |
+| 12 | `asc_stl_lib_raw_memory_algorithms` | `201606L` | `<asc/std/memory>` | 未初始化的移动/默认及值构造、销毁和异常回滚；不报告 202411 的 constexpr 修订 |
+| 13 | `asc_stl_lib_robust_nonmodifying_seq_ops` | `201304L` | `<asc/std/algorithm>` | equal/mismatch/is_permutation 的双范围重载 |
+| 14 | `asc_stl_lib_sample` | `201603L` | `<asc/std/algorithm>` | 输入/前向遍历分派及有界均匀采样 |
+| 15 | `asc_stl_lib_shift` | `201806L` | `<asc/std/algorithm>` | 经典 shift_left/right，前向及双向遍历；不报告 202202 的 ranges 重载 |
+| 16 | `asc_stl_lib_ssize` | `201902L` | `<asc/std/iterator>` | 容器与内建数组的有符号长度 |
+| 17 | `asc_stl_lib_to_address` | `201711L` | `<asc/std/memory>` | 原始指针、pointer_traits 定制及递归 operator-> |
+| 18 | `asc_stl_lib_to_array` | `201907L` | `<asc/std/array>` | 复制/移动内建数组，去 cv，拒绝多维数组 |
+| 19 | `asc_stl_lib_to_underlying` | `202102L` | `<asc/std/utility>` | 枚举到准确底层类型的 constexpr/noexcept 转换 |
+| 20 | `asc_stl_lib_unreachable` | `202202L` | `<asc/std/utility>` | noreturn、noexcept 的不可达标记 |
 
 ## 约束说明
 
@@ -67,7 +67,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if defined(CANN_ASC_STL_LIB_clamp) && CANN_ASC_STL_LIB_clamp >= 201603L && defined(CANN_ASC_STL_LIB_int_pow2) && CANN_ASC_STL_LIB_int_pow2 >= 202002L
+#if defined(asc_stl_lib_clamp) && asc_stl_lib_clamp >= 201603L && defined(asc_stl_lib_int_pow2) && asc_stl_lib_int_pow2 >= 202002L
 #include <asc/std/algorithm>
 #include <asc/std/bit>
 #endif
@@ -79,7 +79,7 @@ __global__ void select_algorithm_revision_macros(const int* input, int* output, 
         return;
     }
     const int width = input[row];
-#if defined(CANN_ASC_STL_LIB_clamp) && CANN_ASC_STL_LIB_clamp >= 201603L && defined(CANN_ASC_STL_LIB_int_pow2) && CANN_ASC_STL_LIB_int_pow2 >= 202002L
+#if defined(asc_stl_lib_clamp) && asc_stl_lib_clamp >= 201603L && defined(asc_stl_lib_int_pow2) && asc_stl_lib_int_pow2 >= 202002L
     const unsigned limited = static_cast<unsigned>(asc::std::clamp(width, 1, 8));
     output[row] = static_cast<int>(asc::std::bit_ceil(limited));
 #else

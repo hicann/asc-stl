@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_TO_ARRAY
+# asc_stl_lib_has_to_array
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_TO_ARRAY` to find out whether you can convert a built-in array to an `array` with `to_array` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_to_array` to find out whether you can convert a built-in array to an `array` with `to_array` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Copy the two shard widths to an owning array and report their combined pitch. In
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_TO_ARRAY
+#if asc_stl_lib_has_to_array
 #include <asc/std/array>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_to_array(const int* input, int* output, unsigned coun
         return;
     }
     int parts[] = {input[row], input[row]};
-#if CANN_ASC_STL_HAS_TO_ARRAY
+#if asc_stl_lib_has_to_array
     const auto dimensions = asc::std::to_array(parts);
     output[row] = dimensions.front() + dimensions.back();
 #else

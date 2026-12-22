@@ -37,7 +37,7 @@ constexpr bool strings_equal(const char* left, const char* right)
 
 int main()
 {
-    static_assert(CANN_ASC_STL_HAS_SOURCE_LOCATION == 1);
+    static_assert(asc_stl_lib_has_source_location == 1);
     constexpr auto explicit_location = asc::std::source_location::current("manual.cpp", "manual", 123, 17);
     static_assert(explicit_location.line() == 123);
     static_assert(explicit_location.column() == 17);

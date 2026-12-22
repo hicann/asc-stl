@@ -26,7 +26,7 @@ int asc_stl_b022_consumer_b()
     if (counter.exchange(4) != 1 || counter.load() != 4) {
         return 1;
     }
-    asc::std::atomic_flag flag = CANN_ASC_STL_ATOMIC_FLAG_INIT;
+    asc::std::atomic_flag flag = asc_stl_lib_atomic_flag_init;
     if (flag.test_and_set()) {
         return 2;
     }

@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_INPLACE_VECTOR
+# asc_stl_lib_has_inplace_vector
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_INPLACE_VECTOR` to find out whether you can store elements inside a fixed-capacity `inplace_vector` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_inplace_vector` to find out whether you can store elements inside a fixed-capacity `inplace_vector` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Each row can contribute a positive-width task. Collect it into inline storage wh
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_INPLACE_VECTOR
+#if asc_stl_lib_has_inplace_vector
 #include <asc/std/inplace_vector>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_inplace_vector(const int* input, int* output, unsigne
         return;
     }
     const int width = input[row];
-#if CANN_ASC_STL_HAS_INPLACE_VECTOR
+#if asc_stl_lib_has_inplace_vector
     asc::std::inplace_vector<int, 1> pending;
     if (width > 0) {
         pending.unchecked_push_back(width);

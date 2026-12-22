@@ -115,7 +115,7 @@ The Host standard-library interfaces also depend on the accompanying C library a
 
 C++17 is the minimum and C++20 remains supported. Newer facilities that can be expressed with ordinary templates are backported as documented subsets. Predicate names are Boolean variable templates in C++17 and native concepts when the C++20 configuration supports them. Language syntax, Host/Device execution and constant evaluation are separate requirements.
 
-`<asc/std/version>` supplies `CANN_ASC_STL_HAS_*` macros with values 0 or 1. Standard-named feature macros remain under Host-library control by default; old ASC checks can use an explicit migration option. See [language modes and compatibility](docs/en/guide/cpp_compatibility.md) for the interfaces and configuration rules.
+`<asc/std/version>` reports feature revisions and subset availability. For example, `asc_stl_lib_type_identity` is `201806L` and `asc_stl_lib_has_type_identity` is `1`. See [language modes and compatibility](docs/en/guide/cpp_compatibility.md).
 
 ### Include Directly (Host Example)
 

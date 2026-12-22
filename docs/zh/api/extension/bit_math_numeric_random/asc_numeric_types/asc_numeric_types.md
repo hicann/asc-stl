@@ -134,7 +134,7 @@ int main()
 
 numeric_types 的私有存储定义同时供 type_traits 读取；标准层的对象性质查询保持类类型语义。
 通用 trait 仍由 type_traits 维护；普通整数检查转换由 numeric 维护。
-`CANN_ASC_STL_HAS_NUMERIC_TYPES` 只在 version 的产品信息根定义，统一表示 Issue #85 的完整最小集合与适用验收。
+`asc_stl_lib_has_numeric_types` 只在 version 的产品信息根定义，统一表示 Issue #85 的完整最小集合与适用验收。
 原生加速、其他芯片和后续格式转换按各自支持条件开放。当前交付状态以该宏及 PR 验证说明为准。
 
 设计：[Issue #85](https://gitcode.com/cann/asc-stl/issues/85)。

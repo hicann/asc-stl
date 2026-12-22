@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+# asc_stl_lib_has_format_to_n_result
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT` 可以判断当前配置能否用 `format_to_n_result` 保存输出位置和完整输出长度。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_format_to_n_result` 可以判断当前配置能否用 `format_to_n_result` 保存输出位置和完整输出长度。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+#if asc_stl_lib_has_format_to_n_result
 #include <asc/std/format>
 #endif
 
@@ -55,7 +55,7 @@ __global__ void select_has_format_to_n_result(const int* input, int* output, uns
     }
     const int total = input[row];
     const int kept = total < 2 ? total : 2;
-#if CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT
+#if asc_stl_lib_has_format_to_n_result
     char field[2];
     asc::std::format_to_n_result<char*> result{field + kept, total};
     output[row] = static_cast<int>(result.out - field);

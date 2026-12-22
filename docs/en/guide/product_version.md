@@ -1,23 +1,23 @@
 # Product version and extension API delivery
 
-`<asc/version>` provides the release-date macro `CANN_ASC_STL`, three extension
+`<asc/version>` provides the release-date macro `asc_stl_lib_version`, three extension
 delivery flags, and the contents of `<asc/std/version>`. Applications can check
 a minimum release date and select code for delivered extension APIs. The header
 is independently includable in Host, SIMD and SIMT compilation with C++17 or C++20.
 
 | Information | Meaning |
 | --- | --- |
-| `CANN_ASC_STL` | Fixed Gregorian release date, encoded as decimal `YYYYMMDD`; currently `20261023`. Integer comparison preserves date order. |
-| `CANN_ASC_STL_HAS_*` | Whether the package delivers the complete registered baseline API and its applicable acceptance; always `0` or `1`. |
-| `CANN_ASC_STL_LIB_*` | A standard-layer feature revision, maintained according to its language and compiler conditions. |
+| `asc_stl_lib_version` | Fixed Gregorian release date, encoded as decimal `YYYYMMDD`; currently `20261023`. Integer comparison preserves date order. |
+| `asc_stl_lib_has_*` | Whether the package delivers the complete registered baseline API and its applicable acceptance; always `0` or `1`. |
+| `asc_stl_lib_type_identity` | A standard-layer feature revision, maintained according to its language and compiler conditions. |
 
 `include/asc/__version/product.h` owns the four product macros. Their values are
 identical across language and execution modes for the same package. The caller's
 `__DATE__` and compilation time do not affect them. Dates must be valid Gregorian
 dates with years from 1000 to 9999. Release commits distinguish same-day snapshots.
 
-Standard features use the separate `CANN_ASC_STL_LIB_*` prefix. For example,
-`CANN_ASC_STL_LIB_type_identity` has the standard feature revision `201806L`,
+See the [standard feature list](std_feature_test.md) for revision names. For example,
+`asc_stl_lib_type_identity` has the standard feature revision `201806L`,
 maintained separately from the product release date. Host applications can include
 both `<version>` and `<asc/version>`; the host's `__cpp_lib_*` retain their meanings.
 
@@ -27,16 +27,16 @@ both `<version>` and `<asc/version>`; the host's `__cpp_lib_*` retain their mean
 #include <asc/version>
 
 // 20260101 is an illustrative minimum release date.
-#if CANN_ASC_STL < 20260101
+#if asc_stl_lib_version < 20260101
 #error "ASC-STL release 20260101 or newer is required"
 #endif
 
-#if CANN_ASC_STL_HAS_PIPELINE
+#if asc_stl_lib_has_pipeline
 constexpr bool select_pipeline_code = true;
 #else
 constexpr bool select_pipeline_code = false;
 #endif
-static_assert(select_pipeline_code == (CANN_ASC_STL_HAS_PIPELINE == 1));
+static_assert(select_pipeline_code == (asc_stl_lib_has_pipeline == 1));
 ```
 
 Test flag values with `#if`. A zero selects an application fallback. A value of one
@@ -53,9 +53,9 @@ continue under their respective module Issues.
 
 | Macro | Baseline API and module Issue | Value |
 | --- | --- | --- |
-| `CANN_ASC_STL_HAS_PIPELINE` | [#105](https://gitcode.com/cann/asc-stl/issues/105): SIMT thread-group pipelines | `0` |
-| `CANN_ASC_STL_HAS_NUMERIC_TYPES` | [#85](https://gitcode.com/cann/asc-stl/issues/85): extended numeric types and scalar conversions | `1` |
-| `CANN_ASC_STL_HAS_CACHE` | [#99](https://gitcode.com/cann/asc-stl/issues/99): cache control | `0` |
+| `asc_stl_lib_has_pipeline` | [#105](https://gitcode.com/cann/asc-stl/issues/105): SIMT thread-group pipelines | `0` |
+| `asc_stl_lib_has_numeric_types` | [#85](https://gitcode.com/cann/asc-stl/issues/85): extended numeric types and scalar conversions | `1` |
+| `asc_stl_lib_has_cache` | [#99](https://gitcode.com/cann/asc-stl/issues/99): cache control | `0` |
 
 This change replaces the component version macros and the device-policy and
 collectives flags with the date macro and three delivery flags above. The pipeline
@@ -96,7 +96,7 @@ Quick's static checks. It checks calendar dates, flag ranges, registry agreement
 module Issues, evidence and file digests. Invalid or incomplete records fail and
 stop the release check. Functional acceptance follows the module API description.
 
-The release process fixes the date and updates both `CANN_ASC_STL` and the registry
+The release process fixes the date and updates both `asc_stl_lib_version` and the registry
 `release_date`. CMake installation copies the registry and frozen records to
 `share/asc_stl/docs/release/`, preserving the `docs/zh/guide/` and `docs/en/guide/`
 paths for this guide and its links.

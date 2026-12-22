@@ -15,10 +15,10 @@
  */
 #include <asc/__version/product.h>
 
-static_assert(CANN_ASC_STL == 20261023);
-static_assert(CANN_ASC_STL_HAS_PIPELINE == 0);
-static_assert(CANN_ASC_STL_HAS_NUMERIC_TYPES == 1);
-static_assert(CANN_ASC_STL_HAS_CACHE == 0);
+static_assert(asc_stl_lib_version == 20261023);
+static_assert(asc_stl_lib_has_pipeline == 0);
+static_assert(asc_stl_lib_has_numeric_types == 1);
+static_assert(asc_stl_lib_has_cache == 0);
 
 int main()
 {

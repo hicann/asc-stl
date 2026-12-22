@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_SOURCE_LOCATION
+# asc_stl_lib_has_source_location
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_SOURCE_LOCATION` to find out whether you can read the call site with `source_location::current()` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_source_location` to find out whether you can read the call site with `source_location::current()` in the current configuration.
 
 ## Declaration
 
@@ -34,7 +34,7 @@ This integer macro takes no arguments. Use its name directly in `#if` in C++17 a
 
 ## Constraints
 
-The value is 1 in C++17 and C++20. A 950PR kernel can read the call-site line number. On the host, test `CANN_ASC_STL_LIB_source_location` separately for the complete revision, including file and function names.
+The value is 1 in C++17 and C++20. A 950PR kernel can read the call-site line number. On the host, test `asc_stl_lib_source_location` separately for the complete revision, including file and function names.
 
 ## Example
 
@@ -45,7 +45,7 @@ A valid width reports diagnostic code zero. A negative width records its source 
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#if asc_stl_lib_has_source_location
 #include <asc/std/source_location>
 #endif
 
@@ -55,7 +55,7 @@ __global__ void select_has_source_location(const int* input, int* output, unsign
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#if asc_stl_lib_has_source_location
     const auto here = asc::std::source_location::current();
     output[row] = input[row] < 0 ? static_cast<int>(here.line()) : 0;
 #else
@@ -70,7 +70,7 @@ Select a Host diagnostic detail level for an invalid width: level 2 has file and
 
 ```cpp
 #include <asc/std/version>
-#if CANN_ASC_STL_HAS_SOURCE_LOCATION
+#if asc_stl_lib_has_source_location
 #include <asc/std/source_location>
 #endif
 
@@ -79,10 +79,10 @@ long long prepare_host_location(int width)
     if (width >= 0) {
         return 0;
     }
-#if defined(CANN_ASC_STL_LIB_source_location) && CANN_ASC_STL_LIB_source_location >= 201907L
+#if defined(asc_stl_lib_source_location) && asc_stl_lib_source_location >= 201907L
     const auto site = asc::std::source_location::current();
     return site.file_name()[0] != 0 && site.function_name()[0] != 0 ? 2 : -1;
-#elif CANN_ASC_STL_HAS_SOURCE_LOCATION
+#elif asc_stl_lib_has_source_location
     return asc::std::source_location::current().line() != 0 ? 1 : -1;
 #else
     return -1;

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "release_date": 20261023,
   "features": {
-    "CANN_ASC_STL_HAS_PIPELINE": {
+    "asc_stl_lib_has_pipeline": {
       "value": 0,
       "issue": "https://gitcode.com/cann/asc-stl/issues/105",
       "baseline": null,
@@ -11,7 +11,7 @@
       "first_release_date": null,
       "reason": "SIMT线程组流水线基础接口尚未完成交付与适用验收。"
     },
-    "CANN_ASC_STL_HAS_NUMERIC_TYPES": {
+    "asc_stl_lib_has_numeric_types": {
       "value": 1,
       "issue": "https://gitcode.com/cann/asc-stl/issues/85",
       "baseline": {
@@ -26,7 +26,7 @@
       "first_release_date": 20261023,
       "reason": "Issue85基础接口与适用功能验收已交付；具体操作由模块支持查询约束。"
     },
-    "CANN_ASC_STL_HAS_CACHE": {
+    "asc_stl_lib_has_cache": {
       "value": 0,
       "issue": "https://gitcode.com/cann/asc-stl/issues/99",
       "baseline": null,

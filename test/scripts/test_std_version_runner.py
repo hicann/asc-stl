@@ -22,10 +22,10 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from test_std_version import HEADERS, PREFIX, Matrix, Options
+from test_std_version import HEADERS, PREFIX, Matrix, Options, revisions
 
 
-EXPECTED = {PREFIX + "fixture": "201907L"}
+EXPECTED = {PREFIX + "bitops": "201907L"}
 
 
 class HeaderFixture(Matrix):
@@ -56,7 +56,7 @@ class HeaderFixture(Matrix):
         if name == "asc-first" and self.pollution:
             result["__cpp_lib_fixture"] = "1L"
         if name == "asc-first" and self.asc_changed:
-            result[PREFIX + "fixture"] = "1L"
+            result[PREFIX + "bitops"] = "1L"
         return result
 
 
@@ -65,6 +65,11 @@ class HostAvailabilityTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="asc-std-version-regressions-")
         self.addCleanup(self.temporary.cleanup)
         self.directory = Path(self.temporary.name)
+
+    def test_revision_inventory_excludes_unrelated_macros(self):
+        feature = {"asc_stl_lib_has_unique_object_representations": "201606L"}
+        macros = {**feature, "asc_stl_lib_has_type_identity": "1", "asc_stl_lib_version": "20261023"}
+        self.assertEqual(revisions(macros), feature)
 
     def test_ci_missing_modern_headers_retains_legacy_coexistence(self):
         missing = ("version", "bit", "source_location")

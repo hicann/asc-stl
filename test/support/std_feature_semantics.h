@@ -127,20 +127,20 @@ static_assert(asc::std::endian::native == asc::std::endian::little);
 static_assert(asc::std::to_integer<int>((asc::std::byte{3} << 2) | asc::std::byte{1}) == 13);
 static_assert(asc::std::to_integer<int>(~asc::std::byte{0}) == 255);
 static_assert(noexcept(asc::std::unreachable()));
-#if defined(CANN_ASC_STL_LIB_is_aggregate)
+#if defined(asc_stl_lib_is_aggregate)
 static_assert(asc::std::is_aggregate_v<aggregate> && !asc::std::is_aggregate_v<int>);
 #endif
-#if defined(CANN_ASC_STL_LIB_is_final)
+#if defined(asc_stl_lib_is_final)
 static_assert(asc::std::is_final_v<final_type> && !asc::std::is_final_v<aggregate>);
 #endif
-#if defined(CANN_ASC_STL_LIB_has_unique_object_representations)
+#if defined(asc_stl_lib_has_unique_object_representations)
 static_assert(asc::std::has_unique_object_representations_v<unsigned char>);
 static_assert(!asc::std::has_unique_object_representations_v<float>);
 #endif
-#if defined(CANN_ASC_STL_LIB_is_constant_evaluated)
+#if defined(asc_stl_lib_is_constant_evaluated)
 static_assert(asc::std::is_constant_evaluated());
 #endif
-#if defined(CANN_ASC_STL_LIB_bit_cast)
+#if defined(asc_stl_lib_bit_cast)
 static_assert(asc::std::bit_cast<unsigned>(1.0f) == 0x3f800000u);
 static_assert(asc::std::bit_cast<nondefault>(42).value == 42);
 #endif
@@ -311,7 +311,7 @@ CANN_ASC_STL_API bool storage_semantics()
     return ok && end == sample + 2 && sample[0] >= 3 && sample[1] <= 5 && sample[0] < sample[1];
 }
 
-#if defined(CANN_ASC_STL_LIB_source_location)
+#if defined(asc_stl_lib_source_location)
 CANN_ASC_STL_API constexpr bool source_location_semantics(
     asc::std::source_location where = asc::std::source_location::current())
 {

@@ -1,12 +1,12 @@
 # Standard library feature revisions
 
 `<asc/std/version>` describes `asc::std`. Each standard name `__cpp_lib_x` maps to
-`CANN_ASC_STL_LIB_x`, retaining the suffix spelling and standard `YYYYMML` integer.
-For example, `__cpp_lib_type_identity` maps to `CANN_ASC_STL_LIB_type_identity == 201806L`.
+`asc_stl_lib_x`, retaining the suffix spelling and standard `YYYYMML` integer.
+For example, `__cpp_lib_type_identity` maps to `asc_stl_lib_type_identity == 201806L`.
 These object-like macros support preprocessing and revision thresholds. Unsupported
 features are undefined rather than defined as zero.
 
-`CANN_ASC_STL_HAS_*` remains a 0/1 query for selected interface subsets, without a
+`asc_stl_lib_has_*` remains a 0/1 query for selected interface subsets, without a
 full-feature conformance claim. `CANN_ASC_STL_DETAIL_*` is private implementation
 vocabulary. Product release and extension information remains in `<asc/version>`;
 release dates are not standard feature revision values.
@@ -15,6 +15,8 @@ Definitions describe the current translation unit's language, compiler builtins 
 execution configuration. Unless stated otherwise, backports are queryable in C++17/20
 on Host and AI Core SIMD/SIMT. Host support does not imply Device support. Supported
 compilers are GCC, Clang and CANN BiSheng; builtin conditions are probed on the compiler.
+
+Use the table to distinguish revisions from subset flags. For example, `asc_stl_lib_has_unique_object_representations` reports `201606L` when defined, even though its suffix starts with `has_`.
 
 ## Reported revisions
 
@@ -117,7 +119,7 @@ Definitions are maintained centrally and shared by version and feature headers.
 ASC-STL neither forwards Host version values nor defines Host __cpp_lib_* names;
 both vocabularies can coexist in any include order. The retired
 CANN_ASC_STL_ENABLE_LEGACY_STD_FEATURE_MACROS switch is inert. Migrate old checks to
-CANN_ASC_STL_LIB_source_location / CANN_ASC_STL_LIB_unreachable, or retain HAS queries for subsets.
+asc_stl_lib_source_location / asc_stl_lib_unreachable, or retain HAS queries for subsets.
 
 Checks cover both languages, independent/repeated/interleaved inclusion, Host macro
 snapshots, missing builtins and revision thresholds, with independent calls through

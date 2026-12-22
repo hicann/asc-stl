@@ -131,19 +131,19 @@
 | [asc::std::to_array](containers/asc_std_array/to_array.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::tuple_element](containers/asc_std_array/tuple_element.md) | asc/std/array | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::tuple_size](containers/asc_std_array/tuple_size.md) | asc/std/array | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_BOOL_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_bool_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR16_T_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_char16_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR32_T_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_char32_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR8_T_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_char8_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_char_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_FLAG_INIT](concurrency/asc_std_atomic/cann_asc_stl_atomic_flag_init.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_INT_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_int_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_LLONG_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_llong_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_LONG_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_long_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_POINTER_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_pointer_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_SHORT_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_short_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_VAR_INIT](concurrency/asc_std_atomic/cann_asc_stl_atomic_var_init.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_WCHAR_T_LOCK_FREE](concurrency/asc_std_atomic/cann_asc_stl_atomic_wchar_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_bool_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_bool_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char16_t_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_char16_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char32_t_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_char32_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char8_t_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_char8_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_char_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_flag_init](concurrency/asc_std_atomic/asc_stl_lib_atomic_flag_init.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_int_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_int_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_llong_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_llong_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_long_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_long_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_pointer_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_pointer_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_short_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_short_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_var_init](concurrency/asc_std_atomic/asc_stl_lib_atomic_var_init.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_wchar_t_lock_free](concurrency/asc_std_atomic/asc_stl_lib_atomic_wchar_t_lock_free.md) | asc/std/atomic | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::atomic](concurrency/asc_std_atomic/atomic.md) | asc/std/atomic | 类模板 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::atomic::atomic](concurrency/asc_std_atomic/atomic_atomic.md) | asc/std/atomic | 构造函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::atomic::compare_exchange_strong](concurrency/asc_std_atomic/atomic_compare_exchange_strong_member_function.md) | asc/std/atomic | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
@@ -2679,70 +2679,70 @@
 | [`asc::std::operator!=`（uniform_real_distribution_param_type）](numerics/asc_std_random/uniform_real_distribution_param_type_operator_not_equal.md) | asc/std/random | 友元函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [__alignas_is_defined](language_support/asc_std_cstdalign/alignas_is_defined.md) | asc/std/cstdalign | 宏 | 仅C++17 | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [__bool_true_false_are_defined](language_support/asc_std_cstdbool/bool_true_false_are_defined.md) | asc/std/cstdbool | 宏 | 仅C++17 | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST](language_support/asc_std_version/has_allocate_at_least.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_CONCEPT_PREDICATES](language_support/asc_std_version/has_concept_predicates.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_ENDIAN](language_support/asc_std_version/has_endian.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_EXPECTED](language_support/asc_std_version/has_expected.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_FORMAT](language_support/asc_std_version/has_format.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT](language_support/asc_std_version/has_format_to_n_result.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_INPLACE_VECTOR](language_support/asc_std_version/has_inplace_vector.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED](language_support/asc_std_version/has_is_constant_evaluated.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_MDSPAN](language_support/asc_std_version/has_mdspan.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_NATIVE_CONCEPTS](language_support/asc_std_version/has_native_concepts.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_OPTIONAL_REFERENCE](language_support/asc_std_version/has_optional_reference.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_PHILOX](language_support/asc_std_version/has_philox.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_SOURCE_LOCATION](language_support/asc_std_version/has_source_location.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_SPAN](language_support/asc_std_version/has_span.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_SUBMDSPAN](language_support/asc_std_version/has_submdspan.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_TO_ARRAY](language_support/asc_std_version/has_to_array.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_TYPE_IDENTITY](language_support/asc_std_version/has_type_identity.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_HAS_UNREACHABLE](language_support/asc_std_version/has_unreachable.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_LIB_addressof_constexpr](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_apply](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_as_const](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_bit_cast](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_bitops](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_bool_constant](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_bounded_array_traits](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_byte](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_clamp](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_constexpr_numeric](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_endian](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_exchange_function](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_gcd_lcm](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_has_unique_object_representations](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_int_pow2](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_integer_comparison_functions](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_integer_sequence](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_integral_constant_callable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_invoke](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_invoke_r](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_aggregate](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_constant_evaluated](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_final](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_invocable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_nothrow_convertible](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_null_pointer](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_scoped_enum](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_is_swappable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_launder](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_logical_traits](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_make_from_tuple](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_make_reverse_iterator](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_not_fn](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_raw_memory_algorithms](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_remove_cvref](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_robust_nonmodifying_seq_ops](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_sample](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_shift](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_source_location](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_ssize](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_to_address](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_to_array](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_to_underlying](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_tuple_element_t](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_tuples_by_type](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_type_identity](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_unreachable](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_unwrap_ref](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
-| [CANN_ASC_STL_LIB_void_t](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_has_allocate_at_least](language_support/asc_std_version/has_allocate_at_least.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_concept_predicates](language_support/asc_std_version/has_concept_predicates.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_endian](language_support/asc_std_version/has_endian.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_expected](language_support/asc_std_version/has_expected.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_format](language_support/asc_std_version/has_format.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_format_to_n_result](language_support/asc_std_version/has_format_to_n_result.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_inplace_vector](language_support/asc_std_version/has_inplace_vector.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_is_constant_evaluated](language_support/asc_std_version/has_is_constant_evaluated.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_mdspan](language_support/asc_std_version/has_mdspan.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_native_concepts](language_support/asc_std_version/has_native_concepts.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_optional_reference](language_support/asc_std_version/has_optional_reference.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_philox](language_support/asc_std_version/has_philox.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_source_location](language_support/asc_std_version/has_source_location.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_span](language_support/asc_std_version/has_span.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_submdspan](language_support/asc_std_version/has_submdspan.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_to_array](language_support/asc_std_version/has_to_array.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_type_identity](language_support/asc_std_version/has_type_identity.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_has_unreachable](language_support/asc_std_version/has_unreachable.md) | asc/std/version | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_addressof_constexpr](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_apply](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_as_const](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_bit_cast](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_bitops](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_bool_constant](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_bounded_array_traits](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_byte](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_clamp](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_constexpr_numeric](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_endian](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_exchange_function](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_gcd_lcm](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_has_unique_object_representations](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_int_pow2](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_integer_comparison_functions](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_integer_sequence](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_integral_constant_callable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_invoke](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_invoke_r](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_aggregate](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_constant_evaluated](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_final](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_invocable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_nothrow_convertible](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_null_pointer](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_scoped_enum](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_is_swappable](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_launder](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_logical_traits](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_make_from_tuple](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_make_reverse_iterator](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_not_fn](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_raw_memory_algorithms](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_remove_cvref](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_robust_nonmodifying_seq_ops](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_sample](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_shift](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_source_location](language_support/asc_std_version/conditional_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_ssize](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_to_address](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_to_array](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_to_underlying](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_tuple_element_t](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_tuples_by_type](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_type_identity](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_unreachable](language_support/asc_std_version/algorithm_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_unwrap_ref](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |
+| [asc_stl_lib_void_t](language_support/asc_std_version/type_revision_macros.md) | asc/std/version | 宏 | C++17+ | 见链接页中的宏定义条件 | Ascend 950 |

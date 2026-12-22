@@ -21,11 +21,12 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from test_std_version import Matrix, Options, family, includes
+from test_std_version import Matrix, Options, family, includes, revisions
 
 LOGGER = logging.getLogger(__name__)
-NAMES = ("CANN_ASC_STL", "CANN_ASC_STL_HAS_PIPELINE", "CANN_ASC_STL_HAS_NUMERIC_TYPES", "CANN_ASC_STL_HAS_CACHE")
-RETIRED = ("CANN_ASC_STL_VERSION", "CANN_ASC_STL_VERSION_MAJOR", "CANN_ASC_STL_VERSION_MINOR",
+NAMES = ("asc_stl_lib_version", "asc_stl_lib_has_pipeline", "asc_stl_lib_has_numeric_types", "asc_stl_lib_has_cache")
+RETIRED = ("CANN_ASC_STL", "CANN_ASC_STL_HAS_PIPELINE", "CANN_ASC_STL_HAS_CACHE", "CANN_ASC_STL_HAS_NUMERIC_TYPES",
+           "CANN_ASC_STL_VERSION", "CANN_ASC_STL_VERSION_MAJOR", "CANN_ASC_STL_VERSION_MINOR",
            "CANN_ASC_STL_VERSION_PATCH", "CANN_ASC_STL_HAS_DEVICE_POLICY", "CANN_ASC_STL_HAS_COLLECTIVES")
 
 
@@ -43,7 +44,7 @@ def contract_source(expected):
     for name in NAMES[1:]:
         source += f"#if {name}\nstatic_assert({expected[name]} == 1);\n"
         source += f"#else\nstatic_assert({expected[name]} == 0);\n#endif\n"
-    source += "static_assert(CANN_ASC_STL_LIB_type_identity == 201806L);\n"
+    source += "static_assert(asc_stl_lib_type_identity == 201806L);\n"
     source += "static_assert(20261231 < 20270101 && 20260131 < 20260201);\n"
     return source
 
@@ -58,7 +59,7 @@ def check_includes(matrix, standard, expected):
     for order, source in enumerate((includes(["asc/version"]), includes(["asc/version"] * 2))):
         actual = matrix.run(f"standalone-{order}", source, standard)
         assert exports(actual) == expected
-        assert family(actual, "CANN_ASC_STL_LIB_") == family(baseline, "CANN_ASC_STL_LIB_")
+        assert revisions(actual) == revisions(baseline)
     matrix.run("contract", contract_source(expected), standard, Options(preprocess=False))
 
 
@@ -115,7 +116,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="asc-product-version-") as temporary:
         matrix = Matrix(args, Path(temporary))
         registry = json.loads((matrix.root / "docs/release/extension_features.json").read_text(encoding="utf-8"))
-        expected = {"CANN_ASC_STL": str(registry["release_date"])}
+        expected = {"asc_stl_lib_version": str(registry["release_date"])}
         expected.update({name: str(row["value"]) for name, row in registry["features"].items()})
         try:
             for standard in (17, 20):

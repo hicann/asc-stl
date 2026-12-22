@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_SUBMDSPAN
+# asc_stl_lib_has_submdspan
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_SUBMDSPAN` 可以判断当前配置能否用 `submdspan` 选取多维视图的一部分。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_submdspan` 可以判断当前配置能否用 `submdspan` 选取多维视图的一部分。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SUBMDSPAN
+#if asc_stl_lib_has_submdspan
 #include <asc/std/mdspan>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_submdspan(const int* input, int* output, unsigned cou
         return;
     }
     const int layout[] = {input[row], input[row] + 1};
-#if CANN_ASC_STL_HAS_SUBMDSPAN
+#if asc_stl_lib_has_submdspan
     const asc::std::mdspan<const int, asc::std::extents<int, 2, 1>> desc(layout);
     const auto halo = asc::std::submdspan(desc, 1, asc::std::full_extent);
     output[row] = halo(0);

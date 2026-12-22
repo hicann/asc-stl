@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_SPAN
+# asc_stl_lib_has_span
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_SPAN` to find out whether you can access a contiguous sequence of elements through `span` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_span` to find out whether you can access a contiguous sequence of elements through `span` in the current configuration.
 
 ## Declaration
 
@@ -45,7 +45,7 @@ View a tile width and its fixed halo as a read-only range. Sum them to obtain th
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
 #include <asc/std/span>
 #endif
 
@@ -56,7 +56,7 @@ __global__ void select_has_span(const int* input, int* output, unsigned count)
         return;
     }
     const int extents[] = {input[row], 1};
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
     const asc::std::span<const int, 2> widths(extents);
     output[row] = widths.front() + widths.back();
 #else
@@ -72,7 +72,7 @@ Each core places its GM width and a one-element halo in a local array. Use a loc
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
 #include <asc/std/span>
 #endif
 #include "c_api/asc_simd.h"
@@ -94,7 +94,7 @@ __global__ __vector__ void publish_versioned_pitch(__gm__ int* input, __gm__ int
         return;
     }
     const int extents[] = {input[row], 1};
-#if CANN_ASC_STL_HAS_SPAN
+#if asc_stl_lib_has_span
     const asc::std::span<const int, 2> dimensions(extents);
     const int pitch = dimensions.front() + dimensions.back();
 #else

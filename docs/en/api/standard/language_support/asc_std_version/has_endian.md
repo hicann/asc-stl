@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_ENDIAN
+# asc_stl_lib_has_endian
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_ENDIAN` to find out whether you can inspect byte order with `endian` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_endian` to find out whether you can inspect byte order with `endian` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Serialize the low byte of a 16-bit label. Choose its position in the object repr
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_ENDIAN
+#if asc_stl_lib_has_endian
 #include <asc/std/bit>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_endian(const int* input, int* output, unsigned count)
         return;
     }
     const unsigned short tag = static_cast<unsigned short>(input[row]);
-#if CANN_ASC_STL_HAS_ENDIAN
+#if asc_stl_lib_has_endian
     const auto* bytes = reinterpret_cast<const unsigned char*>(&tag);
     output[row] = asc::std::endian::native == asc::std::endian::little ? bytes[0] : bytes[1];
 #else

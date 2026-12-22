@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+# asc_stl_lib_has_native_concepts
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_NATIVE_CONCEPTS` 可以判断当前配置能否使用 C++ 的 `concept` 语法描述模板参数约束。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_native_concepts` 可以判断当前配置能否使用 C++ 的 `concept` 语法描述模板参数约束。
 
 ## 声明
 
@@ -43,18 +43,18 @@ C++17 下为 0。C++20 及以上模式中，编译器定义的 `__cpp_concepts` 
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS || CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if asc_stl_lib_has_native_concepts || asc_stl_lib_has_concept_predicates
 #include <asc/std/concepts>
 #endif
 
-#if CANN_ASC_STL_HAS_NATIVE_CONCEPTS
+#if asc_stl_lib_has_native_concepts
 template <asc::std::integral T>
 #else
 template <class T>
 #endif
 CANN_ASC_STL_API T guarded_pitch(T width)
 {
-#if !CANN_ASC_STL_HAS_NATIVE_CONCEPTS && CANN_ASC_STL_HAS_CONCEPT_PREDICATES
+#if !asc_stl_lib_has_native_concepts && asc_stl_lib_has_concept_predicates
     static_assert(asc::std::integral<T>);
 #endif
     return width * 2;

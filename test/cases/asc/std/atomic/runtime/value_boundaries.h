@@ -29,7 +29,7 @@ CANN_ASC_STL_HOST_SIMT_API int initial_states(void* slot, int seed)
     using number = s::atomic_int;
     using boolean = s::atomic_bool;
     using flag = s::atomic_flag;
-    auto* value = ::new (slot) number CANN_ASC_STL_ATOMIC_VAR_INIT(-seed);
+    auto* value = ::new (slot) number asc_stl_lib_atomic_var_init(-seed);
     int failures = !value->is_lock_free() || value->load() != -seed || s::kill_dependency(-seed) != -seed;
     s::atomic_init(value, 0);
     failures += s::atomic_load(value) != 0;
@@ -47,7 +47,7 @@ CANN_ASC_STL_HOST_SIMT_API int initial_states(void* slot, int seed)
     failures += bit->load(s::memory_order_acquire);
     bit->~boolean();
 
-    auto* f = ::new (slot) flag CANN_ASC_STL_ATOMIC_FLAG_INIT;
+    auto* f = ::new (slot) flag asc_stl_lib_atomic_flag_init;
     failures += f->test() || f->test_and_set() || !f->test_and_set(s::memory_order_acq_rel);
     f->clear();
     f->clear(s::memory_order_release);

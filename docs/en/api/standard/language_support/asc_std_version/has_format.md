@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_FORMAT
+# asc_stl_lib_has_format
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_FORMAT` to find out whether you can check format strings at compile time in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_format` to find out whether you can check format strings at compile time in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Encode a single-digit tile as T followed by its decimal ID. C++20 uses bounded f
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_FORMAT
+#if asc_stl_lib_has_format
 #include <asc/std/format>
 #endif
 
@@ -55,7 +55,7 @@ __global__ void select_has_format(const int* input, int* output, unsigned count)
     }
     const int id = input[row];
     char tag[2];
-#if CANN_ASC_STL_HAS_FORMAT
+#if asc_stl_lib_has_format
     asc::std::format_to_n(tag, 2, "T{}", id);
     output[row] = tag[1];
 #else

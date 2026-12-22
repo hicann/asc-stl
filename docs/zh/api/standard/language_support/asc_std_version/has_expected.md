@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_EXPECTED
+# asc_stl_lib_has_expected
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_EXPECTED` 可以判断当前配置能否用 `expected<T, E>` 保存一个值或一个错误。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_expected` 可以判断当前配置能否用 `expected<T, E>` 保存一个值或一个错误。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_EXPECTED
+#if asc_stl_lib_has_expected
 #include <asc/std/expected>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_expected(const int* input, int* output, unsigned coun
         return;
     }
     const int width = input[row];
-#if CANN_ASC_STL_HAS_EXPECTED
+#if asc_stl_lib_has_expected
     const auto bytes = width < 0 ? asc::std::expected<int, int>(asc::std::unexpect, width)
                                : asc::std::expected<int, int>(width * 4);
     output[row] = bytes.value_or(-1);

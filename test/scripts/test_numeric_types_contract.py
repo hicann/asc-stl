@@ -61,7 +61,7 @@ class Contract:
                    'static_assert(!asc::is_extended_floating_point_v<asc::float8_e8m0>);\n', standard)
 
         self.check('#include <asc/version>\n#include <asc/numeric_types>\n'
-                   'static_assert(CANN_ASC_STL_HAS_NUMERIC_TYPES == 1);\n', standard)
+                   'static_assert(asc_stl_lib_has_numeric_types == 1);\n', standard)
 
     def negatives(self, standard):
         suffix = "cpp" if self.mode == "host" else "asc"

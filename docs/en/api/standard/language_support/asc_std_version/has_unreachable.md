@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_UNREACHABLE
+# asc_stl_lib_has_unreachable
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_UNREACHABLE` to find out whether you can mark a point the program never reaches with `unreachable()` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_unreachable` to find out whether you can mark a point the program never reaches with `unreachable()` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ The low two bits encode a binary tile width: bit zero selects the multiplier and
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_UNREACHABLE
+#if asc_stl_lib_has_unreachable
 #include <asc/std/utility>
 #endif
 
@@ -55,7 +55,7 @@ __global__ void select_has_unreachable(const int* input, int* output, unsigned c
     }
     const unsigned bits = static_cast<unsigned>(input[row]);
     const int width = bits & 2u;
-#if CANN_ASC_STL_HAS_UNREACHABLE
+#if asc_stl_lib_has_unreachable
     switch (bits & 1u) {
     case 0: output[row] = width; break;
     case 1: output[row] = width * 3; break;

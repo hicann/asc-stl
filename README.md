@@ -123,7 +123,7 @@ C++17/C++20两种模式，不应因系统库缺失而跳过测试。
 
 C++17是最低语言模式，C++20继续受支持。能够以普通模板表达的较新库接口按已选子集回移；concept判定在C++17为布尔变量模板，C++20为原生concept。语言语法、Host/Device调用位置和常量求值能力分别判断。
 
-`<asc/std/version>`提供值为0或1的`CANN_ASC_STL_HAS_*`能力宏。旧的标准名特性宏默认由Host标准库管理，ASC旧判断代码可通过显式兼容开关迁移。具体接口、配置与迁移方式见[语言模式与兼容性](docs/zh/guide/cpp_compatibility.md)。
+`<asc/std/version>` 提供标准特性修订值和接口子集查询。例如，`asc_stl_lib_type_identity` 的值为 `201806L`，`asc_stl_lib_has_type_identity` 的值为 `1`。见[语言模式与兼容性](docs/zh/guide/cpp_compatibility.md)。
 
 ### 直接包含（Host示例）
 

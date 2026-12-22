@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+# asc_stl_lib_has_allocate_at_least
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST` to find out whether you can request at least the specified number of elements from an allocator in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_allocate_at_least` to find out whether you can request at least the specified number of elements from an allocator in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ Request two slots for the width and padding. The single-request allocator borrow
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+#if asc_stl_lib_has_allocate_at_least
 #include <asc/std/memory>
 #endif
 
@@ -63,7 +63,7 @@ __global__ void select_has_allocate_at_least(const int* input, int* output, unsi
         return;
     }
     int slots[2];
-#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+#if asc_stl_lib_has_allocate_at_least
     RowSlots allocator{slots};
     const auto pair = asc::std::allocate_at_least(allocator, 2);
     pair.ptr[0] = input[row];

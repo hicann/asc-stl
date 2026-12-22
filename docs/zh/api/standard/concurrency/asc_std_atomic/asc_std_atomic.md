@@ -20,19 +20,19 @@
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
 | --- | --- | --- | --- | --- |
-| [CANN_ASC_STL_ATOMIC_BOOL_LOCK_FREE](cann_asc_stl_atomic_bool_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR16_T_LOCK_FREE](cann_asc_stl_atomic_char16_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR32_T_LOCK_FREE](cann_asc_stl_atomic_char32_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR8_T_LOCK_FREE](cann_asc_stl_atomic_char8_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_CHAR_LOCK_FREE](cann_asc_stl_atomic_char_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_FLAG_INIT](cann_asc_stl_atomic_flag_init.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_INT_LOCK_FREE](cann_asc_stl_atomic_int_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_LLONG_LOCK_FREE](cann_asc_stl_atomic_llong_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_LONG_LOCK_FREE](cann_asc_stl_atomic_long_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_POINTER_LOCK_FREE](cann_asc_stl_atomic_pointer_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_SHORT_LOCK_FREE](cann_asc_stl_atomic_short_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_VAR_INIT](cann_asc_stl_atomic_var_init.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
-| [CANN_ASC_STL_ATOMIC_WCHAR_T_LOCK_FREE](cann_asc_stl_atomic_wchar_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_bool_lock_free](asc_stl_lib_atomic_bool_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char16_t_lock_free](asc_stl_lib_atomic_char16_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char32_t_lock_free](asc_stl_lib_atomic_char32_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char8_t_lock_free](asc_stl_lib_atomic_char8_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_char_lock_free](asc_stl_lib_atomic_char_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_flag_init](asc_stl_lib_atomic_flag_init.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_int_lock_free](asc_stl_lib_atomic_int_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_llong_lock_free](asc_stl_lib_atomic_llong_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_long_lock_free](asc_stl_lib_atomic_long_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_pointer_lock_free](asc_stl_lib_atomic_pointer_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_short_lock_free](asc_stl_lib_atomic_short_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_var_init](asc_stl_lib_atomic_var_init.md) | 宏 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
+| [asc_stl_lib_atomic_wchar_t_lock_free](asc_stl_lib_atomic_wchar_t_lock_free.md) | 宏 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::atomic](atomic.md) | 类模板 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::atomic::atomic](atomic_atomic.md) | 构造函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::atomic::compare_exchange_strong](atomic_compare_exchange_strong_member_function.md) | 成员函数 | C++17+ | Host、AI Core SIMT编程 | Ascend 950 |

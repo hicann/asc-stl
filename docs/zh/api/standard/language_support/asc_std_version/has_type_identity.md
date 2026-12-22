@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_TYPE_IDENTITY
+# asc_stl_lib_has_type_identity
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_TYPE_IDENTITY` 可以判断当前配置能否用 `type_identity_t<T>` 保留类型 `T` 的引用和限定符。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_type_identity` 可以判断当前配置能否用 `type_identity_t<T>` 保留类型 `T` 的引用和限定符。
 
 ## 声明
 
@@ -43,11 +43,11 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+#if asc_stl_lib_has_type_identity
 #include <asc/std/type_traits>
 #endif
 
-#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+#if asc_stl_lib_has_type_identity
 template <class T>
 CANN_ASC_STL_API T capped_width(T width, asc::std::type_identity_t<T> limit)
 {
@@ -61,7 +61,7 @@ __global__ void select_has_type_identity(const int* input, int* output, unsigned
     if (row >= count) {
         return;
     }
-#if CANN_ASC_STL_HAS_TYPE_IDENTITY
+#if asc_stl_lib_has_type_identity
     output[row] = capped_width(input[row], 8u);
 #else
     output[row] = input[row] < 8 ? input[row] : 8;

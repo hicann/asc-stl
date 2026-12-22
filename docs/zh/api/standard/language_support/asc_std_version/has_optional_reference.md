@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+# asc_stl_lib_has_optional_reference
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_OPTIONAL_REFERENCE` 可以判断当前配置能否用 `optional<T&>` 保存对现有对象的可选引用。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_optional_reference` 可以判断当前配置能否用 `optional<T&>` 保存对现有对象的可选引用。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+#if asc_stl_lib_has_optional_reference
 #include <asc/std/optional>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_optional_reference(const int* input, int* output, uns
         return;
     }
     int value = input[row];
-#if CANN_ASC_STL_HAS_OPTIONAL_REFERENCE
+#if asc_stl_lib_has_optional_reference
     auto channel = value >= 0 ? asc::std::optional<int&>{value} : asc::std::optional<int&>{};
     if (channel) {
         ++*channel;

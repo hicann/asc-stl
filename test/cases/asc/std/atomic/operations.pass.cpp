@@ -65,7 +65,7 @@ CHECK_ATOMIC_WIDTH(64);
 #undef CHECK_ATOMIC_WIDTH
 #undef CHECK_ATOMIC_ALIAS
 
-static_assert(CANN_ASC_STL_ATOMIC_CHAR8_T_LOCK_FREE == 2);
+static_assert(asc_stl_lib_atomic_char8_t_lock_free == 2);
 static_assert(std::is_enum_v<ast::memory_order>);
 static_assert(ast::memory_order_consume != ast::memory_order_relaxed);
 static_assert(ast::memory_order_consume != ast::memory_order_acquire);
@@ -173,7 +173,7 @@ bool check_atomic_fetch_operations()
 
 bool check_flag_transitions()
 {
-    ast::atomic_flag flag = CANN_ASC_STL_ATOMIC_FLAG_INIT;
+    ast::atomic_flag flag = asc_stl_lib_atomic_flag_init;
     for (int i = 0; i < 4; ++i) {
         if (ast::atomic_flag_test_explicit(&flag, ast::memory_order_acquire) ||
             ast::atomic_flag_test_and_set_explicit(&flag, ast::memory_order_acq_rel) ||

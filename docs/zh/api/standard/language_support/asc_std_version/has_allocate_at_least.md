@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+# asc_stl_lib_has_allocate_at_least
 
 ## 产品支持情况
 
@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-包含 `<asc/std/version>` 后，检查 `CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST` 可以判断当前配置能否通过分配器请求至少指定数量的元素。
+包含 `<asc/std/version>` 后，检查 `asc_stl_lib_has_allocate_at_least` 可以判断当前配置能否通过分配器请求至少指定数量的元素。
 
 ## 声明
 
@@ -43,7 +43,7 @@
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+#if asc_stl_lib_has_allocate_at_least
 #include <asc/std/memory>
 #endif
 
@@ -63,7 +63,7 @@ __global__ void select_has_allocate_at_least(const int* input, int* output, unsi
         return;
     }
     int slots[2];
-#if CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST
+#if asc_stl_lib_has_allocate_at_least
     RowSlots allocator{slots};
     const auto pair = asc::std::allocate_at_least(allocator, 2);
     pair.ptr[0] = input[row];

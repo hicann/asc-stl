@@ -22,32 +22,32 @@
 
 #include "support/std_feature_semantics.h"
 
-static_assert(CANN_ASC_STL_HAS_CONCEPT_PREDICATES && CANN_ASC_STL_HAS_SPAN && CANN_ASC_STL_HAS_TO_ARRAY);
-static_assert(CANN_ASC_STL_HAS_MDSPAN && CANN_ASC_STL_HAS_SUBMDSPAN && CANN_ASC_STL_HAS_EXPECTED);
-static_assert(CANN_ASC_STL_HAS_OPTIONAL_REFERENCE && CANN_ASC_STL_HAS_INPLACE_VECTOR && CANN_ASC_STL_HAS_PHILOX);
-static_assert(CANN_ASC_STL_HAS_ALLOCATE_AT_LEAST && CANN_ASC_STL_HAS_FORMAT_TO_N_RESULT);
+static_assert(asc_stl_lib_has_concept_predicates && asc_stl_lib_has_span && asc_stl_lib_has_to_array);
+static_assert(asc_stl_lib_has_mdspan && asc_stl_lib_has_submdspan && asc_stl_lib_has_expected);
+static_assert(asc_stl_lib_has_optional_reference && asc_stl_lib_has_inplace_vector && asc_stl_lib_has_philox);
+static_assert(asc_stl_lib_has_allocate_at_least && asc_stl_lib_has_format_to_n_result);
 #if defined(__cpp_concepts) && __cpp_concepts >= 201907L
-static_assert(CANN_ASC_STL_HAS_NATIVE_CONCEPTS);
+static_assert(asc_stl_lib_has_native_concepts);
 #else
-static_assert(!CANN_ASC_STL_HAS_NATIVE_CONCEPTS);
+static_assert(!asc_stl_lib_has_native_concepts);
 #endif
 #if defined(__cpp_consteval)
-static_assert(CANN_ASC_STL_HAS_FORMAT);
+static_assert(asc_stl_lib_has_format);
 #else
-static_assert(!CANN_ASC_STL_HAS_FORMAT);
+static_assert(!asc_stl_lib_has_format);
 #endif
 
 int main()
 {
-    static_assert(CANN_ASC_STL_HAS_SOURCE_LOCATION && CANN_ASC_STL_HAS_UNREACHABLE);
-    static_assert(CANN_ASC_STL_HAS_TYPE_IDENTITY && CANN_ASC_STL_HAS_ENDIAN);
-    static_assert(CANN_ASC_STL_DETAIL_LIB_type_identity == 201806L);
-    static_assert(CANN_ASC_STL_DETAIL_LIB_endian == 201907L);
-    static_assert(CANN_ASC_STL_DETAIL_LIB_unreachable == 202202L);
+    static_assert(asc_stl_lib_has_source_location && asc_stl_lib_has_unreachable);
+    static_assert(asc_stl_lib_has_type_identity && asc_stl_lib_has_endian);
+    static_assert(asc_stl_lib_detail_feature_type_identity == 201806L);
+    static_assert(asc_stl_lib_detail_feature_endian == 201907L);
+    static_assert(asc_stl_lib_detail_feature_unreachable == 202202L);
     static_assert(asc::std::is_same_v<asc::std::type_identity_t<int>, int>);
     static_assert(asc::std::source_location::current().line() != 0);
     static_assert(asc::std::endian::little != asc::std::endian::big);
-#if CANN_ASC_STL_HAS_IS_CONSTANT_EVALUATED
+#if asc_stl_lib_has_is_constant_evaluated
     static_assert(asc::std::is_constant_evaluated());
 #endif
     const auto unavailable = &asc::std::unreachable;

@@ -1,4 +1,4 @@
-# CANN_ASC_STL_HAS_MDSPAN
+# asc_stl_lib_has_mdspan
 
 ## Product Support
 
@@ -26,7 +26,7 @@
 
 ## Description
 
-Include `<asc/std/version>` and test `CANN_ASC_STL_HAS_MDSPAN` to find out whether you can index existing storage in multiple dimensions with `mdspan` in the current configuration.
+Include `<asc/std/version>` and test `asc_stl_lib_has_mdspan` to find out whether you can index existing storage in multiple dimensions with `mdspan` in the current configuration.
 
 ## Declaration
 
@@ -43,7 +43,7 @@ View each input and its doubled value as a 1×2 feature row. Extract the second 
 ```cpp
 #include <asc/std/version>
 #include <asc/std/cstddef>
-#if CANN_ASC_STL_HAS_MDSPAN
+#if asc_stl_lib_has_mdspan
 #include <asc/std/mdspan>
 #endif
 
@@ -54,7 +54,7 @@ __global__ void select_has_mdspan(const int* input, int* output, unsigned count)
         return;
     }
     const int fields[] = {input[row], input[row] * 2};
-#if CANN_ASC_STL_HAS_MDSPAN
+#if asc_stl_lib_has_mdspan
     asc::std::mdspan<const int, asc::std::extents<int, 1, 2>> features(fields);
     output[row] = features(0, 1);
 #else

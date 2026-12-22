@@ -33,7 +33,7 @@ int main()
     const int core = asc_stl_w09_w10_test::evaluate_extension_mdspan();
     if (core != 0)
         return core;
-#if defined(CANN_ASC_STL_HAS_DLPACK)
+#if defined(asc_stl_lib_has_dlpack)
     return asc_stl_dlpack_review::evaluate() ? asc_stl_w09_w10_test::evaluate_dlpack() : 91;
 #else
     return 0;
