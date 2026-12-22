@@ -115,536 +115,283 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API __asc_asinh_sqrt_return_hilo<T
     return __asc_asinh_sqrt_return_hilo<T>{ans_hi_hi, ans_hi_lo};
 }
 
-// asinh
+// BiSheng 15 can stall in HiTPE instruction selection for asinh and acosh.
+// In the affected pure SIMT pass, keep the extracted steps in the same
+// optnone functions. Out-of-line calls here can give incorrect results
+// even for ordinary inputs such as asinh(0.5 + i).
+#if defined(__BISHENG_CCEC__) && __clang_major__ == 15 && CANN_ASC_STL_DETAIL_COMPILER_PURE_SIMT && \
+    defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && !defined(CANN_ASC_STL_DISABLE_BISHENG_WORKAROUND)
+#define asc_stl_lib_detail_inverse_hyperbolic_opt __attribute__((optnone))
+#define asc_stl_lib_detail_inverse_hyperbolic_inline CANN_ASC_STL_DETAIL_FORCE_INLINE
+#else
+#define asc_stl_lib_detail_inverse_hyperbolic_opt
+#define asc_stl_lib_detail_inverse_hyperbolic_inline
+#endif
 
-// Extended-precision evaluation with C99 Annex G special-value coverage: the
-// |sqrt(z^2 + 1)| term is formed in double-double arithmetic, large inputs
-// are scaled through the asinh(x) ~ log(2x) estimate, and the final log goes
-// through log1p on |w| - 1 to avoid catastrophic cancellation.
+namespace __inverse_hyperbolic_detail {
+
+// The C99 Annex G cases with an infinite component have a known magnitude
+// and angle. Keep NaNs without an infinite component on the usual path
+// except for the zero-component cases handled by the callers.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> asinh(const complex<T>& value) noexcept
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
+__asinh_infinite(const complex<T>& value, T pi) noexcept
 {
-    // Uint of the same size as our fp type.
-    using uint_t = __fp_storage_of_t<T>;
+    if (::asc::std::isnan(value.imag())) {
+        return value;
+    }
+    if (::asc::std::isnan(value.real())) {
+        return complex<T>(value.imag(), ::asc::std::numeric_limits<T>::quiet_NaN());
+    }
+    T angle = T(0);
+    if (::asc::std::isinf(value.imag())) {
+        angle = ::asc::std::isinf(value.real()) ? T(0.25) * pi : T(0.5) * pi;
+    }
+    return complex<T>(::asc::std::copysign(::asc::std::numeric_limits<T>::infinity(), value.real()),
+        ::asc::std::copysign(angle, value.imag()));
+}
 
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
+__acosh_infinite(const complex<T>& value, T pi) noexcept
+{
+    const T inf = ::asc::std::numeric_limits<T>::infinity();
+    if (::asc::std::isnan(value.real())) {
+        return complex<T>(inf, ::asc::std::numeric_limits<T>::quiet_NaN());
+    }
+    if (::asc::std::isnan(value.imag())) {
+        return complex<T>(inf, value.imag());
+    }
+    T angle = T(0.5) * pi;
+    if (::asc::std::isinf(value.real())) {
+        if (::asc::std::isinf(value.imag())) {
+            angle = value.real() == inf ? T(0.25) * pi : T(0.75) * pi;
+        } else {
+            angle = value.real() == inf ? T(0) : pi;
+        }
+    }
+    return complex<T>(inf, ::asc::std::copysign(angle, value.imag()));
+}
+
+// The intermediate fourth powers must fit. Scale both components by the
+// same power of two and restore its logarithm in the real part at the end.
+template <class T>
+struct __scaled_input {
+    T real;
+    T imag;
+    T log_scale;
+};
+
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __scaled_input<T>
+__scale_input(T realx, T imagx) noexcept
+{
+    using uint_t = __fp_storage_of_t<T>;
     constexpr int32_t mant_nbits = __fp_mant_nbits_v<__fp_format_of_v<T>>;
     constexpr int32_t exp_max = __fp_exp_max_v<__fp_format_of_v<T>>;
     constexpr int32_t exp_bias = __fp_exp_bias_v<__fp_format_of_v<T>>;
-
-    // pi and ln2 spelled directly: the mathematical-constant accessor family
-    // is float-specialized in this tree.
-    constexpr T pi = static_cast<T>(3.141592653589793238462643383279502884L);
     constexpr T ln2 = static_cast<T>(0.693147180559945309417232121458176568L);
+    constexpr int32_t max_allowed_exponent = (exp_max / 4) - 2;
+    constexpr uint_t max_allowed_val_as_uint =
+        (uint_t(max_allowed_exponent + exp_bias) << mant_nbits) | __fp_explicit_bit_mask_of_v<T>;
 
-    T realx = ::asc::std::fabs(value.real());
-    T imagx = ::asc::std::fabs(value.imag());
-
-    // Special cases that do not pass through:
-    if (!::asc::std::isfinite(realx) || !::asc::std::isfinite(imagx)) {
-        // If z is (x,+inf) (for any positive finite x), the result is
-        // (+inf, pi/2)
-        if (::asc::std::isfinite(realx) && ::asc::std::isinf(imagx)) {
-            return complex<T>(::asc::std::copysign(
-                                  numeric_limits<T>::infinity(), value.real()),  // NOLINT(build/include_what_you_use)
-                ::asc::std::copysign(T(0.5) * pi, value.imag()));
-        }
-
-        // If z is (+inf,y) (for any positive finite y), the result is
-        // (+inf,+0)
-        if (::asc::std::isinf(realx) && ::asc::std::isfinite(imagx)) {
-            return complex<T>(::asc::std::copysign(
-                                  numeric_limits<T>::infinity(), value.real()),  // NOLINT(build/include_what_you_use)
-                ::asc::std::copysign(T(0), value.imag()));
-        }
-
-        // If z is (+inf,+inf), the result is (+inf, pi/4)
-        if (::asc::std::isinf(realx) && ::asc::std::isinf(imagx)) {
-            return complex<T>(::asc::std::copysign(
-                                  numeric_limits<T>::infinity(), value.real()),  // NOLINT(build/include_what_you_use)
-                ::asc::std::copysign(T(0.25) * pi, value.imag()));
-        }
-
-        // If z is (+inf,NaN), the result is (+inf,NaN)
-        if (::asc::std::isinf(realx) && ::asc::std::isnan(imagx)) {
-            return value;
-        }
-
-        // If z is (NaN,+0), the result is (NaN,+0)
-        if (::asc::std::isnan(realx) && (imagx == T(0))) {
-            return value;
-        }
-
-        // If z is (NaN,+inf), the result is (±INF,NaN) (the sign of the real
-        // part is unspecified)
-        if (::asc::std::isnan(realx) && ::asc::std::isinf(imagx)) {
-            return complex<T>(value.imag(), numeric_limits<T>::quiet_NaN());  // NOLINT(build/include_what_you_use)
-        }
+    const uint_t max_bits = ::asc::std::__fp_get_storage(::asc::std::fmax(realx, imagx));
+    if (max_bits <= max_allowed_val_as_uint) {
+        return {realx, imagx, T(0)};
     }
+    const int32_t exp_biased = static_cast<int32_t>(max_bits >> mant_nbits);
+    const uint_t exp_reduce_factor =
+        (uint_t((2 * exp_max) + max_allowed_exponent - exp_biased) << mant_nbits) | __fp_explicit_bit_mask_of_v<T>;
+    const T factor = ::asc::std::__fp_from_storage<T>(exp_reduce_factor);
+    const T log_scale = static_cast<T>((exp_biased - exp_max) - max_allowed_exponent) * ln2;
+    return {realx * factor, imagx * factor, log_scale};
+}
 
-    // Special case that for various reasons does not pass easily through the
-    // algorithm below:
-    if ((realx == T(0)) && (imagx == T(1))) {
+template <class T>
+using __hilo = __asc_asinh_sqrt_return_hilo<T>;
+
+// The branch points lie on the imaginary axis for asinh and the real
+// axis for acosh. In either orientation the radicand is
+// (|z|^2 + 1)^2 - 4 * axis^2. The high part of norm_sq is axis^2,
+// with the off-axis square accumulated entirely in the low part.
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __radicand(
+    __hilo<T> norm_sq, T axis_sq_lo) noexcept
+{
+    const T plus_one_hi = norm_sq.hi + T(1);
+    const T plus_one_lo = norm_sq.lo - ((plus_one_hi - T(1)) - norm_sq.hi);
+    const T square_hi = plus_one_hi * plus_one_hi;
+    T square_lo = ::asc::std::fma(plus_one_hi, plus_one_hi, -square_hi);
+    square_lo = ::asc::std::fma(plus_one_lo, T(2) * plus_one_hi + plus_one_lo, square_lo);
+
+    const T hi = square_hi - T(4) * norm_sq.hi;
+    T lo = (square_hi - hi) - T(4) * norm_sq.hi;
+    lo += square_lo - T(4) * axis_sq_lo;
+    return {hi, lo};
+}
+
+// Near a branch point, factor the radicand to avoid cancellation.
+// Retain the off-axis square in the small factor.
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T>
+__branch_radicand(T axis, T off_axis) noexcept
+{
+    const T term1_hi = (T(1) - axis) * (T(1) - axis);
+    const T term1_lo = ::asc::std::fma(T(1) - axis, T(1) - axis, -term1_hi) + off_axis * off_axis;
+
+    const T term2_sum_hi = T(1) + axis;
+    const T term2_sum_lo = (T(1) - term2_sum_hi) + axis;
+    const T term2_sq_hi = term2_sum_hi * term2_sum_hi;
+    T term2_sq_lo = ::asc::std::fma(term2_sum_hi, term2_sum_hi, -term2_sq_hi);
+    term2_sq_lo += T(2) * term2_sum_hi * term2_sum_lo;
+
+    const T hi = term1_hi * term2_sq_hi;
+    T lo = ::asc::std::fma(term1_hi, term2_sq_hi, -hi);
+    lo += term1_hi * term2_sq_lo + term1_lo * term2_sq_hi;
+    return {hi, lo};
+}
+
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T>
+__extended_sqrt(__hilo<T> radicand, T off_axis) noexcept
+{
+    const T hi = radicand.hi + radicand.lo;
+    const T lo = -((hi - radicand.hi) - radicand.lo);
+    const auto root = ::asc::std::__internal_double_T_sqrt_unsafe<T>(hi, lo);
+    // The reciprocal square root can overflow after squaring near zero.
+    if (hi <= T(2) * ::asc::std::__fp_min<T>()) {
+        return {T(2) * off_axis, T(0)};
+    }
+    return root;
+}
+
+template <class T>
+struct __root_terms {
+    T real;
+    T imag;
+    T linear;
+    __hilo<T> norm_sq;
+    __hilo<T> magnitude;
+};
+
+// Compute the larger component of sqrt(z^2 +/- 1) directly. Recover the
+// other by division and save the linear approximation for tiny off_axis.
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __root_terms<T>
+__compute_root(T axis, T off_axis, T diff, bool near_branch) noexcept
+{
+    const T axis_sq_hi = axis * axis;
+    const T axis_sq_lo = ::asc::std::fma(axis, axis, -axis_sq_hi);
+    const __hilo<T> norm_sq{axis_sq_hi, ::asc::std::fma(off_axis, off_axis, axis_sq_lo)};
+    const auto radicand = near_branch ? __branch_radicand(axis, off_axis) : __radicand(norm_sq, axis_sq_lo);
+    const auto magnitude = __extended_sqrt(radicand, off_axis);
+
+    const T inside = T(0.5) * (::asc::std::fabs(diff) + magnitude.hi);
+    const T recip_sqrt = ::asc::std::__internal_rsqrt_inverse_hyperbloic<T>(inside);
+#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    const T primary = recip_sqrt * inside;
+#else
+    const T primary = ::asc::std::sqrt(inside);
+#endif
+    const T linear = off_axis * recip_sqrt;
+    const T secondary = axis * linear;
+    const T real = diff > T(0) ? primary : secondary;
+    const T imag = diff > T(0) ? secondary : primary;
+    return {real, imag, linear, norm_sq, magnitude};
+}
+
+// Form |z + sqrt(z^2 +/- 1)|^2 - 1 with the compensation from both
+// squared magnitudes. Group the smaller terms before adding the high part.
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline T __log_magnitude(
+    const __root_terms<T>& root, T dot) noexcept
+{
+    const T m1 = root.magnitude.hi - T(1);
+    const T rem = -((m1 + T(1)) - root.magnitude.hi);
+    const T sum1 = root.norm_sq.hi + m1;
+    const T sum2 = T(2) * dot;
+    const T sum3 = (root.magnitude.lo + rem) + root.norm_sq.lo;
+    return T(0.5) * ::asc::std::log1p(sum1 + (sum2 + sum3));
+}
+
+}  // namespace __inverse_hyperbolic_detail
+
+template <class T>
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> asinh(
+    const complex<T>& value) noexcept
+{
+    namespace detail = __inverse_hyperbolic_detail;
+    constexpr T pi = static_cast<T>(3.141592653589793238462643383279502884L);
+    const T realx = ::asc::std::fabs(value.real());
+    const T imagx = ::asc::std::fabs(value.imag());
+    if (::asc::std::isinf(realx) || ::asc::std::isinf(imagx)) {
+        return detail::__asinh_infinite(value, pi);
+    }
+    if (::asc::std::isnan(realx) && imagx == T(0)) {
+        return value;
+    }
+    if (realx == T(0) && imagx == T(1)) {
         return complex<T>(value.real(), ::asc::std::copysign(T(0.5) * pi, value.imag()));
     }
 
-    // It is a little involved to account for large inputs in an
-    // inlined-into-existing-code fashion. The easiest place to account for
-    // large values appears to be here at the start. Use asinh(x) ~ log(2x)
-    // for large x. Get the largest exponent that passes through the
-    // algorithm without issue. This is ~(max_exponent / 4), with a small bias
-    // to make sure edge cases get caught: ~254 for double, ~30 for float.
-    constexpr int32_t max_allowed_exponent = (exp_max / 4) - 2;
-    constexpr uint_t max_allowed_val_as_uint =
-        (uint_t(max_allowed_exponent + exp_bias) << mant_nbits) | __fp_explicit_bit_mask_of_v<T>;
+    const auto x = detail::__scale_input(realx, imagx);
+    constexpr T small = is_same_v<T, float> ? T(1.0e-5f) : T(1.0e-13);
+    constexpr T close = is_same_v<T, float> ? T(0.9f) : T(0.98);
+    const bool near_branch = x.real < small && close < x.imag && x.imag <= T(1);
+    const T diff = x.real * x.real - (x.imag - T(1)) * (x.imag + T(1));
+    const auto root = detail::__compute_root(x.imag, x.real, diff, near_branch);
+    T ans_real = detail::__log_magnitude(root, x.real * root.real + x.imag * root.imag);
+    const T ans_imag = ::asc::std::atan2(x.imag + root.imag, x.real + root.real);
 
-    // Check if the largest component of x is > 2^max_allowed_exponent:
-    T x_big_factor = T(0);
-    const T max = ::asc::std::fmax(realx, imagx);
-    const bool x_big = ::asc::std::__fp_get_storage(max) > max_allowed_val_as_uint;
-
-    if (x_big) {
-        // We need max to be <= ~(2^max_allowed_exponent), but not small
-        // enough that the asinh(x) ~ log(2x) estimate does not break down. We
-        // are not able to reduce this with a single simple reduction, so we
-        // do a fast/inlined frexp/ldexp:
-        const int32_t exp_biased = static_cast<int32_t>(::asc::std::__fp_get_storage(max) >> mant_nbits);
-
-        // Get a factor such that (max * exp_mul_factor) <= max_allowed_exponent:
-        const uint_t exp_reduce_factor =
-            (uint_t((2 * exp_max) + max_allowed_exponent - exp_biased) << mant_nbits) | __fp_explicit_bit_mask_of_v<T>;
-        const T exp_mul_factor = ::asc::std::__fp_from_storage<T>(exp_reduce_factor);
-
-        // Scale down to a working range.
-        realx *= exp_mul_factor;
-        imagx *= exp_mul_factor;
-
-        x_big_factor = static_cast<T>((exp_biased - exp_max) - max_allowed_exponent) * ln2;
+    constexpr T tiny = is_same_v<T, float> ? T(6.0e-08f) : T(2.220446e-16);
+    if (x.real < tiny && x.imag < T(1)) {
+        ans_real = root.linear;
     }
-
-    // Let the compiler pick which way to fma this, accuracy stays the same.
-    const T diffx_m1 = realx * realx - (imagx - T(1)) * (imagx + T(1));
-
-    // Get the real and imag parts of |sqrt(z^2 + 1)|^2. This equates to
-    // calculating:
-    //     sqrt((re*re + (im + 1.0)*(im + 1.0))*(re*re + (im - 1.0)*(im - 1.0)));
-    // Where we need both the term inside the sqrt in extended precision, as
-    // well as evaluating the sqrt itself in extended precision.
-
-    // Get re^2 + im^2 + 1 in extended precision. The low part of re^2 doesn't
-    // seem to matter.
-    const T imagx_sq_hi = imagx * imagx;
-    const T imagx_sq_lo = ::asc::std::fma(imagx, imagx, -imagx_sq_hi);
-
-    const T x_abs_sq_hi = imagx_sq_hi;
-    const T x_abs_sq_lo = ::asc::std::fma(realx, realx, imagx_sq_lo);
-
-    // Add one:
-    const T x_abs_sq_p1_hi = (x_abs_sq_hi + T(1));
-    const T x_abs_sq_p1_lo = x_abs_sq_lo - ((x_abs_sq_p1_hi - T(1)) - x_abs_sq_hi);
-
-    // Square:
-    const T x_abs_sq_p1_sq_hi = x_abs_sq_p1_hi * x_abs_sq_p1_hi;
-    T x_abs_sq_p1_sq_lo = ::asc::std::fma(x_abs_sq_p1_hi, x_abs_sq_p1_hi, -x_abs_sq_p1_sq_hi);
-
-    // Add in the lower square terms, all needed:
-    x_abs_sq_p1_sq_lo = ::asc::std::fma(x_abs_sq_p1_lo, (T(2) * x_abs_sq_p1_hi + x_abs_sq_p1_lo), x_abs_sq_p1_sq_lo);
-
-    // Get x_abs_sq_p1_sq_hi/lo - 4.0*imagx_sq_hi/lo:
-    // Subtract high parts:
-    T inner_most_term_hi = x_abs_sq_p1_sq_hi - T(4) * imagx_sq_hi;
-    T inner_most_term_lo = ((x_abs_sq_p1_sq_hi - inner_most_term_hi) - T(4) * imagx_sq_hi);
-    // lo parts, all needed:
-    inner_most_term_lo += x_abs_sq_p1_sq_lo - T(4) * imagx_sq_lo;
-
-    // We can have some slightly bad cases here due to catastrophic
-    // cancellation that can't be fixed easily. We still need to do the
-    // extended-sqrt on these values, so we fix them now. It occurs around
-    // "real ~= small" and "imag ~= (1 - small)", and imag < 1. Worked out
-    // through targeted testing on fp64 and fp32.
-    T realx_small_bound = T(1.0e-13);
-    T imagx_close_bound = T(0.98);
-
-    if constexpr (is_same_v<T, float>) {
-        realx_small_bound = T(1.0e-5f);
-        imagx_close_bound = T(0.9f);
-    }
-
-    if ((realx < realx_small_bound) && (imagx_close_bound < imagx) && (imagx <= T(1))) {
-        // Get (real^2 + (1 - imag)^2) * (real^2 + (1 + imag)^2) in
-        // double-double: term1 = (real^2 + (1 - imag)^2)
-        const T term1_hi = (T(1) - imagx) * (T(1) - imagx);
-        const T term1_lo = ::asc::std::fma(T(1) - imagx, T(1) - imagx, -term1_hi) + realx * realx;
-
-        // Need (1.0 + imagx)^2 with nearly full accuracy.
-        const T term2_sum_hi = (T(1) + imagx);
-        const T term2_sum_lo = ((T(1) - term2_sum_hi) + imagx);
-
-        const T term2_sq_hi = term2_sum_hi * term2_sum_hi;
-        T term2_sq_lo = ::asc::std::fma(term2_sum_hi, term2_sum_hi, -term2_sq_hi);
-        term2_sq_lo += T(2) * term2_sum_hi * term2_sum_lo;
-
-        // Multiply term1_hi/lo and term2_sq_hi/lo:
-        inner_most_term_hi = term1_hi * term2_sq_hi;
-        inner_most_term_lo = ::asc::std::fma(term1_hi, term2_sq_hi, -inner_most_term_hi);
-        // All needed:
-        inner_most_term_lo += term1_hi * term2_sq_lo + term1_lo * term2_sq_hi;
-    }
-
-    // Normalize the above (assumed in the extended-sqrt function):
-    const T norm_hi = inner_most_term_hi + inner_most_term_lo;
-    const T norm_lo = -((norm_hi - inner_most_term_hi) - inner_most_term_lo);
-    inner_most_term_hi = norm_hi;
-    inner_most_term_lo = norm_lo;
-
-    // Extended sqrt function:
-    // (extended_sqrt_hi + extended_sqrt_lo) = sqrt(inner_most_term_hi + inner_most_term_lo)
-    const __asc_asinh_sqrt_return_hilo<T> extended_sqrt_hilo =
-        ::asc::std::__internal_double_T_sqrt_unsafe<T>(inner_most_term_hi, inner_most_term_lo);
-
-    T extended_sqrt_hi = extended_sqrt_hilo.hi;
-    T extended_sqrt_lo = extended_sqrt_hilo.lo;
-
-    // 0.0, and some very particular values, do not survive this unsafe sqrt
-    // function. This case occurs when (1 + x^2) is zero or denormal (and
-    // rsqrt(x)*rsqrt(x) become inf).
-    const T min_normal = ::asc::std::__fp_min<T>();
-
-    if (inner_most_term_hi <= T(2) * min_normal) {
-        extended_sqrt_hi = T(2) * realx;
-        extended_sqrt_lo = T(0);
-    }
-
-    // Get sqrt(0.5*(extended_sqrt_hi + diffx_m1)). This can result in
-    // catastrophic cancellation if diffx_m1 < 0; in this case we instead use
-    // the equivalent (realx*imagx) / sqrt(0.5*(extended_sqrt_hi - diffx_m1)).
-    const T inside_sqrt_term = T(0.5) * (::asc::std::fabs(diffx_m1) + extended_sqrt_hi);
-
-    // Allow for rsqrt optimization: two slightly different paths depending
-    // on whether the native reciprocal sqrt is available.
-    const T recip_sqrt = ::asc::std::__internal_rsqrt_inverse_hyperbloic<T>(inside_sqrt_term);
-    T pos_evaluation_real;
-
-    // This reuses the sqrt already computed in recip_sqrt on the SIMT path,
-    // and gets sqrt quickly using the rsqrt already calculated.
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-    pos_evaluation_real = recip_sqrt * inside_sqrt_term;
-#else
-    pos_evaluation_real = ::asc::std::sqrt(inside_sqrt_term);
-#endif
-
-    // Here, in a happy coincidence(?), we happen to intermediately calculate
-    // an accurate return value for the real part of the answer in the case
-    // that realx is small, as you would obtain from the Taylor expansion of
-    // asinh (~ real/sqrt(1 - imag^2)). The following parts of the
-    // calculation result in bad catastrophic cancellation for this case, so
-    // we save this intermediate value:
-    const T small_x_real_return_val = realx * recip_sqrt;
-    const T pos_evaluation_imag = imagx * small_x_real_return_val;
-
-    const T sqrt_real_part = (diffx_m1 > T(0)) ? pos_evaluation_real : pos_evaluation_imag;
-    const T sqrt_imag_part = (diffx_m1 > T(0)) ? pos_evaluation_imag : pos_evaluation_real;
-
-    // For an accurate log, we calculate |(sqrt_real_part + i*sqrt_imag_part)| - 1
-    // and use log1p. This can normally have bad catastrophic cancellation,
-    // however we have retained enough accuracy to subtract fairly simply:
-    const T m1 = extended_sqrt_hi - T(1);
-    const T rem = -((m1 + T(1)) - extended_sqrt_hi);
-
-    extended_sqrt_hi = m1;
-    extended_sqrt_lo += rem;
-
-    // Final sum before sending it to log1p, all terms needed. Add our sum via
-    // three terms, adding equally sized components.
-    const T sum1 = (x_abs_sq_hi + extended_sqrt_hi);
-    const T sum2 = T(2) * (realx * sqrt_real_part + imagx * sqrt_imag_part);
-    const T sum3 = (extended_sqrt_lo + x_abs_sq_lo);
-
-    const T abs_sqrt_part_sq = sum1 + (sum2 + sum3);
-
-    const T atan2_input1 = imagx + sqrt_imag_part;
-    const T atan2_input2 = realx + sqrt_real_part;
-
-    T ans_real = T(0.5) * ::asc::std::log1p(abs_sqrt_part_sq);
-    const T ans_imag = ::asc::std::atan2(atan2_input1, atan2_input2);
-
-    // The small |real| case, as mentioned above. Bounds found by testing.
-    T realx_small_bound_override = T(2.220446e-16);
-
-    if constexpr (is_same_v<T, float>) {
-        realx_small_bound_override = T(6.0e-08f);
-    }
-
-    if (realx < realx_small_bound_override && imagx < T(1)) {
-        ans_real = small_x_real_return_val;
-    }
-
-    ans_real += x_big_factor;
-
-    // Copy signs back in:
+    ans_real += x.log_scale;
     return complex<T>(::asc::std::copysign(ans_real, value.real()), ::asc::std::copysign(ans_imag, value.imag()));
 }
 
-// acosh
-
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> acosh(const complex<T>& value) noexcept
+CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> acosh(
+    const complex<T>& value) noexcept
 {
-    // Uint of the same size as our fp type.
-    using uint_t = __fp_storage_of_t<T>;
-
-    constexpr int32_t mant_nbits = __fp_mant_nbits_v<__fp_format_of_v<T>>;
-    constexpr int32_t exp_max = __fp_exp_max_v<__fp_format_of_v<T>>;
-    constexpr int32_t exp_bias = __fp_exp_bias_v<__fp_format_of_v<T>>;
-
+    namespace detail = __inverse_hyperbolic_detail;
     constexpr T pi = static_cast<T>(3.141592653589793238462643383279502884L);
-    constexpr T ln2 = static_cast<T>(0.693147180559945309417232121458176568L);
-
-    T realx = ::asc::std::fabs(value.real());
-    T imagx = ::asc::std::fabs(value.imag());
-
-    // Special cases that do not pass through:
-    if (!::asc::std::isfinite(realx) || !::asc::std::isfinite(imagx)) {
-        // If z is (x,+inf) (for any finite x), the result is (+inf,pi/2).
-        if (::asc::std::isfinite(realx) && ::asc::std::isinf(imagx)) {
-            return complex<T>(numeric_limits<T>::infinity(),  // NOLINT(build/include_what_you_use)
-                ::asc::std::copysign(T(0.5) * pi, value.imag()));
-        }
-
-        // If z is (-pi,y) (for any positive finite y), the result is
-        // (+inf,pi). If z is (+pi,y) (for any positive finite y), the result
-        // is (+inf,+0).
-        if (::asc::std::isinf(realx) && ::asc::std::isfinite(imagx)) {
-            const T imag_ret_value = (value.real() == numeric_limits<T>::infinity()) ? T(0.0) : pi;
-            return complex<T>(realx, ::asc::std::copysign(imag_ret_value, value.imag()));
-        }
-
-        // If z is (-inf, +-inf), the result is (+inf ,+-3pi/4).
-        if ((value.real() == -numeric_limits<T>::infinity()) &&  // NOLINT(build/include_what_you_use)
-            ::asc::std::isinf(imagx)) {
-            return complex<T>(numeric_limits<T>::infinity(),  // NOLINT(build/include_what_you_use)
-                ::asc::std::copysign(T(0.75) * pi, value.imag()));
-        }
-
-        // If z is (+inf,+inf), the result is (+inf, pi/4)
-        if ((value.real() == numeric_limits<T>::infinity()) &&  // NOLINT(build/include_what_you_use)
-            ::asc::std::isinf(imagx)) {
-            return complex<T>(numeric_limits<T>::infinity(),  // NOLINT(build/include_what_you_use)
-                ::asc::std::copysign(T(0.25) * pi, value.imag()));
-        }
-
-        // If z is (NaN,+inf), the result is (+inf,NaN).
-        if (::asc::std::isnan(realx) && ::asc::std::isinf(imagx)) {
-            return complex<T>(numeric_limits<T>::infinity(),  // NOLINT(build/include_what_you_use)
-                numeric_limits<T>::quiet_NaN());              // NOLINT(build/include_what_you_use)
-        }
-
-        // If z is (+-inf,NaN), the result is (+inf,NaN).
-        if (::asc::std::isinf(realx) && ::asc::std::isnan(imagx)) {
-            return complex<T>(numeric_limits<T>::infinity(), value.imag());  // NOLINT(build/include_what_you_use)
-        }
-
-        // If z is (x,NaN) (for any finite x), the result is (NaN,NaN) and
-        // FE_INVALID may be raised. Per C11 DR471, this holds for non-zero x
-        // only. If z is (0,NaN), the result should be (NaN,pi/2).
-        if ((realx == T(0)) && ::asc::std::isnan(imagx)) {
-            return complex<T>(numeric_limits<T>::quiet_NaN(), T(0.5) * pi);  // NOLINT(build/include_what_you_use)
-        }
+    const T realx = ::asc::std::fabs(value.real());
+    const T imagx = ::asc::std::fabs(value.imag());
+    if (::asc::std::isinf(realx) || ::asc::std::isinf(imagx)) {
+        return detail::__acosh_infinite(value, pi);
+    }
+    if (realx == T(0) && ::asc::std::isnan(imagx)) {
+        return complex<T>(::asc::std::numeric_limits<T>::quiet_NaN(), T(0.5) * pi);
+    }
+    if (realx == T(1) && imagx == T(0)) {
+        const T angle = value.real() == T(1) ? T(0) : pi;
+        return complex<T>(T(0), ::asc::std::copysign(angle, value.imag()));
     }
 
-    // A case that for various reasons does not pass easily through the
-    // algorithm below:
-    if ((realx == T(1)) && (imagx == T(0))) {
-        const T imag_ret_value = (value.real() == T(1)) ? T(0) : pi;
-        return complex<T>(T(0), ::asc::std::copysign(imag_ret_value, value.imag()));
-    }
-
-    // The easiest place to account for large values appears to be here at the
-    // start. Use acosh(x) ~ log(2x) for large x. Get the largest exponent
-    // that passes through the algorithm without issue. This is
-    // ~(max_exponent / 4), with a small bias to make sure edge cases get
-    // caught: ~254 for double, ~30 for float.
-    constexpr int32_t max_allowed_exponent = (exp_max / 4) - 2;
-    constexpr uint_t max_allowed_val_as_uint =
-        (uint_t(max_allowed_exponent + exp_bias) << mant_nbits) | __fp_explicit_bit_mask_of_v<T>;
-
-    // Check if the largest component of x is > 2^max_allowed_exponent:
-    T x_big_factor = T(0);
-    const T max = ::asc::std::fmax(realx, imagx);
-    const bool x_big = ::asc::std::__fp_get_storage(max) > max_allowed_val_as_uint;
-
-    if (x_big) {
-        // We need max to be <= ~(2^max_allowed_exponent), but not small
-        // enough that the acosh(x) ~ log(2x) estimate does not break down. We
-        // are not able to reduce this with a single simple reduction, so we
-        // do a fast/inlined frexp/ldexp:
-        const int32_t exp_biased = static_cast<int32_t>(::asc::std::__fp_get_storage(max) >> mant_nbits);
-
-        // Get a factor such that (max * exp_mul_factor) <= max_allowed_exponent:
-        const uint_t exp_reduce_factor =
-            (uint_t((2 * exp_max) + max_allowed_exponent - exp_biased) << mant_nbits) | __fp_explicit_bit_mask_of_v<T>;
-        const T exp_mul_factor = ::asc::std::__fp_from_storage<T>(exp_reduce_factor);
-
-        // Scale down to a working range.
-        realx *= exp_mul_factor;
-        imagx *= exp_mul_factor;
-
-        x_big_factor = static_cast<T>((exp_biased - exp_max) - max_allowed_exponent) * ln2;
-    }
-
-    const T diffx_m1 = (realx - T(1)) * (realx + T(1)) - imagx * imagx;
-
-    // Get the real and imag parts of |sqrt(z^2 - 1)|^2 via pure algebra. This
-    // equates to calculating:
-    //     sqrt((im*im + (re + 1.0)*(re + 1.0))*(im*im + (re - 1.0)*(re - 1.0)));
-    // Where we need both the term inside the sqrt in extended precision, as
-    // well as evaluating the sqrt itself in extended precision.
-
-    // Get re^2 + im^2 + 1 in extended precision. The low part of im^2 doesn't
-    // seem to matter.
-    const T realx_sq_hi = realx * realx;
-    const T realx_sq_lo = ::asc::std::fma(realx, realx, -realx_sq_hi);
-
-    const T x_abs_sq_hi = realx_sq_hi;
-    const T x_abs_sq_lo = ::asc::std::fma(imagx, imagx, realx_sq_lo);
-
-    // Add one:
-    const T x_abs_sq_p1_hi = (x_abs_sq_hi + T(1));
-    const T x_abs_sq_p1_lo = x_abs_sq_lo - ((x_abs_sq_p1_hi - T(1)) - x_abs_sq_hi);
-
-    // Square:
-    const T x_abs_sq_p1_sq_hi = x_abs_sq_p1_hi * x_abs_sq_p1_hi;
-    T x_abs_sq_p1_sq_lo = ::asc::std::fma(x_abs_sq_p1_hi, x_abs_sq_p1_hi, -x_abs_sq_p1_sq_hi);
-
-    // Add in the lower square terms, all needed:
-    x_abs_sq_p1_sq_lo = ::asc::std::fma(x_abs_sq_p1_lo, (T(2) * x_abs_sq_p1_hi + x_abs_sq_p1_lo), x_abs_sq_p1_sq_lo);
-
-    // Get x_abs_sq_p1_sq_hi/lo - 4.0*realx_sq_hi/lo:
-    // Subtract high parts:
-    T inner_most_term_hi = x_abs_sq_p1_sq_hi - T(4) * realx_sq_hi;
-    T inner_most_term_lo = ((x_abs_sq_p1_sq_hi - inner_most_term_hi) - T(4) * realx_sq_hi);
-    // lo parts, all needed:
-    inner_most_term_lo += x_abs_sq_p1_sq_lo - T(4) * realx_sq_lo;
-
-    // Differs from asinh slightly here; we can still get some cancellation
-    // when real = (1.0 - eps) and imag ~ 0.0 but it's nowhere near as bad as
-    // in asinh. We need a much smaller interval check than asinh in this
-    // case. Bounds found experimentally.
-    constexpr T realx_close_bound = (is_same_v<T, float>) ? T(0.99f) : T(0.99999);
-    constexpr T imagx_small_bound = (is_same_v<T, float>) ? T(1.0e-6f) : T(1.0e-8);
-
-    // Calculate the same thing, but in a more stable way on this interval.
-    if ((imagx < imagx_small_bound) && (realx_close_bound < realx) && (realx <= T(1))) {
-        // Need to get (imag^2 + (real - 1)^2) * (imag^2 + (1 + real)^2) in
-        // double-double: term1 = (imag^2 + (real - 1)^2)
-        const T term1_hi = (T(1) - realx) * (T(1) - realx);
-        const T term1_lo = ::asc::std::fma(T(1) - realx, T(1) - realx, -term1_hi) + imagx * imagx;
-
-        // Need (1.0 + realx)^2 with nearly full accuracy.
-        const T term2_sum_hi = (T(1) + realx);
-        const T term2_sum_lo = ((T(1) - term2_sum_hi) + realx);
-
-        const T term2_sq_hi = term2_sum_hi * term2_sum_hi;
-        T term2_sq_lo = ::asc::std::fma(term2_sum_hi, term2_sum_hi, -term2_sq_hi);
-        term2_sq_lo += T(2) * term2_sum_hi * term2_sum_lo;
-
-        // Multiply term1_hi/lo and term2_sq_hi/lo:
-        inner_most_term_hi = term1_hi * term2_sq_hi;
-        inner_most_term_lo = ::asc::std::fma(term1_hi, term2_sq_hi, -inner_most_term_hi);
-        // All needed:
-        inner_most_term_lo += term1_hi * term2_sq_lo + term1_lo * term2_sq_hi;
-    }
-
-    // Normalize the above (needed for calling the sqrt function below):
-    const T norm_hi = inner_most_term_hi + inner_most_term_lo;
-    const T norm_lo = -((norm_hi - inner_most_term_hi) - inner_most_term_lo);
-    inner_most_term_hi = norm_hi;
-    inner_most_term_lo = norm_lo;
-
-    const __asc_asinh_sqrt_return_hilo<T> extended_sqrt_hilo =
-        ::asc::std::__internal_double_T_sqrt_unsafe<T>(inner_most_term_hi, inner_most_term_lo);
-
-    T extended_sqrt_hi = extended_sqrt_hilo.hi;
-    T extended_sqrt_lo = extended_sqrt_hilo.lo;
-
-    // 0.0, and some very particular values, do not survive this unsafe sqrt
-    // function. This case occurs when (1 + x^2) is zero or denormal (and
-    // rsqrt(x)*rsqrt(x) become inf).
-    const T min_normal = ::asc::std::__fp_min<T>();
-
-    if (inner_most_term_hi <= T(2) * min_normal) {
-        extended_sqrt_hi = T(2) * imagx;
-        extended_sqrt_lo = T(0);
-    }
-
-    // Get sqrt(0.5*(diffx_m1 + extended_sqrt_hi)). This can result in
-    // catastrophic cancellation if diffx_m1 < 0; in this case we instead use
-    // the equivalent realx*imagx/sqrt(0.5*(-diffx_m1 + extended_sqrt_hi).
-    const T inside_sqrt_term = T(0.5) * (::asc::std::fabs(diffx_m1) + extended_sqrt_hi);
-
-    // Allow for rsqrt optimization: two slightly different paths depending
-    // on whether the native reciprocal sqrt is available.
-    const T recip_sqrt = ::asc::std::__internal_rsqrt_inverse_hyperbloic<T>(inside_sqrt_term);
-    T pos_evaluation_real;
-
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-    pos_evaluation_real = recip_sqrt * inside_sqrt_term;
-#else
-    pos_evaluation_real = ::asc::std::sqrt(inside_sqrt_term);
-#endif
-
-    // Here, in a happy coincidence(?), we happen to intermediately calculate
-    // an accurate return value for the real part of the answer in the case
-    // that imagx is small, as you would obtain from the Taylor expansion of
-    // acosh. The following parts of the calculation result in bad
-    // catastrophic cancellation for this case, so we save this intermediate
-    // value:
-    const T small_x_imag_return_val = imagx * recip_sqrt;
-    const T pos_evaluation_imag = realx * small_x_imag_return_val;
-
-    const T sqrt_real_part = (diffx_m1 > T(0)) ? pos_evaluation_real : pos_evaluation_imag;
-    const T sqrt_imag_part = (diffx_m1 > T(0)) ? pos_evaluation_imag : pos_evaluation_real;
-
-    // For an accurate log, we calculate |(sqrt_real_part + i*sqrt_imag_part)| - 1
-    // and use log1p. We need to evaluate this without any cancellations. This
-    // can normally have bad catastrophic cancellation, however we have
-    // retained enough accuracy to subtract fairly simply:
-    const T m1 = extended_sqrt_hi - T(1);
-    const T rem = -((m1 + T(1)) - extended_sqrt_hi);
-
-    extended_sqrt_hi = m1;
-    extended_sqrt_lo += rem;
-
-    // Final sum before sending it to log1p, all terms needed. Add our sum via
-    // three terms, there might be a better order.
-    const T sum1 = (x_abs_sq_hi + extended_sqrt_hi);
-    const T sum2 = T(2) * (imagx * sqrt_imag_part + realx * sqrt_real_part);
-    const T sum3 = (extended_sqrt_lo + x_abs_sq_lo);
-
-    const T abs_sqrt_part_sq = sum1 + (sum2 + sum3);
-
-    // A small quirk of acosh, due to the position of the branch cut when we
-    // call atan2 adding in signs helps:
-    const T atan2_input1 = ::asc::std::copysign(imagx + sqrt_imag_part, value.imag());
-    const T atan2_input2 = ::asc::std::copysign(realx + sqrt_real_part, value.real());
-
-    T ans_real = T(0.5) * ::asc::std::log1p(abs_sqrt_part_sq);
+    const auto x = detail::__scale_input(realx, imagx);
+    constexpr T small = is_same_v<T, float> ? T(1.0e-6f) : T(1.0e-8);
+    constexpr T close = is_same_v<T, float> ? T(0.99f) : T(0.99999);
+    const bool near_branch = x.imag < small && close < x.real && x.real <= T(1);
+    const T diff = (x.real - T(1)) * (x.real + T(1)) - x.imag * x.imag;
+    const auto root = detail::__compute_root(x.real, x.imag, diff, near_branch);
+    T ans_real = detail::__log_magnitude(root, x.imag * root.imag + x.real * root.real);
+    // Restore both signs before atan2 to select the correct side of the cut.
+    const T atan2_input1 = ::asc::std::copysign(x.imag + root.imag, value.imag());
+    const T atan2_input2 = ::asc::std::copysign(x.real + root.real, value.real());
     const T ans_imag = ::asc::std::atan2(atan2_input1, atan2_input2);
 
-    // The small |real| case, as mentioned above. Bounds found by testing.
-    T imagx_small_bound_override = T(1.0e-14);
-
-    if constexpr (is_same_v<T, float>) {
-        imagx_small_bound_override = T(1.0e-06f);
+    constexpr T tiny = is_same_v<T, float> ? T(1.0e-06f) : T(1.0e-14);
+    if (x.imag < tiny && x.real < T(1)) {
+        ans_real = root.linear;
     }
-    if (imagx < imagx_small_bound_override && realx < T(1)) {
-        ans_real = small_x_imag_return_val;
-    }
-
-    ans_real += x_big_factor;
-
-    // Copy signs back in:
+    ans_real += x.log_scale;
     return complex<T>(ans_real, ::asc::std::copysign(ans_imag, value.imag()));
 }
+
+#undef asc_stl_lib_detail_inverse_hyperbolic_inline
+#undef asc_stl_lib_detail_inverse_hyperbolic_opt
 
 // atanh
 

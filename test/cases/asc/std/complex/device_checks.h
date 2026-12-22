@@ -58,6 +58,27 @@ CANN_ASC_STL_API int check_inverse_hyperbolic(float two)
     if (!acosh_near(-0.75F * two, 0.0F, 0.962423650F, 3.14159265F) ||
         !acosh_near(-0.75F * two, -0.0F, 0.962423650F, -3.14159265F))
         return 13;
+
+    // Approach i from the right and 1 from below.
+    const float below_one = 1.0F - two * 0x1p-25F;
+    const float delta = two * 0x1p-23F;
+    if (!asinh_near(delta, below_one, 0.000431452907F, 1.57024372F) ||
+        !acosh_near(below_one, -delta, 0.000431452907F, -0.000552594662F))
+        return 39;
+    // The unscaled fourth powers overflow even though both results are finite.
+    const float large = two * 0x1p99F;
+    if (!asinh_near(large, -0.5F * large, 70.1194382F, -0.463647604F) ||
+        !acosh_near(-0.5F * large, large, 70.1194382F, 2.03444386F))
+        return 40;
+
+    namespace s = ::asc::std;
+    const float inf = s::numeric_limits<float>::infinity();
+    const s::complex<float> corner(-inf, -inf);
+    const auto sh = s::asinh(corner);
+    const auto ch = s::acosh(corner);
+    if (sh.real() != -inf || !near_principal(sh.imag(), -0.785398163F) || ch.real() != inf ||
+        !near_principal(ch.imag(), -2.35619449F))
+        return 41;
     return 0;
 }
 
