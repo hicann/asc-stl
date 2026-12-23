@@ -6620,5 +6620,89 @@
     "include_dirs": [
       "experimental/include"
     ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/numeric_format_traits.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/from_bits.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/to_bits.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/pack_elements.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/unpack_element.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/is_numeric_conversion_supported_v.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/numeric_convert.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/rounding_mode.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/saturation_mode.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/native_numeric_t.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/to_native_numeric.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
+  },
+  "docs/zh/api/extension/bit_math_numeric_random/asc_numeric_types/from_native_numeric.md": {
+    "mode": "simt",
+    "standards": [
+      17,
+      20
+    ]
   }
 }

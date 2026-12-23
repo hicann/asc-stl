@@ -1,159 +1,105 @@
 # `<asc/numeric_types>`: low-precision numeric formats
 
-This header provides storage wrappers, encoded bit access, native-value bridges and explicit scalar conversions.
-It supports C++17 and C++20. Host inclusion requires no CANN SDK. The wrappers are class types; standard integral,
-floating_point and arithmetic traits remain false.
+## Product support
 
-## Product Support
-
-Host: no SDK. Device: BiSheng 15, dav-3510, strict floating configuration.
+C++17 / C++20. Host code requires no CANN installation. Device code targets Ascend 950PR / 950DT with BiSheng 15 and `dav-3510`. Native interoperation requires a device mapping.
 
 ## Description
 
-Storage, encoded bit access, native bridges and explicit conversions.
+The experimental header converts eight low-precision floating-point scalars to and from `float` on the host and in Ascend 950 SIMT and SIMD scalar code. Place `experimental/include` before `include`. Use C++17 or C++20 with strict floating point and target `dav-3510` for kernels.
 
-## Types and representation
+Choose an operation by the input representation. Read FP16 code `0x3e00` with `from_bits<float16>`, round the value `1.5f` with `numeric_convert<float16>` or import a native `half` with `from_native_numeric<float16>`. All three can produce the same wrapper.
 
-| Type | Encoding | Size/alignment | Elements |
-| --- | --- | --- | --- |
-| `asc::float16` | binary16, sign/exponent/fraction 1/5/10, bias 15 | 2/2 | 1 |
-| `asc::bfloat16` | BF16, 1/8/7, bias 127 | 2/2 | 1 |
-| `asc::float8_e4m3fn` | E4M3FN, maximum finite 448, NaN, no Inf | 1/1 | 1 |
-| `asc::float8_e5m2` | E5M2, maximum finite 57344, Inf/NaN | 1/1 | 1 |
-| `asc::float8_e8m0` | Unsigned scale: codes 0..254 mean 2^(code-127); 255 is NaN | 1/1 | 1 |
-| `asc::hifloat8` | Ascend HiFloat8, D selects exponent/fraction allocation | 1/1 | 1 |
-| `asc::float4_e2m1x2` | Two E2M1 encodings; positive magnitudes 0, 0.5, 1, 1.5, 2, 3, 4, 6 | 1/1 | 2 |
-| `asc::float4_e1m2x2` | Two E1M2 encodings; positive magnitudes 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75 | 1/1 | 2 |
-| `asc::int4` | Four-bit two's complement [-8,7], upper nibble zero | 1/1 | 1 |
-| `asc::int4x2` | Two four-bit two's-complement encodings | 1/1 | 2 |
+| API | Purpose |
+| --- | --- |
+| [`asc::numeric_format_traits`](numeric_format_traits.md) | Look up a wrapper’s format, storage layout and native mapping |
+| [`asc::from_bits`](from_bits.md) | Build a wrapper from an existing encoding |
+| [`asc::to_bits`](to_bits.md) | Read the entire unsigned storage code |
+| [`asc::pack_elements`](pack_elements.md) | Combine two four-bit codes into a byte |
+| [`asc::unpack_element`](unpack_element.md) | Extract one four-bit code from a packed byte |
+| [`asc::is_numeric_conversion_supported_v`](is_numeric_conversion_supported_v.md) | Check a source, destination and policy combination at compile time |
+| [`asc::numeric_convert`](numeric_convert.md) | Convert one scalar under explicit policies |
+| [`asc::pack_int4(values, active)`](../../../../../../experimental/docs/en/numeric_types.md) | Experimental AIV conversion of 64 INT32 lanes to 32 bytes with saturation to [−8, 7], low nibble first |
+| [`asc::unpack_int4(packed, active)`](../../../../../../experimental/docs/en/numeric_types.md) | Experimental AIV sign extension of 64 INT4 values from 32 bytes to INT32 |
+| [`asc::rounding_mode`](rounding_mode.md) | Select how to round when narrowing floating-point values |
+| [`asc::saturation_mode`](saturation_mode.md) | Choose how to handle overflow and infinity |
+| [`asc::native_numeric_t`](native_numeric_t.md) | Name the native type with the same encoding as the wrapper |
+| [`asc::to_native_numeric`](to_native_numeric.md) | Transfer wrapper bits into the corresponding native type |
+| [`asc::from_native_numeric`](from_native_numeric.md) | Read a native value into the matching wrapper without changing its bits |
 
-The wrappers have standard layout and trivial default/copy/move construction, assignment and destruction.
-Value initialization `T{}` produces zero bits, which mean 2^-127 for E8M0. An ordinary automatic `T x;` must be
-written before reading. Copies preserve encoding. Numeric initialization uses numeric_convert explicitly.
-Arithmetic and comparisons operate on values obtained by explicit conversion. Each int4 array element occupies
-one byte; use int4x2 for compact storage.
+## Types and representations
 
-SIMT uses ordinary pointers to read/write wrapper arrays. SIMD transfers the trivially-copyable GM/UB
-representation into local scalar objects before bit access or conversion, using the compiler/SDK's
-address-space-aware copy operations.
+The table omits `asc::` on wrappers and `asc::numeric_format::` on enumerators. The three numbers give bits per element, bits per object and elements per object. Native names follow the compiler types in this header.
 
-## Format registration and bit operations
+| Wrapper | `format` | `bits/storage_bits/lanes` | Native type | Encoding |
+| --- | --- | --- | --- | --- |
+| `float16` | `fp16` | 16/16/1 | `half` | binary16, 1/5/10, bias 15 |
+| `bfloat16` | `bf16` | 16/16/1 | `bfloat16_t` | BF16, 1/8/7, bias 127 |
+| `float8_e4m3fn` | `fp8_e4m3fn` | 8/8/1 | `float8_e4m3_t` | Maximum finite value 448, NaN, no infinity |
+| `float8_e5m2` | `fp8_e5m2` | 8/8/1 | `float8_e5m2_t` | Maximum finite value 57344, infinity and NaN |
+| `float8_e8m0` | `fp8_e8m0` | 8/8/1 | `float8_e8m0_t` | Codes 0 through 254 mean `2^(code-127)`, 255 means NaN |
+| `hifloat8` | `hif8` | 8/8/1 | `hifloat8_t` | The D field selects exponent and fraction widths |
+| `float4_e2m1x2` | `fp4_e2m1x2` | 4/8/2 | `float4_e2m1x2_t` | Two E2M1 codes, magnitudes 0, 0.5, 1, 1.5, 2, 3, 4, 6 |
+| `float4_e1m2x2` | `fp4_e1m2x2` | 4/8/2 | `float4_e1m2x2_t` | Two E1M2 codes, magnitudes 0 through 1.75 in steps of 0.25 |
+| `int4x2` | `int4x2` | 4/8/2 | `int4x2_t` | Two four-bit two’s complement codes, SIMD native mapping only |
+| `int4` | `int4` | 4/8/1 | — | Four-bit two’s complement in [−8, 7], upper nibble zero |
+| `float4_e2m1` | `fp4_e2m1` | 4/8/1 | — | Experimental scalar |
+| `float4_e1m2` | `fp4_e1m2` | 4/8/1 | — | Experimental scalar |
 
-All declarations below are in namespace asc. Fixed-width integer names refer to asc::std.
+FP16 and BF16 have size and alignment 2 bytes. All others use 1 byte. All wrappers have trivial default construction and standard layout. Write a local `T x;` before reading it. `T{}` clears the encoding. `float8_e8m0{}` represents `2^-127` because E8M0 has no numerical zero. Assignment and copying preserve bits.
 
-```cpp
-enum class numeric_format {
-    fp16 = 0, bf16 = 1, fp8_e4m3fn = 2, fp8_e5m2 = 3, fp8_e8m0 = 4,
-    hif8 = 5, fp4_e2m1x2 = 6, fp4_e1m2x2 = 7, int4x2 = 8, int4 = 9
-};
-template<class T> struct numeric_format_traits;
-template<class T>
-constexpr typename numeric_format_traits<T>::storage_type to_bits(T value) noexcept;
-template<class T>
-constexpr T from_bits(typename numeric_format_traits<T>::storage_type bits) noexcept;
-template<class Packed> constexpr Packed pack_elements(uint8_t low, uint8_t high) noexcept;
-template<class Packed> constexpr uint8_t unpack_element(Packed value, unsigned index) noexcept;
-```
+## Comparison with the standard layer
 
+| Task | `asc::std` | `asc` |
+| --- | --- | --- |
+| Inspect bits | `bit_cast` copies representations between equally sized, trivially copyable objects. | `from_bits<int4>` requires a code in [0, 15]. `pack_elements` fixes the order of the nibbles. |
+| Bound a value | `saturating_cast` uses the limits of an ordinary destination integer. | `int4` occupies a byte yet represents [−8, 7]. Experimental host and device code code can also choose FP16 and BF16 rounding directions. |
+| Select a path | `is_integral`, `is_floating_point` and `is_arithmetic` are false for the wrappers. | Query format, native mapping and conversion support separately. |
 
-numeric_format_traits accepts the ten unqualified value types. Its members are storage_type, format, bits,
-storage_bits, lanes and has_native_type; native_type exists when a mapping is available. bits counts bits per
-lane, storage_bits counts the complete encoding, and lanes counts elements. FP16/BF16 use uint16_t storage;
-other wrappers use uint8_t. Metadata describes representation; conversion support has a separate query.
+## Ascend interfaces and implementation
 
-Bit operations preserve all valid encodings, including NaN sign and payload. int4 accepts only 0..15.
-The FP4x2 types and int4x2 support packing: low/high each accept 0..15 and occupy the low/high nibble.
-Indices 0/1 return zero-extended element encodings. Invalid encodings, nibble inputs or indices fail constant
-evaluation and call asc::std::terminate at runtime. Check wider integers before converting them to parameter types.
-Two-byte object storage follows the platform byte order; to_bits returns an integer encoding.
+The examples use [SIMT built-in variables](https://asc.gitcode.com/api/SIMT-API/SIMT_programming_intro/extended_syntax/builtin_variables.html) to assign work. Scalar functions do not launch threads or transfer tiles.
 
-## Native-value interoperation
-
-```cpp
-template<class T> using native_numeric_t = typename numeric_format_traits<T>::native_type;
-template<class T> native_numeric_t<T> to_native_numeric(T value) noexcept;
-template<class T> T from_native_numeric(const native_numeric_t<T>& value) noexcept;
-```
-
-
-The initial Device adapter targets CANN 9.2.0-beta.2, BiSheng 15 and dav-3510.
-FP16/BF16 map to half/bfloat16_t; FP8, HiFloat8 and FP4x2 map to the corresponding SDK builtins.
-SIMD also provides int4x2_t. int4 has no mapping. Pure Host and other contexts report has_native_type=false,
-provide no native_type, and reject bridge expressions by substitution. Bridges preserve encoded bits.
-Trivially-copyable SDK int4x2_t uses bit copying; the qualified legacy class uses its public byte member. Pointer aliasing between wrappers and native
-objects follows the caller's object-lifetime and address-space requirements.
-
-## Explicit scalar conversions
-
-```cpp
-enum class rounding_mode { nearest_even = 0, toward_zero = 1, toward_positive = 2, toward_negative = 3 };
-enum class saturation_mode { none = 0, finite = 1 };
-template<class To, rounding_mode R = rounding_mode::nearest_even,
-         saturation_mode S = saturation_mode::none, class From>
-To numeric_convert(From value) noexcept;
-template<class To, class From, rounding_mode R = rounding_mode::nearest_even,
-         saturation_mode S = saturation_mode::none>
-inline constexpr bool is_numeric_conversion_supported_v = /* configured support matrix */;
-```
-
-
-To/From are unqualified value types. The function and query share the same support predicate; false rejects the call.
-The four floating types below are float16, bfloat16, float8_e4m3fn and float8_e5m2.
-
-| Source | Destination | R | S |
-| --- | --- | --- | --- |
-| float | Four floating wrappers | All four | none/finite |
-| Four floating wrappers | float | All four | none/finite |
-| int32_t | int4 | All four, identical result | finite, clamp to [-8,7] |
-| int4 | int32_t | All four, identical result | none/finite, sign extension |
-
-Other combinations report false, including wrapper-to-wrapper, identity conversions, double, E8M0, HiFloat8,
-packed formats and ordinary integer-to-integer conversions. Host floating conversion requires IEEE binary32 float.
-The initial Device software path targets BiSheng 15/dav-3510 in SIMT and SIMD scalar contexts. Floating conversion
-requires strict configuration; -ffast-math reports false. Unknown option values and other Device targets also report false.
-
-Finite inputs round at the target precision with gradual underflow before range checking. nearest_even chooses the
-even significand at a midpoint. With none, overflow produces signed Inf or maximum finite according to direction
-for formats with Inf; E4M3FN produces canonical NaN. finite clamps overflow and source Inf to signed maximum finite.
-none preserves source Inf in destinations with Inf; E4M3FN converts Inf to NaN. Signed zero is preserved, and underflow
-produces subnormals or signed zero. Both saturation modes canonicalize NaNs, discarding sign/payload.
-Canonical NaNs: FP16 0x7e00, BF16 0x7fc0, E4M3FN 0x7f, E5M2 0x7e, float 0x7fc00000.
-Integer bit operations implement conversions independently of rounding, saturation and FTZ state. Floating exception
-flags are unspecified.
+| Operation | Header implementation |
+| --- | --- |
+| [Bit access and packing](../../../../../../include/asc/__numeric_types/bits.h) | Store unsigned codes and use shifts and masks to pack and unpack nibbles. |
+| [Installed conversion](../../../../../../include/asc/__numeric_types/conversion.h) | Extract sign, exponent and significand. Apply integer operations for rounding, saturation or sign extension. |
+| [Experimental scalar conversion](../../../../../../experimental/include/asc/__numeric_types/conversion.h) | Pure SIMT FP16 and BF16 use SDK operations. Other formats use software conversions. |
+| [Experimental register conversion](../../../../../../experimental/include/asc/__numeric_types/vector_int4.h) | After [`asc_int322int16_sat`](https://asc.gitcode.com/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int322int16.html), prefer [`asc_int162int4x2_sat`](https://asc.gitcode.com/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int162int4x2.html) or use [`asc_int162half_rn`](https://asc.gitcode.com/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int162half.html) and [`asc_half2int4x2_rn_sat`](https://asc.gitcode.com/api/SIMD-API/c_api/reg_compute/reg_convert/asc_half2int4x2.html) if the overload is unavailable. Unpack with [`asc_int4x22int16`](https://asc.gitcode.com/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int4x22int16.html) and [`asc_int162int32`](https://asc.gitcode.com/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int162int32.html). |
+| [Native interoperation](../../../../../../include/asc/__numeric_types/native.h) | Copy matching representations with `asc::std::bit_cast`. The compatibility path accesses the public byte of `int4x2_t`. |
 
 ## Constraints
 
-Calls must satisfy the format, index, conversion and compilation conditions above.
+Four-bit inputs to `from_bits<int4>` and `pack_elements` must lie in [0, 15]. `unpack_element` takes only index 0 or 1. Both headers reject invalid constant expressions. Runtime violations call `asc::std::terminate` in the installed header. The experimental header disables checks by default and violations then have undefined behavior.
+
+Use ordinary pointers in SIMT. For scalar SIMD calls, load the GM or UB encoding into a local scalar before conversion and writeback. Register calls require strict floating-point mode and a B32 mask. Inactive elements are zero. Avoid pointer casts between wrapper and native arrays. `asc_stl_lib_has_numeric_types` indicates header availability. Check individual conversions for the current target and compiler flags.
 
 ## Example
+
+Prepare weights on the Host. Saturation yields `[-8, 7, -1]` and packing gives two bytes `[0x78, 0x0f]`. The device [packing](pack_elements.md) and [unpacking](unpack_element.md) kernels use this layout.
 
 ```cpp
 #include <asc/numeric_types>
 
 int main()
 {
-    const auto stored = asc::numeric_convert<asc::float16>(1.5f);
-    const float value = asc::numeric_convert<float>(stored);
-    const auto packed = asc::pack_elements<asc::int4x2>(0x8, 0x7);
-    const auto low = asc::from_bits<asc::int4>(asc::unpack_element(packed, 0));
-    const auto signed_low = asc::numeric_convert<asc::std::int32_t>(low);
-    return value == 1.5f && asc::to_bits(stored) == 0x3e00 && signed_low == -8 ? 0 : 1;
+    using r = asc::rounding_mode;
+    using s = asc::saturation_mode;
+    const asc::std::int32_t src[] = {-9, 7, -1};
+    constexpr unsigned count = sizeof(src) / sizeof(src[0]);
+    asc::std::uint8_t dst[count / 2 + count % 2]{};
+    for (unsigned i = 0; i < count; i += 2) {
+        const auto lo = asc::numeric_convert<asc::int4, r::nearest_even, s::finite>(src[i]);
+        const asc::std::int32_t next = i + 1 < count ? src[i + 1] : 0;
+        const auto hi = asc::numeric_convert<asc::int4, r::nearest_even, s::finite>(next);
+        dst[i / 2] = asc::to_bits(asc::pack_elements<asc::int4x2>(asc::to_bits(lo), asc::to_bits(hi)));
+    }
+    return dst[0] == 0x78 && dst[1] == 0x0f ? 0 : 1;
 }
 ```
 
-
-## Modules and delivery
-
-The private storage definition is shared with type_traits. Generic classification belongs to type_traits;
-ordinary checked integer conversions belong to numeric. asc_stl_lib_has_numeric_types is defined once in the
-version product-information root and represents the complete minimum Issue #85 delivery and applicable acceptance.
-Native acceleration, other chips and later format conversions have their own conditions. Consult the macro and PR
-validation for the current delivery status.
-
-Design: [Issue #85](https://gitcode.com/cann/asc-stl/issues/85).
-Formats: [Ascend SIMD types](https://asc.gitcode.com/api/SIMD-API/basic_api/data_structures/builtin_data_types.html),
-[OCP MX v1.0](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf).
-
 ## Related APIs
 
-[type_traits](../../type_traits_and_utilities/asc_type_traits/asc_type_traits.md), [numeric](../asc_numeric/asc_numeric.md).
+[Experimental header and kernels](../../../../../../experimental/docs/en/numeric_types.md) · [`<asc/type_traits>`](../../type_traits_and_utilities/asc_type_traits/asc_type_traits.md) · [`<asc/numeric>`](../asc_numeric/asc_numeric.md)
+
+[Issue #85](https://gitcode.com/cann/asc-stl/issues/85) · [SIMD](https://asc.gitcode.com/api/SIMD-API/basic_api/data_structures/builtin_data_types.html) · [SIMT](https://asc.gitcode.com/api/SIMT-API/SIMT_programming_intro/extended_syntax/builtin_data_types.html) · [OCP MX v1.0](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)
