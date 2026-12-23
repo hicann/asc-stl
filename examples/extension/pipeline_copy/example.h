@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DOCS_PIPELINE_COPY_EXAMPLE_H
-#define CANN_ASC_STL_DOCS_PIPELINE_COPY_EXAMPLE_H
+#ifndef asc_stl_lib_guard_examples_extension_pipeline_copy_example_h
+#define asc_stl_lib_guard_examples_extension_pipeline_copy_example_h
 
 #include <acl/acl.h>
 
 void launch_example(unsigned int* output, unsigned int* storage, aclrtStream stream);
 
-#endif  // CANN_ASC_STL_DOCS_PIPELINE_COPY_EXAMPLE_H
+#endif  // asc_stl_lib_guard_examples_extension_pipeline_copy_example_h

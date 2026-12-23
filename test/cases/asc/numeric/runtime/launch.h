@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NUMERIC_LAUNCH_H
-#define ASC_STL_TEST_NUMERIC_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_cases_asc_numeric_runtime_launch_h
+#define asc_stl_lib_guard_test_cases_asc_numeric_runtime_launch_h
 
 using numeric_word = unsigned long long;
 inline constexpr unsigned numeric_input_words = 5;
@@ -24,4 +24,4 @@ inline constexpr unsigned numeric_output_stride = 64;
 
 void launch_numeric(numeric_word* output, const numeric_word* input, unsigned count, void* stream);
 
-#endif  // ASC_STL_TEST_NUMERIC_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_cases_asc_numeric_runtime_launch_h

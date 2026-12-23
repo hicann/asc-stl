@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_W13_W14_SEMANTICS_H
-#define ASC_STL_TEST_W13_W14_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_w13_w14_semantics_h
+#define asc_stl_lib_guard_test_support_w13_w14_semantics_h
 
 #include <asc/__detail/attributes.h>
 #include <asc/barrier>
@@ -294,4 +294,4 @@ CANN_ASC_STL_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_sync(
 
 }  // namespace asc_stl_w13_w14_test
 
-#endif  // ASC_STL_TEST_W13_W14_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_w13_w14_semantics_h

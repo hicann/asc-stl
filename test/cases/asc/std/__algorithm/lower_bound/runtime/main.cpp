@@ -20,7 +20,7 @@
 
 #include "config.h"
 #include "launch.h"
-#if defined(ASC_STL_BOUNDS_HARDWARE)
+#if defined(asc_stl_lib_test_bounds_hardware)
 #include "support/hardware_runtime.h"
 using Runtime = asc_stl_test::hardware_runtime;
 #else
@@ -121,7 +121,7 @@ int main()
     passed = runtime.reset_device(0) == ACL_SUCCESS && passed;
     passed = runtime.finalize() == ACL_SUCCESS && passed;
     passed = runtime.finish(passed) == 0;
-#if defined(ASC_STL_BOUNDS_HARDWARE)
+#if defined(asc_stl_lib_test_bounds_hardware)
     std::cout << (passed ? "PASS: Device GM/UB bounds" : "FAIL: Device GM/UB bounds") << '\n';
 #else
     std::cout << (passed ? "ASC_STL_CANNSIM_BOUNDS_PASS" : "BOUNDS_FAIL") << '\n';

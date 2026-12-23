@@ -20,9 +20,9 @@
 #include <vector>
 #include "launch.h"
 #include "vectors.h"
-#if defined(ASC_STL_RANDOM_SIMULATION)
-#include "simulation_runtime.h"
-using random_runtime = random_simulation_runtime;
+#if defined(asc_stl_lib_test_random_simulation)
+#include "../../../../support/simulation_runtime.h"
+using random_runtime = asc_stl_test::simulation_runtime;
 #else
 #include "../../../../support/hardware_runtime.h"
 using random_runtime = asc_stl_test::hardware_runtime;
@@ -46,11 +46,11 @@ int main()
 {
     std::vector<random_vector> expected;
     std::vector<std::uint64_t> input;
-#if defined(ASC_STL_RANDOM_SIMULATION)
+#if defined(asc_stl_lib_test_random_simulation)
     const char* skip = std::getenv("ASC_STL_RANDOM_SKIP");
 #endif
     for (const auto& item : random_vectors) {
-#if defined(ASC_STL_RANDOM_SIMULATION)
+#if defined(asc_stl_lib_test_random_simulation)
         if (skip != nullptr && std::to_string(item.skip) != skip)
             continue;
 #endif

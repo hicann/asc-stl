@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_EXAMPLES_ARRAY_STATISTICS_TYPES_H
-#define ASC_STL_EXAMPLES_ARRAY_STATISTICS_TYPES_H
+#ifndef asc_stl_lib_guard_examples_standard_array_statistics_example_types_h
+#define asc_stl_lib_guard_examples_standard_array_statistics_example_types_h
 
 namespace example {
 struct Input {
@@ -28,4 +28,4 @@ struct Result {
 };
 }  // namespace example
 
-#endif  // ASC_STL_EXAMPLES_ARRAY_STATISTICS_TYPES_H
+#endif  // asc_stl_lib_guard_examples_standard_array_statistics_example_types_h

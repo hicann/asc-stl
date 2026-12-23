@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STANDARD_SYNCHRONIZATION_SEMANTICS_H
-#define ASC_STL_TEST_STANDARD_SYNCHRONIZATION_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_standard_synchronization_semantics_h
+#define asc_stl_lib_guard_test_support_standard_synchronization_semantics_h
 
 #include <asc/std/atomic>
 #include <asc/std/barrier>
@@ -117,4 +117,4 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_phases(atomic_storage& storage)
 
 }  // namespace asc_stl_standard_synchronization_test
 
-#endif  // ASC_STL_TEST_STANDARD_SYNCHRONIZATION_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_standard_synchronization_semantics_h

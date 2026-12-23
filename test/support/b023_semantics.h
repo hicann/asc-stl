@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_B023_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_B023_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b023_semantics_h
+#define asc_stl_lib_guard_test_support_b023_semantics_h
 
 #include <asc/__memory/pools.h>
 #include <asc/algorithm>
@@ -236,4 +236,4 @@ CANN_ASC_STL_HOST_API int evaluate_host_only()
 
 }  // namespace asc_stl_b023_test
 
-#endif  // ASC_STL_TEST_SUPPORT_B023_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b023_semantics_h

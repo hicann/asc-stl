@@ -25,23 +25,23 @@ namespace s = asc::std;
 template <class A, class B>
 constexpr bool matches = A::num == B::num && A::den == B::den;
 
-#define CHECK_PREFIX(name) static_assert(matches<s::name, std::name>)
-CHECK_PREFIX(atto);
-CHECK_PREFIX(femto);
-CHECK_PREFIX(pico);
-CHECK_PREFIX(nano);
-CHECK_PREFIX(micro);
-CHECK_PREFIX(milli);
-CHECK_PREFIX(centi);
-CHECK_PREFIX(deci);
-CHECK_PREFIX(deca);
-CHECK_PREFIX(hecto);
-CHECK_PREFIX(kilo);
-CHECK_PREFIX(mega);
-CHECK_PREFIX(giga);
-CHECK_PREFIX(tera);
-CHECK_PREFIX(peta);
-CHECK_PREFIX(exa);
+#define asc_stl_lib_test_check_prefix(name) static_assert(matches<s::name, std::name>)
+asc_stl_lib_test_check_prefix(atto);
+asc_stl_lib_test_check_prefix(femto);
+asc_stl_lib_test_check_prefix(pico);
+asc_stl_lib_test_check_prefix(nano);
+asc_stl_lib_test_check_prefix(micro);
+asc_stl_lib_test_check_prefix(milli);
+asc_stl_lib_test_check_prefix(centi);
+asc_stl_lib_test_check_prefix(deci);
+asc_stl_lib_test_check_prefix(deca);
+asc_stl_lib_test_check_prefix(hecto);
+asc_stl_lib_test_check_prefix(kilo);
+asc_stl_lib_test_check_prefix(mega);
+asc_stl_lib_test_check_prefix(giga);
+asc_stl_lib_test_check_prefix(tera);
+asc_stl_lib_test_check_prefix(peta);
+asc_stl_lib_test_check_prefix(exa);
 
 template <std::intmax_t A, std::intmax_t B, std::intmax_t C, std::intmax_t D>
 constexpr bool operations()

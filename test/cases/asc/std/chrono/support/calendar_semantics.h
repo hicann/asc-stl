@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CALENDAR_SEMANTICS_H
-#define ASC_STL_TEST_CALENDAR_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_chrono_support_calendar_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_chrono_support_calendar_semantics_h
 
 #include <asc/std/chrono>
 #include <asc/std/limits>
@@ -319,4 +319,4 @@ CANN_ASC_STL_API int evaluate(int input)
 
 }  // namespace asc_stl_calendar_test
 
-#endif  // ASC_STL_TEST_CALENDAR_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_chrono_support_calendar_semantics_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_0108B587B2C0_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_0108B587B2C0_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_source_location_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_std_source_location_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 #include <cstdint>
@@ -23,4 +23,4 @@
 void launch_asc_stl_source_location_simd(std::uint32_t*, aclrtStream);
 void launch_asc_stl_source_location_simt(std::uint32_t*, aclrtStream);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_0108B587B2C0_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_source_location_runtime_hardware_launch_h

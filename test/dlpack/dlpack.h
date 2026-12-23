@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_DLPACK_DLPACK_H
-#define ASC_STL_TEST_DLPACK_DLPACK_H
+#ifndef asc_stl_lib_guard_test_dlpack_dlpack_h
+#define asc_stl_lib_guard_test_dlpack_dlpack_h
 
 #include <stdint.h>
 
@@ -40,4 +40,4 @@ typedef struct {
     uint64_t byte_offset;
 } DLTensor;
 
-#endif  // ASC_STL_TEST_DLPACK_DLPACK_H
+#endif  // asc_stl_lib_guard_test_dlpack_dlpack_h

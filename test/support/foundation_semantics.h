@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef ASC_STL_TEST_SUPPORT_FOUNDATION_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_FOUNDATION_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_foundation_semantics_h
+#define asc_stl_lib_guard_test_support_foundation_semantics_h
 #include <asc/std/__cstring/memcpy.h>
 #include <asc/std/__cstring/memset.h>
 #include <asc/std/__memory/addressof.h>

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_W09_W10_SEMANTICS_H
-#define ASC_STL_TEST_W09_W10_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_w09_w10_semantics_h
+#define asc_stl_lib_guard_test_support_w09_w10_semantics_h
 
 #include <asc/iterator>
 #include <asc/mdspan>
@@ -433,4 +433,4 @@ inline int evaluate_dlpack()
 
 }  // namespace asc_stl_w09_w10_test
 
-#endif  // ASC_STL_TEST_W09_W10_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_w09_w10_semantics_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_FUNCTIONAL_CALLABLE_BOUNDARIES_H
-#define ASC_STL_TEST_FUNCTIONAL_CALLABLE_BOUNDARIES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_functional_support_callable_boundaries_h
+#define asc_stl_lib_guard_test_cases_asc_std_functional_support_callable_boundaries_h
 
 #include <asc/std/functional>
 #include <asc/std/type_traits>
@@ -115,4 +115,4 @@ CANN_ASC_STL_API int check_callable_boundaries(int seed)
 }
 }  // namespace asc_stl_test_functional
 
-#endif  // ASC_STL_TEST_FUNCTIONAL_CALLABLE_BOUNDARIES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_functional_support_callable_boundaries_h

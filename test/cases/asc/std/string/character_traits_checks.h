@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STRING_CHARACTER_TRAITS_H
-#define ASC_STL_TEST_STRING_CHARACTER_TRAITS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_string_character_traits_checks_h
+#define asc_stl_lib_guard_test_cases_asc_std_string_character_traits_checks_h
 
 #include <asc/std/string>
 
@@ -57,4 +57,4 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_character_traits(int se
 }
 }  // namespace asc_stl_test_string
 
-#endif  // ASC_STL_TEST_STRING_CHARACTER_TRAITS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_string_character_traits_checks_h

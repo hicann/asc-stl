@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ALGORITHM_PRIVATE_SORT_H
-#define ASC_STL_TEST_ALGORITHM_PRIVATE_SORT_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_support_private_sort_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_support_private_sort_h
 
 #include <asc/std/algorithm>
 
@@ -99,4 +99,4 @@ CANN_ASC_STL_API unsigned int check(int seed)
 
 }  // namespace asc_stl_private_sort_test
 
-#endif  // ASC_STL_TEST_ALGORITHM_PRIVATE_SORT_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_support_private_sort_h

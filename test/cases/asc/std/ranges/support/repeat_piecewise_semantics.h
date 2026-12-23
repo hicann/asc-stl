@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_REPEAT_PIECEWISE_SEMANTICS_H
-#define ASC_STL_TEST_REPEAT_PIECEWISE_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_ranges_support_repeat_piecewise_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_ranges_support_repeat_piecewise_semantics_h
 
 #include <asc/std/ranges>
 #include <asc/std/tuple>
@@ -44,4 +44,4 @@ CANN_ASC_STL_API int evaluate()
 
 }  // namespace asc_stl_repeat_piecewise_test
 
-#endif  // ASC_STL_TEST_REPEAT_PIECEWISE_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_ranges_support_repeat_piecewise_semantics_h

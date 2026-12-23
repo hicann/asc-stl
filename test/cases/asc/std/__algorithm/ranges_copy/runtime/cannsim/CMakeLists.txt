@@ -25,7 +25,7 @@ if(NOT ASC_STL_RANGES_CANNSIM_SHARD STREQUAL "")
         message(FATAL_ERROR "ASC_STL_RANGES_CANNSIM_SHARD must be 0 or 1")
     endif()
     target_compile_definitions(asc_stl_ranges_cannsim PRIVATE
-        ASC_STL_RANGES_CANNSIM_SHARD=${ASC_STL_RANGES_CANNSIM_SHARD})
+        asc_stl_lib_test_ranges_cannsim_shard=${ASC_STL_RANGES_CANNSIM_SHARD})
 endif()
 set_target_properties(asc_stl_ranges_cannsim PROPERTIES LINKER_LANGUAGE ASC CXX_STANDARD ${ASC_STL_CXX_STANDARD})
 # The AIV wrapper uses kernel_operator.h and invokes SIMT VFs through asc_vf_call.

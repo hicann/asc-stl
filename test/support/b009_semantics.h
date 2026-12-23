@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_TEST_SUPPORT_B009_SEMANTICS_H
-#define CANN_ASC_STL_TEST_SUPPORT_B009_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b009_semantics_h
+#define asc_stl_lib_guard_test_support_b009_semantics_h
 
 #include <asc/__config>
 
@@ -164,4 +164,4 @@ CANN_ASC_STL_API constexpr bool custom_to_address_works()
 static_assert(custom_to_address_works());
 }  // namespace asc_stl_b009_test
 
-#endif  // CANN_ASC_STL_TEST_SUPPORT_B009_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b009_semantics_h

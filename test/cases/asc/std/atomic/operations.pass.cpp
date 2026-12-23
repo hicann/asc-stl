@@ -23,47 +23,47 @@ namespace {
 
 namespace ast = asc::std;
 
-#define CHECK_ATOMIC_ALIAS(Name, Type) static_assert(std::is_same_v<ast::Name, ast::atomic<Type>>)
-CHECK_ATOMIC_ALIAS(atomic_bool, bool);
-CHECK_ATOMIC_ALIAS(atomic_char, char);
-CHECK_ATOMIC_ALIAS(atomic_schar, signed char);
-CHECK_ATOMIC_ALIAS(atomic_uchar, unsigned char);
-CHECK_ATOMIC_ALIAS(atomic_char16_t, char16_t);
-CHECK_ATOMIC_ALIAS(atomic_char32_t, char32_t);
-CHECK_ATOMIC_ALIAS(atomic_wchar_t, wchar_t);
+#define asc_stl_lib_test_check_atomic_alias(Name, Type) static_assert(std::is_same_v<ast::Name, ast::atomic<Type>>)
+asc_stl_lib_test_check_atomic_alias(atomic_bool, bool);
+asc_stl_lib_test_check_atomic_alias(atomic_char, char);
+asc_stl_lib_test_check_atomic_alias(atomic_schar, signed char);
+asc_stl_lib_test_check_atomic_alias(atomic_uchar, unsigned char);
+asc_stl_lib_test_check_atomic_alias(atomic_char16_t, char16_t);
+asc_stl_lib_test_check_atomic_alias(atomic_char32_t, char32_t);
+asc_stl_lib_test_check_atomic_alias(atomic_wchar_t, wchar_t);
 #if CANN_ASC_STL_DETAIL_HAS_CXX20()
-CHECK_ATOMIC_ALIAS(atomic_char8_t, char8_t);
+asc_stl_lib_test_check_atomic_alias(atomic_char8_t, char8_t);
 #endif
-CHECK_ATOMIC_ALIAS(atomic_short, short);
-CHECK_ATOMIC_ALIAS(atomic_ushort, unsigned short);
-CHECK_ATOMIC_ALIAS(atomic_int, int);
-CHECK_ATOMIC_ALIAS(atomic_uint, unsigned int);
-CHECK_ATOMIC_ALIAS(atomic_long, long);
-CHECK_ATOMIC_ALIAS(atomic_ulong, unsigned long);
-CHECK_ATOMIC_ALIAS(atomic_llong, long long);
-CHECK_ATOMIC_ALIAS(atomic_ullong, unsigned long long);
-CHECK_ATOMIC_ALIAS(atomic_signed_lock_free, int);
-CHECK_ATOMIC_ALIAS(atomic_unsigned_lock_free, unsigned int);
-CHECK_ATOMIC_ALIAS(atomic_intmax_t, std::intmax_t);
-CHECK_ATOMIC_ALIAS(atomic_uintmax_t, std::uintmax_t);
-CHECK_ATOMIC_ALIAS(atomic_intptr_t, std::intptr_t);
-CHECK_ATOMIC_ALIAS(atomic_uintptr_t, std::uintptr_t);
-CHECK_ATOMIC_ALIAS(atomic_size_t, std::size_t);
-CHECK_ATOMIC_ALIAS(atomic_ptrdiff_t, std::ptrdiff_t);
+asc_stl_lib_test_check_atomic_alias(atomic_short, short);
+asc_stl_lib_test_check_atomic_alias(atomic_ushort, unsigned short);
+asc_stl_lib_test_check_atomic_alias(atomic_int, int);
+asc_stl_lib_test_check_atomic_alias(atomic_uint, unsigned int);
+asc_stl_lib_test_check_atomic_alias(atomic_long, long);
+asc_stl_lib_test_check_atomic_alias(atomic_ulong, unsigned long);
+asc_stl_lib_test_check_atomic_alias(atomic_llong, long long);
+asc_stl_lib_test_check_atomic_alias(atomic_ullong, unsigned long long);
+asc_stl_lib_test_check_atomic_alias(atomic_signed_lock_free, int);
+asc_stl_lib_test_check_atomic_alias(atomic_unsigned_lock_free, unsigned int);
+asc_stl_lib_test_check_atomic_alias(atomic_intmax_t, std::intmax_t);
+asc_stl_lib_test_check_atomic_alias(atomic_uintmax_t, std::uintmax_t);
+asc_stl_lib_test_check_atomic_alias(atomic_intptr_t, std::intptr_t);
+asc_stl_lib_test_check_atomic_alias(atomic_uintptr_t, std::uintptr_t);
+asc_stl_lib_test_check_atomic_alias(atomic_size_t, std::size_t);
+asc_stl_lib_test_check_atomic_alias(atomic_ptrdiff_t, std::ptrdiff_t);
 
-#define CHECK_ATOMIC_WIDTH(Width)                                               \
-    CHECK_ATOMIC_ALIAS(atomic_int##Width##_t, std::int##Width##_t);             \
-    CHECK_ATOMIC_ALIAS(atomic_uint##Width##_t, std::uint##Width##_t);           \
-    CHECK_ATOMIC_ALIAS(atomic_int_fast##Width##_t, std::int_fast##Width##_t);   \
-    CHECK_ATOMIC_ALIAS(atomic_uint_fast##Width##_t, std::uint_fast##Width##_t); \
-    CHECK_ATOMIC_ALIAS(atomic_int_least##Width##_t, std::int_least##Width##_t); \
-    CHECK_ATOMIC_ALIAS(atomic_uint_least##Width##_t, std::uint_least##Width##_t)
-CHECK_ATOMIC_WIDTH(8);
-CHECK_ATOMIC_WIDTH(16);
-CHECK_ATOMIC_WIDTH(32);
-CHECK_ATOMIC_WIDTH(64);
-#undef CHECK_ATOMIC_WIDTH
-#undef CHECK_ATOMIC_ALIAS
+#define asc_stl_lib_test_check_atomic_width(Width)                                               \
+    asc_stl_lib_test_check_atomic_alias(atomic_int##Width##_t, std::int##Width##_t);             \
+    asc_stl_lib_test_check_atomic_alias(atomic_uint##Width##_t, std::uint##Width##_t);           \
+    asc_stl_lib_test_check_atomic_alias(atomic_int_fast##Width##_t, std::int_fast##Width##_t);   \
+    asc_stl_lib_test_check_atomic_alias(atomic_uint_fast##Width##_t, std::uint_fast##Width##_t); \
+    asc_stl_lib_test_check_atomic_alias(atomic_int_least##Width##_t, std::int_least##Width##_t); \
+    asc_stl_lib_test_check_atomic_alias(atomic_uint_least##Width##_t, std::uint_least##Width##_t)
+asc_stl_lib_test_check_atomic_width(8);
+asc_stl_lib_test_check_atomic_width(16);
+asc_stl_lib_test_check_atomic_width(32);
+asc_stl_lib_test_check_atomic_width(64);
+#undef asc_stl_lib_test_check_atomic_width
+#undef asc_stl_lib_test_check_atomic_alias
 
 static_assert(asc_stl_lib_atomic_char8_t_lock_free == 2);
 static_assert(std::is_enum_v<ast::memory_order>);

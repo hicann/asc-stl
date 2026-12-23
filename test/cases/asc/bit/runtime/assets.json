@@ -1,5 +1,5 @@
 {
-  "common": ["CMakeLists.txt", "launch.h", "main.cpp", "semantics.h", "simulation_runtime.h"],
+  "common": ["CMakeLists.txt", "launch.h", "main.cpp", "semantics.h"],
   "cannsim": ["kernel_simd.asc", "kernel_simt.asc"],
   "hardware": ["kernel_simd.asc", "kernel_simt.asc"]
 }

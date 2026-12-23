@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B027_CORE_SEMANTICS_H
-#define ASC_STL_TEST_B027_CORE_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b027_core_semantics_h
+#define asc_stl_lib_guard_test_support_b027_core_semantics_h
 #include <asc/std/__functional/default_searcher.h>
 #include <asc/std/__numeric/gcd_lcm.h>
 #include <asc/std/__numeric/midpoint.h>
@@ -172,4 +172,4 @@ CANN_ASC_STL_API int evaluate()
     return vector_result == 0 ? 0 : 20 + vector_result;
 }
 }  // namespace asc_stl_b027_core_test
-#endif  // ASC_STL_TEST_B027_CORE_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b027_core_semantics_h

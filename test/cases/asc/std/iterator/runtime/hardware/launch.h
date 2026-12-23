@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_08986A78E90B_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_08986A78E90B_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_iterator_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_std_iterator_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 #include <asc/__work_queue/cursor.h>
@@ -24,4 +24,4 @@
 void launch_asc_stl_b024_simd(std::uint32_t*, const std::uint32_t*, void*);
 void launch_asc_stl_b024_simt(__INT32_TYPE__*, asc::detail::work_cursor*, void*);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_08986A78E90B_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_iterator_runtime_hardware_launch_h

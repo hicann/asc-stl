@@ -26,7 +26,7 @@ foreach(mode IN ITEMS simd simt)
     target_link_libraries(asc_stl_iterator_${mode} PRIVATE ascendc_runtime ascendcl runtime register error_manager profapi
         ge_common_base unified_dlog mmpa dl ascend_dump c_sec)
     if(ASC_STL_ITERATOR_SIMULATION)
-        target_compile_definitions(asc_stl_iterator_${mode} PRIVATE ASC_STL_ITERATOR_SIMULATION=1)
+        target_compile_definitions(asc_stl_iterator_${mode} PRIVATE asc_stl_lib_test_iterator_simulation=1)
     endif()
     target_compile_features(asc_stl_iterator_${mode} PRIVATE cxx_std_${ASC_STL_CXX_STANDARD})
     target_compile_options(asc_stl_iterator_${mode} PRIVATE

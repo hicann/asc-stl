@@ -17,7 +17,7 @@
 #if defined(__has_include)
 #if __has_include(<acl/acl_rt.h>)
 #include <acl/acl_rt.h>
-#define ASC_STL_B021_TEST_HAS_ACL_RT 1
+#define asc_stl_lib_test_b021_test_has_acl_rt 1
 #endif
 #endif
 
@@ -31,7 +31,7 @@ int device_free_count = 0;
 int pinned_free_count = 0;
 }  // namespace
 
-#if defined(ASC_STL_B021_TEST_HAS_ACL_RT)
+#if defined(asc_stl_lib_test_b021_test_has_acl_rt)
 extern "C" aclError aclrtGetDevice(int32_t* device)
 {
     *device = active_device;

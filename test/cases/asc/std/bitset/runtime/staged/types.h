@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B027_STAGED_TYPES_H
-#define ASC_STL_TEST_B027_STAGED_TYPES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_staged_types_h
+#define asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_staged_types_h
 #include <asc/std/string>
 #include <asc/std/new>
 #include "../../../string/support/string_arena_test_allocator.h"
@@ -56,4 +56,4 @@ using string_type = asc::std::basic_string<char, asc::std::arena_char_traits<cha
 static_assert(sizeof(storage) <= 64, "GM state packet is too small");
 static_assert(sizeof(string_type) <= 128, "GM string packet is too small");
 }  // namespace asc_stl_b027_staged
-#endif  // ASC_STL_TEST_B027_STAGED_TYPES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_staged_types_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RUNTIME_REVIEW_REGRESSION_H
-#define ASC_STL_TEST_RUNTIME_REVIEW_REGRESSION_H
+#ifndef asc_stl_lib_guard_test_support_runtime_review_regression_h
+#define asc_stl_lib_guard_test_support_runtime_review_regression_h
 
 #include <asc/numeric>
 #include <asc/utility>
@@ -54,4 +54,4 @@ CANN_ASC_STL_API bool checked_narrow_product()
 }
 }  // namespace asc_stl_runtime_review
 
-#endif  // ASC_STL_TEST_RUNTIME_REVIEW_REGRESSION_H
+#endif  // asc_stl_lib_guard_test_support_runtime_review_regression_h

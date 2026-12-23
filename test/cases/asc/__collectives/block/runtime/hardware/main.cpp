@@ -27,14 +27,14 @@ int main()
         aclrtCreateStream(&stream) == ACL_SUCCESS &&
         aclrtMalloc(reinterpret_cast<void**>(&device), sizeof(host), ACL_MEM_MALLOC_HUGE_FIRST) == ACL_SUCCESS;
     if (passed && runtime.ready()) {
-#if ASC_STL_B018_simt
+#if asc_stl_lib_test_b018_simt
         launch_asc_stl_b018_simt(device, stream);
 #else
         launch_asc_stl_b018_simd(device, stream);
 #endif
         passed = runtime.synchronize(stream) == ACL_SUCCESS &&
             aclrtMemcpy(host, sizeof(host), device, sizeof(host), ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
-#if ASC_STL_B018_simt
+#if asc_stl_lib_test_b018_simt
         passed = passed && asc_stl_collective_test::verify(host);
 #else
         passed = passed && host[1] == 10;

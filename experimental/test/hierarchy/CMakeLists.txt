@@ -33,7 +33,7 @@ endif()
 
 if(BUILD_TESTING AND ASC_STL_EXPERIMENTAL_NPU_TESTS)
     asc_stl_kernel_case(hierarchy mixed simd mixed.asc)
-    target_compile_definitions(experimental_hierarchy_mixed PRIVATE ASC_STL_TEST_RECORD_STRIDE=128)
+    target_compile_definitions(experimental_hierarchy_mixed PRIVATE asc_stl_lib_test_record_stride=128)
 endif()
 
 if(BUILD_TESTING AND ASC_STL_EXPERIMENTAL_NPU_TESTS)

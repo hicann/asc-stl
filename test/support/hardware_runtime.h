@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_HARDWARE_RUNTIME_H
-#define ASC_STL_TEST_SUPPORT_HARDWARE_RUNTIME_H
+#ifndef asc_stl_lib_guard_test_support_hardware_runtime_h
+#define asc_stl_lib_guard_test_support_hardware_runtime_h
 
 #include <acl/acl.h>
 
@@ -168,4 +168,4 @@ private:
 
 }  // namespace asc_stl_test
 
-#endif  // ASC_STL_TEST_SUPPORT_HARDWARE_RUNTIME_H
+#endif  // asc_stl_lib_guard_test_support_hardware_runtime_h

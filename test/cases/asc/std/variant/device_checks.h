@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_VARIANT_DEVICE_CHECKS_H
-#define ASC_STL_TEST_VARIANT_DEVICE_CHECKS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_variant_device_checks_h
+#define asc_stl_lib_guard_test_cases_asc_std_variant_device_checks_h
 
 #include <asc/std/type_traits>
 #include <asc/std/variant>
@@ -203,4 +203,4 @@ CANN_ASC_STL_API int check(int seed = 7)
 
 }  // namespace asc_stl_test_variant
 
-#endif  // ASC_STL_TEST_VARIANT_DEVICE_CHECKS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_variant_device_checks_h

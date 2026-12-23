@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_DEVICE_RUNTIME_H
-#define ASC_STL_TEST_DEVICE_RUNTIME_H
+#ifndef asc_stl_lib_guard_test_support_device_runtime_h
+#define asc_stl_lib_guard_test_support_device_runtime_h
 
 #include <iostream>
 
-#if defined(ASC_STL_TEST_CANNSIM)
+#if defined(asc_stl_lib_test_cannsim)
 #include <acl/acl.h>
 
 namespace asc_stl_test {
@@ -73,4 +73,4 @@ using device_runtime = hardware_runtime;
 }  // namespace asc_stl_test
 #endif
 
-#endif  // ASC_STL_TEST_DEVICE_RUNTIME_H
+#endif  // asc_stl_lib_guard_test_support_device_runtime_h

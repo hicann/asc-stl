@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NARROW_ATOMIC_CAS_SEMANTICS_H
-#define ASC_STL_TEST_NARROW_ATOMIC_CAS_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_atomic_support_narrow_atomic_cas_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_atomic_support_narrow_atomic_cas_semantics_h
 
 #include <asc/__detail/attributes.h>
 #include <asc/std/atomic>
@@ -151,4 +151,4 @@ CANN_ASC_STL_SIMT_API unsigned evaluate_device(OutputPointer storage)
 
 }  // namespace asc_stl_narrow_atomic_cas_test
 
-#endif  // ASC_STL_TEST_NARROW_ATOMIC_CAS_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_atomic_support_narrow_atomic_cas_semantics_h

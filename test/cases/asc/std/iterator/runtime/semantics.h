@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ASC_STD_ITERATOR_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_ASC_STD_ITERATOR_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_iterator_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_iterator_runtime_semantics_h
 
 #include "../../../../../support/b024_semantics.h"
 
@@ -46,4 +46,4 @@ CANN_ASC_STL_API void evaluate(OutputPointer output, CursorPointer cursor)
 }
 }  // namespace asc_stl_b024_runtime
 
-#endif  // ASC_STL_TEST_ASC_STD_ITERATOR_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_iterator_runtime_semantics_h

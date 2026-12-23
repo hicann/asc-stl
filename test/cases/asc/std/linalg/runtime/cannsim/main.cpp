@@ -49,7 +49,7 @@ int main()
         failures += result[index];
     }
     passed = passed && failures == 0 && result[11] == 358 && result[12] == 66;
-#if !defined(ASC_STL_W13_W14_SYNC_ONLY)
+#if !defined(asc_stl_lib_test_w13_w14_sync_only)
     const unsigned int bit_count_failures = asc_stl_bit_count_test::runtime_failures(result);
     passed = passed && bit_count_failures == 0;
 #endif
@@ -62,7 +62,7 @@ int main()
     passed = aclrtResetDevice(0) == ACL_SUCCESS && passed;
     passed = aclFinalize() == ACL_SUCCESS && passed;
     std::cout << "w13_w14_failures=" << failures << '\n';
-#if !defined(ASC_STL_W13_W14_SYNC_ONLY)
+#if !defined(asc_stl_lib_test_w13_w14_sync_only)
     std::cout << "w13_w14_bit_count_observation=" << result[13] << ',' << bit_count_failures << '\n';
 #endif
     std::cout << "w13_w14_comparison_observation=" << result[11] << ',' << result[12] << '\n';

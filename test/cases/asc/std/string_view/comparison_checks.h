@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STRING_VIEW_COMPARISON_H
-#define ASC_STL_TEST_STRING_VIEW_COMPARISON_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_string_view_comparison_checks_h
+#define asc_stl_lib_guard_test_cases_asc_std_string_view_comparison_checks_h
 
 #include <asc/std/string_view>
 
@@ -71,4 +71,4 @@ CANN_ASC_STL_API int check_comparison(int seed)
 }
 }  // namespace asc_stl_test_string_view
 
-#endif  // ASC_STL_TEST_STRING_VIEW_COMPARISON_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_string_view_comparison_checks_h

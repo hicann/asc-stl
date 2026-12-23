@@ -53,7 +53,7 @@ foreach(suite IN ITEMS kernel ring handoff timed)
     target_compile_options(${target}20 PRIVATE $<$<COMPILE_LANGUAGE:ASC>:-std=c++20>)
     set_target_properties(${target}20 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
     foreach(test IN ITEMS ${target} ${target}20)
-        target_compile_definitions(${test} PRIVATE ASC_STL_TEST_RECORD_STRIDE=128 ASC_STL_TEST_OP_TIMEOUT_SECONDS=10)
+        target_compile_definitions(${test} PRIVATE asc_stl_lib_test_record_stride=128 asc_stl_lib_test_op_timeout_seconds=10)
         if(DEFINED ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ)
             target_compile_definitions(${test} PRIVATE
                 ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ=${ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ})
@@ -63,9 +63,8 @@ endforeach()
 
 function(asc_stl_pipeline_reject case language diagnostic)
     set(name experimental.pipeline.reject_${case}_${language})
-    string(TOUPPER "${case}" suffix)
     add_test(NAME ${name} COMMAND "${CMAKE_ASC_COMPILER}"
-        --asc-aicore-lang --npu-arch=dav-3510 -std=c++${language} -DPIPELINE_TEST_${suffix} ${ARGN}
+        --asc-aicore-lang --npu-arch=dav-3510 -std=c++${language} -Dasc_stl_lib_test_pipeline_case_${case} ${ARGN}
         "-I${CMAKE_CURRENT_SOURCE_DIR}/../../include" "-I${CMAKE_CURRENT_SOURCE_DIR}/../../../include"
         -c "${CMAKE_CURRENT_SOURCE_DIR}/unsupported.asc" -o "${CMAKE_CURRENT_BINARY_DIR}/${name}.o")
     set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "${diagnostic}")

@@ -90,7 +90,7 @@ bool cleanup(Resources& resources)
 
 int main()
 {
-    std::printf("example=%s standard=%d\n", ASC_STL_EXAMPLE_NAME, ASC_STL_EXAMPLE_LANGUAGE);
+    std::printf("example=%s standard=%d\n", asc_stl_lib_example_name, asc_stl_lib_example_language);
     Resources resources;
     DeviceOutput actual{};
     const auto input = example::make_input();
@@ -98,7 +98,7 @@ int main()
     if (passed)
         passed = execute(resources, actual);
     if (passed) {
-        const unsigned int expected_language = ASC_STL_EXAMPLE_LANGUAGE == 17 ? 201703U : 202002U;
+        const unsigned int expected_language = asc_stl_lib_example_language == 17 ? 201703U : 202002U;
         std::printf("device_cplusplus=%u\n", actual.cplusplus);
         passed = example::report(actual.result) && actual.cplusplus == expected_language;
     }

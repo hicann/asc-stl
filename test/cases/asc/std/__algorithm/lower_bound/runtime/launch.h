@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_BOUNDS_RUNTIME_LAUNCH_H
-#define ASC_STL_TEST_BOUNDS_RUNTIME_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_lower_bound_runtime_launch_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_lower_bound_runtime_launch_h
 #include <acl/acl.h>
 void launch_bounds(aclrtStream stream, int* values, int* lengths, int* output, int descending);
-#endif  // ASC_STL_TEST_BOUNDS_RUNTIME_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_lower_bound_runtime_launch_h

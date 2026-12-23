@@ -192,21 +192,21 @@ int main(int argc, char** argv)
     std::size_t count = 0;
     while (input >> type >> op >> a >> b >> expected) {
         bool ok = false;
-#define CMATH_CASE(KEY, T)                 \
-    if (type == KEY) {                     \
-        ok = check<T>(op, a, b, expected); \
+#define asc_stl_lib_test_cmath_case(KEY, T) \
+    if (type == KEY) {                      \
+        ok = check<T>(op, a, b, expected);  \
     }
-        CMATH_CASE("i8", signed char);
-        CMATH_CASE("u8", unsigned char);
-        CMATH_CASE("i16", short);
-        CMATH_CASE("u16", unsigned short);
-        CMATH_CASE("i32", int);
-        CMATH_CASE("u32", unsigned int);
-        CMATH_CASE("il", long);
-        CMATH_CASE("ul", unsigned long);
-        CMATH_CASE("ill", long long);
-        CMATH_CASE("ull", unsigned long long);
-#undef CMATH_CASE
+        asc_stl_lib_test_cmath_case("i8", signed char);
+        asc_stl_lib_test_cmath_case("u8", unsigned char);
+        asc_stl_lib_test_cmath_case("i16", short);
+        asc_stl_lib_test_cmath_case("u16", unsigned short);
+        asc_stl_lib_test_cmath_case("i32", int);
+        asc_stl_lib_test_cmath_case("u32", unsigned int);
+        asc_stl_lib_test_cmath_case("il", long);
+        asc_stl_lib_test_cmath_case("ul", unsigned long);
+        asc_stl_lib_test_cmath_case("ill", long long);
+        asc_stl_lib_test_cmath_case("ull", unsigned long long);
+#undef asc_stl_lib_test_cmath_case
         if (!ok) {
             std::cerr << type << ' ' << op << ' ' << a << ' ' << b << '\n';
             return 1;

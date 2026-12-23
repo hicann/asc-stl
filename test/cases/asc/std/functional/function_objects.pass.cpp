@@ -58,56 +58,58 @@ constexpr bool check_unary()
     return true;
 }
 
-#define CHECK_BINARY(Name, Nonzero) static_assert(check_binary<ast::Name<int>, ast::Name<>, std::Name<int>>(Nonzero))
-CHECK_BINARY(plus, false);
-CHECK_BINARY(minus, false);
-CHECK_BINARY(multiplies, false);
-CHECK_BINARY(divides, true);
-CHECK_BINARY(modulus, true);
-CHECK_BINARY(bit_and, false);
-CHECK_BINARY(bit_or, false);
-CHECK_BINARY(bit_xor, false);
-CHECK_BINARY(equal_to, false);
-CHECK_BINARY(not_equal_to, false);
-CHECK_BINARY(less, false);
-CHECK_BINARY(less_equal, false);
-CHECK_BINARY(greater, false);
-CHECK_BINARY(greater_equal, false);
-CHECK_BINARY(logical_and, false);
-CHECK_BINARY(logical_or, false);
-#undef CHECK_BINARY
+#define asc_stl_lib_test_check_binary(Name, Nonzero) \
+    static_assert(check_binary<ast::Name<int>, ast::Name<>, std::Name<int>>(Nonzero))
+asc_stl_lib_test_check_binary(plus, false);
+asc_stl_lib_test_check_binary(minus, false);
+asc_stl_lib_test_check_binary(multiplies, false);
+asc_stl_lib_test_check_binary(divides, true);
+asc_stl_lib_test_check_binary(modulus, true);
+asc_stl_lib_test_check_binary(bit_and, false);
+asc_stl_lib_test_check_binary(bit_or, false);
+asc_stl_lib_test_check_binary(bit_xor, false);
+asc_stl_lib_test_check_binary(equal_to, false);
+asc_stl_lib_test_check_binary(not_equal_to, false);
+asc_stl_lib_test_check_binary(less, false);
+asc_stl_lib_test_check_binary(less_equal, false);
+asc_stl_lib_test_check_binary(greater, false);
+asc_stl_lib_test_check_binary(greater_equal, false);
+asc_stl_lib_test_check_binary(logical_and, false);
+asc_stl_lib_test_check_binary(logical_or, false);
+#undef asc_stl_lib_test_check_binary
 
-#define CHECK_UNARY(Name) static_assert(check_unary<ast::Name<int>, ast::Name<>, std::Name<int>>())
-CHECK_UNARY(negate);
-CHECK_UNARY(bit_not);
-CHECK_UNARY(logical_not);
-#undef CHECK_UNARY
+#define asc_stl_lib_test_check_unary(Name) static_assert(check_unary<ast::Name<int>, ast::Name<>, std::Name<int>>())
+asc_stl_lib_test_check_unary(negate);
+asc_stl_lib_test_check_unary(bit_not);
+asc_stl_lib_test_check_unary(logical_not);
+#undef asc_stl_lib_test_check_unary
 
-#define CHECK_RANGES(Name) static_assert(check_binary<ast::ranges::Name, ast::ranges::Name, std::Name<int>>())
-CHECK_RANGES(equal_to);
-CHECK_RANGES(not_equal_to);
-CHECK_RANGES(less);
-CHECK_RANGES(less_equal);
-CHECK_RANGES(greater);
-CHECK_RANGES(greater_equal);
-#undef CHECK_RANGES
+#define asc_stl_lib_test_check_ranges(Name) \
+    static_assert(check_binary<ast::ranges::Name, ast::ranges::Name, std::Name<int>>())
+asc_stl_lib_test_check_ranges(equal_to);
+asc_stl_lib_test_check_ranges(not_equal_to);
+asc_stl_lib_test_check_ranges(less);
+asc_stl_lib_test_check_ranges(less_equal);
+asc_stl_lib_test_check_ranges(greater);
+asc_stl_lib_test_check_ranges(greater_equal);
+#undef asc_stl_lib_test_check_ranges
 
 static_assert(is_transparent<ast::identity>::value);
 static_assert(std::is_same_v<decltype(ast::identity{}(std::declval<const int&>())), const int&>);
 static_assert(std::is_same_v<decltype(ast::identity{}(std::declval<int&&>())), int&&>);
 
-#define CHECK_PLACEHOLDER(N) \
+#define asc_stl_lib_test_check_placeholder(N) \
     static_assert(ast::is_placeholder<std::decay_t<decltype(ast::placeholders::_##N)>>::value == N)
-CHECK_PLACEHOLDER(1);
-CHECK_PLACEHOLDER(2);
-CHECK_PLACEHOLDER(3);
-CHECK_PLACEHOLDER(4);
-CHECK_PLACEHOLDER(5);
-CHECK_PLACEHOLDER(6);
-CHECK_PLACEHOLDER(7);
-CHECK_PLACEHOLDER(8);
-CHECK_PLACEHOLDER(9);
-#undef CHECK_PLACEHOLDER
+asc_stl_lib_test_check_placeholder(1);
+asc_stl_lib_test_check_placeholder(2);
+asc_stl_lib_test_check_placeholder(3);
+asc_stl_lib_test_check_placeholder(4);
+asc_stl_lib_test_check_placeholder(5);
+asc_stl_lib_test_check_placeholder(6);
+asc_stl_lib_test_check_placeholder(7);
+asc_stl_lib_test_check_placeholder(8);
+asc_stl_lib_test_check_placeholder(9);
+#undef asc_stl_lib_test_check_placeholder
 static_assert(ast::is_placeholder<int>::value == 0);
 
 struct accumulator {

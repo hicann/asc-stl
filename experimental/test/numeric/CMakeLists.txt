@@ -44,7 +44,7 @@ if(BUILD_TESTING AND ASC_STL_EXPERIMENTAL_NPU_TESTS)
         target_compile_options(${order_target} PRIVATE
             --asc-aicore-lang --npu-arch=${CMAKE_ASC_ARCHITECTURES} -std=c++17 -O2)
         if(order STREQUAL "bit_first")
-            target_compile_definitions(${order_target} PRIVATE ASC_STL_TEST_BIT_FIRST=1)
+            target_compile_definitions(${order_target} PRIVATE asc_stl_lib_test_bit_first=1)
         endif()
     endforeach()
     add_executable(experimental_numeric_kernel statistics.asc contracts.asc kernel_driver.cpp)

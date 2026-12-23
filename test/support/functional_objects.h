@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_FUNCTIONAL_OBJECTS_H
-#define ASC_STL_TEST_FUNCTIONAL_OBJECTS_H
+#ifndef asc_stl_lib_guard_test_support_functional_objects_h
+#define asc_stl_lib_guard_test_support_functional_objects_h
 
 #include <asc/functional>
 #include <asc/std/type_traits>
@@ -230,4 +230,4 @@ CANN_ASC_STL_API constexpr bool evaluate(unsigned input)
 }
 }  // namespace asc_stl_functional_objects
 
-#endif  // ASC_STL_TEST_FUNCTIONAL_OBJECTS_H
+#endif  // asc_stl_lib_guard_test_support_functional_objects_h

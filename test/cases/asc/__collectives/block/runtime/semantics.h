@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ASC_COLLECTIVES_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_ASC_COLLECTIVES_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_collectives_block_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_collectives_block_runtime_semantics_h
 #include <acl/acl.h>
 #include <asc/collectives>
 void launch_asc_stl_b018_cannsim(unsigned int*, aclrtStream);

@@ -22,7 +22,7 @@
 #include <iostream>
 #include "../../../../../support/hardware_runtime.h"
 #include "launch.h"
-#if defined(ASC_STL_ATOMIC_SIMD)
+#if defined(asc_stl_lib_test_atomic_simd)
 int main()
 {
     asc_stl_test::hardware_runtime runtime;

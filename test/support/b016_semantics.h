@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B016_SEMANTICS_H
-#define ASC_STL_TEST_B016_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b016_semantics_h
+#define asc_stl_lib_guard_test_support_b016_semantics_h
 #include <asc/hierarchy>
 #include <asc/std/__algorithm/search.h>
 #include <asc/std/__charconv/to_chars.h>
@@ -232,4 +232,4 @@ CANN_ASC_STL_API int evaluate_common() noexcept
         evaluate_range_data() + evaluate_device_hierarchy();
 }
 }  // namespace asc_stl_b016_test
-#endif  // ASC_STL_TEST_B016_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b016_semantics_h

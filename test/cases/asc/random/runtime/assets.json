@@ -4,7 +4,6 @@
     "launch.h",
     "main.cpp",
     "semantics.h",
-    "simulation_runtime.h",
     "vectors.h"
   ],
   "cannsim": [

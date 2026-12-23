@@ -24,24 +24,25 @@ namespace {
 
 namespace ast = asc::std;
 
-#define CHECK_SI_RATIO(Name) static_assert(ast::Name::num == std::Name::num && ast::Name::den == std::Name::den)
-CHECK_SI_RATIO(atto);
-CHECK_SI_RATIO(femto);
-CHECK_SI_RATIO(pico);
-CHECK_SI_RATIO(nano);
-CHECK_SI_RATIO(micro);
-CHECK_SI_RATIO(milli);
-CHECK_SI_RATIO(centi);
-CHECK_SI_RATIO(deci);
-CHECK_SI_RATIO(deca);
-CHECK_SI_RATIO(hecto);
-CHECK_SI_RATIO(kilo);
-CHECK_SI_RATIO(mega);
-CHECK_SI_RATIO(giga);
-CHECK_SI_RATIO(tera);
-CHECK_SI_RATIO(peta);
-CHECK_SI_RATIO(exa);
-#undef CHECK_SI_RATIO
+#define asc_stl_lib_test_check_si_ratio(Name) \
+    static_assert(ast::Name::num == std::Name::num && ast::Name::den == std::Name::den)
+asc_stl_lib_test_check_si_ratio(atto);
+asc_stl_lib_test_check_si_ratio(femto);
+asc_stl_lib_test_check_si_ratio(pico);
+asc_stl_lib_test_check_si_ratio(nano);
+asc_stl_lib_test_check_si_ratio(micro);
+asc_stl_lib_test_check_si_ratio(milli);
+asc_stl_lib_test_check_si_ratio(centi);
+asc_stl_lib_test_check_si_ratio(deci);
+asc_stl_lib_test_check_si_ratio(deca);
+asc_stl_lib_test_check_si_ratio(hecto);
+asc_stl_lib_test_check_si_ratio(kilo);
+asc_stl_lib_test_check_si_ratio(mega);
+asc_stl_lib_test_check_si_ratio(giga);
+asc_stl_lib_test_check_si_ratio(tera);
+asc_stl_lib_test_check_si_ratio(peta);
+asc_stl_lib_test_check_si_ratio(exa);
+#undef asc_stl_lib_test_check_si_ratio
 
 template <std::intmax_t A, std::intmax_t B, std::intmax_t C, std::intmax_t D>
 constexpr bool check_ratios()

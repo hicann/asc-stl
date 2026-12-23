@@ -29,7 +29,7 @@ def main():
         sections = {}
         for language in ("17", "20"):
             subprocess.run([compiler, "--asc-aicore-lang", "--npu-arch=dav-3510", f"-std=c++{language}",
-                            "-O2", "-DTEST_MIXED", f"-I{root}/experimental/include", f"-I{root}/include",
+                            "-O2", "-Dasc_stl_lib_test_mixed", f"-I{root}/experimental/include", f"-I{root}/include",
                             "-c", source, "-o", path / f"mixed{language}.o"], check=True)
         for name in ("REFERENCE", "EMPTY", "LENGTH", "ALIGNMENT", "SECOND_OUTPUT",
                      "SAME_OUTPUT", "PARTIAL_OVERLAP"):
@@ -37,7 +37,7 @@ def main():
             obj = path / f"{kind}.o"
             binary = path / f"{name}.bin"
             subprocess.run([compiler, "--asc-aicore-lang", "--cce-aicore-only", "--npu-arch=dav-3510",
-                            "-std=c++17", "-O3", f"-DTEST_{name}", f"-I{root}/experimental/include",
+                            "-std=c++17", "-O3", f"-Dasc_stl_lib_test_{name.lower()}", f"-I{root}/experimental/include",
                             f"-I{root}/include", "-c", source, "-o", obj], check=True)
             subprocess.run([objcopy, "--dump-section", f".text={binary}", obj], check=True)
             # The compiler also emits SIMT VF symbols. Inspect only the AIV entry.

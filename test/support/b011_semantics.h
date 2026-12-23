@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_TEST_SUPPORT_B011_SEMANTICS_H
-#define CANN_ASC_STL_TEST_SUPPORT_B011_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b011_semantics_h
+#define asc_stl_lib_guard_test_support_b011_semantics_h
 
 #include <asc/__execution/status.h>
 #include <asc/memory>
@@ -256,4 +256,4 @@ CANN_ASC_STL_API int evaluate_runtime() noexcept
 
 }  // namespace asc_stl_b011_test
 
-#endif  // CANN_ASC_STL_TEST_SUPPORT_B011_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b011_semantics_h

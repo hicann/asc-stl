@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_EXAMPLES_ACL_CLEANUP_H
-#define ASC_STL_EXAMPLES_ACL_CLEANUP_H
+#ifndef asc_stl_lib_guard_examples_common_acl_cleanup_h
+#define asc_stl_lib_guard_examples_common_acl_cleanup_h
 
 #include <acl/acl.h>
 #include <cstdio>
@@ -46,4 +46,4 @@ inline bool finish_device_example(
     return passed;
 }
 
-#endif  // ASC_STL_EXAMPLES_ACL_CLEANUP_H
+#endif  // asc_stl_lib_guard_examples_common_acl_cleanup_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_FIXED_SEQUENCE_H
-#define ASC_STL_TEST_FIXED_SEQUENCE_H
+#ifndef asc_stl_lib_guard_test_support_fixed_sequence_h
+#define asc_stl_lib_guard_test_support_fixed_sequence_h
 
 #include <asc/__config>
 
@@ -96,4 +96,4 @@ private:
 };
 }  // namespace asc_stl_test
 
-#endif  // ASC_STL_TEST_FIXED_SEQUENCE_H
+#endif  // asc_stl_lib_guard_test_support_fixed_sequence_h

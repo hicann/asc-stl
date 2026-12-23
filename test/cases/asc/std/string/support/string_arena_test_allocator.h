@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STRING_ARENA_TEST_ALLOCATOR_H
-#define ASC_STL_TEST_STRING_ARENA_TEST_ALLOCATOR_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_string_support_string_arena_test_allocator_h
+#define asc_stl_lib_guard_test_cases_asc_std_string_support_string_arena_test_allocator_h
 
 #include <asc/__config>
 
@@ -53,4 +53,4 @@ struct inline_arena_allocator {
 
 }  // namespace asc_stl_string_arena_test
 
-#endif  // ASC_STL_TEST_STRING_ARENA_TEST_ALLOCATOR_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_string_support_string_arena_test_allocator_h

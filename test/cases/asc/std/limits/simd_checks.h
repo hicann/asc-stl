@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_LIMITS_SIMD_CHECKS_H
-#define ASC_STL_TEST_LIMITS_SIMD_CHECKS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_limits_simd_checks_h
+#define asc_stl_lib_guard_test_cases_asc_std_limits_simd_checks_h
 
 #include <asc/std/limits>
 
@@ -33,4 +33,4 @@ CANN_ASC_STL_API int check([[maybe_unused]] int seed)
 }
 }  // namespace asc_stl_test_limits
 
-#endif  // ASC_STL_TEST_LIMITS_SIMD_CHECKS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_limits_simd_checks_h

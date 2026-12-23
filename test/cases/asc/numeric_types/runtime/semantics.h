@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NUMERIC_TYPES_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_NUMERIC_TYPES_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_numeric_types_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_numeric_types_runtime_semantics_h
 
 #include "../../../../support/numeric_types_semantics.h"
 #include "launch.h"
@@ -98,4 +98,4 @@ CANN_ASC_STL_API unsigned invariants(numeric_parameters p, unsigned lane)
 
 }  // namespace numeric_types_runtime
 
-#endif  // ASC_STL_TEST_NUMERIC_TYPES_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_numeric_types_runtime_semantics_h

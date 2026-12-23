@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_TENSOR_DESCRIPTOR_BOUNDARIES_H
-#define ASC_STL_TEST_TENSOR_DESCRIPTOR_BOUNDARIES_H
+#ifndef asc_stl_lib_guard_test_support_tensor_descriptor_boundaries_h
+#define asc_stl_lib_guard_test_support_tensor_descriptor_boundaries_h
 
 #include <asc/tensor_copy>
 
@@ -66,4 +66,4 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate(unsigned in
 
 }  // namespace asc_stl_tensor_descriptor_test
 
-#endif  // ASC_STL_TEST_TENSOR_DESCRIPTOR_BOUNDARIES_H
+#endif  // asc_stl_lib_guard_test_support_tensor_descriptor_boundaries_h

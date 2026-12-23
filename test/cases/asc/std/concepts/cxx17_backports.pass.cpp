@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#if defined(ASC_STL_FOUNDATION_ITERATOR_FIRST)
+#if defined(asc_stl_lib_test_foundation_iterator_first)
 #include <asc/std/__iterator/iter_swap.h>
 #include <asc/std/__algorithm/iter_swap.h>
 #else

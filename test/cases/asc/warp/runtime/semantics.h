@@ -15,13 +15,13 @@
  */
 
 /* Copyright 2026 湖北多样性算力应用创新研究院 */
-#ifndef ASC_STL_TEST_ASC_WARP_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_ASC_WARP_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_warp_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_warp_runtime_semantics_h
 #include <asc/std/atomic>
 #include <asc/warp>
 #include <acl/acl.h>
-#ifndef ASC_STL_ATOMIC_VISIBILITY_ROUNDS
-#define ASC_STL_ATOMIC_VISIBILITY_ROUNDS 256
+#ifndef asc_stl_lib_test_atomic_visibility_rounds
+#define asc_stl_lib_test_atomic_visibility_rounds 256
 #endif
 void launch_asc_stl_b017_cannsim(int*, aclrtStream);
 void launch_asc_stl_b017(int*, aclrtStream);
@@ -85,7 +85,7 @@ CANN_ASC_STL_SIMT_API void evaluate_message_passing(OutputPointer output)
 {
     if (threadIdx.x != 0U)
         return;
-    constexpr unsigned int rounds = ASC_STL_ATOMIC_VISIBILITY_ROUNDS;
+    constexpr unsigned int rounds = asc_stl_lib_test_atomic_visibility_rounds;
     constexpr unsigned int spin_limit = 10000000U;
     asc::std::atomic_ref<int> published(output[4]);
     asc::std::atomic_ref<int> acknowledged(output[5]);
@@ -122,4 +122,4 @@ CANN_ASC_STL_SIMT_API void evaluate_message_passing(OutputPointer output)
 #endif
 }  // namespace asc_stl_b017_runtime
 #endif
-#endif  // ASC_STL_TEST_ASC_WARP_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_warp_runtime_semantics_h

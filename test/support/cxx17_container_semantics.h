@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CXX17_CONTAINER_SEMANTICS_H
-#define ASC_STL_TEST_CXX17_CONTAINER_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_cxx17_container_semantics_h
+#define asc_stl_lib_guard_test_support_cxx17_container_semantics_h
 
 #include <asc/std/__memory/allocate_at_least.h>
 #include <asc/std/__memory/pointer_traits.h>
@@ -369,4 +369,4 @@ CANN_ASC_STL_API int evaluate()
 
 }  // namespace asc_stl_cxx17_container_test
 
-#endif  // ASC_STL_TEST_CXX17_CONTAINER_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_cxx17_container_semantics_h

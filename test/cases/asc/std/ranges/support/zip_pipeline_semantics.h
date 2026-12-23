@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_ZIP_PIPELINE_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_ZIP_PIPELINE_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_ranges_support_zip_pipeline_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_ranges_support_zip_pipeline_semantics_h
 
 #include <asc/std/algorithm>
 #include <asc/std/ranges>
@@ -85,4 +85,4 @@ CANN_ASC_STL_API constexpr int evaluate()
 }
 }  // namespace asc_stl_zip_pipeline_test
 
-#endif  // ASC_STL_TEST_SUPPORT_ZIP_PIPELINE_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_ranges_support_zip_pipeline_semantics_h

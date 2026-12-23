@@ -21,7 +21,7 @@
 #include "../../../../../../support/hardware_runtime.h"
 #include "launch.h"
 
-#if defined(ASC_STL_B024_SIMD)
+#if defined(asc_stl_lib_test_b024_simd)
 
 #else
 
@@ -46,7 +46,7 @@ int main()
     const size_t bytes = sizeof(host_input);
     bool passed = runtime.initialize(nullptr) == ACL_SUCCESS && runtime.set_device(0) == ACL_SUCCESS &&
         aclrtCreateStream(&stream) == ACL_SUCCESS;
-#if defined(ASC_STL_B024_SIMD)
+#if defined(asc_stl_lib_test_b024_simd)
     passed = passed && aclrtMalloc(reinterpret_cast<void**>(&input), bytes, ACL_MEM_MALLOC_HUGE_FIRST) == ACL_SUCCESS &&
         aclrtMalloc(reinterpret_cast<void**>(&output), bytes, ACL_MEM_MALLOC_HUGE_FIRST) == ACL_SUCCESS &&
         aclrtMemcpy(input, bytes, host_input, bytes, ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
@@ -59,7 +59,7 @@ int main()
         aclrtMemcpy(device_cursor, sizeof(cursor), &cursor, sizeof(cursor), ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
 #endif
     if (passed && runtime.ready()) {
-#if defined(ASC_STL_B024_SIMD)
+#if defined(asc_stl_lib_test_b024_simd)
         launch_asc_stl_b024_simd(output, input, stream);
         passed = runtime.synchronize(stream) == ACL_SUCCESS &&
             aclrtMemcpy(host_output, bytes, output, bytes, ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;

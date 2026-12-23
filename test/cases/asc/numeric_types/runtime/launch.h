@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NUMERIC_TYPES_LAUNCH_H
-#define ASC_STL_TEST_NUMERIC_TYPES_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_cases_asc_numeric_types_runtime_launch_h
+#define asc_stl_lib_guard_test_cases_asc_numeric_types_runtime_launch_h
 
 #include <asc/numeric_types>
 #include <cstdint>
@@ -47,4 +47,4 @@ asc::float16 numeric_types_host_prepare(float input);
 void launch_numeric_types(
     std::uint32_t* output, const std::uint32_t* records, unsigned count, numeric_parameters parameters, void* stream);
 
-#endif  // ASC_STL_TEST_NUMERIC_TYPES_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_cases_asc_numeric_types_runtime_launch_h

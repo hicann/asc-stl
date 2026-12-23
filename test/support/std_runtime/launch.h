@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STD_RUNTIME_LAUNCH_H
-#define ASC_STL_TEST_STD_RUNTIME_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_support_std_runtime_launch_h
+#define asc_stl_lib_guard_test_support_std_runtime_launch_h
 
 inline constexpr unsigned workspace_stride = 16384;
 void launch_checks(int* output, unsigned char* workspace, unsigned first, unsigned count, int seed, void* stream);
 
-#endif  // ASC_STL_TEST_STD_RUNTIME_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_support_std_runtime_launch_h

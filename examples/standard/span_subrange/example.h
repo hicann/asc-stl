@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_EXAMPLES_SPAN_SUBRANGE_H
-#define ASC_STL_EXAMPLES_SPAN_SUBRANGE_H
+#ifndef asc_stl_lib_guard_examples_standard_span_subrange_example_h
+#define asc_stl_lib_guard_examples_standard_span_subrange_example_h
 
 #include <asc/std/span>
 
@@ -45,4 +45,4 @@ CANN_ASC_STL_API Result evaluate(const Input& input)
 
 }  // namespace example
 
-#endif  // ASC_STL_EXAMPLES_SPAN_SUBRANGE_H
+#endif  // asc_stl_lib_guard_examples_standard_span_subrange_example_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ATOMIC_RUNTIME_VALUE_BOUNDARIES_H
-#define ASC_STL_TEST_ATOMIC_RUNTIME_VALUE_BOUNDARIES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_value_boundaries_h
+#define asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_value_boundaries_h
 
 #include <asc/std/atomic>
 #include <asc/std/new>
@@ -117,4 +117,4 @@ CANN_ASC_STL_HOST_SIMT_API int check(void* slot, int seed)
 #endif
 }  // namespace asc_stl_test_atomic::value_boundaries
 
-#endif  // ASC_STL_TEST_ATOMIC_RUNTIME_VALUE_BOUNDARIES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_value_boundaries_h

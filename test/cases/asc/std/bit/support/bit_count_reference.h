@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_BIT_COUNT_REFERENCE_H
-#define ASC_STL_TEST_BIT_COUNT_REFERENCE_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_bit_support_bit_count_reference_h
+#define asc_stl_lib_guard_test_cases_asc_std_bit_support_bit_count_reference_h
 
 #include <cstdint>
 #include <limits>
@@ -102,4 +102,4 @@ inline unsigned int runtime_failures(const unsigned int* words)
 
 }  // namespace asc_stl_bit_count_test
 
-#endif  // ASC_STL_TEST_BIT_COUNT_REFERENCE_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_bit_support_bit_count_reference_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_BIT_COUNT_SEMANTICS_H
-#define ASC_STL_TEST_BIT_COUNT_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_bit_support_bit_count_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_bit_support_bit_count_semantics_h
 
 #include <asc/std/bit>
 
@@ -61,4 +61,4 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_runtime(Poi
 
 }  // namespace asc_stl_bit_count_test
 
-#endif  // ASC_STL_TEST_BIT_COUNT_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_bit_support_bit_count_semantics_h

@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-#if defined(ASC_STL_W08_SIMT)
+#if defined(asc_stl_lib_test_w08_simt)
 #include <simt_api/device_sync_functions.h>
 #endif
 
 #include "../semantics.h"
 
-#if defined(ASC_STL_W08_SIMT)
+#if defined(asc_stl_lib_test_w08_simt)
 __global__ void asc_stl_w08_cannsim_kernel(unsigned int* result)
 {
     asc_stl_w08_runtime::evaluate_simt(result, 4);

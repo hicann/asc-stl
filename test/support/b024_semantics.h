@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B024_SEMANTICS_H
-#define ASC_STL_TEST_B024_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b024_semantics_h
+#define asc_stl_lib_guard_test_support_b024_semantics_h
 
 #include <asc/pipeline>
 #include <asc/std/__algorithm/for_each_n.h>
@@ -793,4 +793,4 @@ CANN_ASC_STL_API int* asc_stl_b024_test::values_data()
     return shared_values;
 }
 
-#endif  // ASC_STL_TEST_B024_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b024_semantics_h

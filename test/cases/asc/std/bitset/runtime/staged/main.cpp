@@ -25,23 +25,23 @@
 #include "stage_api.h"
 #include "types.h"
 
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
 #include "../../../../../../support/hardware_runtime.h"
 #endif
 
 namespace {
 enum : unsigned {
     stage_count = 0
-#define ASC_STL_B027_STAGE(name) +1
+#define asc_stl_lib_test_b027_stage(name) +1
 #include "stage_table.def"
-#undef ASC_STL_B027_STAGE
+#undef asc_stl_lib_test_b027_stage
 };
 
 class runtime_adapter {
 public:
     aclError initialize()
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.initialize(nullptr);
 #else
         return aclInit(nullptr);
@@ -49,7 +49,7 @@ public:
     }
     aclError set_device()
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.set_device(0);
 #else
         return aclrtSetDevice(0);
@@ -57,7 +57,7 @@ public:
     }
     bool ready()
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.ready();
 #else
         return true;
@@ -65,7 +65,7 @@ public:
     }
     aclError synchronize(aclrtStream stream)
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.synchronize(stream);
 #else
         return aclrtSynchronizeStream(stream);
@@ -73,7 +73,7 @@ public:
     }
     aclError free_device(void* pointer)
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.free_device(pointer);
 #else
         return aclrtFree(pointer);
@@ -81,7 +81,7 @@ public:
     }
     aclError destroy_stream(aclrtStream stream)
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.destroy_stream(stream);
 #else
         return aclrtDestroyStream(stream);
@@ -89,7 +89,7 @@ public:
     }
     aclError reset_device(bool selected)
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         (void)selected;
         return protected_.reset_device(0);
 #else
@@ -98,7 +98,7 @@ public:
     }
     aclError finalize()
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.finalize();
 #else
         return aclFinalize();
@@ -106,7 +106,7 @@ public:
     }
     bool finish(bool passed)
     {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
         return protected_.finish(passed) == 0;
 #else
         return passed;
@@ -114,7 +114,7 @@ public:
     }
 
 private:
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
     asc_stl_test::hardware_runtime protected_;
 #endif
 };
@@ -157,9 +157,9 @@ struct staged_context {
     using state_type = asc_stl_b027_staged::storage;
     using string_type = asc_stl_b027_staged::string_type;
     std::array<module, stage_count> modules{{
-#define ASC_STL_B027_STAGE(name) {#name, "libasc_stl_b027_" #name "_module.so", "asc_stl_b027_launch_" #name},
+#define asc_stl_lib_test_b027_stage(name) {#name, "libasc_stl_b027_" #name "_module.so", "asc_stl_b027_launch_" #name},
 #include "stage_table.def"  // NOLINT(build/include)
-#undef ASC_STL_B027_STAGE
+#undef asc_stl_lib_test_b027_stage
     }};
     runtime_adapter runtime;
     bool passed = true;
@@ -180,7 +180,7 @@ struct staged_context {
     bool load_modules()
     {
         for (auto& item : modules) {
-            const std::string path = std::string(ASC_STL_B027_MODULE_DIR) + "/" + item.file;
+            const std::string path = std::string(asc_stl_lib_test_b027_module_dir) + "/" + item.file;
             item.handle = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
             if (!item.handle) {
                 const char* error = dlerror();
@@ -376,7 +376,7 @@ struct staged_context {
             std::_Exit(1);
         }
         if (passed && completed == stage_count && cleanup && !pending) {
-#if ASC_STL_B027_HARDWARE
+#if asc_stl_lib_test_b027_hardware
             std::cout << "ASC_STL_B027_HARDWARE_PASS" << std::endl;
 #else
             std::cout << "ASC_STL_B027_CANNSIM_PASS" << std::endl;

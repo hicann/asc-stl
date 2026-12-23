@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CMATH_TRIG_GOLDENS_H
-#define ASC_STL_TEST_CMATH_TRIG_GOLDENS_H
+#ifndef asc_stl_lib_guard_test_support_cmath_trig_goldens_h
+#define asc_stl_lib_guard_test_support_cmath_trig_goldens_h
 
 // Host-only data: 150-digit decimal Chudnovsky/Taylor reference, rounded to float.
 namespace asc_stl_cmath_test {
@@ -46,4 +46,4 @@ inline constexpr float trig_goldens[][3] = {
 };
 }  // namespace asc_stl_cmath_test
 
-#endif  // ASC_STL_TEST_CMATH_TRIG_GOLDENS_H
+#endif  // asc_stl_lib_guard_test_support_cmath_trig_goldens_h

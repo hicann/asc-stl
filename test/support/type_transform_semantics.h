@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_TYPE_TRANSFORM_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_TYPE_TRANSFORM_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_type_transform_semantics_h
+#define asc_stl_lib_guard_test_support_type_transform_semantics_h
 
 #include <asc/std/__floating_point/properties.h>
 #include <asc/std/__floating_point/traits.h>

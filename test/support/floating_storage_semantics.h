@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_FLOATING_STORAGE_SEMANTICS_H
-#define ASC_STL_TEST_FLOATING_STORAGE_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_floating_storage_semantics_h
+#define asc_stl_lib_guard_test_support_floating_storage_semantics_h
 
 #include <asc/std/cmath>
 #include <asc/std/type_traits>
@@ -170,4 +170,4 @@ CANN_ASC_STL_DEVICE_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned evaluate()
 
 }  // namespace asc_stl_floating_storage_test
 
-#endif  // ASC_STL_TEST_FLOATING_STORAGE_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_floating_storage_semantics_h

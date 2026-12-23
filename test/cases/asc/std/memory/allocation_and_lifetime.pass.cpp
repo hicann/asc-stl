@@ -150,21 +150,21 @@ struct bare_allocator {
 };
 using bare_scoped = ast::scoped_allocator_adaptor<bare_allocator<int>>;
 
-#define CHECK_ABSENT_ALIAS(Name)                                             \
+#define asc_stl_lib_test_check_absent_alias(Name)                            \
     template <class T, class = void>                                         \
     struct has_##Name : std::false_type {};                                  \
     template <class T>                                                       \
     struct has_##Name<T, std::void_t<typename T::Name>> : std::true_type {}; \
     static_assert(!has_##Name<bare_scoped>::value)
-CHECK_ABSENT_ALIAS(const_pointer);
-CHECK_ABSENT_ALIAS(const_void_pointer);
-CHECK_ABSENT_ALIAS(void_pointer);
-CHECK_ABSENT_ALIAS(outer_traits);
-CHECK_ABSENT_ALIAS(is_always_equal);
-CHECK_ABSENT_ALIAS(propagate_on_container_copy_assignment);
-CHECK_ABSENT_ALIAS(propagate_on_container_move_assignment);
-CHECK_ABSENT_ALIAS(propagate_on_container_swap);
-#undef CHECK_ABSENT_ALIAS
+asc_stl_lib_test_check_absent_alias(const_pointer);
+asc_stl_lib_test_check_absent_alias(const_void_pointer);
+asc_stl_lib_test_check_absent_alias(void_pointer);
+asc_stl_lib_test_check_absent_alias(outer_traits);
+asc_stl_lib_test_check_absent_alias(is_always_equal);
+asc_stl_lib_test_check_absent_alias(propagate_on_container_copy_assignment);
+asc_stl_lib_test_check_absent_alias(propagate_on_container_move_assignment);
+asc_stl_lib_test_check_absent_alias(propagate_on_container_swap);
+#undef asc_stl_lib_test_check_absent_alias
 
 template <class Policy, class = void>
 struct has_member_allocate_at_least : std::false_type {};

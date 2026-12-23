@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANGES_RUNTIME_CONFIG_H
-#define ASC_STL_TEST_RANGES_RUNTIME_CONFIG_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_ranges_copy_runtime_config_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_ranges_copy_runtime_config_h
 namespace asc_stl_ranges_runtime {
 inline constexpr int storage_length = 1024;
 inline constexpr int path_length = 384;
@@ -23,10 +23,10 @@ inline constexpr int result_count = path_length * 2;
 inline constexpr int poison = 1111;
 inline constexpr int lengths[] = {0, 1, 2, 3, 4, 7, 16, 32};
 inline constexpr int all_case_count = sizeof(lengths) / sizeof(lengths[0]);
-#ifdef ASC_STL_RANGES_CANNSIM_SHARD
-static_assert(ASC_STL_RANGES_CANNSIM_SHARD == 0 || ASC_STL_RANGES_CANNSIM_SHARD == 1);
-inline constexpr int case_begin = ASC_STL_RANGES_CANNSIM_SHARD == 0 ? 0 : all_case_count / 2;
-inline constexpr int case_end = ASC_STL_RANGES_CANNSIM_SHARD == 0 ? all_case_count / 2 : all_case_count;
+#ifdef asc_stl_lib_test_ranges_cannsim_shard
+static_assert(asc_stl_lib_test_ranges_cannsim_shard == 0 || asc_stl_lib_test_ranges_cannsim_shard == 1);
+inline constexpr int case_begin = asc_stl_lib_test_ranges_cannsim_shard == 0 ? 0 : all_case_count / 2;
+inline constexpr int case_end = asc_stl_lib_test_ranges_cannsim_shard == 0 ? all_case_count / 2 : all_case_count;
 #else
 inline constexpr int case_begin = 0;
 inline constexpr int case_end = all_case_count;
@@ -42,4 +42,4 @@ inline constexpr int projection_contains_key = 2;
 inline constexpr int swap_left = 5;
 inline constexpr int swap_right = 9;
 }  // namespace asc_stl_ranges_runtime
-#endif  // ASC_STL_TEST_RANGES_RUNTIME_CONFIG_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_ranges_copy_runtime_config_h

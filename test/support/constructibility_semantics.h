@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CONSTRUCTIBILITY_SEMANTICS_H
-#define ASC_STL_TEST_CONSTRUCTIBILITY_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_constructibility_semantics_h
+#define asc_stl_lib_guard_test_support_constructibility_semantics_h
 
 #include <asc/std/__bit/bit_cast.h>
 #include <asc/std/__floating_point/storage.h>
@@ -300,4 +300,4 @@ CANN_ASC_STL_API constexpr int evaluate() noexcept
 
 }  // namespace asc_stl_constructibility_test
 
-#endif  // ASC_STL_TEST_CONSTRUCTIBILITY_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_constructibility_semantics_h

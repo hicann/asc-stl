@@ -42,7 +42,7 @@ int main()
         aclrtMemcpy(input, sizeof(host_input), host_input, sizeof(host_input), ACL_MEMCPY_HOST_TO_DEVICE) ==
             ACL_SUCCESS;
     if (passed && runtime.ready()) {
-#if defined(ASC_STL_B026_SIMD)
+#if defined(asc_stl_lib_test_b026_simd)
         launch_asc_stl_b026_tensor_copy_simd(output, input, stream);
         std::uint32_t host_output[kOutputElements] = {};
         passed = runtime.synchronize(stream) == ACL_SUCCESS &&

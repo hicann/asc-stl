@@ -33,7 +33,7 @@ set(common_includes
 add_executable(asc_stl_source_location_simd kernel_simd.asc main.cpp)
 set_target_properties(asc_stl_source_location_simd PROPERTIES LINKER_LANGUAGE ASC)
 target_compile_features(asc_stl_source_location_simd PRIVATE cxx_std_${ASC_STL_CXX_STANDARD})
-target_compile_definitions(asc_stl_source_location_simd PRIVATE ASC_STL_SOURCE_LOCATION_SIMD=1)
+target_compile_definitions(asc_stl_source_location_simd PRIVATE asc_stl_lib_test_source_location_simd=1)
 target_compile_options(
     asc_stl_source_location_simd
     PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} -std=c++${ASC_STL_CXX_STANDARD} -Werror>)

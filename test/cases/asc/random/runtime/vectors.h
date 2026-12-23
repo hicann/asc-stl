@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANDOM_VECTORS_H
-#define ASC_STL_TEST_RANDOM_VECTORS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_random_runtime_vectors_h
+#define asc_stl_lib_guard_test_cases_asc_random_runtime_vectors_h
 
 #include <cstdint>
 
@@ -83,4 +83,4 @@ inline constexpr random_vector random_vectors[] = {
     {18446744073709551615ULL, 18446744073709551615ULL, 17877028671460947350ULL, 3675706461905007453ULL},
 };
 
-#endif  // ASC_STL_TEST_RANDOM_VECTORS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_random_runtime_vectors_h

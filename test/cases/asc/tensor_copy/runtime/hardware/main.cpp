@@ -20,7 +20,7 @@
 #include "../../../../../support/hardware_runtime.h"
 #include "launch.h"
 
-#if defined(ASC_STL_W08_SIMT)
+#if defined(asc_stl_lib_test_w08_simt)
 
 #else
 
@@ -34,7 +34,7 @@ int main()
     unsigned int initial[kWords]{};
     for (unsigned int index = 0; index < 24; ++index)
         input[index] = index + 1;
-#if defined(ASC_STL_W08_SIMT)
+#if defined(asc_stl_lib_test_w08_simt)
     *reinterpret_cast<std::int64_t*>(&initial[8]) = 0;
     *reinterpret_cast<std::int64_t*>(&initial[12]) = 4;
 #endif
@@ -51,7 +51,7 @@ int main()
         aclrtMemcpy(device_input, sizeof(input), input, sizeof(input), ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
     unsigned int result[kWords]{};
     if (passed && runtime.ready()) {
-#if defined(ASC_STL_W08_SIMT)
+#if defined(asc_stl_lib_test_w08_simt)
         launch_asc_stl_w08_simt(device_result, device_input, stream);
 #else
         launch_asc_stl_w08_simd(device_result, device_input, stream);
@@ -60,7 +60,7 @@ int main()
             aclrtMemcpy(result, sizeof(result), device_result, sizeof(result), ACL_MEMCPY_DEVICE_TO_HOST) ==
                 ACL_SUCCESS;
     }
-#if defined(ASC_STL_W08_SIMT)
+#if defined(asc_stl_lib_test_w08_simt)
     passed = passed && result[0] == 4 && result[1] == 0 && result[2] == 0 && result[61] == 0;
 #else
     const unsigned int expected[24] = {0, 1, 2, 3, 4, 5, 0, 0, 0, 9, 10, 11, 12, 13, 0, 0, 0, 17, 18, 19, 20, 21, 0, 0};

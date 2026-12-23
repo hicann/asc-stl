@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CSTDALIGN_AVAILABILITY_H
-#define ASC_STL_TEST_CSTDALIGN_AVAILABILITY_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_cstdalign_availability_h
+#define asc_stl_lib_guard_test_cases_asc_std_cstdalign_availability_h
 
 #include <asc/std/cstdalign>
 
@@ -25,4 +25,4 @@ static_assert(__alignas_is_defined == 1);
 #error "The C++17 compatibility macro was removed in C++20"
 #endif
 
-#endif  // ASC_STL_TEST_CSTDALIGN_AVAILABILITY_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_cstdalign_availability_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B014_SEMANTICS_H
-#define ASC_STL_TEST_B014_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b014_semantics_h
+#define asc_stl_lib_guard_test_support_b014_semantics_h
 
 #include <asc/__execution/policy.h>
 #include <asc/__execution/requirements.h>
@@ -93,4 +93,4 @@ CANN_ASC_STL_API int evaluate_common() noexcept
 
 }  // namespace asc_stl_b014_test
 
-#endif  // ASC_STL_TEST_B014_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b014_semantics_h

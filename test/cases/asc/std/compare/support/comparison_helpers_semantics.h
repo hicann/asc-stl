@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_COMPARISON_HELPERS_SEMANTICS_H
-#define ASC_STL_TEST_COMPARISON_HELPERS_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_compare_support_comparison_helpers_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_compare_support_comparison_helpers_semantics_h
 
 #include <asc/std/compare>
 
@@ -71,4 +71,4 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE evaluation evaluate(InputPointer 
 
 }  // namespace asc_stl_comparison_helpers_test
 
-#endif  // ASC_STL_TEST_COMPARISON_HELPERS_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_compare_support_comparison_helpers_semantics_h

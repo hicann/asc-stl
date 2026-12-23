@@ -49,7 +49,7 @@ int main()
                 ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
     }
     if (passed && runtime.ready()) {
-#if defined(ASC_STL_B026_SIMD)
+#if defined(asc_stl_lib_test_b026_simd)
         launch_asc_stl_b026_work_queue_simd(visits, cursor, stream);
         if (runtime.ready())
             launch_asc_stl_b026_work_queue_boundary_simd(boundary_result, boundary_cursor, stream);

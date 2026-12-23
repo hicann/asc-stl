@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_EXAMPLES_STANDARD_DEVICE_H
-#define ASC_STL_EXAMPLES_STANDARD_DEVICE_H
+#ifndef asc_stl_lib_guard_examples_common_standard_device_h
+#define asc_stl_lib_guard_examples_common_standard_device_h
 
 #include <acl/acl.h>
 
@@ -28,4 +28,4 @@ struct DeviceOutput {
 
 void launch_standard_example(const example::Input* input, DeviceOutput* output, aclrtStream stream);
 
-#endif  // ASC_STL_EXAMPLES_STANDARD_DEVICE_H
+#endif  // asc_stl_lib_guard_examples_common_standard_device_h

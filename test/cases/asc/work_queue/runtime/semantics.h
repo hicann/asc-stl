@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef ASC_STL_TEST_ASC_WORK_QUEUE_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_ASC_WORK_QUEUE_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_work_queue_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_work_queue_runtime_semantics_h
 
 #include <asc/atomic>
 #include <asc/hierarchy>
@@ -89,4 +89,4 @@ CANN_ASC_STL_API void evaluate_uint64_boundary(ResultPointer result, CursorPoint
 
 }  // namespace asc_stl_work_queue_runtime
 
-#endif  // ASC_STL_TEST_ASC_WORK_QUEUE_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_work_queue_runtime_semantics_h

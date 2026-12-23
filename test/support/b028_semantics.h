@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B028_SEMANTICS_H
-#define ASC_STL_TEST_B028_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b028_semantics_h
+#define asc_stl_lib_guard_test_support_b028_semantics_h
 
 #include <asc/std/__bit/byteswap.h>
 #include <asc/std/__cerrno/portable_constants.h>
@@ -255,4 +255,4 @@ CANN_ASC_STL_API int evaluate_device(StoragePointer storage, __SIZE_TYPE__ capac
 
 }  // namespace asc_stl_b028_test
 
-#endif  // ASC_STL_TEST_B028_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b028_semantics_h

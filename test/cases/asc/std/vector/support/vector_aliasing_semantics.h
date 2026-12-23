@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_VECTOR_ALIASING_SEMANTICS_H
-#define ASC_STL_TEST_VECTOR_ALIASING_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_vector_support_vector_aliasing_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_vector_support_vector_aliasing_semantics_h
 
 #include <asc/std/vector>
 
@@ -135,4 +135,4 @@ CANN_ASC_STL_API int evaluate()
 
 }  // namespace asc_stl_vector_aliasing_test
 
-#endif  // ASC_STL_TEST_VECTOR_ALIASING_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_vector_support_vector_aliasing_semantics_h

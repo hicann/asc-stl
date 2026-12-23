@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_CHRONO_TEST_FLOATING_REP_SEMANTICS_H
-#define ASC_STL_CHRONO_TEST_FLOATING_REP_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_chrono_support_floating_rep_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_chrono_support_floating_rep_semantics_h
 
 #include <asc/std/chrono>
 #include <asc/std/type_traits>
@@ -59,4 +59,4 @@ CANN_ASC_STL_API int evaluate_custom_floating_rep()
 
 }  // namespace asc_stl_chrono_trait_test
 
-#endif  // ASC_STL_CHRONO_TEST_FLOATING_REP_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_chrono_support_floating_rep_semantics_h

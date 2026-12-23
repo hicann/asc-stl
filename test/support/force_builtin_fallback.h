@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef ASC_STL_TEST_SUPPORT_FORCE_BUILTIN_FALLBACK_H
-#define ASC_STL_TEST_SUPPORT_FORCE_BUILTIN_FALLBACK_H
+#ifndef asc_stl_lib_guard_test_support_force_builtin_fallback_h
+#define asc_stl_lib_guard_test_support_force_builtin_fallback_h
 
 #if defined(__clang__)
 #pragma clang system_header
@@ -29,4 +29,4 @@
 #undef __has_builtin
 #endif
 
-#endif  // ASC_STL_TEST_SUPPORT_FORCE_BUILTIN_FALLBACK_H
+#endif  // asc_stl_lib_guard_test_support_force_builtin_fallback_h

@@ -72,7 +72,7 @@ int main()
         aclrtMemcpy(device_input, sizeof(host_input), host_input, sizeof(host_input), ACL_MEMCPY_HOST_TO_DEVICE) ==
             ACL_SUCCESS;
     if (passed && runtime.ready()) {
-#if ASC_STL_B019_simt
+#if asc_stl_lib_test_b019_simt
         submission_status = launch_asc_stl_b019_simt(device_input, device_output, workspace, stream, &callback_count);
 #else
         submission_status = launch_asc_stl_b019_simd(device_input, device_output, workspace, stream, &callback_count);

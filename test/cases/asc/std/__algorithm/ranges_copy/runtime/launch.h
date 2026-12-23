@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANGES_RUNTIME_LAUNCH_H
-#define ASC_STL_TEST_RANGES_RUNTIME_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_ranges_copy_runtime_launch_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_ranges_copy_runtime_launch_h
 #include <acl/acl.h>
 void launch_ranges(aclrtStream stream, int* values, int* output);
-#endif  // ASC_STL_TEST_RANGES_RUNTIME_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_ranges_copy_runtime_launch_h

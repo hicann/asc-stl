@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_FOUNDATION_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_FOUNDATION_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_cstring_memcpy_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_cstring_memcpy_runtime_semantics_h
 #include <asc/std/__bit/bit_cast.h>
 #include <asc/std/__cstring/memcpy.h>
 #include <asc/std/__cstring/memset.h>

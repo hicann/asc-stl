@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANDOM_LAUNCH_H
-#define ASC_STL_TEST_RANDOM_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_cases_asc_random_runtime_launch_h
+#define asc_stl_lib_guard_test_cases_asc_random_runtime_launch_h
 
 #include <cstdint>
 
@@ -23,4 +23,4 @@ inline constexpr unsigned random_lanes = 32;
 inline constexpr unsigned random_output_stride = 128;  // Isolate scalar GM cache-line writers.
 void launch_random(std::uint64_t* output, const std::uint64_t* records, unsigned count, void* stream);
 
-#endif  // ASC_STL_TEST_RANDOM_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_cases_asc_random_runtime_launch_h

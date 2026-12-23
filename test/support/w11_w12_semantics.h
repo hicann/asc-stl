@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_W11_W12_SEMANTICS_H
-#define ASC_STL_TEST_W11_W12_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_w11_w12_semantics_h
+#define asc_stl_lib_guard_test_support_w11_w12_semantics_h
 
 #include <asc/__detail/attributes.h>
 #include <asc/argument>
@@ -87,7 +87,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_foundation(
 {
     unsigned int failures = 0;
     asc::pcg64 engine;  // NOLINT(build/include_what_you_use)
-#if defined(ASC_STL_W08_HARDWARE)
+#if defined(asc_stl_lib_test_w08_hardware)
     engine.discard(9999);
     const unsigned long long random_value = engine();
     failures += random_value != 11135645891219275043ULL;
@@ -211,4 +211,4 @@ CANN_ASC_STL_API unsigned int evaluate(ResultPointer result)
 
 }  // namespace asc_stl_w11_w12_test
 
-#endif  // ASC_STL_TEST_W11_W12_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_w11_w12_semantics_h

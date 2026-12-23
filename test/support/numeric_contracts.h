@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_NUMERIC_CONTRACTS_H
-#define ASC_STL_TEST_SUPPORT_NUMERIC_CONTRACTS_H
+#ifndef asc_stl_lib_guard_test_support_numeric_contracts_h
+#define asc_stl_lib_guard_test_support_numeric_contracts_h
 
 #include <asc/numeric>
 #include <asc/std/type_traits>
@@ -236,4 +236,4 @@ CANN_ASC_STL_API unsigned long long dynamic(T a, T b)
 
 }  // namespace numeric_test
 
-#endif  // ASC_STL_TEST_SUPPORT_NUMERIC_CONTRACTS_H
+#endif  // asc_stl_lib_guard_test_support_numeric_contracts_h

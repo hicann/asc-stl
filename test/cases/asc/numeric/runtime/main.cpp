@@ -24,9 +24,9 @@
 
 #include "../reference.h"
 #include "launch.h"
-#if defined(ASC_STL_NUMERIC_SIMULATION)
-#include "simulation_runtime.h"
-using runtime_type = numeric_simulation_runtime;
+#if defined(asc_stl_lib_test_numeric_simulation)
+#include "../../../../support/simulation_runtime.h"
+using runtime_type = asc_stl_test::simulation_runtime;
 #else
 #include "../../../../support/hardware_runtime.h"
 using runtime_type = asc_stl_test::hardware_runtime;
@@ -68,7 +68,7 @@ void append_pair(vectors& data, unsigned type, T left, T right)
 template <class T>
 void append_arithmetic(vectors& data, unsigned type)
 {
-#if defined(ASC_STL_NUMERIC_SIMULATION) && defined(ASC_STL_NUMERIC_SIMD)
+#if defined(asc_stl_lib_test_numeric_simulation) && defined(asc_stl_lib_test_numeric_simd)
     const T low = std::numeric_limits<T>::min(), high = std::numeric_limits<T>::max();
     append_pair(data, type, high, T{2});
     if constexpr (std::is_signed_v<T>) {
@@ -80,7 +80,7 @@ void append_arithmetic(vectors& data, unsigned type)
     if constexpr (sizeof(T) == 8)
         if (type >= 8)
             append_pair(data, type, T{0}, T{0});
-#elif defined(ASC_STL_NUMERIC_SIMULATION)
+#elif defined(asc_stl_lib_test_numeric_simulation)
     const T low = std::numeric_limits<T>::min(), high = std::numeric_limits<T>::max();
     append_pair(data, type, T{0}, T{0});
     append_pair(data, type, high, T{1});
@@ -103,9 +103,9 @@ void append_arithmetic(vectors& data, unsigned type)
 template <class To, class From>
 void append_cast(vectors& data, unsigned source, unsigned destination)
 {
-#if defined(ASC_STL_NUMERIC_SIMULATION) && defined(ASC_STL_NUMERIC_SIMD)
+#if defined(asc_stl_lib_test_numeric_simulation) && defined(asc_stl_lib_test_numeric_simd)
     const std::vector<From> values{std::numeric_limits<From>::max()};
-#elif defined(ASC_STL_NUMERIC_SIMULATION)
+#elif defined(asc_stl_lib_test_numeric_simulation)
     const std::vector<From> values{std::numeric_limits<From>::min(), std::numeric_limits<From>::max()};
 #else
     const auto values = samples<From>();
@@ -145,7 +145,7 @@ vectors build_vectors(std::index_sequence<Index...> indices)
     append_pair(
         data, 9, std::numeric_limits<unsigned long long>::max(), std::numeric_limits<unsigned long long>::max());
     append_pair(data, 8, std::numeric_limits<long long>::min(), std::numeric_limits<long long>::min());
-#if defined(ASC_STL_NUMERIC_SIMULATION) && defined(ASC_STL_NUMERIC_SIMD)
+#if defined(asc_stl_lib_test_numeric_simulation) && defined(asc_stl_lib_test_numeric_simd)
     explicit_cast<unsigned>(data, 4, 5, -1);
     explicit_cast<unsigned long long>(data, 8, 9, std::numeric_limits<long long>::min());
     explicit_cast<signed char>(data, 8, 0, std::numeric_limits<long long>::min());

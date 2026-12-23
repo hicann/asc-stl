@@ -28,9 +28,9 @@ target_compile_options(asc_stl_w08_cannsim PRIVATE
     $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} -std=c++${ASC_STL_CXX_STANDARD} -Werror>)
 if(ASC_STL_W08_MODE STREQUAL "simt")
     target_compile_options(asc_stl_w08_cannsim PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--enable-simt -Wno-error=ignored-attributes>)
-    target_compile_definitions(asc_stl_w08_cannsim PRIVATE ASC_STL_W08_SIMT=1)
+    target_compile_definitions(asc_stl_w08_cannsim PRIVATE asc_stl_lib_test_w08_simt=1)
 else()
-    target_compile_definitions(asc_stl_w08_cannsim PRIVATE ASC_STL_W08_SIMD=1)
+    target_compile_definitions(asc_stl_w08_cannsim PRIVATE asc_stl_lib_test_w08_simd=1)
 endif()
 target_include_directories(asc_stl_w08_cannsim PRIVATE "${ASC_STL_INCLUDE_DIR}"
     "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc" "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc/include"

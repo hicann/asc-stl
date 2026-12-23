@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANGES_FOLD_H
-#define ASC_STL_TEST_RANGES_FOLD_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_support_ranges_fold_tests_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_support_ranges_fold_tests_h
 
 #include <asc/std/algorithm>
 #include <asc/std/ranges>
@@ -116,4 +116,4 @@ int run()
 }
 }  // namespace asc_stl_ranges_fold_test
 
-#endif  // ASC_STL_TEST_RANGES_FOLD_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_support_ranges_fold_tests_h

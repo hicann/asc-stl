@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#if defined(ASC_STL_W13_W14_SIMT)
+#if defined(asc_stl_lib_test_w13_w14_simt)
 #include <simt_api/device_sync_functions.h>
 #endif
 
@@ -22,7 +22,7 @@
 #include "../../../compare/support/comparison_helpers_semantics.h"
 #include "../../../bit/support/bit_count_semantics.h"
 
-#if defined(ASC_STL_W13_W14_SIMT)
+#if defined(asc_stl_lib_test_w13_w14_simt)
 // Independent groups use separate blocks in one task; the next task checks four-thread synchronization.
 __global__ void asc_stl_w13_w14_values_kernel(unsigned int* result)
 {
@@ -90,7 +90,7 @@ __global__ __vector__ void asc_stl_w13_w14_kernel(__gm__ unsigned int* result)
 
 void launch_asc_stl_w13_w14(unsigned int* result, void* stream)
 {
-#if defined(ASC_STL_W13_W14_SIMT)
+#if defined(asc_stl_lib_test_w13_w14_simt)
     asc_stl_w13_w14_values_kernel<<<6, 1, 0, stream>>>(result);
     asc_stl_w13_w14_sync_kernel<<<1, 4, 0, stream>>>(result);
 #else

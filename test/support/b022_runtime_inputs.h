@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B022_RUNTIME_INPUTS_H
-#define ASC_STL_TEST_B022_RUNTIME_INPUTS_H
+#ifndef asc_stl_lib_guard_test_support_b022_runtime_inputs_h
+#define asc_stl_lib_guard_test_support_b022_runtime_inputs_h
 
 #include <asc/__config>
 
@@ -58,4 +58,4 @@ CANN_ASC_STL_SIMT_API int value(InputPointer storage, unsigned slot)
 
 }  // namespace asc_stl_b022_runtime_inputs
 
-#endif  // ASC_STL_TEST_B022_RUNTIME_INPUTS_H
+#endif  // asc_stl_lib_guard_test_support_b022_runtime_inputs_h

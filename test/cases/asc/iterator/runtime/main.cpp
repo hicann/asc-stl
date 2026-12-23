@@ -17,9 +17,9 @@
 #include <acl/acl.h>
 #include <iostream>
 #include "launch.h"
-#if defined(ASC_STL_ITERATOR_SIMULATION)
-#include "../../numeric_types/runtime/simulation_runtime.h"
-using iterator_runtime = numeric_simulation_runtime;
+#if defined(asc_stl_lib_test_iterator_simulation)
+#include "../../../../support/simulation_runtime.h"
+using iterator_runtime = asc_stl_test::simulation_runtime;
 #else
 #include "../../../../support/hardware_runtime.h"
 using iterator_runtime = asc_stl_test::hardware_runtime;

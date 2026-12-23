@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B019_RUNTIME_SUBMIT_H
-#define ASC_STL_TEST_B019_RUNTIME_SUBMIT_H
+#ifndef asc_stl_lib_guard_test_support_b019_runtime_submit_h
+#define asc_stl_lib_guard_test_support_b019_runtime_submit_h
 
 #include <asc/__algorithm/byte_operations.h>
 #include <asc/algorithm>
@@ -147,4 +147,4 @@ inline int submit_cannsim(int* input, int* output, void* workspace, void* stream
 
 }  // namespace asc_stl_b019_runtime
 
-#endif  // ASC_STL_TEST_B019_RUNTIME_SUBMIT_H
+#endif  // asc_stl_lib_guard_test_support_b019_runtime_submit_h

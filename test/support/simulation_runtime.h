@@ -14,16 +14,17 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANDOM_SIMULATION_RUNTIME_H
-#define ASC_STL_TEST_RANDOM_SIMULATION_RUNTIME_H
+#ifndef asc_stl_lib_guard_test_support_simulation_runtime_h
+#define asc_stl_lib_guard_test_support_simulation_runtime_h
 
 #include <acl/acl.h>
 #include <iostream>
 
+namespace asc_stl_test {
 // Simulator-only adapter, matching the existing cannsim test entrypoints.
 // The CTest/runner process deadline bounds software emulation. Real hardware
 // uses hardware_runtime and its operation/stream timeouts instead.
-class random_simulation_runtime {
+class simulation_runtime {
     bool failed_ = false;
     bool synchronization_failed_ = false;
     bool initialized_ = false;
@@ -89,5 +90,6 @@ public:
         return passed && !failed_ && !initialized_ && !selected_ ? 0 : 1;
     }
 };
+}  // namespace asc_stl_test
 
-#endif  // ASC_STL_TEST_RANDOM_SIMULATION_RUNTIME_H
+#endif  // asc_stl_lib_guard_test_support_simulation_runtime_h

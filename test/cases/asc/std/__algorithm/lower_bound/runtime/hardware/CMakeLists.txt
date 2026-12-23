@@ -24,4 +24,4 @@ target_compile_options(asc_stl_bounds_simt PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--n
 target_include_directories(asc_stl_bounds_simt PRIVATE "${ASC_STL_INCLUDE_DIR}" "${ASC_STL_INCLUDE_DIR}/../test" "$ENV{ASCEND_HOME_PATH}/include")
 target_link_directories(asc_stl_bounds_simt PRIVATE "$ENV{ASCEND_HOME_PATH}/lib64")
 target_link_libraries(asc_stl_bounds_simt PRIVATE ascendcl)
-target_compile_definitions(asc_stl_bounds_simt PRIVATE ASC_STL_BOUNDS_HARDWARE=1)
+target_compile_definitions(asc_stl_bounds_simt PRIVATE asc_stl_lib_test_bounds_hardware=1)

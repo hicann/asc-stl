@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ALGORITHM_SEARCH_AND_COPY_BOUNDARIES_H
-#define ASC_STL_TEST_ALGORITHM_SEARCH_AND_COPY_BOUNDARIES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_support_search_and_copy_boundaries_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_support_search_and_copy_boundaries_h
 
 #include <asc/std/algorithm>
 
@@ -181,4 +181,4 @@ CANN_ASC_STL_API int check(int seed)
 }
 }  // namespace asc_stl_test_algorithm::search_and_copy_boundaries
 
-#endif  // ASC_STL_TEST_ALGORITHM_SEARCH_AND_COPY_BOUNDARIES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_support_search_and_copy_boundaries_h

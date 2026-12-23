@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STANDARD_CONTAINER_SEMANTICS_H
-#define ASC_STL_TEST_STANDARD_CONTAINER_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_standard_container_semantics_h
+#define asc_stl_lib_guard_test_support_standard_container_semantics_h
 
 #include <asc/std/deque>
 #include <asc/std/forward_list>
@@ -183,4 +183,4 @@ CANN_ASC_STL_API int evaluate_adaptors(int seed)
 
 }  // namespace asc_stl_standard_container_test
 
-#endif  // ASC_STL_TEST_STANDARD_CONTAINER_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_standard_container_semantics_h

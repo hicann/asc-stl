@@ -34,7 +34,7 @@ using sequence = asc_stl_test::fixed_sequence<int, 4>;
 
 int main(int argc, char** argv)
 {
-    static_assert(CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED == EXPECT_CHECK);
+    static_assert(CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED == asc_stl_lib_test_expect_check);
     asc_stl_test::inline_arena arena{};
     s::vector<int, allocator> v{allocator(&arena)};
     s::deque<int, allocator> d{allocator(&arena)};
@@ -56,57 +56,57 @@ int main(int argc, char** argv)
     const auto& cqueue = queue;
 
     // The custom adaptor storage deliberately has no checks of its own.
-#define CHECK_INVALID(operation)                   \
+#define asc_stl_lib_test_check_invalid(operation)  \
     if (::std::strcmp(argv[1], #operation) == 0) { \
         static_cast<void>(operation);              \
         return 2;                                  \
     }
     if (argc > 1) {
-        CHECK_INVALID(v.front())
-        CHECK_INVALID(cv.front())
-        CHECK_INVALID(v.back())
-        CHECK_INVALID(cv.back())
-        CHECK_INVALID(v.pop_back())
-        CHECK_INVALID(d.front())
-        CHECK_INVALID(cd.front())
-        CHECK_INVALID(d.back())
-        CHECK_INVALID(cd.back())
-        CHECK_INVALID(d.pop_front())
-        CHECK_INVALID(d.pop_back())
-        CHECK_INVALID(l.front())
-        CHECK_INVALID(cl.front())
-        CHECK_INVALID(l.back())
-        CHECK_INVALID(cl.back())
-        CHECK_INVALID(l.pop_front())
-        CHECK_INVALID(l.pop_back())
-        CHECK_INVALID(*l.end())
-        CHECK_INVALID(++l.end())
-        CHECK_INVALID(--l.end())
-        CHECK_INVALID(f.front())
-        CHECK_INVALID(cf.front())
-        CHECK_INVALID(f.pop_front())
-        CHECK_INVALID(*f.end())
-        CHECK_INVALID(++f.end())
-        CHECK_INVALID(text.front())
-        CHECK_INVALID(ct.front())
-        CHECK_INVALID(text.back())
-        CHECK_INVALID(ct.back())
-        CHECK_INVALID(small.front())
-        CHECK_INVALID(cs.front())
-        CHECK_INVALID(small.back())
-        CHECK_INVALID(cs.back())
-        CHECK_INVALID(small.pop_back())
-        CHECK_INVALID(zero.unchecked_push_back(1))
-        CHECK_INVALID(stack.top())
-        CHECK_INVALID(cstack.top())
-        CHECK_INVALID(stack.pop())
-        CHECK_INVALID(queue.front())
-        CHECK_INVALID(cqueue.front())
-        CHECK_INVALID(queue.back())
-        CHECK_INVALID(cqueue.back())
-        CHECK_INVALID(queue.pop())
-        CHECK_INVALID(heap.top())
-        CHECK_INVALID(heap.pop())
+        asc_stl_lib_test_check_invalid(v.front());
+        asc_stl_lib_test_check_invalid(cv.front());
+        asc_stl_lib_test_check_invalid(v.back());
+        asc_stl_lib_test_check_invalid(cv.back());
+        asc_stl_lib_test_check_invalid(v.pop_back());
+        asc_stl_lib_test_check_invalid(d.front());
+        asc_stl_lib_test_check_invalid(cd.front());
+        asc_stl_lib_test_check_invalid(d.back());
+        asc_stl_lib_test_check_invalid(cd.back());
+        asc_stl_lib_test_check_invalid(d.pop_front());
+        asc_stl_lib_test_check_invalid(d.pop_back());
+        asc_stl_lib_test_check_invalid(l.front());
+        asc_stl_lib_test_check_invalid(cl.front());
+        asc_stl_lib_test_check_invalid(l.back());
+        asc_stl_lib_test_check_invalid(cl.back());
+        asc_stl_lib_test_check_invalid(l.pop_front());
+        asc_stl_lib_test_check_invalid(l.pop_back());
+        asc_stl_lib_test_check_invalid(*l.end());
+        asc_stl_lib_test_check_invalid(++l.end());
+        asc_stl_lib_test_check_invalid(--l.end());
+        asc_stl_lib_test_check_invalid(f.front());
+        asc_stl_lib_test_check_invalid(cf.front());
+        asc_stl_lib_test_check_invalid(f.pop_front());
+        asc_stl_lib_test_check_invalid(*f.end());
+        asc_stl_lib_test_check_invalid(++f.end());
+        asc_stl_lib_test_check_invalid(text.front());
+        asc_stl_lib_test_check_invalid(ct.front());
+        asc_stl_lib_test_check_invalid(text.back());
+        asc_stl_lib_test_check_invalid(ct.back());
+        asc_stl_lib_test_check_invalid(small.front());
+        asc_stl_lib_test_check_invalid(cs.front());
+        asc_stl_lib_test_check_invalid(small.back());
+        asc_stl_lib_test_check_invalid(cs.back());
+        asc_stl_lib_test_check_invalid(small.pop_back());
+        asc_stl_lib_test_check_invalid(zero.unchecked_push_back(1));
+        asc_stl_lib_test_check_invalid(stack.top());
+        asc_stl_lib_test_check_invalid(cstack.top());
+        asc_stl_lib_test_check_invalid(stack.pop());
+        asc_stl_lib_test_check_invalid(queue.front());
+        asc_stl_lib_test_check_invalid(cqueue.front());
+        asc_stl_lib_test_check_invalid(queue.back());
+        asc_stl_lib_test_check_invalid(cqueue.back());
+        asc_stl_lib_test_check_invalid(queue.pop());
+        asc_stl_lib_test_check_invalid(heap.top());
+        asc_stl_lib_test_check_invalid(heap.pop());
     }
 
     if (ct[0] != '\0' || text[0] != '\0' || zero.try_push_back(1) || zero.try_emplace_back(2))
@@ -118,22 +118,22 @@ int main(int argc, char** argv)
     text.push_back('a');
     small.unchecked_emplace_back(7);
     if (argc > 1) {
-        CHECK_INVALID(v[1])
-        CHECK_INVALID(cv[1])
-        CHECK_INVALID(d[1])
-        CHECK_INVALID(cd[1])
-        CHECK_INVALID(d.begin()[1])
-        CHECK_INVALID(--l.begin())
-        CHECK_INVALID(text[2])
-        CHECK_INVALID(ct[2])
-        CHECK_INVALID(small[1])
-        CHECK_INVALID(cs[1])
-        CHECK_INVALID(small.unchecked_emplace_back(8))
-        CHECK_INVALID(small.erase(small.end()))
-        CHECK_INVALID(small.erase(small.end(), small.begin()))
+        asc_stl_lib_test_check_invalid(v[1]);
+        asc_stl_lib_test_check_invalid(cv[1]);
+        asc_stl_lib_test_check_invalid(d[1]);
+        asc_stl_lib_test_check_invalid(cd[1]);
+        asc_stl_lib_test_check_invalid(d.begin()[1]);
+        asc_stl_lib_test_check_invalid(--l.begin());
+        asc_stl_lib_test_check_invalid(text[2]);
+        asc_stl_lib_test_check_invalid(ct[2]);
+        asc_stl_lib_test_check_invalid(small[1]);
+        asc_stl_lib_test_check_invalid(cs[1]);
+        asc_stl_lib_test_check_invalid(small.unchecked_emplace_back(8));
+        asc_stl_lib_test_check_invalid(small.erase(small.end()));
+        asc_stl_lib_test_check_invalid(small.erase(small.end(), small.begin()));
         return 4;
     }
-#undef CHECK_INVALID
+#undef asc_stl_lib_test_check_invalid
     if (cv.front() != 3 || v.back() != 3 || cv[0] != 3 || cd.front() != 4 || d.back() != 4 || d.begin()[0] != 4 ||
         cl.front() != 5 || l.back() != 5 || *--l.end() != 5 || cf.front() != 6 || ct[ct.size()] != '\0' ||
         text[text.size()] != '\0' || ct.front() != 'a' || text.back() != 'a' || cs[0] != 7 ||

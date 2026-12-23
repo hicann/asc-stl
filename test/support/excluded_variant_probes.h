@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_EXCLUDED_VARIANT_PROBES_H
-#define ASC_STL_TEST_EXCLUDED_VARIANT_PROBES_H
+#ifndef asc_stl_lib_guard_test_support_excluded_variant_probes_h
+#define asc_stl_lib_guard_test_support_excluded_variant_probes_h
 #include <asc/std/optional>
 namespace asc_stl_excluded {
 struct to_optional {

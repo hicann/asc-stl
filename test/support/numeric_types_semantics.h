@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_NUMERIC_TYPES_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_NUMERIC_TYPES_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_numeric_types_semantics_h
+#define asc_stl_lib_guard_test_support_numeric_types_semantics_h
 
 #include <asc/numeric_types>
 #include <asc/std/type_traits>
@@ -137,7 +137,7 @@ CANN_ASC_STL_API constexpr unsigned representation_count()
 {
     if constexpr (asc::std::is_same_v<T, asc::int4>)
         return 16;
-#if defined(ASC_STL_NUMERIC_TYPES_SIMULATION)
+#if defined(asc_stl_lib_test_numeric_types_simulation)
     if constexpr (sizeof(T) == 2)
         return 272;
 #endif
@@ -147,7 +147,7 @@ CANN_ASC_STL_API constexpr unsigned representation_count()
 template <class T>
 CANN_ASC_STL_API constexpr unsigned representation_encoding(unsigned index)
 {
-#if defined(ASC_STL_NUMERIC_TYPES_SIMULATION)
+#if defined(asc_stl_lib_test_numeric_types_simulation)
     if constexpr (sizeof(T) == 2) {
         if (index < 256)
             return index * 257;
@@ -293,4 +293,4 @@ CANN_ASC_STL_API unsigned native_representations(unsigned first = 0, unsigned st
 
 }  // namespace numeric_types_test
 
-#endif  // ASC_STL_TEST_SUPPORT_NUMERIC_TYPES_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_numeric_types_semantics_h

@@ -21,10 +21,10 @@ import tempfile
 
 LOGGER = logging.getLogger(__name__)
 SOURCE = """#include <asc/__hierarchy/query.h>
-#ifdef ASC_STL_TEST_SELECTED_CURRENT
+#ifdef asc_stl_lib_test_selected_current
 int selected_current;
 #endif
-#ifdef ASC_STL_TEST_SELECTED_LEGACY
+#ifdef asc_stl_lib_test_selected_legacy
 int selected_legacy;
 #endif
 """
@@ -38,7 +38,7 @@ def check_layout(compiler, include_root, standard, layout):
             if layout in (name, "both"):
                 header = sdk / "c_api" / folder / "sys_var.h"
                 header.parent.mkdir(parents=True)
-                header.write_text(f"#define ASC_STL_TEST_SELECTED_{name.upper()} 1\n", encoding="utf-8")
+                header.write_text(f"#define asc_stl_lib_test_selected_{name} 1\n", encoding="utf-8")
         result = subprocess.run(
             [compiler, f"-std=c++{standard}", "-D__CCE__=1", "-nostdinc", "-E", "-P", "-x", "c++", "-",
              "-I", str(sdk), "-I", str(include_root)],

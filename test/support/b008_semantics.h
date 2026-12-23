@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef CANN_ASC_STL_TEST_SUPPORT_B008_SEMANTICS_H
-#define CANN_ASC_STL_TEST_SUPPORT_B008_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b008_semantics_h
+#define asc_stl_lib_guard_test_support_b008_semantics_h
 
 #include <asc/std/__concepts/arithmetic.h>
 #include <asc/std/__concepts/boolean_testable.h>
@@ -125,4 +125,4 @@ CANN_ASC_STL_API constexpr int evaluate()
     return invoked == 7 && doubled == 10 && left == 7 && right == 1 && old == 2 && value.value == 9 ? 0 : 1;
 }
 }  // namespace asc_stl_b008_test
-#endif  // CANN_ASC_STL_TEST_SUPPORT_B008_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b008_semantics_h

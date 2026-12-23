@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANDOM_SEMANTICS_H
-#define ASC_STL_TEST_RANDOM_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_random_semantics_h
+#define asc_stl_lib_guard_test_support_random_semantics_h
 
 #include <asc/random>
 #include <asc/std/random>
@@ -112,4 +112,4 @@ CANN_ASC_STL_API bool short_discard(word seed, unsigned count)
 
 }  // namespace asc_stl_random_test
 
-#endif  // ASC_STL_TEST_RANDOM_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_random_semantics_h

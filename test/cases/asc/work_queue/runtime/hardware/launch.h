@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_B9AC16278086_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_B9AC16278086_H
+#ifndef asc_stl_lib_guard_test_cases_asc_work_queue_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_work_queue_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 #include <asc/__work_queue/cursor.h>
@@ -26,4 +26,4 @@ void launch_asc_stl_b026_work_queue_boundary_simd(std::uint32_t*, asc::detail::w
 void launch_asc_stl_b026_work_queue_simt(std::uint32_t*, asc::detail::work_cursor*, void*);
 void launch_asc_stl_b026_work_queue_boundary_simt(std::uint32_t*, asc::detail::work_cursor*, void*);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_B9AC16278086_H
+#endif  // asc_stl_lib_guard_test_cases_asc_work_queue_runtime_hardware_launch_h

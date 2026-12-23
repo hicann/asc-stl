@@ -29,7 +29,7 @@
 
 namespace {
 
-#ifdef ASC_STL_ACCEPTANCE_REFERENCE
+#ifdef asc_stl_lib_test_acceptance_reference
 using Sequence = std::vector<int, std::allocator<int>>;
 constexpr const char* kImplementation = "std_and_raw_index";
 #else
@@ -88,7 +88,7 @@ std::uint64_t sort_records()
     for (std::size_t index = 0; index < kSortSize; ++index) {
         values[index] = static_cast<int>((index * 73 + 19) % 256);
     }
-#ifdef ASC_STL_ACCEPTANCE_REFERENCE
+#ifdef asc_stl_lib_test_acceptance_reference
     std::sort(values.begin(), values.end());
 #else
     asc::std::sort(values.data(), values.data() + values.size());
@@ -107,12 +107,12 @@ std::uint64_t update_matrix()
     for (std::size_t index = 0; index < data.size(); ++index) {
         data[index] = static_cast<int>(index % 97);
     }
-#ifndef ASC_STL_ACCEPTANCE_REFERENCE
+#ifndef asc_stl_lib_test_acceptance_reference
     asc::std::mdspan<int, asc::std::extents<std::size_t, kSide, kSide>> view(data.data());
 #endif
     for (std::size_t row = 0; row < kSide; ++row) {
         for (std::size_t column = 0; column < kSide; ++column) {
-#ifdef ASC_STL_ACCEPTANCE_REFERENCE
+#ifdef asc_stl_lib_test_acceptance_reference
             data[row * kSide + column] += static_cast<int>(row + column);
 #else
             view(row, column) += static_cast<int>(row + column);

@@ -34,9 +34,9 @@ int main()
         launch_asc_stl_b017(device, stream);
         passed = runtime.synchronize(stream) == ACL_SUCCESS &&
             aclrtMemcpy(actual, sizeof(actual), device, sizeof(actual), ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS &&
-            actual[4] == ASC_STL_ATOMIC_VISIBILITY_ROUNDS && actual[5] == ASC_STL_ATOMIC_VISIBILITY_ROUNDS &&
-            actual[6] == 0 && actual[7] == 0;
-#if defined(ASC_STL_B017_simt)
+            actual[4] == asc_stl_lib_test_atomic_visibility_rounds &&
+            actual[5] == asc_stl_lib_test_atomic_visibility_rounds && actual[6] == 0 && actual[7] == 0;
+#if defined(asc_stl_lib_test_b017_simt)
         passed = passed && actual[1] == 4;
 #endif
     }

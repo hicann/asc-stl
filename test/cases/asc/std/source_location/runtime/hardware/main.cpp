@@ -38,7 +38,7 @@ bool check(aclError result, const char* operation)
 
 }  // namespace
 
-#if defined(ASC_STL_SOURCE_LOCATION_SIMD)
+#if defined(asc_stl_lib_test_source_location_simd)
 
 #else
 
@@ -59,7 +59,7 @@ int main()
         check(aclrtMalloc(reinterpret_cast<void**>(&device_output), sizeof(actual), ACL_MEM_MALLOC_HUGE_FIRST),
             "aclrtMalloc");
     if (passed && runtime.ready()) {
-#if defined(ASC_STL_SOURCE_LOCATION_SIMD)
+#if defined(asc_stl_lib_test_source_location_simd)
         launch_asc_stl_source_location_simd(device_output, stream);
 #else
         launch_asc_stl_source_location_simt(device_output, stream);
@@ -86,7 +86,7 @@ int main()
 
     passed = runtime.finish(passed) == 0;
     std::cout << (passed ? "PASS" : "FAIL") << ": source_location "
-#if defined(ASC_STL_SOURCE_LOCATION_SIMD)
+#if defined(asc_stl_lib_test_source_location_simd)
               << "D-SIMD"
 #else
               << "D-SIMT"

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_BINARY_SEARCH_REGRESSIONS_H
-#define ASC_STL_TEST_SUPPORT_BINARY_SEARCH_REGRESSIONS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_support_binary_search_regressions_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_support_binary_search_regressions_h
 
 #include <asc/std/__algorithm/lower_bound.h>
 #include <asc/std/__algorithm/upper_bound.h>
@@ -59,4 +59,4 @@ CANN_ASC_STL_API int check_range(Pointer first, int length, Compare comp)
 }
 }  // namespace asc_stl_binary_search_test
 
-#endif  // ASC_STL_TEST_SUPPORT_BINARY_SEARCH_REGRESSIONS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_support_binary_search_regressions_h

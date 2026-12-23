@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef CANN_ASC_STL_TEST_CXX17_FOUNDATION_SEMANTICS_H
-#define CANN_ASC_STL_TEST_CXX17_FOUNDATION_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_cxx17_foundation_semantics_h
+#define asc_stl_lib_guard_test_support_cxx17_foundation_semantics_h
 
 #include <asc/std/concepts>
 #include <asc/std/algorithm>
@@ -551,4 +551,4 @@ CANN_ASC_STL_API int evaluate()
 }
 }  // namespace asc_stl_cxx17_foundation
 
-#endif  // CANN_ASC_STL_TEST_CXX17_FOUNDATION_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_cxx17_foundation_semantics_h

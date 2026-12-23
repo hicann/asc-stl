@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_INLINE_ARENA_ALLOCATOR_H
-#define ASC_STL_TEST_INLINE_ARENA_ALLOCATOR_H
+#ifndef asc_stl_lib_guard_test_support_inline_arena_allocator_h
+#define asc_stl_lib_guard_test_support_inline_arena_allocator_h
 
 #include <asc/std/new>
 
@@ -82,4 +82,4 @@ struct inline_arena_allocator {
 
 }  // namespace asc_stl_test
 
-#endif  // ASC_STL_TEST_INLINE_ARENA_ALLOCATOR_H
+#endif  // asc_stl_lib_guard_test_support_inline_arena_allocator_h

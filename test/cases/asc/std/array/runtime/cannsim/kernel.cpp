@@ -18,7 +18,7 @@
 
 #include "../semantics.h"
 
-#if defined(ASC_STL_STANDARD_RUNTIME_PROFILES)
+#if defined(asc_stl_lib_test_standard_runtime_profiles)
 #include "support/standard_container_semantics.h"
 #include "support/standard_synchronization_semantics.h"
 
@@ -146,7 +146,7 @@ CANN_ASC_STL_API int evaluate(test_group group, int seed)
 
 }  // namespace
 
-#if defined(ASC_STL_STANDARD_RUNTIME_SIMT)
+#if defined(asc_stl_lib_test_standard_runtime_simt)
 __global__ void asc_stl_standard_kernel(test_data* io)
 {
     const unsigned int index = blockIdx.x;
@@ -163,7 +163,7 @@ __global__ __vector__ void asc_stl_standard_kernel(__gm__ test_data* io)
 
 void launch_asc_stl_standard(test_data* io, aclrtStream stream, int)
 {
-#if defined(ASC_STL_STANDARD_RUNTIME_SIMT)
+#if defined(asc_stl_lib_test_standard_runtime_simt)
     asc_stl_standard_kernel<<<asc_stl_standard_runtime::kCoreGroupCount, 1, 0, stream>>>(io);
 #else
     asc_stl_standard_kernel<<<1, nullptr, stream>>>(io);

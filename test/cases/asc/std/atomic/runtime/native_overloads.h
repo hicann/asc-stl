@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ATOMIC_RUNTIME_NATIVE_OVERLOADS_H
-#define ASC_STL_TEST_ATOMIC_RUNTIME_NATIVE_OVERLOADS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_native_overloads_h
+#define asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_native_overloads_h
 
 #include <asc/std/atomic>
 #include <asc/std/new>
@@ -55,4 +55,4 @@ CANN_ASC_STL_SIMT_API int check(int* slot, int seed)
 #endif
 
 }  // namespace asc_stl_native_atomic_test
-#endif  // ASC_STL_TEST_ATOMIC_RUNTIME_NATIVE_OVERLOADS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_native_overloads_h

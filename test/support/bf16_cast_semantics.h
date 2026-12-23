@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_BF16_CAST_SEMANTICS_H
-#define ASC_STL_TEST_BF16_CAST_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_bf16_cast_semantics_h
+#define asc_stl_lib_guard_test_support_bf16_cast_semantics_h
 
 #include <asc/std/__floating_point/cast.h>
 
@@ -111,4 +111,4 @@ CANN_ASC_STL_DEVICE_API unsigned evaluate()
 
 }  // namespace asc_stl_bf16_cast_test
 
-#endif  // ASC_STL_TEST_BF16_CAST_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_bf16_cast_semantics_h

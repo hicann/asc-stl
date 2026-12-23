@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STANDARD_LOCK_SEMANTICS_H
-#define ASC_STL_TEST_STANDARD_LOCK_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_standard_lock_semantics_h
+#define asc_stl_lib_guard_test_support_standard_lock_semantics_h
 
 #include <asc/std/mutex>
 #include <asc/std/shared_mutex>
@@ -108,4 +108,4 @@ CANN_ASC_STL_API int evaluate_locks()
 
 }  // namespace asc_stl_standard_lock_test
 
-#endif  // ASC_STL_TEST_STANDARD_LOCK_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_standard_lock_semantics_h

@@ -3,8 +3,7 @@
     "CMakeLists.txt",
     "launch.h",
     "main.cpp",
-    "semantics.h",
-    "simulation_runtime.h"
+    "semantics.h"
   ],
   "cannsim": [
     "kernel_simd.asc",

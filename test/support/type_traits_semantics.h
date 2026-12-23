@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef ASC_STL_TEST_SUPPORT_TYPE_TRAITS_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_TYPE_TRAITS_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_type_traits_semantics_h
+#define asc_stl_lib_guard_test_support_type_traits_semantics_h
 #include <asc/std/__type_traits/conjunction.h>
 #include <asc/std/__type_traits/disjunction.h>
 #include <asc/std/__type_traits/fold.h>

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_F0B1A7B438F3_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_F0B1A7B438F3_H
+#ifndef asc_stl_lib_guard_test_cases_asc_cmath_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_cmath_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 #include <cstdint>
@@ -25,4 +25,4 @@ void launch_asc_stl_b026_cmath_simt(float*, const unsigned long long*, const flo
 
 void launch_asc_stl_cmath_trig(float*, const float*, unsigned, void*);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_F0B1A7B438F3_H
+#endif  // asc_stl_lib_guard_test_cases_asc_cmath_runtime_hardware_launch_h

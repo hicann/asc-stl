@@ -35,7 +35,7 @@ bool close(asc::std::complex<float> a, std::complex<double> b)
     return within(a.real(), b.real()) && within(a.imag(), b.imag());
 }
 
-#define CHECK_COMPLEX(name)                                   \
+#define asc_stl_lib_test_check_complex(name)                  \
     do {                                                      \
         if (!close(asc::std::name(a), std::name(b))) {        \
             std::fprintf(stderr, "%s(%g,%g)\n", #name, x, y); \
@@ -47,22 +47,22 @@ bool check_point(float x, float y)
 {
     const asc::std::complex<float> a(x, y);
     const std::complex<double> b(x, y);
-    CHECK_COMPLEX(sin);
-    CHECK_COMPLEX(cos);
-    CHECK_COMPLEX(tan);
-    CHECK_COMPLEX(asin);
-    CHECK_COMPLEX(acos);
-    CHECK_COMPLEX(atan);
-    CHECK_COMPLEX(sinh);
-    CHECK_COMPLEX(cosh);
-    CHECK_COMPLEX(tanh);
-    CHECK_COMPLEX(asinh);
-    CHECK_COMPLEX(acosh);
-    CHECK_COMPLEX(atanh);
-    CHECK_COMPLEX(exp);
-    CHECK_COMPLEX(log);
-    CHECK_COMPLEX(log10);
-    CHECK_COMPLEX(sqrt);
+    asc_stl_lib_test_check_complex(sin);
+    asc_stl_lib_test_check_complex(cos);
+    asc_stl_lib_test_check_complex(tan);
+    asc_stl_lib_test_check_complex(asin);
+    asc_stl_lib_test_check_complex(acos);
+    asc_stl_lib_test_check_complex(atan);
+    asc_stl_lib_test_check_complex(sinh);
+    asc_stl_lib_test_check_complex(cosh);
+    asc_stl_lib_test_check_complex(tanh);
+    asc_stl_lib_test_check_complex(asinh);
+    asc_stl_lib_test_check_complex(acosh);
+    asc_stl_lib_test_check_complex(atanh);
+    asc_stl_lib_test_check_complex(exp);
+    asc_stl_lib_test_check_complex(log);
+    asc_stl_lib_test_check_complex(log10);
+    asc_stl_lib_test_check_complex(sqrt);
     if (!close(asc::std::pow(a, 2.0F), b * b) || !close(asc::std::pow(2.0F, a), std::pow(2.0, b)))
         return false;
     return close(

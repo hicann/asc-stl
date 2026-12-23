@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STANDARD_NUMERIC_SEMANTICS_H
-#define ASC_STL_TEST_STANDARD_NUMERIC_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_standard_numeric_semantics_h
+#define asc_stl_lib_guard_test_support_standard_numeric_semantics_h
 
 #include <asc/std/bit>
 #include <asc/std/functional>
@@ -123,4 +123,4 @@ CANN_ASC_STL_API int evaluate_random(int seed)
 
 }  // namespace asc_stl_standard_numeric_test
 
-#endif  // ASC_STL_TEST_STANDARD_NUMERIC_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_standard_numeric_semantics_h

@@ -192,13 +192,13 @@ void newer(int* begin, int* end) { asc::std::ranges::shift_left(begin, end, 1); 
     def available_host_headers(self, standard):
         headers = ["version", *HEADERS]
         source = "".join(f"#if !__has_include(<{header}>)\n"
-                         f"#define ASC_STL_TEST_MISSING_HOST_HEADER_{index} 1\n#endif\n"
+                         f"#define asc_stl_lib_test_missing_host_header_{index} 1\n#endif\n"
                          for index, header in enumerate(headers))
         missing = self.run("host-header-availability", source, standard)
         available = []
         for index, header in enumerate(headers):
             # A marker from any CCE compilation pass makes this header inapplicable.
-            if f"ASC_STL_TEST_MISSING_HOST_HEADER_{index}" in missing:
+            if f"asc_stl_lib_test_missing_host_header_{index}" in missing:
                 self.not_applicable("host-header." + header, standard,
                                     f"Host <{header}> is unavailable to the selected compiler")
             else:
@@ -215,25 +215,32 @@ void newer(int* begin, int* end) { asc::std::ranges::shift_left(begin, end, 1); 
         assert sentinel["__cpp_lib_source_location"] == "424242L"
         assert sentinel["__cpp_lib_unreachable"] == "434343L"
 
-    def check_gates(self, standard, expected):
+    def check_compiler_probes(self, standard, expected):
         # A real compiler-capability probe, before including ASC configuration.
         probes = self.run("compiler-probes", """
 #if __has_builtin(__builtin_bit_cast)
-#define TEST_BIT_CAST 1
+#define asc_stl_lib_test_bit_cast 1
 #endif
 #if __has_builtin(__is_aggregate)
-#define TEST_AGGREGATE 1
+#define asc_stl_lib_test_aggregate 1
 #endif
 #if __has_builtin(__is_final)
-#define TEST_FINAL 1
+#define asc_stl_lib_test_final 1
 #endif
 #if __has_builtin(__has_unique_object_representations)
-#define TEST_UNIQUE 1
+#define asc_stl_lib_test_unique 1
 #endif
 """, standard)
-        for feature, probe in (("bit_cast", "TEST_BIT_CAST"), ("is_aggregate", "TEST_AGGREGATE"),
-                               ("is_final", "TEST_FINAL"), ("has_unique_object_representations", "TEST_UNIQUE")):
+        checks = (
+            ("bit_cast", "asc_stl_lib_test_bit_cast"),
+            ("is_aggregate", "asc_stl_lib_test_aggregate"),
+            ("is_final", "asc_stl_lib_test_final"),
+            ("has_unique_object_representations", "asc_stl_lib_test_unique"),
+        )
+        for feature, probe in checks:
             assert (PREFIX + feature in expected) == (probe in probes), feature
+
+    def check_builtin_fallbacks(self, standard):
         disabled = self.run("no-bit-cast", """
 #include <asc/__config>
 #undef CANN_ASC_STL_DETAIL_HAS_BUILTIN
@@ -260,6 +267,10 @@ static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST());
 static_assert(asc_stl_lib_has_is_constant_evaluated == 0);
 static_assert(!asc::std::is_constant_evaluated());
 """, standard, Options(preprocess=False))
+
+    def check_gates(self, standard, expected):
+        self.check_compiler_probes(standard, expected)
+        self.check_builtin_fallbacks(standard)
         if self.args.mode == "host":
             self.check_source_location(standard, expected)
         else:

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_W13_W14_HARDWARE_LAUNCH_H
-#define ASC_STL_TEST_W13_W14_HARDWARE_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_linalg_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_std_linalg_runtime_hardware_launch_h
 
 void launch_asc_stl_w13_w14(unsigned int* result, void* stream);
 void launch_asc_stl_w13_w14_utility(unsigned int* result, void* stream);
@@ -28,4 +28,4 @@ void launch_asc_stl_w13_w14_random(unsigned int* result, void* stream);
 void launch_asc_stl_w13_w14_numeric(unsigned int* result, void* stream);
 void launch_asc_stl_w13_w14_sync(unsigned int* result, void* stream);
 
-#endif  // ASC_STL_TEST_W13_W14_HARDWARE_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_linalg_runtime_hardware_launch_h

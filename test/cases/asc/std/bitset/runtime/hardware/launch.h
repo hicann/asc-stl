@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_B94997BCFE1F_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_B94997BCFE1F_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 
 void launch_asc_stl_b027_simd(unsigned int*, void*);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_B94997BCFE1F_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_hardware_launch_h

@@ -55,17 +55,17 @@ def verify_simd_trap(objdump, output, machine_code, symbol):
 
 
 def codegen_variants(args, common, simt):
-    variants = {"product": [], "reference": ["-DASC_STL_TEST_TERMINATION_REFERENCE=1"],
-                "loop": ["-DASC_STL_TEST_TERMINATION_REFERENCE=0"]}
+    variants = {"product": [], "reference": ["-Dasc_stl_lib_test_termination_reference=1"],
+                "loop": ["-Dasc_stl_lib_test_termination_reference=0"]}
     if args.assertion:
         variants["product"].append("-UNDEBUG")
-        variants["debug-true"] = ["-UNDEBUG", "-DASC_STL_TEST_ASSERT_TRUE=1"]
+        variants["debug-true"] = ["-UNDEBUG", "-Dasc_stl_lib_test_assert_true=1"]
         variants["disabled"] = ["-DNDEBUG"]
-        variants["library"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS", "-DNDEBUG"]
-        variants["host-only"] = ["-DASC_STL_TEST_LIBRARY_CHECK", "-DASC_ENABLE_HOST_ASSERTIONS"]
+        variants["library"] = ["-Dasc_stl_lib_test_library_check", "-DASC_ENABLE_DEVICE_ASSERTIONS", "-DNDEBUG"]
+        variants["host-only"] = ["-Dasc_stl_lib_test_library_check", "-DASC_ENABLE_HOST_ASSERTIONS"]
         if not simt:
             # Compile an actual SIMT VF using a dynamic standard-library index.
-            subprocess.run([*common, "-DASC_STL_TEST_MIXED_CHECK", "-DASC_ENABLE_DEVICE_ASSERTIONS",
+            subprocess.run([*common, "-Dasc_stl_lib_test_mixed_check", "-DASC_ENABLE_DEVICE_ASSERTIONS",
                             "-DNDEBUG", "-c", args.source, "-o", args.output / "mixed.o"], check=True)
     return variants
 

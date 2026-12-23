@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef ASC_STL_TEST_B018_SEMANTICS_H
-#define ASC_STL_TEST_B018_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b018_semantics_h
+#define asc_stl_lib_guard_test_support_b018_semantics_h
 #include <asc/std/__algorithm/adjacent_find.h>
 #include <asc/std/__algorithm/half_positive.h>
 #include <asc/std/__charconv/from_chars_result.h>

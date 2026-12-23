@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NUMERIC_MATH_REVIEW_SEMANTICS_H
-#define ASC_STL_TEST_NUMERIC_MATH_REVIEW_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_numeric_math_review_semantics_h
+#define asc_stl_lib_guard_test_support_numeric_math_review_semantics_h
 
 #include <asc/std/cmath>
 #include <asc/std/type_traits>
@@ -155,4 +155,4 @@ CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate()
 
 }  // namespace asc_stl_numeric_math_review
 
-#endif  // ASC_STL_TEST_NUMERIC_MATH_REVIEW_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_numeric_math_review_semantics_h

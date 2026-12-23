@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_B027_RUNTIME_SEMANTICS_H
-#define ASC_STL_B027_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_semantics_h
 
 #include "../../../../../support/b027_semantics.h"
 
@@ -27,4 +27,4 @@ CANN_ASC_STL_API void evaluate(OutputPointer result)
 }
 }  // namespace asc_stl_b027_runtime
 
-#endif  // ASC_STL_B027_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_semantics_h

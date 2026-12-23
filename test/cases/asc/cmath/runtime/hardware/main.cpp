@@ -75,7 +75,7 @@ int main()
     unsigned count = 0;
     if (!select_vectors(sizeof(goldens) / sizeof(goldens[0]), first, count))
         return 2;
-#if defined(ASC_STL_B026_SIMD)
+#if defined(asc_stl_lib_test_b026_simd)
     const unsigned participants = 1;
 #else
     const unsigned participants = count + 1;
@@ -103,7 +103,7 @@ int main()
                 ACL_SUCCESS;
     }
     if (passed && runtime.ready()) {
-#if defined(ASC_STL_B026_SIMD)
+#if defined(asc_stl_lib_test_b026_simd)
         launch_asc_stl_b026_cmath_simd(result, inputs, trig + 3 * first, count, stream);
 #else
         launch_asc_stl_b026_cmath_simt(result, inputs, trig + 3 * first, count, stream);

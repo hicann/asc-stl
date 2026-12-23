@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_EXTENSION_TYPE_TRAITS_SEMANTICS_H
-#define ASC_STL_TEST_EXTENSION_TYPE_TRAITS_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_extension_type_traits_semantics_h
+#define asc_stl_lib_guard_test_support_extension_type_traits_semantics_h
 
 #include <asc/type_traits>
 
@@ -214,4 +214,4 @@ static_assert(!asc::is_address_space_qualified_v<int*>);
 #endif
 
 }  // namespace traits_test
-#endif  // ASC_STL_TEST_EXTENSION_TYPE_TRAITS_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_extension_type_traits_semantics_h

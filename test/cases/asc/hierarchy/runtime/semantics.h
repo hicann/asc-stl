@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ASC_HIERARCHY_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_ASC_HIERARCHY_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_hierarchy_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_hierarchy_runtime_semantics_h
 
 #include <asc/hierarchy>
 #include <acl/acl.h>
@@ -44,4 +44,4 @@ CANN_ASC_STL_DEVICE_API void evaluate(OutputPointer output)
 }  // namespace asc_stl_b016_runtime
 #endif
 
-#endif  // ASC_STL_TEST_ASC_HIERARCHY_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_hierarchy_runtime_semantics_h

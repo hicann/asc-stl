@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_UTILITY_SEMANTICS_H
-#define ASC_STL_TEST_UTILITY_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_utility_semantics_h
+#define asc_stl_lib_guard_test_support_utility_semantics_h
 
 #include <asc/utility>
 #include <asc/std/__type_traits/void_t.h>
@@ -226,4 +226,4 @@ CANN_ASC_STL_API constexpr unsigned evaluate()
 
 }  // namespace asc_stl_utility_test
 
-#endif  // ASC_STL_TEST_UTILITY_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_utility_semantics_h

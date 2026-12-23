@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_B021_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_B021_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b021_semantics_h
+#define asc_stl_lib_guard_test_support_b021_semantics_h
 
 #include <asc/memory_resource>
 #include <asc/std/ctime>
@@ -201,4 +201,4 @@ inline int evaluate_memory_resource()
 
 }  // namespace asc_stl_b021_test
 
-#endif  // ASC_STL_TEST_SUPPORT_B021_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b021_semantics_h

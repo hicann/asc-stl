@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CHRONO_CALENDAR_COMPOSITE_BOUNDARIES_H
-#define ASC_STL_TEST_CHRONO_CALENDAR_COMPOSITE_BOUNDARIES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_chrono_calendar_composite_boundaries_h
+#define asc_stl_lib_guard_test_cases_asc_std_chrono_calendar_composite_boundaries_h
 
 #include <asc/std/chrono>
 #include "calendar_member_boundaries.h"
@@ -166,4 +166,4 @@ CANN_ASC_STL_API int check(int delta)
 }
 }  // namespace asc_stl_test_chrono::composite_boundaries
 
-#endif  // ASC_STL_TEST_CHRONO_CALENDAR_COMPOSITE_BOUNDARIES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_chrono_calendar_composite_boundaries_h

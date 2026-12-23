@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B017_SEMANTICS_H
-#define ASC_STL_TEST_B017_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b017_semantics_h
+#define asc_stl_lib_guard_test_support_b017_semantics_h
 #include <asc/std/__algorithm/copy_n.h>
 #include <asc/std/__algorithm/equal.h>
 #include <asc/std/__algorithm/move.h>
@@ -87,4 +87,4 @@ CANN_ASC_STL_API int evaluate_common() noexcept
     return failures;
 }
 }  // namespace asc_stl_b017_test
-#endif  // ASC_STL_TEST_B017_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b017_semantics_h

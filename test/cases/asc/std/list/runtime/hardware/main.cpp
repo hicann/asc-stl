@@ -19,7 +19,7 @@
 #include "../../../../../../support/hardware_runtime.h"
 #include "launch.h"
 
-#if defined(ASC_STL_B028_SIMD)
+#if defined(asc_stl_lib_test_b028_simd)
 
 #else
 
@@ -37,7 +37,7 @@ int main()
         aclrtMalloc(reinterpret_cast<void**>(&storage_device), 8192, ACL_MEM_MALLOC_HUGE_FIRST) == ACL_SUCCESS;
     unsigned int result = 99;
     if (passed && runtime.ready()) {
-#if defined(ASC_STL_B028_SIMD)
+#if defined(asc_stl_lib_test_b028_simd)
         launch_asc_stl_b028_simd(result_device, stream);
 #else
         launch_asc_stl_b028_simt(result_device, storage_device, stream);

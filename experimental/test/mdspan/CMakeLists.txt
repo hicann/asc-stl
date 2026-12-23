@@ -80,7 +80,7 @@ foreach(language IN ITEMS 17 20)
             if(ASC_STL_EXPERIMENTAL_CANNSIM_SOC)
                 # The simulator uses the CTest deadline. Only the hardware binary sets ACL timeouts.
                 add_mdspan_device_target(${target}_cannsim ${mode} ${language})
-                target_compile_definitions(${target}_cannsim PRIVATE ASC_STL_TEST_CANNSIM=1)
+                target_compile_definitions(${target}_cannsim PRIVATE asc_stl_lib_test_cannsim=1)
                 add_dependencies(${target} ${target}_cannsim)
                 set(simulator_mode)
                 if(mode STREQUAL "pure")

@@ -19,9 +19,9 @@
 
 #include "launch.h"
 #include "../reference.h"
-#if defined(ASC_STL_NUMERIC_TYPES_SIMULATION)
-#include "simulation_runtime.h"
-using numeric_runtime = numeric_simulation_runtime;
+#if defined(asc_stl_lib_test_numeric_types_simulation)
+#include "../../../../support/simulation_runtime.h"
+using numeric_runtime = asc_stl_test::simulation_runtime;
 #else
 #include "../../../../support/hardware_runtime.h"
 using numeric_runtime = asc_stl_test::hardware_runtime;
@@ -60,7 +60,7 @@ bool verify(const std::vector<unsigned>& actual, const std::vector<unsigned>& re
 
 int main()
 {
-#if defined(ASC_STL_NUMERIC_TYPES_SIMULATION)
+#if defined(asc_stl_lib_test_numeric_types_simulation)
     const auto records = numeric_types_reference::device_vectors(true);
 #else
     const auto records = numeric_types_reference::device_vectors();

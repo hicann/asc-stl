@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_BIT_REFERENCE_H
-#define ASC_STL_TEST_BIT_REFERENCE_H
+#ifndef asc_stl_lib_guard_test_support_bit_reference_h
+#define asc_stl_lib_guard_test_support_bit_reference_h
 
 #include <asc/std/climits>
 #include <asc/std/cstdint>
@@ -100,4 +100,4 @@ CANN_ASC_STL_API constexpr T reference_mask(int start, int width)
 
 }  // namespace bit_test
 
-#endif  // ASC_STL_TEST_BIT_REFERENCE_H
+#endif  // asc_stl_lib_guard_test_support_bit_reference_h

@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-#if defined(ASC_STL_TEST_SDK_FIRST)
+#if defined(asc_stl_lib_test_sdk_first)
 #include <acl/acl_rt.h>
 #endif
 
-#if defined(ASC_STL_TEST_REVERSE_HEADERS)
+#if defined(asc_stl_lib_test_reverse_headers)
 #include <asc/memory_resource>
 #include <asc/__algorithm/byte_operations.h>
 #else
@@ -26,11 +26,11 @@
 #include <asc/memory_resource>
 #endif
 
-#if defined(ASC_STL_TEST_SDK_LAST)
+#if defined(asc_stl_lib_test_sdk_last)
 // The separate fixture mode checks SDK inclusion after the product headers.
 #include <acl/acl_rt.h>  // NOLINT(build/include)
 #endif
-#if defined(ASC_STL_TEST_SDK_ABSENT) && defined(INC_EXTERNAL_ACL_ACL_RT_H_)
+#if defined(asc_stl_lib_test_sdk_absent) && defined(INC_EXTERNAL_ACL_ACL_RT_H_)
 #error "The SDK-absent regression unexpectedly found an SDK header"
 #endif
 

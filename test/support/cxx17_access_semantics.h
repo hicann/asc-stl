@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CXX17_ACCESS_SEMANTICS_H
-#define ASC_STL_TEST_CXX17_ACCESS_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_cxx17_access_semantics_h
+#define asc_stl_lib_guard_test_support_cxx17_access_semantics_h
 
 #include <asc/std/ranges>
 #include <asc/std/type_traits>
@@ -101,4 +101,4 @@ CANN_ASC_STL_API int evaluate()
 }
 }  // namespace asc_stl_cxx17_access_test
 
-#endif  // ASC_STL_TEST_CXX17_ACCESS_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_cxx17_access_semantics_h

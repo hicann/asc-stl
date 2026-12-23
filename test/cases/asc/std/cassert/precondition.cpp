@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#ifdef SPAN_FIRST
+#ifdef asc_stl_lib_test_span_first
 #include <asc/std/span>
 #include <asc/std/numeric>
 #else
@@ -77,7 +77,7 @@ int main(int argc, char** argv)
         return 2;
     int calls = 0;
     CANN_ASC_STL_DETAIL_ASSERT(++calls == 1, "evaluate once");
-    if (calls != EXPECT_CHECK)
+    if (calls != asc_stl_lib_test_expect_check)
         return 1;
     if (argc > 1) {
         using Ext = asc::std::dextents<int, 1>;

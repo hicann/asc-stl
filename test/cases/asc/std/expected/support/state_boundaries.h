@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_EXPECTED_STATE_BOUNDARIES_H
-#define ASC_STL_TEST_EXPECTED_STATE_BOUNDARIES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_expected_support_state_boundaries_h
+#define asc_stl_lib_guard_test_cases_asc_std_expected_support_state_boundaries_h
 
 #include <asc/std/expected>
 #include <asc/std/type_traits>
@@ -113,4 +113,4 @@ CANN_ASC_STL_API int callbacks(short input)
 
 }  // namespace asc_stl_test_expected::state_boundaries
 
-#endif  // ASC_STL_TEST_EXPECTED_STATE_BOUNDARIES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_expected_support_state_boundaries_h

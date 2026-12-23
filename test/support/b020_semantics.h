@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B020_SEMANTICS_H
-#define ASC_STL_TEST_B020_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b020_semantics_h
+#define asc_stl_lib_guard_test_support_b020_semantics_h
 
 #include <asc/std/__algorithm/count_if.h>
 #include <asc/std/__algorithm/includes.h>
@@ -263,4 +263,4 @@ CANN_ASC_STL_API int evaluate_optional() noexcept
 
 }  // namespace asc_stl_b020_test
 
-#endif  // ASC_STL_TEST_B020_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b020_semantics_h

@@ -18,15 +18,15 @@
 
 #include <limits>
 
-#define CHECK_WIDTH(bound, T)                                    \
+#define asc_stl_lib_test_check_width(bound, T)                   \
     static_assert(bound##_MIN == std::numeric_limits<T>::min()); \
     static_assert(bound##_MAX == std::numeric_limits<T>::max())
-CHECK_WIDTH(CHAR, char);
-CHECK_WIDTH(SCHAR, signed char);
-CHECK_WIDTH(SHRT, short);
-CHECK_WIDTH(INT, int);
-CHECK_WIDTH(LONG, long);
-CHECK_WIDTH(LLONG, long long);
+asc_stl_lib_test_check_width(CHAR, char);
+asc_stl_lib_test_check_width(SCHAR, signed char);
+asc_stl_lib_test_check_width(SHRT, short);
+asc_stl_lib_test_check_width(INT, int);
+asc_stl_lib_test_check_width(LONG, long);
+asc_stl_lib_test_check_width(LLONG, long long);
 static_assert(UCHAR_MAX == std::numeric_limits<unsigned char>::max());
 static_assert(USHRT_MAX == std::numeric_limits<unsigned short>::max());
 static_assert(UINT_MAX == std::numeric_limits<unsigned int>::max());

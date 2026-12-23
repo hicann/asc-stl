@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NUMERIC_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_NUMERIC_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_numeric_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_numeric_runtime_semantics_h
 
 #include "../../../../support/numeric_contracts.h"
 #include "launch.h"
@@ -118,4 +118,4 @@ CANN_ASC_STL_API result dispatch(unsigned type, unsigned operation, numeric_word
 }
 }  // namespace numeric_runtime_test
 
-#endif  // ASC_STL_TEST_NUMERIC_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_numeric_runtime_semantics_h

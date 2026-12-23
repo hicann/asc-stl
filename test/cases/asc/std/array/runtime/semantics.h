@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_STANDARD_RUNTIME_SEMANTICS_H
-#define ASC_STL_STANDARD_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_array_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_array_runtime_semantics_h
 
 namespace asc_stl_standard_runtime {
 
@@ -31,7 +31,7 @@ enum class test_group {
     memory,
     numeric,
     random,
-#if defined(ASC_STL_STANDARD_RUNTIME_SIMT)
+#if defined(asc_stl_lib_test_standard_runtime_simt)
     sequences,
     ordered_set,
     unordered_set,
@@ -44,7 +44,7 @@ enum class test_group {
 };
 
 constexpr int kGroupCount = static_cast<int>(test_group::count);
-#if defined(ASC_STL_STANDARD_RUNTIME_SIMT)
+#if defined(asc_stl_lib_test_standard_runtime_simt)
 constexpr int kCoreGroupCount = static_cast<int>(test_group::sequences);
 #else
 constexpr int kCoreGroupCount = kGroupCount;
@@ -53,7 +53,7 @@ constexpr int kCoreGroupCount = kGroupCount;
 struct test_data {
     int seed;
     int failures[kGroupCount];
-#if defined(ASC_STL_STANDARD_RUNTIME_SIMT)
+#if defined(asc_stl_lib_test_standard_runtime_simt)
     alignas(16) unsigned char container_storage[4096];
     alignas(16) unsigned char synchronization_storage[128];
 #endif
@@ -63,4 +63,4 @@ bool run(test_data& data, int selected);
 
 }  // namespace asc_stl_standard_runtime
 
-#endif  // ASC_STL_STANDARD_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_array_runtime_semantics_h

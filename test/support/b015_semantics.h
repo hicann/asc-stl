@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B015_SEMANTICS_H
-#define ASC_STL_TEST_B015_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b015_semantics_h
+#define asc_stl_lib_guard_test_support_b015_semantics_h
 #include <asc/__hierarchy/query.h>
 #include <asc/__memory/resources.h>
 #include <asc/__runtime/launch.h>
@@ -136,4 +136,4 @@ CANN_ASC_STL_API int evaluate_common() noexcept
     return failures;
 }
 }  // namespace asc_stl_b015_test
-#endif  // ASC_STL_TEST_B015_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b015_semantics_h

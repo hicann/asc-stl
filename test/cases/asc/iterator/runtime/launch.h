@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ITERATOR_LAUNCH_H
-#define ASC_STL_TEST_ITERATOR_LAUNCH_H
+#ifndef asc_stl_lib_guard_test_cases_asc_iterator_runtime_launch_h
+#define asc_stl_lib_guard_test_cases_asc_iterator_runtime_launch_h
 
 void launch_iterator(unsigned* output, const unsigned* input, void* stream);
 
-#endif  // ASC_STL_TEST_ITERATOR_LAUNCH_H
+#endif  // asc_stl_lib_guard_test_cases_asc_iterator_runtime_launch_h

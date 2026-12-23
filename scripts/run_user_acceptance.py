@@ -106,7 +106,7 @@ def run_variant(args: argparse.Namespace, standard: int, reference: bool) -> dic
                "-I", str(args.root / "include"), str(args.root / "test/acceptance/host_workloads.cpp"),
                "-o", str(binary)]
     if reference:
-        command.append("-DASC_STL_ACCEPTANCE_REFERENCE=1")
+        command.append("-Dasc_stl_lib_test_acceptance_reference=1")
     execute(command, args.report_dir / f"{stem}-compile.log", 120)
     run_command = [str(binary), str(args.samples)]
     result = execute(run_command, args.report_dir / f"{stem}-run.log", 120)

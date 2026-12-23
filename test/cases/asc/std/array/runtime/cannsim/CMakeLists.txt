@@ -30,7 +30,7 @@ function(asc_stl_standard_target target)
     if(ASC_STL_STANDARD_RUNTIME_MODE STREQUAL "simt")
         target_compile_options(${target} PRIVATE
             $<$<COMPILE_LANGUAGE:ASC>:--enable-simt -Wno-error=ignored-attributes>)
-        target_compile_definitions(${target} PRIVATE ASC_STL_STANDARD_RUNTIME_SIMT=1)
+        target_compile_definitions(${target} PRIVATE asc_stl_lib_test_standard_runtime_simt=1)
     endif()
     target_include_directories(${target} PRIVATE "${ASC_STL_INCLUDE_DIR}"
         "${CMAKE_CURRENT_LIST_DIR}/../../../../../.."
@@ -41,5 +41,5 @@ endfunction()
 asc_stl_standard_target(asc_stl_standard_cannsim)
 if(ASC_STL_STANDARD_RUNTIME_MODE STREQUAL "simt")
     asc_stl_standard_target(asc_stl_standard_profiles_cannsim)
-    target_compile_definitions(asc_stl_standard_profiles_cannsim PRIVATE ASC_STL_STANDARD_RUNTIME_PROFILES=1)
+    target_compile_definitions(asc_stl_standard_profiles_cannsim PRIVATE asc_stl_lib_test_standard_runtime_profiles=1)
 endif()

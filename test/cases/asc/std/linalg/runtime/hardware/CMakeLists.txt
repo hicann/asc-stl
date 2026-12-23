@@ -26,9 +26,9 @@ foreach(mode IN ITEMS simd simt)
         $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} -std=c++${ASC_STL_CXX_STANDARD} -Werror>)
     if(mode STREQUAL "simt")
         target_compile_options(asc_stl_w13_w14_${mode} PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--enable-simt -Wno-error=ignored-attributes>)
-        target_compile_definitions(asc_stl_w13_w14_${mode} PRIVATE ASC_STL_W13_W14_SIMT=1)
+        target_compile_definitions(asc_stl_w13_w14_${mode} PRIVATE asc_stl_lib_test_w13_w14_simt=1)
     else()
-        target_compile_definitions(asc_stl_w13_w14_${mode} PRIVATE ASC_STL_W13_W14_SIMD=1)
+        target_compile_definitions(asc_stl_w13_w14_${mode} PRIVATE asc_stl_lib_test_w13_w14_simd=1)
     endif()
     target_include_directories(asc_stl_w13_w14_${mode} PRIVATE "${ASC_STL_INCLUDE_DIR}"
         "${CMAKE_CURRENT_LIST_DIR}/../../../../../.."
@@ -43,8 +43,7 @@ foreach(diagnostic IN ITEMS common_only sync_only)
     target_compile_options(asc_stl_w13_w14_${diagnostic} PRIVATE
         $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} --enable-simt -Wno-error=ignored-attributes
         -std=c++${ASC_STL_CXX_STANDARD} -Werror>)
-    string(TOUPPER ${diagnostic} diagnostic_macro)
-    target_compile_definitions(asc_stl_w13_w14_${diagnostic} PRIVATE ASC_STL_W13_W14_${diagnostic_macro}=1)
+    target_compile_definitions(asc_stl_w13_w14_${diagnostic} PRIVATE asc_stl_lib_test_w13_w14_${diagnostic}=1)
     target_include_directories(asc_stl_w13_w14_${diagnostic} PRIVATE "${ASC_STL_INCLUDE_DIR}"
         "${CMAKE_CURRENT_LIST_DIR}/../../../../../.."
         "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc" "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc/include"

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_STRING_ALIASING_SEMANTICS_H
-#define ASC_STL_TEST_STRING_ALIASING_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_string_support_string_aliasing_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_string_support_string_aliasing_semantics_h
 
 #include <asc/std/string>
 
@@ -143,4 +143,4 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate()
 
 }  // namespace asc_stl_string_aliasing_test
 
-#endif  // ASC_STL_TEST_STRING_ALIASING_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_string_support_string_aliasing_semantics_h

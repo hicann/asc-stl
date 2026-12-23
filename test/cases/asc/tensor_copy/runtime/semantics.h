@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_W08_RUNTIME_SEMANTICS_H
-#define ASC_STL_W08_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_tensor_copy_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_tensor_copy_runtime_semantics_h
 
 #include <asc/memory>
 #include <asc/iterator>
@@ -411,7 +411,7 @@ CANN_ASC_STL_SIMT_API void evaluate_simt(ResultPointer result, unsigned int thre
     phases.wait(static_cast<decltype(token)&&>(token));
     completion.count_down();
     asc_syncthreads();
-#if defined(ASC_STL_W08_HARDWARE)
+#if defined(asc_stl_lib_test_w08_hardware)
     completion.wait();
 #else
     const bool ready = completion.try_wait();
@@ -440,4 +440,4 @@ CANN_ASC_STL_SIMT_API void evaluate_simt(ResultPointer result, unsigned int thre
 
 }  // namespace asc_stl_w08_runtime
 
-#endif  // ASC_STL_W08_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_tensor_copy_runtime_semantics_h

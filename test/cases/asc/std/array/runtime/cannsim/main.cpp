@@ -38,7 +38,7 @@ int main()
         "memory",
         "numeric",
         "random",
-#if defined(ASC_STL_STANDARD_RUNTIME_SIMT)
+#if defined(asc_stl_lib_test_standard_runtime_simt)
         "sequences",
         "ordered_set",
         "unordered_set",
@@ -55,7 +55,7 @@ int main()
         failure = -1;
 
     int selected = -1;
-#if defined(ASC_STL_STANDARD_RUNTIME_PROFILES)
+#if defined(asc_stl_lib_test_standard_runtime_profiles)
     const char* name = std::getenv("ASC_STL_STANDARD_RUNTIME_CASE");
     if (name != nullptr) {
         for (int i = kCoreGroupCount; i < kGroupCount; ++i) {

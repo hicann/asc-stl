@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_DOCS_WARP_EXAMPLE_H
-#define ASC_STL_DOCS_WARP_EXAMPLE_H
+#ifndef asc_stl_lib_guard_examples_extension_warp_collectives_warp_example_h
+#define asc_stl_lib_guard_examples_extension_warp_collectives_warp_example_h
 
 #include <acl/acl.h>
 
 void launch_warp_example(unsigned int* output, aclrtStream stream);
 
-#endif  // ASC_STL_DOCS_WARP_EXAMPLE_H
+#endif  // asc_stl_lib_guard_examples_extension_warp_collectives_warp_example_h

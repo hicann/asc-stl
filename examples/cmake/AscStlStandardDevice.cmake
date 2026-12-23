@@ -21,7 +21,7 @@ function(asc_stl_add_standard_device_example name)
     set_target_properties(asc_stl_${name}_device PROPERTIES LINKER_LANGUAGE ASC)
     asc_stl_configure_host_example(asc_stl_${name}_device)
     target_compile_definitions(asc_stl_${name}_device PRIVATE
-        ASC_STL_EXAMPLE_NAME="${name}" ASC_STL_EXAMPLE_LANGUAGE=${ASC_STL_EXAMPLE_STANDARD})
+        asc_stl_lib_example_name="${name}" asc_stl_lib_example_language=${ASC_STL_EXAMPLE_STANDARD})
     target_compile_options(asc_stl_${name}_device PRIVATE
         $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} --enable-simt
             -std=c++${ASC_STL_EXAMPLE_STANDARD} -Werror -Wno-error=ignored-attributes>)

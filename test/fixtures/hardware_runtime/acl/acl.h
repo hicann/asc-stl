@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_FIXTURES_HARDWARE_RUNTIME_ACL_H
-#define ASC_STL_TEST_FIXTURES_HARDWARE_RUNTIME_ACL_H
+#ifndef asc_stl_lib_guard_test_fixtures_hardware_runtime_acl_acl_h
+#define asc_stl_lib_guard_test_fixtures_hardware_runtime_acl_acl_h
 
 // Explicit offline ABI-shaped fixture; never a replacement for an installed SDK.
 #include <cstdint>
@@ -34,4 +34,4 @@ aclError aclrtFree(void* pointer);
 aclError aclrtDestroyStream(aclrtStream stream);
 }
 
-#endif  // ASC_STL_TEST_FIXTURES_HARDWARE_RUNTIME_ACL_H
+#endif  // asc_stl_lib_guard_test_fixtures_hardware_runtime_acl_acl_h

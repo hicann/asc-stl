@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_POINTER_TRAITS_REGRESSIONS_H
-#define ASC_STL_TEST_SUPPORT_POINTER_TRAITS_REGRESSIONS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_memory_support_pointer_traits_regressions_h
+#define asc_stl_lib_guard_test_cases_asc_std_memory_support_pointer_traits_regressions_h
 
 #include <asc/std/iterator>
 #include <asc/std/type_traits>
@@ -58,4 +58,4 @@ static_assert(!asc::std::is_scalar_v<void>);
 
 }  // namespace asc_stl_pointer_traits_test
 
-#endif  // ASC_STL_TEST_SUPPORT_POINTER_TRAITS_REGRESSIONS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_memory_support_pointer_traits_regressions_h

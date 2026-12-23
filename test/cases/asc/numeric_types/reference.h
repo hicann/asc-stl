@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NUMERIC_TYPES_REFERENCE_H
-#define ASC_STL_TEST_NUMERIC_TYPES_REFERENCE_H
+#ifndef asc_stl_lib_guard_test_cases_asc_numeric_types_reference_h
+#define asc_stl_lib_guard_test_cases_asc_numeric_types_reference_h
 
 #include <algorithm>
 #include <cmath>
@@ -230,4 +230,4 @@ inline std::vector<std::uint32_t> device_vectors(bool simulation = false)
 
 }  // namespace numeric_types_reference
 
-#endif  // ASC_STL_TEST_NUMERIC_TYPES_REFERENCE_H
+#endif  // asc_stl_lib_guard_test_cases_asc_numeric_types_reference_h

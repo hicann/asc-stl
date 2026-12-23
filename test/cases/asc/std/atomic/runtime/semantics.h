@@ -16,8 +16,8 @@
 
 /* Copyright 2026 湖北多样性算力应用创新研究院 */
 
-#ifndef ASC_STL_TEST_ASC_STD_ATOMIC_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_ASC_STD_ATOMIC_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_semantics_h
 
 #include <asc/std/atomic>
 #include <asc/std/new>
@@ -263,4 +263,4 @@ CANN_ASC_STL_API void evaluate(OutputPointer output)
 
 }  // namespace asc_stl_b022_runtime
 
-#endif  // ASC_STL_TEST_ASC_STD_ATOMIC_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_atomic_runtime_semantics_h

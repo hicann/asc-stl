@@ -25,9 +25,9 @@
 
 namespace {
 constexpr const char* headers[] = {
-#define ASC_STL_REGISTER_CHECK(header) #header,
+#define asc_stl_lib_test_register_check(header) #header,
 #include "checks.inc"
-#undef ASC_STL_REGISTER_CHECK
+#undef asc_stl_lib_test_register_check
 };
 unsigned find_header(std::string_view name)
 {

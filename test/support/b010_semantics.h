@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_TEST_SUPPORT_B010_SEMANTICS_H
-#define CANN_ASC_STL_TEST_SUPPORT_B010_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b010_semantics_h
+#define asc_stl_lib_guard_test_support_b010_semantics_h
 
 #include <asc/std/__algorithm/comp.h>
 #include <asc/std/__cmath/sincos.h>
@@ -264,4 +264,4 @@ CANN_ASC_STL_API int evaluate_runtime() noexcept
 
 }  // namespace asc_stl_b010_test
 
-#endif  // CANN_ASC_STL_TEST_SUPPORT_B010_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b010_semantics_h

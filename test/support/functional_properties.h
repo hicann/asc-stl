@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_FUNCTIONAL_PROPERTIES_H
-#define ASC_STL_TEST_FUNCTIONAL_PROPERTIES_H
+#ifndef asc_stl_lib_guard_test_support_functional_properties_h
+#define asc_stl_lib_guard_test_support_functional_properties_h
 
 #include <asc/functional>
 #include <asc/std/limits>
@@ -246,4 +246,4 @@ CANN_ASC_STL_API constexpr bool evaluate(unsigned value)
 }
 }  // namespace asc_stl_functional_properties
 
-#endif  // ASC_STL_TEST_FUNCTIONAL_PROPERTIES_H
+#endif  // asc_stl_lib_guard_test_support_functional_properties_h

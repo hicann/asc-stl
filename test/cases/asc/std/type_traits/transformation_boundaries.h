@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_TYPE_TRAITS_TRANSFORMATION_BOUNDARIES_H
-#define ASC_STL_TEST_TYPE_TRAITS_TRANSFORMATION_BOUNDARIES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_type_traits_transformation_boundaries_h
+#define asc_stl_lib_guard_test_cases_asc_std_type_traits_transformation_boundaries_h
 
 #include <asc/std/type_traits>
 
@@ -66,39 +66,39 @@ struct has_type : s::false_type {};
 template <class T>
 struct has_type<T, s::void_t<typename T::type>> : s::true_type {};
 
-#define CHECK_TRANSFORM(name, input, expected)                            \
+#define asc_stl_lib_test_check_transform(name, input, expected)           \
     static_assert(s::is_same_v<typename s::name<input>::type, expected>); \
     static_assert(s::is_same_v<s::name##_t<input>, expected>)
 
-CHECK_TRANSFORM(add_const, int*, int* const);
-CHECK_TRANSFORM(add_const, int&, int&);
-CHECK_TRANSFORM(add_const, int, const int);
+asc_stl_lib_test_check_transform(add_const, int*, int* const);
+asc_stl_lib_test_check_transform(add_const, int&, int&);
+asc_stl_lib_test_check_transform(add_const, int, const int);
 
-CHECK_TRANSFORM(add_cv, int*, int* const volatile);
-CHECK_TRANSFORM(add_cv, int&, int&);
-CHECK_TRANSFORM(add_cv, const int, const volatile int);
+asc_stl_lib_test_check_transform(add_cv, int*, int* const volatile);
+asc_stl_lib_test_check_transform(add_cv, int&, int&);
+asc_stl_lib_test_check_transform(add_cv, const int, const volatile int);
 
-CHECK_TRANSFORM(add_lvalue_reference, int, int&);
-CHECK_TRANSFORM(add_lvalue_reference, void, void);
-CHECK_TRANSFORM(add_lvalue_reference, int&&, int&);
+asc_stl_lib_test_check_transform(add_lvalue_reference, int, int&);
+asc_stl_lib_test_check_transform(add_lvalue_reference, void, void);
+asc_stl_lib_test_check_transform(add_lvalue_reference, int&&, int&);
 
-CHECK_TRANSFORM(add_pointer, int&, int*);
-CHECK_TRANSFORM(add_pointer, qualified_function, qualified_function);
-CHECK_TRANSFORM(add_pointer, void, void*);
+asc_stl_lib_test_check_transform(add_pointer, int&, int*);
+asc_stl_lib_test_check_transform(add_pointer, qualified_function, qualified_function);
+asc_stl_lib_test_check_transform(add_pointer, void, void*);
 
-CHECK_TRANSFORM(add_rvalue_reference, int, int&&);
-CHECK_TRANSFORM(add_rvalue_reference, const void, const void);
-CHECK_TRANSFORM(add_rvalue_reference, int&, int&);
+asc_stl_lib_test_check_transform(add_rvalue_reference, int, int&&);
+asc_stl_lib_test_check_transform(add_rvalue_reference, const void, const void);
+asc_stl_lib_test_check_transform(add_rvalue_reference, int&, int&);
 
-CHECK_TRANSFORM(add_volatile, const int, const volatile int);
-CHECK_TRANSFORM(add_volatile, int&, int&);
-CHECK_TRANSFORM(add_volatile, int*, int* volatile);
+asc_stl_lib_test_check_transform(add_volatile, const int, const volatile int);
+asc_stl_lib_test_check_transform(add_volatile, int&, int&);
+asc_stl_lib_test_check_transform(add_volatile, int*, int* volatile);
 
-CHECK_TRANSFORM(decay, const int (&)[3], const int*);
+asc_stl_lib_test_check_transform(decay, const int (&)[3], const int*);
 using unary_function = int(double);
-CHECK_TRANSFORM(decay, unary_function, unary_function*);
-CHECK_TRANSFORM(decay, const int&, int);
-#undef CHECK_TRANSFORM
+asc_stl_lib_test_check_transform(decay, unary_function, unary_function*);
+asc_stl_lib_test_check_transform(decay, const int&, int);
+#undef asc_stl_lib_test_check_transform
 
 using exact = s::aligned_storage<8, 8>::type;
 using padded = s::aligned_storage_t<9, 8>;
@@ -157,93 +157,93 @@ static_assert(s::is_same_v<s::invoke_result_t<field, const field_owner&>, const 
 static_assert(!has_type<s::invoke_result<field, int*>>::value);
 static_assert(s::is_constant_evaluated());
 
-#define CHECK_PROPERTY(name, expected, ...)                 \
-    static_assert(s::name<__VA_ARGS__>::value == expected); \
+#define asc_stl_lib_test_check_property(name, expected, ...) \
+    static_assert(s::name<__VA_ARGS__>::value == expected);  \
     static_assert(s::name##_v<__VA_ARGS__> == expected)
-CHECK_PROPERTY(is_nothrow_convertible, true, int&, const int&);
-CHECK_PROPERTY(is_nothrow_convertible, false, converted, int);
-CHECK_PROPERTY(is_nothrow_convertible, false, int*, int);
+asc_stl_lib_test_check_property(is_nothrow_convertible, true, int&, const int&);
+asc_stl_lib_test_check_property(is_nothrow_convertible, false, converted, int);
+asc_stl_lib_test_check_property(is_nothrow_convertible, false, int*, int);
 
-CHECK_PROPERTY(is_nothrow_copy_assignable, true, int);
-CHECK_PROPERTY(is_nothrow_copy_assignable, false, changes);
-CHECK_PROPERTY(is_nothrow_copy_assignable, false, const int);
+asc_stl_lib_test_check_property(is_nothrow_copy_assignable, true, int);
+asc_stl_lib_test_check_property(is_nothrow_copy_assignable, false, changes);
+asc_stl_lib_test_check_property(is_nothrow_copy_assignable, false, const int);
 
-CHECK_PROPERTY(is_nothrow_copy_constructible, true, int);
-CHECK_PROPERTY(is_nothrow_copy_constructible, false, changes);
-CHECK_PROPERTY(is_nothrow_copy_constructible, true, int&);
+asc_stl_lib_test_check_property(is_nothrow_copy_constructible, true, int);
+asc_stl_lib_test_check_property(is_nothrow_copy_constructible, false, changes);
+asc_stl_lib_test_check_property(is_nothrow_copy_constructible, true, int&);
 
-CHECK_PROPERTY(is_nothrow_default_constructible, true, int[1]);
-CHECK_PROPERTY(is_nothrow_default_constructible, false, changes);
-CHECK_PROPERTY(is_nothrow_default_constructible, false, int&);
+asc_stl_lib_test_check_property(is_nothrow_default_constructible, true, int[1]);
+asc_stl_lib_test_check_property(is_nothrow_default_constructible, false, changes);
+asc_stl_lib_test_check_property(is_nothrow_default_constructible, false, int&);
 
-CHECK_PROPERTY(is_nothrow_destructible, true, int&);
-CHECK_PROPERTY(is_nothrow_destructible, false, risky_destructor);
-CHECK_PROPERTY(is_nothrow_destructible, false, int[]);
+asc_stl_lib_test_check_property(is_nothrow_destructible, true, int&);
+asc_stl_lib_test_check_property(is_nothrow_destructible, false, risky_destructor);
+asc_stl_lib_test_check_property(is_nothrow_destructible, false, int[]);
 
-CHECK_PROPERTY(is_nothrow_move_assignable, true, int);
-CHECK_PROPERTY(is_nothrow_move_assignable, false, changes);
-CHECK_PROPERTY(is_nothrow_move_assignable, false, const int);
+asc_stl_lib_test_check_property(is_nothrow_move_assignable, true, int);
+asc_stl_lib_test_check_property(is_nothrow_move_assignable, false, changes);
+asc_stl_lib_test_check_property(is_nothrow_move_assignable, false, const int);
 
-CHECK_PROPERTY(is_nothrow_move_constructible, true, int);
-CHECK_PROPERTY(is_nothrow_move_constructible, false, changes);
-CHECK_PROPERTY(is_nothrow_move_constructible, true, int&);
+asc_stl_lib_test_check_property(is_nothrow_move_constructible, true, int);
+asc_stl_lib_test_check_property(is_nothrow_move_constructible, false, changes);
+asc_stl_lib_test_check_property(is_nothrow_move_constructible, true, int&);
 
-CHECK_PROPERTY(is_nothrow_swappable, true, int);
-CHECK_PROPERTY(is_nothrow_swappable, false, changes);
-CHECK_PROPERTY(is_nothrow_swappable, false, const int);
+asc_stl_lib_test_check_property(is_nothrow_swappable, true, int);
+asc_stl_lib_test_check_property(is_nothrow_swappable, false, changes);
+asc_stl_lib_test_check_property(is_nothrow_swappable, false, const int);
 
-CHECK_PROPERTY(is_nothrow_swappable_with, true, int&, int&);
-CHECK_PROPERTY(is_nothrow_swappable_with, false, changes&, changes&);
-CHECK_PROPERTY(is_nothrow_swappable_with, false, int&, const int&);
+asc_stl_lib_test_check_property(is_nothrow_swappable_with, true, int&, int&);
+asc_stl_lib_test_check_property(is_nothrow_swappable_with, false, changes&, changes&);
+asc_stl_lib_test_check_property(is_nothrow_swappable_with, false, int&, const int&);
 
-CHECK_PROPERTY(is_swappable, true, int);
-CHECK_PROPERTY(is_swappable, false, const int);
-CHECK_PROPERTY(is_swappable, true, changes);
+asc_stl_lib_test_check_property(is_swappable, true, int);
+asc_stl_lib_test_check_property(is_swappable, false, const int);
+asc_stl_lib_test_check_property(is_swappable, true, changes);
 
-CHECK_PROPERTY(is_swappable_with, true, int&, int&);
-CHECK_PROPERTY(is_swappable_with, false, int&, const int&);
-CHECK_PROPERTY(is_swappable_with, true, changes&, changes&);
+asc_stl_lib_test_check_property(is_swappable_with, true, int&, int&);
+asc_stl_lib_test_check_property(is_swappable_with, false, int&, const int&);
+asc_stl_lib_test_check_property(is_swappable_with, true, changes&, changes&);
 
-CHECK_PROPERTY(is_trivial, true, int[1]);
-CHECK_PROPERTY(is_trivial, false, changes);
-CHECK_PROPERTY(is_trivial, false, void);
+asc_stl_lib_test_check_property(is_trivial, true, int[1]);
+asc_stl_lib_test_check_property(is_trivial, false, changes);
+asc_stl_lib_test_check_property(is_trivial, false, void);
 
-CHECK_PROPERTY(is_trivially_assignable, true, int&, int);
-CHECK_PROPERTY(is_trivially_assignable, false, changes&, const changes&);
-CHECK_PROPERTY(is_trivially_assignable, false, const int&, int);
+asc_stl_lib_test_check_property(is_trivially_assignable, true, int&, int);
+asc_stl_lib_test_check_property(is_trivially_assignable, false, changes&, const changes&);
+asc_stl_lib_test_check_property(is_trivially_assignable, false, const int&, int);
 
-CHECK_PROPERTY(is_trivially_constructible, true, int, int);
-CHECK_PROPERTY(is_trivially_constructible, false, changes, const changes&);
-CHECK_PROPERTY(is_trivially_constructible, true, int&, int&);
+asc_stl_lib_test_check_property(is_trivially_constructible, true, int, int);
+asc_stl_lib_test_check_property(is_trivially_constructible, false, changes, const changes&);
+asc_stl_lib_test_check_property(is_trivially_constructible, true, int&, int&);
 
-CHECK_PROPERTY(is_trivially_copy_assignable, true, int);
-CHECK_PROPERTY(is_trivially_copy_assignable, false, changes);
-CHECK_PROPERTY(is_trivially_copy_assignable, false, const int);
+asc_stl_lib_test_check_property(is_trivially_copy_assignable, true, int);
+asc_stl_lib_test_check_property(is_trivially_copy_assignable, false, changes);
+asc_stl_lib_test_check_property(is_trivially_copy_assignable, false, const int);
 
-CHECK_PROPERTY(is_trivially_copy_constructible, true, int);
-CHECK_PROPERTY(is_trivially_copy_constructible, false, changes);
-CHECK_PROPERTY(is_trivially_copy_constructible, true, int&);
+asc_stl_lib_test_check_property(is_trivially_copy_constructible, true, int);
+asc_stl_lib_test_check_property(is_trivially_copy_constructible, false, changes);
+asc_stl_lib_test_check_property(is_trivially_copy_constructible, true, int&);
 
-CHECK_PROPERTY(is_trivially_copyable, true, int[1]);
-CHECK_PROPERTY(is_trivially_copyable, false, changes);
-CHECK_PROPERTY(is_trivially_copyable, false, int&);
+asc_stl_lib_test_check_property(is_trivially_copyable, true, int[1]);
+asc_stl_lib_test_check_property(is_trivially_copyable, false, changes);
+asc_stl_lib_test_check_property(is_trivially_copyable, false, int&);
 
-CHECK_PROPERTY(is_trivially_default_constructible, true, int[1]);
-CHECK_PROPERTY(is_trivially_default_constructible, false, changes);
-CHECK_PROPERTY(is_trivially_default_constructible, false, int&);
+asc_stl_lib_test_check_property(is_trivially_default_constructible, true, int[1]);
+asc_stl_lib_test_check_property(is_trivially_default_constructible, false, changes);
+asc_stl_lib_test_check_property(is_trivially_default_constructible, false, int&);
 
-CHECK_PROPERTY(is_trivially_destructible, true, int[1]);
-CHECK_PROPERTY(is_trivially_destructible, false, risky_destructor);
-CHECK_PROPERTY(is_trivially_destructible, false, int[]);
+asc_stl_lib_test_check_property(is_trivially_destructible, true, int[1]);
+asc_stl_lib_test_check_property(is_trivially_destructible, false, risky_destructor);
+asc_stl_lib_test_check_property(is_trivially_destructible, false, int[]);
 
-CHECK_PROPERTY(has_virtual_destructor, true, virtual_base);
-CHECK_PROPERTY(has_virtual_destructor, false, changes);
-CHECK_PROPERTY(has_virtual_destructor, true, virtual_child);
+asc_stl_lib_test_check_property(has_virtual_destructor, true, virtual_base);
+asc_stl_lib_test_check_property(has_virtual_destructor, false, changes);
+asc_stl_lib_test_check_property(has_virtual_destructor, true, virtual_child);
 
-CHECK_PROPERTY(has_unique_object_representations, true, unsigned char);
-CHECK_PROPERTY(has_unique_object_representations, false, float);
-CHECK_PROPERTY(has_unique_object_representations, true, unsigned char[1]);
-#undef CHECK_PROPERTY
+asc_stl_lib_test_check_property(has_unique_object_representations, true, unsigned char);
+asc_stl_lib_test_check_property(has_unique_object_representations, false, float);
+asc_stl_lib_test_check_property(has_unique_object_representations, true, unsigned char[1]);
+#undef asc_stl_lib_test_check_property
 
 }  // namespace asc_stl_test_transformations
-#endif  // ASC_STL_TEST_TYPE_TRAITS_TRANSFORMATION_BOUNDARIES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_type_traits_transformation_boundaries_h

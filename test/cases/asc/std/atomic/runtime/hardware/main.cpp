@@ -26,7 +26,7 @@ int main()
     int results[64] = {};
     asc_stl_b022_runtime_inputs::initialize(results);
     results[32] = -1;
-#if ASC_STL_B022_SIMT
+#if asc_stl_lib_test_b022_simt
     results[31] = -1;
 #endif
     int* device = nullptr;
@@ -50,7 +50,7 @@ int main()
         std::cout << "standard_atomic_published=" << results[41] << " acknowledged=" << results[42]
                   << " visibility_failures=" << results[43] << " timeouts=" << results[44] << '\n';
         passed = passed && inputs_unchanged && results[31] == 0 && results[32] == 0;
-#if ASC_STL_B022_SIMT
+#if asc_stl_lib_test_b022_simt
         passed = passed && results[41] == 20000 && results[42] == 20000 && results[43] == 0 && results[44] == 0;
 #else
         passed = passed && results[41] == 0 && results[42] == 0 && results[43] == 0 && results[44] == 0;

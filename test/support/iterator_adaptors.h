@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_ITERATOR_ADAPTORS_H
-#define ASC_STL_TEST_SUPPORT_ITERATOR_ADAPTORS_H
+#ifndef asc_stl_lib_guard_test_support_iterator_adaptors_h
+#define asc_stl_lib_guard_test_support_iterator_adaptors_h
 
 #include <asc/iterator>
 #include <asc/numeric_types>
@@ -392,4 +392,4 @@ CANN_ASC_STL_API void evaluate_spaces(Output output, Input input, Local local)
 
 }  // namespace asc_stl_iterator_test
 
-#endif  // ASC_STL_TEST_SUPPORT_ITERATOR_ADAPTORS_H
+#endif  // asc_stl_lib_guard_test_support_iterator_adaptors_h

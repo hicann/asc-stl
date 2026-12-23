@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_UNORDERED_MAP_EXHAUSTED_SUBSCRIPT_H
-#define ASC_STL_TEST_UNORDERED_MAP_EXHAUSTED_SUBSCRIPT_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_unordered_map_support_exhausted_subscript_h
+#define asc_stl_lib_guard_test_cases_asc_std_unordered_map_support_exhausted_subscript_h
 
 #include <asc/memory>
 #include <asc/std/functional>
@@ -32,4 +32,4 @@ CANN_ASC_STL_HOST_SIMT_API int subscript_without_storage()
 }
 }  // namespace asc_stl_test_unordered_map
 
-#endif  // ASC_STL_TEST_UNORDERED_MAP_EXHAUSTED_SUBSCRIPT_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_unordered_map_support_exhausted_subscript_h

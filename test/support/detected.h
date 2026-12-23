@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_DETECTED_H
-#define ASC_STL_TEST_SUPPORT_DETECTED_H
+#ifndef asc_stl_lib_guard_test_support_detected_h
+#define asc_stl_lib_guard_test_support_detected_h
 
 #include <type_traits>
 
@@ -26,4 +26,4 @@ template <template <class> class Expression, class T>
 inline constexpr bool detected<Expression, T, std::void_t<Expression<T>>> = true;
 }  // namespace asc_stl_test
 
-#endif  // ASC_STL_TEST_SUPPORT_DETECTED_H
+#endif  // asc_stl_lib_guard_test_support_detected_h

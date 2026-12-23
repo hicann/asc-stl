@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B027_STAGE_API_H
-#define ASC_STL_TEST_B027_STAGE_API_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_staged_stage_api_h
+#define asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_staged_stage_api_h
 #include <acl/acl.h>
 namespace asc_stl_b027_staged {
 struct stage_result {
@@ -29,8 +29,8 @@ struct stage_result {
 };
 using launcher = void (*)(stage_result*, char*, void*, void*, aclrtStream);
 }  // namespace asc_stl_b027_staged
-#define ASC_STL_B027_STAGE(name) \
+#define asc_stl_lib_test_b027_stage(name) \
     extern "C" void asc_stl_b027_launch_##name(asc_stl_b027_staged::stage_result*, char*, void*, void*, aclrtStream);
 #include "stage_table.def"
-#undef ASC_STL_B027_STAGE
-#endif  // ASC_STL_TEST_B027_STAGE_API_H
+#undef asc_stl_lib_test_b027_stage
+#endif  // asc_stl_lib_guard_test_cases_asc_std_bitset_runtime_staged_stage_api_h

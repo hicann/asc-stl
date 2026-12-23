@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ASC_STD_SOURCE_LOCATION_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_ASC_STD_SOURCE_LOCATION_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_source_location_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_source_location_runtime_semantics_h
 
 #include <asc/std/cstdint>
 #include <asc/std/source_location>
@@ -40,4 +40,4 @@ CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output)
 
 }  // namespace asc_stl_source_location_runtime
 
-#endif  // ASC_STL_TEST_ASC_STD_SOURCE_LOCATION_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_source_location_runtime_semantics_h

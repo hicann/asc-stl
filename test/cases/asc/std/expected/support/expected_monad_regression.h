@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_EXPECTED_MONAD_REGRESSION_H
-#define ASC_STL_TEST_SUPPORT_EXPECTED_MONAD_REGRESSION_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_expected_support_expected_monad_regression_h
+#define asc_stl_lib_guard_test_cases_asc_std_expected_support_expected_monad_regression_h
 
 #include <asc/std/expected>
 #include <asc/std/utility>
@@ -108,4 +108,4 @@ CANN_ASC_STL_API unsigned int evaluate()
 
 }  // namespace asc_stl_expected_monad_test
 
-#endif  // ASC_STL_TEST_SUPPORT_EXPECTED_MONAD_REGRESSION_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_expected_support_expected_monad_regression_h

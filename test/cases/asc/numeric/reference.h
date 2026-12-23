@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_NUMERIC_REFERENCE_H
-#define ASC_STL_TEST_NUMERIC_REFERENCE_H
+#ifndef asc_stl_lib_guard_test_cases_asc_numeric_reference_h
+#define asc_stl_lib_guard_test_cases_asc_numeric_reference_h
 
 #include <cstdint>
 #include <limits>
@@ -103,4 +103,4 @@ T random_value(std::mt19937_64& engine)
 
 }  // namespace numeric_reference
 
-#endif  // ASC_STL_TEST_NUMERIC_REFERENCE_H
+#endif  // asc_stl_lib_guard_test_cases_asc_numeric_reference_h

@@ -39,4 +39,4 @@ Host 用例覆盖全部合法窗口、极值参数和位反转/插入性质；�
 
 按仓库测试选项配置后，可选择 `semantic.host.cxx17.asc.bit`、
 `semantic.host.cxx20.asc.bit` 以及 `runtime.cannsim.bit.simd/simt`，无需扩大为整库测试。
-运行时项目的 `ASC_STL_BIT_SIMULATION` 区分模拟器与显式硬件入口，云端检查仅调用模拟器。
+运行时项目的 `asc_stl_lib_test_bit_simulation` 区分模拟器与显式硬件入口，云端检查仅调用模拟器。

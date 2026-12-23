@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_MDSPAN_SLICE_REGRESSION_H
-#define ASC_STL_TEST_MDSPAN_SLICE_REGRESSION_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_mdspan_support_mdspan_slice_regression_h
+#define asc_stl_lib_guard_test_cases_asc_std_mdspan_support_mdspan_slice_regression_h
 
 #include <asc/std/mdspan>
 #include <asc/std/utility>
@@ -47,4 +47,4 @@ CANN_ASC_STL_API bool evaluate()
 
 }  // namespace asc_stl_mdspan_slice_test
 
-#endif  // ASC_STL_TEST_MDSPAN_SLICE_REGRESSION_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_mdspan_support_mdspan_slice_regression_h

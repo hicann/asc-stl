@@ -40,7 +40,7 @@ class HeaderFixture(Matrix):
     def run(self, name, source, standard, options=Options()):
         self.calls[name] = source
         if name == "host-header-availability":
-            return {f"ASC_STL_TEST_MISSING_HOST_HEADER_{index}": "1"
+            return {f"asc_stl_lib_test_missing_host_header_{index}": "1"
                     for index, header in enumerate(["version", *HEADERS]) if header in self.missing}
         host_headers = re.findall(r"^#include <([^>]+)>$", source, re.MULTILINE)
         unavailable = self.missing.intersection(host_headers)

@@ -16,8 +16,8 @@
 
 /* Copyright 2026 湖北多样性算力应用创新研究院 */
 
-#ifndef ASC_STL_TEST_SUPPORT_B022_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_B022_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b022_semantics_h
+#define asc_stl_lib_guard_test_support_b022_semantics_h
 
 #include <asc/std/atomic>
 #include <asc/std/ccomplex>
@@ -389,4 +389,4 @@ CANN_ASC_STL_SIMT_API void evaluate_device_atomic(OutputPointer output)
 
 }  // namespace asc_stl_b022_test
 
-#endif  // ASC_STL_TEST_SUPPORT_B022_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b022_semantics_h

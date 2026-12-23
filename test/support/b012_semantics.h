@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_TEST_SUPPORT_B012_SEMANTICS_H
-#define CANN_ASC_STL_TEST_SUPPORT_B012_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b012_semantics_h
+#define asc_stl_lib_guard_test_support_b012_semantics_h
 
 #include <asc/devices>
 #include <asc/std/__complex/complex.h>
@@ -57,4 +57,4 @@ inline int evaluate_runtime()
 
 }  // namespace asc_stl_b012_test
 
-#endif  // CANN_ASC_STL_TEST_SUPPORT_B012_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b012_semantics_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CXX17_VIEWS_FIXTURES_H
-#define ASC_STL_TEST_CXX17_VIEWS_FIXTURES_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_ranges_support_cxx17_views_fixtures_h
+#define asc_stl_lib_guard_test_cases_asc_std_ranges_support_cxx17_views_fixtures_h
 
 #include <asc/std/ranges>
 #include <asc/std/type_traits>
@@ -387,4 +387,4 @@ struct rvalue_count {
 
 }  // namespace asc_stl_cxx17_views_test
 
-#endif  // ASC_STL_TEST_CXX17_VIEWS_FIXTURES_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_ranges_support_cxx17_views_fixtures_h

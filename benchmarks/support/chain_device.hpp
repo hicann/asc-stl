@@ -19,11 +19,11 @@
 #include "chain_case.hpp"
 #include <asc/std/bit>
 #include <asc/std/cmath>
-#define CHAIN_DEVICE CANN_ASC_STL_API
+#define asc_stl_lib_bench_chain_device CANN_ASC_STL_API
 
 namespace chain_bench {
 template <Op op>
-CHAIN_DEVICE State binary_step(State s)
+asc_stl_lib_bench_chain_device State binary_step(State s)
 {
     const auto bits = static_cast<std::uint32_t>(s.x);
     const float x = asc::std::bit_cast<float>(bits);
@@ -54,7 +54,7 @@ CHAIN_DEVICE State binary_step(State s)
 }
 
 template <Op op>
-CHAIN_DEVICE State step(State s)
+asc_stl_lib_bench_chain_device State step(State s)
 {
     // The ASC comparison facade accepts float operands.
     if constexpr (op >= Op::isless && op <= Op::fmax) {
@@ -99,4 +99,4 @@ void launch_fp(const State* inputs, State* outputs, unsigned n, void* stream)
     fp_chain_kernel<op><<<(n + 255) / 256, 256, 0, stream>>>(inputs, outputs, n);
 }
 }  // namespace chain_bench
-#undef CHAIN_DEVICE
+#undef asc_stl_lib_bench_chain_device

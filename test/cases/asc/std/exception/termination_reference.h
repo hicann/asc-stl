@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_EXCEPTION_TERMINATION_REFERENCE_H
-#define ASC_STL_TEST_EXCEPTION_TERMINATION_REFERENCE_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_exception_termination_reference_h
+#define asc_stl_lib_guard_test_cases_asc_std_exception_termination_reference_h
 
 namespace asc_stl_test_exception {
 
 __aicore__ inline void reference_terminate()
 {
-#if ASC_STL_TEST_TERMINATION_REFERENCE
+#if asc_stl_lib_test_termination_reference
 #if CANN_ASC_STL_USE_SIMT_LAUNCH
     *reinterpret_cast<volatile unsigned char*>(-1) = 0;
 #else
@@ -36,4 +36,4 @@ __aicore__ inline void reference_terminate()
 
 }  // namespace asc_stl_test_exception
 
-#endif  // ASC_STL_TEST_EXCEPTION_TERMINATION_REFERENCE_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_exception_termination_reference_h

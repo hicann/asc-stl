@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_83C85B863020_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_83C85B863020_H
+#ifndef asc_stl_lib_guard_test_cases_asc_tensor_copy_descriptor_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_tensor_copy_descriptor_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 #include <cstdint>
@@ -23,4 +23,4 @@
 void launch_asc_stl_b026_tensor_copy_simd(std::uint32_t*, const std::uint32_t*, void*);
 void launch_asc_stl_b026_tensor_copy_simt(std::uint32_t*, void*);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_83C85B863020_H
+#endif  // asc_stl_lib_guard_test_cases_asc_tensor_copy_descriptor_runtime_hardware_launch_h

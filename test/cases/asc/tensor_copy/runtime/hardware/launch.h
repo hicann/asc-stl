@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_895743B46C8A_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_895743B46C8A_H
+#ifndef asc_stl_lib_guard_test_cases_asc_tensor_copy_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_tensor_copy_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 
 void launch_asc_stl_w08_simt(unsigned int*, const unsigned int*, void*);
 void launch_asc_stl_w08_simd(unsigned int*, const unsigned int*, void*);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_895743B46C8A_H
+#endif  // asc_stl_lib_guard_test_cases_asc_tensor_copy_runtime_hardware_launch_h

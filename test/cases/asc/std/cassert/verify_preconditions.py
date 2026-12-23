@@ -43,9 +43,9 @@ def main():
             (["-DDEBUG"], True),
             (["-D_DEBUG"], True),
         ]:
-            for order in ([], ["-DSPAN_FIRST"]):
+            for order in ([], ["-Dasc_stl_lib_test_span_first"]):
                 subprocess.run([compiler, f"-std=c++{standard}", "-O2", f"-I{include}",
-                                f"-DEXPECT_CHECK={int(enabled)}", *order, *flags,
+                                f"-Dasc_stl_lib_test_expect_check={int(enabled)}", *order, *flags,
                                 source, "-o", exe], check=True)
                 subprocess.run([exe], check=True)
                 verify_diagnostics(exe, CASES if enabled else (), [*flags, *order])

@@ -23,10 +23,10 @@ import tempfile
 LOGGER = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 CASES = {
-    "sdk_first": ["-DASC_STL_TEST_SDK_FIRST=1"],
-    "sdk_last": ["-DASC_STL_TEST_SDK_LAST=1", "-DASC_STL_TEST_REVERSE_HEADERS=1"],
-    "sdk_absent_first": ["-DASC_STL_TEST_SDK_ABSENT=1"],
-    "sdk_absent_last": ["-DASC_STL_TEST_SDK_ABSENT=1", "-DASC_STL_TEST_REVERSE_HEADERS=1"],
+    "sdk_first": ["-Dasc_stl_lib_test_sdk_first=1"],
+    "sdk_last": ["-Dasc_stl_lib_test_sdk_last=1", "-Dasc_stl_lib_test_reverse_headers=1"],
+    "sdk_absent_first": ["-Dasc_stl_lib_test_sdk_absent=1"],
+    "sdk_absent_last": ["-Dasc_stl_lib_test_sdk_absent=1", "-Dasc_stl_lib_test_reverse_headers=1"],
 }
 MODES = {"host": [], "simd_macro": ["-D__CCE__=1"],
          "simt_macro": ["-D__NPU_COMPILER_INTERNAL_PURE_SIMT__=1"]}

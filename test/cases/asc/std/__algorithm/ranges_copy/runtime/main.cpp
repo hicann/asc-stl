@@ -20,7 +20,7 @@
 
 #include "config.h"
 #include "launch.h"
-#if defined(ASC_STL_RANGES_HARDWARE)
+#if defined(asc_stl_lib_test_ranges_hardware)
 #include "support/hardware_runtime.h"
 using Runtime = asc_stl_test::hardware_runtime;
 #else
@@ -207,7 +207,7 @@ int main()
     passed = runtime.reset_device(0) == ACL_SUCCESS && passed;
     passed = runtime.finalize() == ACL_SUCCESS && passed;
     passed = runtime.finish(passed) == 0;
-#if defined(ASC_STL_RANGES_HARDWARE)
+#if defined(asc_stl_lib_test_ranges_hardware)
     std::cout << (passed ? "PASS: ranges algorithms GM/UB" : "FAIL: ranges algorithms GM/UB") << '\n';
 #else
     std::cout << (passed ? "ASC_STL_CANNSIM_RANGES_PASS" : "RANGES_FAIL") << '\n';

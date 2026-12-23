@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CMATH_CONTRACTS_H
-#define ASC_STL_TEST_CMATH_CONTRACTS_H
+#ifndef asc_stl_lib_guard_test_support_cmath_contracts_h
+#define asc_stl_lib_guard_test_support_cmath_contracts_h
 
 #include <asc/cmath>
 #include <asc/std/__type_traits/is_same.h>
@@ -138,4 +138,4 @@ CANN_ASC_STL_API constexpr int evaluate(unsigned long long maximum, long long ne
 
 }  // namespace asc_stl_cmath_test
 
-#endif  // ASC_STL_TEST_CMATH_CONTRACTS_H
+#endif  // asc_stl_lib_guard_test_support_cmath_contracts_h

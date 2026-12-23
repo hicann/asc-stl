@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_TYPE_TRAITS_COMPILER_TRAITS_H
-#define ASC_STL_TEST_TYPE_TRAITS_COMPILER_TRAITS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_type_traits_compiler_traits_h
+#define asc_stl_lib_guard_test_cases_asc_std_type_traits_compiler_traits_h
 
 #include <asc/std/type_traits>
 
@@ -48,4 +48,4 @@ static_assert(s::is_rvalue_reference<int&&>::value && !s::is_rvalue_reference_v<
 static_assert(s::is_reference<int&&>::value && !s::is_reference_v<int>);
 static_assert(s::is_trivially_destructible<member>::value && !s::is_trivially_destructible_v<nontrivial>);
 }  // namespace asc_stl_native_traits_test
-#endif  // ASC_STL_TEST_TYPE_TRAITS_COMPILER_TRAITS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_type_traits_compiler_traits_h

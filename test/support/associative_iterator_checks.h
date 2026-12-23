@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_ASSOCIATIVE_ITERATOR_CHECKS_H
-#define ASC_STL_TEST_ASSOCIATIVE_ITERATOR_CHECKS_H
+#ifndef asc_stl_lib_guard_test_support_associative_iterator_checks_h
+#define asc_stl_lib_guard_test_support_associative_iterator_checks_h
 
 #include <asc/__config>
 #include <asc/std/__memory/addressof.h>
@@ -58,4 +58,4 @@ CANN_ASC_STL_HOST_SIMT_API bool update_mapped(Map& values, const Key& key, const
 
 }  // namespace asc_stl_associative_iterator_test
 
-#endif  // ASC_STL_TEST_ASSOCIATIVE_ITERATOR_CHECKS_H
+#endif  // asc_stl_lib_guard_test_support_associative_iterator_checks_h

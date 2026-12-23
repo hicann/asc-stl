@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_EXAMPLES_TUPLE_TRAITS_CHECK_H
-#define ASC_STL_EXAMPLES_TUPLE_TRAITS_CHECK_H
+#ifndef asc_stl_lib_guard_examples_standard_tuple_traits_check_h
+#define asc_stl_lib_guard_examples_standard_tuple_traits_check_h
 
 #include <cstdio>
 
@@ -38,4 +38,4 @@ inline bool report(const Result& result)
 
 }  // namespace example
 
-#endif  // ASC_STL_EXAMPLES_TUPLE_TRAITS_CHECK_H
+#endif  // asc_stl_lib_guard_examples_standard_tuple_traits_check_h

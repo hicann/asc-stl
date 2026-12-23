@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CTIME_RUNTIME_TIME_FIELDS_H
-#define ASC_STL_TEST_CTIME_RUNTIME_TIME_FIELDS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_ctime_runtime_time_fields_h
+#define asc_stl_lib_guard_test_cases_asc_std_ctime_runtime_time_fields_h
 
 #include <asc/std/ctime>
 #include <asc/std/type_traits>
@@ -51,4 +51,4 @@ inline bool matches(const int (&result)[4])
 #endif
 }  // namespace asc_stl_time_fields_test
 
-#endif  // ASC_STL_TEST_CTIME_RUNTIME_TIME_FIELDS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_ctime_runtime_time_fields_h

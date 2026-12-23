@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B028_ALLOCATOR_H
-#define ASC_STL_TEST_B028_ALLOCATOR_H
+#ifndef asc_stl_lib_guard_test_support_b028_allocator_h
+#define asc_stl_lib_guard_test_support_b028_allocator_h
 
 #include <asc/__config>
 
@@ -72,4 +72,4 @@ struct less_int {
 
 }  // namespace asc_stl_b028_test
 
-#endif  // ASC_STL_TEST_B028_ALLOCATOR_H
+#endif  // asc_stl_lib_guard_test_support_b028_allocator_h

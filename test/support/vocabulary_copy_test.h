@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_VOCABULARY_COPY_TEST_H
-#define ASC_STL_TEST_SUPPORT_VOCABULARY_COPY_TEST_H
+#ifndef asc_stl_lib_guard_test_support_vocabulary_copy_test_h
+#define asc_stl_lib_guard_test_support_vocabulary_copy_test_h
 
 #include <asc/std/type_traits>
 
@@ -103,4 +103,4 @@ CANN_ASC_STL_API constexpr bool check_traits()
 
 }  // namespace asc_stl_copy_test
 
-#endif  // ASC_STL_TEST_SUPPORT_VOCABULARY_COPY_TEST_H
+#endif  // asc_stl_lib_guard_test_support_vocabulary_copy_test_h

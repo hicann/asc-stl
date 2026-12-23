@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_OPTIONAL_DEVICE_CHECKS_H
-#define ASC_STL_TEST_OPTIONAL_DEVICE_CHECKS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_optional_device_checks_h
+#define asc_stl_lib_guard_test_cases_asc_std_optional_device_checks_h
 
 #include <asc/std/optional>
 #include <asc/std/type_traits>
@@ -214,4 +214,4 @@ CANN_ASC_STL_API int check(int seed = 7)
 
 }  // namespace asc_stl_test_optional
 
-#endif  // ASC_STL_TEST_OPTIONAL_DEVICE_CHECKS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_optional_device_checks_h

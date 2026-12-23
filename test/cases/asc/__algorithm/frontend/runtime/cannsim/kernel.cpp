@@ -40,22 +40,22 @@ __global__ void asc_stl_b019_user_kernel(int* input, int* output)
     asc::detail::fill_operation<int*, int*, int>{output + 38, output + 40, 6}();
     asc::detail::adjacent_difference_operation<int*, int*, asc_stl_b019_runtime::minus_int>{
         input, input + 4, output + 9, {}}();
-#if ASC_STL_B019_CANNSIM_STAGE >= 2
+#if asc_stl_lib_test_b019_cannsim_stage >= 2
     asc::detail::merge_operation<int*, int*, int*, asc_stl_b019_runtime::less_int>{
         input, input + 2, input + 2, input + 4, output + 13, {}}();
     asc::detail::merge_sort_operation<int*, asc_stl_b019_runtime::less_int>{input + 4, input + 8, {}}();
 #endif
-#if ASC_STL_B019_CANNSIM_STAGE >= 3
+#if asc_stl_lib_test_b019_cannsim_stage >= 3
     asc::detail::partition_operation<int*, asc_stl_b019_runtime::even_int>{
         input + 8, input + 12, reinterpret_cast<asc::std::size_t*>(output + 30), {}}();
     asc::detail::radix_sort_operation<int*, asc_stl_b019_runtime::less_int>{input + 12, input + 16, {}}();
 #endif
-#if ASC_STL_B019_CANNSIM_STAGE >= 4
+#if asc_stl_lib_test_b019_cannsim_stage >= 4
     asc::detail::reduce_operation<int*, int, asc_stl_b019_runtime::plus_int>{input, input + 4, 0, output + 17, {}}();
     asc::detail::scan_operation<int*, int*, int, asc_stl_b019_runtime::plus_int, asc::detail::identity_operation<int>>{
         input, input + 4, output + 18, 0, {}, {}, false}();
 #endif
-#if ASC_STL_B019_CANNSIM_STAGE >= 5
+#if asc_stl_lib_test_b019_cannsim_stage >= 5
     asc::detail::select_copy_operation<int*, int*, asc_stl_b019_runtime::even_int>{
         input, input + 4, output + 22, reinterpret_cast<asc::std::size_t*>(output + 32), {}}();
     asc::detail::find_index_operation<int*, asc::detail::equal_value<int>>{

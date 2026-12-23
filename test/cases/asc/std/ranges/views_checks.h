@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_RANGES_VIEWS_H
-#define ASC_STL_TEST_RANGES_VIEWS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_ranges_views_checks_h
+#define asc_stl_lib_guard_test_cases_asc_std_ranges_views_checks_h
 
 #include <asc/std/ranges>
 #include <asc/std/array>
@@ -117,4 +117,4 @@ CANN_ASC_STL_API int check_views(int seed)
 }
 }  // namespace asc_stl_test_ranges
 
-#endif  // ASC_STL_TEST_RANGES_VIEWS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_ranges_views_checks_h

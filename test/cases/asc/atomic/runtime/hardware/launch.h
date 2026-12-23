@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_8046586CF07A_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_8046586CF07A_H
+#ifndef asc_stl_lib_guard_test_cases_asc_atomic_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_atomic_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 #include <cstdint>
@@ -23,4 +23,4 @@
 void launch_asc_stl_atomic_simd(int*, aclrtStream);
 void launch_asc_stl_atomic_simt(std::int32_t*, aclrtStream);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_8046586CF07A_H
+#endif  // asc_stl_lib_guard_test_cases_asc_atomic_runtime_hardware_launch_h

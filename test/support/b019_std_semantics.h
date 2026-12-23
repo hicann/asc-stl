@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_B019_STD_SEMANTICS_H
-#define ASC_STL_TEST_B019_STD_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_b019_std_semantics_h
+#define asc_stl_lib_guard_test_support_b019_std_semantics_h
 
 #include <asc/std/__compare/ordering.h>
 #include <asc/std/__execution/execution_policy.h>
@@ -55,4 +55,4 @@ CANN_ASC_STL_API int evaluate_std() noexcept
 
 }  // namespace asc_stl_b019_test
 
-#endif  // ASC_STL_TEST_B019_STD_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_b019_std_semantics_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_HARDWARE_LAUNCH_C98F2893080D_H
-#define ASC_STL_TEST_HARDWARE_LAUNCH_C98F2893080D_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_cstring_memcpy_runtime_hardware_launch_h
+#define asc_stl_lib_guard_test_cases_asc_std_cstring_memcpy_runtime_hardware_launch_h
 
 #include <acl/acl.h>
 #include <cstdint>
@@ -23,4 +23,4 @@
 void launch_asc_stl_foundation_simd(std::uint32_t*, aclrtStream);
 void launch_asc_stl_foundation_simt(std::uint32_t*, aclrtStream);
 
-#endif  // ASC_STL_TEST_HARDWARE_LAUNCH_C98F2893080D_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_cstring_memcpy_runtime_hardware_launch_h

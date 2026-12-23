@@ -50,7 +50,7 @@ struct count_once {
     }
 };
 
-static_assert(CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED == EXPECT_CHECK);
+static_assert(CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED == asc_stl_lib_test_expect_check);
 using alloc = asc_stl_test::inline_arena_allocator<s::__arena_pair<const int, int>>;
 using ints = asc_stl_test::inline_arena_allocator<int>;
 using hashtable = s::unordered_map<int, int, std::hash<int>, std::equal_to<int>, alloc>;
@@ -63,7 +63,7 @@ using scalar = s::layout_stride::mapping<s::extents<int>>;
 using one = s::span<int, 1>;
 using aligned = s::aligned_accessor<int, alignof(int)>;
 
-#define CHECK_INVALID(operation)                          \
+#define asc_stl_lib_test_check_invalid(operation)         \
     if (::std::strcmp(operation_name, #operation) == 0) { \
         static_cast<void>(operation);                     \
         return 2;                                         \
@@ -74,16 +74,16 @@ int invalid_string_write(const char* operation_name)
     char* missing = nullptr;
     const char* cmissing = nullptr;
     char bytes[] = "xy";
-    CHECK_INVALID(s::memchr(cmissing, 1, 1))
-    CHECK_INVALID(s::memchr(missing, 1, 1))
-    CHECK_INVALID(std::invoke(s::memmove, bytes, missing, 1))
-    CHECK_INVALID(s::memcmp(bytes, missing, 1))
-    CHECK_INVALID(std::invoke(s::strcpy, missing, bytes))
-    CHECK_INVALID(std::invoke(s::strncpy, bytes, missing, 1))
-    CHECK_INVALID(s::strcmp(missing, bytes))
-    CHECK_INVALID(s::strncmp(bytes, missing, 1))
-    CHECK_INVALID(std::invoke(s::strcat, bytes, missing))
-    CHECK_INVALID(std::invoke(s::strncat, bytes, missing, 1))
+    asc_stl_lib_test_check_invalid(s::memchr(cmissing, 1, 1));
+    asc_stl_lib_test_check_invalid(s::memchr(missing, 1, 1));
+    asc_stl_lib_test_check_invalid(std::invoke(s::memmove, bytes, missing, 1));
+    asc_stl_lib_test_check_invalid(s::memcmp(bytes, missing, 1));
+    asc_stl_lib_test_check_invalid(std::invoke(s::strcpy, missing, bytes));
+    asc_stl_lib_test_check_invalid(std::invoke(s::strncpy, bytes, missing, 1));
+    asc_stl_lib_test_check_invalid(s::strcmp(missing, bytes));
+    asc_stl_lib_test_check_invalid(s::strncmp(bytes, missing, 1));
+    asc_stl_lib_test_check_invalid(std::invoke(s::strcat, bytes, missing));
+    asc_stl_lib_test_check_invalid(std::invoke(s::strncat, bytes, missing, 1));
     return 0;
 }
 
@@ -92,15 +92,15 @@ int invalid_string_search(const char* operation_name)
     char* missing = nullptr;
     const char* cmissing = nullptr;
     char bytes[] = "xy";
-    CHECK_INVALID(s::strlen(missing))
-    CHECK_INVALID(s::strchr(missing, 1))
-    CHECK_INVALID(s::strchr(cmissing, 1))
-    CHECK_INVALID(s::strrchr(missing, 1))
-    CHECK_INVALID(s::strrchr(cmissing, 1))
-    CHECK_INVALID(s::strspn(bytes, missing))
-    CHECK_INVALID(s::strcspn(missing, bytes))
-    CHECK_INVALID(s::strstr(bytes, missing))
-    CHECK_INVALID(s::strpbrk(bytes, missing))
+    asc_stl_lib_test_check_invalid(s::strlen(missing));
+    asc_stl_lib_test_check_invalid(s::strchr(missing, 1));
+    asc_stl_lib_test_check_invalid(s::strchr(cmissing, 1));
+    asc_stl_lib_test_check_invalid(s::strrchr(missing, 1));
+    asc_stl_lib_test_check_invalid(s::strrchr(cmissing, 1));
+    asc_stl_lib_test_check_invalid(s::strspn(bytes, missing));
+    asc_stl_lib_test_check_invalid(s::strcspn(missing, bytes));
+    asc_stl_lib_test_check_invalid(s::strstr(bytes, missing));
+    asc_stl_lib_test_check_invalid(s::strpbrk(bytes, missing));
     return 0;
 }
 
@@ -111,23 +111,23 @@ int invalid_bounds(const char* operation_name)
     auto noop = [](int) {};
     auto last = a + 4;
     std::minstd_rand random(1);
-    CHECK_INVALID(s::clamp(1, 2, 0))
-    CHECK_INVALID(s::clamp(1, 0, 2, std::greater<int>{}))
-    CHECK_INVALID(s::shift_left(a, last, -1))
-    CHECK_INVALID(s::shift_right(a, last, -1))
-    CHECK_INVALID(s::push_heap(a, a))
-    CHECK_INVALID(s::push_heap(a, a, std::less<int>{}))
-    CHECK_INVALID(s::for_each_n(a, -1, noop))
-    CHECK_INVALID(r::for_each_n(a, -1, noop))
-    CHECK_INVALID(s::sample(a, last, out, -1, random))
-    CHECK_INVALID(s::lower_bound(last, a, 0))
-    CHECK_INVALID(s::upper_bound(last, a, 0))
-    CHECK_INVALID(s::equal_range(last, a, 0))
-    CHECK_INVALID(s::partition_point(last, a, [](int) { return true; }))
-    CHECK_INVALID(s::copy(last, a, out))
-    CHECK_INVALID(s::copy_backward(last, a, out))
-    CHECK_INVALID(s::move(last, a, out))
-    CHECK_INVALID(s::move_backward(last, a, out))
+    asc_stl_lib_test_check_invalid(s::clamp(1, 2, 0));
+    asc_stl_lib_test_check_invalid(s::clamp(1, 0, 2, std::greater<int>{}));
+    asc_stl_lib_test_check_invalid(s::shift_left(a, last, -1));
+    asc_stl_lib_test_check_invalid(s::shift_right(a, last, -1));
+    asc_stl_lib_test_check_invalid(s::push_heap(a, a));
+    asc_stl_lib_test_check_invalid(s::push_heap(a, a, std::less<int>{}));
+    asc_stl_lib_test_check_invalid(s::for_each_n(a, -1, noop));
+    asc_stl_lib_test_check_invalid(r::for_each_n(a, -1, noop));
+    asc_stl_lib_test_check_invalid(s::sample(a, last, out, -1, random));
+    asc_stl_lib_test_check_invalid(s::lower_bound(last, a, 0));
+    asc_stl_lib_test_check_invalid(s::upper_bound(last, a, 0));
+    asc_stl_lib_test_check_invalid(s::equal_range(last, a, 0));
+    asc_stl_lib_test_check_invalid(s::partition_point(last, a, [](int) { return true; }));
+    asc_stl_lib_test_check_invalid(s::copy(last, a, out));
+    asc_stl_lib_test_check_invalid(s::copy_backward(last, a, out));
+    asc_stl_lib_test_check_invalid(s::move(last, a, out));
+    asc_stl_lib_test_check_invalid(s::move_backward(last, a, out));
     return 0;
 }
 
@@ -138,16 +138,16 @@ int invalid_ordering(const char* operation_name)
     auto first = a + 1;
     auto last = a + 4;
     std::minstd_rand random(1);
-    CHECK_INVALID(s::sort(last, a))
-    CHECK_INVALID(s::stable_sort(last, a))
-    CHECK_INVALID(s::partial_sort(first, a, last))
-    CHECK_INVALID(s::partial_sort_copy(a, last, out + 1, out))
-    CHECK_INVALID(s::nth_element(first, a, last))
-    CHECK_INVALID(s::nth_element(a, last, first))
-    CHECK_INVALID(s::make_heap(last, a))
-    CHECK_INVALID(s::sort_heap(last, a))
-    CHECK_INVALID(s::is_heap(last, a))
-    CHECK_INVALID(s::shuffle(last, a, random))
+    asc_stl_lib_test_check_invalid(s::sort(last, a));
+    asc_stl_lib_test_check_invalid(s::stable_sort(last, a));
+    asc_stl_lib_test_check_invalid(s::partial_sort(first, a, last));
+    asc_stl_lib_test_check_invalid(s::partial_sort_copy(a, last, out + 1, out));
+    asc_stl_lib_test_check_invalid(s::nth_element(first, a, last));
+    asc_stl_lib_test_check_invalid(s::nth_element(a, last, first));
+    asc_stl_lib_test_check_invalid(s::make_heap(last, a));
+    asc_stl_lib_test_check_invalid(s::sort_heap(last, a));
+    asc_stl_lib_test_check_invalid(s::is_heap(last, a));
+    asc_stl_lib_test_check_invalid(s::shuffle(last, a, random));
     return 0;
 }
 
@@ -160,21 +160,21 @@ int invalid_views(const char* operation_name)
     auto first = a + 1;
     auto last = a + 4;
     auto repeated_unsigned = v::repeat(4, 2u);
-    CHECK_INVALID(repeated_unsigned.begin() - 1)
-    CHECK_INVALID(repeated_unsigned.begin() + (-1))
-    CHECK_INVALID(r::subrange<int*>(last, first).size())
-    CHECK_INVALID(r::subrange<int*>(last, first, static_cast<s::size_t>(-3)))
-    CHECK_INVALID(v::take(view, -1))
-    CHECK_INVALID(v::drop(text, -1))
-    CHECK_INVALID(view | v::drop(-1))
-    CHECK_INVALID(text | v::take(-1))
-    CHECK_INVALID(r::take_view<decltype(base)>(base, -1))
-    CHECK_INVALID(v::take(v::repeat(1, 2), -1))
-    CHECK_INVALID(v::drop(v::repeat(1, 2), -1))
-    CHECK_INVALID(v::take(v::iota(1, 3), -1))
-    CHECK_INVALID(v::iota(3, 2))
-    CHECK_INVALID(v::counted(a, -1))
-    CHECK_INVALID(v::counted(v::iota(1, 4).begin(), -1))
+    asc_stl_lib_test_check_invalid(repeated_unsigned.begin() - 1);
+    asc_stl_lib_test_check_invalid(repeated_unsigned.begin() + (-1));
+    asc_stl_lib_test_check_invalid(r::subrange<int*>(last, first).size());
+    asc_stl_lib_test_check_invalid(r::subrange<int*>(last, first, static_cast<s::size_t>(-3)));
+    asc_stl_lib_test_check_invalid(v::take(view, -1));
+    asc_stl_lib_test_check_invalid(v::drop(text, -1));
+    asc_stl_lib_test_check_invalid(view | v::drop(-1));
+    asc_stl_lib_test_check_invalid(text | v::take(-1));
+    asc_stl_lib_test_check_invalid(r::take_view<decltype(base)>(base, -1));
+    asc_stl_lib_test_check_invalid(v::take(v::repeat(1, 2), -1));
+    asc_stl_lib_test_check_invalid(v::drop(v::repeat(1, 2), -1));
+    asc_stl_lib_test_check_invalid(v::take(v::iota(1, 3), -1));
+    asc_stl_lib_test_check_invalid(v::iota(3, 2));
+    asc_stl_lib_test_check_invalid(v::counted(a, -1));
+    asc_stl_lib_test_check_invalid(v::counted(v::iota(1, 4).begin(), -1));
     return 0;
 }
 
@@ -182,16 +182,16 @@ int invalid_access(const char* operation_name)
 {
     int a[] = {1, 2, 3, 4};
     int* null = nullptr;
-    CHECK_INVALID(tiny(a, 257))
-    CHECK_INVALID(tiny(a, -1))
-    CHECK_INVALID(scalar{}.stride(0))
-    CHECK_INVALID(tiny(null, 1))
-    CHECK_INVALID(one(null, 1))
-    CHECK_INVALID(s::span<int>(null, 1))
-    CHECK_INVALID(s::default_accessor<int>{}.access(null, 0))
-    CHECK_INVALID(s::default_accessor<int>{}.offset(null, 1))
-    CHECK_INVALID(aligned{}.access(null, 0))
-    CHECK_INVALID(aligned{}.offset(null, 1))
+    asc_stl_lib_test_check_invalid(tiny(a, 257));
+    asc_stl_lib_test_check_invalid(tiny(a, -1));
+    asc_stl_lib_test_check_invalid(scalar{}.stride(0));
+    asc_stl_lib_test_check_invalid(tiny(null, 1));
+    asc_stl_lib_test_check_invalid(one(null, 1));
+    asc_stl_lib_test_check_invalid(s::span<int>(null, 1));
+    asc_stl_lib_test_check_invalid(s::default_accessor<int>{}.access(null, 0));
+    asc_stl_lib_test_check_invalid(s::default_accessor<int>{}.offset(null, 1));
+    asc_stl_lib_test_check_invalid(aligned{}.access(null, 0));
+    asc_stl_lib_test_check_invalid(aligned{}.offset(null, 1));
     return 0;
 }
 
@@ -202,15 +202,15 @@ int invalid_counted(const char* operation_name)
     auto last = a + 4;
     auto bounded = s::__make_bounded_iter(first, a + 0, last);
     counted it(first, 3);
-    CHECK_INVALID(it + 4)
-    CHECK_INVALID(4 + it)
-    CHECK_INVALID(it - (-4))
-    CHECK_INVALID(it += low)
-    CHECK_INVALID(it -= low)
-    CHECK_INVALID(it -= high)
-    CHECK_INVALID(it - high)
-    CHECK_INVALID(bounded[high])
-    CHECK_INVALID(bounded[low])
+    asc_stl_lib_test_check_invalid(it + 4);
+    asc_stl_lib_test_check_invalid(4 + it);
+    asc_stl_lib_test_check_invalid(it - (-4));
+    asc_stl_lib_test_check_invalid(it += low);
+    asc_stl_lib_test_check_invalid(it -= low);
+    asc_stl_lib_test_check_invalid(it -= high);
+    asc_stl_lib_test_check_invalid(it - high);
+    asc_stl_lib_test_check_invalid(bounded[high]);
+    asc_stl_lib_test_check_invalid(bounded[low]);
     return 0;
 }
 
@@ -224,15 +224,15 @@ int invalid_common(const char* operation_name)
     common cur(it);
     common stop(s::default_sentinel);
     const auto& end = stop;
-    CHECK_INVALID(*stop)
-    CHECK_INVALID(*end)
-    CHECK_INVALID(end.operator->())
-    CHECK_INVALID(++stop)
-    CHECK_INVALID(stop++)
-    CHECK_INVALID(s::iter_swap(end, cur))
-    CHECK_INVALID(s::iter_swap(cur, end))
-    CHECK_INVALID(r::advance(first, 1, a + 0))
-    CHECK_INVALID(r::advance(first, -1, last))
+    asc_stl_lib_test_check_invalid(*stop);
+    asc_stl_lib_test_check_invalid(*end);
+    asc_stl_lib_test_check_invalid(end.operator->());
+    asc_stl_lib_test_check_invalid(++stop);
+    asc_stl_lib_test_check_invalid(stop++);
+    asc_stl_lib_test_check_invalid(s::iter_swap(end, cur));
+    asc_stl_lib_test_check_invalid(s::iter_swap(cur, end));
+    asc_stl_lib_test_check_invalid(r::advance(first, 1, a + 0));
+    asc_stl_lib_test_check_invalid(r::advance(first, -1, last));
     return 0;
 }
 
@@ -247,23 +247,23 @@ int invalid_container(const char* operation_name)
     fixed.unchecked_push_back(1);
     int a[] = {1, 2, 3, 4};
     auto last = a + 4;
-    CHECK_INVALID(*ordered.end())
-    CHECK_INVALID(ordered.end().operator->())
-    CHECK_INVALID(++ordered.end())
-    CHECK_INVALID(*table.end())
-    CHECK_INVALID(table.end().operator->())
-    CHECK_INVALID(++table.end())
-    CHECK_INVALID(++deque.end())
-    CHECK_INVALID(--deque.begin())
-    CHECK_INVALID(deque.end() + 1)
-    CHECK_INVALID(deque.begin() - 1)
-    CHECK_INVALID(deque.end() - other.end())
-    CHECK_INVALID(fixed.erase(a))
-    CHECK_INVALID(fixed.erase(a, last))
+    asc_stl_lib_test_check_invalid(*ordered.end());
+    asc_stl_lib_test_check_invalid(ordered.end().operator->());
+    asc_stl_lib_test_check_invalid(++ordered.end());
+    asc_stl_lib_test_check_invalid(*table.end());
+    asc_stl_lib_test_check_invalid(table.end().operator->());
+    asc_stl_lib_test_check_invalid(++table.end());
+    asc_stl_lib_test_check_invalid(++deque.end());
+    asc_stl_lib_test_check_invalid(--deque.begin());
+    asc_stl_lib_test_check_invalid(deque.end() + 1);
+    asc_stl_lib_test_check_invalid(deque.begin() - 1);
+    asc_stl_lib_test_check_invalid(deque.end() - other.end());
+    asc_stl_lib_test_check_invalid(fixed.erase(a));
+    asc_stl_lib_test_check_invalid(fixed.erase(a, last));
     return 0;
 }
 
-#undef CHECK_INVALID
+#undef asc_stl_lib_test_check_invalid
 
 int check_large_ranges()
 {
@@ -394,7 +394,7 @@ int check_storage(bool exhausted)
 
 int main(int argc, char** argv)
 {
-    if (EXPECT_CHECK && argc > 1 && ::std::strcmp(argv[1], "--exhausted") != 0) {
+    if (asc_stl_lib_test_expect_check && argc > 1 && ::std::strcmp(argv[1], "--exhausted") != 0) {
         for (auto check : {invalid_string_write, invalid_string_search, invalid_bounds, invalid_ordering, invalid_views,
                  invalid_access, invalid_counted, invalid_common, invalid_container}) {
             if (int result = check(argv[1]))

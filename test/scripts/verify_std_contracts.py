@@ -27,7 +27,7 @@ def verify_diagnostics(exe, cases, flags):
 
 def verify_configuration(command, source, exe, cases, configuration):
     flags, enabled = configuration
-    subprocess.run([*command, f"-DEXPECT_CHECK={int(enabled)}", *flags, source, "-o", exe], check=True)
+    subprocess.run([*command, f"-Dasc_stl_lib_test_expect_check={int(enabled)}", *flags, source, "-o", exe], check=True)
     subprocess.run([exe], check=True, timeout=10)
     if source.name == "contract_checks.cpp":
         # operator[] must still terminate on storage exhaustion with checks disabled.
@@ -41,7 +41,7 @@ def verify_configuration(command, source, exe, cases, configuration):
 def main():
     filename, compiler, include, standard = sys.argv[1:]
     source = Path(filename).resolve()
-    pattern = r"^\s+CHECK_INVALID\((.+)\)$"
+    pattern = r"^\s+asc_stl_lib_test_check_invalid\((.+)\);$"
     cases = re.findall(pattern, source.read_text(encoding="utf-8"), re.MULTILINE)
     if not cases or len(set(cases)) != len(cases):
         raise RuntimeError(f"missing or duplicate cases in {source}")

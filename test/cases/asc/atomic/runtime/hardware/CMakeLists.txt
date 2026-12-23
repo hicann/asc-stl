@@ -24,7 +24,7 @@ set(common_includes "${ASC_STL_INCLUDE_DIR}" "${ASCEND_CANN_PACKAGE_LINUX_PATH}/
 add_executable(asc_stl_atomic_simd kernel_simd.asc main.cpp)
 set_target_properties(asc_stl_atomic_simd PROPERTIES LINKER_LANGUAGE ASC)
 target_compile_features(asc_stl_atomic_simd PRIVATE cxx_std_${ASC_STL_CXX_STANDARD})
-target_compile_definitions(asc_stl_atomic_simd PRIVATE ASC_STL_ATOMIC_SIMD=1)
+target_compile_definitions(asc_stl_atomic_simd PRIVATE asc_stl_lib_test_atomic_simd=1)
 target_compile_options(asc_stl_atomic_simd PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} -std=c++${ASC_STL_CXX_STANDARD} -Werror>)
 target_include_directories(asc_stl_atomic_simd PRIVATE ${common_includes})
 add_executable(asc_stl_atomic_simt kernel_simt.asc main.cpp)

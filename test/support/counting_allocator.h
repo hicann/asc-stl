@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_COUNTING_ALLOCATOR_H
-#define ASC_STL_TEST_COUNTING_ALLOCATOR_H
+#ifndef asc_stl_lib_guard_test_support_counting_allocator_h
+#define asc_stl_lib_guard_test_support_counting_allocator_h
 
 #include <cstddef>
 #include <memory>
@@ -73,4 +73,4 @@ struct counting_allocator {
 
 }  // namespace asc_stl_allocation_test
 
-#endif  // ASC_STL_TEST_COUNTING_ALLOCATOR_H
+#endif  // asc_stl_lib_guard_test_support_counting_allocator_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef CANN_ASC_STL_DOCS_PARALLEL_EXAMPLE_H
-#define CANN_ASC_STL_DOCS_PARALLEL_EXAMPLE_H
+#ifndef asc_stl_lib_guard_examples_extension_parallel_algorithms_parallel_example_h
+#define asc_stl_lib_guard_examples_extension_parallel_algorithms_parallel_example_h
 
 #include <acl/acl.h>
 #include <asc/execution>
@@ -212,4 +212,4 @@ struct parallel_example_case {
 };
 const parallel_example_case* parallel_example_cases(asc::std::size_t& count);
 
-#endif  // CANN_ASC_STL_DOCS_PARALLEL_EXAMPLE_H
+#endif  // asc_stl_lib_guard_examples_extension_parallel_algorithms_parallel_example_h

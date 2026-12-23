@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_TYPE_TRAITS_CLASSIFICATION_CONTRACTS_H
-#define ASC_STL_TEST_TYPE_TRAITS_CLASSIFICATION_CONTRACTS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_type_traits_classification_contracts_h
+#define asc_stl_lib_guard_test_cases_asc_std_type_traits_classification_contracts_h
 #include <asc/std/type_traits>
 #include <type_traits>
 #include "compiler_traits.h"
@@ -209,4 +209,4 @@ static_assert(properties<move_only>());
 static_assert(properties<choice>());
 static_assert(properties<decltype(nullptr)>());
 
-#endif  // ASC_STL_TEST_TYPE_TRAITS_CLASSIFICATION_CONTRACTS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_type_traits_classification_contracts_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_LOCK_ADDRESS_CHECKS_H
-#define ASC_STL_TEST_LOCK_ADDRESS_CHECKS_H
+#ifndef asc_stl_lib_guard_test_support_lock_address_checks_h
+#define asc_stl_lib_guard_test_support_lock_address_checks_h
 
 #include <asc/std/__memory/addressof.h>
 #include <asc/std/mutex>
@@ -44,4 +44,4 @@ CANN_ASC_STL_API int check_address()
 
 }  // namespace asc_stl_lock_test
 
-#endif  // ASC_STL_TEST_LOCK_ADDRESS_CHECKS_H
+#endif  // asc_stl_lib_guard_test_support_lock_address_checks_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_V1_ALGORITHM_SEMANTICS_H
-#define ASC_STL_TEST_V1_ALGORITHM_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_support_v1_algorithm_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_support_v1_algorithm_semantics_h
 
 #include <asc/std/algorithm>
 #include <asc/std/type_traits>
@@ -109,4 +109,4 @@ CANN_ASC_STL_API int evaluate()
 
 }  // namespace asc_stl_v1_algorithm_test
 
-#endif  // ASC_STL_TEST_V1_ALGORITHM_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_support_v1_algorithm_semantics_h

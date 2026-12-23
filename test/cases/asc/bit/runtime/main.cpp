@@ -20,9 +20,9 @@
 
 #include "launch.h"
 #include "../../../../support/bit_reference.h"
-#if defined(ASC_STL_BIT_SIMULATION)
-#include "simulation_runtime.h"
-using bit_runtime = bit_simulation_runtime;
+#if defined(asc_stl_lib_test_bit_simulation)
+#include "../../../../support/simulation_runtime.h"
+using bit_runtime = asc_stl_test::simulation_runtime;
 #else
 #include "../../../../support/hardware_runtime.h"
 using bit_runtime = asc_stl_test::hardware_runtime;

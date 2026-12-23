@@ -28,9 +28,9 @@ target_compile_options(asc_stl_w13_w14_cannsim PRIVATE
     $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} -std=c++${ASC_STL_CXX_STANDARD} -Werror>)
 if(ASC_STL_W13_W14_MODE STREQUAL "simt")
     target_compile_options(asc_stl_w13_w14_cannsim PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--enable-simt -Wno-error=ignored-attributes>)
-    target_compile_definitions(asc_stl_w13_w14_cannsim PRIVATE ASC_STL_W13_W14_SIMT=1)
+    target_compile_definitions(asc_stl_w13_w14_cannsim PRIVATE asc_stl_lib_test_w13_w14_simt=1)
 else()
-    target_compile_definitions(asc_stl_w13_w14_cannsim PRIVATE ASC_STL_W13_W14_SIMD=1)
+    target_compile_definitions(asc_stl_w13_w14_cannsim PRIVATE asc_stl_lib_test_w13_w14_simd=1)
 endif()
 target_include_directories(asc_stl_w13_w14_cannsim PRIVATE "${ASC_STL_INCLUDE_DIR}"
     "${CMAKE_CURRENT_LIST_DIR}/../../../../../.."

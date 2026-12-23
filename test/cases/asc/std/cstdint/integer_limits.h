@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CSTDINT_INTEGER_LIMITS_H
-#define ASC_STL_TEST_CSTDINT_INTEGER_LIMITS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_cstdint_integer_limits_h
+#define asc_stl_lib_guard_test_cases_asc_std_cstdint_integer_limits_h
 
 #include <asc/std/cstdint>
 #include <asc/std/limits>
@@ -31,25 +31,25 @@ constexpr bool integer_model()
         asc::std::numeric_limits<Unsigned>::digits >= static_cast<int>(Bits);
 }
 
-#define ASC_STL_CHECK_INTEGER_LIMITS(width, suffix, macro_suffix)                                            \
+#define asc_stl_lib_test_check_integer_limits(width, suffix, macro_suffix)                                   \
     static_assert(integer_model<asc::std::int##suffix##_t, asc::std::uint##suffix##_t, width>());            \
     static_assert(INT##macro_suffix##_MIN == asc::std::numeric_limits<asc::std::int##suffix##_t>::lowest()); \
     static_assert(INT##macro_suffix##_MAX == asc::std::numeric_limits<asc::std::int##suffix##_t>::max());    \
     static_assert(UINT##macro_suffix##_MAX == asc::std::numeric_limits<asc::std::uint##suffix##_t>::max())
-#define ASC_STL_CHECK_INTEGER_WIDTH(bits)                           \
-    ASC_STL_CHECK_INTEGER_LIMITS(bits, bits, bits);                 \
-    ASC_STL_CHECK_INTEGER_LIMITS(bits, _least##bits, _LEAST##bits); \
-    ASC_STL_CHECK_INTEGER_LIMITS(bits, _fast##bits, _FAST##bits);   \
+#define asc_stl_lib_test_check_integer_width(bits)                           \
+    asc_stl_lib_test_check_integer_limits(bits, bits, bits);                 \
+    asc_stl_lib_test_check_integer_limits(bits, _least##bits, _LEAST##bits); \
+    asc_stl_lib_test_check_integer_limits(bits, _fast##bits, _FAST##bits);   \
     static_assert(INT##bits##_C(12) == 12 && UINT##bits##_C(12) == 12)
-ASC_STL_CHECK_INTEGER_WIDTH(8);
-ASC_STL_CHECK_INTEGER_WIDTH(16);
-ASC_STL_CHECK_INTEGER_WIDTH(32);
-ASC_STL_CHECK_INTEGER_WIDTH(64);
-ASC_STL_CHECK_INTEGER_LIMITS(64, max, MAX);
-ASC_STL_CHECK_INTEGER_LIMITS(sizeof(void*) * __CHAR_BIT__, ptr, PTR);
+asc_stl_lib_test_check_integer_width(8);
+asc_stl_lib_test_check_integer_width(16);
+asc_stl_lib_test_check_integer_width(32);
+asc_stl_lib_test_check_integer_width(64);
+asc_stl_lib_test_check_integer_limits(64, max, MAX);
+asc_stl_lib_test_check_integer_limits(sizeof(void*) * __CHAR_BIT__, ptr, PTR);
 static_assert(INTMAX_C(12345) == 12345 && UINTMAX_C(12345) == 12345);
-#undef ASC_STL_CHECK_INTEGER_WIDTH
-#undef ASC_STL_CHECK_INTEGER_LIMITS
+#undef asc_stl_lib_test_check_integer_width
+#undef asc_stl_lib_test_check_integer_limits
 }  // namespace asc_stl_test_cstdint
 
-#endif  // ASC_STL_TEST_CSTDINT_INTEGER_LIMITS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_cstdint_integer_limits_h

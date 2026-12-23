@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_SUPPORT_STD_FEATURE_SEMANTICS_H
-#define ASC_STL_TEST_SUPPORT_STD_FEATURE_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_support_std_feature_semantics_h
+#define asc_stl_lib_guard_test_support_std_feature_semantics_h
 
 #include <asc/std/version>
 #include <asc/std/algorithm>
@@ -323,4 +323,4 @@ static_assert(asc::std::source_location{}.line() == 0);
 
 }  // namespace std_feature_tests
 
-#endif  // ASC_STL_TEST_SUPPORT_STD_FEATURE_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_support_std_feature_semantics_h

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_CHRONO_CALENDAR_CONVERSIONS_H
-#define ASC_STL_TEST_CHRONO_CALENDAR_CONVERSIONS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_chrono_calendar_conversions_h
+#define asc_stl_lib_guard_test_cases_asc_std_chrono_calendar_conversions_h
 
 #include <asc/std/chrono>
 
@@ -51,4 +51,4 @@ static_assert(calendar_dates());
 static_assert(clock_precision(-3723004) && clock_precision(0) && clock_precision(3723004));
 
 }  // namespace asc_stl_chrono_conversions
-#endif  // ASC_STL_TEST_CHRONO_CALENDAR_CONVERSIONS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_chrono_calendar_conversions_h

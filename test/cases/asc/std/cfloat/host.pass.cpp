@@ -18,7 +18,7 @@
 
 #include <limits>
 
-#define CHECK_FORMAT(prefix, T)                                                   \
+#define asc_stl_lib_test_check_format(prefix, T)                                  \
     static_assert(prefix##_MANT_DIG == std::numeric_limits<T>::digits);           \
     static_assert(prefix##_DIG == std::numeric_limits<T>::digits10);              \
     static_assert(prefix##_MIN_EXP == std::numeric_limits<T>::min_exponent);      \
@@ -32,9 +32,9 @@
     static_assert(prefix##_TRUE_MIN == std::numeric_limits<T>::denorm_min());     \
     static_assert(prefix##_HAS_SUBNORM == std::numeric_limits<T>::has_denorm)
 
-CHECK_FORMAT(FLT, float);
-CHECK_FORMAT(DBL, double);
-CHECK_FORMAT(LDBL, long double);
+asc_stl_lib_test_check_format(FLT, float);
+asc_stl_lib_test_check_format(DBL, double);
+asc_stl_lib_test_check_format(LDBL, long double);
 static_assert(FLT_RADIX == std::numeric_limits<float>::radix);
 
 int main()

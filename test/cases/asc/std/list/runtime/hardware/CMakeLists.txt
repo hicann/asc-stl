@@ -27,9 +27,9 @@ foreach(mode IN ITEMS simd simt)
         -std=c++${ASC_STL_CXX_STANDARD} -Werror>)
     if(mode STREQUAL "simt")
         target_compile_options(asc_stl_b028_${mode} PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--enable-simt -Wno-error=ignored-attributes>)
-        target_compile_definitions(asc_stl_b028_${mode} PRIVATE ASC_STL_B028_SIMT=1)
+        target_compile_definitions(asc_stl_b028_${mode} PRIVATE asc_stl_lib_test_b028_simt=1)
     else()
-        target_compile_definitions(asc_stl_b028_${mode} PRIVATE ASC_STL_B028_SIMD=1)
+        target_compile_definitions(asc_stl_b028_${mode} PRIVATE asc_stl_lib_test_b028_simd=1)
     endif()
     target_include_directories(asc_stl_b028_${mode} PRIVATE "${ASC_STL_INCLUDE_DIR}"
         "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc" "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc/include"

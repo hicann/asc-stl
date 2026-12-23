@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_W13_W14_RUNTIME_SEMANTICS_H
-#define ASC_STL_TEST_W13_W14_RUNTIME_SEMANTICS_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_linalg_runtime_semantics_h
+#define asc_stl_lib_guard_test_cases_asc_std_linalg_runtime_semantics_h
 
 #include "../../../../../support/w13_w14_semantics.h"
 
-#endif  // ASC_STL_TEST_W13_W14_RUNTIME_SEMANTICS_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_linalg_runtime_semantics_h

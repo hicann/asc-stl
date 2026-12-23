@@ -28,7 +28,7 @@ bool launch_and_synchronize(asc_stl_test::hardware_runtime& runtime, unsigned in
     int (&synchronize_codes)[9])
 {
     bool synchronization_succeeded = false;
-#if defined(ASC_STL_W13_W14_SIMT)
+#if defined(asc_stl_lib_test_w13_w14_simt)
     using launch_function = void (*)(unsigned int*, void*);
     const launch_function launches[9] = {launch_asc_stl_w13_w14_utility, launch_asc_stl_w13_w14_bit,
         launch_asc_stl_w13_w14_types, launch_asc_stl_w13_w14_cwide_length, launch_asc_stl_w13_w14_cwide_search,
@@ -102,7 +102,7 @@ int main()
         failures += result[index];
     }
     passed = passed && failures == 0;
-#if !defined(ASC_STL_W13_W14_SYNC_ONLY)
+#if !defined(asc_stl_lib_test_w13_w14_sync_only)
     passed = passed && result[11] == 358 && result[12] == 66;
     const unsigned int bit_count_failures = asc_stl_bit_count_test::runtime_failures(result);
     passed = passed && bit_count_failures == 0;
@@ -115,7 +115,7 @@ int main()
         finalize_code == ACL_SUCCESS && passed;
     passed = runtime.finish(passed) == 0;
     std::cout << "w13_w14_failures=" << failures << '\n';
-#if !defined(ASC_STL_W13_W14_SYNC_ONLY)
+#if !defined(asc_stl_lib_test_w13_w14_sync_only)
     std::cout << "w13_w14_bit_count_observation=" << result[13] << ',' << bit_count_failures << '\n';
 #endif
     std::cout << "w13_w14_comparison_observation=" << result[11] << ',' << result[12] << '\n';

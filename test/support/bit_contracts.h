@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_BIT_CONTRACTS_H
-#define ASC_STL_TEST_BIT_CONTRACTS_H
+#ifndef asc_stl_lib_guard_test_support_bit_contracts_h
+#define asc_stl_lib_guard_test_support_bit_contracts_h
 
 #include <asc/bit>
 #include <asc/std/__type_traits/integral_constant.h>
@@ -146,4 +146,4 @@ static_assert(asc::bitmask(4, 8) == u32{0xFF0});
 
 }  // namespace bit_test
 
-#endif  // ASC_STL_TEST_BIT_CONTRACTS_H
+#endif  // asc_stl_lib_guard_test_support_bit_contracts_h

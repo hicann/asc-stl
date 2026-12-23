@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_TEST_BOUNDS_RUNTIME_CONFIG_H
-#define ASC_STL_TEST_BOUNDS_RUNTIME_CONFIG_H
+#ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_lower_bound_runtime_config_h
+#define asc_stl_lib_guard_test_cases_asc_std_algorithm_lower_bound_runtime_config_h
 namespace asc_stl_bounds_runtime {
 inline constexpr int storage_length = 288;
 inline constexpr int length_count = 21;
 inline constexpr int query_count = 64;
 inline constexpr int result_count = length_count * query_count * 4;
 }  // namespace asc_stl_bounds_runtime
-#endif  // ASC_STL_TEST_BOUNDS_RUNTIME_CONFIG_H
+#endif  // asc_stl_lib_guard_test_cases_asc_std_algorithm_lower_bound_runtime_config_h

@@ -16,27 +16,27 @@
 
 #include <asc/numeric>
 
-#ifndef NUMERIC_REMOVED
-#define NUMERIC_REMOVED 0
+#ifndef asc_stl_lib_test_numeric_removed
+#define asc_stl_lib_test_numeric_removed 0
 #endif
 
 int main()
 {
-#if NUMERIC_REMOVED == 0
+#if asc_stl_lib_test_numeric_removed == 0
     auto result = asc::narrow<int>(1);
-#elif NUMERIC_REMOVED == 1
+#elif asc_stl_lib_test_numeric_removed == 1
     auto result = asc::narrow_cast<int>(1);
-#elif NUMERIC_REMOVED == 2
+#elif asc_stl_lib_test_numeric_removed == 2
     auto result = asc::saturating_add(1, 2);
-#elif NUMERIC_REMOVED == 3
+#elif asc_stl_lib_test_numeric_removed == 3
     auto result = asc::saturating_sub(1, 2);
-#elif NUMERIC_REMOVED == 4
+#elif asc_stl_lib_test_numeric_removed == 4
     auto result = asc::saturating_mul(1, 2);
-#elif NUMERIC_REMOVED == 5
+#elif asc_stl_lib_test_numeric_removed == 5
     auto result = asc::saturating_div(1, 2);
-#elif NUMERIC_REMOVED == 6
+#elif asc_stl_lib_test_numeric_removed == 6
     auto result = asc::saturating_overflow_cast<int>(1);
-#elif NUMERIC_REMOVED == 7
+#elif asc_stl_lib_test_numeric_removed == 7
     auto result = asc::overflow_result<int>{};
 #else
     auto result = asc::add_overflow(1, 2).overflow;
