@@ -147,7 +147,7 @@ struct StridedCursor {
     using iterator_category = asc::std::input_iterator_tag;
 };
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Strided = asc::std::iterator_traits<StridedCursor>;
     static_assert(asc::std::is_same_v<Strided::difference_type, short>);

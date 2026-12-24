@@ -120,7 +120,7 @@ __global__ __vector__ void indirectly_readable_traits_tile_simd(__gm__ int* inpu
 #include "simt_api/asc_simt.h"
 
 namespace indirectly_readable_traits_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using FromArray = asc::std::indirectly_readable_traits<const int[4]>::value_type;
     using FromPointer = asc::std::indirectly_readable_traits<const int*>::value_type;

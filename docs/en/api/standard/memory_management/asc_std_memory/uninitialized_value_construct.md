@@ -120,7 +120,7 @@ Launch enough threads to cover tiles. Each thread manages its own local storage.
 #include "simt_api/asc_simt.h"
 
 namespace uninitialized_value_construct_record_simt_detail {
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     alignas(int) unsigned char bytes[2 * sizeof(int)];
     auto* bins = reinterpret_cast<int*>(bytes);

@@ -122,7 +122,7 @@ __global__ __vector__ void output_iterator_tag_tile_simd(__gm__ int* input, __gm
 #include "simt_api/asc_simt.h"
 
 namespace output_iterator_tag_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int score(int* first, int* last, asc::std::output_iterator_tag)
+asc_stl_lib_simt_api int score(int* first, int* last, asc::std::output_iterator_tag)
 {
     int staged[4]{};
     int* dst = staged;
@@ -130,7 +130,7 @@ CANN_ASC_STL_SIMT_API int score(int* first, int* last, asc::std::output_iterator
     return staged[0] + staged[1];
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4, asc::std::output_iterator_tag{});
 }

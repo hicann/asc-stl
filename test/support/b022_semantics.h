@@ -337,7 +337,7 @@ CANN_ASC_STL_API constexpr int evaluate_reordering_only()
 // Ascend SIMT atomics only operate on GlobalMemory storage, so every Device
 // object below is placed in caller-owned GM positions of the output buffer.
 template <class OutputPointer>
-CANN_ASC_STL_SIMT_API void evaluate_device_atomic(OutputPointer output)
+asc_stl_lib_simt_api void evaluate_device_atomic(OutputPointer output)
 {
     int failures = 0;
 

@@ -39,27 +39,27 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 class latch {
 public:
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API static constexpr ptrdiff_t max() noexcept
+    asc_stl_lib_simt_api static constexpr ptrdiff_t max() noexcept
     {
         return numeric_limits<ptrdiff_t>::max();
     }
-    CANN_ASC_STL_SIMT_API constexpr explicit latch(ptrdiff_t expected) noexcept : counter_(expected)
+    asc_stl_lib_simt_api constexpr explicit latch(ptrdiff_t expected) noexcept : counter_(expected)
     {
         asc_stl_lib_detail_assert(expected >= 0, "latch initial count cannot be negative");
     }
     latch(const latch&) = delete;
     latch& operator=(const latch&) = delete;
-    CANN_ASC_STL_SIMT_API void count_down(ptrdiff_t update = 1) noexcept
+    asc_stl_lib_simt_api void count_down(ptrdiff_t update = 1) noexcept
     {
         atomic_ref<ptrdiff_t> counter(counter_);
         (void)::asc::detail::sync_decrement(counter, update, memory_order_release);
     }
-    CANN_ASC_STL_SIMT_API bool try_wait() const noexcept
+    asc_stl_lib_simt_api bool try_wait() const noexcept
     {
         atomic_ref<ptrdiff_t> counter(const_cast<ptrdiff_t&>(counter_));
         return counter.load(memory_order_acquire) == 0;
     }
-    CANN_ASC_STL_SIMT_API void wait() const noexcept
+    asc_stl_lib_simt_api void wait() const noexcept
     {
         // No scoped-atomic notify/wait vocabulary is available here for a
         // blocking wait; polling try_wait() is the equivalent
@@ -67,7 +67,7 @@ public:
         while (!try_wait()) {
         }
     }
-    CANN_ASC_STL_SIMT_API void arrive_and_wait(ptrdiff_t update = 1) noexcept
+    asc_stl_lib_simt_api void arrive_and_wait(ptrdiff_t update = 1) noexcept
     {
         count_down(update);
         wait();

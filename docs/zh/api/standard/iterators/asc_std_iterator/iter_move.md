@@ -106,7 +106,7 @@ __global__ __vector__ void iter_move_tile_simd(__gm__ int* input, __gm__ int* ou
 #include "simt_api/asc_simt.h"
 
 namespace iter_move_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     asc::std::iter_rvalue_reference_t<int*> value = asc::std::iter_move(row);
     return value + row[3];

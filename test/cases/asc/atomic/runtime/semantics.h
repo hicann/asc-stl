@@ -18,7 +18,7 @@
 #define asc_stl_lib_guard_test_cases_asc_atomic_runtime_semantics_h
 #include <asc/atomic>
 namespace asc_stl_b013_runtime {
-CANN_ASC_STL_SIMT_API void evaluate(__INT32_TYPE__* output) noexcept
+asc_stl_lib_simt_api void evaluate(__INT32_TYPE__* output) noexcept
 {
     asc::atomic_ref<__INT32_TYPE__> value(output[0]);
     value.store(10, asc::std::memory_order_relaxed);
@@ -57,7 +57,7 @@ CANN_ASC_STL_SIMT_API void evaluate(__INT32_TYPE__* output) noexcept
         output[15] = -991;
 }
 
-CANN_ASC_STL_SIMT_API void evaluate_visibility(__INT32_TYPE__* output) noexcept
+asc_stl_lib_simt_api void evaluate_visibility(__INT32_TYPE__* output) noexcept
 {
     if (threadIdx.x != 0U)
         return;

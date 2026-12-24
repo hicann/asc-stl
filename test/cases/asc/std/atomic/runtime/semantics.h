@@ -43,7 +43,26 @@ namespace asc_stl_b022_runtime {
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class OutputPointer>
-CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
+asc_stl_lib_simt_api int check_narrow_and_flag(OutputPointer output)
+{
+    int failures = 0;
+    auto* narrow = ::new (output + 8) asc::std::atomic<__UINT16_TYPE__>(0);
+    narrow->store(65535, asc::std::memory_order_relaxed);
+    failures += narrow->fetch_add(1, asc::std::memory_order_release) != 65535;
+    failures += narrow->load(asc::std::memory_order_relaxed) != 0;
+
+    auto* flag = ::new (output + 16) asc::std::atomic_flag{};
+    flag->clear(asc::std::memory_order_relaxed);
+    failures += flag->test_and_set(asc::std::memory_order_acq_rel);
+    failures += !flag->test(asc::std::memory_order_acquire);
+    failures += !flag->test_and_set(asc::std::memory_order_acq_rel);
+    asc::std::atomic_flag_clear(flag);
+    failures += asc::std::atomic_flag_test(flag);
+    return failures;
+}
+
+template <class OutputPointer>
+asc_stl_lib_simt_api void asc_stl_b022_device_semantics(OutputPointer output)
 {
     int failures = asc_stl_native_atomic_test::check(output + 4, output[asc_stl_b022_runtime_inputs::seed_slot] + 7);
 
@@ -72,19 +91,7 @@ CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
     failures += !shared->compare_exchange_weak(
         weak_expected, 8, asc::std::memory_order_acq_rel, asc::std::memory_order_acquire);
 
-    auto* narrow = ::new (output + 8) asc::std::atomic<__UINT16_TYPE__>(0);
-    narrow->store(65535, asc::std::memory_order_relaxed);
-    failures += narrow->fetch_add(1, asc::std::memory_order_release) != 65535;
-    failures += narrow->load(asc::std::memory_order_relaxed) != 0;
-
-    auto* flag = ::new (output + 16) asc::std::atomic_flag{};
-    flag->clear(asc::std::memory_order_relaxed);
-    failures += flag->test_and_set(asc::std::memory_order_acq_rel);
-    failures += !flag->test(asc::std::memory_order_acquire);
-    failures += !flag->test_and_set(asc::std::memory_order_acq_rel);
-    asc::std::atomic_flag_clear(flag);
-    failures += asc::std::atomic_flag_test(flag);
-
+    failures += check_narrow_and_flag(output);
     asc::std::atomic_thread_fence(asc::std::memory_order_relaxed);
     asc::std::atomic_thread_fence(asc::std::memory_order_release);
     failures += asc::std::kill_dependency(3) != 3;
@@ -102,7 +109,7 @@ CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
     output[31] = failures;
 }
 
-CANN_ASC_STL_SIMT_API void publish_visibility(__INT32_TYPE__* output)
+asc_stl_lib_simt_api void publish_visibility(__INT32_TYPE__* output)
 {
     constexpr unsigned int rounds = 20000U;
     constexpr unsigned int spin_limit = 10000000U;
@@ -128,7 +135,7 @@ CANN_ASC_STL_SIMT_API void publish_visibility(__INT32_TYPE__* output)
     }
 }
 
-CANN_ASC_STL_SIMT_API void consume_visibility(__INT32_TYPE__* output)
+asc_stl_lib_simt_api void consume_visibility(__INT32_TYPE__* output)
 {
     constexpr unsigned int rounds = 20000U;
     constexpr unsigned int spin_limit = 10000000U;
@@ -159,7 +166,7 @@ CANN_ASC_STL_SIMT_API void consume_visibility(__INT32_TYPE__* output)
     }
 }
 
-CANN_ASC_STL_SIMT_API void asc_stl_b022_visibility_semantics(__INT32_TYPE__* output)
+asc_stl_lib_simt_api void asc_stl_b022_visibility_semantics(__INT32_TYPE__* output)
 {
     if (threadIdx.x != 0U)
         return;

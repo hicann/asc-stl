@@ -120,14 +120,14 @@ namespace destroying_delete_t_tiles_simt_detail {
 struct Peak {
     int value;
     int* result;
-    CANN_ASC_STL_SIMT_API ~Peak() { *result = value; }
+    asc_stl_lib_simt_api ~Peak() { *result = value; }
 };
-CANN_ASC_STL_SIMT_API void finish(Peak* peak, asc::std::destroying_delete_t)
+asc_stl_lib_simt_api void finish(Peak* peak, asc::std::destroying_delete_t)
 {
     peak->~Peak();
 }
 
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     static_assert(!asc::std::is_constructible_v<asc::std::destroying_delete_t, int>);
     int committed = 0;

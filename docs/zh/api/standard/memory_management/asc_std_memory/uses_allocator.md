@@ -124,11 +124,11 @@ struct Resource { int offset; };
 struct Count {
     using allocator_type = Resource;
     int value;
-    CANN_ASC_STL_SIMT_API Count(asc::std::allocator_arg_t, const Resource& resource, int local)
+    asc_stl_lib_simt_api Count(asc::std::allocator_arg_t, const Resource& resource, int local)
         : value(resource.offset + local) {}
 };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     static_assert(asc::std::uses_allocator<Count, Resource>::value);
     static_assert(!asc::std::uses_allocator_v<int, Resource>);

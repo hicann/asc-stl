@@ -39,25 +39,25 @@ namespace asc::detail {
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class T>
-CANN_ASC_STL_SIMT_API T collective_add(T left, T right) noexcept
+asc_stl_lib_simt_api T collective_add(T left, T right) noexcept
 {
     return left + right;
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T collective_min(T left, T right) noexcept
+asc_stl_lib_simt_api T collective_min(T left, T right) noexcept
 {
     return right < left ? right : left;
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T collective_max(T left, T right) noexcept
+asc_stl_lib_simt_api T collective_max(T left, T right) noexcept
 {
     return left < right ? right : left;
 }
 
 template <class T, class Operation>
-CANN_ASC_STL_SIMT_API T block_reduce_impl(T* workspace, T value, Operation operation) noexcept
+asc_stl_lib_simt_api T block_reduce_impl(T* workspace, T value, Operation operation) noexcept
 {
     const auto lane = lane_id();
     const auto flat_thread = static_cast<unsigned int>(thread_index());
@@ -93,26 +93,26 @@ CANN_ASC_STL_SIMT_API T block_reduce_impl(T* workspace, T value, Operation opera
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T block_reduce_add_impl(T* workspace, T value) noexcept
+asc_stl_lib_simt_api T block_reduce_add_impl(T* workspace, T value) noexcept
 {
     return block_reduce_impl(workspace, value, collective_add<T>);
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T block_reduce_min_impl(T* workspace, T value) noexcept
+asc_stl_lib_simt_api T block_reduce_min_impl(T* workspace, T value) noexcept
 {
     return block_reduce_impl(workspace, value, collective_min<T>);
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T block_reduce_max_impl(T* workspace, T value) noexcept
+asc_stl_lib_simt_api T block_reduce_max_impl(T* workspace, T value) noexcept
 {
     return block_reduce_impl(workspace, value, collective_max<T>);
 }
 
 // All threads must name the same source in the current block.
 template <class T>
-CANN_ASC_STL_SIMT_API T block_broadcast_impl(T* workspace, T value, unsigned int source_thread) noexcept
+asc_stl_lib_simt_api T block_broadcast_impl(T* workspace, T value, unsigned int source_thread) noexcept
 {
     asc_stl_lib_detail_precondition(source_thread < thread_count(), "broadcast source thread out of range");
     if (thread_index() == source_thread) {
@@ -125,7 +125,7 @@ CANN_ASC_STL_SIMT_API T block_broadcast_impl(T* workspace, T value, unsigned int
 }
 
 template <class T, bool Inclusive>
-CANN_ASC_STL_SIMT_API T block_scan_add_impl(T* workspace, T value) noexcept
+asc_stl_lib_simt_api T block_scan_add_impl(T* workspace, T value) noexcept
 {
     const auto lane = lane_id();
     const auto flat_thread = static_cast<unsigned int>(thread_index());
@@ -166,23 +166,23 @@ CANN_ASC_STL_SIMT_API T block_scan_add_impl(T* workspace, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T block_inclusive_scan_add_impl(T* workspace, T value) noexcept
+asc_stl_lib_simt_api T block_inclusive_scan_add_impl(T* workspace, T value) noexcept
 {
     return block_scan_add_impl<T, true>(workspace, value);
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T block_exclusive_scan_add_impl(T* workspace, T value) noexcept
+asc_stl_lib_simt_api T block_exclusive_scan_add_impl(T* workspace, T value) noexcept
 {
     return block_scan_add_impl<T, false>(workspace, value);
 }
 
-CANN_ASC_STL_SIMT_API bool block_all_impl(unsigned int* workspace, bool predicate) noexcept
+asc_stl_lib_simt_api bool block_all_impl(unsigned int* workspace, bool predicate) noexcept
 {
     return block_reduce_min_impl(workspace, static_cast<unsigned int>(predicate)) != 0;
 }
 
-CANN_ASC_STL_SIMT_API bool block_any_impl(unsigned int* workspace, bool predicate) noexcept
+asc_stl_lib_simt_api bool block_any_impl(unsigned int* workspace, bool predicate) noexcept
 {
     return block_reduce_max_impl(workspace, static_cast<unsigned int>(predicate)) != 0;
 }

@@ -129,10 +129,10 @@ namespace construct_at_record_simt_detail {
 struct Bounds {
     int begin;
     int length;
-    CANN_ASC_STL_SIMT_API Bounds(int start, int count) : begin(start), length(count) {}
+    asc_stl_lib_simt_api Bounds(int start, int count) : begin(start), length(count) {}
 };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     alignas(Bounds) unsigned char bytes[sizeof(Bounds)];
     auto* tile = asc::std::construct_at(reinterpret_cast<Bounds*>(bytes), a, b);

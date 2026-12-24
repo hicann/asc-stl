@@ -132,11 +132,11 @@ Launch enough threads to cover tiles. Each thread manages its own local storage.
 namespace uninitialized_move_record_simt_detail {
 struct Item {
     int length;
-    CANN_ASC_STL_SIMT_API explicit Item(int value) : length(value) {}
-    CANN_ASC_STL_SIMT_API Item(Item&& other) noexcept : length(other.length) { other.length = 0; }
+    asc_stl_lib_simt_api explicit Item(int value) : length(value) {}
+    asc_stl_lib_simt_api Item(Item&& other) noexcept : length(other.length) { other.length = 0; }
 };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     Item source[2] = {Item(a), Item(b)};
     alignas(Item) unsigned char bytes[2 * sizeof(Item)];

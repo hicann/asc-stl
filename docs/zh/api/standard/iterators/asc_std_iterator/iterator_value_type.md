@@ -108,7 +108,7 @@ __global__ __vector__ void iterator_value_type_tile_simd(__gm__ int* input, __gm
 #include "simt_api/asc_simt.h"
 
 namespace iterator_value_type_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Info = asc::std::iterator<asc::std::random_access_iterator_tag, int>;
     Info::pointer first = row;

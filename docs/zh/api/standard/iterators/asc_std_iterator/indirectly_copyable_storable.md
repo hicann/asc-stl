@@ -135,7 +135,7 @@ __global__ __vector__ void indirectly_copyable_storable_tile_simd(__gm__ int* in
 
 namespace indirectly_copyable_storable_tile_simt_detail {
 template<class In, class Out>
-CANN_ASC_STL_SIMT_API void stage(In first, In last, Out target)
+asc_stl_lib_simt_api void stage(In first, In last, Out target)
 {
     static_assert(asc::std::indirectly_copyable_storable<In, Out>);
     while (first != last) {
@@ -144,7 +144,7 @@ CANN_ASC_STL_SIMT_API void stage(In first, In last, Out target)
     }
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     int staged[2]{};
     stage(row + 1, row + 3, staged);

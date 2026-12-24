@@ -150,7 +150,7 @@ shared_lock(const shared_lock&) = delete;
 namespace shared_lock_shared_lock_coeff_simt_detail {
 struct Readers {
     int* state;
-    CANN_ASC_STL_SIMT_API bool try_lock_shared() noexcept
+    asc_stl_lib_simt_api bool try_lock_shared() noexcept
     {
         asc::std::atomic_ref<int> count(*state);
         int observed = count.load(asc::std::memory_order_relaxed);
@@ -163,17 +163,17 @@ struct Readers {
         }
         return false;
     }
-    CANN_ASC_STL_SIMT_API void lock_shared() noexcept
+    asc_stl_lib_simt_api void lock_shared() noexcept
     {
         while (!try_lock_shared()) {}
     }
-    CANN_ASC_STL_SIMT_API void unlock_shared() noexcept
+    asc_stl_lib_simt_api void unlock_shared() noexcept
     {
         asc::std::atomic_ref<int>(*state).fetch_sub(1, asc::std::memory_order_release);
     }
 };
 
-CANN_ASC_STL_SIMT_API int calibrated(Readers& primary, Readers& spare, const int* coefficient, int sample)
+asc_stl_lib_simt_api int calibrated(Readers& primary, Readers& spare, const int* coefficient, int sample)
 {
     using Guard = asc::std::shared_lock<Readers>;
     Guard empty;

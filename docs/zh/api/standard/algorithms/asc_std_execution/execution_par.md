@@ -120,7 +120,7 @@ __global__ __vector__ void execution_par_tiles_simd(__gm__ float* input, __gm__ 
 #include "simt_api/asc_simt.h"
 
 namespace execution_par_rows_simt_detail {
-CANN_ASC_STL_SIMT_API void process(asc::std::execution::parallel_policy, const int* row, int* dst)
+asc_stl_lib_simt_api void process(asc::std::execution::parallel_policy, const int* row, int* dst)
 {
     dst[0] = row[0] + row[1] + row[2];
 }

@@ -40,12 +40,12 @@ public:
     counting_semaphore(const counting_semaphore&) = delete;
     counting_semaphore& operator=(const counting_semaphore&) = delete;
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API constexpr explicit counting_semaphore(__PTRDIFF_TYPE__ desired = 0) noexcept
+    asc_stl_lib_simt_api constexpr explicit counting_semaphore(__PTRDIFF_TYPE__ desired = 0) noexcept
         : state_{static_cast<__INT64_TYPE__>(desired)}
     {
         asc_stl_lib_detail_assert(desired >= 0 && desired <= max(), "semaphore initial count outside [0, max()]");
     }
-    CANN_ASC_STL_SIMT_API void release(__PTRDIFF_TYPE__ update = 1) noexcept
+    asc_stl_lib_simt_api void release(__PTRDIFF_TYPE__ update = 1) noexcept
     {
         // Preserve the unconditional misuse guard in unchecked builds.
         if (update < 0)
@@ -61,7 +61,7 @@ public:
             ::asc::detail::atomic_trap();
 #endif
     }
-    CANN_ASC_STL_SIMT_API bool try_acquire() noexcept
+    asc_stl_lib_simt_api bool try_acquire() noexcept
     {
         atomic_ref<__INT64_TYPE__, Scope> permits(state_.permits);
         __INT64_TYPE__ observed = permits.load(std::memory_order_relaxed);
@@ -73,7 +73,7 @@ public:
         }
         return false;
     }
-    CANN_ASC_STL_SIMT_API void acquire() noexcept
+    asc_stl_lib_simt_api void acquire() noexcept
     {
         // Poll tightly first, then delay between polls. Cross-core use
         // caveat: a core whose threads all spin in acquire() leaves no
@@ -87,7 +87,7 @@ public:
             tester.backoff();
         }
     }
-    CANN_ASC_STL_SIMT_API static constexpr __PTRDIFF_TYPE__ max() noexcept
+    asc_stl_lib_simt_api static constexpr __PTRDIFF_TYPE__ max() noexcept
     {
         return LeastMaxValue;
     }

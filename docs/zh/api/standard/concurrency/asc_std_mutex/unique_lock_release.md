@@ -75,22 +75,22 @@ release 解绑守卫并返回槽位指针；写入结束后通过返回的指针
 namespace unique_lock_release_simt {
 struct Slot {
     int* flag;
-    CANN_ASC_STL_SIMT_API bool try_lock() noexcept
+    asc_stl_lib_simt_api bool try_lock() noexcept
     {
         int expected = 0;
         return asc::std::atomic_ref<int>(*flag).compare_exchange_strong(expected, 1, asc::std::memory_order_acquire, asc::std::memory_order_relaxed);
     }
-    CANN_ASC_STL_SIMT_API void lock() noexcept
+    asc_stl_lib_simt_api void lock() noexcept
     {
         while (!try_lock()) {}
     }
-    CANN_ASC_STL_SIMT_API void unlock() noexcept
+    asc_stl_lib_simt_api void unlock() noexcept
     {
         asc::std::atomic_ref<int>(*flag).store(0, asc::std::memory_order_release);
     }
 };
 
-CANN_ASC_STL_SIMT_API void update(Slot& first, Slot& second, int* total, int* count, int value)
+asc_stl_lib_simt_api void update(Slot& first, Slot& second, int* total, int* count, int value)
 {
     asc::std::unique_lock<Slot> writer(first);
     Slot* held = writer.release();

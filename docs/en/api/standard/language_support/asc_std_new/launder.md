@@ -140,7 +140,7 @@ Each SIMT thread handles one tile. Launch a grid covering tiles entries. Each ti
 namespace launder_tiles_simt_detail {
 struct Coefficient { const int value; };
 
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     alignas(Coefficient) unsigned char bytes[sizeof(Coefficient)];
     auto* previous = ::new (static_cast<void*>(bytes)) Coefficient{a};

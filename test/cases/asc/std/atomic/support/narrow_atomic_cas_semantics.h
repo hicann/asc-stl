@@ -126,7 +126,7 @@ CANN_ASC_STL_HOST_API unsigned evaluate_host()
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class OutputPointer, class T>
-CANN_ASC_STL_SIMT_API unsigned check_device_cell(OutputPointer address, goldens<T> expected)
+asc_stl_lib_simt_api unsigned check_device_cell(OutputPointer address, goldens<T> expected)
 {
     using atomic_type = asc::std::atomic<T>;
     static_assert(sizeof(atomic_type) == sizeof(__INT32_TYPE__));
@@ -139,7 +139,7 @@ CANN_ASC_STL_SIMT_API unsigned check_device_cell(OutputPointer address, goldens<
 }
 
 template <class OutputPointer>
-CANN_ASC_STL_SIMT_API unsigned evaluate_device(OutputPointer storage)
+asc_stl_lib_simt_api unsigned evaluate_device(OutputPointer storage)
 {
     unsigned failures = check_device_cell(storage, goldens<__UINT8_TYPE__>{0, 255, 1, 254, 255});
     failures += check_device_cell(storage + 1, goldens<__INT8_TYPE__>{-128, 127, -127, 126, -1});

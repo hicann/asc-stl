@@ -130,10 +130,10 @@ struct Packet {
     using value_type = int;
     int values[4]{};
     int used = 0;
-    CANN_ASC_STL_SIMT_API void push_back(int value) { values[used++] = value; }
+    asc_stl_lib_simt_api void push_back(int value) { values[used++] = value; }
 };
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Writer = asc::std::back_insert_iterator<Packet>;
     static_assert(asc::std::is_same_v<Writer::value_type, void>);

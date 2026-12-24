@@ -136,7 +136,7 @@ __global__ __vector__ void counted_iterator_operator_increment_tile_simd(__gm__ 
 #include "simt_api/asc_simt.h"
 
 namespace counted_iterator_operator_increment_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Cursor = asc::std::counted_iterator<int*>;
     Cursor first = asc::std::counted_iterator<int*>(row + 0, 4);

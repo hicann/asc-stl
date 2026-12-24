@@ -64,7 +64,7 @@ inline constexpr bool can_narrow = (wide_format<T> && static_cast<unsigned>(R) <
 #if asc_stl_lib_numeric_simt_conversions
 // Forward the rounding direction. Floating-point saturation is not advertised.
 template <class To, rounding_mode R>
-CANN_ASC_STL_SIMT_API To narrow_simt_float(float value) noexcept
+asc_stl_lib_simt_api To narrow_simt_float(float value) noexcept
 {
     if constexpr (asc::std::is_same_v<To, float16>) {
         if constexpr (R == rounding_mode::nearest_even) {

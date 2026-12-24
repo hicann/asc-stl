@@ -132,7 +132,7 @@ struct Packet {
     using value_type = int;
     int values[4]{};
     int used = 0;
-    CANN_ASC_STL_SIMT_API void push_front(int value)
+    asc_stl_lib_simt_api void push_front(int value)
     {
         for (int i = used; i > 0; --i) { values[i] = values[i - 1]; }
         values[0] = value;
@@ -140,7 +140,7 @@ struct Packet {
     }
 };
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Writer = asc::std::front_insert_iterator<Packet>;
     Writer::container_type packet{};

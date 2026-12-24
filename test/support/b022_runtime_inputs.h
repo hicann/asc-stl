@@ -50,7 +50,7 @@ CANN_ASC_STL_HOST_API bool unchanged(const int* storage)
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class InputPointer>
-CANN_ASC_STL_SIMT_API int value(InputPointer storage, unsigned slot)
+asc_stl_lib_simt_api int value(InputPointer storage, unsigned slot)
 {
     return storage[slot];
 }

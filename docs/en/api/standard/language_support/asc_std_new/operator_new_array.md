@@ -118,7 +118,7 @@ Each SIMT thread handles one tile. Launch a grid covering tiles entries. Each ti
 #include "simt_api/asc_simt.h"
 
 namespace operator_new_array_tiles_simt_detail {
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     alignas(int) unsigned char bytes[2 * sizeof(int)];
     void* address = ::operator new[](sizeof(bytes), static_cast<void*>(bytes));

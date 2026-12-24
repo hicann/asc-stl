@@ -113,14 +113,14 @@ namespace destroying_delete_tiles_simt_detail {
 struct Counter {
     int valid;
     int* committed;
-    CANN_ASC_STL_SIMT_API ~Counter() { *committed = valid; }
+    asc_stl_lib_simt_api ~Counter() { *committed = valid; }
 };
-CANN_ASC_STL_SIMT_API void finish(Counter* record, asc::std::destroying_delete_t)
+asc_stl_lib_simt_api void finish(Counter* record, asc::std::destroying_delete_t)
 {
     record->~Counter();
 }
 
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     int committed = 0;
     alignas(Counter) unsigned char storage[sizeof(Counter)];

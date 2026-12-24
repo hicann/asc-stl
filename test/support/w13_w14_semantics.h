@@ -244,7 +244,7 @@ CANN_ASC_STL_API unsigned int evaluate()
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class ResultPointer>
-CANN_ASC_STL_SIMT_API unsigned int phase_sum(ResultPointer result, unsigned int thread_count)
+asc_stl_lib_simt_api unsigned int phase_sum(ResultPointer result, unsigned int thread_count)
 {
     unsigned int sum = 0;
     for (unsigned int index = 0; index < thread_count; ++index) {
@@ -254,7 +254,7 @@ CANN_ASC_STL_SIMT_API unsigned int phase_sum(ResultPointer result, unsigned int 
 }
 
 template <class ResultPointer>
-CANN_ASC_STL_SIMT_API asc_stl_lib_detail_no_inline unsigned int evaluate_sync(
+asc_stl_lib_simt_api asc_stl_lib_detail_no_inline unsigned int evaluate_sync(
     ResultPointer result, unsigned int thread_count)
 {
     auto& block_barrier = *reinterpret_cast<asc::barrier<asc::memory_scope::block>*>(&result[400]);

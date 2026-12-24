@@ -135,7 +135,7 @@ __global__ __vector__ void mergeable_tile_simd(__gm__ int* input, __gm__ int* ou
 
 namespace mergeable_tile_simt_detail {
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first)
+asc_stl_lib_simt_api int score(It first)
 {
     static_assert(asc::std::mergeable<It, It, It>);
     int output[2];
@@ -144,7 +144,7 @@ CANN_ASC_STL_SIMT_API int score(It first)
     return 2 * output[0] + output[1];
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row);
 }

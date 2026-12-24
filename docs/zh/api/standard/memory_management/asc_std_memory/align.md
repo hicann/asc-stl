@@ -122,7 +122,7 @@ __global__ __vector__ void align_record_simd(
 #include "simt_api/asc_simt.h"
 
 namespace align_record_simt_detail {
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     alignas(16) unsigned char bytes[32]{};
     void* cursor = bytes + 1;

@@ -140,28 +140,28 @@ struct Pool {
     using value_type = T;
     T* slots;
     unsigned* reserved;
-    CANN_ASC_STL_SIMT_API T* allocate(asc::std::size_t n)
+    asc_stl_lib_simt_api T* allocate(asc::std::size_t n)
     {
         if (*reserved || n == 0 || n > 2) { return nullptr; }
         *reserved = static_cast<unsigned>(n);
         return slots;
     }
-    CANN_ASC_STL_SIMT_API void deallocate(T* p, asc::std::size_t n) noexcept
+    asc_stl_lib_simt_api void deallocate(T* p, asc::std::size_t n) noexcept
     {
         if (p == slots && *reserved == n) { *reserved = 0; }
     }
-    CANN_ASC_STL_SIMT_API asc::std::size_t max_size() const noexcept { return 2; }
+    asc_stl_lib_simt_api asc::std::size_t max_size() const noexcept { return 2; }
 };
 
 struct Rounded : Pool<int> {
-    CANN_ASC_STL_SIMT_API asc::std::allocation_result<int*> allocate_at_least(asc::std::size_t n)
+    asc_stl_lib_simt_api asc::std::allocation_result<int*> allocate_at_least(asc::std::size_t n)
     {
         if (n > 2) { return {nullptr, 0}; }
         return {allocate(2), 2};
     }
 };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     int words[2]{};
     unsigned reserved = 0;

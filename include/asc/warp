@@ -41,31 +41,31 @@ public:
         return lane_mask{0xffffffffU};
     }
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API static lane_mask all_active() noexcept
+    asc_stl_lib_simt_api static lane_mask all_active() noexcept
     {
         return lane_mask{detail::warp_active_mask()};
     }
-    CANN_ASC_STL_SIMT_API static lane_mask this_lane() noexcept
+    asc_stl_lib_simt_api static lane_mask this_lane() noexcept
     {
         return lane_mask{1U << lane_id()};
     }
-    CANN_ASC_STL_SIMT_API static lane_mask all_less() noexcept
+    asc_stl_lib_simt_api static lane_mask all_less() noexcept
     {
         return lane_mask{detail::warp_active_mask() & detail::warp_lower_lanes(lane_id())};
     }
-    CANN_ASC_STL_SIMT_API static lane_mask all_less_equal() noexcept
+    asc_stl_lib_simt_api static lane_mask all_less_equal() noexcept
     {
         return lane_mask{all_less().value_ | this_lane().value_};
     }
-    CANN_ASC_STL_SIMT_API static lane_mask all_greater() noexcept
+    asc_stl_lib_simt_api static lane_mask all_greater() noexcept
     {
         return lane_mask{detail::warp_active_mask() & ~all_less_equal().value_};
     }
-    CANN_ASC_STL_SIMT_API static lane_mask all_greater_equal() noexcept
+    asc_stl_lib_simt_api static lane_mask all_greater_equal() noexcept
     {
         return lane_mask{detail::warp_active_mask() & ~all_less().value_};
     }
-    CANN_ASC_STL_SIMT_API static lane_mask all_not_equal() noexcept
+    asc_stl_lib_simt_api static lane_mask all_not_equal() noexcept
     {
         return lane_mask{detail::warp_active_mask() & ~this_lane().value_};
     }
@@ -143,25 +143,25 @@ struct warp_shuffle_result {
 };
 
 #if asc_stl_lib_detail_simt_compilation()
-CANN_ASC_STL_SIMT_API lane_mask active_mask() noexcept
+asc_stl_lib_simt_api lane_mask active_mask() noexcept
 {
     return lane_mask{detail::warp_active_mask()};
 }
-CANN_ASC_STL_SIMT_API bool warp_all(bool predicate) noexcept
+asc_stl_lib_simt_api bool warp_all(bool predicate) noexcept
 {
     return detail::warp_vote_all(predicate);
 }
-CANN_ASC_STL_SIMT_API bool warp_any(bool predicate) noexcept
+asc_stl_lib_simt_api bool warp_any(bool predicate) noexcept
 {
     return detail::warp_vote_any(predicate);
 }
-CANN_ASC_STL_SIMT_API lane_mask warp_ballot(bool predicate) noexcept
+asc_stl_lib_simt_api lane_mask warp_ballot(bool predicate) noexcept
 {
     return lane_mask{detail::warp_vote_ballot(predicate)};
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API lane_mask __warp_match_any(T value, lane_mask participants) noexcept
+asc_stl_lib_simt_api lane_mask __warp_match_any(T value, lane_mask participants) noexcept
 {
     unsigned int result = 0;
     for (int source = 0; source < 32; ++source) {
@@ -173,19 +173,19 @@ CANN_ASC_STL_SIMT_API lane_mask __warp_match_any(T value, lane_mask participants
     return lane_mask{result & detail::warp_active_mask()};
 }
 template <class T>
-CANN_ASC_STL_SIMT_API bool __warp_match_all(T value, lane_mask participants) noexcept
+asc_stl_lib_simt_api bool __warp_match_all(T value, lane_mask participants) noexcept
 {
     return __warp_match_any(value, participants) == (participants & active_mask());
 }
 
-#define asc_stl_lib_warp_match_overloads(type)                                                                     \
-    CANN_ASC_STL_SIMT_API lane_mask warp_match_any(type value, lane_mask participants = lane_mask::all()) noexcept \
-    {                                                                                                              \
-        return __warp_match_any(value, participants);                                                              \
-    }                                                                                                              \
-    CANN_ASC_STL_SIMT_API bool warp_match_all(type value, lane_mask participants = lane_mask::all()) noexcept      \
-    {                                                                                                              \
-        return __warp_match_all(value, participants);                                                              \
+#define asc_stl_lib_warp_match_overloads(type)                                                                    \
+    asc_stl_lib_simt_api lane_mask warp_match_any(type value, lane_mask participants = lane_mask::all()) noexcept \
+    {                                                                                                             \
+        return __warp_match_any(value, participants);                                                             \
+    }                                                                                                             \
+    asc_stl_lib_simt_api bool warp_match_all(type value, lane_mask participants = lane_mask::all()) noexcept      \
+    {                                                                                                             \
+        return __warp_match_all(value, participants);                                                             \
     }
 asc_stl_lib_warp_match_overloads(bool)
 asc_stl_lib_warp_match_overloads(int)
@@ -196,7 +196,7 @@ asc_stl_lib_warp_match_overloads(float)
 #undef asc_stl_lib_warp_match_overloads
 
 template <int Width, class T>
-CANN_ASC_STL_SIMT_API bool __warp_shuffle_valid(int target, lane_mask participants) noexcept
+asc_stl_lib_simt_api bool __warp_shuffle_valid(int target, lane_mask participants) noexcept
 {
     static_assert(Width == 1 || Width == 2 || Width == 4 || Width == 8 || Width == 16 || Width == 32,
         "warp shuffle Width must be one of 1,2,4,8,16,32");
@@ -206,7 +206,7 @@ CANN_ASC_STL_SIMT_API bool __warp_shuffle_valid(int target, lane_mask participan
         detail::warp_lane_is_active(participants.value(), static_cast<unsigned int>(target));
 }
 template <int Width = 32, class T>
-CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_idx(
+asc_stl_lib_simt_api warp_shuffle_result<T> __warp_shuffle_idx(
     T value, int source_lane, lane_mask participants) noexcept
 {
     const bool in_range = source_lane >= 0 && source_lane < Width;
@@ -215,7 +215,7 @@ CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_idx(
     return {detail::warp_shuffle_index<Width>(value, in_range ? source_lane : 0), valid};
 }
 template <int Width = 32, class T>
-CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_up(T value, int delta, lane_mask participants) noexcept
+asc_stl_lib_simt_api warp_shuffle_result<T> __warp_shuffle_up(T value, int delta, lane_mask participants) noexcept
 {
     const bool in_range = delta >= 0 && delta < Width;
     const int target = in_range ? static_cast<int>(lane_id()) - delta : -1;
@@ -223,7 +223,7 @@ CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_up(T value, int delt
     return {detail::warp_shuffle_up_value<Width>(value, in_range ? delta : 0), valid};
 }
 template <int Width = 32, class T>
-CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_down(T value, int delta, lane_mask participants) noexcept
+asc_stl_lib_simt_api warp_shuffle_result<T> __warp_shuffle_down(T value, int delta, lane_mask participants) noexcept
 {
     const bool in_range = delta >= 0 && delta < Width;
     const int target = in_range ? static_cast<int>(lane_id()) + delta : -1;
@@ -231,7 +231,7 @@ CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_down(T value, int de
     return {detail::warp_shuffle_down_value<Width>(value, in_range ? delta : 0), valid};
 }
 template <int Width = 32, class T>
-CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_xor(T value, int xor_mask, lane_mask participants) noexcept
+asc_stl_lib_simt_api warp_shuffle_result<T> __warp_shuffle_xor(T value, int xor_mask, lane_mask participants) noexcept
 {
     const bool in_range = xor_mask >= 0 && xor_mask < Width;
     const int target = in_range ? static_cast<int>(lane_id()) ^ xor_mask : -1;
@@ -241,25 +241,25 @@ CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_xor(T value, int xor
 
 #define asc_stl_lib_warp_shuffle_overloads(type)                                         \
     template <int Width = 32>                                                            \
-    CANN_ASC_STL_SIMT_API warp_shuffle_result<type> warp_shuffle_idx(                    \
+    asc_stl_lib_simt_api warp_shuffle_result<type> warp_shuffle_idx(                     \
         type value, int source_lane, lane_mask participants = lane_mask::all()) noexcept \
     {                                                                                    \
         return __warp_shuffle_idx<Width>(value, source_lane, participants);              \
     }                                                                                    \
     template <int Width = 32>                                                            \
-    CANN_ASC_STL_SIMT_API warp_shuffle_result<type> warp_shuffle_up(                     \
+    asc_stl_lib_simt_api warp_shuffle_result<type> warp_shuffle_up(                      \
         type value, int delta, lane_mask participants = lane_mask::all()) noexcept       \
     {                                                                                    \
         return __warp_shuffle_up<Width>(value, delta, participants);                     \
     }                                                                                    \
     template <int Width = 32>                                                            \
-    CANN_ASC_STL_SIMT_API warp_shuffle_result<type> warp_shuffle_down(                   \
+    asc_stl_lib_simt_api warp_shuffle_result<type> warp_shuffle_down(                    \
         type value, int delta, lane_mask participants = lane_mask::all()) noexcept       \
     {                                                                                    \
         return __warp_shuffle_down<Width>(value, delta, participants);                   \
     }                                                                                    \
     template <int Width = 32>                                                            \
-    CANN_ASC_STL_SIMT_API warp_shuffle_result<type> warp_shuffle_xor(                    \
+    asc_stl_lib_simt_api warp_shuffle_result<type> warp_shuffle_xor(                     \
         type value, int xor_mask, lane_mask participants = lane_mask::all()) noexcept    \
     {                                                                                    \
         return __warp_shuffle_xor<Width>(value, xor_mask, participants);                 \
@@ -271,18 +271,18 @@ asc_stl_lib_warp_shuffle_overloads(unsigned long long)
 asc_stl_lib_warp_shuffle_overloads(float)
 #undef asc_stl_lib_warp_shuffle_overloads
 
-#define asc_stl_lib_warp_reduce_overloads(type)                     \
-    CANN_ASC_STL_SIMT_API type warp_reduce_add(type value) noexcept \
-    {                                                               \
-        return detail::warp_reduce_add_value(value);                \
-    }                                                               \
-    CANN_ASC_STL_SIMT_API type warp_reduce_min(type value) noexcept \
-    {                                                               \
-        return detail::warp_reduce_min_value(value);                \
-    }                                                               \
-    CANN_ASC_STL_SIMT_API type warp_reduce_max(type value) noexcept \
-    {                                                               \
-        return detail::warp_reduce_max_value(value);                \
+#define asc_stl_lib_warp_reduce_overloads(type)                    \
+    asc_stl_lib_simt_api type warp_reduce_add(type value) noexcept \
+    {                                                              \
+        return detail::warp_reduce_add_value(value);               \
+    }                                                              \
+    asc_stl_lib_simt_api type warp_reduce_min(type value) noexcept \
+    {                                                              \
+        return detail::warp_reduce_min_value(value);               \
+    }                                                              \
+    asc_stl_lib_simt_api type warp_reduce_max(type value) noexcept \
+    {                                                              \
+        return detail::warp_reduce_max_value(value);               \
     }
 asc_stl_lib_warp_reduce_overloads(int)
 asc_stl_lib_warp_reduce_overloads(unsigned int)

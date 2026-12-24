@@ -139,7 +139,7 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 #include "simt_api/asc_simt.h"
 
 namespace counted_iterator_operator_dereference_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Cursor = asc::std::counted_iterator<int*>;
     Cursor first = asc::std::counted_iterator<int*>(row + 0, 4);

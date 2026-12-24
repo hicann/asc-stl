@@ -125,7 +125,7 @@ __global__ __vector__ void make_reverse_iterator_tile_simd(__gm__ int* input, __
 #include "simt_api/asc_simt.h"
 
 namespace make_reverse_iterator_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     auto first = asc::std::make_reverse_iterator(row + 4);
     return first[0] + 2 * first[1];

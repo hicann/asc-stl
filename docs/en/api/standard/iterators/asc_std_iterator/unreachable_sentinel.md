@@ -109,7 +109,7 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 #include "simt_api/asc_simt.h"
 
 namespace unreachable_sentinel_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     const auto stop = asc::std::unreachable_sentinel;
     int total = 0;

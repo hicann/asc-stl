@@ -110,12 +110,12 @@ Each SIMT thread handles one tile. Launch a grid covering tiles entries. Each ti
 #include "simt_api/asc_simt.h"
 
 namespace nothrow_t_tiles_simt_detail {
-CANN_ASC_STL_SIMT_API const int* find_scale(const int* scales, int index, asc::std::nothrow_t)
+asc_stl_lib_simt_api const int* find_scale(const int* scales, int index, asc::std::nothrow_t)
 {
     return index >= 0 && index < 2 ? scales + index : nullptr;
 }
 
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     static_assert(!asc::std::is_constructible_v<asc::std::nothrow_t, int>);
     const int scales[] = {2, 4};

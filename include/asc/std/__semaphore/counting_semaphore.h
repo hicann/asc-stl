@@ -46,12 +46,12 @@ class counting_semaphore {
 
 public:
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API static constexpr long long max() noexcept
+    asc_stl_lib_simt_api static constexpr long long max() noexcept
     {
         return least_max_value;
     }
 
-    CANN_ASC_STL_SIMT_API explicit counting_semaphore(long long initial) noexcept : count_(initial)
+    asc_stl_lib_simt_api explicit counting_semaphore(long long initial) noexcept : count_(initial)
     {
         asc_stl_lib_detail_assert(initial >= 0 && initial <= max(), "semaphore initial count outside [0, max()]");
     }
@@ -59,13 +59,13 @@ public:
     counting_semaphore(const counting_semaphore&) = delete;
     counting_semaphore& operator=(const counting_semaphore&) = delete;
 
-    CANN_ASC_STL_SIMT_API void release(long long update = 1) noexcept
+    asc_stl_lib_simt_api void release(long long update = 1) noexcept
     {
         ::asc::std::atomic_ref<__INT64_TYPE__> counter(count_);
         ::asc::detail::sync_release(counter, static_cast<__INT64_TYPE__>(update), static_cast<__INT64_TYPE__>(max()));
     }
 
-    CANN_ASC_STL_SIMT_API bool try_acquire() noexcept
+    asc_stl_lib_simt_api bool try_acquire() noexcept
     {
         ::asc::std::atomic_ref<__INT64_TYPE__> counter(count_);
         __INT64_TYPE__ expected = counter.load(memory_order_relaxed);
@@ -77,7 +77,7 @@ public:
         return false;
     }
 
-    CANN_ASC_STL_SIMT_API void acquire() noexcept
+    asc_stl_lib_simt_api void acquire() noexcept
     {
         while (!try_acquire()) {
         }

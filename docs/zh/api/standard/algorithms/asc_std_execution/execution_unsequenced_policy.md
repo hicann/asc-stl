@@ -116,7 +116,7 @@ __global__ __vector__ void execution_unsequenced_policy_tiles_simd(__gm__ float*
 #include "simt_api/asc_simt.h"
 
 namespace execution_unsequenced_policy_rows_simt_detail {
-CANN_ASC_STL_SIMT_API void process(asc::std::execution::unsequenced_policy, const int* row, int* dst)
+asc_stl_lib_simt_api void process(asc::std::execution::unsequenced_policy, const int* row, int* dst)
 {
     dst[2] = row[2] + 1;
     dst[0] = row[0] + 1;

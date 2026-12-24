@@ -24,7 +24,7 @@
 namespace asc_stl_native_atomic_test {
 
 #if asc_stl_lib_detail_simt_compilation()
-CANN_ASC_STL_SIMT_API int check(int* slot, int seed)
+asc_stl_lib_simt_api int check(int* slot, int seed)
 {
     namespace s = asc::std;
     using owned = s::atomic<int>;

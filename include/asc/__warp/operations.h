@@ -46,7 +46,7 @@ CANN_ASC_STL_API constexpr warp_mask warp_lower_lanes(unsigned int lane) noexcep
 }
 
 #if asc_stl_lib_detail_simt_compilation()
-CANN_ASC_STL_SIMT_API warp_mask warp_active_mask() noexcept
+asc_stl_lib_simt_api warp_mask warp_active_mask() noexcept
 {
     return asc_activemask();
 }
@@ -63,7 +63,7 @@ CANN_ASC_STL_SIMT_API warp_mask warp_active_mask() noexcept
 // unspecified one. Directional shuffles (up/down/xor) derive their source
 // from lane arithmetic inside the primitive and stay under the caller's
 // validity contract.
-CANN_ASC_STL_SIMT_API int warp_converged_source(int source_lane) noexcept
+asc_stl_lib_simt_api int warp_converged_source(int source_lane) noexcept
 {
     const warp_mask active = warp_active_mask();
     if (source_lane >= 0 && source_lane < 32 && warp_lane_is_active(active, static_cast<unsigned int>(source_lane))) {
@@ -72,15 +72,15 @@ CANN_ASC_STL_SIMT_API int warp_converged_source(int source_lane) noexcept
     return active != 0 ? __builtin_ctz(active) : source_lane;
 }
 
-CANN_ASC_STL_SIMT_API bool warp_vote_all(bool value) noexcept
+asc_stl_lib_simt_api bool warp_vote_all(bool value) noexcept
 {
     return asc_all(value ? 1 : 0) != 0;
 }
-CANN_ASC_STL_SIMT_API bool warp_vote_any(bool value) noexcept
+asc_stl_lib_simt_api bool warp_vote_any(bool value) noexcept
 {
     return asc_any(value ? 1 : 0) != 0;
 }
-CANN_ASC_STL_SIMT_API warp_mask warp_vote_ballot(bool value) noexcept
+asc_stl_lib_simt_api warp_mask warp_vote_ballot(bool value) noexcept
 {
     return asc_ballot(value ? 1 : 0);
 }
@@ -93,7 +93,7 @@ CANN_ASC_STL_SIMT_API warp_mask warp_vote_ballot(bool value) noexcept
 // truncating. The reinterpretation is value-preserving, so the directional
 // variants keep their exact per-lane semantics.
 template <int Width, class T>
-CANN_ASC_STL_SIMT_API T warp_shuffle_index(T value, int source_lane) noexcept
+asc_stl_lib_simt_api T warp_shuffle_index(T value, int source_lane) noexcept
 {
     static_assert(sizeof(T) <= 8, "warp shuffle supports scalar values up to 8 bytes");
     if constexpr (sizeof(T) == 4) {
@@ -113,7 +113,7 @@ CANN_ASC_STL_SIMT_API T warp_shuffle_index(T value, int source_lane) noexcept
     }
 }
 template <int Width, class T>
-CANN_ASC_STL_SIMT_API T warp_shuffle_up_value(T value, int delta) noexcept
+asc_stl_lib_simt_api T warp_shuffle_up_value(T value, int delta) noexcept
 {
     static_assert(sizeof(T) <= 8, "warp shuffle supports scalar values up to 8 bytes");
     const unsigned int count = static_cast<unsigned int>(delta);
@@ -134,7 +134,7 @@ CANN_ASC_STL_SIMT_API T warp_shuffle_up_value(T value, int delta) noexcept
     }
 }
 template <int Width, class T>
-CANN_ASC_STL_SIMT_API T warp_shuffle_down_value(T value, int delta) noexcept
+asc_stl_lib_simt_api T warp_shuffle_down_value(T value, int delta) noexcept
 {
     static_assert(sizeof(T) <= 8, "warp shuffle supports scalar values up to 8 bytes");
     const unsigned int count = static_cast<unsigned int>(delta);
@@ -155,7 +155,7 @@ CANN_ASC_STL_SIMT_API T warp_shuffle_down_value(T value, int delta) noexcept
     }
 }
 template <int Width, class T>
-CANN_ASC_STL_SIMT_API T warp_shuffle_xor_value(T value, int xor_mask) noexcept
+asc_stl_lib_simt_api T warp_shuffle_xor_value(T value, int xor_mask) noexcept
 {
     static_assert(sizeof(T) <= 8, "warp shuffle supports scalar values up to 8 bytes");
     if constexpr (sizeof(T) == 4) {
@@ -175,17 +175,17 @@ CANN_ASC_STL_SIMT_API T warp_shuffle_xor_value(T value, int xor_mask) noexcept
     }
 }
 template <class T>
-CANN_ASC_STL_SIMT_API T warp_reduce_add_value(T value) noexcept
+asc_stl_lib_simt_api T warp_reduce_add_value(T value) noexcept
 {
     return asc_reduce_add(value);
 }
 template <class T>
-CANN_ASC_STL_SIMT_API T warp_reduce_min_value(T value) noexcept
+asc_stl_lib_simt_api T warp_reduce_min_value(T value) noexcept
 {
     return asc_reduce_min(value);
 }
 template <class T>
-CANN_ASC_STL_SIMT_API T warp_reduce_max_value(T value) noexcept
+asc_stl_lib_simt_api T warp_reduce_max_value(T value) noexcept
 {
     return asc_reduce_max(value);
 }
@@ -195,7 +195,7 @@ CANN_ASC_STL_SIMT_API T warp_reduce_max_value(T value) noexcept
 // __builtin_memcpy instead. Floating types must not fall back to == :
 // +0.0/-0.0 and NaNs are bit-distinct patterns that == collapses or
 // always-rejects.
-CANN_ASC_STL_SIMT_API bool warp_bitwise_equal(float left, float right) noexcept
+asc_stl_lib_simt_api bool warp_bitwise_equal(float left, float right) noexcept
 {
     unsigned int left_raw = 0;
     unsigned int right_raw = 0;
@@ -203,7 +203,7 @@ CANN_ASC_STL_SIMT_API bool warp_bitwise_equal(float left, float right) noexcept
     __builtin_memcpy(&right_raw, &right, sizeof(right));
     return left_raw == right_raw;
 }
-CANN_ASC_STL_SIMT_API bool warp_bitwise_equal(double left, double right) noexcept
+asc_stl_lib_simt_api bool warp_bitwise_equal(double left, double right) noexcept
 {
     __UINT64_TYPE__ left_raw = 0;
     __UINT64_TYPE__ right_raw = 0;
@@ -212,7 +212,7 @@ CANN_ASC_STL_SIMT_API bool warp_bitwise_equal(double left, double right) noexcep
     return left_raw == right_raw;
 }
 template <class T>
-CANN_ASC_STL_SIMT_API bool warp_bitwise_equal(T left, T right) noexcept
+asc_stl_lib_simt_api bool warp_bitwise_equal(T left, T right) noexcept
 {
     // Integral (and pointer-like) operands only: for these, == is exactly
     // bitwise equality. Floating operands resolve to the overloads above.

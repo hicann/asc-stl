@@ -38,12 +38,12 @@ public:
     latch(const latch&) = delete;
     latch& operator=(const latch&) = delete;
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API constexpr explicit latch(__PTRDIFF_TYPE__ expected) noexcept
+    asc_stl_lib_simt_api constexpr explicit latch(__PTRDIFF_TYPE__ expected) noexcept
         : state_{static_cast<__INT64_TYPE__>(expected)}
     {
         asc_stl_lib_detail_assert(expected >= 0 && expected <= max(), "latch initial count outside [0, max()]");
     }
-    CANN_ASC_STL_SIMT_API void count_down(__PTRDIFF_TYPE__ update = 1) noexcept
+    asc_stl_lib_simt_api void count_down(__PTRDIFF_TYPE__ update = 1) noexcept
     {
         // Preserve the unconditional misuse guard in unchecked builds.
         if (update <= 0)
@@ -58,12 +58,12 @@ public:
             ::asc::detail::atomic_trap();
 #endif
     }
-    CANN_ASC_STL_SIMT_API bool try_wait() const noexcept
+    asc_stl_lib_simt_api bool try_wait() const noexcept
     {
         atomic_ref<__INT64_TYPE__, Scope> counter(const_cast<__INT64_TYPE__&>(state_.count));
         return counter.load(std::memory_order_acquire) == 0;
     }
-    CANN_ASC_STL_SIMT_API void wait() const noexcept
+    asc_stl_lib_simt_api void wait() const noexcept
     {
         // Poll tightly first, then delay between polls so a waiter cannot
         // starve the thread that still owes a count_down. Forward-progress
@@ -79,12 +79,12 @@ public:
             tester.backoff();
         }
     }
-    CANN_ASC_STL_SIMT_API void arrive_and_wait(__PTRDIFF_TYPE__ update = 1) noexcept
+    asc_stl_lib_simt_api void arrive_and_wait(__PTRDIFF_TYPE__ update = 1) noexcept
     {
         count_down(update);
         wait();
     }
-    CANN_ASC_STL_SIMT_API static constexpr __PTRDIFF_TYPE__ max() noexcept
+    asc_stl_lib_simt_api static constexpr __PTRDIFF_TYPE__ max() noexcept
     {
         // Conservative INT32_MAX rather than the int64 state's full range:
         // it keeps the three synchronization primitives on one documented

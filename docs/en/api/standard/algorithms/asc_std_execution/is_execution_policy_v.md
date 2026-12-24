@@ -124,7 +124,7 @@ Launch one block of 32 threads. The kernel distributes rows by thread index and 
 
 namespace is_execution_policy_v_rows_simt_detail {
 template<class Policy>
-CANN_ASC_STL_SIMT_API void process(Policy&&, const int* row, int* dst)
+asc_stl_lib_simt_api void process(Policy&&, const int* row, int* dst)
 {
     using Bare = asc::std::remove_cv_t<asc::std::remove_reference_t<Policy>>;
     static_assert(asc::std::is_execution_policy_v<Bare>);

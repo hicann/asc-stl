@@ -82,22 +82,22 @@ template<class... Mutexes> int try_lock(Mutexes&... mutexes);
 namespace try_lock_simt {
 struct Slot {
     int* flag;
-    CANN_ASC_STL_SIMT_API bool try_lock() noexcept
+    asc_stl_lib_simt_api bool try_lock() noexcept
     {
         int expected = 0;
         return asc::std::atomic_ref<int>(*flag).compare_exchange_strong(expected, 1, asc::std::memory_order_acquire, asc::std::memory_order_relaxed);
     }
-    CANN_ASC_STL_SIMT_API void lock() noexcept
+    asc_stl_lib_simt_api void lock() noexcept
     {
         while (!try_lock()) {}
     }
-    CANN_ASC_STL_SIMT_API void unlock() noexcept
+    asc_stl_lib_simt_api void unlock() noexcept
     {
         asc::std::atomic_ref<int>(*flag).store(0, asc::std::memory_order_release);
     }
 };
 
-CANN_ASC_STL_SIMT_API void update(Slot& first, Slot& second, int* total, int* count, int value)
+asc_stl_lib_simt_api void update(Slot& first, Slot& second, int* total, int* count, int value)
 {
     const int index = asc::std::try_lock(first, second);
     if (index == -1) {

@@ -104,7 +104,7 @@ __global__ __vector__ void iter_common_reference_t_tile_simd(__gm__ int* input, 
 #include "simt_api/asc_simt.h"
 
 namespace iter_common_reference_t_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     asc::std::iter_common_reference_t<int*> value = row[0];
     value += row[3];

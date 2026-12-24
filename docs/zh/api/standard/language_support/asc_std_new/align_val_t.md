@@ -101,7 +101,7 @@ __global__ __vector__ void align_val_t_tiles_simd(__gm__ int* input, __gm__ int*
 #include "simt_api/asc_simt.h"
 
 namespace align_val_t_tiles_simt_detail {
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     const asc::std::align_val_t alignment{32};
     const int bytes = static_cast<int>(alignment);

@@ -57,17 +57,17 @@ public:
     barrier& operator=(const barrier&) = delete;
 
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API static constexpr long long max() noexcept
+    asc_stl_lib_simt_api static constexpr long long max() noexcept
     {
         return 9223372036854775807LL;
     }
-    CANN_ASC_STL_SIMT_API explicit barrier(long long expected, CompletionFunction completion = CompletionFunction())
+    asc_stl_lib_simt_api explicit barrier(long long expected, CompletionFunction completion = CompletionFunction())
         : expected_(expected), remaining_(expected), completion_(static_cast<CompletionFunction&&>(completion))
     {
         asc_stl_lib_detail_assert(expected >= 0, "barrier initial count cannot be negative");
     }
 
-    CANN_ASC_STL_SIMT_API arrival_token arrive(long long update = 1)
+    asc_stl_lib_simt_api arrival_token arrive(long long update = 1)
     {
         asc_stl_lib_detail_assert(update > 0, "barrier arrival must be positive");
         atomic_ref<__UINT64_TYPE__> phase(phase_);
@@ -83,7 +83,7 @@ public:
         }
         return arrival_token(value);
     }
-    CANN_ASC_STL_SIMT_API void wait(arrival_token&& token) const
+    asc_stl_lib_simt_api void wait(arrival_token&& token) const
     {
         atomic_ref<__UINT64_TYPE__> phase(const_cast<__UINT64_TYPE__&>(phase_));
         asc_stl_lib_detail_assert(phase.load(memory_order_acquire) - token.phase_ <= 1,
@@ -91,12 +91,12 @@ public:
         while (phase.load(memory_order_acquire) == token.phase_) {
         }
     }
-    CANN_ASC_STL_SIMT_API void arrive_and_wait()
+    asc_stl_lib_simt_api void arrive_and_wait()
     {
         arrival_token token = arrive();
         wait(static_cast<arrival_token&&>(token));
     }
-    CANN_ASC_STL_SIMT_API void arrive_and_drop()
+    asc_stl_lib_simt_api void arrive_and_drop()
     {
         atomic_ref<__INT64_TYPE__> expected(expected_);
         (void)::asc::detail::sync_decrement(expected, static_cast<__INT64_TYPE__>(1), memory_order_relaxed);

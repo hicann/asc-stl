@@ -139,7 +139,7 @@ __global__ __vector__ void move_iterator_base_tile_simd(__gm__ int* input, __gm_
 #include "simt_api/asc_simt.h"
 
 namespace move_iterator_base_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Cursor = asc::std::move_iterator<int*>;
     Cursor first = asc::std::move_iterator<int*>(row + 0);

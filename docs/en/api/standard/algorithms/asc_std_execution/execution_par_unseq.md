@@ -118,7 +118,7 @@ Launch one block of 32 threads. The kernel distributes rows by thread index and 
 #include "simt_api/asc_simt.h"
 
 namespace execution_par_unseq_rows_simt_detail {
-CANN_ASC_STL_SIMT_API void process(asc::std::execution::parallel_unsequenced_policy, const int* row, int* dst)
+asc_stl_lib_simt_api void process(asc::std::execution::parallel_unsequenced_policy, const int* row, int* dst)
 {
     for (unsigned j = 3; j > 0; --j) {
         dst[j - 1] = row[j - 1] >= 4;

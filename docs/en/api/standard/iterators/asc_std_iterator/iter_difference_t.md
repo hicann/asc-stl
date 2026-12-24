@@ -105,7 +105,7 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 #include "simt_api/asc_simt.h"
 
 namespace iter_difference_t_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Index = asc::std::iter_difference_t<int*>;
     const Index offset = (row + 3) - row;

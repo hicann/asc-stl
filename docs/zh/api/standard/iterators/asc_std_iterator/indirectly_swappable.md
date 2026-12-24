@@ -133,14 +133,14 @@ __global__ __vector__ void indirectly_swappable_tile_simd(__gm__ int* input, __g
 
 namespace indirectly_swappable_tile_simt_detail {
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first)
+asc_stl_lib_simt_api int score(It first)
 {
     static_assert(asc::std::indirectly_swappable<It>);
     if (first[1] < first[0]) { asc::std::ranges::iter_swap(first, first + 1); }
     return 2 * first[0] + first[1];
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row);
 }

@@ -131,7 +131,7 @@ __global__ __vector__ void launder_record_simd(
 namespace launder_record_simt_detail {
 struct Tile { const int length; };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     alignas(Tile) unsigned char bytes[sizeof(Tile)];
     auto* first = ::new (static_cast<void*>(bytes)) Tile{a};

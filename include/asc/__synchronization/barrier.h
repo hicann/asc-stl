@@ -41,7 +41,7 @@ struct barrier_state {
 };
 struct barrier_empty_completion {
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API void operator()() const noexcept
+    asc_stl_lib_simt_api void operator()() const noexcept
     {}
 #else
     void operator()() const = delete;

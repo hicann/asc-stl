@@ -128,46 +128,46 @@ public:
     atomic& operator=(const atomic&) = delete;
 
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API atomic() noexcept = default;
-    CANN_ASC_STL_SIMT_API constexpr atomic(T value) noexcept : storage_(static_cast<storage_type>(value))
+    asc_stl_lib_simt_api atomic() noexcept = default;
+    asc_stl_lib_simt_api constexpr atomic(T value) noexcept : storage_(static_cast<storage_type>(value))
     {}
 
-    CANN_ASC_STL_SIMT_API bool is_lock_free() const noexcept
+    asc_stl_lib_simt_api bool is_lock_free() const noexcept
     {
         return true;
     }
 
-    CANN_ASC_STL_SIMT_API T load(memory_order order = memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T load(memory_order order = memory_order_seq_cst) const noexcept
     {
         ::asc::detail::atomic_validate_load(order);
         return static_cast<T>(
             ::asc::detail::atomic_ordered_add(const_cast<storage_type*>(&storage_), storage_type(), order));
     }
 
-    CANN_ASC_STL_SIMT_API void store(T value, memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api void store(T value, memory_order order = memory_order_seq_cst) noexcept
     {
         ::asc::detail::atomic_validate_store(order);
         (void)::asc::detail::atomic_ordered_exchange(&storage_, static_cast<storage_type>(value), order);
     }
 
-    CANN_ASC_STL_SIMT_API T exchange(T value, memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api T exchange(T value, memory_order order = memory_order_seq_cst) noexcept
     {
         return static_cast<T>(
             ::asc::detail::atomic_ordered_exchange(&storage_, static_cast<storage_type>(value), order));
     }
 
-    CANN_ASC_STL_SIMT_API bool compare_exchange_weak(
+    asc_stl_lib_simt_api bool compare_exchange_weak(
         T& expected, T desired, memory_order success, memory_order failure) noexcept
     {
         return compare_exchange_strong(expected, desired, success, failure);
     }
 
-    CANN_ASC_STL_SIMT_API bool compare_exchange_weak(T& expected, T desired, memory_order order) noexcept
+    asc_stl_lib_simt_api bool compare_exchange_weak(T& expected, T desired, memory_order order) noexcept
     {
         return compare_exchange_strong(expected, desired, order);
     }
 
-    CANN_ASC_STL_SIMT_API bool compare_exchange_strong(
+    asc_stl_lib_simt_api bool compare_exchange_strong(
         T& expected, T desired, memory_order success, memory_order failure) noexcept
     {
         storage_type expected_storage = static_cast<storage_type>(expected);
@@ -193,12 +193,12 @@ public:
         }
     }
 
-    CANN_ASC_STL_SIMT_API bool compare_exchange_strong(T& expected, T desired, memory_order order) noexcept
+    asc_stl_lib_simt_api bool compare_exchange_strong(T& expected, T desired, memory_order order) noexcept
     {
         return compare_exchange_strong(expected, desired, order, ::asc::detail::atomic_failure_order(order));
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_add(T value, memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api T fetch_add(T value, memory_order order = memory_order_seq_cst) noexcept
     {
         if constexpr (::asc::std::is_same_v<T, bool>) {
             return fetch_or(value, order);
@@ -206,7 +206,7 @@ public:
         return static_cast<T>(::asc::detail::atomic_ordered_add(&storage_, static_cast<storage_type>(value), order));
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_sub(T value, memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api T fetch_sub(T value, memory_order order = memory_order_seq_cst) noexcept
     {
         if constexpr (::asc::std::is_same_v<T, bool>) {
             return fetch_xor(value, order);
@@ -214,28 +214,28 @@ public:
         return static_cast<T>(::asc::detail::atomic_ordered_sub(&storage_, static_cast<storage_type>(value), order));
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_and(T value, memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api T fetch_and(T value, memory_order order = memory_order_seq_cst) noexcept
     {
         return static_cast<T>(::asc::detail::atomic_ordered_and(&storage_, static_cast<storage_type>(value), order));
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_or(T value, memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api T fetch_or(T value, memory_order order = memory_order_seq_cst) noexcept
     {
         return static_cast<T>(::asc::detail::atomic_ordered_or(&storage_, static_cast<storage_type>(value), order));
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_xor(T value, memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api T fetch_xor(T value, memory_order order = memory_order_seq_cst) noexcept
     {
         return static_cast<T>(::asc::detail::atomic_ordered_xor(&storage_, static_cast<storage_type>(value), order));
     }
 
-    CANN_ASC_STL_SIMT_API T operator=(T value) noexcept
+    asc_stl_lib_simt_api T operator=(T value) noexcept
     {
         store(value);
         return value;
     }
 
-    CANN_ASC_STL_SIMT_API operator T() const noexcept
+    asc_stl_lib_simt_api operator T() const noexcept
     {
         return load();
     }

@@ -116,7 +116,7 @@ __global__ __vector__ void execution_parallel_unsequenced_policy_tiles_simd(__gm
 #include "simt_api/asc_simt.h"
 
 namespace execution_parallel_unsequenced_policy_rows_simt_detail {
-CANN_ASC_STL_SIMT_API void process(asc::std::execution::parallel_unsequenced_policy, const int* row, int* dst)
+asc_stl_lib_simt_api void process(asc::std::execution::parallel_unsequenced_policy, const int* row, int* dst)
 {
     for (unsigned j = 3; j > 0; --j) {
         const int sample = row[j - 1];

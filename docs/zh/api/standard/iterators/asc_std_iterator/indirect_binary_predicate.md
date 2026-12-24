@@ -136,10 +136,10 @@ __global__ __vector__ void indirect_binary_predicate_tile_simd(__gm__ int* input
 
 namespace indirect_binary_predicate_tile_simt_detail {
 struct SameParity {
-    CANN_ASC_STL_SIMT_API bool operator()(int a, int b) const { return (a & 1) == (b & 1); }
+    asc_stl_lib_simt_api bool operator()(int a, int b) const { return (a & 1) == (b & 1); }
 };
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first)
+asc_stl_lib_simt_api int score(It first)
 {
     static_assert(asc::std::indirect_binary_predicate<SameParity, It, It>);
     SameParity fn;
@@ -148,7 +148,7 @@ CANN_ASC_STL_SIMT_API int score(It first)
     return result;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row);
 }

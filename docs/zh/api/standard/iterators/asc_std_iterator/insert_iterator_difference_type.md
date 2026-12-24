@@ -149,9 +149,9 @@ struct Packet {
     using iterator = int*;
     int values[4]{};
     int used = 0;
-    CANN_ASC_STL_SIMT_API int* begin() { return values; }
-    CANN_ASC_STL_SIMT_API int* end() { return values + used; }
-    CANN_ASC_STL_SIMT_API iterator insert(iterator pos, int value)
+    asc_stl_lib_simt_api int* begin() { return values; }
+    asc_stl_lib_simt_api int* end() { return values + used; }
+    asc_stl_lib_simt_api iterator insert(iterator pos, int value)
     {
         const auto index = pos - values;
         for (int i = used; i > index; --i) { values[i] = values[i - 1]; }
@@ -161,7 +161,7 @@ struct Packet {
     }
 };
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Writer = asc::std::insert_iterator<Packet>;
 #if __cplusplus >= 202002L

@@ -121,14 +121,14 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 #include "simt_api/asc_simt.h"
 
 namespace input_iterator_tag_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int score(int* first, int* last, asc::std::input_iterator_tag)
+asc_stl_lib_simt_api int score(int* first, int* last, asc::std::input_iterator_tag)
 {
     int total = 0;
     for (; first != last; ++first) { total += *first; }
     return total;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4, asc::std::input_iterator_tag{});
 }

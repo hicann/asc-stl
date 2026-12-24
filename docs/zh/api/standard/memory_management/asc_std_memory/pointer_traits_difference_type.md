@@ -112,11 +112,11 @@ namespace pointer_traits_difference_type_record_simt_detail {
 template<class T>
 struct Handle {
     T* raw;
-    CANN_ASC_STL_SIMT_API T* operator->() const noexcept { return raw; }
-    CANN_ASC_STL_SIMT_API static Handle pointer_to(T& value) noexcept { return {asc::std::addressof(value)}; }
+    asc_stl_lib_simt_api T* operator->() const noexcept { return raw; }
+    asc_stl_lib_simt_api static Handle pointer_to(T& value) noexcept { return {asc::std::addressof(value)}; }
 };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     using Traits = asc::std::pointer_traits<Handle<int>>;
     int lengths[2] = {a, b};

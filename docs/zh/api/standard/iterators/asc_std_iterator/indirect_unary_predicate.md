@@ -134,10 +134,10 @@ __global__ __vector__ void indirect_unary_predicate_tile_simd(__gm__ int* input,
 
 namespace indirect_unary_predicate_tile_simt_detail {
 struct Active {
-    CANN_ASC_STL_SIMT_API bool operator()(int a) const { return a >= 4; }
+    asc_stl_lib_simt_api bool operator()(int a) const { return a >= 4; }
 };
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first)
+asc_stl_lib_simt_api int score(It first)
 {
     static_assert(asc::std::indirect_unary_predicate<Active, It>);
     Active fn;
@@ -146,7 +146,7 @@ CANN_ASC_STL_SIMT_API int score(It first)
     return result;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row);
 }

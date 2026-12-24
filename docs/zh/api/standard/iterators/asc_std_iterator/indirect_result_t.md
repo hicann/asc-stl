@@ -109,10 +109,10 @@ __global__ __vector__ void indirect_result_t_tile_simd(__gm__ int* input, __gm__
 
 namespace indirect_result_t_tile_simt_detail {
 struct Gain {
-    CANN_ASC_STL_SIMT_API int operator()(int sample) const { return 2 * sample; }
+    asc_stl_lib_simt_api int operator()(int sample) const { return 2 * sample; }
 };
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Weighted = asc::std::indirect_result_t<Gain, int*>;
     Weighted value = Gain{}(*row);

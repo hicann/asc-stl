@@ -111,7 +111,7 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 #include "simt_api/asc_simt.h"
 
 namespace ranges_prev_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     int* last = row + 4;
     auto tail = asc::std::ranges::prev(last);

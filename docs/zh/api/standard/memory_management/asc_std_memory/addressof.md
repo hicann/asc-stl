@@ -123,10 +123,10 @@ __global__ __vector__ void addressof_record_simd(
 namespace addressof_record_simt_detail {
 struct Tile {
     int count;
-    CANN_ASC_STL_SIMT_API int* operator&() { return nullptr; }
+    asc_stl_lib_simt_api int* operator&() { return nullptr; }
 };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     Tile tile{a};
     auto* record = asc::std::addressof(tile);

@@ -180,7 +180,7 @@ __global__ __vector__ void common_iterator_common_iterator_tile_simd(__gm__ int*
 #include "simt_api/asc_simt.h"
 
 namespace common_iterator_common_iterator_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Counted = asc::std::counted_iterator<int*>;
     using Common = asc::std::common_iterator<Counted, asc::std::default_sentinel_t>;

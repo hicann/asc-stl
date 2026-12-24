@@ -116,7 +116,7 @@ __global__ __vector__ void execution_unseq_tiles_simd(__gm__ float* input,
 #include "simt_api/asc_simt.h"
 
 namespace execution_unseq_rows_simt_detail {
-CANN_ASC_STL_SIMT_API void process(asc::std::execution::unsequenced_policy, const int* row, int* dst)
+asc_stl_lib_simt_api void process(asc::std::execution::unsequenced_policy, const int* row, int* dst)
 {
     for (unsigned j = 3; j > 0; --j) {
         const int x = row[j - 1];

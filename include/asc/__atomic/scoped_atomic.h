@@ -44,14 +44,14 @@ inline constexpr bool is_exact_scoped_atomic_integer_v = std::is_same_v<T, __INT
 
 #if asc_stl_lib_detail_simt_compilation()
 
-CANN_ASC_STL_SIMT_API void validate_load_order(std::memory_order order) noexcept
+asc_stl_lib_simt_api void validate_load_order(std::memory_order order) noexcept
 {
     if (order == std::memory_order_release || order == std::memory_order_acq_rel) {
         atomic_trap();
     }
 }
 
-CANN_ASC_STL_SIMT_API void validate_store_order(std::memory_order order) noexcept
+asc_stl_lib_simt_api void validate_store_order(std::memory_order order) noexcept
 {
     if (order == std::memory_order_consume || order == std::memory_order_acquire ||
         order == std::memory_order_acq_rel) {
@@ -59,13 +59,13 @@ CANN_ASC_STL_SIMT_API void validate_store_order(std::memory_order order) noexcep
     }
 }
 
-CANN_ASC_STL_SIMT_API bool has_release(std::memory_order order) noexcept
+asc_stl_lib_simt_api bool has_release(std::memory_order order) noexcept
 {
     return order == std::memory_order_release || order == std::memory_order_acq_rel ||
         order == std::memory_order_seq_cst;
 }
 
-CANN_ASC_STL_SIMT_API bool has_acquire(std::memory_order order) noexcept
+asc_stl_lib_simt_api bool has_acquire(std::memory_order order) noexcept
 {
     return order == std::memory_order_consume || order == std::memory_order_acquire ||
         order == std::memory_order_acq_rel || order == std::memory_order_seq_cst;
@@ -73,7 +73,7 @@ CANN_ASC_STL_SIMT_API bool has_acquire(std::memory_order order) noexcept
 
 // Strength rank used to enforce the standard compare-exchange rule that the
 // failure order must not be stronger than the success order.
-CANN_ASC_STL_SIMT_API int order_strength(std::memory_order order) noexcept
+asc_stl_lib_simt_api int order_strength(std::memory_order order) noexcept
 {
     if (order == std::memory_order_seq_cst) {
         return 4;
@@ -90,7 +90,7 @@ CANN_ASC_STL_SIMT_API int order_strength(std::memory_order order) noexcept
     return 0;
 }
 
-CANN_ASC_STL_SIMT_API void validate_exchange_orders(std::memory_order success, std::memory_order failure) noexcept
+asc_stl_lib_simt_api void validate_exchange_orders(std::memory_order success, std::memory_order failure) noexcept
 {
     if (failure == std::memory_order_release || failure == std::memory_order_acq_rel ||
         order_strength(failure) > order_strength(success)) {
@@ -98,7 +98,7 @@ CANN_ASC_STL_SIMT_API void validate_exchange_orders(std::memory_order success, s
     }
 }
 
-CANN_ASC_STL_SIMT_API void scoped_thread_fence(memory_scope scope) noexcept
+asc_stl_lib_simt_api void scoped_thread_fence(memory_scope scope) noexcept
 {
     // CANN 9.2's pure-SIMT block-fence lowering crashes when followed by a
     // compiler barrier. A device fence provides stronger ordering and keeps
@@ -113,7 +113,7 @@ CANN_ASC_STL_SIMT_API void scoped_thread_fence(memory_scope scope) noexcept
 }
 
 template <memory_scope Scope>
-CANN_ASC_STL_SIMT_API void fence_before(std::memory_order order) noexcept
+asc_stl_lib_simt_api void fence_before(std::memory_order order) noexcept
 {
     if (!has_release(order)) {
         return;
@@ -124,7 +124,7 @@ CANN_ASC_STL_SIMT_API void fence_before(std::memory_order order) noexcept
 }
 
 template <memory_scope Scope, class T>
-CANN_ASC_STL_SIMT_API void fence_after(std::memory_order order, T* address) noexcept
+asc_stl_lib_simt_api void fence_after(std::memory_order order, T* address) noexcept
 {
     if (!has_acquire(order)) {
         return;
@@ -136,7 +136,7 @@ CANN_ASC_STL_SIMT_API void fence_after(std::memory_order order, T* address) noex
 }
 
 template <memory_scope Scope, class Operation, class T>
-CANN_ASC_STL_SIMT_API T ordered_rmw(Operation operation, T* address, T operand, std::memory_order order) noexcept
+asc_stl_lib_simt_api T ordered_rmw(Operation operation, T* address, T operand, std::memory_order order) noexcept
 {
     fence_before<Scope>(order);
     const T old = operation(address, operand);
@@ -155,10 +155,10 @@ class atomic_ref {
 
 public:
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API explicit atomic_ref(T& object) noexcept : address_(&object)
+    asc_stl_lib_simt_api explicit atomic_ref(T& object) noexcept : address_(&object)
     {}
 
-    CANN_ASC_STL_SIMT_API T load(std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T load(std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         detail::validate_load_order(order);
         // The backend exposes no load-only primitive, so every load goes
@@ -170,18 +170,18 @@ public:
         return detail::ordered_rmw<Scope>(detail::atomic_add<T>, address_, T{}, order);
     }
 
-    CANN_ASC_STL_SIMT_API void store(T desired, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api void store(T desired, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         detail::validate_store_order(order);
         (void)detail::ordered_rmw<Scope>(detail::atomic_exchange<T>, address_, desired, order);
     }
 
-    CANN_ASC_STL_SIMT_API T exchange(T desired, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T exchange(T desired, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_exchange<T>, address_, desired, order);
     }
 
-    CANN_ASC_STL_SIMT_API bool compare_exchange_strong(
+    asc_stl_lib_simt_api bool compare_exchange_strong(
         T& expected, T desired, std::memory_order success, std::memory_order failure) const noexcept
     {
         detail::validate_exchange_orders(success, failure);
@@ -195,7 +195,7 @@ public:
         return changed;
     }
 
-    CANN_ASC_STL_SIMT_API bool compare_exchange_strong(
+    asc_stl_lib_simt_api bool compare_exchange_strong(
         T& expected, T desired, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         // Standard single-order form: derive the failure order from the
@@ -204,37 +204,37 @@ public:
         return compare_exchange_strong(expected, desired, order, detail::atomic_failure_order(order));
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_add(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T fetch_add(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_add<T>, address_, operand, order);
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_sub(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T fetch_sub(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_sub<T>, address_, operand, order);
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_and(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T fetch_and(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_and<T>, address_, operand, order);
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_or(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T fetch_or(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_or<T>, address_, operand, order);
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_xor(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T fetch_xor(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_xor<T>, address_, operand, order);
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_min(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T fetch_min(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_min<T>, address_, operand, order);
     }
 
-    CANN_ASC_STL_SIMT_API T fetch_max(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T fetch_max(T operand, std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return detail::ordered_rmw<Scope>(detail::atomic_max<T>, address_, operand, order);
     }
@@ -253,38 +253,38 @@ class atomic {
 
 public:
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API atomic() noexcept = default;
-    CANN_ASC_STL_SIMT_API explicit atomic(T desired) noexcept : value_(desired)
+    asc_stl_lib_simt_api atomic() noexcept = default;
+    asc_stl_lib_simt_api explicit atomic(T desired) noexcept : value_(desired)
     {}
     atomic(const atomic&) = delete;
     atomic& operator=(const atomic&) = delete;
 
-    CANN_ASC_STL_SIMT_API T load(std::memory_order order = std::memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api T load(std::memory_order order = std::memory_order_seq_cst) const noexcept
     {
         return reference().load(order);
     }
-    CANN_ASC_STL_SIMT_API void store(T desired, std::memory_order order = std::memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api void store(T desired, std::memory_order order = std::memory_order_seq_cst) noexcept
     {
         reference().store(desired, order);
     }
-    CANN_ASC_STL_SIMT_API T exchange(T desired, std::memory_order order = std::memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api T exchange(T desired, std::memory_order order = std::memory_order_seq_cst) noexcept
     {
         return reference().exchange(desired, order);
     }
-    CANN_ASC_STL_SIMT_API bool compare_exchange_strong(
+    asc_stl_lib_simt_api bool compare_exchange_strong(
         T& expected, T desired, std::memory_order success, std::memory_order failure) noexcept
     {
         return reference().compare_exchange_strong(expected, desired, success, failure);
     }
-    CANN_ASC_STL_SIMT_API bool compare_exchange_strong(
+    asc_stl_lib_simt_api bool compare_exchange_strong(
         T& expected, T desired, std::memory_order order = std::memory_order_seq_cst) noexcept
     {
         return reference().compare_exchange_strong(expected, desired, order);
     }
-#define asc_stl_lib_scoped_atomic_fetch(name)                                                                     \
-    CANN_ASC_STL_SIMT_API T fetch_##name(T operand, std::memory_order order = std::memory_order_seq_cst) noexcept \
-    {                                                                                                             \
-        return reference().fetch_##name(operand, order);                                                          \
+#define asc_stl_lib_scoped_atomic_fetch(name)                                                                    \
+    asc_stl_lib_simt_api T fetch_##name(T operand, std::memory_order order = std::memory_order_seq_cst) noexcept \
+    {                                                                                                            \
+        return reference().fetch_##name(operand, order);                                                         \
     }
     asc_stl_lib_scoped_atomic_fetch(add)
     asc_stl_lib_scoped_atomic_fetch(sub)
@@ -301,7 +301,7 @@ public:
 
 private:
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API atomic_ref<T, Scope> reference() const noexcept
+    asc_stl_lib_simt_api atomic_ref<T, Scope> reference() const noexcept
     {
         return atomic_ref<T, Scope>(const_cast<T&>(value_));
     }
@@ -316,21 +316,21 @@ class relaxed_atomic_ref {
 
 public:
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API explicit relaxed_atomic_ref(T& object) noexcept : address_(&object)
+    asc_stl_lib_simt_api explicit relaxed_atomic_ref(T& object) noexcept : address_(&object)
     {}
-    CANN_ASC_STL_SIMT_API T load() const noexcept
+    asc_stl_lib_simt_api T load() const noexcept
     {
         return detail::atomic_add(address_, T{});
     }
-    CANN_ASC_STL_SIMT_API void store(T desired) const noexcept
+    asc_stl_lib_simt_api void store(T desired) const noexcept
     {
         (void)detail::atomic_exchange(address_, desired);
     }
-    CANN_ASC_STL_SIMT_API T exchange(T desired) const noexcept
+    asc_stl_lib_simt_api T exchange(T desired) const noexcept
     {
         return detail::atomic_exchange(address_, desired);
     }
-    CANN_ASC_STL_SIMT_API bool compare_exchange_strong(T& expected, T desired) const noexcept
+    asc_stl_lib_simt_api bool compare_exchange_strong(T& expected, T desired) const noexcept
     {
         const T old = detail::atomic_compare_exchange(address_, expected, desired);
         if (old == expected) {
@@ -339,11 +339,11 @@ public:
         expected = old;
         return false;
     }
-    CANN_ASC_STL_SIMT_API T fetch_add(T operand) const noexcept
+    asc_stl_lib_simt_api T fetch_add(T operand) const noexcept
     {
         return detail::atomic_add(address_, operand);
     }
-    CANN_ASC_STL_SIMT_API T fetch_sub(T operand) const noexcept
+    asc_stl_lib_simt_api T fetch_sub(T operand) const noexcept
     {
         return detail::atomic_sub(address_, operand);
     }
@@ -356,7 +356,7 @@ private:
 };
 
 #if asc_stl_lib_detail_simt_compilation()
-CANN_ASC_STL_SIMT_API void atomic_thread_fence(std::memory_order order, memory_scope scope) noexcept
+asc_stl_lib_simt_api void atomic_thread_fence(std::memory_order order, memory_scope scope) noexcept
 {
     if (order == std::memory_order_relaxed) {
         return;

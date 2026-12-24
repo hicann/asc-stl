@@ -131,14 +131,14 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 
 namespace sized_sentinel_for_tile_simt_detail {
 template<class It, class Sentinel>
-CANN_ASC_STL_SIMT_API int score(It first, Sentinel last)
+asc_stl_lib_simt_api int score(It first, Sentinel last)
 {
     static_assert(asc::std::sized_sentinel_for<Sentinel, It>);
     const auto count = last - first;
     return count ? first[count - 1] : 0;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4);
 }

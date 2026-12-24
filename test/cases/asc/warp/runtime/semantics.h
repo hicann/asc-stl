@@ -81,7 +81,7 @@ CANN_ASC_STL_DEVICE_API void evaluate(OutputPointer output)
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class OutputPointer>
-CANN_ASC_STL_SIMT_API void evaluate_message_passing(OutputPointer output)
+asc_stl_lib_simt_api void evaluate_message_passing(OutputPointer output)
 {
     if (threadIdx.x != 0U)
         return;

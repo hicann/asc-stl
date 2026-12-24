@@ -113,7 +113,7 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 #include "simt_api/asc_simt.h"
 
 namespace iterator_traits_iterator_concept_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Info = asc::std::iterator_traits<int*>;
     static_assert(asc::std::is_same_v<Info::iterator_concept, asc::std::contiguous_iterator_tag>);

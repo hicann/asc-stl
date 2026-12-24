@@ -120,7 +120,7 @@ __global__ __vector__ void is_sufficiently_aligned_record_simd(
 #include "simt_api/asc_simt.h"
 
 namespace is_sufficiently_aligned_record_simt_detail {
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     alignas(16) int words[4] = {a, b, 0, 0};
     if (!asc::std::is_sufficiently_aligned<16>(words) ||

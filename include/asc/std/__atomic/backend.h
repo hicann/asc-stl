@@ -63,12 +63,12 @@ CANN_ASC_STL_API constexpr std::memory_order atomic_failure_order(std::memory_or
 
 #if asc_stl_lib_detail_simt_compilation()
 
-CANN_ASC_STL_SIMT_API void atomic_compiler_barrier() noexcept
+asc_stl_lib_simt_api void atomic_compiler_barrier() noexcept
 {
     asm volatile("" ::: "memory");
 }
 
-CANN_ASC_STL_SIMT_API void atomic_trap() noexcept
+asc_stl_lib_simt_api void atomic_trap() noexcept
 {
     ::asc::std::terminate();
 }
@@ -81,31 +81,31 @@ CANN_ASC_STL_SIMT_API void atomic_trap() noexcept
 // acq_rel/seq_cst is fence->op->fence. This is the same mapping
 // __atomic/atomic_ref.h applies through its fence_before/fence_after pair.
 
-CANN_ASC_STL_SIMT_API bool atomic_order_has_release(std::memory_order order) noexcept
+asc_stl_lib_simt_api bool atomic_order_has_release(std::memory_order order) noexcept
 {
     return order == std::memory_order_release || order == std::memory_order_acq_rel ||
         order == std::memory_order_seq_cst;
 }
 
-CANN_ASC_STL_SIMT_API bool atomic_order_has_acquire(std::memory_order order) noexcept
+asc_stl_lib_simt_api bool atomic_order_has_acquire(std::memory_order order) noexcept
 {
     return order == std::memory_order_consume || order == std::memory_order_acquire ||
         order == std::memory_order_acq_rel || order == std::memory_order_seq_cst;
 }
 
-CANN_ASC_STL_SIMT_API void atomic_validate_load(std::memory_order order) noexcept
+asc_stl_lib_simt_api void atomic_validate_load(std::memory_order order) noexcept
 {
     if (order == std::memory_order_release || order == std::memory_order_acq_rel)
         atomic_trap();
 }
 
-CANN_ASC_STL_SIMT_API void atomic_validate_store(std::memory_order order) noexcept
+asc_stl_lib_simt_api void atomic_validate_store(std::memory_order order) noexcept
 {
     if (order == std::memory_order_consume || order == std::memory_order_acquire || order == std::memory_order_acq_rel)
         atomic_trap();
 }
 
-CANN_ASC_STL_SIMT_API void atomic_fence_before(std::memory_order order) noexcept
+asc_stl_lib_simt_api void atomic_fence_before(std::memory_order order) noexcept
 {
     if (!atomic_order_has_release(order))
         return;
@@ -115,7 +115,7 @@ CANN_ASC_STL_SIMT_API void atomic_fence_before(std::memory_order order) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API void atomic_fence_after(std::memory_order order, T* address) noexcept
+asc_stl_lib_simt_api void atomic_fence_after(std::memory_order order, T* address) noexcept
 {
     // Acquire caliber (deliberate divergence from the dev tree, documented
     // here as the product-wide rule): dev maps acquire to a bare
@@ -135,7 +135,7 @@ CANN_ASC_STL_SIMT_API void atomic_fence_after(std::memory_order order, T* addres
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_add(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_add(T* address, T value) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -143,7 +143,7 @@ CANN_ASC_STL_SIMT_API T atomic_add(T* address, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_sub(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_sub(T* address, T value) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -151,7 +151,7 @@ CANN_ASC_STL_SIMT_API T atomic_sub(T* address, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_exchange(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_exchange(T* address, T value) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -159,7 +159,7 @@ CANN_ASC_STL_SIMT_API T atomic_exchange(T* address, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_compare_exchange(T* address, T expected, T desired) noexcept
+asc_stl_lib_simt_api T atomic_compare_exchange(T* address, T expected, T desired) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -167,7 +167,7 @@ CANN_ASC_STL_SIMT_API T atomic_compare_exchange(T* address, T expected, T desire
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_and(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_and(T* address, T value) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -175,7 +175,7 @@ CANN_ASC_STL_SIMT_API T atomic_and(T* address, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_or(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_or(T* address, T value) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -183,7 +183,7 @@ CANN_ASC_STL_SIMT_API T atomic_or(T* address, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_xor(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_xor(T* address, T value) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -191,7 +191,7 @@ CANN_ASC_STL_SIMT_API T atomic_xor(T* address, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_min(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_min(T* address, T value) noexcept
 {
     static_assert(is_scoped_atomic_integer_v<T>,
         "asc device atomics support exactly 32/64-bit signed and unsigned "
@@ -200,7 +200,7 @@ CANN_ASC_STL_SIMT_API T atomic_min(T* address, T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_max(T* address, T value) noexcept
+asc_stl_lib_simt_api T atomic_max(T* address, T value) noexcept
 {
     static_assert(is_scoped_atomic_integer_v<T>,
         "asc device atomics support exactly 32/64-bit signed and unsigned "
@@ -214,7 +214,7 @@ CANN_ASC_STL_SIMT_API T atomic_max(T* address, T value) noexcept
 // function pointers, which same-name overloads would break.
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_add(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_add(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -225,7 +225,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_add(T* address, T value, std::memory_orde
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_sub(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_sub(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -236,7 +236,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_sub(T* address, T value, std::memory_orde
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_exchange(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_exchange(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -247,7 +247,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_exchange(T* address, T value, std::memory
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API bool atomic_ordered_compare_exchange(
+asc_stl_lib_simt_api bool atomic_ordered_compare_exchange(
     T* address, T& expected, T desired, std::memory_order success, std::memory_order failure) noexcept
 {
     static_assert(
@@ -264,7 +264,7 @@ CANN_ASC_STL_SIMT_API bool atomic_ordered_compare_exchange(
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_and(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_and(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -275,7 +275,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_and(T* address, T value, std::memory_orde
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_or(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_or(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -286,7 +286,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_or(T* address, T value, std::memory_order
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_xor(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_xor(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -297,7 +297,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_xor(T* address, T value, std::memory_orde
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_min(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_min(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -308,7 +308,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_min(T* address, T value, std::memory_orde
 }
 
 template <class T>
-CANN_ASC_STL_SIMT_API T atomic_ordered_max(T* address, T value, std::memory_order order) noexcept
+asc_stl_lib_simt_api T atomic_ordered_max(T* address, T value, std::memory_order order) noexcept
 {
     static_assert(
         is_scoped_atomic_integer_v<T>, "asc device atomics support exactly 32/64-bit signed and unsigned integers");
@@ -329,7 +329,7 @@ CANN_ASC_STL_SIMT_API T atomic_ordered_max(T* address, T value, std::memory_orde
 struct spin_backoff {
     int poll_count_{0};
 
-    CANN_ASC_STL_SIMT_API bool poll()
+    asc_stl_lib_simt_api bool poll()
     {
         if (poll_count_ < 64) {
             ++poll_count_;
@@ -337,7 +337,7 @@ struct spin_backoff {
         return poll_count_ < 64;
     }
 
-    CANN_ASC_STL_SIMT_API void backoff() const
+    asc_stl_lib_simt_api void backoff() const
     {
         for (int delay = 0; delay < 32; ++delay) {
             __asm__ __volatile__("" ::: "memory");

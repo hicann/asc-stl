@@ -116,7 +116,7 @@ __global__ __vector__ void move_sentinel_base_tile_simd(__gm__ int* input, __gm_
 #include "simt_api/asc_simt.h"
 
 namespace move_sentinel_base_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     auto first = asc::std::make_move_iterator(row);
     asc::std::move_sentinel<int*> last(row + 4);

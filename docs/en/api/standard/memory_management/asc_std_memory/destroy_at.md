@@ -129,11 +129,11 @@ namespace destroy_at_record_simt_detail {
 struct Commit {
     int length;
     int* total;
-    CANN_ASC_STL_SIMT_API Commit(int value, int* result) : length(value), total(result) {}
-    CANN_ASC_STL_SIMT_API ~Commit() { *total += length; }
+    asc_stl_lib_simt_api Commit(int value, int* result) : length(value), total(result) {}
+    asc_stl_lib_simt_api ~Commit() { *total += length; }
 };
 
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     int total = 0;
     alignas(Commit) unsigned char bytes[2 * sizeof(Commit)];

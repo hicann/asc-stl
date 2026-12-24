@@ -121,14 +121,14 @@ __global__ __vector__ void forward_iterator_tag_tile_simd(__gm__ int* input, __g
 #include "simt_api/asc_simt.h"
 
 namespace forward_iterator_tag_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int score(int* first, int* last, asc::std::forward_iterator_tag)
+asc_stl_lib_simt_api int score(int* first, int* last, asc::std::forward_iterator_tag)
 {
     int total = 0;
     for (; first != last; ++first) { total += *first; }
     return total;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4, asc::std::forward_iterator_tag{});
 }

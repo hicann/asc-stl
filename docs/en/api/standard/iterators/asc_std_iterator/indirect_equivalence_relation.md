@@ -137,10 +137,10 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 
 namespace indirect_equivalence_relation_tile_simt_detail {
 struct SameParity {
-    CANN_ASC_STL_SIMT_API bool operator()(int a, int b) const { return (a & 1) == (b & 1); }
+    asc_stl_lib_simt_api bool operator()(int a, int b) const { return (a & 1) == (b & 1); }
 };
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first)
+asc_stl_lib_simt_api int score(It first)
 {
     static_assert(asc::std::indirect_equivalence_relation<SameParity, It, It>);
     SameParity fn;
@@ -149,7 +149,7 @@ CANN_ASC_STL_SIMT_API int score(It first)
     return result;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row);
 }

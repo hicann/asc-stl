@@ -168,21 +168,21 @@ struct Pool {
 
     T* slots = nullptr;
     unsigned* reserved = nullptr;
-    CANN_ASC_STL_SIMT_API unsigned max_size() const noexcept { return slots ? 2 : 0; }
-    CANN_ASC_STL_SIMT_API T* allocate(unsigned n)
+    asc_stl_lib_simt_api unsigned max_size() const noexcept { return slots ? 2 : 0; }
+    asc_stl_lib_simt_api T* allocate(unsigned n)
     {
         if (!reserved || *reserved || n == 0 || n > max_size()) { return nullptr; }
         *reserved = n;
         return slots;
     }
-    CANN_ASC_STL_SIMT_API void deallocate(T* p, unsigned n)
+    asc_stl_lib_simt_api void deallocate(T* p, unsigned n)
     {
         if (p == slots && *reserved == n) { *reserved = 0; }
     }
-    CANN_ASC_STL_SIMT_API bool operator==(const Pool& other) const { return slots == other.slots; }
+    asc_stl_lib_simt_api bool operator==(const Pool& other) const { return slots == other.slots; }
 };
 
-CANN_ASC_STL_SIMT_API int tile_count(int a, int b)
+asc_stl_lib_simt_api int tile_count(int a, int b)
 {
     int first[2]{}, second[2]{};
     unsigned first_busy = 0, second_busy = 0;

@@ -121,7 +121,7 @@ __global__ __vector__ void operator_new_tiles_simd(__gm__ int* input, __gm__ int
 namespace operator_new_tiles_simt_detail {
 struct Tile { int count; };
 
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     alignas(Tile) unsigned char bytes[sizeof(Tile)];
     void* address = ::operator new(sizeof(Tile), static_cast<void*>(bytes));

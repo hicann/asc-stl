@@ -111,7 +111,7 @@ CANN_ASC_STL_API constexpr T kill_dependency(T value) noexcept
 
 #if asc_stl_lib_detail_simt_compilation()
 
-CANN_ASC_STL_SIMT_API void atomic_thread_fence(memory_order order) noexcept
+asc_stl_lib_simt_api void atomic_thread_fence(memory_order order) noexcept
 {
     if (order == memory_order_relaxed) {
         ::asc::detail::atomic_compiler_barrier();

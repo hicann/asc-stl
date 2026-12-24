@@ -136,7 +136,7 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 
 namespace indirectly_writable_tile_simt_detail {
 template<class In, class Out>
-CANN_ASC_STL_SIMT_API void stage(In first, In last, Out target)
+asc_stl_lib_simt_api void stage(In first, In last, Out target)
 {
     static_assert(asc::std::indirectly_writable<Out, int>);
     while (first != last) {
@@ -145,7 +145,7 @@ CANN_ASC_STL_SIMT_API void stage(In first, In last, Out target)
     }
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     int staged[2]{};
     stage(row + 1, row + 3, staged);

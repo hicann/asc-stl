@@ -125,7 +125,7 @@ __global__ __vector__ void uninitialized_copy_n_record_simd(
 #include "simt_api/asc_simt.h"
 
 namespace uninitialized_copy_n_record_simt_detail {
-CANN_ASC_STL_SIMT_API int valid_length(int a, int b)
+asc_stl_lib_simt_api int valid_length(int a, int b)
 {
     const int source[2] = {a, b};
     alignas(int) unsigned char bytes[2 * sizeof(int)];

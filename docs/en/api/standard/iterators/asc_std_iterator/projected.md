@@ -112,10 +112,10 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 
 namespace projected_tile_simt_detail {
 struct Gain {
-    CANN_ASC_STL_SIMT_API int operator()(int sample) const { return 2 * sample; }
+    asc_stl_lib_simt_api int operator()(int sample) const { return 2 * sample; }
 };
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Weighted = typename asc::std::projected<int*, Gain>::value_type;
     Weighted value = Gain{}(*row);

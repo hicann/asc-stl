@@ -130,7 +130,7 @@ __global__ __vector__ void forward_iterator_tile_simd(__gm__ int* input, __gm__ 
 
 namespace forward_iterator_tile_simt_detail {
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first, It last)
+asc_stl_lib_simt_api int score(It first, It last)
 {
     static_assert(asc::std::forward_iterator<It>);
     It next = first;
@@ -138,7 +138,7 @@ CANN_ASC_STL_SIMT_API int score(It first, It last)
     return *first + *next;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4);
 }

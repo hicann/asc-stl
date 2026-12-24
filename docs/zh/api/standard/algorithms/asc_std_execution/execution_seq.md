@@ -118,7 +118,7 @@ __global__ __vector__ void execution_seq_tiles_simd(__gm__ float* input,
 #include "simt_api/asc_simt.h"
 
 namespace execution_seq_rows_simt_detail {
-CANN_ASC_STL_SIMT_API void process(asc::std::execution::sequenced_policy, const int* row, int* dst)
+asc_stl_lib_simt_api void process(asc::std::execution::sequenced_policy, const int* row, int* dst)
 {
     int running = 0;
     for (unsigned j = 0; j < 3; ++j) {

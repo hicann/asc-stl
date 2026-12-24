@@ -44,7 +44,7 @@ inline bool verify(const unsigned int* values)
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class T>
-CANN_ASC_STL_SIMT_API void evaluate_group(T* shared, unsigned int* output, unsigned int thread)
+asc_stl_lib_simt_api void evaluate_group(T* shared, unsigned int* output, unsigned int thread)
 {
     const auto workspace = asc::make_block_collective_workspace(shared, 32U);
     const T value = static_cast<T>(thread + 1);

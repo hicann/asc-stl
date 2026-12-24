@@ -135,10 +135,10 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 
 namespace indirectly_regular_unary_invocable_tile_simt_detail {
 struct Flip {
-    CANN_ASC_STL_SIMT_API int operator()(int a) const { return -a; }
+    asc_stl_lib_simt_api int operator()(int a) const { return -a; }
 };
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first)
+asc_stl_lib_simt_api int score(It first)
 {
     static_assert(asc::std::indirectly_regular_unary_invocable<Flip, It>);
     Flip fn;
@@ -147,7 +147,7 @@ CANN_ASC_STL_SIMT_API int score(It first)
     return result;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row);
 }

@@ -38,20 +38,20 @@ public:
     atomic_flag& operator=(const atomic_flag&) = delete;
 
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_SIMT_API atomic_flag() noexcept = default;
+    asc_stl_lib_simt_api atomic_flag() noexcept = default;
 
-    CANN_ASC_STL_SIMT_API bool test(memory_order order = memory_order_seq_cst) const noexcept
+    asc_stl_lib_simt_api bool test(memory_order order = memory_order_seq_cst) const noexcept
     {
         ::asc::detail::atomic_validate_load(order);
         return ::asc::detail::atomic_ordered_add(const_cast<unsigned int*>(&value_), 0U, order) != 0U;
     }
 
-    CANN_ASC_STL_SIMT_API bool test_and_set(memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api bool test_and_set(memory_order order = memory_order_seq_cst) noexcept
     {
         return ::asc::detail::atomic_ordered_exchange(&value_, 1U, order) != 0U;
     }
 
-    CANN_ASC_STL_SIMT_API void clear(memory_order order = memory_order_seq_cst) noexcept
+    asc_stl_lib_simt_api void clear(memory_order order = memory_order_seq_cst) noexcept
     {
         ::asc::detail::atomic_validate_store(order);
         (void)::asc::detail::atomic_ordered_exchange(&value_, 0U, order);

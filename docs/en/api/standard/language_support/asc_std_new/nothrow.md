@@ -103,12 +103,12 @@ Each SIMT thread handles one tile. Launch a grid covering tiles entries. Each ti
 #include "simt_api/asc_simt.h"
 
 namespace nothrow_tiles_simt_detail {
-CANN_ASC_STL_SIMT_API const int* lookup(const int* values, int channel, asc::std::nothrow_t)
+asc_stl_lib_simt_api const int* lookup(const int* values, int channel, asc::std::nothrow_t)
 {
     return channel >= 0 && channel < 2 ? values + channel : nullptr;
 }
 
-CANN_ASC_STL_SIMT_API int process(int a, int b)
+asc_stl_lib_simt_api int process(int a, int b)
 {
     const int bias[] = {3, -2};
     const int* selected = lookup(bias, b, asc::std::nothrow);

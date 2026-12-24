@@ -121,14 +121,14 @@ __global__ __vector__ void bidirectional_iterator_tag_tile_simd(__gm__ int* inpu
 #include "simt_api/asc_simt.h"
 
 namespace bidirectional_iterator_tag_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int score(int* first, int* last, asc::std::bidirectional_iterator_tag)
+asc_stl_lib_simt_api int score(int* first, int* last, asc::std::bidirectional_iterator_tag)
 {
     int total = 0;
     while (last != first) { total += *--last; }
     return total;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4, asc::std::bidirectional_iterator_tag{});
 }

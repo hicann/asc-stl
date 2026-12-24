@@ -131,7 +131,7 @@ __global__ __vector__ void input_or_output_iterator_tile_simd(__gm__ int* input,
 
 namespace input_or_output_iterator_tile_simt_detail {
 template<class It>
-CANN_ASC_STL_SIMT_API int score(It first, It last)
+asc_stl_lib_simt_api int score(It first, It last)
 {
     static_assert(asc::std::input_or_output_iterator<It>);
     static_assert(asc::std::indirectly_readable<It>);
@@ -140,7 +140,7 @@ CANN_ASC_STL_SIMT_API int score(It first, It last)
     return total;
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4);
 }

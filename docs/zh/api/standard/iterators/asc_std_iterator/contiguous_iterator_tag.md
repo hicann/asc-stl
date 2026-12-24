@@ -113,12 +113,12 @@ __global__ __vector__ void contiguous_iterator_tag_tile_simd(__gm__ int* input, 
 #include "simt_api/asc_simt.h"
 
 namespace contiguous_iterator_tag_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int score(int* first, int* last, asc::std::contiguous_iterator_tag)
+asc_stl_lib_simt_api int score(int* first, int* last, asc::std::contiguous_iterator_tag)
 {
     return first[0] + first[last - first - 1];
 }
 
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     return score(row, row + 4, asc::std::contiguous_iterator_tag{});
 }

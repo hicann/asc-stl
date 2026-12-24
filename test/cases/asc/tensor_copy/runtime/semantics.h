@@ -67,7 +67,7 @@ struct simt_scratch {
     int sort_values[5];
     asc::monotonic_arena sequences;
     asc_stl_b028_test::arena_state nodes;
-    CANN_ASC_STL_SIMT_API simt_scratch()
+    asc_stl_lib_simt_api simt_scratch()
         : sequences(sequence_storage, sizeof(sequence_storage)), nodes{node_storage, sizeof(node_storage), 0, 0, 0}
     {}
 };
@@ -390,7 +390,7 @@ CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena
 
 #if asc_stl_lib_detail_simt_compilation()
 template <class ResultPointer>
-CANN_ASC_STL_SIMT_API void evaluate_simt(ResultPointer result, unsigned int thread_count)
+asc_stl_lib_simt_api void evaluate_simt(ResultPointer result, unsigned int thread_count)
 {
     result[first_private_sort_word + threadIdx.x] = asc_stl_private_sort_test::check(static_cast<int>(threadIdx.x));
     auto& semaphore = *reinterpret_cast<asc::std::counting_semaphore<1024>*>(&result[8]);

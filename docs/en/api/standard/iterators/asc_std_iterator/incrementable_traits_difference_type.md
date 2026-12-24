@@ -121,7 +121,7 @@ Launch enough threads to cover tiles; each owns a private four-element array. Us
 #include "simt_api/asc_simt.h"
 
 namespace incrementable_traits_difference_type_tile_simt_detail {
-CANN_ASC_STL_SIMT_API int tile_score(int (&row)[4])
+asc_stl_lib_simt_api int tile_score(int (&row)[4])
 {
     using Index = asc::std::incrementable_traits<int*>::difference_type;
     const Index offset = (row + 3) - row;
