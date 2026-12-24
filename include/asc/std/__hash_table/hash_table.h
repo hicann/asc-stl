@@ -36,8 +36,8 @@
 
 namespace asc::std {
 
-#ifndef CANN_ASC_STL_DETAIL_ARENA_HASH_IMPLEMENTATION
-#define CANN_ASC_STL_DETAIL_ARENA_HASH_IMPLEMENTATION
+#ifndef asc_stl_lib_detail_arena_hash_implementation
+#define asc_stl_lib_detail_arena_hash_implementation
 namespace __arena_associative_detail {
 
 template <class Key, class Value, class KeyOfValue, class Hash, class Equal, class Allocator>
@@ -67,17 +67,17 @@ public:
         {}
         CANN_ASC_STL_API element_type& operator*() const
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "hash_table iterator: invalid position");
+            asc_stl_lib_detail_assert(current_ != nullptr, "hash_table iterator: invalid position");
             return current_->value;
         }
         CANN_ASC_STL_API element_type* operator->() const
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "hash_table iterator: invalid position");
+            asc_stl_lib_detail_assert(current_ != nullptr, "hash_table iterator: invalid position");
             return ::asc::std::addressof(current_->value);
         }
         CANN_ASC_STL_API iterator& operator++()
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "hash_table iterator: invalid position");
+            asc_stl_lib_detail_assert(current_ != nullptr, "hash_table iterator: invalid position");
             current_ = current_->iteration_next;
             return *this;
         }

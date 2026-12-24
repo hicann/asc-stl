@@ -95,7 +95,7 @@ asc::execution_status launch(asc::stream_ref stream, asc::simt_launch_config con
 
 ## 约束说明
 
-- 这些核函数提交重载要求Clang兼容的毕昇ASC翻译单元，并显式定义`CANN_ASC_STL_USE_SIMT_LAUNCH`。
+- 这些核函数提交重载要求Clang兼容的毕昇ASC翻译单元，并显式定义`asc_stl_lib_use_simt_launch`。
 - 宏值为非零时只提供`simt_launch_config`重载；为零时只提供`aicore_launch_config`重载；未定义时两者均不提供。按实际编译模式选择对应配置。
 
 - 仅可在毕昇ASC翻译单元的Host提交阶段调用。
@@ -108,7 +108,7 @@ asc::execution_status launch(asc::stream_ref stream, asc::simt_launch_config con
 
 ## 调用示例
 
-以下完整示例使用真实CANN Runtime，选择设备0；运行前须确认该设备可用。异步等待限于10秒，失败即终止样例进程，避免释放仍被使用的资源；控制端须停止后续任务并重新检查设备状态。成功路径先完成工作，再关闭资源、重置设备并结束Runtime。此混合Host/AI Core翻译单元需以毕昇ASC模式及`-DCANN_ASC_STL_USE_SIMT_LAUNCH=0`编译；文档门禁仅记录SIMD编译，不代表真实设备执行通过。
+以下完整示例使用真实CANN Runtime，选择设备0；运行前须确认该设备可用。异步等待限于10秒，失败即终止样例进程，避免释放仍被使用的资源；控制端须停止后续任务并重新检查设备状态。成功路径先完成工作，再关闭资源、重置设备并结束Runtime。此混合Host/AI Core翻译单元需以毕昇ASC模式及`-Dasc_stl_lib_use_simt_launch=0`编译；文档门禁仅记录SIMD编译，不代表真实设备执行通过。
 
 ```cpp
 #include <acl/acl.h>

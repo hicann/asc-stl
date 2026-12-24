@@ -35,7 +35,7 @@ namespace asc::std {
 template<class T, enable_if_t<__is_extended_arithmetic_v<T>, int> = 0>
 [[nodiscard]] constexpr auto fabs(T x) noexcept;
 [[nodiscard]] constexpr float fabsf(float x) noexcept;
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#if asc_stl_lib_detail_has_long_double()
 [[nodiscard]] constexpr long double fabsl(long double x) noexcept;
 #endif
 }

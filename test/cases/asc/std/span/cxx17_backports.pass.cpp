@@ -16,7 +16,7 @@
 
 #include "support/cxx17_container_semantics.h"
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 #include <deque>
 #include <span>
 #include <vector>
@@ -68,7 +68,7 @@ int main()
     } catch (const size_error&) {
     }
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     std::vector<int> values{1, 2};
     asc::std::span<int> view(values);
     view[1] = 3;

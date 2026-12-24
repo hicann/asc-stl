@@ -38,7 +38,7 @@ def main():
             result = subprocess.run(cmd, input=text, capture_output=True, text=True)
             if result.returncode == 0:
                 raise RuntimeError(f"invalid constant expression accepted: {expr}")
-        for options in ([], ["-DASC_ENABLE_HOST_ASSERTIONS", "-DNDEBUG"]):
+        for options in ([], ["-Dasc_stl_lib_enable_host_assertions", "-DNDEBUG"]):
             subprocess.run([compiler, f"-std=c++{standard}", "-O2", f"-I{root / 'experimental/include'}",
                             f"-I{root / 'include'}",
                             *options, source, "-o", exe], check=True)

@@ -57,19 +57,19 @@
 
 // asc/__detail/visibility.h provides no such macro, so define it here,
 // keeping only the inline semantics for hiding from the ABI.
-#ifndef CANN_ASC_STL_DETAIL_HIDE_FROM_ABI
-#define CANN_ASC_STL_DETAIL_HIDE_FROM_ABI inline
+#ifndef asc_stl_lib_detail_hide_from_abi
+#define asc_stl_lib_detail_hide_from_abi inline
 #endif
 
 // asc/__config provides no standard-version level macro, so key this on its
 // feature detection helper instead.
-#ifndef CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 constexpr
+#ifndef asc_stl_lib_detail_constexpr_cxx20
+#if asc_stl_lib_detail_has_cxx20()
+#define asc_stl_lib_detail_constexpr_cxx20 constexpr
 #else
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
+#define asc_stl_lib_detail_constexpr_cxx20
 #endif
-#endif  // CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
+#endif  // asc_stl_lib_detail_constexpr_cxx20
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -98,7 +98,7 @@ struct __optional_destruct_base<T, false> {
         CANN_ASC_STL_API constexpr __storage(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
             : value_(::asc::std::invoke(::asc::std::forward<Fun>(fun), ::asc::std::forward<Args>(args)...))
         {}
-        CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 ~__storage() noexcept
+        CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__storage() noexcept
         {}
     };
     __storage storage_;
@@ -119,14 +119,14 @@ struct __optional_destruct_base<T, false> {
               ::asc::std::forward<Args>(args)...),
           engaged_(true)
     {}
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 ~__optional_destruct_base()
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__optional_destruct_base()
     {
         if (engaged_) {
             storage_.value_.~__stored_type();
         }
     }
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 void reset() noexcept
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void reset() noexcept
     {
         if (engaged_) {
             storage_.value_.~__stored_type();
@@ -185,7 +185,7 @@ struct __optional_destruct_base<T, true> {
 
 template <class T>
 struct __optional_storage_base : __optional_destruct_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_storage_base, __optional_destruct_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_storage_base, __optional_destruct_base, T);
 
     using value_type = T;
 
@@ -216,7 +216,7 @@ struct __optional_storage_base : __optional_destruct_base<T> {
         this->engaged_ = engaged;
     }
     template <class... Args>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 void __construct(Args&&... args)
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void __construct(Args&&... args)
     {
         ::asc::std::__construct_at(::asc::std::addressof(this->storage_.value_), ::asc::std::forward<Args>(args)...);
         this->engaged_ = true;
@@ -254,12 +254,12 @@ inline constexpr __smf_availability __optional_can_copy_construct =
 
 template <class T, __smf_availability = __optional_can_copy_construct<T>>
 struct __optional_copy_base : __optional_storage_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_copy_base, __optional_storage_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_copy_base, __optional_storage_base, T);
 };
 
 template <class T>
 struct __optional_copy_base<T, __smf_availability::__available> : __optional_storage_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_copy_base, __optional_storage_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_copy_base, __optional_storage_base, T);
 
     // This ctor shouldn't need to initialize the base explicitly, but g++ 9 considers it to be uninitialized
     // during constexpr evaluation if it isn't initialized explicitly. This can be replaced with the pattern
@@ -271,18 +271,18 @@ struct __optional_copy_base<T, __smf_availability::__available> : __optional_sto
         this->__construct_from(opt);
     }
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_base(__optional_copy_base&&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_base& operator=(const __optional_copy_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_base& operator=(__optional_copy_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_base(__optional_copy_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_base& operator=(const __optional_copy_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_base& operator=(__optional_copy_base&&) = default;
 };
 
 template <class T>
 struct __optional_copy_base<T, __smf_availability::__deleted> : __optional_storage_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_copy_base, __optional_storage_base, T);
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_base(const __optional_copy_base&) = delete;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_base(__optional_copy_base&&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_base& operator=(const __optional_copy_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_base& operator=(__optional_copy_base&&) = default;
+    asc_stl_lib_detail_delegate_constructors(__optional_copy_base, __optional_storage_base, T);
+    asc_stl_lib_detail_hide_from_abi __optional_copy_base(const __optional_copy_base&) = delete;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_base(__optional_copy_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_base& operator=(const __optional_copy_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_base& operator=(__optional_copy_base&&) = default;
 };
 
 template <class T>
@@ -293,14 +293,14 @@ inline constexpr __smf_availability __optional_can_move_construct =
 
 template <class T, __smf_availability = __optional_can_move_construct<T>>
 struct __optional_move_base : __optional_copy_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_move_base, __optional_copy_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_move_base, __optional_copy_base, T);
 };
 
 template <class T>
 struct __optional_move_base<T, __smf_availability::__available> : __optional_copy_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_move_base, __optional_copy_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_move_base, __optional_copy_base, T);
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_base(const __optional_move_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_base(const __optional_move_base&) = default;
 
     CANN_ASC_STL_API constexpr __optional_move_base(__optional_move_base&& opt) noexcept(
         is_nothrow_move_constructible_v<T>)
@@ -308,18 +308,18 @@ struct __optional_move_base<T, __smf_availability::__available> : __optional_cop
         this->__construct_from(::asc::std::move(opt));
     }
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_base& operator=(const __optional_move_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_base& operator=(__optional_move_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_base& operator=(const __optional_move_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_base& operator=(__optional_move_base&&) = default;
 };
 
 template <class T>
 struct __optional_move_base<T, __smf_availability::__deleted> : __optional_copy_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_move_base, __optional_copy_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_move_base, __optional_copy_base, T);
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_base(const __optional_move_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_base(const __optional_move_base&) = default;
     __optional_move_base(__optional_move_base&&) = delete;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_base& operator=(const __optional_move_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_base& operator=(__optional_move_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_base& operator=(const __optional_move_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_base& operator=(__optional_move_base&&) = default;
 };
 
 template <class T>
@@ -331,15 +331,15 @@ inline constexpr __smf_availability __optional_can_copy_assign =
 
 template <class T, __smf_availability = __optional_can_copy_assign<T>>
 struct __optional_copy_assign_base : __optional_move_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_copy_assign_base, __optional_move_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_copy_assign_base, __optional_move_base, T);
 };
 
 template <class T>
 struct __optional_copy_assign_base<T, __smf_availability::__available> : __optional_move_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_copy_assign_base, __optional_move_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_copy_assign_base, __optional_move_base, T);
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_assign_base(const __optional_copy_assign_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_assign_base(__optional_copy_assign_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base(const __optional_copy_assign_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base(__optional_copy_assign_base&&) = default;
 
     CANN_ASC_STL_API constexpr __optional_copy_assign_base& operator=(const __optional_copy_assign_base& opt)
     {
@@ -347,18 +347,18 @@ struct __optional_copy_assign_base<T, __smf_availability::__available> : __optio
         return *this;
     }
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_assign_base& operator=(__optional_copy_assign_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base& operator=(__optional_copy_assign_base&&) = default;
 };
 
 template <class T>
 struct __optional_copy_assign_base<T, __smf_availability::__deleted> : __optional_move_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_copy_assign_base, __optional_move_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_copy_assign_base, __optional_move_base, T);
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_assign_base(const __optional_copy_assign_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_assign_base(__optional_copy_assign_base&&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_assign_base& operator=(
+    asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base(const __optional_copy_assign_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base(__optional_copy_assign_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base& operator=(
         const __optional_copy_assign_base&) = delete;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_copy_assign_base& operator=(__optional_copy_assign_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base& operator=(__optional_copy_assign_base&&) = default;
 };
 
 template <class T>
@@ -370,16 +370,16 @@ inline constexpr __smf_availability __optional_can_move_assign =
 
 template <class T, __smf_availability = __optional_can_move_assign<T>>
 struct __optional_move_assign_base : __optional_copy_assign_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_move_assign_base, __optional_copy_assign_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_move_assign_base, __optional_copy_assign_base, T);
 };
 
 template <class T>
 struct __optional_move_assign_base<T, __smf_availability::__available> : __optional_copy_assign_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_move_assign_base, __optional_copy_assign_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_move_assign_base, __optional_copy_assign_base, T);
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_assign_base(const __optional_move_assign_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_assign_base(__optional_move_assign_base&&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_assign_base& operator=(
+    asc_stl_lib_detail_hide_from_abi __optional_move_assign_base(const __optional_move_assign_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_assign_base(__optional_move_assign_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_assign_base& operator=(
         const __optional_move_assign_base&) = default;
 
     CANN_ASC_STL_API constexpr __optional_move_assign_base& operator=(__optional_move_assign_base&& opt) noexcept(
@@ -392,20 +392,20 @@ struct __optional_move_assign_base<T, __smf_availability::__available> : __optio
 
 template <class T>
 struct __optional_move_assign_base<T, __smf_availability::__deleted> : __optional_copy_assign_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_move_assign_base, __optional_copy_assign_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_move_assign_base, __optional_copy_assign_base, T);
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_assign_base(const __optional_move_assign_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_assign_base(__optional_move_assign_base&&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_assign_base& operator=(
+    asc_stl_lib_detail_hide_from_abi __optional_move_assign_base(const __optional_move_assign_base&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_assign_base(__optional_move_assign_base&&) = default;
+    asc_stl_lib_detail_hide_from_abi __optional_move_assign_base& operator=(
         const __optional_move_assign_base&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __optional_move_assign_base& operator=(__optional_move_assign_base&&) = delete;
+    asc_stl_lib_detail_hide_from_abi __optional_move_assign_base& operator=(__optional_move_assign_base&&) = delete;
 };
 
 // Storage layer that keeps the historical member names (storage_ / engaged_ /
 // construct / reset) consumed by optional<T> and its cross-type access paths.
 template <class T>
 struct __optional_base : __optional_move_assign_base<T> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__optional_base, __optional_move_assign_base, T);
+    asc_stl_lib_detail_delegate_constructors(__optional_base, __optional_move_assign_base, T);
 
     template <class... Args>
     CANN_ASC_STL_API constexpr T& construct(Args&&... args)

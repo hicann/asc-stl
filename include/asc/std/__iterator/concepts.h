@@ -69,7 +69,7 @@ using indirect_result_t = invoke_result_t<F, iter_reference_t<Its>...>;
 template <class T>
 using iter_common_reference_t = common_reference_t<iter_reference_t<T>, iter_value_t<T>&>;
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T>
 using __with_reference = T&;
 

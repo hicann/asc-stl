@@ -187,8 +187,8 @@ static_assert(s::__integral_constant_like<s::integral_constant<int, 3>>);
 static_assert(!s::__integral_constant_like<int> && !s::__integral_constant_like<void>);
 static_assert(s::is_same_v<r::subrange<int*>, r::subrange<int*, int*, r::subrange_kind::sized>>);
 
-CANN_ASC_STL_DETAIL_TEMPLATE(class T)
-CANN_ASC_STL_DETAIL_REQUIRES(s::integral<T>)
+asc_stl_lib_detail_template(class T)
+asc_stl_lib_detail_requires(s::integral<T>)
 CANN_ASC_STL_API constexpr T constrained_identity(T value)
 {
     return value;
@@ -200,7 +200,7 @@ template <class T>
 struct can_constrain<T, s::void_t<decltype(constrained_identity(s::declval<T>()))>> : s::true_type {};
 static_assert(can_constrain<int>::value && !can_constrain<float>::value);
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <class T>
     requires s::integral<T>
 CANN_ASC_STL_API constexpr int subsumption(T)

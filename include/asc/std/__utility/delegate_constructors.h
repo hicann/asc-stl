@@ -33,9 +33,9 @@
 #include <asc/std/__type_traits/is_nothrow_default_constructible.h>
 #include <asc/std/__utility/forward.h>
 
-#define CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(Class, BaseClass, ...) \
-    using __base = BaseClass<__VA_ARGS__>;                               \
-    using __base::__base;                                                \
+#define asc_stl_lib_detail_delegate_constructors(Class, BaseClass, ...) \
+    using __base = BaseClass<__VA_ARGS__>;                              \
+    using __base::__base;                                               \
     CANN_ASC_STL_API constexpr Class() noexcept(::asc::std::is_nothrow_default_constructible_v<__base>) = default
 
 #endif  // asc_stl_lib_guard_std_detail_utility_delegate_constructors_h

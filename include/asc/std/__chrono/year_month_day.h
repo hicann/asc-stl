@@ -55,7 +55,7 @@ private:
     chrono::month __month_;
     chrono::day __day_;
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr days __to_days() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr days __to_days() const noexcept
     {
         static_assert(asc::std::numeric_limits<unsigned>::digits >= 18);
         static_assert(asc::std::numeric_limits<int>::digits >= 20);
@@ -73,7 +73,7 @@ private:
         return days{__era * 146097 + static_cast<int>(__doe) - 719468};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr year_month_day __from_days(days __d) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr year_month_day __from_days(days __d) noexcept
     {
         static_assert(asc::std::numeric_limits<unsigned>::digits >= 18);
         static_assert(asc::std::numeric_limits<int>::digits >= 20);
@@ -107,24 +107,24 @@ public:
         : year_month_day(__from_days(__locd.time_since_epoch()))
     {}
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::year year() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::year year() const noexcept
     {
         return __year_;
     }
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::month month() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::month month() const noexcept
     {
         return __month_;
     }
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::day day() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::day day() const noexcept
     {
         return __day_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr operator sys_days() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr operator sys_days() const noexcept
     {
         return sys_days{__to_days()};
     }
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API explicit constexpr operator local_days() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API explicit constexpr operator local_days() const noexcept
     {
         return local_days{__to_days()};
     }
@@ -136,22 +136,22 @@ public:
     CANN_ASC_STL_API constexpr year_month_day& operator+=(const years& __dy) noexcept;
     CANN_ASC_STL_API constexpr year_month_day& operator-=(const years& __dy) noexcept;
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
         const year_month_day& __lhs, const year_month_day& __rhs) noexcept
     {
         return __lhs.year() == __rhs.year() && __lhs.month() == __rhs.month() && __lhs.day() == __rhs.day();
     }
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator!=(const year_month_day& __lhs, const year_month_day& __rhs) noexcept
+#if !asc_stl_lib_detail_has_cxx20()
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+        const year_month_day& __lhs, const year_month_day& __rhs) noexcept
     {
         return __lhs.year() != __rhs.year() || __lhs.month() != __rhs.month() || __lhs.day() != __rhs.day();
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator<(const year_month_day& __lhs, const year_month_day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
+        const year_month_day& __lhs, const year_month_day& __rhs) noexcept
     {
         if (__lhs.year() < __rhs.year()) {
             return true;
@@ -168,89 +168,89 @@ public:
         return __lhs.day() < __rhs.day();
     }
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator>(const year_month_day& __lhs, const year_month_day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
+        const year_month_day& __lhs, const year_month_day& __rhs) noexcept
     {
         return __rhs < __lhs;
     }
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator<=(const year_month_day& __lhs, const year_month_day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
+        const year_month_day& __lhs, const year_month_day& __rhs) noexcept
     {
         return !(__rhs < __lhs);
     }
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator>=(const year_month_day& __lhs, const year_month_day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
+        const year_month_day& __lhs, const year_month_day& __rhs) noexcept
     {
         return !(__lhs < __rhs);
     }
 };
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator/(
     const year_month& __lhs, const day& __rhs) noexcept
 {
     return year_month_day{__lhs.year(), __lhs.month(), __rhs};
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator/(const year_month& __lhs, int __rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator/(const year_month& __lhs, int __rhs) noexcept
 {
     return year_month_day{__lhs.year(), __lhs.month(), chrono::day(__rhs)};
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator/(
     const year& __lhs, const month_day& __rhs) noexcept
 {
     return __lhs / __rhs.month() / __rhs.day();
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator/(int __lhs, const month_day& __rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator/(int __lhs, const month_day& __rhs) noexcept
 {
     return ::asc::std::chrono::operator/(year(__lhs), __rhs);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator/(
     const month_day& __lhs, const year& __rhs) noexcept
 {
     return ::asc::std::chrono::operator/(__rhs, __lhs);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator/(const month_day& __lhs, int __rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator/(const month_day& __lhs, int __rhs) noexcept
 {
     return ::asc::std::chrono::operator/(year(__rhs), __lhs);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator+(
     const year_month_day& __lhs, const months& __rhs) noexcept
 {
     return (__lhs.year() / __lhs.month() + __rhs) / __lhs.day();
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator+(
     const months& __lhs, const year_month_day& __rhs) noexcept
 {
     return __rhs + __lhs;
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator-(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator-(
     const year_month_day& __lhs, const months& __rhs) noexcept
 {
     return __lhs + -__rhs;
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator+(
     const year_month_day& __lhs, const years& __rhs) noexcept
 {
     return (__lhs.year() + __rhs) / __lhs.month() / __lhs.day();
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator+(
     const years& __lhs, const year_month_day& __rhs) noexcept
 {
     return __rhs + __lhs;
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day operator-(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day operator-(
     const year_month_day& __lhs, const years& __rhs) noexcept
 {
     return __lhs + -__rhs;
@@ -294,22 +294,22 @@ public:
         : __year_{__year}, __month_day_last_{__month_day_last}
     {}
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::year year() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::year year() const noexcept
     {
         return __year_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::month month() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::month month() const noexcept
     {
         return __month_day_last_.month();
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::month_day_last month_day_last() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::month_day_last month_day_last() const noexcept
     {
         return __month_day_last_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::day day() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::day day() const noexcept
     {
         constexpr chrono::day __days_per_month_[] = {chrono::day{31}, chrono::day{28}, chrono::day{31}, chrono::day{30},
             chrono::day{31}, chrono::day{30}, chrono::day{31}, chrono::day{31}, chrono::day{30}, chrono::day{31},
@@ -320,17 +320,17 @@ public:
                                                         chrono::day{29};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr operator sys_days() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr operator sys_days() const noexcept
     {
         return sys_days{year() / month() / day()};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API explicit constexpr operator local_days() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API explicit constexpr operator local_days() const noexcept
     {
         return local_days{year() / month() / day()};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
     {
         return __year_.ok() && __month_day_last_.ok();
     }
@@ -340,23 +340,21 @@ public:
     CANN_ASC_STL_API constexpr year_month_day_last& operator+=(const years& __year_) noexcept;
     CANN_ASC_STL_API constexpr year_month_day_last& operator-=(const years& __year_) noexcept;
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
         const year_month_day_last& __lhs, const year_month_day_last& __rhs) noexcept
     {
         return __lhs.year() == __rhs.year() && __lhs.month_day_last() == __rhs.month_day_last();
     }
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator!=(
+#if !asc_stl_lib_detail_has_cxx20()
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
         const year_month_day_last& __lhs, const year_month_day_last& __rhs) noexcept
     {
         return __lhs.year() != __rhs.year() || __lhs.month_day_last() != __rhs.month_day_last();
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator<(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
         const year_month_day_last& __lhs, const year_month_day_last& __rhs) noexcept
     {
         if (__lhs.year() < __rhs.year()) {
@@ -368,89 +366,86 @@ public:
         return __lhs.month_day_last() < __rhs.month_day_last();
     }
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator>(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
         const year_month_day_last& __lhs, const year_month_day_last& __rhs) noexcept
     {
         return __rhs < __lhs;
     }
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
         const year_month_day_last& __lhs, const year_month_day_last& __rhs) noexcept
     {
         return !(__rhs < __lhs);
     }
 
-    CANN_ASC_STL_NODISCARD
-    CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
         const year_month_day_last& __lhs, const year_month_day_last& __rhs) noexcept
     {
         return !(__lhs < __rhs);
     }
 };
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator/(
     const year_month& __lhs, last_spec) noexcept
 {
     return year_month_day_last{__lhs.year(), month_day_last{__lhs.month()}};
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator/(
     const year& __lhs, const month_day_last& __rhs) noexcept
 {
     return year_month_day_last{__lhs, __rhs};
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator/(
     int __lhs, const month_day_last& __rhs) noexcept
 {
     return year_month_day_last{year{__lhs}, __rhs};
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator/(
     const month_day_last& __lhs, const year& __rhs) noexcept
 {
     return ::asc::std::chrono::operator/(__rhs, __lhs);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator/(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator/(
     const month_day_last& __lhs, int __rhs) noexcept
 {
     return ::asc::std::chrono::operator/(year{__rhs}, __lhs);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator+(
     const year_month_day_last& __lhs, const months& __rhs) noexcept
 {
     return (__lhs.year() / __lhs.month() + __rhs) / last;
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator+(
     const months& __lhs, const year_month_day_last& __rhs) noexcept
 {
     return __rhs + __lhs;
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator-(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator-(
     const year_month_day_last& __lhs, const months& __rhs) noexcept
 {
     return __lhs + (-__rhs);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator+(
     const year_month_day_last& __lhs, const years& __rhs) noexcept
 {
     return year_month_day_last{__lhs.year() + __rhs, __lhs.month_day_last()};
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator+(
     const years& __lhs, const year_month_day_last& __rhs) noexcept
 {
     return __rhs + __lhs;
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr year_month_day_last operator-(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year_month_day_last operator-(
     const year_month_day_last& __lhs, const years& __rhs) noexcept
 {
     return __lhs + (-__rhs);
@@ -484,7 +479,7 @@ CANN_ASC_STL_API constexpr year_month_day::year_month_day(const year_month_day_l
     : year_month_day{__ymdl.year(), __ymdl.month(), __ymdl.day()}
 {}
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool year_month_day::ok() const noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool year_month_day::ok() const noexcept
 {
     if (!__year_.ok() || !__month_.ok()) {
         return false;

@@ -73,7 +73,7 @@ asc::execution_status transform_reduce(asc::device_policy policy, Input first, I
 
 ## Constraints
 
-- The public frontend requires a Clang-compatible ASC translation unit and an explicit definition of `CANN_ASC_STL_USE_SIMT_LAUNCH`; the value 1 selects SIMT and the value 0 selects SIMD. When it is not defined, these parallel names are not provided.
+- The public frontend requires a Clang-compatible ASC translation unit and an explicit definition of `asc_stl_lib_use_simt_launch`; the value 1 selects SIMT and the value 0 selects SIMD. When it is not defined, these parallel names are not provided.
 
 - All GM ranges of the inputs and outputs, scalar results, and the temporary storage actually consumed must remain valid from before submission until the stream task completes. Function objects are copied by value, but the device pointers they capture are also subject to the same lifetime constraint.
 - Before synchronization or a correctly established dependency, the Host or other streams must not read, write, or release this storage; a successful execution_status return only means the work was submitted, not that the results are readable.

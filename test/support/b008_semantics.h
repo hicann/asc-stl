@@ -75,16 +75,16 @@ struct delegate_base {
     int value = 0;
 };
 struct delegated : delegate_base<> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(delegated, delegate_base, void);
+    asc_stl_lib_detail_delegate_constructors(delegated, delegate_base, void);
 };
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 static_assert(asc::std::integral<int> && asc::std::signed_integral<int> && asc::std::unsigned_integral<unsigned>);
 static_assert(asc::std::floating_point<float> && asc::std::derived_from<derived, base>);
 static_assert(asc::std::convertible_to<int, long> && asc::std::destructible<int> && asc::std::copy_constructible<int>);
 static_assert(asc::std::common_reference_with<int&, const int&>);
 #endif
 static_assert(asc::std::is_same_v<asc::std::common_reference_t<int&, const int&, volatile int&>, const volatile int&>);
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 static_assert(asc::std::invocable<callable, int> && asc::std::predicate<callable, int>);
 #endif
 static_assert(asc::std::is_same_v<asc::std::invoke_result_t<callable, int>, int>);
@@ -108,7 +108,7 @@ static_assert(asc::std::numeric_limits<int>::traps && asc::std::numeric_limits<u
 #else
 static_assert(!asc::std::numeric_limits<int>::traps && !asc::std::numeric_limits<unsigned long>::traps);
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 static_assert(asc::std::numeric_limits<char8_t>::digits == 8);
 #endif
 CANN_ASC_STL_API constexpr int evaluate()

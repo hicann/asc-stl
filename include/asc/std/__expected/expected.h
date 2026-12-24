@@ -71,7 +71,7 @@
 #include <asc/std/__utility/in_place.h>
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/swap.h>
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 // In-place list construction/emplace overloads go through the host initializer_list
 // (the device side does not participate).
 #include <initializer_list>
@@ -121,7 +121,7 @@ public:
     CANN_ASC_STL_API constexpr expected(unexpect_t, const Error& error) : base(unexpect, error)
     {}
     CANN_ASC_STL_API constexpr expected(const expected&) = default;
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected(expected&&) = default;
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected(expected&&) = default;
     CANN_ASC_STL_API ~expected() = default;
 
 private:
@@ -155,7 +155,7 @@ public:
         enable_if_t<__can_convert<Up, OtherErr, const Up&, const OtherErr&> && is_convertible_v<const Up&, Value> &&
                 is_convertible_v<const OtherErr&, Error>,
             int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected(const expected<Up, OtherErr>& other) noexcept(
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected(const expected<Up, OtherErr>& other) noexcept(
         is_nothrow_constructible_v<Value, const Up&> && is_nothrow_constructible_v<Error, const OtherErr&>)
         : base(other.__has_val_, other.__union_)
     {}
@@ -164,9 +164,8 @@ public:
         enable_if_t<__can_convert<Up, OtherErr, const Up&, const OtherErr&> &&
                 (!is_convertible_v<const Up&, Value> || !is_convertible_v<const OtherErr&, Error>),
             int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 explicit expected(
-        const expected<Up, OtherErr>& other) noexcept(is_nothrow_constructible_v<Value, const Up&> &&
-        is_nothrow_constructible_v<Error, const OtherErr&>)
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 explicit expected(const expected<Up, OtherErr>& other) noexcept(
+        is_nothrow_constructible_v<Value, const Up&> && is_nothrow_constructible_v<Error, const OtherErr&>)
         : base(other.__has_val_, other.__union_)
     {}
 
@@ -174,7 +173,7 @@ public:
         enable_if_t<__can_convert<Up, OtherErr, Up, OtherErr> && is_convertible_v<Up, Value> &&
                 is_convertible_v<OtherErr, Error>,
             int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected(expected<Up, OtherErr>&& other) noexcept(
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected(expected<Up, OtherErr>&& other) noexcept(
         is_nothrow_constructible_v<Value, Up> && is_nothrow_constructible_v<Error, OtherErr>)
         : base(other.__has_val_, ::asc::std::move(other.__union_))
     {}
@@ -183,7 +182,7 @@ public:
         enable_if_t<__can_convert<Up, OtherErr, Up, OtherErr> &&
                 (!is_convertible_v<Up, Value> || !is_convertible_v<OtherErr, Error>),
             int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 explicit expected(expected<Up, OtherErr>&& other) noexcept(
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 explicit expected(expected<Up, OtherErr>&& other) noexcept(
         is_nothrow_constructible_v<Value, Up> && is_nothrow_constructible_v<Error, OtherErr>)
         : base(other.__has_val_, ::asc::std::move(other.__union_))
     {}
@@ -239,7 +238,7 @@ public:
         is_nothrow_constructible_v<Value, Args...>)
         : base(in_place, ::asc::std::forward<Args>(args)...)
     {}
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class Up, class... Args,
         enable_if_t<is_constructible_v<Value, ::std::initializer_list<Up>&, Args...>, int> = 0>
     CANN_ASC_STL_API constexpr explicit expected(in_place_t, ::std::initializer_list<Up> list, Args&&... args) noexcept(
@@ -253,7 +252,7 @@ public:
         is_nothrow_constructible_v<Error, Args...>)
         : base(unexpect, ::asc::std::forward<Args>(args)...)
     {}
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class Up, class... Args,
         enable_if_t<is_constructible_v<Error, ::std::initializer_list<Up>&, Args...>, int> = 0>
     CANN_ASC_STL_API constexpr explicit expected(unexpect_t, ::std::initializer_list<Up> list, Args&&... args) noexcept(
@@ -267,8 +266,8 @@ public:
     // counteracts the move-member declaration's suppression of the implicit
     // copy assignment, with deleted states matching the [expected.object]
     // constraints.
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected& operator=(const expected&) = default;
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected& operator=(expected&&) = default;
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected& operator=(const expected&) = default;
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected& operator=(expected&&) = default;
 
     template <class Up = Value,
         enable_if_t<!is_same_v<remove_cvref_t<Up>, expected> && !__is_asc_std_unexpected<remove_cvref_t<Up>> &&
@@ -276,7 +275,7 @@ public:
                 (is_nothrow_constructible_v<Value, Up> || is_nothrow_move_constructible_v<Value> ||
                     is_nothrow_move_constructible_v<Error>),
             int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected& operator=(Up&& value)
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected& operator=(Up&& value)
     {
         if (this->__has_val_) {
             this->__value() = ::asc::std::forward<Up>(value);
@@ -292,7 +291,7 @@ public:
                 (is_nothrow_constructible_v<Error, const OtherErr&> || is_nothrow_move_constructible_v<Value> ||
                     is_nothrow_move_constructible_v<Error>),
             int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected& operator=(const unexpected<OtherErr>& error)
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected& operator=(const unexpected<OtherErr>& error)
     {
         if (this->__has_val_) {
             this->__reinit_expected(this->__error(), this->__value(), error.error());
@@ -308,7 +307,7 @@ public:
                 (is_nothrow_constructible_v<Error, OtherErr> || is_nothrow_move_constructible_v<Value> ||
                     is_nothrow_move_constructible_v<Error>),
             int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 expected& operator=(unexpected<OtherErr>&& error)
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 expected& operator=(unexpected<OtherErr>&& error)
     {
         if (this->__has_val_) {
             this->__reinit_expected(this->__error(), this->__value(),
@@ -321,7 +320,7 @@ public:
     }
 
     template <class... Args, enable_if_t<is_nothrow_constructible_v<Value, Args...>, int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 Value& emplace(Args&&... args) noexcept
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 Value& emplace(Args&&... args) noexcept
     {
         if (this->__has_val_) {
             ::asc::std::__destroy_at(::asc::std::addressof(this->__value()));
@@ -332,10 +331,10 @@ public:
         return *(
             ::asc::std::__construct_at(::asc::std::addressof(this->__value()), ::asc::std::forward<Args>(args)...));
     }
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class Up, class... Args,
         enable_if_t<is_nothrow_constructible_v<Value, ::std::initializer_list<Up>&, Args...>, int> = 0>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 Value& emplace(
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 Value& emplace(
         ::std::initializer_list<Up> list, Args&&... args) noexcept
     {
         if (this->__has_val_) {
@@ -349,7 +348,7 @@ public:
     }
 #endif
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 void swap(expected& other) noexcept(
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void swap(expected& other) noexcept(
         is_nothrow_move_constructible_v<Value> && is_nothrow_swappable_v<Value> &&
         is_nothrow_move_constructible_v<Error> && is_nothrow_swappable_v<Error>)
     {
@@ -372,7 +371,7 @@ public:
         }
     }
     template <class Value2 = Value, class Error2 = Error, enable_if_t<__expected_can_swap_v<Value2, Error2>, int> = 0>
-    CANN_ASC_STL_API friend CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 void swap(expected& left, expected& right) noexcept(
+    CANN_ASC_STL_API friend asc_stl_lib_detail_constexpr_cxx20 void swap(expected& left, expected& right) noexcept(
         is_nothrow_move_constructible_v<Value2> && is_nothrow_swappable_v<Value2> &&
         is_nothrow_move_constructible_v<Error2> && is_nothrow_swappable_v<Error2>)
     {
@@ -390,32 +389,32 @@ public:
 
     CANN_ASC_STL_API constexpr Value& operator*() & noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
+        asc_stl_lib_detail_assert(has_value(), "expected has no value");
         return this->__value();
     }
     CANN_ASC_STL_API constexpr const Value& operator*() const& noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
+        asc_stl_lib_detail_assert(has_value(), "expected has no value");
         return this->__value();
     }
     CANN_ASC_STL_API constexpr Value&& operator*() && noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
+        asc_stl_lib_detail_assert(has_value(), "expected has no value");
         return ::asc::std::move(this->__value());  // NOLINT(build/include_what_you_use)
     }
     CANN_ASC_STL_API constexpr const Value&& operator*() const&& noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
+        asc_stl_lib_detail_assert(has_value(), "expected has no value");
         return ::asc::std::move(this->__value());  // NOLINT(build/include_what_you_use)
     }
     CANN_ASC_STL_API constexpr Value* operator->() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
+        asc_stl_lib_detail_assert(has_value(), "expected has no value");
         return ::asc::std::addressof(this->__value());
     }
     CANN_ASC_STL_API constexpr const Value* operator->() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "expected has no value");
+        asc_stl_lib_detail_assert(has_value(), "expected has no value");
         return ::asc::std::addressof(this->__value());
     }
 
@@ -425,22 +424,22 @@ public:
 
     CANN_ASC_STL_API constexpr Error& error() & noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
+        asc_stl_lib_detail_assert(!has_value(), "expected has no error");
         return this->__error();
     }
     CANN_ASC_STL_API constexpr const Error& error() const& noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
+        asc_stl_lib_detail_assert(!has_value(), "expected has no error");
         return this->__error();
     }
     CANN_ASC_STL_API constexpr Error&& error() && noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
+        asc_stl_lib_detail_assert(!has_value(), "expected has no error");
         return ::asc::std::move(this->__error());  // NOLINT(build/include_what_you_use)
     }
     CANN_ASC_STL_API constexpr const Error&& error() const&& noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!has_value(), "expected has no error");
+        asc_stl_lib_detail_assert(!has_value(), "expected has no error");
         return ::asc::std::move(this->__error());  // NOLINT(build/include_what_you_use)
     }
 
@@ -628,14 +627,14 @@ public:
         return left.__has_val_ ? static_cast<bool>(left.__value() == right.__value()) :
                                  static_cast<bool>(left.__error() == right.__error());
     }
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_has_cxx20()
     friend CANN_ASC_STL_API constexpr bool operator!=(const expected& left, const expected& right) noexcept(
         noexcept(static_cast<bool>(left.__value() == right.__value())) &&
         noexcept(static_cast<bool>(left.__error() == right.__error())))
     {
         return !(left == right);
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
     template <class T2, class E2, enable_if_t<!is_void_v<T2>, int> = 0>
     friend CANN_ASC_STL_API constexpr bool operator==(const expected& left, const expected<T2, E2>& right) noexcept(
@@ -648,7 +647,7 @@ public:
         return left.__has_val_ ? static_cast<bool>(left.__value() == right.__value()) :
                                  static_cast<bool>(left.__error() == right.__error());
     }
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_has_cxx20()
     template <class T2, class E2, enable_if_t<!is_void_v<T2>, int> = 0>
     friend CANN_ASC_STL_API constexpr bool operator!=(const expected& left, const expected<T2, E2>& right) noexcept(
         noexcept(static_cast<bool>(left.__value() == right.__value())) &&
@@ -656,7 +655,7 @@ public:
     {
         return !(left == right);
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
     template <class T2, enable_if_t<!__is_asc_std_expected_nonvoid_v<T2>, int> = 0>
     friend CANN_ASC_STL_API constexpr bool operator==(const expected& left, const T2& value) noexcept(
@@ -664,7 +663,7 @@ public:
     {
         return left.__has_val_ && static_cast<bool>(left.__value() == value);
     }
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_has_cxx20()
     template <class T2, enable_if_t<!__is_asc_std_expected_nonvoid_v<T2>, int> = 0>
     friend CANN_ASC_STL_API constexpr bool operator==(const T2& value, const expected& left) noexcept(
         noexcept(static_cast<bool>(left.__value() == value)))
@@ -683,7 +682,7 @@ public:
     {
         return !(left == value);
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
     template <class E2>
     friend CANN_ASC_STL_API constexpr bool operator==(const expected& left, const unexpected<E2>& error) noexcept(
@@ -691,7 +690,7 @@ public:
     {
         return !left.__has_val_ && static_cast<bool>(left.__error() == error.error());
     }
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_has_cxx20()
     template <class E2>
     friend CANN_ASC_STL_API constexpr bool operator==(const unexpected<E2>& error, const expected& left) noexcept(
         noexcept(static_cast<bool>(left.__error() == error.error())))
@@ -710,7 +709,7 @@ public:
     {
         return !(left == error);
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 };
 
 template <class Error>

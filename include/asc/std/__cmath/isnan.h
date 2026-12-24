@@ -38,41 +38,42 @@
 #include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/cstdint>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_FLOAT128() gate: __float128
+// Inline definition of the asc_stl_lib_detail_has_float128() gate: __float128
 // needs __int128, a Linux non-ARM64 target, a compiler that advertises the type,
 // host compilation only, and GCC must not run strict-ANSI without extended
 // numeric literals.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_FLOAT128)
-#define CANN_ASC_STL_DETAIL_HAS_FLOAT128() 0
-#if (defined(__SIZEOF_FLOAT128__) || defined(__FLOAT128__)) && defined(__SIZEOF_INT128__) &&                         \
-    (defined(__linux__) || defined(__LP64__)) &&                                                                     \
-    !(defined(__aarch64__) || defined(_M_ARM64) || defined(_M_ARM64EC)) && !defined(ASC_DISABLE_FLOAT128_SUPPORT) && \
-    !defined(ASC_DISABLE_INT128_SUPPORT) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() &&                             \
-    !(defined(__GNUC__) && !defined(__clang__) && defined(__STRICT_ANSI__) &&                                        \
-        !defined(ASC_GCC_HAS_EXTENDED_NUMERIC_LITERALS))
-#undef CANN_ASC_STL_DETAIL_HAS_FLOAT128
-#define CANN_ASC_STL_DETAIL_HAS_FLOAT128() 1
+#if !defined(asc_stl_lib_detail_has_float128)
+#define asc_stl_lib_detail_has_float128() 0
+#if (defined(__SIZEOF_FLOAT128__) || defined(__FLOAT128__)) && defined(__SIZEOF_INT128__) &&          \
+    (defined(__linux__) || defined(__LP64__)) &&                                                      \
+    !(defined(__aarch64__) || defined(_M_ARM64) || defined(_M_ARM64EC)) &&                            \
+    !defined(asc_stl_lib_disable_float128_support) && !defined(asc_stl_lib_disable_int128_support) && \
+    !asc_stl_lib_detail_device_compilation() &&                                                       \
+    !(defined(__GNUC__) && !defined(__clang__) && defined(__STRICT_ANSI__) &&                         \
+        !defined(asc_stl_lib_gcc_has_extended_numeric_literals))
+#undef asc_stl_lib_detail_has_float128
+#define asc_stl_lib_detail_has_float128() 1
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_FLOAT128
+#endif  // asc_stl_lib_detail_has_float128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool __isnan_impl(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isnan_impl(Tp x) noexcept
 {
     static_assert(is_floating_point_v<Tp>, "Only standard floating-point types are supported");
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     if constexpr (sizeof(Tp) == sizeof(uint32_t)) {
         const auto bits = ::asc::std::bit_cast<uint32_t>(x);
         return (bits & uint32_t{0x7fffffffu}) > uint32_t{0x7f800000u};
@@ -85,36 +86,36 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool __isnan_impl(Tp x) noexce
 #endif
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isnan(float x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(float x) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return __builtin_isnan(x);
 #else
     return ::asc::std::__isnan_impl(x);
 #endif
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isnan(double x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(double x) noexcept
 {
     return ::asc::std::__isnan_impl(x);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isnan(long double x) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(long double x) noexcept
 {
     return ::asc::std::__isnan_impl(x);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isnan(__float128 x) noexcept
+#if asc_stl_lib_detail_has_float128()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(__float128 x) noexcept
 {
     return x != x;
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#endif  // asc_stl_lib_detail_has_float128()
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isnan(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(Tp x) noexcept
 {
     if constexpr (__fp_format_of_v<Tp> == __fp_format::__fp8_e4m3 || __fp_format_of_v<Tp> == __fp_format::__fp8_e5m2 ||
         __fp_format_of_v<Tp> == __fp_format::__fp8_e8m0) {
@@ -126,7 +127,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isnan(Tp x) noexcept
 }
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isnan(Tp) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(Tp) noexcept
 {
     return false;
 }

@@ -78,7 +78,7 @@ union __variant_union<true, Index> {
 };
 
 // C++17 requires separate union definitions to keep the trivial destructor.
-#define CANN_ASC_STL_DETAIL_VARIANT_UNION_MEMBERS                                                     \
+#define asc_stl_lib_detail_variant_union_members                                                      \
     __variant_alt<Index, Head> head;                                                                  \
     __variant_storage<Index + 1, Tail...> tail;                                                       \
     CANN_ASC_STL_API constexpr __variant_union() noexcept : tail()                                    \
@@ -94,15 +94,14 @@ union __variant_union<true, Index> {
 
 template <__SIZE_TYPE__ Index, class Head, class... Tail>
 union __variant_union<true, Index, Head, Tail...> {
-    CANN_ASC_STL_DETAIL_VARIANT_UNION_MEMBERS
+    asc_stl_lib_detail_variant_union_members
 };
 template <__SIZE_TYPE__ Index, class Head, class... Tail>
 union __variant_union<false, Index, Head, Tail...> {
-    CANN_ASC_STL_DETAIL_VARIANT_UNION_MEMBERS
-    CANN_ASC_STL_API ~__variant_union()
+    asc_stl_lib_detail_variant_union_members CANN_ASC_STL_API ~__variant_union()
     {}
 };
-#undef CANN_ASC_STL_DETAIL_VARIANT_UNION_MEMBERS
+#undef asc_stl_lib_detail_variant_union_members
 
 // Keep the enclosing storage object alive if construction of the selected member throws.
 template <__SIZE_TYPE__ Target, __SIZE_TYPE__ Index, class Head, class... Tail, class... Args>

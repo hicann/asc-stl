@@ -35,7 +35,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_object)
+#if asc_stl_lib_detail_has_builtin(__is_object)
 
 template <class Tp>
 struct is_object : bool_constant<__is_object(Tp)> {};

@@ -98,7 +98,7 @@ CANN_ASC_STL_API constexpr void partial_sort(
     static_assert(is_copy_constructible_v<_RandomAccessIterator>, "Iterators must be copy constructible.");
     static_assert(is_copy_assignable_v<_RandomAccessIterator>, "Iterators must be copy assignable.");
 
-    CANN_ASC_STL_DETAIL_ASSERT(__middle - __first >= 0 && __last - __middle >= 0, "partial_sort: invalid range");
+    asc_stl_lib_detail_assert(__middle - __first >= 0 && __last - __middle >= 0, "partial_sort: invalid range");
     (void)::asc::std::__partial_sort<__classic_algorithm_iterator_operations>(::asc::std::move(__first),
         ::asc::std::move(__middle), ::asc::std::move(__last), __comp);  // NOLINT(build/include_what_you_use)
 }

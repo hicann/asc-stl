@@ -53,7 +53,7 @@ __simd_callee__ void vector_memory_barrier(Dependency kind) noexcept;
 
 ### 与 Tensor API 的对应关系
 
-使用 CMake 目标 `asc_stl_experimental` 时，配置阶段用 ASC 编译器包含官方聚合头 `<tensor_api/experimental/vector_ops.h>`，并编译一次同时调用 `load_gather` 和 `store_scatter` 的设备代码。这样可以适配不同版本中这两个函数所在头文件的变化。更换 SDK 或额外的头文件目录后，重新运行 CMake 配置即可。单独使用头文件时默认走 C API，使用其他构建系统的工程可在同样的[编译探测](../../../../../../../experimental/cmake/probe_te_indexed_access.asc)通过后为设备编译定义 `ASC_STL_HAS_TE_INDEXED_ACCESS=1`。
+使用 CMake 目标 `asc_stl_experimental` 时，配置阶段用 ASC 编译器包含官方聚合头 `<tensor_api/experimental/vector_ops.h>`，并编译一次同时调用 `load_gather` 和 `store_scatter` 的设备代码。这样可以适配不同版本中这两个函数所在头文件的变化。更换 SDK 或额外的头文件目录后，重新运行 CMake 配置即可。单独使用头文件时默认走 C API，使用其他构建系统的工程可在同样的[编译探测](../../../../../../../experimental/cmake/probe_te_indexed_access.asc)通过后为设备编译定义 `asc_stl_lib_experimental_has_te_indexed_access=1`。
 
 探测通过后，`gather` 和 `scatter` 对 32 字节对齐的 UB 起点以及官方支持的元素类型使用 `asc::te::experimental::load_gather`（元素索引模式）和 `store_scatter`。支持的元素类型为 8/16/32 位有符号或无符号整数、`half`、`bfloat16_t` 和 `float`。写回时，`active` 成为源 `reg_tensor` 的写掩码。有效的写入下标须互不重复。
 

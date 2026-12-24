@@ -29,16 +29,17 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/remove_cv.h>
 
-// <asc/__config> does not define the CANN_ASC_STL_DETAIL_HAS_INT128() gate:
+// <asc/__config> does not define the asc_stl_lib_detail_has_int128() gate:
 // the compiler-provided 128-bit integer types are available on LP64 Linux
 // targets unless explicitly disabled. Same inline copy as is_signed_integer.h.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_INT128)
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && (defined(__linux__) || defined(__LP64__)) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#if !defined(asc_stl_lib_detail_has_int128)
+#if !defined(asc_stl_lib_disable_int128_support) && (defined(__linux__) || defined(__LP64__)) && \
+    defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -60,10 +61,10 @@ inline constexpr bool __is_unsigned_integer_v<unsigned long> = true;
 template <>
 inline constexpr bool __is_unsigned_integer_v<unsigned long long> = true;
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 template <>
 inline constexpr bool __is_unsigned_integer_v<__uint128_t> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 template <class T>
 inline constexpr bool __is_cv_unsigned_integer_v = __is_unsigned_integer_v<asc::std::remove_cv_t<T>>;

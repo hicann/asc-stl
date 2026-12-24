@@ -211,9 +211,9 @@ CANN_ASC_STL_API int evaluate_range_data() noexcept
 CANN_ASC_STL_API int evaluate_device_hierarchy() noexcept
 {
     int failures = 0;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     failures += asc::block_count() == 0;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     failures += asc::thread_count() == 0 || asc::warp_count() == 0;
     failures += asc::thread_extents_3d().count() != asc::thread_count();
     failures += asc::block_extents_3d().count() != asc::block_count();

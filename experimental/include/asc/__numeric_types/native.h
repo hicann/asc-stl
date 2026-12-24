@@ -19,11 +19,11 @@
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -32,13 +32,13 @@
 namespace asc {
 
 template <class T>
-CANN_ASC_STL_HOST_DEVICE T from_native_numeric(const native_numeric_t<T>& value) noexcept
+asc_stl_lib_host_device T from_native_numeric(const native_numeric_t<T>& value) noexcept
 {
     return detail::native_format<T>::from(value);
 }
 
 template <class T>
-CANN_ASC_STL_HOST_DEVICE native_numeric_t<T> to_native_numeric(T value) noexcept
+asc_stl_lib_host_device native_numeric_t<T> to_native_numeric(T value) noexcept
 {
     return detail::native_format<T>::to(value);
 }

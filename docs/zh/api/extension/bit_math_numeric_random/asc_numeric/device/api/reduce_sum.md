@@ -14,7 +14,7 @@
 
 ```cpp
 template <class T, class Input, class Output>
-__aicore__ execution_status reduce_sum(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+__aicore__ execution_status reduce_sum(Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 __simd_callee__ vector_value<T> reduce_sum(vector_value<T> input, vector_mask active) noexcept;
@@ -58,9 +58,9 @@ __simd_vf__ inline void process_tile(__ubuf__ float* output,
     unsigned n)
 {
     const auto active = asc::first_n_mask<float>(n);
-    const auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(x_tile, n), 0, 1, active);
+    const auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(x_tile, n), 0, 1, active);
     const auto result = asc::reduce_sum(x, active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF float>(output, 1), 0, 1, result, asc::first_n_mask<float>(1));
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf float>(output, 1), 0, 1, result, asc::first_n_mask<float>(1));
 }
 #endif
 ```

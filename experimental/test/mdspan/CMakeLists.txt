@@ -99,7 +99,7 @@ endforeach()
 if(BUILD_TESTING)
     add_executable(experimental_mdspan_checked ../host_mdspan.cpp)
     target_compile_features(experimental_mdspan_checked PRIVATE cxx_std_20)
-    target_compile_definitions(experimental_mdspan_checked PRIVATE ASC_ENABLE_HOST_ASSERTIONS)
+    target_compile_definitions(experimental_mdspan_checked PRIVATE asc_stl_lib_enable_host_assertions)
     target_include_directories(experimental_mdspan_checked PRIVATE
         ${mdspan_includes})
     add_test(NAME experimental.mdspan.checked COMMAND experimental_mdspan_checked)

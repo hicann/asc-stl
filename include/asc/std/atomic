@@ -67,7 +67,7 @@ using atomic_ullong = atomic<unsigned long long>;
 using atomic_char16_t = atomic<char16_t>;
 using atomic_char32_t = atomic<char32_t>;
 using atomic_wchar_t = atomic<wchar_t>;
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 using atomic_char8_t = atomic<char8_t>;
 #endif
 using atomic_int8_t = atomic<__INT8_TYPE__>;
@@ -109,7 +109,7 @@ CANN_ASC_STL_API constexpr T kill_dependency(T value) noexcept
     return value;
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 
 CANN_ASC_STL_SIMT_API void atomic_thread_fence(memory_order order) noexcept
 {
@@ -126,7 +126,7 @@ CANN_ASC_STL_SIMT_API void atomic_thread_fence(memory_order order) noexcept
     }
 }
 
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
 
 inline void atomic_thread_fence(memory_order order) noexcept
 {
@@ -269,7 +269,7 @@ CANN_ASC_STL_API T atomic_fetch_xor_explicit(atomic<T>* object, T value, memory_
     return object->fetch_xor(value, order);
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION() || !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation() || !asc_stl_lib_detail_device_compilation()
 
 // The concrete atomic_flag parameter makes these functions non-templates, so
 // they are compiled in every translation unit and must be absent in ordinary

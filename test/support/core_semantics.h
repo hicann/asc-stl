@@ -73,7 +73,7 @@ struct tuple_size<asc_stl_core_test::pair_like> : integral_constant<size_t, 2> {
 namespace asc_stl_core_test {
 
 // __concepts/same_as.h: symmetric identity and rejection of distinct types.
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 static_assert(asc::std::same_as<int, int>);
 static_assert(asc::std::same_as<const void, const void>);
 static_assert(!asc::std::same_as<int, const int>);
@@ -193,7 +193,7 @@ static_assert(!asc::std::is_integral_v<float>);
 static_assert(!asc::std::is_integral_v<int*>);
 static_assert(!asc::std::is_integral_v<fixed_int_enum>);
 static_assert(asc::std::is_integral<long>::value);
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 static_assert(asc::std::is_integral_v<char8_t>);
 #endif
 

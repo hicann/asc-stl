@@ -69,8 +69,8 @@ int check_charconv_integer_limits()
 
 int main()
 {
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
-    static_assert(CANN_ASC_STL_DETAIL_HAS_CONSTEVAL());
+#if asc_stl_lib_detail_has_cxx20()
+    static_assert(asc_stl_lib_detail_has_consteval());
     static_assert(asc_stl_lib_has_format);
     char output[32] = {};
     auto result = asc::std::format_to_n(output, 8, "{} {:x} {}", -42, 255U, true);
@@ -102,7 +102,7 @@ int main()
     if (zero.out != untouched || zero.size != 4 || untouched[0] != 'x')
         return 15;
 #else
-    static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEVAL());
+    static_assert(!asc_stl_lib_detail_has_consteval());
     static_assert(!asc_stl_lib_has_format);
 #endif
     int sum = 0;

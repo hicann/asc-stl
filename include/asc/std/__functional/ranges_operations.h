@@ -50,8 +50,8 @@ namespace ranges {
 // comparison results are boolean-testable in every supported language mode.
 
 struct equal_to {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp, class _Up)
-    CANN_ASC_STL_DETAIL_REQUIRES(equality_comparable_with<_Tp, _Up>)
+    asc_stl_lib_detail_template(class _Tp, class _Up)
+    asc_stl_lib_detail_requires(equality_comparable_with<_Tp, _Up>)
     [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(::asc::std::forward<_Tp>(__t) == ::asc::std::forward<_Up>(__u))))
     {
@@ -62,8 +62,8 @@ struct equal_to {
 };
 
 struct not_equal_to {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp, class _Up)
-    CANN_ASC_STL_DETAIL_REQUIRES(equality_comparable_with<_Tp, _Up>)
+    asc_stl_lib_detail_template(class _Tp, class _Up)
+    asc_stl_lib_detail_requires(equality_comparable_with<_Tp, _Up>)
     [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(!(::asc::std::forward<_Tp>(__t) == ::asc::std::forward<_Up>(__u)))))
     {
@@ -74,8 +74,8 @@ struct not_equal_to {
 };
 
 struct less {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp, class _Up)
-    CANN_ASC_STL_DETAIL_REQUIRES(totally_ordered_with<_Tp, _Up>)
+    asc_stl_lib_detail_template(class _Tp, class _Up)
+    asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
     [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(::asc::std::forward<_Tp>(__t) < ::asc::std::forward<_Up>(__u))))
     {
@@ -86,8 +86,8 @@ struct less {
 };
 
 struct less_equal {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp, class _Up)
-    CANN_ASC_STL_DETAIL_REQUIRES(totally_ordered_with<_Tp, _Up>)
+    asc_stl_lib_detail_template(class _Tp, class _Up)
+    asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
     [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(!(::asc::std::forward<_Up>(__u) < ::asc::std::forward<_Tp>(__t)))))
     {
@@ -98,8 +98,8 @@ struct less_equal {
 };
 
 struct greater {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp, class _Up)
-    CANN_ASC_STL_DETAIL_REQUIRES(totally_ordered_with<_Tp, _Up>)
+    asc_stl_lib_detail_template(class _Tp, class _Up)
+    asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
     [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(::asc::std::forward<_Up>(__u) < ::asc::std::forward<_Tp>(__t))))
     {
@@ -110,8 +110,8 @@ struct greater {
 };
 
 struct greater_equal {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp, class _Up)
-    CANN_ASC_STL_DETAIL_REQUIRES(totally_ordered_with<_Tp, _Up>)
+    asc_stl_lib_detail_template(class _Tp, class _Up)
+    asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
     [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(!(::asc::std::forward<_Tp>(__t) < ::asc::std::forward<_Up>(__u)))))
     {

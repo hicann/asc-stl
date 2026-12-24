@@ -47,9 +47,9 @@ def main():
         raise RuntimeError(f"missing or duplicate cases in {source}")
     configurations = [
         ([], False),
-        (["-DASC_ENABLE_DEVICE_ASSERTIONS"], False),
-        (["-DASC_ENABLE_HOST_ASSERTIONS", "-DNDEBUG"], True),
-        (["-DASC_ENABLE_ASSERTIONS"], True),
+        (["-Dasc_stl_lib_enable_device_assertions"], False),
+        (["-Dasc_stl_lib_enable_host_assertions", "-DNDEBUG"], True),
+        (["-Dasc_stl_lib_enable_assertions"], True),
     ]
     if source.name != "contract_checks.cpp":
         configurations.extend([(["-DDEBUG"], True), (["-D_DEBUG"], True)])

@@ -68,7 +68,7 @@ private:
     BinaryPredicate predicate_;
 };
 
-CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(default_searcher);
+asc_stl_lib_detail_ctad_supported_for_type(default_searcher);
 
 CANN_ASC_STL_END_NAMESPACE
 

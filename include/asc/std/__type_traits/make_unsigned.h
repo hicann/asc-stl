@@ -37,22 +37,22 @@
 #include <asc/std/__type_traits/type_list.h>
 #include <asc/std/cstddef>
 
-// <asc/__config> does not define CANN_ASC_STL_DETAIL_HAS_INT128; provide a
+// <asc/__config> does not define asc_stl_lib_detail_has_int128; provide a
 // minimal equivalent here, #ifndef-guarded against a future definition.
-#ifndef CANN_ASC_STL_DETAIL_HAS_INT128
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && defined(__linux__) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#ifndef asc_stl_lib_detail_has_int128
+#if !defined(asc_stl_lib_disable_int128_support) && defined(__linux__) && defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 // See make_signed.h: the type-list path avoids compiler-version differences
 // and any reliance on builtin type transforms that are not yet stable.
 using __unsigned_types = __type_list<unsigned char, unsigned short, unsigned int, unsigned long, unsigned long long
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
     ,
     __uint128_t
 #endif
@@ -106,7 +106,7 @@ struct __make_unsigned_impl<unsigned long long, true> {
     using type = unsigned long long;
 };
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 template <>
 struct __make_unsigned_impl<__int128_t, true> {
     using type = __uint128_t;
@@ -115,7 +115,7 @@ template <>
 struct __make_unsigned_impl<__uint128_t, true> {
     using type = __uint128_t;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 // CCE aicore rejects a device function signature that expands the
 // decltype(__apply_cvref<...>) detection of __copy_cvref_t, so the _t helper
@@ -134,7 +134,7 @@ struct make_unsigned {
 };
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr make_unsigned_t<T> __to_unsigned_like(T x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr make_unsigned_t<T> __to_unsigned_like(T x) noexcept
 {
     return static_cast<make_unsigned_t<T>>(x);
 }

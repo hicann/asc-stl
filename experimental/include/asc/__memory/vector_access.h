@@ -27,16 +27,21 @@
 #pragma system_header
 #endif
 
+#if defined(ASC_STL_HAS_TE_INDEXED_ACCESS)
+#error "Use asc_stl_lib_experimental_has_te_indexed_access instead"
+#endif
+
 #include <asc/std/span>
 #include <asc/std/type_traits>
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && __has_include(<asc/__simd_types/vector_mask.h>)
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
+    __has_include(<asc/__simd_types/vector_mask.h>)
 #include <asc/__simd_types/vector_mask.h>
 #include <c_api/asc_simd.h>
 
-#ifndef ASC_STL_HAS_TE_INDEXED_ACCESS
-#define ASC_STL_HAS_TE_INDEXED_ACCESS 0
+#ifndef asc_stl_lib_experimental_has_te_indexed_access
+#define asc_stl_lib_experimental_has_te_indexed_access 0
 #endif
-#if ASC_STL_HAS_TE_INDEXED_ACCESS
+#if asc_stl_lib_experimental_has_te_indexed_access
 #include "tensor_api.h"
 #include <tensor_api/experimental/vector_ops.h>
 #endif
@@ -56,7 +61,7 @@ __simd_callee__ native_register_t<vector_index_t<T>> as_index(vector_value<Index
     return (native_register_t<vector_index_t<T>>)register_access::get(indices);
 }
 
-#if ASC_STL_HAS_TE_INDEXED_ACCESS
+#if asc_stl_lib_experimental_has_te_indexed_access
 // The Tensor API element-mode overloads accept these native element/index combinations.
 template <class T>
 inline constexpr bool te_indexed_element =
@@ -111,7 +116,7 @@ template <class T, class Index>
 __simd_callee__ inline vector_value<T> gather(
     asc::std::span<__ubuf__ const T> src, vector_value<Index> indices, vector_mask active) noexcept
 {
-#if ASC_STL_HAS_TE_INDEXED_ACCESS
+#if asc_stl_lib_experimental_has_te_indexed_access
     if constexpr (detail::te_indexed_element<T>) {
         if (reinterpret_cast<asc::std::uintptr_t>(src.data()) % 32 == 0) {
             // The SDK gather takes a mutable UB pointer even though it only loads.
@@ -134,7 +139,7 @@ template <class T, class Index>
 __simd_callee__ inline void scatter(
     asc::std::span<__ubuf__ T> dst, vector_value<Index> indices, vector_value<T> value, vector_mask active) noexcept
 {
-#if ASC_STL_HAS_TE_INDEXED_ACCESS
+#if asc_stl_lib_experimental_has_te_indexed_access
     if constexpr (detail::te_indexed_element<T>) {
         if (reinterpret_cast<asc::std::uintptr_t>(dst.data()) % 32 == 0) {
             auto tensor = as_tensor(dst);
@@ -150,8 +155,8 @@ __simd_callee__ inline void scatter(
 }
 
 template <class T>
-__simd_callee__ inline vector_value<T> load_vector(
-    asc::std::span<__ubuf__ const T> src, asc::std::size_t offset, asc::std::ptrdiff_t stride, vector_mask active) noexcept
+__simd_callee__ inline vector_value<T> load_vector(asc::std::span<__ubuf__ const T> src, asc::std::size_t offset,
+    asc::std::ptrdiff_t stride, vector_mask active) noexcept
 {
     if (src.empty()) {
         detail::native_register_t<T> zero;
@@ -164,13 +169,13 @@ __simd_callee__ inline vector_value<T> load_vector(
 }
 
 template <class T>
-__simd_callee__ inline void store_vector(asc::std::span<__ubuf__ T> dst, asc::std::size_t offset, asc::std::ptrdiff_t stride,
-    vector_value<T> value, vector_mask active) noexcept
+__simd_callee__ inline void store_vector(asc::std::span<__ubuf__ T> dst, asc::std::size_t offset,
+    asc::std::ptrdiff_t stride, vector_value<T> value, vector_mask active) noexcept
 {
     if (!dst.empty()) {
         const auto base = detail::vector_base<T>(offset, stride);
-        scatter(asc::std::span<__ubuf__ T>(dst.data() + base, dst.size() - base), detail::strided_indices<T>(offset - base, stride),
-            value, active);
+        scatter(asc::std::span<__ubuf__ T>(dst.data() + base, dst.size() - base),
+            detail::strided_indices<T>(offset - base, stride), value, active);
     }
 }
 

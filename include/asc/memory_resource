@@ -35,21 +35,21 @@ namespace asc {
 
 class memory_resource_properties {
 public:
-    CANN_ASC_STL_HOST constexpr memory_resource_properties(
+    asc_stl_lib_host constexpr memory_resource_properties(
         bool host_accessible, bool device_accessible, ::asc::std::size_t maximum_alignment) noexcept
         : host_accessible_(host_accessible),
           device_accessible_(device_accessible),
           maximum_alignment_(maximum_alignment)
     {}
-    CANN_ASC_STL_HOST constexpr bool host_accessible() const noexcept
+    asc_stl_lib_host constexpr bool host_accessible() const noexcept
     {
         return host_accessible_;
     }
-    CANN_ASC_STL_HOST constexpr bool device_accessible() const noexcept
+    asc_stl_lib_host constexpr bool device_accessible() const noexcept
     {
         return device_accessible_;
     }
-    CANN_ASC_STL_HOST constexpr ::asc::std::size_t maximum_alignment() const noexcept
+    asc_stl_lib_host constexpr ::asc::std::size_t maximum_alignment() const noexcept
     {
         return maximum_alignment_;
     }
@@ -71,14 +71,14 @@ CANN_ASC_STL_HOST_API constexpr bool valid_resource_request(void** output, ::asc
 
 class device_memory_resource {
 public:
-    CANN_ASC_STL_HOST constexpr explicit device_memory_resource(int device_ordinal) noexcept
+    asc_stl_lib_host constexpr explicit device_memory_resource(int device_ordinal) noexcept
         : device_ordinal_(device_ordinal)
     {}
-    CANN_ASC_STL_HOST constexpr int device_ordinal() const noexcept
+    asc_stl_lib_host constexpr int device_ordinal() const noexcept
     {
         return device_ordinal_;
     }
-    CANN_ASC_STL_HOST static constexpr memory_resource_properties properties() noexcept
+    asc_stl_lib_host static constexpr memory_resource_properties properties() noexcept
     {
         return memory_resource_properties(false, true, 32);
     }
@@ -118,8 +118,8 @@ private:
 
 class pinned_memory_resource {
 public:
-    CANN_ASC_STL_HOST constexpr pinned_memory_resource() noexcept = default;
-    CANN_ASC_STL_HOST static constexpr memory_resource_properties properties() noexcept
+    asc_stl_lib_host constexpr pinned_memory_resource() noexcept = default;
+    asc_stl_lib_host static constexpr memory_resource_properties properties() noexcept
     {
         return memory_resource_properties(true, false, alignof(::asc::std::max_align_t));
     }
@@ -144,19 +144,19 @@ public:
 
 class device_memory_resource_ref {
 public:
-    CANN_ASC_STL_HOST constexpr device_memory_resource_ref() noexcept = default;
-    CANN_ASC_STL_HOST constexpr explicit device_memory_resource_ref(device_memory_resource& resource) noexcept
+    asc_stl_lib_host constexpr device_memory_resource_ref() noexcept = default;
+    asc_stl_lib_host constexpr explicit device_memory_resource_ref(device_memory_resource& resource) noexcept
         : resource_(&resource)
     {}
-    CANN_ASC_STL_HOST constexpr bool valid() const noexcept
+    asc_stl_lib_host constexpr bool valid() const noexcept
     {
         return resource_ != nullptr;
     }
-    CANN_ASC_STL_HOST constexpr memory_resource_properties properties() const noexcept
+    asc_stl_lib_host constexpr memory_resource_properties properties() const noexcept
     {
         return device_memory_resource::properties();
     }
-    CANN_ASC_STL_HOST constexpr int device_ordinal() const noexcept
+    asc_stl_lib_host constexpr int device_ordinal() const noexcept
     {
         return resource_ == nullptr ? -1 : resource_->device_ordinal();
     }
@@ -176,11 +176,11 @@ public:
         return resource_ == nullptr ? execution_status(execution_errc::invalid_argument) :
                                       resource_->deallocate(pointer, bytes, alignment);
     }
-    CANN_ASC_STL_HOST constexpr bool operator==(const device_memory_resource_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator==(const device_memory_resource_ref& other) const noexcept
     {
         return resource_ == other.resource_;
     }
-    CANN_ASC_STL_HOST constexpr bool operator!=(const device_memory_resource_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator!=(const device_memory_resource_ref& other) const noexcept
     {
         return !(*this == other);
     }
@@ -191,15 +191,15 @@ private:
 
 class pinned_memory_resource_ref {
 public:
-    CANN_ASC_STL_HOST constexpr pinned_memory_resource_ref() noexcept = default;
-    CANN_ASC_STL_HOST constexpr explicit pinned_memory_resource_ref(pinned_memory_resource& resource) noexcept
+    asc_stl_lib_host constexpr pinned_memory_resource_ref() noexcept = default;
+    asc_stl_lib_host constexpr explicit pinned_memory_resource_ref(pinned_memory_resource& resource) noexcept
         : resource_(&resource)
     {}
-    CANN_ASC_STL_HOST constexpr bool valid() const noexcept
+    asc_stl_lib_host constexpr bool valid() const noexcept
     {
         return resource_ != nullptr;
     }
-    CANN_ASC_STL_HOST constexpr memory_resource_properties properties() const noexcept
+    asc_stl_lib_host constexpr memory_resource_properties properties() const noexcept
     {
         return pinned_memory_resource::properties();
     }
@@ -219,11 +219,11 @@ public:
         return resource_ == nullptr ? execution_status(execution_errc::invalid_argument) :
                                       resource_->deallocate(pointer, bytes, alignment);
     }
-    CANN_ASC_STL_HOST constexpr bool operator==(const pinned_memory_resource_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator==(const pinned_memory_resource_ref& other) const noexcept
     {
         return resource_ == other.resource_;
     }
-    CANN_ASC_STL_HOST constexpr bool operator!=(const pinned_memory_resource_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator!=(const pinned_memory_resource_ref& other) const noexcept
     {
         return !(*this == other);
     }

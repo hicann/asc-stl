@@ -10,7 +10,7 @@ Provides independent constant, counting, index, strided, transformed and zipped 
 
 ## Preconditions
 
-Bind iterators that require a valid object before use. Keep positions and offsets representable. Define `ASC_ENABLE_ASSERTIONS` to terminate on failed checks. For device checks only, define `ASC_ENABLE_DEVICE_ASSERTIONS`. These checks apply to SIMD scalar code, pure SIMT kernels and SIMT VFs launched with `asc_vf_call`. The preconditions apply even with checks off.
+Bind iterators that require a valid object before use. Keep positions and offsets representable. Define `asc_stl_lib_enable_assertions` to terminate on failed checks. For device checks only, define `asc_stl_lib_enable_device_assertions`. These checks apply to SIMD scalar code, pure SIMT kernels and SIMT VFs launched with `asc_vf_call`. The preconditions apply even with checks off.
 
 ## API List
 

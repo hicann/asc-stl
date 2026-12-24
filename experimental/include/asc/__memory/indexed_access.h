@@ -32,10 +32,11 @@
 #include "../__detail/status.h"
 
 namespace asc {
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 
 template <class T, class Index>
-__aicore__ inline status gather(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> src, asc::std::span<__ubuf__ const Index> indices) noexcept
+__aicore__ inline status gather(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> src,
+    asc::std::span<__ubuf__ const Index> indices) noexcept
 {
     static_assert(asc::std::is_integral_v<Index>, "gather requires integer indices");
     if (dst.size() < indices.size()) {
@@ -54,7 +55,8 @@ __aicore__ inline status gather(asc::std::span<__ubuf__ T> dst, asc::std::span<_
 }
 
 template <class T, class Index>
-__aicore__ inline status scatter(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> src, asc::std::span<__ubuf__ const Index> indices) noexcept
+__aicore__ inline status scatter(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> src,
+    asc::std::span<__ubuf__ const Index> indices) noexcept
 {
     static_assert(asc::std::is_integral_v<Index>, "scatter requires integer indices");
     if (src.size() < indices.size()) {

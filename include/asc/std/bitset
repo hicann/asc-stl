@@ -219,12 +219,12 @@ public:
     }
     CANN_ASC_STL_API constexpr reference operator[](size_t position) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(position < Size, "bitset index out of bounds");
+        asc_stl_lib_detail_assert(position < Size, "bitset index out of bounds");
         return this->reference_at(position);
     }
     CANN_ASC_STL_API constexpr const_reference operator[](size_t position) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(position < Size, "bitset index out of bounds");
+        asc_stl_lib_detail_assert(position < Size, "bitset index out of bounds");
         return this->value_at(position);
     }
     CANN_ASC_STL_API constexpr bool operator==(const bitset& other) const noexcept
@@ -277,7 +277,8 @@ public:
         return static_cast<unsigned long>(this->words_[0]);
     }
     template <size_t Width = Size,
-        enable_if_t<(Size <= sizeof(unsigned long long) * CHAR_BIT && Width <= sizeof(unsigned long long) * CHAR_BIT), int> = 0>
+        enable_if_t<(Size <= sizeof(unsigned long long) * CHAR_BIT && Width <= sizeof(unsigned long long) * CHAR_BIT),
+            int> = 0>
     CANN_ASC_STL_API constexpr unsigned long long to_ullong() const noexcept
     {
         return this->words_[0];

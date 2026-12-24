@@ -47,22 +47,20 @@ __simt_vf__ __launch_bounds__(128) inline void math_tile(__ubuf__ D* dst, asc::s
 }
 
 template <class Operation, class D, class... T>
-__aicore__ inline void apply_math(
-    asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T>... inputs) noexcept
+__aicore__ inline void apply_math(asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T>... inputs) noexcept
 {
     static_assert(((asc::std::is_same_v<T, float> || asc::std::is_same_v<T, half>) && ...),
         "UB math accepts float or native half");
 #if defined(__DAV_C310_CUBE__)
-    CANN_ASC_STL_DETAIL_PRECONDITION(false, "UB math requires an AIV core");
+    asc_stl_lib_detail_precondition(false, "UB math requires an AIV core");
 #else
-    CANN_ASC_STL_DETAIL_PRECONDITION(((dst.size() == inputs.size()) && ...), "UB math lengths must match");
+    asc_stl_lib_detail_precondition(((dst.size() == inputs.size()) && ...), "UB math lengths must match");
     if (dst.empty())
         return;
-    CANN_ASC_STL_DETAIL_PRECONDITION(
-        reinterpret_cast<asc::std::uintptr_t>(dst.data()) % 32 == 0 &&
+    asc_stl_lib_detail_precondition(reinterpret_cast<asc::std::uintptr_t>(dst.data()) % 32 == 0 &&
             ((reinterpret_cast<asc::std::uintptr_t>(inputs.data()) % 32 == 0) && ...),
         "UB math requires 32-byte alignment");
-    asc_vf_call<math_tile<Operation, D, decltype(inputs.data())...>>(
+    asc_vf_call<math_tile<Operation, D, decltype(inputs.data())...> >(
         dim3(128), dst.data(), dst.size(), inputs.data()...);
 #endif
 }
@@ -322,50 +320,50 @@ __aicore__ inline void abs(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void acos(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void acos(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::acos_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void acosh(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void acosh(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::acosh_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void asin(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void asin(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::asin_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void asinh(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void asinh(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::asinh_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void atan(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void atan(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::atan_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void atanh(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void atanh(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::atanh_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void ceil(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void ceil(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::ceil_math_op>(dst, x);
 }
@@ -378,15 +376,15 @@ __aicore__ inline void cos(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void cosh(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void cosh(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::cosh_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void cyl_bessel_i0(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void cyl_bessel_i0(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::cyl_bessel_i0_math_op>(dst, x);
 }
@@ -399,8 +397,8 @@ __aicore__ inline void erf(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void erfc(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void erfc(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::erfc_math_op>(dst, x);
 }
@@ -413,22 +411,22 @@ __aicore__ inline void exp(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void floor(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void floor(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::floor_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void fractional_part(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void fractional_part(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::fractional_part_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void lgamma(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void lgamma(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::lgamma_math_op>(dst, x);
 }
@@ -441,29 +439,29 @@ __aicore__ inline void log(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void log10(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void log10(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::log10_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void log2(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void log2(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::log2_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void rint(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void rint(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::rint_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void round(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void round(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::round_math_op>(dst, x);
 }
@@ -476,15 +474,15 @@ __aicore__ inline void sin(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void sinh(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void sinh(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::sinh_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void sqrt(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void sqrt(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::sqrt_math_op>(dst, x);
 }
@@ -497,15 +495,15 @@ __aicore__ inline void tan(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void tanh(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void tanh(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::tanh_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void trunc(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void trunc(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::trunc_math_op>(dst, x);
 }
@@ -519,17 +517,15 @@ __aicore__ inline void fma(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void fmod(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y,
-    asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void fmod(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::fmod_math_op>(dst, x, y);
 }
 
 template <class T>
-__aicore__ inline void hypot(asc::std::span<__ubuf__ T> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ const T> y,
-    asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void hypot(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::hypot_math_op>(dst, x, y);
 }
@@ -542,22 +538,22 @@ __aicore__ inline void pow(asc::std::span<__ubuf__ T> dst, asc::std::span<__ubuf
 }
 
 template <class T>
-__aicore__ inline void isfinite(asc::std::span<__ubuf__ asc::std::uint8_t> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void isfinite(asc::std::span<__ubuf__ asc::std::uint8_t> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::isfinite_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void isinf(asc::std::span<__ubuf__ asc::std::uint8_t> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void isinf(asc::std::span<__ubuf__ asc::std::uint8_t> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::isinf_math_op>(dst, x);
 }
 
 template <class T>
-__aicore__ inline void isnan(asc::std::span<__ubuf__ asc::std::uint8_t> dst,
-    asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte>) noexcept
+__aicore__ inline void isnan(asc::std::span<__ubuf__ asc::std::uint8_t> dst, asc::std::span<__ubuf__ const T> x,
+    asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::apply_math<detail::isnan_math_op>(dst, x);
 }
@@ -566,8 +562,7 @@ namespace detail {
 // Compare the distance between the starts instead of constructing end
 // pointers. The views have equal lengths and may refer to unrelated arrays.
 template <class T>
-__aicore__ inline bool sincos_disjoint(
-    __ubuf__ const T* a, __ubuf__ const T* b, asc::std::size_t count) noexcept
+__aicore__ inline bool sincos_disjoint(__ubuf__ const T* a, __ubuf__ const T* b, asc::std::size_t count) noexcept
 {
     const auto x = reinterpret_cast<asc::std::uintptr_t>(a);
     const auto y = reinterpret_cast<asc::std::uintptr_t>(b);
@@ -576,16 +571,14 @@ __aicore__ inline bool sincos_disjoint(
 }  // namespace detail
 
 template <class T>
-__aicore__ inline void sincos(asc::std::span<__ubuf__ T> sine,
-    asc::std::span<__ubuf__ T> cosine, asc::std::span<__ubuf__ const T> src,
-    asc::std::span<__ubuf__ asc::std::byte> work) noexcept
+__aicore__ inline void sincos(asc::std::span<__ubuf__ T> sine, asc::std::span<__ubuf__ T> cosine,
+    asc::std::span<__ubuf__ const T> src, asc::std::span<__ubuf__ asc::std::byte> work) noexcept
 {
     // Validate the second output before the first store.
-    CANN_ASC_STL_DETAIL_PRECONDITION(cosine.size() == src.size() &&
-            (src.empty() || reinterpret_cast<asc::std::uintptr_t>(cosine.data()) % 32 == 0),
+    asc_stl_lib_detail_precondition(
+        cosine.size() == src.size() && (src.empty() || reinterpret_cast<asc::std::uintptr_t>(cosine.data()) % 32 == 0),
         "sincos requires an equally sized and aligned cosine output");
-    CANN_ASC_STL_DETAIL_PRECONDITION(
-        detail::sincos_disjoint<T>(sine.data(), cosine.data(), src.size()) &&
+    asc_stl_lib_detail_precondition(detail::sincos_disjoint<T>(sine.data(), cosine.data(), src.size()) &&
             detail::sincos_disjoint<T>(sine.data(), src.data(), src.size()) &&
             detail::sincos_disjoint<T>(cosine.data(), src.data(), src.size()),
         "sincos requires three non-overlapping ranges");

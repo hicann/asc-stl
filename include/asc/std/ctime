@@ -81,7 +81,7 @@ CANN_ASC_STL_API constexpr double difftime(time_t end, time_t start) noexcept
     const auto first = static_cast<__UINTMAX_TYPE__>(start);
     const bool negative = end < start;
     const auto delta = negative ? first - last : last - first;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     // AI Core can transport binary64 but has no integer-to-double runtime conversion.
     // Form the sign, biased exponent and significand with round-to-nearest, ties-to-even.
     if (delta == 0) {
@@ -110,14 +110,14 @@ CANN_ASC_STL_API constexpr double difftime(time_t end, time_t start) noexcept
 // Wall-clock entry points are Host-only: the device vocabulary provides the
 // monotonic clock() counter plus the difftime conversion, while calendar time
 // has no counterpart on the AI Core.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API time_t time(time_t* timer) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API time_t time(time_t* timer) noexcept
 {
     return ::time(timer);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API int timespec_get(timespec* ts, int base) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API int timespec_get(timespec* ts, int base) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(ts, "timespec_get requires writable storage");
+    asc_stl_lib_detail_assert(ts, "timespec_get requires writable storage");
     return ::timespec_get(ts, base);
 }
 #endif

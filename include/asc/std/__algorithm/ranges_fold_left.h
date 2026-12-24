@@ -63,10 +63,10 @@ inline constexpr bool __left_foldable<T, Iterator, Function,
             iter_reference_t<Iterator>>>;
 
 struct __fold_left_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Iterator, class Sentinel, class T, class Function)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class Iterator, class Sentinel, class T, class Function)
+    asc_stl_lib_detail_requires(
         input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&& __left_foldable<T, Iterator, Function>)
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto operator()(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto operator()(
         Iterator first, Sentinel last, T init, Function function) const
     {
         using Result = decay_t<invoke_result_t<Function&, T, iter_reference_t<Iterator>>>;
@@ -80,9 +80,9 @@ struct __fold_left_fn {
         return result;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range, class T, class Function)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_range<Range>&& __left_foldable<T, iterator_t<Range>, Function>)
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto operator()(Range&& range, T init, Function function) const
+    asc_stl_lib_detail_template(class Range, class T, class Function)
+    asc_stl_lib_detail_requires(input_range<Range>&& __left_foldable<T, iterator_t<Range>, Function>)
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto operator()(Range&& range, T init, Function function) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(init),
             ::asc::std::move(function));  // NOLINT(build/include_what_you_use)

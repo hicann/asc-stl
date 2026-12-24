@@ -36,7 +36,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _ForwardIterator, class _Tp, class _Compare>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool binary_search(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool binary_search(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value, _Compare __comp)
 {
     __first =
@@ -45,7 +45,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool binary_search(
 }
 
 template <class _ForwardIterator, class _Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool binary_search(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool binary_search(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value)
 {
     return ::asc::std::binary_search(__first, __last, __value, __less{});

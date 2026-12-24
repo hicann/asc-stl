@@ -18,7 +18,7 @@
 #include <asc/std/cstdbool>
 #include <asc/std/version>
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 #if defined(__alignas_is_defined) || defined(__bool_true_false_are_defined)
 #error "Legacy macros must not be provided in C++20"
 #endif
@@ -78,7 +78,7 @@ static_assert(asc_stl_lib_has_philox == 1);
 static_assert(asc_stl_lib_has_span == 1);
 static_assert(asc_stl_lib_has_submdspan == 1);
 static_assert(asc_stl_lib_has_to_array == 1);
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 static_assert(asc_stl_lib_has_native_concepts == 1);
 static_assert(asc_stl_lib_has_format == 1);
 static_assert(asc_stl_lib_has_format_to_n_result == 1);
@@ -202,7 +202,7 @@ bool check_multibyte()
             ast::mbrtoc32(&decoded32, encoded, 1, &state) != read || decoded32 != expected32) {
             return false;
         }
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
         char8_t decoded8{};
         const auto expected8 = static_cast<char8_t>(input);
         if (ast::c8rtomb(encoded, expected8, &state) != 1 || encoded[0] != input || encoded[1] != '#' ||

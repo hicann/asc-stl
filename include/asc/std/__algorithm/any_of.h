@@ -32,7 +32,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _InputIterator, class _Predicate>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool any_of(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool any_of(
     _InputIterator __first, _InputIterator __last, _Predicate __pred)
 {
     for (; __first != __last; ++__first) {

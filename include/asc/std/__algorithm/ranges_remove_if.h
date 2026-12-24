@@ -44,9 +44,8 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace ranges {
 struct __remove_if_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class I, class S, class Pred, class Proj = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
-        permutable<I>&& sentinel_for<S, I>&& indirect_unary_predicate<Pred, projected<I, Proj>>)
+    asc_stl_lib_detail_template(class I, class S, class Pred, class Proj = identity)
+    asc_stl_lib_detail_requires(permutable<I>&& sentinel_for<S, I>&& indirect_unary_predicate<Pred, projected<I, Proj>>)
     CANN_ASC_STL_API constexpr subrange<I> operator()(I first, S last, Pred pred, Proj projection = {}) const
     {
         while (first != last && !::asc::std::invoke(pred, ::asc::std::invoke(projection, *first))) {
@@ -64,8 +63,8 @@ struct __remove_if_fn {
         }
         return {first, current};
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class R, class Pred, class Proj = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class R, class Pred, class Proj = identity)
+    asc_stl_lib_detail_requires(
         forward_range<R>&& permutable<iterator_t<R>>&& indirect_unary_predicate<Pred, projected<iterator_t<R>, Proj>>)
     CANN_ASC_STL_API constexpr borrowed_subrange_t<R> operator()(R&& range, Pred pred, Proj projection = {}) const
     {

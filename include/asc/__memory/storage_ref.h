@@ -30,33 +30,33 @@
 namespace asc {
 
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API __host__ __aicore__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
+#define asc_stl_lib_detail_temporary_storage_api __host__ __aicore__ asc_stl_lib_detail_visibility_hidden inline
 #else
-#define CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API CANN_ASC_STL_API
+#define asc_stl_lib_detail_temporary_storage_api CANN_ASC_STL_API
 #endif
 
 enum class memory_space { host, global, unified_buffer, local };
 
 class temporary_storage_ref {
 public:
-    CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API constexpr temporary_storage_ref() noexcept = default;
-    CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API constexpr temporary_storage_ref(
+    asc_stl_lib_detail_temporary_storage_api constexpr temporary_storage_ref() noexcept = default;
+    asc_stl_lib_detail_temporary_storage_api constexpr temporary_storage_ref(
         void* data, __SIZE_TYPE__ size, memory_space space) noexcept
         : data_(data), size_(size), space_(space)
     {}
-    CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API constexpr void* data() const noexcept
+    asc_stl_lib_detail_temporary_storage_api constexpr void* data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API constexpr __SIZE_TYPE__ size_bytes() const noexcept
+    asc_stl_lib_detail_temporary_storage_api constexpr __SIZE_TYPE__ size_bytes() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API constexpr memory_space space() const noexcept
+    asc_stl_lib_detail_temporary_storage_api constexpr memory_space space() const noexcept
     {
         return space_;
     }
-    CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API constexpr bool empty() const noexcept
+    asc_stl_lib_detail_temporary_storage_api constexpr bool empty() const noexcept
     {
         return size_ == 0;
     }
@@ -69,6 +69,6 @@ private:
 
 }  // namespace asc
 
-#undef CANN_ASC_STL_DETAIL_TEMPORARY_STORAGE_API
+#undef asc_stl_lib_detail_temporary_storage_api
 
 #endif  // asc_stl_lib_guard_detail_memory_storage_ref_h

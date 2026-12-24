@@ -31,20 +31,20 @@
 #include <asc/__detail/attributes.h>
 #include <asc/__detail/execution_space.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HOSTED() gate (not provided
+// Inline definition of the asc_stl_lib_detail_hosted() gate (not provided
 // centrally): AI-core kernel compilation has no host standard library and
 // counts as freestanding, as does an explicit opt-out.
-#if !defined(CANN_ASC_STL_DETAIL_HOSTED)
-#if defined(CANN_ASC_STL_DETAIL_ENABLE_FREESTANDING) || defined(__CCE__)
-#define CANN_ASC_STL_DETAIL_HOSTED() 0
+#if !defined(asc_stl_lib_detail_hosted)
+#if defined(asc_stl_lib_detail_enable_freestanding) || defined(__CCE__)
+#define asc_stl_lib_detail_hosted() 0
 #else
-#define CANN_ASC_STL_DETAIL_HOSTED() 1
+#define asc_stl_lib_detail_hosted() 1
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HOSTED
+#endif  // asc_stl_lib_detail_hosted
 
 // If available, use the host's div_t, ldiv_t, and lldiv_t types because the struct members order is
 // implementation-defined.
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 #include <cstdlib>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
@@ -52,7 +52,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 using ::div_t;
 using ::ldiv_t;
 using ::lldiv_t;
-#else   // ^^^ CANN_ASC_STL_DETAIL_HOSTED() ^^^ / vvv CANN_ASC_STL_DETAIL_FREESTANDING() vvv
+#else   // ^^^ asc_stl_lib_detail_hosted() ^^^ / vvv asc_stl_lib_detail_freestanding() vvv
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -70,13 +70,13 @@ struct lldiv_t {
     long long quot;
     long long rem;
 };
-#endif  // CANN_ASC_STL_DETAIL_FREESTANDING()
+#endif  // asc_stl_lib_detail_freestanding()
 
 CANN_ASC_STL_API constexpr div_t div(int numerator, int denominator) noexcept
 {
     div_t result{};
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator >= -__INT_MAX__, "quotient is not representable");
+    asc_stl_lib_detail_assert(denominator != 0, "division by zero");
+    asc_stl_lib_detail_assert(denominator != -1 || numerator >= -__INT_MAX__, "quotient is not representable");
     const int __safe_denominator = (denominator == 0) ? 1 : denominator;
     result.quot = numerator / __safe_denominator;
     result.rem = numerator % __safe_denominator;
@@ -86,8 +86,8 @@ CANN_ASC_STL_API constexpr div_t div(int numerator, int denominator) noexcept
 CANN_ASC_STL_API constexpr ldiv_t ldiv(long numerator, long denominator) noexcept
 {
     ldiv_t result{};
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator >= -__LONG_MAX__, "quotient is not representable");
+    asc_stl_lib_detail_assert(denominator != 0, "division by zero");
+    asc_stl_lib_detail_assert(denominator != -1 || numerator >= -__LONG_MAX__, "quotient is not representable");
     const long __safe_denominator = (denominator == 0) ? 1 : denominator;
     result.quot = numerator / __safe_denominator;
     result.rem = numerator % __safe_denominator;
@@ -102,8 +102,8 @@ CANN_ASC_STL_API constexpr ldiv_t div(long numerator, long denominator) noexcept
 CANN_ASC_STL_API constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept
 {
     lldiv_t result{};
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator >= -__LONG_LONG_MAX__, "quotient is not representable");
+    asc_stl_lib_detail_assert(denominator != 0, "division by zero");
+    asc_stl_lib_detail_assert(denominator != -1 || numerator >= -__LONG_LONG_MAX__, "quotient is not representable");
     const long long __safe_denominator = (denominator == 0) ? 1 : denominator;
     result.quot = numerator / __safe_denominator;
     result.rem = numerator % __safe_denominator;

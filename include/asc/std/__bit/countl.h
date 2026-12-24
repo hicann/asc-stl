@@ -41,8 +41,8 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 template <class T>
 CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> countl_zero(T value) noexcept
 {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_clz) && \
-    CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_clzll)
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_builtin(__builtin_clz) && \
+    asc_stl_lib_detail_has_builtin(__builtin_clzll)
     constexpr int digits = numeric_limits<T>::digits;
     if constexpr (digits <= numeric_limits<unsigned long long>::digits) {
         if (value == 0) {

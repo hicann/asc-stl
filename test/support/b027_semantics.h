@@ -46,7 +46,7 @@
 #include "fixed_sequence.h"
 #include "../cases/asc/std/string/support/string_aliasing_semantics.h"
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include "foundation_semantics.h"
 #endif
 
@@ -143,7 +143,7 @@ static_assert(asc_stl_associative_iterator_test::exposes_element<unordered_set_i
 static_assert(asc_stl_associative_iterator_test::exposes_element<map_iterator, mapped_pair>);
 static_assert(asc_stl_associative_iterator_test::exposes_element<unordered_map_iterator, mapped_pair>);
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 // The inherited operator& returns null. Iterator arrow must return the stored key's address.
 struct iterator_key : asc_stl_foundation_test::address_probe {
     int value;

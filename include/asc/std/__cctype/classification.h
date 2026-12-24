@@ -40,7 +40,7 @@
 // char nor EOF is undefined behavior -- do not extrapolate the lenient
 // device behavior to host builds.
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <cctype>
 #endif
 
@@ -122,7 +122,7 @@ CANN_ASC_STL_API constexpr int to_upper(int value) noexcept
 
 CANN_ASC_STL_API int isupper(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_upper(value);
 #else
     return ::std::isupper(value);
@@ -131,7 +131,7 @@ CANN_ASC_STL_API int isupper(int value) noexcept
 
 CANN_ASC_STL_API int islower(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_lower(value);
 #else
     return ::std::islower(value);
@@ -140,7 +140,7 @@ CANN_ASC_STL_API int islower(int value) noexcept
 
 CANN_ASC_STL_API int isalpha(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alpha(value);
 #else
     return ::std::isalpha(value);
@@ -149,7 +149,7 @@ CANN_ASC_STL_API int isalpha(int value) noexcept
 
 CANN_ASC_STL_API int isdigit(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_digit(value);
 #else
     return ::std::isdigit(value);
@@ -158,7 +158,7 @@ CANN_ASC_STL_API int isdigit(int value) noexcept
 
 CANN_ASC_STL_API int isxdigit(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_xdigit(value);
 #else
     return ::std::isxdigit(value);
@@ -167,7 +167,7 @@ CANN_ASC_STL_API int isxdigit(int value) noexcept
 
 CANN_ASC_STL_API int isalnum(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alnum(value);
 #else
     return ::std::isalnum(value);
@@ -176,7 +176,7 @@ CANN_ASC_STL_API int isalnum(int value) noexcept
 
 CANN_ASC_STL_API int isblank(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_blank(value);
 #else
     return ::std::isblank(value);
@@ -185,7 +185,7 @@ CANN_ASC_STL_API int isblank(int value) noexcept
 
 CANN_ASC_STL_API int isspace(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_space(value);
 #else
     return ::std::isspace(value);
@@ -194,7 +194,7 @@ CANN_ASC_STL_API int isspace(int value) noexcept
 
 CANN_ASC_STL_API int iscntrl(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_cntrl(value);
 #else
     return ::std::iscntrl(value);
@@ -203,7 +203,7 @@ CANN_ASC_STL_API int iscntrl(int value) noexcept
 
 CANN_ASC_STL_API int isprint(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_print(value);
 #else
     return ::std::isprint(value);
@@ -212,7 +212,7 @@ CANN_ASC_STL_API int isprint(int value) noexcept
 
 CANN_ASC_STL_API int isgraph(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_graph(value);
 #else
     return ::std::isgraph(value);
@@ -221,7 +221,7 @@ CANN_ASC_STL_API int isgraph(int value) noexcept
 
 CANN_ASC_STL_API int ispunct(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_punct(value);
 #else
     return ::std::ispunct(value);
@@ -230,7 +230,7 @@ CANN_ASC_STL_API int ispunct(int value) noexcept
 
 CANN_ASC_STL_API int tolower(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_lower(value);
 #else
     return ::std::tolower(value);
@@ -239,7 +239,7 @@ CANN_ASC_STL_API int tolower(int value) noexcept
 
 CANN_ASC_STL_API int toupper(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_upper(value);
 #else
     return ::std::toupper(value);

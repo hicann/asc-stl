@@ -52,8 +52,8 @@ struct native_vector_description {
 template <class V>
 struct native_vector_info : native_vector_description<void, 0> {};
 
-#if (CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && !defined(__NPU_ARCH__)) || \
-    (CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510)
+#if (asc_stl_lib_detail_simd_compilation() && !defined(__NPU_ARCH__)) || \
+    (asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510)
 // Public SIMT short vectors.
 template <>
 struct native_vector_info<::char2> : native_vector_description<asc::std::int8_t, 2> {};
@@ -116,7 +116,7 @@ template <>
 struct native_vector_info<::dim3> : native_vector_description<unsigned int, 3> {};
 #endif
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
 // Public low-precision SIMT short vectors.
 template <>
 struct native_vector_info<::bfloat16x2_t> : native_vector_description<::bfloat16_t, 2, true> {};
@@ -128,7 +128,7 @@ template <>
 struct native_vector_info<::float8_e5m2x2_t> : native_vector_description<::float8_e5m2_t, 2, true> {};
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
 // A public dav-3510 SIMD data register holds 256 bytes.
 // Mask registers have no dedicated entry. A mask alias of a short vector uses its entry.
 // Also exposed as vector_int8_t.

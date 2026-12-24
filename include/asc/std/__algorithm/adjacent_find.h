@@ -33,7 +33,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _ForwardIterator, class _BinaryPredicate>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find(
     _ForwardIterator __first, _ForwardIterator __last, _BinaryPredicate __pred)
 {
     if (__first != __last) {
@@ -50,7 +50,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find
 }
 
 template <class _ForwardIterator>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find(
     _ForwardIterator __first, _ForwardIterator __last)
 {
     return ::asc::std::adjacent_find(__first, __last, __equal_to{});

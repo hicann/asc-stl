@@ -46,12 +46,12 @@ struct __bit_cast_enable_if<true, T> {
 // -Wclass-memaccess is GCC-only; CCE rejects the unknown warning group under
 // -Werror, so the suppression is expanded only on GCC.
 #if defined(__GNUC__) && !defined(__clang__)
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_PUSH()
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE("-Wclass-memaccess")
+asc_stl_lib_detail_diagnostic_push()
+asc_stl_lib_detail_diagnostic_ignore("-Wclass-memaccess")
 #endif
 
 template <class To, class From>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API To __bit_cast_memcpy(const From& fx) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API To __bit_cast_memcpy(const From& fx) noexcept
 {
     static_assert(asc::std::is_default_constructible_v<To>,
         "bit_cast memcpy fallback requires the destination type to be default constructible");
@@ -61,19 +61,19 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API To __bit_cast_memcpy(const From& fx) noe
 }
 
 #if defined(__GNUC__) && !defined(__clang__)
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_POP()
+asc_stl_lib_detail_diagnostic_pop()
 #endif
 
 template <class To, class From>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST auto bit_cast(const From& fx) noexcept ->
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast auto bit_cast(const From& fx) noexcept ->
     typename __bit_cast_enable_if<
         (sizeof(To) == sizeof(From)) && is_trivially_copyable_v<To> && is_trivially_copyable_v<From>, To>::type
 {
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_BIT_CAST)
+#if defined(asc_stl_lib_detail_builtin_bit_cast)
     if constexpr (is_trivially_copyable_v<To> && is_trivially_copyable_v<From>) {
-        return CANN_ASC_STL_DETAIL_BUILTIN_BIT_CAST(To, fx);
+        return asc_stl_lib_detail_builtin_bit_cast(To, fx);
     } else  // NOLINT(readability/braces)
-#endif      // CANN_ASC_STL_DETAIL_BUILTIN_BIT_CAST
+#endif      // asc_stl_lib_detail_builtin_bit_cast
     {
         return asc::std::__bit_cast_memcpy<To>(fx);
     }

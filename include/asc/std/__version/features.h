@@ -74,56 +74,56 @@
 #define asc_stl_lib_void_t 201411L
 
 // Compiler-dependent features use the same decisions as their implementation.
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_launder) || defined(__GNUC__)
+#if asc_stl_lib_detail_has_builtin(__builtin_launder) || defined(__GNUC__)
 #define asc_stl_lib_launder 201606L
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_addressof) || defined(__GNUC__)
+#if asc_stl_lib_detail_has_builtin(__builtin_addressof) || defined(__GNUC__)
 #define asc_stl_lib_addressof_constexpr 201603L
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_bit_cast)
-#define CANN_ASC_STL_DETAIL_BUILTIN_BIT_CAST(...) __builtin_bit_cast(__VA_ARGS__)
+#if asc_stl_lib_detail_has_builtin(__builtin_bit_cast)
+#define asc_stl_lib_detail_builtin_bit_cast(...) __builtin_bit_cast(__VA_ARGS__)
 #endif
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_BIT_CAST)
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST constexpr
-#define CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST() 1
+#if defined(asc_stl_lib_detail_builtin_bit_cast)
+#define asc_stl_lib_detail_constexpr_bit_cast constexpr
+#define asc_stl_lib_detail_has_constexpr_bit_cast() 1
 #define asc_stl_lib_bit_cast 201806L
 #else
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST
-#define CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST() 0
+#define asc_stl_lib_detail_constexpr_bit_cast
+#define asc_stl_lib_detail_has_constexpr_bit_cast() 0
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__has_unique_object_representations)
+#if asc_stl_lib_detail_has_builtin(__has_unique_object_representations)
 #define asc_stl_lib_has_unique_object_representations 201606L
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_aggregate)
+#if asc_stl_lib_detail_has_builtin(__is_aggregate)
 #define asc_stl_lib_is_aggregate 201703L
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_final)
+#if asc_stl_lib_detail_has_builtin(__is_final)
 #define asc_stl_lib_is_final 201402L
 #endif
 
-#ifndef CANN_ASC_STL_DETAIL_BUILTIN_IS_CONSTANT_EVALUATED
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_is_constant_evaluated) || \
+#ifndef asc_stl_lib_detail_builtin_is_constant_evaluated
+#if asc_stl_lib_detail_has_builtin(__builtin_is_constant_evaluated) || \
     (defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 9)
-#define CANN_ASC_STL_DETAIL_BUILTIN_IS_CONSTANT_EVALUATED(...) __builtin_is_constant_evaluated(__VA_ARGS__)
+#define asc_stl_lib_detail_builtin_is_constant_evaluated(...) __builtin_is_constant_evaluated(__VA_ARGS__)
 #endif
 #endif
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_CONSTANT_EVALUATED)
+#if defined(asc_stl_lib_detail_builtin_is_constant_evaluated)
 #define asc_stl_lib_is_constant_evaluated 201811L
 #endif
 
 // source_location::current must be immediate. The Device subset cannot provide
 // the standard's string observers, even when the compiler supports consteval.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_CONSTEVAL() && \
-    (CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_FILE) || defined(__GNUC__)) &&           \
-    (CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_LINE) || defined(__GNUC__)) &&           \
-    (CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_FUNCTION) || defined(__GNUC__))
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_consteval() && \
+    (asc_stl_lib_detail_has_builtin(__builtin_FILE) || defined(__GNUC__)) &&          \
+    (asc_stl_lib_detail_has_builtin(__builtin_LINE) || defined(__GNUC__)) &&          \
+    (asc_stl_lib_detail_has_builtin(__builtin_FUNCTION) || defined(__GNUC__))
 #define asc_stl_lib_source_location 201907L
-#define CANN_ASC_STL_DETAIL_SOURCE_LOCATION_CURRENT consteval
+#define asc_stl_lib_detail_source_location_current consteval
 #else
-#define CANN_ASC_STL_DETAIL_SOURCE_LOCATION_CURRENT constexpr
+#define asc_stl_lib_detail_source_location_current constexpr
 #endif
 
 // These capabilities describe ASC-STL's selected interface subsets in the
@@ -134,7 +134,7 @@
 #define asc_stl_lib_has_type_identity 1
 #define asc_stl_lib_has_endian 1
 #define asc_stl_lib_has_concept_predicates 1
-#define asc_stl_lib_has_native_concepts CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#define asc_stl_lib_has_native_concepts asc_stl_lib_detail_has_concepts()
 #define asc_stl_lib_has_span 1
 #define asc_stl_lib_has_to_array 1
 #define asc_stl_lib_has_mdspan 1
@@ -145,7 +145,7 @@
 #define asc_stl_lib_has_philox 1
 #define asc_stl_lib_has_allocate_at_least 1
 #define asc_stl_lib_has_format_to_n_result 1
-#define asc_stl_lib_has_format CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#define asc_stl_lib_has_format asc_stl_lib_detail_has_consteval()
 
 #if defined(asc_stl_lib_is_constant_evaluated)
 #define asc_stl_lib_has_is_constant_evaluated 1

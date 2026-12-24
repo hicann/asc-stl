@@ -52,8 +52,8 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // presence flag); when this header is compiled standalone, the same
 // definition is inlined behind a shared guard, shared by the two __charconv
 // sub-headers to avoid redefinition.
-#if !defined(asc_stl_lib_guard_std_charconv) && !defined(CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED)
-#define CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED
+#if !defined(asc_stl_lib_guard_std_charconv) && !defined(asc_stl_lib_detail_charconv_chars_format_defined)
+#define asc_stl_lib_detail_charconv_chars_format_defined
 // The enumeration values are decoupled from the host standard library; host
 // and device compilations share the same stable representation.
 enum class chars_format {
@@ -63,22 +63,22 @@ enum class chars_format {
     general = fixed | scientific,
 };
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator~(chars_format value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator~(chars_format value) noexcept
 {
     return chars_format(~::asc::std::to_underlying(value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) & ::asc::std::to_underlying(rhs));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) | ::asc::std::to_underlying(rhs));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) ^ ::asc::std::to_underlying(rhs));
 }
@@ -100,7 +100,7 @@ CANN_ASC_STL_API constexpr chars_format& operator^=(chars_format& lhs, chars_for
     lhs = lhs ^ rhs;
     return lhs;
 }
-#endif  // !asc_stl_lib_guard_std_charconv && !CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED
+#endif  // !asc_stl_lib_guard_std_charconv && !asc_stl_lib_detail_charconv_chars_format_defined
 
 namespace __charconv_detail {
 
@@ -132,7 +132,7 @@ CANN_ASC_STL_API constexpr from_chars_result __from_chars_integer(
     if (base < 2 || base > 36) {
         return {first, errc::invalid_argument};
     }
-    CANN_ASC_STL_DETAIL_ASSERT(first == last || (first && last && first < last), "invalid character range");
+    asc_stl_lib_detail_assert(first == last || (first && last && first < last), "invalid character range");
     using U = make_unsigned_t<T>;
     const char* cursor = first;
     bool negative = false;

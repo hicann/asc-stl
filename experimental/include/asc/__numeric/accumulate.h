@@ -40,13 +40,14 @@ __simd_callee__ inline vector_value<T> multiply_add(
     return add(multiply(a, b, active), c, active);
 }
 template <class T>
-__aicore__ inline void multiply_add(asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> a, asc::std::span<ASC_SIMT_UBUF const T> b) noexcept
+__aicore__ inline void multiply_add(asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> a, asc::std::span<asc_stl_lib_simt_ubuf const T> b) noexcept
 {
     if ASCEND_IS_AIC {
-        CANN_ASC_STL_DETAIL_PRECONDITION(false, "elementwise operation requires AIV");
+        asc_stl_lib_detail_precondition(false, "elementwise operation requires AIV");
         return;
     }
-    CANN_ASC_STL_DETAIL_PRECONDITION(
+    asc_stl_lib_detail_precondition(
         !(dst.size() != a.size() || dst.size() != b.size()), "multiply_add requires compatible lengths");
     for (asc::std::size_t i = 0; i < dst.size(); ++i) {
         const auto product = detail::unchecked_arithmetic<detail::arithmetic_op::multiply>(a[i], b[i]);
@@ -63,14 +64,14 @@ __simd_callee__ inline vector_value<T> scaled_add(
     return add(dst, detail::register_access::make<T>(scaled), active);
 }
 template <class T>
-__aicore__ inline void scaled_add(asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, T factor) noexcept
+__aicore__ inline void scaled_add(
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst, asc::std::span<asc_stl_lib_simt_ubuf const T> x, T factor) noexcept
 {
     if ASCEND_IS_AIC {
-        CANN_ASC_STL_DETAIL_PRECONDITION(false, "elementwise operation requires AIV");
+        asc_stl_lib_detail_precondition(false, "elementwise operation requires AIV");
         return;
     }
-    CANN_ASC_STL_DETAIL_PRECONDITION(
-        !(dst.size() != x.size()), "scaled_add requires compatible lengths");
+    asc_stl_lib_detail_precondition(!(dst.size() != x.size()), "scaled_add requires compatible lengths");
     for (asc::std::size_t i = 0; i < dst.size(); ++i) {
         const auto scaled = detail::unchecked_arithmetic<detail::arithmetic_op::multiply>(x[i], factor);
         dst[i] = detail::unchecked_arithmetic<detail::arithmetic_op::add>(dst[i], scaled);

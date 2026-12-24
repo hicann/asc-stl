@@ -45,20 +45,20 @@ namespace asc {
 
 class memory_pool_statistics {
 public:
-    CANN_ASC_STL_HOST constexpr memory_pool_statistics() noexcept = default;
-    CANN_ASC_STL_HOST constexpr memory_pool_statistics(
+    asc_stl_lib_host constexpr memory_pool_statistics() noexcept = default;
+    asc_stl_lib_host constexpr memory_pool_statistics(
         unsigned long long reserved_bytes, unsigned long long used_bytes, unsigned long long cached_bytes) noexcept
         : reserved_bytes_(reserved_bytes), used_bytes_(used_bytes), cached_bytes_(cached_bytes)
     {}
-    CANN_ASC_STL_HOST constexpr unsigned long long reserved_bytes() const noexcept
+    asc_stl_lib_host constexpr unsigned long long reserved_bytes() const noexcept
     {
         return reserved_bytes_;
     }
-    CANN_ASC_STL_HOST constexpr unsigned long long used_bytes() const noexcept
+    asc_stl_lib_host constexpr unsigned long long used_bytes() const noexcept
     {
         return used_bytes_;
     }
-    CANN_ASC_STL_HOST constexpr unsigned long long cached_bytes() const noexcept
+    asc_stl_lib_host constexpr unsigned long long cached_bytes() const noexcept
     {
         return cached_bytes_;
     }
@@ -477,7 +477,7 @@ class pinned_memory_pool_ref;
 
 class device_memory_pool {
 public:
-    CANN_ASC_STL_HOST static execution_status create(
+    asc_stl_lib_host static execution_status create(
         device_memory_pool& output, const device_memory_pool_config& configuration) noexcept
     {
         if (configuration.device_ordinal < 0) {
@@ -495,44 +495,44 @@ public:
     device_memory_pool() noexcept = default;
     device_memory_pool(const device_memory_pool&) = delete;
     device_memory_pool& operator=(const device_memory_pool&) = delete;
-    CANN_ASC_STL_HOST device_memory_pool(device_memory_pool&& other) noexcept = default;
-    CANN_ASC_STL_HOST device_memory_pool& operator=(device_memory_pool&& other) noexcept = default;
-    CANN_ASC_STL_HOST ~device_memory_pool() = default;
+    asc_stl_lib_host device_memory_pool(device_memory_pool&& other) noexcept = default;
+    asc_stl_lib_host device_memory_pool& operator=(device_memory_pool&& other) noexcept = default;
+    asc_stl_lib_host ~device_memory_pool() = default;
 
-    CANN_ASC_STL_HOST bool valid() const noexcept
+    asc_stl_lib_host bool valid() const noexcept
     {
         return core_.valid();
     }
-    CANN_ASC_STL_HOST int device_ordinal() const noexcept
+    asc_stl_lib_host int device_ordinal() const noexcept
     {
         return core_.device_ordinal();
     }
-    CANN_ASC_STL_HOST execution_status allocate_async(
+    asc_stl_lib_host execution_status allocate_async(
         void** output, ::asc::std::size_t bytes, ::asc::std::size_t alignment, stream_ref stream) noexcept
     {
         return core_.allocate_async(output, bytes, alignment, stream);
     }
-    CANN_ASC_STL_HOST execution_status deallocate_async(void* pointer, stream_ref stream) noexcept
+    asc_stl_lib_host execution_status deallocate_async(void* pointer, stream_ref stream) noexcept
     {
         return core_.deallocate_async(pointer, stream);
     }
-    CANN_ASC_STL_HOST execution_status collect() noexcept
+    asc_stl_lib_host execution_status collect() noexcept
     {
         return core_.collect();
     }
-    CANN_ASC_STL_HOST execution_status trim_to(unsigned long long minimum_cached_bytes) noexcept
+    asc_stl_lib_host execution_status trim_to(unsigned long long minimum_cached_bytes) noexcept
     {
         return core_.trim_to(minimum_cached_bytes);
     }
-    CANN_ASC_STL_HOST memory_pool_statistics statistics() noexcept
+    asc_stl_lib_host memory_pool_statistics statistics() noexcept
     {
         return core_.statistics();
     }
-    CANN_ASC_STL_HOST execution_status close() noexcept
+    asc_stl_lib_host execution_status close() noexcept
     {
         return core_.close();
     }
-    CANN_ASC_STL_HOST device_memory_pool_ref as_ref() noexcept;
+    asc_stl_lib_host device_memory_pool_ref as_ref() noexcept;
 
 private:
     friend class device_memory_pool_ref;
@@ -541,7 +541,7 @@ private:
 
 class pinned_memory_pool {
 public:
-    CANN_ASC_STL_HOST static execution_status create(
+    asc_stl_lib_host static execution_status create(
         pinned_memory_pool& output, const pinned_memory_pool_config& configuration) noexcept
     {
         const execution_status closed = output.core_.close();
@@ -555,40 +555,40 @@ public:
     pinned_memory_pool() noexcept = default;
     pinned_memory_pool(const pinned_memory_pool&) = delete;
     pinned_memory_pool& operator=(const pinned_memory_pool&) = delete;
-    CANN_ASC_STL_HOST pinned_memory_pool(pinned_memory_pool&& other) noexcept = default;
-    CANN_ASC_STL_HOST pinned_memory_pool& operator=(pinned_memory_pool&& other) noexcept = default;
-    CANN_ASC_STL_HOST ~pinned_memory_pool() = default;
+    asc_stl_lib_host pinned_memory_pool(pinned_memory_pool&& other) noexcept = default;
+    asc_stl_lib_host pinned_memory_pool& operator=(pinned_memory_pool&& other) noexcept = default;
+    asc_stl_lib_host ~pinned_memory_pool() = default;
 
-    CANN_ASC_STL_HOST bool valid() const noexcept
+    asc_stl_lib_host bool valid() const noexcept
     {
         return core_.valid();
     }
-    CANN_ASC_STL_HOST execution_status allocate_async(
+    asc_stl_lib_host execution_status allocate_async(
         void** output, ::asc::std::size_t bytes, ::asc::std::size_t alignment, stream_ref stream) noexcept
     {
         return core_.allocate_async(output, bytes, alignment, stream);
     }
-    CANN_ASC_STL_HOST execution_status deallocate_async(void* pointer, stream_ref stream) noexcept
+    asc_stl_lib_host execution_status deallocate_async(void* pointer, stream_ref stream) noexcept
     {
         return core_.deallocate_async(pointer, stream);
     }
-    CANN_ASC_STL_HOST execution_status collect() noexcept
+    asc_stl_lib_host execution_status collect() noexcept
     {
         return core_.collect();
     }
-    CANN_ASC_STL_HOST execution_status trim_to(unsigned long long minimum_cached_bytes) noexcept
+    asc_stl_lib_host execution_status trim_to(unsigned long long minimum_cached_bytes) noexcept
     {
         return core_.trim_to(minimum_cached_bytes);
     }
-    CANN_ASC_STL_HOST memory_pool_statistics statistics() noexcept
+    asc_stl_lib_host memory_pool_statistics statistics() noexcept
     {
         return core_.statistics();
     }
-    CANN_ASC_STL_HOST execution_status close() noexcept
+    asc_stl_lib_host execution_status close() noexcept
     {
         return core_.close();
     }
-    CANN_ASC_STL_HOST pinned_memory_pool_ref as_ref() noexcept;
+    asc_stl_lib_host pinned_memory_pool_ref as_ref() noexcept;
 
 private:
     friend class pinned_memory_pool_ref;
@@ -597,42 +597,42 @@ private:
 
 class device_memory_pool_ref {
 public:
-    CANN_ASC_STL_HOST constexpr device_memory_pool_ref() noexcept = default;
-    CANN_ASC_STL_HOST constexpr explicit device_memory_pool_ref(device_memory_pool& pool) noexcept : pool_(&pool)
+    asc_stl_lib_host constexpr device_memory_pool_ref() noexcept = default;
+    asc_stl_lib_host constexpr explicit device_memory_pool_ref(device_memory_pool& pool) noexcept : pool_(&pool)
     {}
-    CANN_ASC_STL_HOST constexpr bool valid() const noexcept
+    asc_stl_lib_host constexpr bool valid() const noexcept
     {
         return pool_ != nullptr;
     }
-    CANN_ASC_STL_HOST execution_status allocate_async(
+    asc_stl_lib_host execution_status allocate_async(
         void** output, ::asc::std::size_t bytes, ::asc::std::size_t alignment, stream_ref stream) const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} :
                                   pool_->allocate_async(output, bytes, alignment, stream);
     }
-    CANN_ASC_STL_HOST execution_status deallocate_async(void* pointer, stream_ref stream) const noexcept
+    asc_stl_lib_host execution_status deallocate_async(void* pointer, stream_ref stream) const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} :
                                   pool_->deallocate_async(pointer, stream);
     }
-    CANN_ASC_STL_HOST execution_status collect() const noexcept
+    asc_stl_lib_host execution_status collect() const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} : pool_->collect();
     }
-    CANN_ASC_STL_HOST execution_status trim_to(unsigned long long minimum_cached_bytes) const noexcept
+    asc_stl_lib_host execution_status trim_to(unsigned long long minimum_cached_bytes) const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} :
                                   pool_->trim_to(minimum_cached_bytes);
     }
-    CANN_ASC_STL_HOST memory_pool_statistics statistics() const noexcept
+    asc_stl_lib_host memory_pool_statistics statistics() const noexcept
     {
         return pool_ == nullptr ? memory_pool_statistics{} : pool_->statistics();
     }
-    CANN_ASC_STL_HOST constexpr bool operator==(const device_memory_pool_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator==(const device_memory_pool_ref& other) const noexcept
     {
         return pool_ == other.pool_;
     }
-    CANN_ASC_STL_HOST constexpr bool operator!=(const device_memory_pool_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator!=(const device_memory_pool_ref& other) const noexcept
     {
         return !(*this == other);
     }
@@ -643,42 +643,42 @@ private:
 
 class pinned_memory_pool_ref {
 public:
-    CANN_ASC_STL_HOST constexpr pinned_memory_pool_ref() noexcept = default;
-    CANN_ASC_STL_HOST constexpr explicit pinned_memory_pool_ref(pinned_memory_pool& pool) noexcept : pool_(&pool)
+    asc_stl_lib_host constexpr pinned_memory_pool_ref() noexcept = default;
+    asc_stl_lib_host constexpr explicit pinned_memory_pool_ref(pinned_memory_pool& pool) noexcept : pool_(&pool)
     {}
-    CANN_ASC_STL_HOST constexpr bool valid() const noexcept
+    asc_stl_lib_host constexpr bool valid() const noexcept
     {
         return pool_ != nullptr;
     }
-    CANN_ASC_STL_HOST execution_status allocate_async(
+    asc_stl_lib_host execution_status allocate_async(
         void** output, ::asc::std::size_t bytes, ::asc::std::size_t alignment, stream_ref stream) const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} :
                                   pool_->allocate_async(output, bytes, alignment, stream);
     }
-    CANN_ASC_STL_HOST execution_status deallocate_async(void* pointer, stream_ref stream) const noexcept
+    asc_stl_lib_host execution_status deallocate_async(void* pointer, stream_ref stream) const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} :
                                   pool_->deallocate_async(pointer, stream);
     }
-    CANN_ASC_STL_HOST execution_status collect() const noexcept
+    asc_stl_lib_host execution_status collect() const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} : pool_->collect();
     }
-    CANN_ASC_STL_HOST execution_status trim_to(unsigned long long minimum_cached_bytes) const noexcept
+    asc_stl_lib_host execution_status trim_to(unsigned long long minimum_cached_bytes) const noexcept
     {
         return pool_ == nullptr ? execution_status{execution_errc::invalid_argument} :
                                   pool_->trim_to(minimum_cached_bytes);
     }
-    CANN_ASC_STL_HOST memory_pool_statistics statistics() const noexcept
+    asc_stl_lib_host memory_pool_statistics statistics() const noexcept
     {
         return pool_ == nullptr ? memory_pool_statistics{} : pool_->statistics();
     }
-    CANN_ASC_STL_HOST constexpr bool operator==(const pinned_memory_pool_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator==(const pinned_memory_pool_ref& other) const noexcept
     {
         return pool_ == other.pool_;
     }
-    CANN_ASC_STL_HOST constexpr bool operator!=(const pinned_memory_pool_ref& other) const noexcept
+    asc_stl_lib_host constexpr bool operator!=(const pinned_memory_pool_ref& other) const noexcept
     {
         return !(*this == other);
     }
@@ -687,12 +687,12 @@ private:
     pinned_memory_pool* pool_{};
 };
 
-CANN_ASC_STL_HOST inline device_memory_pool_ref device_memory_pool::as_ref() noexcept
+asc_stl_lib_host inline device_memory_pool_ref device_memory_pool::as_ref() noexcept
 {
     return device_memory_pool_ref{*this};
 }
 
-CANN_ASC_STL_HOST inline pinned_memory_pool_ref pinned_memory_pool::as_ref() noexcept
+asc_stl_lib_host inline pinned_memory_pool_ref pinned_memory_pool::as_ref() noexcept
 {
     return pinned_memory_pool_ref{*this};
 }

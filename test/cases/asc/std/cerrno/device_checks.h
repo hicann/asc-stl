@@ -25,7 +25,7 @@ CANN_ASC_STL_API int check()
 {
     static_assert(EDOM > 0 && EILSEQ > 0 && ERANGE > 0);
     static_assert(EDOM != EILSEQ && EDOM != ERANGE && EILSEQ != ERANGE);
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     static_assert(EDOM == 33);
     static_assert(EILSEQ == 84);
     static_assert(ERANGE == 34);

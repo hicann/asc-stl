@@ -40,9 +40,9 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // fallback branch is semantically complete (_Tp* specialization plus
 // remove_cv), so CCE always takes it; on real clang the declaration never
 // affects keyword precedence, so the fast path is kept there. Define
-// CANN_ASC_STL_DETAIL_USE_IS_POINTER_FALLBACK to force the fallback manually.
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_pointer) && !defined(CANN_ASC_STL_DETAIL_USE_IS_POINTER_FALLBACK) && \
-    !CANN_ASC_STL_DETAIL_COMPILER_CCE
+// asc_stl_lib_detail_use_is_pointer_fallback to force the fallback manually.
+#if asc_stl_lib_detail_has_builtin(__is_pointer) && !defined(asc_stl_lib_detail_use_is_pointer_fallback) && \
+    !asc_stl_lib_detail_compiler_cce
 
 template <class T>
 struct is_pointer : bool_constant<__is_pointer(T)> {};

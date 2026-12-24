@@ -62,3 +62,28 @@ AllowShortLoopsOnASingleLine: false
 UseTab: Never
 IndentWidth: 4
 TabWidth: 4
+
+# The namespace markers each occupy a complete line without a semicolon.
+StatementMacros:
+  - Q_UNUSED
+  - QT_REQUIRE_VERSION
+  - asc_stl_lib_begin_namespace
+  - asc_stl_lib_end_namespace
+  - asc_stl_lib_detail_template
+  - asc_stl_lib_detail_requires
+  - asc_stl_lib_detail_counted_iterator_compare
+  - asc_stl_lib_detail_move_iterator_compare
+  - asc_stl_lib_detail_numeric_description
+  - asc_stl_lib_detail_numeric_native
+  - asc_stl_lib_detail_ordering_operators
+  - asc_stl_lib_detail_total_ordering_zero_operators
+  - asc_stl_lib_detail_string_view_comparison_overloads
+  - asc_stl_lib_detail_string_view_set_overloads
+  - asc_stl_lib_detail_diagnostic_push
+  - asc_stl_lib_detail_diagnostic_ignore
+  - asc_stl_lib_detail_diagnostic_pop
+  - asc_stl_lib_experimental_register_conversion
+  - asc_stl_lib_scoped_atomic_fetch
+  - asc_stl_lib_warp_match_overloads
+  - asc_stl_lib_warp_reduce_overloads
+  - asc_stl_lib_warp_shuffle_overloads

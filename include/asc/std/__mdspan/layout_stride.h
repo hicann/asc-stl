@@ -74,11 +74,11 @@ template <class T>
 struct __possibly_empty_array<T, 0> {
     CANN_ASC_STL_API constexpr T& operator[](size_t __index)
     {
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_unreachable();
     }
     CANN_ASC_STL_API constexpr const T& operator[](size_t) const
     {
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_unreachable();
     }
 };
 
@@ -375,11 +375,11 @@ public:
         const extents_type& ext, span<OtherIndexType, extents_type::rank()> strides) noexcept
         : base(ext, __to_strides_array(strides, rank_sequence))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __check_strides(strides, rank_sequence), "layout_stride::mapping ctor: all strides must be greater than 0");
-        CANN_ASC_STL_DETAIL_ASSERT(__required_span_size_is_representable_from(ext, strides),
+        asc_stl_lib_detail_assert(__required_span_size_is_representable_from(ext, strides),
             "layout_stride::mapping ctor: required span size is not representable as index_type.");
-        CANN_ASC_STL_DETAIL_ASSERT(__check_unique_mapping(rank_sequence),
+        asc_stl_lib_detail_assert(__check_unique_mapping(rank_sequence),
             "layout_stride::mapping ctor: the provided extents and strides lead to a non-unique mapping");
     }
 
@@ -397,9 +397,9 @@ private:
         __layout_stride_detail::__slice_access) noexcept
         : base(ext, __to_strides_array(strides, rank_sequence))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__required_span_size_is_representable_from(ext, strides),
+        asc_stl_lib_detail_assert(__required_span_size_is_representable_from(ext, strides),
             "submdspan: required span size is not representable as index_type");
-        CANN_ASC_STL_DETAIL_ASSERT(__check_strides(strides, rank_sequence) || required_span_size() == 0,
+        asc_stl_lib_detail_assert(__check_strides(strides, rank_sequence) || required_span_size() == 0,
             "submdspan: nonempty slices require positive strides");
     }
 
@@ -414,11 +414,11 @@ public:
         const extents_type& ext, const array<OtherIndexType, extents_type::rank()>& strides) noexcept
         : base(ext, __to_strides_array(strides, rank_sequence))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __check_strides(strides, rank_sequence), "layout_stride::mapping ctor: all strides must be greater than 0");
-        CANN_ASC_STL_DETAIL_ASSERT(__required_span_size_is_representable_from(ext, strides),
+        asc_stl_lib_detail_assert(__required_span_size_is_representable_from(ext, strides),
             "layout_stride::mapping ctor: required span size is not representable as index_type.");
-        CANN_ASC_STL_DETAIL_ASSERT(__check_unique_mapping(rank_sequence),
+        asc_stl_lib_detail_assert(__check_unique_mapping(rank_sequence),
             "layout_stride::mapping ctor: the provided extents and strides lead to a non-unique mapping");
     }
 
@@ -450,12 +450,12 @@ public:
     CANN_ASC_STL_API constexpr mapping(const StridedLayoutMapping& other) noexcept
         : base(extents_type(other.extents()), __to_strides_array(other, rank_sequence))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__check_mapped_strides(other, rank_sequence),
+        asc_stl_lib_detail_assert(__check_mapped_strides(other, rank_sequence),
             "layout_stride::mapping converting ctor: all strides must be greater than 0");
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_representable_as<index_type>(other.required_span_size()),
+        asc_stl_lib_detail_assert(__mdspan_detail::__is_representable_as<index_type>(other.required_span_size()),
             "layout_stride::mapping converting ctor: other.required_span_size() must be representable as "
             "index_type.");
-        CANN_ASC_STL_DETAIL_ASSERT(index_type{0} == __offset(other),
+        asc_stl_lib_detail_assert(index_type{0} == __offset(other),
             "layout_stride::mapping converting ctor: base offset of mapping must be zero.");
     }
 
@@ -466,12 +466,12 @@ public:
     CANN_ASC_STL_API explicit constexpr mapping(const StridedLayoutMapping& other) noexcept
         : base(extents_type(other.extents()), __to_strides_array(other, rank_sequence))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__check_mapped_strides(other, rank_sequence),
+        asc_stl_lib_detail_assert(__check_mapped_strides(other, rank_sequence),
             "layout_stride::mapping converting ctor: all strides must be greater than 0");
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_representable_as<index_type>(other.required_span_size()),
+        asc_stl_lib_detail_assert(__mdspan_detail::__is_representable_as<index_type>(other.required_span_size()),
             "layout_stride::mapping converting ctor: other.required_span_size() must be representable as "
             "index_type.");
-        CANN_ASC_STL_DETAIL_ASSERT(index_type{0} == __offset(other),
+        asc_stl_lib_detail_assert(index_type{0} == __offset(other),
             "layout_stride::mapping converting ctor: base offset of mapping must be zero.");
     }
 
@@ -500,7 +500,7 @@ public:
         return array<index_type, extents_type::rank()>{strides_m()[Position]...};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr array<index_type, extents_type::rank()> strides() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr array<index_type, extents_type::rank()> strides() const noexcept
     {
         return __to_strides(rank_sequence);
     }
@@ -537,7 +537,7 @@ public:
             int> = 0>
     CANN_ASC_STL_API constexpr index_type operator()(Indices... index) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), index...),
+        asc_stl_lib_detail_assert(__mdspan_detail::__is_multidimensional_index_in(extents(), index...),
             "layout_stride::mapping: out of bounds indexing");
         if constexpr (extents_type::rank() == 0) {
             return index_type{0};
@@ -615,10 +615,10 @@ public:
     CANN_ASC_STL_API constexpr index_type stride(rank_type r) const noexcept
     {
         if constexpr (rank_value > 0) {  // avoid a pointless unsigned-vs-zero comparison warning
-            CANN_ASC_STL_DETAIL_ASSERT(r < rank_value, "layout_stride::mapping::stride(): invalid rank index");
+            asc_stl_lib_detail_assert(r < rank_value, "layout_stride::mapping::stride(): invalid rank index");
             return strides_m()[r];
         } else {
-            CANN_ASC_STL_DETAIL_ASSERT(false, "layout_stride::mapping::stride(): rank is zero");
+            asc_stl_lib_detail_assert(false, "layout_stride::mapping::stride(): rank is zero");
             return index_type{0};
         }
     }
@@ -655,7 +655,7 @@ public:
         return __op_eq(left, right);
     }
 
-#if CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#if asc_stl_lib_detail_std_ver <= 2017
     template <class OtherMapping, class OtherExtents = typename OtherMapping::extents_type,
         enable_if_t<!__mdspan_detail::__is_mapping_of<layout_stride, OtherMapping> &&
                 __mdspan_detail::__layout_mapping_alike<OtherMapping> && (OtherExtents::rank() == Extents::rank()) &&
@@ -684,7 +684,7 @@ public:
     {
         return !__op_eq(right, left);
     }
-#endif  // CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#endif  // asc_stl_lib_detail_std_ver <= 2017
 };
 
 CANN_ASC_STL_END_NAMESPACE

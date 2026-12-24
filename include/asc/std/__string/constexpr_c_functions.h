@@ -37,34 +37,34 @@
 // central config): guarded with #ifndef so a future central definition wins.
 // Device (AI-core) compilation is freestanding and must not reach the C
 // runtime.
-#ifndef CANN_ASC_STL_DETAIL_HOSTED
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-#define CANN_ASC_STL_DETAIL_HOSTED() 0
+#ifndef asc_stl_lib_detail_hosted
+#if asc_stl_lib_detail_device_compilation()
+#define asc_stl_lib_detail_hosted() 0
 #else
-#define CANN_ASC_STL_DETAIL_HOSTED() 1
+#define asc_stl_lib_detail_hosted() 1
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HOSTED
+#endif  // asc_stl_lib_detail_hosted
 
-#ifndef CANN_ASC_STL_DETAIL_RESTRICT
-#define CANN_ASC_STL_DETAIL_RESTRICT __restrict
-#endif  // CANN_ASC_STL_DETAIL_RESTRICT
+#ifndef asc_stl_lib_detail_restrict
+#define asc_stl_lib_detail_restrict __restrict
+#endif  // asc_stl_lib_detail_restrict
 
 // Runtime fast path dispatch: constant evaluation always falls back to the
 // portable constexpr loop. Prefer `if !consteval`, then the builtin probe,
 // otherwise the fast path is compiled out entirely.
-#ifndef CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+#ifndef asc_stl_lib_detail_if_not_consteval_default
 #if defined(__cpp_if_consteval) && __cpp_if_consteval >= 202106L
-#define CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT if !consteval
-#elif CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_is_constant_evaluated)
-#define CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT if (!__builtin_is_constant_evaluated())
+#define asc_stl_lib_detail_if_not_consteval_default if !consteval
+#elif asc_stl_lib_detail_has_builtin(__builtin_is_constant_evaluated)
+#define asc_stl_lib_detail_if_not_consteval_default if (!__builtin_is_constant_evaluated())
 #else
-#define CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT if constexpr (false)
+#define asc_stl_lib_detail_if_not_consteval_default if constexpr (false)
 #endif
-#endif  // CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+#endif  // asc_stl_lib_detail_if_not_consteval_default
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 #include <cstring>
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -72,7 +72,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _CharT>
 CANN_ASC_STL_API constexpr _CharT* __asc_strcpy_impl_constexpr(
-    _CharT* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _CharT* CANN_ASC_STL_DETAIL_RESTRICT __src) noexcept
+    _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src) noexcept
 {
     _CharT* __dst_it = __dst;
     while ((*__dst_it++ = *__src++) != _CharT('\0')) {
@@ -80,10 +80,10 @@ CANN_ASC_STL_API constexpr _CharT* __asc_strcpy_impl_constexpr(
     return __dst;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _CharT>
 CANN_ASC_STL_HOST_API _CharT* __asc_strcpy_impl_host(
-    _CharT* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _CharT* CANN_ASC_STL_DETAIL_RESTRICT __src) noexcept
+    _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
         return reinterpret_cast<_CharT*>(
@@ -92,15 +92,15 @@ CANN_ASC_STL_HOST_API _CharT* __asc_strcpy_impl_host(
         return ::asc::std::__asc_strcpy_impl_constexpr(__dst, __src);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
 CANN_ASC_STL_API constexpr _CharT* __asc_strcpy(
-    _CharT* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _CharT* CANN_ASC_STL_DETAIL_RESTRICT __src) noexcept
+    _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_strcpy_impl_host(__dst, __src);
 #endif
     }
@@ -111,7 +111,7 @@ CANN_ASC_STL_API constexpr _CharT* __asc_strcpy(
 
 template <class _CharT>
 CANN_ASC_STL_API constexpr _CharT* __asc_strncpy_impl_constexpr(
-    _CharT* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _CharT* CANN_ASC_STL_DETAIL_RESTRICT __src, size_t __n) noexcept
+    _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     _CharT* __dst_it = __dst;
     while (__n--) {
@@ -125,10 +125,10 @@ CANN_ASC_STL_API constexpr _CharT* __asc_strncpy_impl_constexpr(
     return __dst;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _CharT>
 CANN_ASC_STL_HOST_API _CharT* __asc_strncpy_impl_host(
-    _CharT* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _CharT* CANN_ASC_STL_DETAIL_RESTRICT __src, size_t __n) noexcept
+    _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
         return reinterpret_cast<_CharT*>(
@@ -137,15 +137,15 @@ CANN_ASC_STL_HOST_API _CharT* __asc_strncpy_impl_host(
         return ::asc::std::__asc_strncpy_impl_constexpr(__dst, __src, __n);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
 CANN_ASC_STL_API constexpr _CharT* __asc_strncpy(
-    _CharT* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _CharT* CANN_ASC_STL_DETAIL_RESTRICT __src, size_t __n) noexcept
+    _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_strncpy_impl_host(__dst, __src, __n);
 #endif
     }
@@ -164,7 +164,7 @@ template <class _CharT>
     return __len;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_HOST_API size_t __asc_strlen_impl_host(const _CharT* __ptr) noexcept
 {
@@ -174,14 +174,14 @@ template <class _CharT>
         return ::asc::std::__asc_strlen_impl_constexpr(__ptr);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_API constexpr size_t __asc_strlen(const _CharT* __ptr) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_strlen_impl_host(__ptr);
 #endif
     }
@@ -212,7 +212,7 @@ template <class _CharT>
     return __reached_end ? 0 : (static_cast<_UCharT>(*__lhs) < static_cast<_UCharT>(*__rhs)) ? -1 : 1;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_HOST_API int __asc_strcmp_impl_host(const _CharT* __lhs, const _CharT* __rhs) noexcept
 {
@@ -222,14 +222,14 @@ template <class _CharT>
         return ::asc::std::__asc_strcmp_impl_constexpr(__lhs, __rhs);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_API constexpr int __asc_strcmp(const _CharT* __lhs, const _CharT* __rhs) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_strcmp_impl_host(__lhs, __rhs);
 #endif
     }
@@ -261,7 +261,7 @@ template <class _CharT>
     return __result;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_HOST_API int __asc_strncmp_impl_host(
     const _CharT* __lhs, const _CharT* __rhs, size_t __n) noexcept
@@ -272,15 +272,15 @@ template <class _CharT>
         return ::asc::std::__asc_strncmp_impl_constexpr(__lhs, __rhs, __n);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_API constexpr int __asc_strncmp(
     const _CharT* __lhs, const _CharT* __rhs, size_t __n) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_strncmp_impl_host(__lhs, __rhs, __n);
 #endif
     }
@@ -304,7 +304,7 @@ template <class _CharT>
     return __reached_end ? nullptr : __ptr;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_HOST_API _CharT* __asc_strchr_impl_host(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
@@ -316,14 +316,14 @@ template <class _CharT>
         return ::asc::std::__asc_strchr_impl_constexpr<_CharT>(__ptr, __c);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_API constexpr _CharT* __asc_strchr(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_strchr_impl_host<_CharT>(__ptr, __c);
 #endif
     }
@@ -350,7 +350,7 @@ template <class _CharT>
     return __last;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_HOST_API _CharT* __asc_strrchr_impl_host(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
@@ -362,14 +362,14 @@ template <class _CharT>
         return ::asc::std::__asc_strrchr_impl_constexpr<_CharT>(__ptr, __c);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
 [[nodiscard]] CANN_ASC_STL_API constexpr _CharT* __asc_strrchr(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_strrchr_impl_host<_CharT>(__ptr, __c);
 #endif
     }
@@ -393,7 +393,7 @@ template <class _Tp>
     return __result;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memchr_impl_host(
     _Tp* __ptr, remove_const_t<_Tp> __c, size_t __n) noexcept
@@ -405,7 +405,7 @@ template <class _Tp>
         return ::asc::std::__asc_memchr_impl_constexpr<_Tp>(__ptr, __c, __n);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memchr(_Tp* __ptr, remove_const_t<_Tp> __c, size_t __n) noexcept
@@ -413,9 +413,9 @@ template <class _Tp>
     if (__n == 0) {
         return nullptr;
     }
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_memchr_impl_host<_Tp>(__ptr, __c, __n);
 #endif
     }
@@ -427,7 +427,7 @@ template <class _Tp>
 template <class _Tp>
 CANN_ASC_STL_API constexpr bool __asc_memmove_backward(const _Tp* __dst, const _Tp* __src, size_t __n) noexcept
 {
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
         return __src < __dst && __dst < __src + __n;
     }
@@ -461,13 +461,13 @@ template <class _Tp>
     return __dst_copy;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memmove_impl_host(_Tp* __dst, const _Tp* __src, size_t __n) noexcept
 {
     return reinterpret_cast<_Tp*>(::memmove(__dst, __src, __n * sizeof(_Tp)));
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
 CANN_ASC_STL_API constexpr _Tp* __asc_memmove(_Tp* __dst, const _Tp* __src, size_t __n) noexcept
@@ -475,12 +475,12 @@ CANN_ASC_STL_API constexpr _Tp* __asc_memmove(_Tp* __dst, const _Tp* __src, size
     if (__n == 0) {
         return __dst;
     }
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if (defined(__GNUC__) || defined(__clang__)) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if (defined(__GNUC__) || defined(__clang__)) && !asc_stl_lib_detail_device_compilation()
         return reinterpret_cast<_Tp*>(__builtin_memmove(__dst, __src, __n * sizeof(_Tp)));
 #else
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_memmove_impl_host(__dst, __src, __n);
 #endif
 #endif
@@ -510,7 +510,7 @@ template <class _Tp>
     return __result;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_HOST_API int __asc_memcmp_impl_host(const _Tp* __lhs, const _Tp* __rhs, size_t __n) noexcept
 {
@@ -520,7 +520,7 @@ template <class _Tp>
         return ::asc::std::__asc_memcmp_impl_constexpr(__lhs, __rhs, __n);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_API constexpr int __asc_memcmp(const _Tp* __lhs, const _Tp* __rhs, size_t __n) noexcept
@@ -528,12 +528,12 @@ template <class _Tp>
     if (__n == 0) {
         return 0;
     }
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if (defined(__GNUC__) || defined(__clang__)) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if (defined(__GNUC__) || defined(__clang__)) && !asc_stl_lib_detail_device_compilation()
         return __builtin_memcmp(__lhs, __rhs, __n * sizeof(_Tp));
 #else
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_memcmp_impl_host(__lhs, __rhs, __n);
 #endif
 #endif
@@ -545,7 +545,7 @@ template <class _Tp>
 
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memcpy_impl_constexpr(
-    _Tp* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _Tp* CANN_ASC_STL_DETAIL_RESTRICT __src, size_t __n) noexcept
+    _Tp* asc_stl_lib_detail_restrict __dst, const _Tp* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     const auto __dst_copy = __dst;
 
@@ -555,25 +555,25 @@ template <class _Tp>
     return __dst_copy;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memcpy_impl_host(
-    _Tp* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _Tp* CANN_ASC_STL_DETAIL_RESTRICT __src, size_t __n) noexcept
+    _Tp* asc_stl_lib_detail_restrict __dst, const _Tp* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     return reinterpret_cast<_Tp*>(::memcpy(__dst, __src, __n * sizeof(_Tp)));
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
 CANN_ASC_STL_API constexpr _Tp* __asc_memcpy(
-    _Tp* CANN_ASC_STL_DETAIL_RESTRICT __dst, const _Tp* CANN_ASC_STL_DETAIL_RESTRICT __src, size_t __n) noexcept
+    _Tp* asc_stl_lib_detail_restrict __dst, const _Tp* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     if (__n == 0) {
         return __dst;
     }
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
         return ::asc::std::__asc_memcpy_impl_host(__dst, __src, __n);
 #endif
     }
@@ -593,7 +593,7 @@ template <class _Tp>
     return __ptr_copy;
 }
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 template <class _Tp>
 [[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memset_impl_host(_Tp* __ptr, _Tp __c, size_t __n) noexcept
 {
@@ -603,7 +603,7 @@ template <class _Tp>
         return ::asc::std::__asc_memset_impl_constexpr(__ptr, __c, __n);
     }
 }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
 CANN_ASC_STL_API constexpr _Tp* __asc_memset(_Tp* __ptr, _Tp __c, size_t __n) noexcept
@@ -613,13 +613,13 @@ CANN_ASC_STL_API constexpr _Tp* __asc_memset(_Tp* __ptr, _Tp __c, size_t __n) no
     }
     // Byte-wise fill is only equivalent to the element-wise loop for
     // one-byte element types; wider elements keep the portable loop.
-    CANN_ASC_STL_DETAIL_IF_NOT_CONSTEVAL_DEFAULT
+    asc_stl_lib_detail_if_not_consteval_default
     {
-#if (defined(__GNUC__) || defined(__clang__)) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if (defined(__GNUC__) || defined(__clang__)) && !asc_stl_lib_detail_device_compilation()
         if constexpr (sizeof(_Tp) == 1) {
             return reinterpret_cast<_Tp*>(__builtin_memset(__ptr, static_cast<int>(__c), __n));
         }
-#elif CANN_ASC_STL_DETAIL_HOSTED()
+#elif asc_stl_lib_detail_hosted()
         return ::asc::std::__asc_memset_impl_host(__ptr, __c, __n);
 #endif
     }

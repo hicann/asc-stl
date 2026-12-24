@@ -56,9 +56,9 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // reciprocal sqrt, other spaces and precisions keep the mathematically
 // equivalent division path.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API T __internal_rsqrt_inverse_hyperbloic(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __internal_rsqrt_inverse_hyperbloic(T value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     if constexpr (is_same_v<T, float>) {
         return ::rsqrtf(value);
     }
@@ -76,7 +76,7 @@ struct alignas(2 * sizeof(T)) __asc_asinh_sqrt_return_hilo {
 // refinement of an rsqrt seed over the double-double input, keeping both the
 // high and the low result parts.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API __asc_asinh_sqrt_return_hilo<T> __internal_double_T_sqrt_unsafe(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API __asc_asinh_sqrt_return_hilo<T> __internal_double_T_sqrt_unsafe(
     T hi, T lo) noexcept
 {
     // rsqrt
@@ -119,10 +119,10 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API __asc_asinh_sqrt_return_hilo<T
 // In the affected pure SIMT pass, keep the extracted steps in the same
 // optnone functions. Out-of-line calls here can give incorrect results
 // even for ordinary inputs such as asinh(0.5 + i).
-#if defined(__BISHENG_CCEC__) && __clang_major__ == 15 && CANN_ASC_STL_DETAIL_COMPILER_PURE_SIMT && \
-    defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && !defined(CANN_ASC_STL_DISABLE_BISHENG_WORKAROUND)
+#if defined(__BISHENG_CCEC__) && __clang_major__ == 15 && asc_stl_lib_detail_compiler_pure_simt && \
+    defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && !defined(asc_stl_lib_disable_bisheng_workaround)
 #define asc_stl_lib_detail_inverse_hyperbolic_opt __attribute__((optnone))
-#define asc_stl_lib_detail_inverse_hyperbolic_inline CANN_ASC_STL_DETAIL_FORCE_INLINE
+#define asc_stl_lib_detail_inverse_hyperbolic_inline asc_stl_lib_detail_force_inline
 #else
 #define asc_stl_lib_detail_inverse_hyperbolic_opt
 #define asc_stl_lib_detail_inverse_hyperbolic_inline
@@ -134,7 +134,7 @@ namespace __inverse_hyperbolic_detail {
 // and angle. Keep NaNs without an infinite component on the usual path
 // except for the zero-component cases handled by the callers.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
 __asinh_infinite(const complex<T>& value, T pi) noexcept
 {
     if (::asc::std::isnan(value.imag())) {
@@ -152,7 +152,7 @@ __asinh_infinite(const complex<T>& value, T pi) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
 __acosh_infinite(const complex<T>& value, T pi) noexcept
 {
     const T inf = ::asc::std::numeric_limits<T>::infinity();
@@ -183,7 +183,7 @@ struct __scaled_input {
 };
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __scaled_input<T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __scaled_input<T>
 __scale_input(T realx, T imagx) noexcept
 {
     using uint_t = __fp_storage_of_t<T>;
@@ -215,7 +215,7 @@ using __hilo = __asc_asinh_sqrt_return_hilo<T>;
 // (|z|^2 + 1)^2 - 4 * axis^2. The high part of norm_sq is axis^2,
 // with the off-axis square accumulated entirely in the low part.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __radicand(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __radicand(
     __hilo<T> norm_sq, T axis_sq_lo) noexcept
 {
     const T plus_one_hi = norm_sq.hi + T(1);
@@ -233,7 +233,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyp
 // Near a branch point, factor the radicand to avoid cancellation.
 // Retain the off-axis square in the small factor.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T>
 __branch_radicand(T axis, T off_axis) noexcept
 {
     const T term1_hi = (T(1) - axis) * (T(1) - axis);
@@ -252,8 +252,8 @@ __branch_radicand(T axis, T off_axis) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T>
-__extended_sqrt(__hilo<T> radicand, T off_axis) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __extended_sqrt(
+    __hilo<T> radicand, T off_axis) noexcept
 {
     const T hi = radicand.hi + radicand.lo;
     const T lo = -((hi - radicand.hi) - radicand.lo);
@@ -277,7 +277,7 @@ struct __root_terms {
 // Compute the larger component of sqrt(z^2 +/- 1) directly. Recover the
 // other by division and save the linear approximation for tiny off_axis.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __root_terms<T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __root_terms<T>
 __compute_root(T axis, T off_axis, T diff, bool near_branch) noexcept
 {
     const T axis_sq_hi = axis * axis;
@@ -288,7 +288,7 @@ __compute_root(T axis, T off_axis, T diff, bool near_branch) noexcept
 
     const T inside = T(0.5) * (::asc::std::fabs(diff) + magnitude.hi);
     const T recip_sqrt = ::asc::std::__internal_rsqrt_inverse_hyperbloic<T>(inside);
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     const T primary = recip_sqrt * inside;
 #else
     const T primary = ::asc::std::sqrt(inside);
@@ -303,7 +303,7 @@ __compute_root(T axis, T off_axis, T diff, bool near_branch) noexcept
 // Form |z + sqrt(z^2 +/- 1)|^2 - 1 with the compensation from both
 // squared magnitudes. Group the smaller terms before adding the high part.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline T __log_magnitude(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline T __log_magnitude(
     const __root_terms<T>& root, T dot) noexcept
 {
     const T m1 = root.magnitude.hi - T(1);
@@ -317,7 +317,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyp
 }  // namespace __inverse_hyperbolic_detail
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> asinh(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> asinh(
     const complex<T>& value) noexcept
 {
     namespace detail = __inverse_hyperbolic_detail;
@@ -352,7 +352,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyp
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> acosh(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> acosh(
     const complex<T>& value) noexcept
 {
     namespace detail = __inverse_hyperbolic_detail;
@@ -393,10 +393,62 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyp
 #undef asc_stl_lib_detail_inverse_hyperbolic_inline
 #undef asc_stl_lib_detail_inverse_hyperbolic_opt
 
+namespace __inverse_hyperbolic_detail {
+
+// Scale the argument of log1p to avoid overflow for large values and
+// underflow in the denominator close to the poles.
+template <class T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __atanh_log_argument(
+    T realx, T imagx, T small_bound, bool x_reduced_small) noexcept
+{
+    constexpr int32_t mant_nbits = __fp_mant_nbits_v<__fp_format_of_v<T>>;
+    const bool x_big =
+        (realx * realx + imagx * imagx == numeric_limits<T>::infinity());  // NOLINT(build/include_what_you_use)
+
+    const T two_m_x_large_scale_factor = T{T(0.25) * small_bound};
+    T scaled_realx = realx;
+    T scaled_imagx = imagx;
+    if (x_big) {
+        scaled_realx *= two_m_x_large_scale_factor;
+        scaled_imagx *= two_m_x_large_scale_factor;
+    } else {
+        scaled_realx -= T(1.0);
+    }
+
+    // Separately get the top and bottom of:
+    //      4.0 * real / ((1.0 - real)^2 + imag^2)
+    T numerator = realx;  // Move the 4.0 factor below.
+    T denominator = T(0.25) * (scaled_realx * scaled_realx + scaled_imagx * scaled_imagx);
+
+    if (x_reduced_small) {
+        // We want log1p(2.0 / imagx), however imagx can be denormal. Multiply
+        // by 2^25, and account for it after log1p.
+        numerator = T(1);
+
+        // 2^25 for float, 2^54 for double.
+        constexpr int32_t denormal_scale_exp = mant_nbits + 2;
+        const T denormal_scale = ::asc::std::__fp_set_exp<T>(T(1), denormal_scale_exp);
+
+        denominator = (imagx * denormal_scale);
+    }
+
+    T pre_log1p = numerator * (T(1) / denominator);
+
+    // Correct for overflow:
+    if (x_big) {
+        // two_m_x_large_scale_factor^2 is denormal and causes issues, so we
+        // multiply separately twice:
+        pre_log1p = (pre_log1p * two_m_x_large_scale_factor) * two_m_x_large_scale_factor;
+    }
+    return pre_log1p;
+}
+
+}  // namespace __inverse_hyperbolic_detail
+
 // atanh
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> atanh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> atanh(const complex<T>& value) noexcept
 {
     constexpr int32_t mant_nbits = __fp_mant_nbits_v<__fp_format_of_v<T>>;
     constexpr int32_t exp_bias = __fp_exp_bias_v<__fp_format_of_v<T>>;
@@ -428,58 +480,11 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> atanh(const complex
             value.imag()};
     }
 
-    // The real part of atanh(x) is:
-    //      0.25 * log1p(4 * real / ((1.0 - real)^2) + imag^2)
-    // However there are underflow/overflow issues doing it directly. If
-    // (real - 1)^2 + imag^2 overflows we can do some scalar scaling, and the
-    // only time (real - 1)^2 + imag^2 underflows is if (real == 1.0) and
-    // (imag^2 becomes 0). In this case we estimate (with an extra fix for
-    // denormal imag) with: 0.5 * log1p(2 / imag).
-
-    // Create const powers of 2 for over/underflow scaling:
+    // The real part uses log1p(4 * realx / ((realx - 1)^2 + imagx^2)) / 4.
     constexpr int32_t small_bound_exp = -(exp_bias / 2);
     const T small_bound = ::asc::std::__fp_set_exp<T>(T(1), small_bound_exp);
-
-    const bool x_big =
-        (realx * realx + imagx * imagx == numeric_limits<T>::infinity());  // NOLINT(build/include_what_you_use)
     const bool x_reduced_small = (realx == T(1)) && (imagx <= small_bound);
-
-    const T two_m_x_large_scale_factor = T{T(0.25) * small_bound};
-    T scaled_realx = realx;
-    T scaled_imagx = imagx;
-    if (x_big) {
-        scaled_realx *= two_m_x_large_scale_factor;
-        scaled_imagx *= two_m_x_large_scale_factor;
-    } else {
-        scaled_realx -= T(1.0);
-    }
-
-    // Separately get the top and bottom of:
-    //      4.0 * real / ((1.0 - real)^2 + imag^2)
-    T numerator = ::asc::std::fabs(value.real());  // Move the 4.0 factor below.
-    T denominator = T(0.25) * (scaled_realx * scaled_realx + scaled_imagx * scaled_imagx);
-
-    if (x_reduced_small) {
-        // We want log1p(2.0 / imagx), however imagx can be denormal. Multiply
-        // by 2^25, and account for it after log1p.
-        numerator = T(1);
-
-        // 2^25 for float, 2^54 for double.
-        constexpr int32_t denormal_scale_exp = mant_nbits + 2;
-        const T denormal_scale = ::asc::std::__fp_set_exp<T>(T(1), denormal_scale_exp);
-
-        denominator = (imagx * denormal_scale);
-    }
-
-    T pre_log1p = numerator * (T(1) / denominator);
-
-    // Correct for overflow:
-    if (x_big) {
-        // two_m_x_large_scale_factor^2 is denormal and causes issues, so we
-        // multiply separately twice:
-        pre_log1p = (pre_log1p * two_m_x_large_scale_factor) * two_m_x_large_scale_factor;
-    }
-
+    const T pre_log1p = __inverse_hyperbolic_detail::__atanh_log_argument(realx, imagx, small_bound, x_reduced_small);
     T ans_real = T(0.25) * ::asc::std::log1p(pre_log1p);
 
     const T atan2_input1 = value.imag();

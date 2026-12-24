@@ -51,7 +51,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/priority_tag.h>
 #include <asc/std/cstddef>
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <iterator>
 #endif
 
@@ -60,7 +60,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 template <class T>
 using iter_reference_t = decltype(*::asc::std::declval<T&>());
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 struct input_iterator_tag {};
 struct output_iterator_tag {};
 struct forward_iterator_tag : input_iterator_tag {};
@@ -73,7 +73,7 @@ using forward_iterator_tag = ::std::forward_iterator_tag;
 using bidirectional_iterator_tag = ::std::bidirectional_iterator_tag;
 using random_access_iterator_tag = ::std::random_access_iterator_tag;
 #endif
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_cxx20()
 using contiguous_iterator_tag = ::std::contiguous_iterator_tag;
 #else
 struct contiguous_iterator_tag : random_access_iterator_tag {};

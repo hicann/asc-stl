@@ -104,7 +104,7 @@ using __vi_difference_t = iter_difference_t<iterator_t<T>>;
 
 // The default template argument of the C++17 form is already provided by the forward declaration
 // in <asc/std/__ranges/enable_view.h>; it is not repeated at the definition.
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class _Derived>
     requires is_class_v<_Derived> && same_as<_Derived, remove_cv_t<_Derived>>
 class view_interface {
@@ -116,7 +116,7 @@ class view_interface {
 private:
     CANN_ASC_STL_API constexpr _Derived& __derived() noexcept
     {
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
         static_assert(sizeof(_Derived) && derived_from<_Derived, view_interface> && __vi_view<_Derived>);
 #endif
         return static_cast<_Derived&>(*this);
@@ -124,118 +124,118 @@ private:
 
     CANN_ASC_STL_API constexpr const _Derived& __derived() const noexcept
     {
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
         static_assert(sizeof(_Derived) && derived_from<_Derived, view_interface> && __vi_view<_Derived>);
 #endif
         return static_cast<const _Derived&>(*this);
     }
 
 public:
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_forward_range<_D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_forward_range<_D2>)
     CANN_ASC_STL_API constexpr bool empty()
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived()) == ::asc::std::ranges::__end_cpo{}(__derived());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_forward_range<const _D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_forward_range<const _D2>)
     CANN_ASC_STL_API constexpr bool empty() const
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived()) == ::asc::std::ranges::__end_cpo{}(__derived());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__can_empty<_D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__can_empty<_D2>)
     CANN_ASC_STL_API constexpr explicit operator bool()
     {
         return !::asc::std::ranges::__empty_cpo{}(__derived());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__can_empty<const _D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__can_empty<const _D2>)
     CANN_ASC_STL_API constexpr explicit operator bool() const
     {
         return !::asc::std::ranges::__empty_cpo{}(__derived());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_traits<_D2>::contiguous)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_traits<_D2>::contiguous)
     CANN_ASC_STL_API constexpr auto data()
     {
         return ::asc::std::to_address(::asc::std::ranges::__begin_cpo{}(__derived()));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_traits<const _D2>::contiguous)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_traits<const _D2>::contiguous)
     CANN_ASC_STL_API constexpr auto data() const
     {
         return ::asc::std::to_address(::asc::std::ranges::__begin_cpo{}(__derived()));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_traits<_D2>::sized)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_traits<_D2>::sized)
     CANN_ASC_STL_API constexpr auto size()
     {
         return ::asc::std::__to_unsigned_like(
             ::asc::std::ranges::__end_cpo{}(__derived()) - ::asc::std::ranges::__begin_cpo{}(__derived()));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_traits<const _D2>::sized)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_traits<const _D2>::sized)
     CANN_ASC_STL_API constexpr auto size() const
     {
         return ::asc::std::__to_unsigned_like(
             ::asc::std::ranges::__end_cpo{}(__derived()) - ::asc::std::ranges::__begin_cpo{}(__derived()));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_forward_range<_D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_forward_range<_D2>)
     CANN_ASC_STL_API constexpr decltype(auto) front()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.front()` called on an empty view.");
         return *::asc::std::ranges::__begin_cpo{}(__derived());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_forward_range<const _D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_forward_range<const _D2>)
     CANN_ASC_STL_API constexpr decltype(auto) front() const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.front()` called on an empty view.");
         return *::asc::std::ranges::__begin_cpo{}(__derived());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_bidirectional_range<_D2>&& __vi_common_range<_D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_bidirectional_range<_D2>&& __vi_common_range<_D2>)
     CANN_ASC_STL_API constexpr decltype(auto) back()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.back()` called on an empty view.");
         auto __end = ::asc::std::ranges::__end_cpo{}(__derived());
         return *--__end;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _D2 = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_bidirectional_range<const _D2>&& __vi_common_range<const _D2>)
+    asc_stl_lib_detail_template(class _D2 = _Derived)
+    asc_stl_lib_detail_requires(__vi_bidirectional_range<const _D2>&& __vi_common_range<const _D2>)
     CANN_ASC_STL_API constexpr decltype(auto) back() const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.back()` called on an empty view.");
         auto __end = ::asc::std::ranges::__end_cpo{}(__derived());
         return *--__end;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _RARange = _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_random_access_range<_RARange>)
+    asc_stl_lib_detail_template(class _RARange = _Derived)
+    asc_stl_lib_detail_requires(__vi_random_access_range<_RARange>)
     CANN_ASC_STL_API constexpr decltype(auto) operator[](__vi_difference_t<_RARange> __index)
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived())[__index];
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _RARange = const _Derived)
-    CANN_ASC_STL_DETAIL_REQUIRES(__vi_random_access_range<_RARange>)
+    asc_stl_lib_detail_template(class _RARange = const _Derived)
+    asc_stl_lib_detail_requires(__vi_random_access_range<_RARange>)
     CANN_ASC_STL_API constexpr decltype(auto) operator[](__vi_difference_t<_RARange> __index) const
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived())[__index];

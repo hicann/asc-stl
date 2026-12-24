@@ -39,7 +39,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class ForwardIterator, class Compare>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ForwardIterator min_element(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ForwardIterator min_element(
     ForwardIterator first, ForwardIterator last, Compare compare)
 {
     if (first == last) {
@@ -55,7 +55,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ForwardIterator min_element(
 }
 
 template <class ForwardIterator>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ForwardIterator min_element(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ForwardIterator min_element(
     ForwardIterator first, ForwardIterator last)
 {
     return ::asc::std::min_element(first, last, __less{});  // NOLINT(build/include_what_you_use)

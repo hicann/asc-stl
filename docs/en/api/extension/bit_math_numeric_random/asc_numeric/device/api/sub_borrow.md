@@ -52,12 +52,12 @@ __simd_vf__ inline void process_tile(__ubuf__ unsigned* output,
     unsigned n)
 {
     const auto active = asc::first_n_mask<unsigned>(n);
-    const auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const unsigned>(x_tile, n), 0, 1, active);
-    const auto y = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const unsigned>(y_tile, n), 0, 1, active);
+    const auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const unsigned>(x_tile, n), 0, 1, active);
+    const auto y = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const unsigned>(y_tile, n), 0, 1, active);
     const auto no_borrow_in = active;
     asc::vector_mask no_borrow_out;
     const auto result = asc::sub_borrow(x, y, no_borrow_in, no_borrow_out, active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF unsigned>(output, n), 0, 1, result, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf unsigned>(output, n), 0, 1, result, active);
 }
 #endif
 ```

@@ -41,17 +41,17 @@ namespace __soft_trig_detail {
 // Pure-f32 quadrant-aware sin/cos for vector-core images. Two-step argument
 // reduction keeps r in [-pi/4, pi/4]; the minimax-style polynomials stay
 // within ~1e-6 relative error on that range.
-CANN_ASC_STL_HOST_DEVICE inline constexpr float __poly_sin(float r) noexcept
+asc_stl_lib_host_device inline constexpr float __poly_sin(float r) noexcept
 {
     const float r2 = r * r;
     return r * (1.0f + r2 * (-0.16666667f + r2 * (0.0083333310f + r2 * (-0.00019840874f + r2 * 2.7525562e-07f))));
 }
-CANN_ASC_STL_HOST_DEVICE inline constexpr float __poly_cos(float r) noexcept
+asc_stl_lib_host_device inline constexpr float __poly_cos(float r) noexcept
 {
     const float r2 = r * r;
     return 1.0f + r2 * (-0.5f + r2 * (0.041666638f + r2 * (-0.0013888378f + r2 * 2.4433157e-05f)));
 }
-CANN_ASC_STL_HOST_DEVICE inline __sincos_result<float> __sincos_poly(float value) noexcept
+asc_stl_lib_host_device inline __sincos_result<float> __sincos_poly(float value) noexcept
 {
     // Round to nearest via the 2^23*1.5 magic add: k = nearest integer of
     // value * (2/pi), exact in f32 for the reduced-precision inputs the
@@ -76,14 +76,14 @@ CANN_ASC_STL_HOST_DEVICE inline __sincos_result<float> __sincos_poly(float value
 
 CANN_ASC_STL_HOST_SIMT_API __sincos_result<float> __sincos(float value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     // Device scalar lane, routed through the backend macro so the devkit
     // version gate of <simt_api/math_functions.h> stays centralised in
     // backend.h: old-devkit SIMT lanes fall back to the discrete host
     // builtins instead of failing on the missing device header.
-    return {CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(sinf, __builtin_sinf, (value)),
-        CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(cosf, __builtin_cosf, (value))};
-#elif CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+    return {asc_stl_lib_detail_float_math_call(sinf, __builtin_sinf, (value)),
+        asc_stl_lib_detail_float_math_call(cosf, __builtin_cosf, (value))};
+#elif asc_stl_lib_detail_simd_compilation()
     // Vector-core Host lane: no sincos intrinsic exists in this mode, so the
     // two directions are evaluated discretely through the same builtins that
     // back the public sin/cos here. Returning the input unchanged would feed

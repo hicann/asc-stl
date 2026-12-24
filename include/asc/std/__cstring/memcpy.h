@@ -32,9 +32,9 @@
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/cstdint>
 
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 #include <cstring>
-#endif  // CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -60,7 +60,7 @@ CANN_ASC_STL_API bool __are_ptrs_overlapping(const void* left, const void* right
 
 // Old compilers still hit a name conflict with the host ::memcpy (an issue only
 // where ::memcpy is visible, i.e. hosted TUs); they use a using-declaration instead.
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__GNUC__) && \
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation() && defined(__GNUC__) && \
     !defined(__clang__) && __GNUC__ <= 9
 
 using ::memcpy;
@@ -73,13 +73,13 @@ using ::memcpy;
 template <int = 0>
 CANN_ASC_STL_API void* memcpy(void* destination, const void* source, __SIZE_TYPE__ count) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(
+    asc_stl_lib_detail_assert(
         __memcpy_detail::__is_valid_address_range(source, count), "memcpy: source range is invalid");
-    CANN_ASC_STL_DETAIL_ASSERT(
+    asc_stl_lib_detail_assert(
         __memcpy_detail::__is_valid_address_range(destination, count), "memcpy: destination range is invalid");
-    CANN_ASC_STL_DETAIL_ASSERT(
+    asc_stl_lib_detail_assert(
         !__memcpy_detail::__are_ptrs_overlapping(source, destination, count), "memcpy: source and destination overlap");
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
     return ::memcpy(destination, source, count);
 #else
     // Device TU: __builtin_memcpy fully inlines only when the length is a

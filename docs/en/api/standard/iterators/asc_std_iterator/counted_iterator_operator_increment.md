@@ -45,7 +45,7 @@ The postfix increment has only one member template; the following two conditiona
 
 ```cpp
 // Excerpt of the declaration inside counted_iterator.
-#if CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() && !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_exceptions() && !asc_stl_lib_detail_has_cxx20()
 template<class I2 = Iter>
 auto operator++(int);
 #else

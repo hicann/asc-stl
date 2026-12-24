@@ -39,7 +39,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T, class U>
 concept common_reference_with = same_as<common_reference_t<T, U>, common_reference_t<U, T>> &&
     convertible_to<T, common_reference_t<T, U>> && convertible_to<U, common_reference_t<T, U>>;

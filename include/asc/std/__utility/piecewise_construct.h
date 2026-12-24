@@ -31,7 +31,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-struct CANN_ASC_STL_DETAIL_VISIBILITY_DEFAULT piecewise_construct_t {
+struct asc_stl_lib_detail_visibility_default piecewise_construct_t {
     explicit constexpr piecewise_construct_t() noexcept = default;
 };
 

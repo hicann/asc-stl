@@ -62,12 +62,12 @@ public:
 #if asc_stl_lib_experimental_pure_simt
     __aicore__ explicit latch(asc::std::ptrdiff_t expected) noexcept : remaining_(static_cast<count_type>(expected))
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(0 <= expected && expected <= max(), "invalid latch initial count");
+        asc_stl_lib_detail_precondition(0 <= expected && expected <= max(), "invalid latch initial count");
     }
 
     __aicore__ void count_down(asc::std::ptrdiff_t update = 1) noexcept
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(0 <= update && update <= max(), "invalid latch update");
+        asc_stl_lib_detail_precondition(0 <= update && update <= max(), "invalid latch update");
         const auto amount = static_cast<count_type>(update);
         if constexpr (Scope == memory_scope::block) {
             order_block_memory();
@@ -76,7 +76,7 @@ public:
         }
         auto remaining = load_count();
         for (;;) {
-            CANN_ASC_STL_DETAIL_PRECONDITION(amount <= remaining, "latch update exceeds remaining count");
+            asc_stl_lib_detail_precondition(amount <= remaining, "latch update exceeds remaining count");
             const auto observed = asc_atomic_cas(&remaining_, remaining, remaining - amount);
             if (observed == remaining) {
                 return;

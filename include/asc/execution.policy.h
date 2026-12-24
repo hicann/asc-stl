@@ -36,35 +36,35 @@ namespace asc {
 
 class device_policy {
 public:
-    CANN_ASC_STL_HOST constexpr device_policy() noexcept = default;
+    asc_stl_lib_host constexpr device_policy() noexcept = default;
 
-    CANN_ASC_STL_HOST constexpr device_policy on(stream_ref value) const noexcept
+    asc_stl_lib_host constexpr device_policy on(stream_ref value) const noexcept
     {
         return {value, storage_, requirements_};
     }
-    CANN_ASC_STL_HOST constexpr device_policy with_temporary_storage(temporary_storage_ref value) const noexcept
+    asc_stl_lib_host constexpr device_policy with_temporary_storage(temporary_storage_ref value) const noexcept
     {
         return {stream_, value, requirements_};
     }
-    CANN_ASC_STL_HOST constexpr device_policy require(execution_requirements value) const noexcept
+    asc_stl_lib_host constexpr device_policy require(execution_requirements value) const noexcept
     {
         return {stream_, storage_, value};
     }
-    CANN_ASC_STL_HOST constexpr stream_ref stream() const noexcept
+    asc_stl_lib_host constexpr stream_ref stream() const noexcept
     {
         return stream_;
     }
-    CANN_ASC_STL_HOST constexpr temporary_storage_ref temporary_storage() const noexcept
+    asc_stl_lib_host constexpr temporary_storage_ref temporary_storage() const noexcept
     {
         return storage_;
     }
-    CANN_ASC_STL_HOST constexpr execution_requirements requirements() const noexcept
+    asc_stl_lib_host constexpr execution_requirements requirements() const noexcept
     {
         return requirements_;
     }
 
 private:
-    CANN_ASC_STL_HOST constexpr device_policy(
+    asc_stl_lib_host constexpr device_policy(
         stream_ref stream, temporary_storage_ref storage, execution_requirements requirements) noexcept
         : stream_(stream), storage_(storage), requirements_(requirements)
     {}

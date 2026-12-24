@@ -24,7 +24,7 @@ struct ctad_probe {
     {}
 };
 
-CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(ctad_probe);
+asc_stl_lib_detail_ctad_supported_for_type(ctad_probe);
 
 int main()
 {

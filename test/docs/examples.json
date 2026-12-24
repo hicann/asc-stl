@@ -2653,7 +2653,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2667,7 +2667,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2681,7 +2681,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2695,7 +2695,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2709,7 +2709,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2723,7 +2723,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2737,7 +2737,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2751,7 +2751,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2765,7 +2765,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2779,7 +2779,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2793,7 +2793,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2807,7 +2807,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2821,7 +2821,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2835,7 +2835,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2849,7 +2849,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2863,7 +2863,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2877,7 +2877,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2891,7 +2891,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2905,7 +2905,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2919,7 +2919,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2933,7 +2933,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2947,7 +2947,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2961,7 +2961,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2975,7 +2975,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -2989,7 +2989,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3003,7 +3003,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3017,7 +3017,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3031,7 +3031,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3045,7 +3045,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3059,7 +3059,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3073,7 +3073,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3087,7 +3087,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3101,7 +3101,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3115,7 +3115,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3129,7 +3129,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3143,7 +3143,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3157,7 +3157,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3171,7 +3171,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3185,7 +3185,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3199,7 +3199,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3213,7 +3213,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3227,7 +3227,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3241,7 +3241,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3255,7 +3255,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3269,7 +3269,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3283,7 +3283,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3297,7 +3297,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3311,7 +3311,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3325,7 +3325,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3339,7 +3339,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3353,7 +3353,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3367,7 +3367,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3381,7 +3381,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3395,7 +3395,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3409,7 +3409,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3423,7 +3423,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -3437,7 +3437,7 @@
     "mode": "simt",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=1"
+      "-Dasc_stl_lib_use_simt_launch=1"
     ],
     "include_dirs": [
       "examples/extension/parallel_algorithms"
@@ -6344,7 +6344,7 @@
     "mode": "simd",
     "sdk": "cann",
     "include_flags": [
-      "-DCANN_ASC_STL_USE_SIMT_LAUNCH=0"
+      "-Dasc_stl_lib_use_simt_launch=0"
     ]
   },
   "docs/zh/api/runtime/memory_resources_and_buffers/asc_buffer/make_device_buffer.md": {

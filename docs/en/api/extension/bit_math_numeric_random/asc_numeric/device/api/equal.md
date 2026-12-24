@@ -18,7 +18,7 @@ __simd_callee__ vector_mask equal(vector_value<T> x, vector_value<T> y, vector_m
 
 template <class T>
 __aicore__ void equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst, asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## Parameters
@@ -35,7 +35,7 @@ __aicore__ void equal(
 
 Return a per-lane predicate mask.
 
-The UB overload returns `void` and writes the equally sized output. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
+The UB overload returns `void` and writes the equally sized output. Define `asc_stl_lib_enable_device_assertions` to terminate execution on a violated precondition. Checks are off by default.
 
 ## Constraints
 
@@ -59,11 +59,11 @@ __simd_vf__ inline void process_tile(__ubuf__ unsigned* output,
     unsigned n)
 {
     const auto active = asc::first_n_mask<float>(n);
-    const auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(x_tile, n), 0, 1, active);
-    const auto y = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(y_tile, n), 0, 1, active);
+    const auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(x_tile, n), 0, 1, active);
+    const auto y = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(y_tile, n), 0, 1, active);
     const auto result = asc::equal(x, y, active);
     const auto flags = asc::iota_values(1u, 0u, result);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF unsigned>(output, n), 0, 1, flags, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf unsigned>(output, n), 0, 1, flags, active);
 }
 #endif
 ```

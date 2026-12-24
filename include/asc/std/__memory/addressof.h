@@ -32,9 +32,9 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T* addressof(T& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T* addressof(T& value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_addressof) || defined(__GNUC__)
+#if asc_stl_lib_detail_has_builtin(__builtin_addressof) || defined(__GNUC__)
     return __builtin_addressof(value);
 #else
     return reinterpret_cast<T*>(

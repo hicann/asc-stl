@@ -83,7 +83,7 @@ static int check_precondition(const char* name)
                 asc::aligned_size(maximum, 1) == maximum && mapping(0) == maximum ?
             0 :
             1;
-    if (!CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED)
+    if (!asc_stl_lib_detail_assertions_enabled)
         return 2;
     if (std::strcmp(name, "alignment") == 0)
         return asc::aligned_size(maximum, 2);

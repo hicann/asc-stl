@@ -41,7 +41,7 @@ if(CMAKE_ASC_COMPILER_LOADED)
         file(WRITE "${probe_dir}/probe.log" "${probe_log}")
         if(has_indexed_access)
             target_compile_definitions(asc_stl_experimental INTERFACE
-                $<$<COMPILE_LANGUAGE:ASC>:ASC_STL_HAS_TE_INDEXED_ACCESS=1>)
+                $<$<COMPILE_LANGUAGE:ASC>:asc_stl_lib_experimental_has_te_indexed_access=1>)
             message(STATUS "ASC-STL: Tensor API load_gather/store_scatter available")
         else()
             message(STATUS "ASC-STL: using asc_gather/asc_scatter (see ${probe_dir}/probe.log)")

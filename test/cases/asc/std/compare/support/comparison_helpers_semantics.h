@@ -47,7 +47,7 @@ struct evaluation {
 };
 
 template <class InputPointer>
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE evaluation evaluate(InputPointer input) noexcept
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline evaluation evaluate(InputPointer input) noexcept
 {
     // Bits name eq, neq, lt, lteq, gt, gteq. These are independent truth-table goldens.
     const unsigned int expected[11] = {14, 41, 50, 2, 14, 41, 50, 14, 41, 41, 50};

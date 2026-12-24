@@ -20,7 +20,7 @@
 
 namespace asc_stl_test_cuchar {
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_API int ascii_edges()
 {
     namespace s = asc::std;
@@ -34,7 +34,7 @@ CANN_ASC_STL_API int ascii_edges()
     if (s::c32rtomb(bytes, 0, nullptr) != 1 || bytes[0] != 0 || s::c32rtomb(bytes, 0x80, nullptr) != error ||
         bytes[0] != 0 || bytes[1] != '!')
         return 5;
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     if (s::c8rtomb(bytes, static_cast<char8_t>(0x7f), nullptr) != 1 || bytes[0] != 0x7f ||
         s::c8rtomb(bytes, static_cast<char8_t>(0x80), nullptr) != error || bytes[0] != 0x7f)
         return 6;
@@ -50,7 +50,7 @@ CANN_ASC_STL_API int ascii_edges()
     if (s::mbrtoc32(&u32, high, 0, &state) != incomplete || state.state != 7 ||
         s::mbrtoc32(&u32, nullptr, 1, &state) != 0 || state.state != 0 || u32 != 0)
         return 8;
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     char8_t u8 = u8'Q';
     if (s::mbrtoc8(&u8, high, 0, &state) != incomplete || u8 != u8'Q' || s::mbrtoc8(&u8, high, 1, &state) != error ||
         u8 != u8'Q')
@@ -78,13 +78,13 @@ CANN_ASC_STL_API int check()
         return 1;
     if (asc::std::mbrtoc16(&u16, bytes, 0, &state) != static_cast<asc::std::size_t>(-2) || u16 != u'A')
         return 2;
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     char8_t u8 = u8'X';
     if (asc::std::c8rtomb(bytes, u8'C', &state) != 1 || bytes[0] != 'C' ||
         asc::std::mbrtoc8(&u8, bytes, 1, &state) != 1 || u8 != u8'C')
         return 3;
 #endif
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     if (const int status = ascii_edges())
         return status;
 #endif

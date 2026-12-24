@@ -36,7 +36,7 @@ namespace asc {
 
 // Directed quotients. The divisor is nonzero and the final T is representable.
 template <class T, detail::cmath_integer_t<T> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T ceil_div(T a, T b) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T ceil_div(T a, T b) noexcept
 {
     detail::cmath_division_domain(a, b);
     auto quotient = a / b;
@@ -51,7 +51,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T ceil_div(T a, T b) noexcept
 }
 
 template <class T, detail::cmath_integer_t<T> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T floor_div(T a, T b) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T floor_div(T a, T b) noexcept
 {
     detail::cmath_division_domain(a, b);
     auto quotient = a / b;
@@ -65,7 +65,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T floor_div(T a, T b) noexcept
 
 // Any positive multiple is accepted; only the final result must fit T.
 template <class T, detail::cmath_integer_t<T> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T round_up(T a, T b) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T round_up(T a, T b) noexcept
 {
     detail::cmath_require(a >= T{0} && b > T{0});
     const T remainder = static_cast<T>(a % b);
@@ -77,7 +77,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T round_up(T a, T b) noexcept
 }
 
 template <class T, class E, detail::cmath_integer_t<T> = 0, detail::cmath_integer_t<E> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T integer_pow(T base, E exponent) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T integer_pow(T base, E exponent) noexcept
 {
     if constexpr (::asc::std::is_signed_v<E>)
         detail::cmath_require(exponent >= E{0});
@@ -96,7 +96,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T integer_pow(T base, E expone
 }
 
 template <class T, detail::cmath_integer_t<T> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T integer_sqrt(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T integer_sqrt(T value) noexcept
 {
     detail::cmath_require(value >= T{0});
     using U = ::asc::std::make_unsigned_t<T>;
@@ -120,7 +120,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T integer_sqrt(T value) noexce
 }
 
 template <class T, ::asc::std::enable_if_t<detail::cmath_integer_v<T>&& ::asc::std::is_unsigned_v<T>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T mul_hi(T left, T right) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T mul_hi(T left, T right) noexcept
 {
     using U = unsigned long long;
     constexpr int width = ::asc::std::numeric_limits<T>::digits;
@@ -140,13 +140,13 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T mul_hi(T left, T right) noex
     }
 }
 
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
 namespace detail {
 
 template <class T>
 CANN_ASC_STL_HOST_SIMT_API bool cmath_sincos_special(T value, T* sin_out, T* cos_out) noexcept
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(sin_out != nullptr && cos_out != nullptr && sin_out != cos_out,
+    asc_stl_lib_detail_precondition(sin_out != nullptr && cos_out != nullptr && sin_out != cos_out,
         "sincos requires two distinct writable outputs");
     if (value == T{0}) {
         *sin_out = value;
@@ -178,7 +178,7 @@ CANN_ASC_STL_HOST_SIMT_API void sincos(float value, float* sin_out, float* cos_o
 }
 #endif
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_HOST_API void sincos(double value, double* sin_out, double* cos_out) noexcept
 {
     if (detail::cmath_sincos_special(value, sin_out, cos_out))
@@ -187,7 +187,7 @@ CANN_ASC_STL_HOST_API void sincos(double value, double* sin_out, double* cos_out
     *cos_out = ::asc::std::cos(value);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#if asc_stl_lib_detail_has_long_double()
 CANN_ASC_STL_HOST_API void sincos(long double value, long double* sin_out, long double* cos_out) noexcept
 {
     if (detail::cmath_sincos_special(value, sin_out, cos_out))

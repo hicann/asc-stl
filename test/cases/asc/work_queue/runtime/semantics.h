@@ -35,7 +35,7 @@ namespace asc_stl_work_queue_runtime {
 template <class VisitsPointer, class CursorPointer>
 CANN_ASC_STL_API void evaluate(VisitsPointer visits, CursorPointer cursor, unsigned items, unsigned grain)
 {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     const unsigned lane = static_cast<unsigned>(threadIdx.x) & 31u;
     for (;;) {
         asc::work_chunk<unsigned> chunk{};

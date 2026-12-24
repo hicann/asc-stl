@@ -33,7 +33,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class InputIterator, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T accumulate(InputIterator first, InputIterator last, T init)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T accumulate(InputIterator first, InputIterator last, T init)
 {
     for (; first != last; ++first) {
         init = ::asc::std::move(init) + *first;
@@ -42,7 +42,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T accumulate(InputIterator fir
 }
 
 template <class InputIterator, class T, class BinaryOperation>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T accumulate(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T accumulate(
     InputIterator first, InputIterator last, T init, BinaryOperation binary_op)
 {
     for (; first != last; ++first) {

@@ -113,7 +113,7 @@ CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output) noexcept
     output[40] = 0x1013U;
     output[41] = asc_stl_b011_test::evaluate_runtime_failures() | asc_stl_bf16_cast_test::evaluate();
     output[42] = 0x1014U;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     unsigned failures = 0;
     failures |= static_cast<unsigned>(asc::std::abs(-2.0F) != 2.0F) << 0U;
     failures |= static_cast<unsigned>(asc::std::copysign(2.0F, -1.0F) != -2.0F) << 1U;

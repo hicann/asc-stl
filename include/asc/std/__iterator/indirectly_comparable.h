@@ -33,11 +33,11 @@
 #include <asc/std/__iterator/concepts.h>
 #include <asc/std/__iterator/projected.h>
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 template <class _Iter1, class _Iter2, class _BinaryPred, class _Proj1 = identity, class _Proj2 = identity>
 concept indirectly_comparable =
     indirect_binary_predicate<_BinaryPred, projected<_Iter1, _Proj1>, projected<_Iter2, _Proj2>>;

@@ -38,7 +38,7 @@ struct identity {
     using is_transparent = void;
 
     template <class T>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T&& operator()(T&& value) const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& operator()(T&& value) const noexcept
     {
         return ::asc::std::forward<T>(value);  // NOLINT(build/include_what_you_use)
     }

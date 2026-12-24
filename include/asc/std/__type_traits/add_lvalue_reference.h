@@ -34,7 +34,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // Plain GCC host builds reject builtin traits on signature-dependent template
 // parameters in function signatures, so use the library implementation; the
 // Clang/CCE/BiSheng family (which defines __clang__) keeps the builtin fast path.
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__add_lvalue_reference) && (!defined(__GNUC__) || defined(__clang__))
+#if asc_stl_lib_detail_has_builtin(__add_lvalue_reference) && (!defined(__GNUC__) || defined(__clang__))
 
 template <class T>
 using add_lvalue_reference_t = __add_lvalue_reference(T);

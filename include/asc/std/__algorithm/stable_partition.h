@@ -38,14 +38,14 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-#define CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API CANN_ASC_STL_HOST_API
+#if asc_stl_lib_detail_simt_compilation()
+#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_HOST_API
 #else
-#define CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API CANN_ASC_STL_API
+#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_API
 #endif
 
 template <class ForwardIterator, class Predicate>
-CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr ForwardIterator stable_partition(
+asc_stl_lib_detail_stable_algorithm_api constexpr ForwardIterator stable_partition(
     ForwardIterator first, ForwardIterator last, Predicate predicate)
 {
     while (first != last && predicate(*first)) {
@@ -69,6 +69,6 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr ForwardIterator stable_partit
 
 CANN_ASC_STL_END_NAMESPACE
 
-#undef CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API
+#undef asc_stl_lib_detail_stable_algorithm_api
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_stable_partition_h

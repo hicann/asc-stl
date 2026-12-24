@@ -160,23 +160,23 @@ public:
     using iterator_type = Iter;
     using difference_type = iter_difference_t<Iter>;
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr counted_iterator()
         requires is_default_constructible_v<Iter>
     = default;
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
     template <class I2 = Iter, enable_if_t<is_default_constructible_v<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator()
     {}
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
     CANN_ASC_STL_API constexpr counted_iterator(Iter value, difference_type count) noexcept(
         is_nothrow_move_constructible_v<Iter>)
         : current_(::asc::std::move(value)), count_(count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "count must not be negative.");
+        asc_stl_lib_detail_assert(count >= 0, "count must not be negative.");
     }
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class I2>
         requires convertible_to<const I2&, Iter>
     CANN_ASC_STL_API constexpr counted_iterator(const counted_iterator<I2>& other) noexcept(
@@ -192,7 +192,7 @@ public:
         count_ = other.count();
         return *this;
     }
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
     template <class I2, enable_if_t<is_convertible_v<const I2&, Iter>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator(const counted_iterator<I2>& other) noexcept(
         is_nothrow_constructible_v<Iter, const I2&>)
@@ -206,7 +206,7 @@ public:
         count_ = other.count();
         return *this;
     }
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
     CANN_ASC_STL_API constexpr const Iter& base() const& noexcept
     {
@@ -222,33 +222,33 @@ public:
     }
     CANN_ASC_STL_API constexpr decltype(auto) operator*()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count_ > 0, "Iterator is equal to or past end.");
+        asc_stl_lib_detail_assert(count_ > 0, "Iterator is equal to or past end.");
         return *current_;
     }
     template <class I2 = Iter>
     CANN_ASC_STL_API constexpr decltype(auto) operator*() const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count_ > 0, "Iterator is equal to or past end.");
+        asc_stl_lib_detail_assert(count_ > 0, "Iterator is equal to or past end.");
         return *current_;
     }
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class I2 = Iter>
         requires contiguous_iterator<I2>
     CANN_ASC_STL_API constexpr auto operator->() const noexcept
     {
         return ::asc::std::to_address(current_);
     }
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
     template <class I2 = Iter, enable_if_t<contiguous_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr auto operator->() const noexcept
     {
         return ::asc::std::to_address(current_);
     }
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
     CANN_ASC_STL_API constexpr counted_iterator& operator++()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count_ > 0, "Iterator already at or past end.");
+        asc_stl_lib_detail_assert(count_ > 0, "Iterator already at or past end.");
         ++current_;
         --count_;
         return *this;
@@ -258,7 +258,7 @@ public:
     // and the host exception path rolls the count back before rethrowing
     // (under C++17, a try block is incompatible with constexpr, so the
     // function degrades to a non-constant expression).
-#if CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() && !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_exceptions() && !asc_stl_lib_detail_has_cxx20()
     template <class I2 = Iter>
     CANN_ASC_STL_API auto operator++(int)
 #else
@@ -266,8 +266,8 @@ public:
     CANN_ASC_STL_API constexpr auto operator++(int)
 #endif
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count_ > 0, "Iterator already at or past end.");
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+        asc_stl_lib_detail_assert(count_ > 0, "Iterator already at or past end.");
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
         if constexpr (forward_iterator<I2>) {
 #else
         if constexpr (forward_iterator<I2>) {
@@ -277,7 +277,7 @@ public:
             return old;
         } else {
             --count_;
-#if CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS()
+#if asc_stl_lib_detail_has_exceptions()
             try {
                 return current_++;
             } catch (...) {
@@ -289,12 +289,12 @@ public:
 #endif
         }
     }
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class I2 = Iter>
         requires bidirectional_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator& operator--()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             count_ < (::asc::std::numeric_limits<difference_type>::max)(), "counted_iterator: count overflow");
         --current_;
         ++count_;
@@ -312,7 +312,7 @@ public:
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator& operator+=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
+        asc_stl_lib_detail_assert(__can_add(count), "counted_iterator: invalid addition");
         current_ += count;
         count_ -= count;
         return *this;
@@ -321,7 +321,7 @@ public:
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator& operator-=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
+        asc_stl_lib_detail_assert(__can_subtract(count), "counted_iterator: invalid subtraction");
         current_ -= count;
         count_ += count;
         return *this;
@@ -330,28 +330,28 @@ public:
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator operator+(iter_difference_t<I2> count) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
+        asc_stl_lib_detail_assert(__can_add(count), "counted_iterator: invalid addition");
         return counted_iterator(current_ + count, count_ - count);
     }
     template <class I2 = Iter>
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr counted_iterator operator-(iter_difference_t<I2> count) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
+        asc_stl_lib_detail_assert(__can_subtract(count), "counted_iterator: invalid subtraction");
         return counted_iterator(current_ - count, count_ + count);
     }
     template <class I2 = Iter>
         requires random_access_iterator<I2>
     CANN_ASC_STL_API constexpr decltype(auto) operator[](iter_difference_t<I2> count) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count < count_, "Subscript argument must be less than size.");
+        asc_stl_lib_detail_assert(count < count_, "Subscript argument must be less than size.");
         return current_[count];
     }
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
     template <class I2 = Iter, enable_if_t<bidirectional_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator& operator--()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             count_ < (::asc::std::numeric_limits<difference_type>::max)(), "counted_iterator: count overflow");
         --current_;
         ++count_;
@@ -367,7 +367,7 @@ public:
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator& operator+=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
+        asc_stl_lib_detail_assert(__can_add(count), "counted_iterator: invalid addition");
         current_ += count;
         count_ -= count;
         return *this;
@@ -375,7 +375,7 @@ public:
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator& operator-=(iter_difference_t<I2> count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
+        asc_stl_lib_detail_assert(__can_subtract(count), "counted_iterator: invalid subtraction");
         current_ -= count;
         count_ += count;
         return *this;
@@ -383,22 +383,22 @@ public:
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator operator+(iter_difference_t<I2> count) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_add(count), "counted_iterator: invalid addition");
+        asc_stl_lib_detail_assert(__can_add(count), "counted_iterator: invalid addition");
         return counted_iterator(current_ + count, count_ - count);
     }
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr counted_iterator operator-(iter_difference_t<I2> count) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__can_subtract(count), "counted_iterator: invalid subtraction");
+        asc_stl_lib_detail_assert(__can_subtract(count), "counted_iterator: invalid subtraction");
         return counted_iterator(current_ - count, count_ + count);
     }
     template <class I2 = Iter, enable_if_t<random_access_iterator<I2>, int> = 0>
     CANN_ASC_STL_API constexpr decltype(auto) operator[](iter_difference_t<I2> count) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count < count_, "Subscript argument must be less than size.");
+        asc_stl_lib_detail_assert(count < count_, "Subscript argument must be less than size.");
         return current_[count];
     }
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
 private:
     // Validate the new remaining count before changing the underlying iterator.
@@ -416,7 +416,7 @@ private:
     difference_type count_{};
 };
 
-CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(counted_iterator);
+asc_stl_lib_detail_ctad_supported_for_type(counted_iterator);
 
 template <class I1, class I2>
 CANN_ASC_STL_API constexpr bool operator==(const counted_iterator<I1>& left, const counted_iterator<I2>& right)
@@ -465,46 +465,46 @@ CANN_ASC_STL_API constexpr iter_difference_t<Iter> operator-(
 
 // Positions increase as the remaining count decreases, so compare the counts
 // in reverse order. Equality still compares the counts directly.
-#define CANN_ASC_STL_DETAIL_COUNTED_ITERATOR_COMPARE(op)                              \
+#define asc_stl_lib_detail_counted_iterator_compare(op)                               \
     template <class I1, class I2>                                                     \
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool operator op(               \
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator op(                \
         const counted_iterator<I1>& left, const counted_iterator<I2>& right) noexcept \
     {                                                                                 \
         return right.count() op left.count();                                         \
     }
 
-CANN_ASC_STL_DETAIL_COUNTED_ITERATOR_COMPARE(<)  // NOLINT(whitespace/operators)
-CANN_ASC_STL_DETAIL_COUNTED_ITERATOR_COMPARE(>)  // NOLINT(whitespace/operators)
-CANN_ASC_STL_DETAIL_COUNTED_ITERATOR_COMPARE(<=)
-CANN_ASC_STL_DETAIL_COUNTED_ITERATOR_COMPARE(>=)
+asc_stl_lib_detail_counted_iterator_compare(<)  // NOLINT(whitespace/operators)
+asc_stl_lib_detail_counted_iterator_compare(>)  // NOLINT(whitespace/operators)
+asc_stl_lib_detail_counted_iterator_compare(<=)
+asc_stl_lib_detail_counted_iterator_compare(>=)
 
-#undef CANN_ASC_STL_DETAIL_COUNTED_ITERATOR_COMPARE
+#undef asc_stl_lib_detail_counted_iterator_compare
 
 template <class Iter>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr counted_iterator<Iter> operator+(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr counted_iterator<Iter> operator+(
     typename counted_iterator<Iter>::difference_type count, const counted_iterator<Iter>& value)
 {
     return value + count;
 }
 
 template <class I1, class I2>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr iter_difference_t<I2> operator-(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr iter_difference_t<I2> operator-(
     const counted_iterator<I1>& left, const counted_iterator<I2>& right)
 {
     return right.count() - left.count();
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <class I1, class I2>
     requires indirectly_swappable<I2, I1>
 CANN_ASC_STL_API constexpr auto iter_swap(const counted_iterator<I1>& left, const counted_iterator<I2>& right) noexcept(
     noexcept(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(),
         right.base()))) -> decltype(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(), right.base()))
 {
-    CANN_ASC_STL_DETAIL_ASSERT(left.count() > 0 && right.count() > 0, "Iterators must not be past end of range.");
+    asc_stl_lib_detail_assert(left.count() > 0 && right.count() > 0, "Iterators must not be past end of range.");
     return ::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(), right.base());
 }
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
 namespace __counted_iterator_detail {
 template <class I1, class I2, class = void>
 inline constexpr bool __iter_swappable_probe = false;
@@ -522,10 +522,10 @@ CANN_ASC_STL_API constexpr auto iter_swap(const counted_iterator<I1>& left, cons
     noexcept(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(),
         right.base()))) -> decltype(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(), right.base()))
 {
-    CANN_ASC_STL_DETAIL_ASSERT(left.count() > 0 && right.count() > 0, "Iterators must not be past end of range.");
+    asc_stl_lib_detail_assert(left.count() > 0 && right.count() > 0, "Iterators must not be past end of range.");
     return ::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(), right.base());
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
 template <class T, class Iter>
 struct __iter_move_detail::__fallback_move<T, counted_iterator<Iter>,
@@ -533,7 +533,7 @@ struct __iter_move_detail::__fallback_move<T, counted_iterator<Iter>,
     CANN_ASC_STL_API static constexpr decltype(auto) call(const counted_iterator<Iter>& it) noexcept(
         noexcept(::asc::std::iter_move(it.base())))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(it.count() > 0, "Iterator is equal to or past end.");
+        asc_stl_lib_detail_assert(it.count() > 0, "Iterator is equal to or past end.");
         return ::asc::std::iter_move(it.base());
     }
 };
@@ -545,11 +545,11 @@ struct __iter_move_detail::__fallback_move<T, counted_iterator<Iter>,
 template <class Iter>
 struct iterator_traits<counted_iterator<Iter>, void_t<typename iterator_traits<Iter>::iterator_category>>
     : iterator_traits<Iter> {
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     using pointer = _If<contiguous_iterator<Iter>, add_pointer_t<iter_reference_t<Iter>>, void>;
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
     using pointer = _If<contiguous_iterator<Iter>, add_pointer_t<iter_reference_t<Iter>>, void>;
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 };
 
 CANN_ASC_STL_END_NAMESPACE

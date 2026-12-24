@@ -21,7 +21,7 @@
 
 // In a mixed translation unit the arena is a Host helper. Include its
 // placement-new declaration directly instead of relying on <exception>.
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 #include <new>
 #endif
 

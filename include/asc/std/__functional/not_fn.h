@@ -110,7 +110,7 @@ public:
 
 template <class F, class Result = decay_t<F>,
     class = enable_if_t<is_constructible_v<Result, F&&> && is_move_constructible_v<Result>>>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto not_fn(F&& function)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto not_fn(F&& function)
 {
     return __not_fn_t<Result>(::asc::std::forward<F>(function));  // NOLINT(build/include_what_you_use)
 }

@@ -29,10 +29,10 @@
 
 #include "dimensions.h"
 #include <asc/std/cstdint>
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 #include <simt_api/asc_simt.h>
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-#define asc_stl_lib_experimental_hierarchy_simt CANN_ASC_STL_SIMT_DEVICE
+#if asc_stl_lib_detail_simt_compilation()
+#define asc_stl_lib_experimental_hierarchy_simt asc_stl_lib_simt_device
 #else
 #define asc_stl_lib_experimental_hierarchy_simt __simt_callee__
 #endif
@@ -40,7 +40,7 @@
 
 namespace asc {
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 
 asc_stl_lib_experimental_hierarchy_simt inline index3d thread_index_3d() noexcept
 {

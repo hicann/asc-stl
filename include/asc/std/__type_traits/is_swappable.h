@@ -49,7 +49,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace __detect_hidden_friend_swap {
 template <class _Tp>
-CANN_ASC_STL_HOST_DEVICE void swap(_Tp&, _Tp&);
+asc_stl_lib_host_device void swap(_Tp&, _Tp&);
 struct __hidden_friend_swap_found {};
 template <class _Tp>
 auto __swap(_Tp& __lhs, _Tp& __rhs) -> decltype(swap(__lhs, __rhs));

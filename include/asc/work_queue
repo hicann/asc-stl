@@ -113,7 +113,7 @@ public:
           end_(static_cast<Index>(cursor.end)),
           grain_(cursor.grain_size > 0 ? static_cast<Index>(cursor.grain_size) : Index(1))
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+        asc_stl_lib_detail_shared_precondition(
             end_ == cursor.end && (cursor.grain_size == 0 || grain_ == cursor.grain_size),
             "work queue bound or grain does not fit Index");
     }
@@ -141,7 +141,7 @@ private:
 };
 
 template <class Index>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr work_queue_ref<Index> make_work_queue(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr work_queue_ref<Index> make_work_queue(
     work_cursor& cursor, Index end, Index grain_size) noexcept
 {
     return work_queue_ref<Index>(cursor, end, grain_size);
@@ -152,7 +152,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr work_queue_ref<Index> make_wor
 // builtin).  Ordinary AICore code must not call this form: its cursor cell
 // lives in global memory, which only the __gm__-qualified overload below can
 // reach.
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
 template <class Index>
 CANN_ASC_STL_API bool acquire_work(work_queue_ref<Index> queue, work_chunk<Index>& chunk) noexcept
 {
@@ -172,12 +172,12 @@ CANN_ASC_STL_API bool acquire_work(work_cursor* cursor, Index end, Index grain_s
     }
     const __UINT64_TYPE__ grain = static_cast<__UINT64_TYPE__>(grain_size > 0 ? grain_size : Index(1));
     const __UINT64_TYPE__ bound = static_cast<__UINT64_TYPE__>(end);
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     const __UINT64_TYPE__ current = detail::atomic_add(&cursor->next, grain);
 #else
     const __UINT64_TYPE__ current = __atomic_fetch_add(&cursor->next, grain, __ATOMIC_RELAXED);
 #endif
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+    asc_stl_lib_detail_shared_precondition(
         !detail::work_uint64_less(~static_cast<__UINT64_TYPE__>(0) - grain, current), "work cursor overflow");
     if (!detail::work_uint64_less(current, bound)) {
         chunk = work_chunk<Index>();
@@ -190,7 +190,7 @@ CANN_ASC_STL_API bool acquire_work(work_cursor* cursor, Index end, Index grain_s
 }
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 // Ordinary-AICore core acquisition: the caller owns the cursor in global
 // memory and the backend cannot select a generic fetch-add on it, so the
 // claim advances the __gm__-qualified cell through the CANN scalar atomic.
@@ -205,7 +205,7 @@ CANN_ASC_STL_API bool acquire_work(
     const __UINT64_TYPE__ grain = static_cast<__UINT64_TYPE__>(grain_size > 0 ? grain_size : Index(1));
     const __UINT64_TYPE__ bound = static_cast<__UINT64_TYPE__>(end);
     const __UINT64_TYPE__ current = asc_atomic_add(&cursor->next, grain);
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+    asc_stl_lib_detail_shared_precondition(
         !detail::work_uint64_less(~static_cast<__UINT64_TYPE__>(0) - grain, current), "work cursor overflow");
     if (!detail::work_uint64_less(current, bound)) {
         chunk = work_chunk<Index>();

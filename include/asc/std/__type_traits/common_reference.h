@@ -48,7 +48,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // common_reference
 
 // Let COND_RES(X, Y) be:
-#if CANN_ASC_STL_DETAIL_COMPILER_MSVC
+#if asc_stl_lib_detail_compiler_msvc
 template <class _Tp>
 _Tp __returns_exactly() noexcept;
 

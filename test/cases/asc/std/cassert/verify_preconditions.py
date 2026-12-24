@@ -37,9 +37,9 @@ def main():
         exe = Path(directory) / "check"
         for flags, enabled in [
             ([], False),
-            (["-DASC_ENABLE_DEVICE_ASSERTIONS"], False),
-            (["-DASC_ENABLE_HOST_ASSERTIONS", "-DNDEBUG"], True),
-            (["-DASC_ENABLE_ASSERTIONS"], True),
+            (["-Dasc_stl_lib_enable_device_assertions"], False),
+            (["-Dasc_stl_lib_enable_host_assertions", "-DNDEBUG"], True),
+            (["-Dasc_stl_lib_enable_assertions"], True),
             (["-DDEBUG"], True),
             (["-D_DEBUG"], True),
         ]:
@@ -56,7 +56,7 @@ def verify_cases(filename, cases):
     source = Path(__file__).with_name(filename)
     with tempfile.TemporaryDirectory() as directory:
         exe = Path(directory) / "check"
-        for flags in ([], ["-DASC_ENABLE_HOST_ASSERTIONS", "-DNDEBUG"]):
+        for flags in ([], ["-Dasc_stl_lib_enable_host_assertions", "-DNDEBUG"]):
             subprocess.run([compiler, f"-std=c++{standard}", "-O2", f"-I{include}",
                             *flags, source, "-o", exe], check=True)
             subprocess.run([exe], check=True, timeout=10)

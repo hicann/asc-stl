@@ -29,7 +29,7 @@
 
 #include <asc/numeric_types>
 #include <asc/std/type_traits>
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
 #define asc_stl_lib_experimental_simd_types_registers 1
 #include <kernel_operator.h>
 #include <c_api/asc_simd.h>

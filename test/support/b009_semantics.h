@@ -113,7 +113,7 @@ struct relation {
     }
 };
 static_assert(asc::std::is_same_v<asc::std::iterator_traits<int*>::value_type, int>);
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 static_assert(asc::std::is_same_v<asc::std::input_iterator_tag, ::std::input_iterator_tag>);
 static_assert(asc::std::is_same_v<asc::std::random_access_iterator_tag, ::std::random_access_iterator_tag>);
 #endif
@@ -123,7 +123,7 @@ static_assert(asc::std::is_same_v<asc::std::pointer_traits<void*>::element_type,
 static_assert(asc::std::uses_allocator_v<allocator_aware, allocator>);
 static_assert(asc::std::tuple_size<asc::std::__tuple_types<int, long>>::value == 2);
 static_assert(asc::std::is_same_v<asc::std::tuple_element_t<1, asc::std::__tuple_types<int, long>>, long>);
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 static_assert(asc::std::assignable_from<int&, int> && !asc::std::assignable_from<int, int>);
 static_assert(asc::std::common_with<int, long> && asc::std::copyable<int> && asc::std::regular<int>);
 static_assert(asc::std::equality_comparable<int> && asc::std::totally_ordered<int>);

@@ -38,26 +38,26 @@
 
 // Base asc/__config provides no standard-version number macro and no
 // ABI-hiding macro of its own, so define local equivalents here.
-#ifndef CANN_ASC_STL_DETAIL_STD_VER
-#if CANN_ASC_STL_DETAIL_CPLUSPLUS <= 199711L
-#define CANN_ASC_STL_DETAIL_STD_VER 2003
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201103L
-#define CANN_ASC_STL_DETAIL_STD_VER 2011
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201402L
-#define CANN_ASC_STL_DETAIL_STD_VER 2014
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201703L
-#define CANN_ASC_STL_DETAIL_STD_VER 2017
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202002L
-#define CANN_ASC_STL_DETAIL_STD_VER 2020
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202302L
-#define CANN_ASC_STL_DETAIL_STD_VER 2023
+#ifndef asc_stl_lib_detail_std_ver
+#if asc_stl_lib_detail_cplusplus <= 199711L
+#define asc_stl_lib_detail_std_ver 2003
+#elif asc_stl_lib_detail_cplusplus <= 201103L
+#define asc_stl_lib_detail_std_ver 2011
+#elif asc_stl_lib_detail_cplusplus <= 201402L
+#define asc_stl_lib_detail_std_ver 2014
+#elif asc_stl_lib_detail_cplusplus <= 201703L
+#define asc_stl_lib_detail_std_ver 2017
+#elif asc_stl_lib_detail_cplusplus <= 202002L
+#define asc_stl_lib_detail_std_ver 2020
+#elif asc_stl_lib_detail_cplusplus <= 202302L
+#define asc_stl_lib_detail_std_ver 2023
 #else
-#define CANN_ASC_STL_DETAIL_STD_VER 2024
+#define asc_stl_lib_detail_std_ver 2024
 #endif
-#endif  // CANN_ASC_STL_DETAIL_STD_VER
+#endif  // asc_stl_lib_detail_std_ver
 
-#ifndef CANN_ASC_STL_DETAIL_HIDE_FROM_ABI
-#define CANN_ASC_STL_DETAIL_HIDE_FROM_ABI inline
+#ifndef asc_stl_lib_detail_hide_from_abi
+#define asc_stl_lib_detail_hide_from_abi inline
 #endif
 
 CANN_ASC_STL_BEGIN_NAMESPACE
@@ -117,10 +117,10 @@ struct __bounded_iter {
     //
     // Such an iterator does not point to any object and is conceptually out of bounds, so it is
     // not dereferenceable. Observing operations like comparison and assignment are valid.
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __bounded_iter() = default;
+    asc_stl_lib_detail_hide_from_abi __bounded_iter() = default;
 
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __bounded_iter(__bounded_iter const&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __bounded_iter(__bounded_iter&&) = default;
+    asc_stl_lib_detail_hide_from_abi __bounded_iter(__bounded_iter const&) = default;
+    asc_stl_lib_detail_hide_from_abi __bounded_iter(__bounded_iter&&) = default;
 
     template <class _OtherIterator, class = enable_if_t<is_convertible_v<_OtherIterator, _Iterator>>>
     CANN_ASC_STL_API constexpr __bounded_iter(__bounded_iter<_OtherIterator> const& __other) noexcept
@@ -128,8 +128,8 @@ struct __bounded_iter {
     {}
 
     // Assign a bounded iterator to another one, rebinding the bounds of the iterator as well.
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __bounded_iter& operator=(__bounded_iter const&) = default;
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI __bounded_iter& operator=(__bounded_iter&&) = default;
+    asc_stl_lib_detail_hide_from_abi __bounded_iter& operator=(__bounded_iter const&) = default;
+    asc_stl_lib_detail_hide_from_abi __bounded_iter& operator=(__bounded_iter&&) = default;
 
 private:
     // Create an iterator wrapping the given iterator, and whose bounds are described
@@ -144,7 +144,7 @@ private:
     CANN_ASC_STL_API constexpr explicit __bounded_iter(_Iterator __current, _Iterator __begin, _Iterator __end)
         : __current_(__current), __begin_(__begin), __end_(__end)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __begin <= __end, "__bounded_iter(current, begin, end): [begin, end) is not a valid range");
     }
 
@@ -157,21 +157,21 @@ public:
     // These operations check that the iterator is dereferenceable, that is within [begin, end).
     CANN_ASC_STL_API constexpr reference operator*() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __in_bounds(__current_), "__bounded_iter::operator*: Attempt to dereference an out-of-range iterator");
         return *__current_;
     }
 
     CANN_ASC_STL_API constexpr pointer operator->() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __in_bounds(__current_), "__bounded_iter::operator->: Attempt to dereference an out-of-range iterator");
         return ::asc::std::to_address(__current_);
     }
 
     CANN_ASC_STL_API constexpr reference operator[](difference_type __n) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __n >= __begin_ - __current_ && __n < __end_ - __current_, "__bounded_iter::operator[]: invalid index");
         return __current_[__n];
     }
@@ -294,12 +294,12 @@ CANN_ASC_STL_API constexpr __bounded_iter<_It> __make_bounded_iter(_It __it, _It
         ::asc::std::move(__end));  // NOLINT(build/include_what_you_use)
 }
 
-#if CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#if asc_stl_lib_detail_std_ver <= 2017
 namespace __bounded_iter_detail {
 template <class _Iterator>
 inline constexpr bool __has_contiguous_traversal<__bounded_iter<_Iterator>> = true;
 }  // namespace __bounded_iter_detail
-#endif  // CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#endif  // asc_stl_lib_detail_std_ver <= 2017
 
 template <class _Iterator>
 struct pointer_traits<__bounded_iter<_Iterator>> {

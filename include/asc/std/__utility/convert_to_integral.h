@@ -32,15 +32,15 @@
 #include <asc/std/__type_traits/is_floating_point.h>
 #include <asc/std/__type_traits/underlying_type.h>
 
-// <asc/__config> does not define CANN_ASC_STL_DETAIL_HAS_INT128; provide a
+// <asc/__config> does not define asc_stl_lib_detail_has_int128; provide a
 // minimal equivalent here, #ifndef-guarded against a future definition.
-#ifndef CANN_ASC_STL_DETAIL_HAS_INT128
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && defined(__linux__) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#ifndef asc_stl_lib_detail_has_int128
+#if !defined(asc_stl_lib_disable_int128_support) && defined(__linux__) && defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -80,7 +80,7 @@ CANN_ASC_STL_API constexpr enable_if_t<is_floating_point_v<Fp>, long long> __con
     return value;
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 CANN_ASC_STL_API constexpr __int128_t __convert_to_integral(__int128_t value)
 {
     return value;
@@ -90,7 +90,7 @@ CANN_ASC_STL_API constexpr __uint128_t __convert_to_integral(__uint128_t value)
 {
     return value;
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 template <class T, bool = is_enum_v<T>>
 struct __sfinae_underlying_type {

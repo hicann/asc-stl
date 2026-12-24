@@ -156,7 +156,7 @@ CANN_ASC_STL_API int ordered_ranges(int base)
         return 34;
     if (s::is_sorted_until(up, up + 3) != up + 3)
         return 35;
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
     int merged[] = {-71, base, base + 1, -72};
     s::inplace_merge(merged + 1, merged + 1, merged + 3);
     if (merged[0] != -71 || merged[1] != base || merged[2] != base + 1 || merged[3] != -72)

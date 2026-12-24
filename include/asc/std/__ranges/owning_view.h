@@ -51,7 +51,7 @@ namespace asc::std::ranges {
 // array of an initializer_list does not outlive the view, so owning one is
 // forbidden on every standard path (the constraint stays SFINAE-friendly so the
 // CTAD probing in views::all can fail gracefully).
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <class Range>
     requires range<Range> && movable<Range> && (!__is_asc_std_initializer_list<remove_cvref_t<Range>>)
 #else
@@ -62,7 +62,7 @@ class owning_view : public view_interface<owning_view<Range>> {
         "range view constraints are not satisfied");
 
 public:
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr owning_view()
         requires default_initializable<Range>
     = default;
@@ -81,8 +81,8 @@ public:
     {
         return __begin_cpo{}(range_);
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((range<const Range2>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((range<const Range2>))
     CANN_ASC_STL_API constexpr auto begin() const
     {
         return __begin_cpo{}(range_);
@@ -91,49 +91,49 @@ public:
     {
         return __end_cpo{}(range_);
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((range<const Range2>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((range<const Range2>))
     CANN_ASC_STL_API constexpr auto end() const
     {
         return __end_cpo{}(range_);
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((sized_range<Range2>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((sized_range<Range2>))
     CANN_ASC_STL_API constexpr auto size()
     {
         return __size_cpo{}(range_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((sized_range<const Range2>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((sized_range<const Range2>))
     CANN_ASC_STL_API constexpr auto size() const
     {
         return __size_cpo{}(range_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((invocable<__empty_cpo, Range2&>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((invocable<__empty_cpo, Range2&>))
     CANN_ASC_STL_API constexpr bool empty()
     {
         return __empty_cpo{}(range_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((invocable<__empty_cpo, const Range2&>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((invocable<__empty_cpo, const Range2&>))
     CANN_ASC_STL_API constexpr bool empty() const
     {
         return __empty_cpo{}(range_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((contiguous_range<Range2>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((contiguous_range<Range2>))
     CANN_ASC_STL_API constexpr auto data()
     {
         return __data_cpo{}(range_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range2 = Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((contiguous_range<const Range2>))
+    asc_stl_lib_detail_template(class Range2 = Range)
+    asc_stl_lib_detail_requires((contiguous_range<const Range2>))
     CANN_ASC_STL_API constexpr auto data() const
     {
         return __data_cpo{}(range_);
@@ -160,10 +160,10 @@ private:
     Range range_{};
 };
 
-CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(owning_view);
-CANN_ASC_STL_DETAIL_TEMPLATE(class Range)
-CANN_ASC_STL_DETAIL_REQUIRES(range<Range>&& movable<Range> && !__is_asc_std_initializer_list<remove_cvref_t<Range>>)
-CANN_ASC_STL_HOST_DEVICE owning_view(Range&&) -> owning_view<Range>;
+asc_stl_lib_detail_ctad_supported_for_type(owning_view);
+asc_stl_lib_detail_template(class Range)
+asc_stl_lib_detail_requires(range<Range>&& movable<Range> && !__is_asc_std_initializer_list<remove_cvref_t<Range>>)
+asc_stl_lib_host_device owning_view(Range&&) -> owning_view<Range>;
 template <class R>
 inline constexpr bool enable_borrowed_range<owning_view<R>> = enable_borrowed_range<R>;
 }  // namespace asc::std::ranges

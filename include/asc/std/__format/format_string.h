@@ -54,7 +54,7 @@ using input_array = const CharT (&)[Size];
 #endif
 }  // namespace __format_detail
 
-#if CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#if asc_stl_lib_detail_has_consteval()
 
 // Registered subset: basic_format_string<char, Args...>. The assertion moves
 // wide-character instantiation failures to the class itself with a
@@ -144,7 +144,7 @@ private:
 template <class... Args>
 using format_string = basic_format_string<char, type_identity_t<Args>...>;
 
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#endif  // asc_stl_lib_detail_has_consteval()
 
 CANN_ASC_STL_END_NAMESPACE
 

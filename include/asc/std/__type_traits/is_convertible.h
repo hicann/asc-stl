@@ -37,7 +37,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_convertible_to)
+#if asc_stl_lib_detail_has_builtin(__is_convertible_to)
 
 template <class T1, class T2>
 struct is_convertible : integral_constant<bool, __is_convertible_to(T1, T2)> {};

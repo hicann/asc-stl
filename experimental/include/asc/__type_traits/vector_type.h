@@ -40,41 +40,41 @@ struct native_vector_for {
 };
 
 // Provide scalar-and-count lookup for the supported short vector types.
-#define CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(Scalar, Count, Vector) \
-    template <>                                                         \
+#define asc_stl_lib_experimental_short_vector_type(Scalar, Count, Vector) \
+    template <>                                                           \
     struct native_vector_for<Scalar, Count> {                             \
         using type = Vector;                                              \
     }
 
-#define CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(Scalar, Prefix) \
-    CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(Scalar, 2, Prefix##2); \
-    CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(Scalar, 4, Prefix##4)
+#define asc_stl_lib_experimental_short_vector_family(Scalar, Prefix)  \
+    asc_stl_lib_experimental_short_vector_type(Scalar, 2, Prefix##2); \
+    asc_stl_lib_experimental_short_vector_type(Scalar, 4, Prefix##4)
 
-#if (CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && !defined(__NPU_ARCH__)) || \
-    (CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510)
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(asc::std::int8_t, ::char);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(asc::std::uint8_t, ::uchar);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(asc::std::int16_t, ::short);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(asc::std::uint16_t, ::ushort);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(asc::std::int32_t, ::int);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(asc::std::uint32_t, ::uint);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(long, ::long);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(unsigned long, ::ulong);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(long long, ::longlong);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(unsigned long long, ::ulonglong);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY(float, ::float);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(::half, 2, ::half2);
+#if (asc_stl_lib_detail_simd_compilation() && !defined(__NPU_ARCH__)) || \
+    (asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510)
+asc_stl_lib_experimental_short_vector_family(asc::std::int8_t, ::char);
+asc_stl_lib_experimental_short_vector_family(asc::std::uint8_t, ::uchar);
+asc_stl_lib_experimental_short_vector_family(asc::std::int16_t, ::short);
+asc_stl_lib_experimental_short_vector_family(asc::std::uint16_t, ::ushort);
+asc_stl_lib_experimental_short_vector_family(asc::std::int32_t, ::int);
+asc_stl_lib_experimental_short_vector_family(asc::std::uint32_t, ::uint);
+asc_stl_lib_experimental_short_vector_family(long, ::long);
+asc_stl_lib_experimental_short_vector_family(unsigned long, ::ulong);
+asc_stl_lib_experimental_short_vector_family(long long, ::longlong);
+asc_stl_lib_experimental_short_vector_family(unsigned long long, ::ulonglong);
+asc_stl_lib_experimental_short_vector_family(float, ::float);
+asc_stl_lib_experimental_short_vector_type(::half, 2, ::half2);
 #endif
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(::bfloat16_t, 2, ::bfloat16x2_t);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(::hifloat8_t, 2, ::hifloat8x2_t);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(::float8_e4m3_t, 2, ::float8_e4m3x2_t);
-CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE(::float8_e5m2_t, 2, ::float8_e5m2x2_t);
+#if asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+asc_stl_lib_experimental_short_vector_type(::bfloat16_t, 2, ::bfloat16x2_t);
+asc_stl_lib_experimental_short_vector_type(::hifloat8_t, 2, ::hifloat8x2_t);
+asc_stl_lib_experimental_short_vector_type(::float8_e4m3_t, 2, ::float8_e4m3x2_t);
+asc_stl_lib_experimental_short_vector_type(::float8_e5m2_t, 2, ::float8_e5m2x2_t);
 #endif
 
-#undef CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_FAMILY
-#undef CANN_ASC_STL_EXPERIMENTAL_SHORT_VECTOR_TYPE
+#undef asc_stl_lib_experimental_short_vector_family
+#undef asc_stl_lib_experimental_short_vector_type
 
 }  // namespace detail
 

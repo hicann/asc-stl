@@ -116,8 +116,8 @@ __aicore__ bool valid_reduction_length(asc::std::size_t count) noexcept
             return count != 0 && representable<Element>(count - 1);
         }
     }
-    return count != 0 || Mode == reduction::sum || Mode == reduction::product ||
-        Mode == reduction::all || Mode == reduction::any;
+    return count != 0 || Mode == reduction::sum || Mode == reduction::product || Mode == reduction::all ||
+        Mode == reduction::any;
 }
 
 template <reduction Mode, class T, class Input, class Output>
@@ -159,55 +159,64 @@ __aicore__ execution_status axis_reduction(Output dst, Input src, unsigned axis)
 }  // namespace detail
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status reduce_sum(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_sum(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::sum, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status reduce_product(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_product(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::product, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status reduce_min(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_min(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::min, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status reduce_max(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_max(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::max, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status reduce_mean(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_mean(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::mean, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status reduce_all(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_all(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::all, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status reduce_any(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_any(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::any, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status argmin(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status argmin(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::argmin, T>(dst, src, axis);
 }
 
 template <class T, class Input, class Output>
-__aicore__ inline execution_status argmax(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status argmax(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     return detail::axis_reduction<detail::reduction::argmax, T>(dst, src, axis);
 }

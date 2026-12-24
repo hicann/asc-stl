@@ -28,9 +28,9 @@
 #pragma system_header
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #include <simt_api/device_functions.h>
-#elif CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#elif asc_stl_lib_detail_simd_compilation()
 // Optional: some CANN packages (for example the bare 9.2.0-beta.2 install on
 // the CI machine) ship the compiler headers without this sysvar header; the
 // block identifiers used below are provided by the rest of the cce runtime
@@ -47,11 +47,11 @@
 // The lane-id primitive laneid() ships with CANN >= 9.2: the 9.0 toolkit's
 // simt_api/device_functions.h does not declare it, and using it there fails
 // with an undeclared-identifier error deep inside this header. A build on
-// such a toolkit defines CANN_ASC_STL_DETAIL_NO_SIMT_LANEID to get a clear,
+// such a toolkit defines asc_stl_lib_detail_no_simt_laneid to get a clear,
 // actionable error up front instead of the bare compiler failure; the
 // lane_id()/warp_index() queries genuinely require the primitive, so on an
 // old toolkit the only correct answer is the explicit one below.
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION() && defined(CANN_ASC_STL_DETAIL_NO_SIMT_LANEID)
+#if asc_stl_lib_detail_simt_compilation() && defined(asc_stl_lib_detail_no_simt_laneid)
 #error "asc/hierarchy lane_id()/warp_index() require the laneid() primitive (CANN >= 9.2); "
 "upgrade the toolkit or avoid these queries"
 #endif
@@ -59,9 +59,9 @@
     namespace asc
 {
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API __host__ __aicore__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
+#define asc_stl_lib_detail_hierarchy_value_api __host__ __aicore__ asc_stl_lib_detail_visibility_hidden inline
 #else
-#define CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API CANN_ASC_STL_API
+#define asc_stl_lib_detail_hierarchy_value_api CANN_ASC_STL_API
 #endif
 
     struct thread_level {};
@@ -78,7 +78,7 @@
         unsigned int x;
         unsigned int y;
         unsigned int z;
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr extent3d(
+        asc_stl_lib_detail_hierarchy_value_api constexpr extent3d(
             unsigned int x_value = 1, unsigned int y_value = 1, unsigned int z_value = 1) noexcept
             : x(x_value), y(y_value), z(z_value)
         {}
@@ -87,17 +87,17 @@
         // three-axis product cannot wrap. The axes are deliberately 32-bit to
         // halve device-side index arithmetic; a hypothetical product beyond
         // 2^64 is outside every supported launch configuration.
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr unsigned long long count() const noexcept
+        asc_stl_lib_detail_hierarchy_value_api constexpr unsigned long long count() const noexcept
         {
             const auto xy = static_cast<unsigned long long>(x) * y;
-            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(z == 0 || xy <= ~0ULL / z, "extent3d count overflow");
+            asc_stl_lib_detail_shared_precondition(z == 0 || xy <= ~0ULL / z, "extent3d count overflow");
             return xy * z;
         }
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr bool operator==(extent3d other) const noexcept
+        asc_stl_lib_detail_hierarchy_value_api constexpr bool operator==(extent3d other) const noexcept
         {
             return x == other.x && y == other.y && z == other.z;
         }
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr bool operator!=(extent3d other) const noexcept
+        asc_stl_lib_detail_hierarchy_value_api constexpr bool operator!=(extent3d other) const noexcept
         {
             return !(*this == other);
         }
@@ -107,21 +107,21 @@
     struct level_dimensions {
         extent3d extents;
     };
-    CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr level_dimensions<grid_level> grid_dims(extent3d value) noexcept
+    asc_stl_lib_detail_hierarchy_value_api constexpr level_dimensions<grid_level> grid_dims(extent3d value) noexcept
     {
         return {value};
     }
-    CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr level_dimensions<block_level> block_dims(extent3d value) noexcept
+    asc_stl_lib_detail_hierarchy_value_api constexpr level_dimensions<block_level> block_dims(extent3d value) noexcept
     {
         return {value};
     }
     template <unsigned int X, unsigned int Y = 1, unsigned int Z = 1>
-    CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr level_dimensions<grid_level> grid_dims() noexcept
+    asc_stl_lib_detail_hierarchy_value_api constexpr level_dimensions<grid_level> grid_dims() noexcept
     {
         return {{X, Y, Z}};
     }
     template <unsigned int X, unsigned int Y = 1, unsigned int Z = 1>
-    CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr level_dimensions<block_level> block_dims() noexcept
+    asc_stl_lib_detail_hierarchy_value_api constexpr level_dimensions<block_level> block_dims() noexcept
     {
         return {{X, Y, Z}};
     }
@@ -129,24 +129,24 @@
     struct simt_hierarchy {
         extent3d grid_extents;
         extent3d block_extents;
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr extent3d extents(grid_level) const noexcept
+        asc_stl_lib_detail_hierarchy_value_api constexpr extent3d extents(grid_level) const noexcept
         {
             return grid_extents;
         }
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr extent3d extents(block_level) const noexcept
+        asc_stl_lib_detail_hierarchy_value_api constexpr extent3d extents(block_level) const noexcept
         {
             return block_extents;
         }
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr unsigned long long count(grid_level) const noexcept
+        asc_stl_lib_detail_hierarchy_value_api constexpr unsigned long long count(grid_level) const noexcept
         {
             return grid_extents.count();
         }
-        CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr unsigned long long count(block_level) const noexcept
+        asc_stl_lib_detail_hierarchy_value_api constexpr unsigned long long count(block_level) const noexcept
         {
             return block_extents.count();
         }
     };
-    CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr simt_hierarchy make_hierarchy(
+    asc_stl_lib_detail_hierarchy_value_api constexpr simt_hierarchy make_hierarchy(
         level_dimensions<grid_level> grid_value, level_dimensions<block_level> block_value) noexcept
     {
         return {grid_value.extents, block_value.extents};
@@ -155,16 +155,16 @@
         extent3d grid;
         extent3d block;
     };
-    CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API constexpr launch_dimensions get_launch_dimensions(
+    asc_stl_lib_detail_hierarchy_value_api constexpr launch_dimensions get_launch_dimensions(
         simt_hierarchy hierarchy) noexcept
     {
         return {hierarchy.grid_extents, hierarchy.block_extents};
     }
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_DEVICE_API unsigned long long block_index() noexcept
     {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
         return static_cast<unsigned long long>(blockIdx.x);
 #else
         return static_cast<unsigned long long>(block_idx);
@@ -173,7 +173,7 @@
 
     CANN_ASC_STL_DEVICE_API unsigned long long block_count() noexcept
     {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
         // Same hardware launch-limit precondition as extent3d::count: the three
         // 32-bit axes cannot produce a wrapping 64-bit product on real grids.
         return static_cast<unsigned long long>(gridDim.x) * gridDim.y * gridDim.z;
@@ -182,7 +182,7 @@
 #endif
     }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_DEVICE_API extent3d thread_index_3d() noexcept
     {
         return {threadIdx.x, threadIdx.y, threadIdx.z};
@@ -253,7 +253,7 @@
     }
     }  // namespace detail
 
-#undef CANN_ASC_STL_DETAIL_HIERARCHY_VALUE_API
+#undef asc_stl_lib_detail_hierarchy_value_api
 
 }  // namespace asc
 

@@ -34,7 +34,7 @@ static_assert(::asc::std::endian::native == ::asc::std::endian::little);
 
 CANN_ASC_STL_API int check(int seed = 7)
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     // Include empty, full, alternating, and runs at either end of a byte.
     const unsigned patterns[] = {0, 255, 1, 2, 3, 127, 128, 129, 192, 254, 85, 170};
     for (unsigned offset = 0; offset < sizeof(patterns) / sizeof(*patterns); ++offset) {

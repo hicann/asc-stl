@@ -35,7 +35,7 @@ CANN_ASC_STL_API int check_comparison(int seed)
     if (!compare_views("a"sv, "b"sv) || !compare_views(u"a"sv, u"b"sv) || !compare_views(U"a"sv, U"b"sv) ||
         !compare_views(L"a"sv, L"b"sv))
         return 1;
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     if (!compare_views(u8"a"sv, u8"b"sv))
         return 2;
 #endif
@@ -45,7 +45,7 @@ CANN_ASC_STL_API int check_comparison(int seed)
     const s::wstring_view wide = L"\0Z"sv;
     if (wide.size() != 2 || wide.front() != 0 || wide[1] != L'Z' || wide.empty())
         return 7;
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     const s::u8string_view u8view = u8"A\0Z"sv;
     if (u8view.size() != 3 || u8view[1] != 0 || u8view.back() != u8'Z' || u8view == u8"A"sv)
         return 8;

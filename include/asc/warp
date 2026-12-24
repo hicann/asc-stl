@@ -40,7 +40,7 @@ public:
     {
         return lane_mask{0xffffffffU};
     }
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API static lane_mask all_active() noexcept
     {
         return lane_mask{detail::warp_active_mask()};
@@ -96,12 +96,12 @@ public:
     }
     CANN_ASC_STL_API constexpr lane_mask operator<<(int shift) const noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
+        asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         return lane_mask{value_ << shift};
     }
     CANN_ASC_STL_API constexpr lane_mask operator>>(int shift) const noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
+        asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         return lane_mask{value_ >> shift};
     }
     CANN_ASC_STL_API constexpr lane_mask& operator&=(lane_mask other) noexcept
@@ -121,13 +121,13 @@ public:
     }
     CANN_ASC_STL_API constexpr lane_mask& operator<<=(int shift) noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
+        asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         value_ <<= shift;
         return *this;
     }
     CANN_ASC_STL_API constexpr lane_mask& operator>>=(int shift) noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(shift >= 0 && shift < 32, "lane mask shift out of range");
+        asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         value_ >>= shift;
         return *this;
     }
@@ -142,7 +142,7 @@ struct warp_shuffle_result {
     bool valid;
 };
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 CANN_ASC_STL_SIMT_API lane_mask active_mask() noexcept
 {
     return lane_mask{detail::warp_active_mask()};
@@ -178,7 +178,7 @@ CANN_ASC_STL_SIMT_API bool __warp_match_all(T value, lane_mask participants) noe
     return __warp_match_any(value, participants) == (participants & active_mask());
 }
 
-#define CANN_ASC_STL_WARP_MATCH_OVERLOADS(type)                                                                    \
+#define asc_stl_lib_warp_match_overloads(type)                                                                     \
     CANN_ASC_STL_SIMT_API lane_mask warp_match_any(type value, lane_mask participants = lane_mask::all()) noexcept \
     {                                                                                                              \
         return __warp_match_any(value, participants);                                                              \
@@ -187,13 +187,13 @@ CANN_ASC_STL_SIMT_API bool __warp_match_all(T value, lane_mask participants) noe
     {                                                                                                              \
         return __warp_match_all(value, participants);                                                              \
     }
-CANN_ASC_STL_WARP_MATCH_OVERLOADS(bool)
-CANN_ASC_STL_WARP_MATCH_OVERLOADS(int)
-CANN_ASC_STL_WARP_MATCH_OVERLOADS(unsigned int)
-CANN_ASC_STL_WARP_MATCH_OVERLOADS(long long)
-CANN_ASC_STL_WARP_MATCH_OVERLOADS(unsigned long long)
-CANN_ASC_STL_WARP_MATCH_OVERLOADS(float)
-#undef CANN_ASC_STL_WARP_MATCH_OVERLOADS
+asc_stl_lib_warp_match_overloads(bool)
+asc_stl_lib_warp_match_overloads(int)
+asc_stl_lib_warp_match_overloads(unsigned int)
+asc_stl_lib_warp_match_overloads(long long)
+asc_stl_lib_warp_match_overloads(unsigned long long)
+asc_stl_lib_warp_match_overloads(float)
+#undef asc_stl_lib_warp_match_overloads
 
 template <int Width, class T>
 CANN_ASC_STL_SIMT_API bool __warp_shuffle_valid(int target, lane_mask participants) noexcept
@@ -239,7 +239,7 @@ CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_xor(T value, int xor
     return {detail::warp_shuffle_xor_value<Width>(value, in_range ? xor_mask : 0), valid};
 }
 
-#define CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(type)                                        \
+#define asc_stl_lib_warp_shuffle_overloads(type)                                         \
     template <int Width = 32>                                                            \
     CANN_ASC_STL_SIMT_API warp_shuffle_result<type> warp_shuffle_idx(                    \
         type value, int source_lane, lane_mask participants = lane_mask::all()) noexcept \
@@ -264,14 +264,14 @@ CANN_ASC_STL_SIMT_API warp_shuffle_result<T> __warp_shuffle_xor(T value, int xor
     {                                                                                    \
         return __warp_shuffle_xor<Width>(value, xor_mask, participants);                 \
     }
-CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(int)
-CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(unsigned int)
-CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(long long)
-CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(unsigned long long)
-CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(float)
-#undef CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS
+asc_stl_lib_warp_shuffle_overloads(int)
+asc_stl_lib_warp_shuffle_overloads(unsigned int)
+asc_stl_lib_warp_shuffle_overloads(long long)
+asc_stl_lib_warp_shuffle_overloads(unsigned long long)
+asc_stl_lib_warp_shuffle_overloads(float)
+#undef asc_stl_lib_warp_shuffle_overloads
 
-#define CANN_ASC_STL_WARP_REDUCE_OVERLOADS(type)                    \
+#define asc_stl_lib_warp_reduce_overloads(type)                     \
     CANN_ASC_STL_SIMT_API type warp_reduce_add(type value) noexcept \
     {                                                               \
         return detail::warp_reduce_add_value(value);                \
@@ -284,10 +284,10 @@ CANN_ASC_STL_WARP_SHUFFLE_OVERLOADS(float)
     {                                                               \
         return detail::warp_reduce_max_value(value);                \
     }
-CANN_ASC_STL_WARP_REDUCE_OVERLOADS(int)
-CANN_ASC_STL_WARP_REDUCE_OVERLOADS(unsigned int)
-CANN_ASC_STL_WARP_REDUCE_OVERLOADS(float)
-#undef CANN_ASC_STL_WARP_REDUCE_OVERLOADS
+asc_stl_lib_warp_reduce_overloads(int)
+asc_stl_lib_warp_reduce_overloads(unsigned int)
+asc_stl_lib_warp_reduce_overloads(float)
+#undef asc_stl_lib_warp_reduce_overloads
 #endif
 }  // namespace asc
 

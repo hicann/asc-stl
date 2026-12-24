@@ -31,7 +31,7 @@
 #include <asc/std/cstddef>
 #include <asc/std/cstdint>
 #include <asc/std/optional>
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(asc_stl_lib_experimental_enable_acl) && \
+#if !asc_stl_lib_detail_device_compilation() && defined(asc_stl_lib_experimental_enable_acl) && \
     asc_stl_lib_experimental_enable_acl
 #include <acl/acl.h>
 #endif
@@ -45,7 +45,7 @@ struct allocation_range {
     asc::std::size_t size_bytes = 0;
 };
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 
 struct pointer_attributes {
     pointer_attributes() noexcept = default;

@@ -107,11 +107,11 @@ template <class Tp>
 struct __extents_dynamic_array<Tp, 0> {
     CANN_ASC_STL_API constexpr Tp& operator[](size_t /*index*/)  // NOLINT(readability/casting)
     {
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_unreachable();
     }
     CANN_ASC_STL_API constexpr const Tp& operator[](size_t /*index*/) const
     {
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_unreachable();
     }
 };
 
@@ -193,7 +193,7 @@ public:
                     // Without this check an out-of-bounds extent would only surface later, e.g.
                     // mdspan<int, extents<int, 10>> m(new int[N], span<int, 1>(&N));
                     // allocation and length look matching, but m still believes its range is 10, not N.
-                    CANN_ASC_STL_DETAIL_ASSERT(static_cast<TDynamic>(vals[index]) == static_cast<TDynamic>(static_val),
+                    asc_stl_lib_detail_assert(static_cast<TDynamic>(vals[index]) == static_cast<TDynamic>(static_val),
                         "extents construction: mismatch of provided arguments with static extents.");
                 }
             }
@@ -223,7 +223,7 @@ public:
                 // Without this check an out-of-bounds extent would only surface later, e.g.
                 // mdspan<int, extents<int, 10>> m(new int[5], 5);
                 // the right-hand construction looks correct, but m still believes its range is 10, not 5.
-                CANN_ASC_STL_DETAIL_ASSERT(all_values[index] == static_cast<TDynamic>(static_val),
+                asc_stl_lib_detail_assert(all_values[index] == static_cast<TDynamic>(static_val),
                     "extents construction: mismatch of provided arguments with static extents.");
             }
         }
@@ -233,7 +233,7 @@ public:
     CANN_ASC_STL_API static constexpr TStatic __static_value(size_t index) noexcept
     {
         if constexpr (__size_ > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(index < __size_, "extents access: index must be less than rank");
+            asc_stl_lib_detail_assert(index < __size_, "extents access: index must be less than rank");
         }
         return __static_values::__get(index);
     }
@@ -241,7 +241,7 @@ public:
     CANN_ASC_STL_API constexpr TDynamic __value(size_t index) const
     {
         if constexpr (__size_ > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(index < __size_, "extents access: index must be less than rank");
+            asc_stl_lib_detail_assert(index < __size_, "extents access: index must be less than rank");
         }
         TStatic static_val = __static_values::__get(index);
         return static_val == DynTag ? (*static_cast<const __dynamic_values*>(this))[__dynamic_idx_map::__get(index)] :
@@ -251,7 +251,7 @@ public:
     CANN_ASC_STL_API constexpr TDynamic operator[](size_t index) const
     {
         if constexpr (__size_ > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(index < __size_, "extents access: index must be less than rank");
+            asc_stl_lib_detail_assert(index < __size_, "extents access: index must be less than rank");
         }
         return __value(index);
     }
@@ -358,7 +358,7 @@ public:
     {
         // Without the check an out-of-bounds extent would only surface later, e.g.
         // mdspan m(ptr, dextents<char, 1>(200u)) would give m a dimension of -56.
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__are_representable_as<index_type>(dynvals...),
+        asc_stl_lib_detail_assert(__mdspan_detail::__are_representable_as<index_type>(dynvals...),
             "extents ctor: arguments must be representable as index_type and nonnegative");
     }
 
@@ -386,7 +386,7 @@ public:
         // Without the check an out-of-bounds extent would only surface later, e.g.
         // array a{200u}; mdspan<int, dextents<char, 1>> m(ptr, extents(span<unsigned, 1>(a)))
         // would give m a dimension of -56.
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__are_representable_as<index_type>(exts),
+        asc_stl_lib_detail_assert(__mdspan_detail::__are_representable_as<index_type>(exts),
             "extents ctor: arguments must be representable as index_type and nonnegative");
     }
 
@@ -395,7 +395,7 @@ public:
             int> = 0>
     CANN_ASC_STL_API explicit constexpr extents(span<OtherIndexType, Size> exts) noexcept : __storage_base(exts)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__are_representable_as<index_type>(exts),
+        asc_stl_lib_detail_assert(__mdspan_detail::__are_representable_as<index_type>(exts),
             "extents ctor: arguments must be representable as index_type and nonnegative");
     }
 
@@ -411,7 +411,7 @@ private:
                 return __storage_base{static_cast<index_type>(dynamic_values)...};
             } else {
                 static_assert(DynCount == __rank_dynamic_, "Constructor of invalid extents passed to extent::extent");
-                CANN_ASC_STL_DETAIL_UNREACHABLE();
+                asc_stl_lib_detail_unreachable();
             }
         } else {  // Idx < __rank_
             if constexpr (static_extent(Idx) == dynamic_extent) {
@@ -432,13 +432,13 @@ private:
     {
         if constexpr (rank() != 0) {
             for (size_t r = 0; r != rank(); ++r) {
-                CANN_ASC_STL_DETAIL_ASSERT(::asc::std::in_range<index_type>(other.extent(r)),
+                asc_stl_lib_detail_assert(::asc::std::in_range<index_type>(other.extent(r)),
                     "extents ctor: arguments must be representable as index_type and nonnegative");
 
                 // Without the check an out-of-bounds extent would only surface later, e.g.
                 // mdspan<int, extents<int, 10>> m = mdspan<int, dextents<int, 1>>(new int[5], 5);
                 // the right-hand construction is correct, but m still believes its range is 10, not 5.
-                CANN_ASC_STL_DETAIL_ASSERT((__storage_base::__static_value(r) == dynamic_extent) ||
+                asc_stl_lib_detail_assert((__storage_base::__static_value(r) == dynamic_extent) ||
                         (static_cast<index_type>(other.extent(r)) ==
                             static_cast<index_type>(__storage_base::__static_value(r))),
                     "extents construction: mismatch of provided arguments with static extents.");
@@ -502,14 +502,14 @@ public:
         }
     }
 
-#if CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#if asc_stl_lib_detail_std_ver <= 2017
     template <class OtherIndexType, size_t... OtherExtents>
     CANN_ASC_STL_API friend constexpr bool operator!=(
         const extents& left, const extents<OtherIndexType, OtherExtents...>& right) noexcept
     {
         return !(left == right);
     }
-#endif  // CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#endif  // asc_stl_lib_detail_std_ver <= 2017
 };
 
 // Deduction helper that avoids nvcc-style type-conversion issues.
@@ -519,7 +519,7 @@ struct __to_dynamic_extent {
 };
 
 template <class... IndexTypes>
-CANN_ASC_STL_HOST_DEVICE extents(IndexTypes...) -> extents<size_t, __to_dynamic_extent::template value<IndexTypes>...>;
+asc_stl_lib_host_device extents(IndexTypes...) -> extents<size_t, __to_dynamic_extent::template value<IndexTypes>...>;
 
 namespace __mdspan_detail {
 

@@ -37,11 +37,17 @@ static_assert(Aligned::align == 16 && Aligned{32}.value == 32 && Size(Aligned{0}
 static_assert(std::is_same_v<decltype(Aligned::value), Size>);
 static_assert(!std::is_convertible_v<Size, Aligned> && std::is_convertible_v<Aligned, Size>);
 
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
 template <Size N, Size = Aligned{N}.value>
-constexpr bool valid_aligned_bytes(int) { return true; }
+constexpr bool valid_aligned_bytes(int)
+{
+    return true;
+}
 template <Size>
-constexpr bool valid_aligned_bytes(...) { return false; }
+constexpr bool valid_aligned_bytes(...)
+{
+    return false;
+}
 static_assert(valid_aligned_bytes<0>(0) && valid_aligned_bytes<32>(0) && !valid_aligned_bytes<15>(0));
 #endif
 

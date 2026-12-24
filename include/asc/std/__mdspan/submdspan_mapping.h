@@ -182,7 +182,7 @@ struct __subextents_impl {
     template <class Extents, class... Slices>
     CANN_ASC_STL_API constexpr auto operator()(const Extents& source, Slices... slices) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             ::asc::std::__valid_submdspan_slices(::asc::std::index_sequence_for<Slices...>{}, source, slices...),
             "submdspan: invalid index, range, or stride");
         const auto filtered_indices =
@@ -239,7 +239,7 @@ struct submdspan_mapping_result {
     static_assert(__mdspan_detail::__layout_mapping_req<Mapping>,
         "[mdspan.submdspan.submdspan.mapping.result] shall meet the layout mapping requirements");
 
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS Mapping mapping{};
+    asc_stl_lib_no_unique_address Mapping mapping{};
     size_t offset{};
 };
 

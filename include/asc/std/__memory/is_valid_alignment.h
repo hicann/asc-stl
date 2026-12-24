@@ -36,7 +36,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // single entry point avoids a same-signature overload pair and keeps one
 // judgement source for every caller.
 template <class T = void>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool __is_valid_alignment(__SIZE_TYPE__ alignment) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __is_valid_alignment(__SIZE_TYPE__ alignment) noexcept
 {
     if constexpr (is_void_v<T>) {
         return alignment != 0 && (alignment & (alignment - 1)) == 0;

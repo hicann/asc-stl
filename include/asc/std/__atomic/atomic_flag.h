@@ -37,7 +37,7 @@ public:
     atomic_flag(const atomic_flag&) = delete;
     atomic_flag& operator=(const atomic_flag&) = delete;
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API atomic_flag() noexcept = default;
 
     CANN_ASC_STL_SIMT_API bool test(memory_order order = memory_order_seq_cst) const noexcept
@@ -56,7 +56,7 @@ public:
         ::asc::detail::atomic_validate_store(order);
         (void)::asc::detail::atomic_ordered_exchange(&value_, 0U, order);
     }
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
     atomic_flag() noexcept = default;
 
     bool test(memory_order order = memory_order_seq_cst) const noexcept

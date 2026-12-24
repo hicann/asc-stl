@@ -32,10 +32,10 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool is_constant_evaluated() noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_constant_evaluated() noexcept
 {
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_CONSTANT_EVALUATED)
-    return CANN_ASC_STL_DETAIL_BUILTIN_IS_CONSTANT_EVALUATED();
+#if defined(asc_stl_lib_detail_builtin_is_constant_evaluated)
+    return asc_stl_lib_detail_builtin_is_constant_evaluated();
 #else
     return false;
 #endif
@@ -44,10 +44,10 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool is_constant_evaluated() n
 // Conservative variant for call sites where assuming constant evaluation is the
 // safe default: when the compiler has no way to tell, assume we are in a
 // constant-evaluated context.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool __default_is_constant_evaluated() noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __default_is_constant_evaluated() noexcept
 {
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_CONSTANT_EVALUATED)
-    return CANN_ASC_STL_DETAIL_BUILTIN_IS_CONSTANT_EVALUATED();
+#if defined(asc_stl_lib_detail_builtin_is_constant_evaluated)
+    return asc_stl_lib_detail_builtin_is_constant_evaluated();
 #else
     return true;
 #endif

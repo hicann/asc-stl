@@ -54,7 +54,7 @@ int main()
     if (!lookup(0.0f, -0.0f) || !lookup(0.0, -0.0) || !lookup(0.0L, -0.0L) || !lookup(2.0L, -2.0L) ||
         !lookup(2.0, -2.0) || !lookup(2.0f, -2.0f))
         return 2;
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
     if (!lookup<__int128_t>(3, -7) || !lookup<__uint128_t>(0, ~__uint128_t{0}))
         return 3;
 #endif

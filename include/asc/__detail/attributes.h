@@ -18,28 +18,28 @@
 #define asc_stl_lib_guard_detail_attributes_h
 
 #if defined(__has_attribute)
-#define CANN_ASC_STL_DETAIL_HAS_ATTRIBUTE(attribute) __has_attribute(attribute)
+#define asc_stl_lib_detail_has_attribute(attribute) __has_attribute(attribute)
 #else
-#define CANN_ASC_STL_DETAIL_HAS_ATTRIBUTE(attribute) 0
+#define asc_stl_lib_detail_has_attribute(attribute) 0
 #endif
 
 #if defined(__has_cpp_attribute)
-#define CANN_ASC_STL_DETAIL_HAS_CPP_ATTRIBUTE(attribute) __has_cpp_attribute(attribute)
+#define asc_stl_lib_detail_has_cpp_attribute(attribute) __has_cpp_attribute(attribute)
 #else
-#define CANN_ASC_STL_DETAIL_HAS_CPP_ATTRIBUTE(attribute) 0
+#define asc_stl_lib_detail_has_cpp_attribute(attribute) 0
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_CPP_ATTRIBUTE(nodiscard)
-#define CANN_ASC_STL_NODISCARD [[nodiscard]]
+#if asc_stl_lib_detail_has_cpp_attribute(nodiscard)
+#define asc_stl_lib_nodiscard [[nodiscard]]
 #else
-#define CANN_ASC_STL_NODISCARD
+#define asc_stl_lib_nodiscard
 #endif
 
 #if ((defined(_MSVC_LANG) && _MSVC_LANG >= 202002L) || (!defined(_MSVC_LANG) && __cplusplus >= 202002L)) && \
-    CANN_ASC_STL_DETAIL_HAS_CPP_ATTRIBUTE(no_unique_address)
-#define CANN_ASC_STL_NO_UNIQUE_ADDRESS [[no_unique_address]]
+    asc_stl_lib_detail_has_cpp_attribute(no_unique_address)
+#define asc_stl_lib_no_unique_address [[no_unique_address]]
 #else
-#define CANN_ASC_STL_NO_UNIQUE_ADDRESS
+#define asc_stl_lib_no_unique_address
 #endif
 
 // CCE and the pure-SIMT wrapper frontend reject (or mis-codegen) the
@@ -49,21 +49,21 @@
 // reinstating the attribute on device compilers; only host compilers keep
 // the annotation.
 #if defined(__CCE__) || defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_NORETURN
+#define asc_stl_lib_noreturn
 #else
-#define CANN_ASC_STL_NORETURN [[noreturn]]
+#define asc_stl_lib_noreturn [[noreturn]]
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_ATTRIBUTE(always_inline)
-#define CANN_ASC_STL_DETAIL_FORCE_INLINE __attribute__((always_inline))
+#if asc_stl_lib_detail_has_attribute(always_inline)
+#define asc_stl_lib_detail_force_inline __attribute__((always_inline))
 #else
-#define CANN_ASC_STL_DETAIL_FORCE_INLINE
+#define asc_stl_lib_detail_force_inline
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_ATTRIBUTE(noinline)
-#define CANN_ASC_STL_DETAIL_NO_INLINE __attribute__((noinline))
+#if asc_stl_lib_detail_has_attribute(noinline)
+#define asc_stl_lib_detail_no_inline __attribute__((noinline))
 #else
-#define CANN_ASC_STL_DETAIL_NO_INLINE
+#define asc_stl_lib_detail_no_inline
 #endif
 
 #endif  // asc_stl_lib_guard_detail_attributes_h

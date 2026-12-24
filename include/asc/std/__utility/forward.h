@@ -34,14 +34,14 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T&& forward(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& forward(  // NOLINT(build/include_what_you_use)
     remove_reference_t<T>& value) noexcept
 {
     return static_cast<T&&>(value);
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T&& forward(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& forward(  // NOLINT(build/include_what_you_use)
     remove_reference_t<T>&& value) noexcept
 {
     static_assert(!is_lvalue_reference_v<T>, "cannot forward an rvalue as an lvalue");

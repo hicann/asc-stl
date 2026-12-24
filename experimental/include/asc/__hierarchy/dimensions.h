@@ -35,17 +35,17 @@ struct extent3d {
     unsigned int y = 1;
     unsigned int z = 1;
 
-    CANN_ASC_STL_HOST_DEVICE constexpr bool operator==(extent3d other) const noexcept
+    asc_stl_lib_host_device constexpr bool operator==(extent3d other) const noexcept
     {
         return x == other.x && y == other.y && z == other.z;
     }
 
-    CANN_ASC_STL_HOST_DEVICE constexpr bool operator!=(extent3d other) const noexcept
+    asc_stl_lib_host_device constexpr bool operator!=(extent3d other) const noexcept
     {
         return !(*this == other);
     }
 
-    [[nodiscard]] CANN_ASC_STL_HOST_DEVICE constexpr bool try_count(unsigned long long& output) const noexcept
+    [[nodiscard]] asc_stl_lib_host_device constexpr bool try_count(unsigned long long& output) const noexcept
     {
         if (x == 0 || y == 0 || z == 0) {
             output = 0;
@@ -66,12 +66,12 @@ struct index3d {
     unsigned int y = 0;
     unsigned int z = 0;
 
-    CANN_ASC_STL_HOST_DEVICE constexpr bool operator==(index3d other) const noexcept
+    asc_stl_lib_host_device constexpr bool operator==(index3d other) const noexcept
     {
         return x == other.x && y == other.y && z == other.z;
     }
 
-    CANN_ASC_STL_HOST_DEVICE constexpr bool operator!=(index3d other) const noexcept
+    asc_stl_lib_host_device constexpr bool operator!=(index3d other) const noexcept
     {
         return !(*this == other);
     }

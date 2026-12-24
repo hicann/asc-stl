@@ -34,7 +34,7 @@ namespace asc {
 
 struct always_false {
     template <class... Args>
-    CANN_ASC_STL_HOST_DEVICE constexpr bool operator()(Args&&...) const noexcept
+    asc_stl_lib_host_device constexpr bool operator()(Args&&...) const noexcept
     {
         return false;
     }
@@ -42,7 +42,7 @@ struct always_false {
 
 struct always_true {
     template <class... Args>
-    CANN_ASC_STL_HOST_DEVICE constexpr bool operator()(Args&&...) const noexcept
+    asc_stl_lib_host_device constexpr bool operator()(Args&&...) const noexcept
     {
         return true;
     }
@@ -55,7 +55,7 @@ using comparison_t = decltype(static_cast<bool>(asc::std::declval<const asc::std
     asc::std::declval<const asc::std::conditional_t<Maximum, R, L>&>()));
 
 template <bool Maximum, class L, class R>
-CANN_ASC_STL_HOST_DEVICE constexpr bool take_right(const L& left, const R& right) noexcept(
+asc_stl_lib_host_device constexpr bool take_right(const L& left, const R& right) noexcept(
     noexcept(static_cast<bool>(asc::std::declval<const asc::std::conditional_t<Maximum, L, R>&>() <
         asc::std::declval<const asc::std::conditional_t<Maximum, R, L>&>())))
 {
@@ -71,7 +71,7 @@ struct extremum {};
 
 template <class T, bool Maximum>
 struct extremum<T, Maximum, asc::std::void_t<comparison_t<Maximum, T, T>, decltype(T(asc::std::declval<const T&>()))>> {
-    CANN_ASC_STL_HOST_DEVICE constexpr T operator()(const T& left, const T& right) const
+    asc_stl_lib_host_device constexpr T operator()(const T& left, const T& right) const
         noexcept(noexcept(take_right<Maximum>(left, right)) && noexcept(T(left)))
     {
         return take_right<Maximum>(left, right) ? T(right) : T(left);
@@ -90,7 +90,7 @@ struct extremum<void, Maximum, void> {
                 !asc::std::is_array_v<asc::std::remove_reference_t<R>> && asc::std::is_constructible_v<Result, L&&> &&
                 asc::std::is_constructible_v<Result, R&&>,
             int> = 0>
-    CANN_ASC_STL_HOST_DEVICE constexpr Result operator()(L&& left, R&& right) const
+    asc_stl_lib_host_device constexpr Result operator()(L&& left, R&& right) const
         noexcept(noexcept(take_right<Maximum>(left, right)) && noexcept(Result(static_cast<L&&>(left))) &&
             noexcept(Result(static_cast<R&&>(right))))
     {
@@ -119,14 +119,14 @@ public:
         asc::std::enable_if_t<
             !asc::std::is_same_v<asc::std::decay_t<U>, equal_to_value> && asc::std::is_constructible_v<T, U&&>, int> =
             0>
-    CANN_ASC_STL_HOST_DEVICE constexpr explicit equal_to_value(U&& value) noexcept(
+    asc_stl_lib_host_device constexpr explicit equal_to_value(U&& value) noexcept(
         asc::std::is_nothrow_constructible_v<T, U&&>)
         : value_(static_cast<U&&>(value))
     {}
 
     template <class U,
         class = decltype(static_cast<bool>(asc::std::declval<const U&>() == asc::std::declval<const T&>()))>
-    CANN_ASC_STL_HOST_DEVICE constexpr bool operator()(const U& input) const
+    asc_stl_lib_host_device constexpr bool operator()(const U& input) const
         noexcept(noexcept(static_cast<bool>(input == value_)))
     {
         return static_cast<bool>(input == value_);
@@ -143,7 +143,7 @@ inline constexpr bool is_equal_to_value<equal_to_value<T>> = true;
 }  // namespace detail
 
 template <class T, asc::std::enable_if_t<!detail::is_equal_to_value<asc::std::decay_t<T>>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE equal_to_value(T&&) -> equal_to_value<asc::std::decay_t<T>>;
+asc_stl_lib_host_device equal_to_value(T&&) -> equal_to_value<asc::std::decay_t<T>>;
 
 }  // namespace asc
 

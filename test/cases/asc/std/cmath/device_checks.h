@@ -31,49 +31,91 @@ struct math_outputs {
 };
 
 template <class T>
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool extended_math(
+struct extended_math_inputs {
+    T zero;
+    T one;
+    T two;
+    unsigned one_bits;
+    unsigned two_bits;
+
+    CANN_ASC_STL_API static T from_bits(unsigned pattern)
+    {
+        using storage = ::asc::std::__fp_storage_of_t<T>;
+        return ::asc::std::__fp_from_storage<T>(static_cast<storage>(pattern));
+    }
+    CANN_ASC_STL_API static auto bits(T value)
+    {
+        return ::asc::std::__fp_get_storage(value);
+    }
+
+    CANN_ASC_STL_API bool powers() const
+    {
+        namespace s = ::asc::std;
+        if (bits(s::sqrt(one)) != one_bits || bits(s::cbrt(one)) != one_bits || bits(s::fabs(one)) != one_bits ||
+            bits(s::exp(zero)) != one_bits || bits(s::exp2(one)) != two_bits || bits(s::expm1(zero)) != 0 ||
+            bits(s::pow(two, one)) != two_bits || bits(s::erf(zero)) != 0 || bits(s::erfc(zero)) != one_bits ||
+            bits(s::lgamma(one)) != 0 || bits(s::tgamma(one)) != one_bits)
+            return false;
+        return true;
+    }
+
+    CANN_ASC_STL_API bool trigonometry() const
+    {
+        namespace s = ::asc::std;
+        if (bits(s::sin(zero)) != 0 || bits(s::cos(zero)) != one_bits || bits(s::tan(zero)) != 0 ||
+            bits(s::asin(zero)) != 0 || bits(s::atan(zero)) != 0 || bits(s::acos(one)) != 0 ||
+            bits(s::atan2(zero, one)) != 0 || bits(s::sinh(zero)) != 0 || bits(s::cosh(zero)) != one_bits ||
+            bits(s::tanh(zero)) != 0 || bits(s::asinh(zero)) != 0 || bits(s::acosh(one)) != 0 ||
+            bits(s::atanh(zero)) != 0)
+            return false;
+        return true;
+    }
+
+    CANN_ASC_STL_API bool logs_and_rounding() const
+    {
+        namespace s = ::asc::std;
+        if (bits(s::log(one)) != 0 || bits(s::log10(one)) != 0 || bits(s::log2(two)) != one_bits ||
+            bits(s::log1p(zero)) != 0 || bits(s::logb(two)) != one_bits || s::ilogb(two) != 1)
+            return false;
+        if (bits(s::ceil(one)) != one_bits || bits(s::floor(one)) != one_bits || bits(s::round(one)) != one_bits ||
+            bits(s::trunc(one)) != one_bits || bits(s::rint(one)) != one_bits || bits(s::nearbyint(one)) != one_bits ||
+            s::lrint(one) != 1 || s::llrint(one) != 1 || s::lround(one) != 1 || s::llround(one) != 1)
+            return false;
+        return true;
+    }
+
+    CANN_ASC_STL_API bool decomposition(math_outputs& results) const
+    {
+        namespace s = ::asc::std;
+        int& exponent = results.exponent;
+        int& quotient = results.quotient;
+        exponent = 0;
+        quotient = 0;
+        if (bits(s::frexp(two, &exponent)) != 2 * one_bits - two_bits || exponent != 2 ||
+            bits(s::ldexp(one, 1)) != two_bits || bits(s::scalbn(one, 1)) != two_bits ||
+            bits(s::scalbln(one, 1L)) != two_bits || bits(s::hypot(one, zero)) != one_bits ||
+            bits(s::hypot(one, zero, zero)) != one_bits || bits(s::fdim(two, one)) != one_bits ||
+            bits(s::fma(one, one, one)) != two_bits || bits(s::fmin(one, two)) != one_bits ||
+            bits(s::fmax(one, two)) != two_bits || bits(s::fmod(two, one)) != 0 || bits(s::remainder(two, one)) != 0 ||
+            bits(s::remquo(two, one, &quotient)) != 0 || (quotient & 7) != 2 ||
+            bits(s::copysign(zero, from_bits(0x8000U))) != 0x8000U || bits(s::nextafter(one, two)) != one_bits + 1)
+            return false;
+        return true;
+    }
+};
+
+template <class T>
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool extended_math(
     unsigned one_bits, unsigned two_bits, unsigned seed, math_outputs& results)
 {
-    namespace s = ::asc::std;
-    using storage = s::__fp_storage_of_t<T>;
-    const auto from_bits = [](unsigned bits) { return s::__fp_from_storage<T>(static_cast<storage>(bits)); };
-    const auto bits = [](T value) { return s::__fp_get_storage(value); };
-    const T zero = from_bits(0), one = from_bits(one_bits + seed - 7), two = from_bits(two_bits);
-    if (bits(s::sqrt(one)) != one_bits || bits(s::cbrt(one)) != one_bits || bits(s::fabs(one)) != one_bits ||
-        bits(s::exp(zero)) != one_bits || bits(s::exp2(one)) != two_bits || bits(s::expm1(zero)) != 0 ||
-        bits(s::pow(two, one)) != two_bits || bits(s::erf(zero)) != 0 || bits(s::erfc(zero)) != one_bits ||
-        bits(s::lgamma(one)) != 0 || bits(s::tgamma(one)) != one_bits)
-        return false;
-    if (bits(s::sin(zero)) != 0 || bits(s::cos(zero)) != one_bits || bits(s::tan(zero)) != 0 ||
-        bits(s::asin(zero)) != 0 || bits(s::atan(zero)) != 0 || bits(s::acos(one)) != 0 ||
-        bits(s::atan2(zero, one)) != 0 || bits(s::sinh(zero)) != 0 || bits(s::cosh(zero)) != one_bits ||
-        bits(s::tanh(zero)) != 0 || bits(s::asinh(zero)) != 0 || bits(s::acosh(one)) != 0 || bits(s::atanh(zero)) != 0)
-        return false;
-    if (bits(s::log(one)) != 0 || bits(s::log10(one)) != 0 || bits(s::log2(two)) != one_bits ||
-        bits(s::log1p(zero)) != 0 || bits(s::logb(two)) != one_bits || s::ilogb(two) != 1)
-        return false;
-    if (bits(s::ceil(one)) != one_bits || bits(s::floor(one)) != one_bits || bits(s::round(one)) != one_bits ||
-        bits(s::trunc(one)) != one_bits || bits(s::rint(one)) != one_bits || bits(s::nearbyint(one)) != one_bits ||
-        s::lrint(one) != 1 || s::llrint(one) != 1 || s::lround(one) != 1 || s::llround(one) != 1)
-        return false;
-    int& exponent = results.exponent;
-    int& quotient = results.quotient;
-    exponent = 0;
-    quotient = 0;
-    if (bits(s::frexp(two, &exponent)) != 2 * one_bits - two_bits || exponent != 2 ||
-        bits(s::ldexp(one, 1)) != two_bits || bits(s::scalbn(one, 1)) != two_bits ||
-        bits(s::scalbln(one, 1L)) != two_bits || bits(s::hypot(one, zero)) != one_bits ||
-        bits(s::hypot(one, zero, zero)) != one_bits || bits(s::fdim(two, one)) != one_bits ||
-        bits(s::fma(one, one, one)) != two_bits || bits(s::fmin(one, two)) != one_bits ||
-        bits(s::fmax(one, two)) != two_bits || bits(s::fmod(two, one)) != 0 || bits(s::remainder(two, one)) != 0 ||
-        bits(s::remquo(two, one, &quotient)) != 0 || (quotient & 7) != 2 ||
-        bits(s::copysign(zero, from_bits(0x8000U))) != 0x8000U || bits(s::nextafter(one, two)) != one_bits + 1)
-        return false;
-    return true;
+    using inputs = extended_math_inputs<T>;
+    const inputs values{
+        inputs::from_bits(0), inputs::from_bits(one_bits + seed - 7), inputs::from_bits(two_bits), one_bits, two_bits};
+    return values.powers() && values.trigonometry() && values.logs_and_rounding() && values.decomposition(results);
 }
 
 template <class T, unsigned ExponentBits, unsigned FractionBits>
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool fp8_classification(unsigned seed, unsigned first, unsigned stride)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool fp8_classification(unsigned seed, unsigned first, unsigned stride)
 {
     namespace s = ::asc::std;
     for (unsigned i = first; i < 256; i += stride) {
@@ -104,14 +146,14 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool fp8_classification(unsigned 
     return true;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool atan2_axis(float x, unsigned upper, unsigned lower)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool atan2_axis(float x, unsigned upper, unsigned lower)
 {
     namespace s = ::asc::std;
     return s::bit_cast<unsigned>(s::atan2(0.0F, x)) == upper && s::bit_cast<unsigned>(s::atan2(-0.0F, x)) == lower &&
         s::bit_cast<unsigned>(s::atan2f(0.0F, x)) == upper && s::bit_cast<unsigned>(s::atan2f(-0.0F, x)) == lower;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool atan2_vertical(float y, unsigned expected)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool atan2_vertical(float y, unsigned expected)
 {
     namespace s = ::asc::std;
     return s::bit_cast<unsigned>(s::atan2(y, 0.0F)) == expected &&
@@ -145,7 +187,20 @@ CANN_ASC_STL_API int check_atan2_axis(float one)
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int elementary(float one)
+CANN_ASC_STL_API int check_transcendentals(float one, float zero)
+{
+    namespace s = ::asc::std;
+    if (s::sin(zero) != 0 || s::cos(zero) != 1 || s::tan(zero) != 0 || s::atan(zero) != 0 || s::asin(zero) != 0 ||
+        s::acos(one) != 0 || s::atan2(zero, one) != 0 || s::sinh(zero) != 0 || s::cosh(zero) != 1 ||
+        s::tanh(zero) != 0 || s::asinh(zero) != 0 || s::acosh(one) != 0 || s::atanh(zero) != 0)
+        return 3;
+    if (s::erf(zero) != 0 || s::erfc(zero) != 1 || !(s::fabs(s::tgamma(3 * one) - 2.0F) <= 0.00001F) ||
+        !(s::fabs(s::lgamma(one)) <= 0.00001F))
+        return 4;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int elementary(float one)
 {
     namespace s = ::asc::std;
     const float zero = one - 1;
@@ -158,34 +213,21 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int elementary(float one)
         s::log10(one) != 0 || s::log2(one) != 0 || s::logb(one) != 0 || s::ilogb(one) != 0 ||
         s::pow(2.0F, 3 * one) != 8)
         return 2;
-    if (s::sin(zero) != 0 || s::cos(zero) != 1 || s::tan(zero) != 0 || s::atan(zero) != 0 || s::asin(zero) != 0 ||
-        s::acos(one) != 0 || s::atan2(zero, one) != 0 || s::sinh(zero) != 0 || s::cosh(zero) != 1 ||
-        s::tanh(zero) != 0 || s::asinh(zero) != 0 || s::acosh(one) != 0 || s::atanh(zero) != 0)
-        return 3;
-    if (s::erf(zero) != 0 || s::erfc(zero) != 1 || !(s::fabs(s::tgamma(3 * one) - 2.0F) <= 0.00001F) ||
-        !(s::fabs(s::lgamma(one)) <= 0.00001F))
-        return 4;
-    return 0;
+    return check_transcendentals(one, zero);
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int split_and_round(float one, math_outputs& results)
+CANN_ASC_STL_API int check_rounding(float x)
 {
     namespace s = ::asc::std;
-    const float x = -one - 0.5F;
     if (s::round(x) != -2 || s::trunc(x) != -1 || s::floor(x) != -2 || s::ceil(x) != -1 || s::rint(x) != -2 ||
         s::nearbyint(x) != -2 || s::lrint(x) != -2 || s::llrint(x) != -2 || s::lround(x) != -2 || s::llround(x) != -2)
         return 5;
-    int& exponent = results.exponent;
-    int& quotient = results.quotient;
-    exponent = 0;
-    quotient = 0;
-    float& integral = results.integral;
-    integral = 0;
-    if (s::frexp(x, &exponent) != -0.75F || exponent != 1 || s::modf(x, &integral) != -0.5F || integral != -1 ||
-        s::scalbn(x, 2) != -6 || s::scalbln(x, -1) != -0.75F || s::ldexp(one, -2) != 0.25F ||
-        s::fmod(7 * one, 2.0F) != 1 || s::remainder(7 * one, 2.0F) != -1 || s::remquo(7 * one, 2.0F, &quotient) != -1 ||
-        (quotient & 7) != 4)
-        return 6;
+    return 0;
+}
+
+CANN_ASC_STL_API int check_remainders(float one, int& quotient)
+{
+    namespace s = ::asc::std;
     // Exact division, both directions of a tie, sign handling and subnormal remainders.
     if (s::remquof(2 * one, -one, &quotient) != 0 || quotient != -2 || s::remquof(5 * one, 2.0F, &quotient) != 1 ||
         quotient != 2 || s::remquof(-7 * one, 2.0F, &quotient) != 1 || quotient != -4 ||
@@ -193,6 +235,12 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int split_and_round(float one, ma
         s::bit_cast<unsigned>(s::remquof(s::bit_cast<float>(5U), s::bit_cast<float>(2U), &quotient)) != 1 ||
         quotient != 2 || s::remquof(0x1p120F, one, &quotient) != 0 || quotient % 8 != 0)
         return 15;
+    return 0;
+}
+
+CANN_ASC_STL_API int check_split_bits(float& integral)
+{
+    namespace s = ::asc::std;
     const auto split = [&](unsigned input, unsigned integer_bits, unsigned fraction_bits) {
         const auto fraction = s::modff(s::bit_cast<float>(input), &integral);
         return s::bit_cast<unsigned>(integral) == integer_bits && s::bit_cast<unsigned>(fraction) == fraction_bits;
@@ -205,7 +253,29 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int split_and_round(float one, ma
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int classify_and_compare(float one)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int split_and_round(float one, math_outputs& results)
+{
+    namespace s = ::asc::std;
+    const float x = -one - 0.5F;
+    if (const int failure = check_rounding(x))
+        return failure;
+    int& exponent = results.exponent;
+    int& quotient = results.quotient;
+    exponent = 0;
+    quotient = 0;
+    float& integral = results.integral;
+    integral = 0;
+    if (s::frexp(x, &exponent) != -0.75F || exponent != 1 || s::modf(x, &integral) != -0.5F || integral != -1 ||
+        s::scalbn(x, 2) != -6 || s::scalbln(x, -1) != -0.75F || s::ldexp(one, -2) != 0.25F ||
+        s::fmod(7 * one, 2.0F) != 1 || s::remainder(7 * one, 2.0F) != -1 || s::remquo(7 * one, 2.0F, &quotient) != -1 ||
+        (quotient & 7) != 4)
+        return 6;
+    if (const int failure = check_remainders(one, quotient))
+        return failure;
+    return check_split_bits(integral);
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int classify_and_compare(float one)
 {
     namespace s = ::asc::std;
     const float zero = one - 1;
@@ -223,7 +293,38 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int classify_and_compare(float on
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int float_entry_points(float one, unsigned first)
+CANN_ASC_STL_API int check_float_nan_and_sign(float one, float two)
+{
+    namespace s = ::asc::std;
+    const float nan = s::nanf("");
+    const char payload[] = {'0', 'x', '2', 'a', '\0'};
+    const char invalid[] = {'x', '\0'};
+    if (!s::isnan(nan) || s::fminf(nan, one) != one || s::fmaxf(two, nan) != two || s::fdimf(one, two) != 0.0F ||
+        s::fdimf(two, one) != one || s::fmodf(-7.0F, 3.0F) != -one || !s::signbit(s::copysignf(0.0F, -one)))
+        return 31;
+#if asc_stl_lib_detail_device_compilation()
+    if (s::bit_cast<unsigned>(s::nanf(payload)) != 0x7fc0002aU ||
+        s::bit_cast<unsigned>(s::nanf(invalid)) != 0x7fc00000U)
+        return 34;
+#else
+    if (!s::isnan(s::nanf(payload)) || !s::isnan(s::nanf(invalid)))
+        return 34;
+#endif
+    return 0;
+}
+
+CANN_ASC_STL_API int check_float_scaling(float one, float two)
+{
+    namespace s = ::asc::std;
+    int exponent = 0;
+    if (s::frexpf(-6.0F, &exponent) != -0.75F || exponent != 3 || s::ldexpf(-0.75F, 3) != -6.0F ||
+        s::scalbnf(one, -3) != 0.125F || s::scalblnf(two, 3L) != 16.0F || s::logbf(8.0F) != 3.0F ||
+        s::ilogbf(0.125F) != -3)
+        return 32;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int float_entry_points(float one, unsigned first)
 {
     namespace s = ::asc::std;
     const float two = one + one;
@@ -233,26 +334,9 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int float_entry_points(float one,
             s::log2f(two) != one || s::log10f(one) != 0.0F || s::log1pf(0.0F) != 0.0F || s::powf(two, 3.0F) != 8.0F)
             return 30;
     } else if (first == 1) {
-        const float nan = s::nanf("");
-        const char payload[] = {'0', 'x', '2', 'a', '\0'};
-        const char invalid[] = {'x', '\0'};
-        if (!s::isnan(nan) || s::fminf(nan, one) != one || s::fmaxf(two, nan) != two || s::fdimf(one, two) != 0.0F ||
-            s::fdimf(two, one) != one || s::fmodf(-7.0F, 3.0F) != -one || !s::signbit(s::copysignf(0.0F, -one)))
-            return 31;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-        if (s::bit_cast<unsigned>(s::nanf(payload)) != 0x7fc0002aU ||
-            s::bit_cast<unsigned>(s::nanf(invalid)) != 0x7fc00000U)
-            return 34;
-#else
-        if (!s::isnan(s::nanf(payload)) || !s::isnan(s::nanf(invalid)))
-            return 34;
-#endif
+        return check_float_nan_and_sign(one, two);
     } else if (first == 2) {
-        int exponent = 0;
-        if (s::frexpf(-6.0F, &exponent) != -0.75F || exponent != 3 || s::ldexpf(-0.75F, 3) != -6.0F ||
-            s::scalbnf(one, -3) != 0.125F || s::scalblnf(two, 3L) != 16.0F || s::logbf(8.0F) != 3.0F ||
-            s::ilogbf(0.125F) != -3)
-            return 32;
+        return check_float_scaling(one, two);
     } else if (first == 3) {
         const float error = s::erff(one);
         const float complement = s::erfcf(one);
@@ -273,15 +357,15 @@ CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, 
     if (first == 0 && asc::std::ilogbf(nan_payload) != FP_ILOGBNAN)
         return 35;
         // Lane k visits k, k + stride, ... for each format. Only lane zero writes the shared math outputs.
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#if asc_stl_lib_detail_has_fp8_e4m3()
     if (!fp8_classification<float8_e4m3_t, 4, 3>(seed, first, stride))
         return 10;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#if asc_stl_lib_detail_has_fp8_e5m2()
     if (!fp8_classification<float8_e5m2_t, 5, 2>(seed, first, stride))
         return 11;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#if asc_stl_lib_detail_has_fp8_e8m0()
     if (!fp8_classification<float8_e8m0_t, 8, 0>(seed, first, stride))
         return 12;
 #endif
@@ -300,11 +384,11 @@ CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, 
         return status;
     if (const int status = classify_and_compare(one))
         return status;
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
+#if asc_stl_lib_detail_has_half()
     if (!extended_math<half>(0x3c00U, 0x4000U, seed, results))
         return 13;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_has_bfloat16()
     if (!extended_math<bfloat16_t>(0x3f80U, 0x4000U, seed, results))
         return 14;
 #endif

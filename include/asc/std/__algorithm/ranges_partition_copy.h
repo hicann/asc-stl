@@ -45,8 +45,8 @@ template <class Iterator, class Output1, class Output2>
 using partition_copy_result = in_out_out_result<Iterator, Output1, Output2>;
 
 struct __partition_copy_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class I, class S, class O1, class O2, class Pred, class Proj = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O1>&&
+    asc_stl_lib_detail_template(class I, class S, class O1, class O2, class Pred, class Proj = identity)
+    asc_stl_lib_detail_requires(input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O1>&&
             weakly_incrementable<O2>&& indirectly_copyable<I, O1>&& indirectly_copyable<I, O2>&&
                 indirect_unary_predicate<Pred, projected<I, Proj>>)
     CANN_ASC_STL_API constexpr partition_copy_result<I, O1, O2> operator()(
@@ -63,8 +63,8 @@ struct __partition_copy_fn {
         }
         return {::asc::std::move(first), ::asc::std::move(yes), ::asc::std::move(no)};
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class R, class O1, class O2, class Pred, class Proj = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class R, class O1, class O2, class Pred, class Proj = identity)
+    asc_stl_lib_detail_requires(
         input_range<R>&& weakly_incrementable<O1>&& weakly_incrementable<O2>&& indirectly_copyable<iterator_t<R>, O1>&&
             indirectly_copyable<iterator_t<R>, O2>&& indirect_unary_predicate<Pred, projected<iterator_t<R>, Proj>>)
     CANN_ASC_STL_API constexpr partition_copy_result<borrowed_iterator_t<R>, O1, O2> operator()(

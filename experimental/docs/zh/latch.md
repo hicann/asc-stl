@@ -28,6 +28,6 @@
 
 等待期间须保证后续扣减能够执行。同一 Warp 中的等待分支可能挡住负责扣减的分支。跨块等待时，如果等待块占满执行资源，尚未调度的贡献块就无法启动。循环调用 `try_wait()` 也要满足这一条件。
 
-在包含头文件前定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 可启用先决条件检查，检查失败时终止执行。默认关闭检查，调用者始终须满足上述条件。
+在包含头文件前定义 `asc_stl_lib_enable_device_assertions` 可启用先决条件检查，检查失败时终止执行。默认关闭检查，调用者始终须满足上述条件。
 
 [块内交接与计数边界](../../test/latch/contract.asc) · [多个块发布和读取 GM 数据](../../test/latch/device.asc) · [设计 Issue #104](https://gitcode.com/cann/asc-stl/issues/104)

@@ -20,11 +20,11 @@
 #include <asc/__detail/precondition.h>
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -32,10 +32,10 @@
 
 namespace asc {
 template <class T>
-CANN_ASC_STL_HOST_DEVICE constexpr T from_bits(typename numeric_format_traits<T>::storage_type bits) noexcept
+asc_stl_lib_host_device constexpr T from_bits(typename numeric_format_traits<T>::storage_type bits) noexcept
 {
     if constexpr (numeric_format_traits<T>::bits == 4 && numeric_format_traits<T>::lanes == 1) {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(!(bits > 15), "invalid packed element or index");
+        asc_stl_lib_detail_shared_precondition(!(bits > 15), "invalid packed element or index");
         if (bits > 15)
             __builtin_unreachable();
     }
@@ -43,24 +43,24 @@ CANN_ASC_STL_HOST_DEVICE constexpr T from_bits(typename numeric_format_traits<T>
 }
 
 template <class T>
-CANN_ASC_STL_HOST_DEVICE constexpr auto to_bits(T value) noexcept -> typename numeric_format_traits<T>::storage_type
+asc_stl_lib_host_device constexpr auto to_bits(T value) noexcept -> typename numeric_format_traits<T>::storage_type
 {
     return detail::encoding_access::get(value);
 }
 
 template <class Packed, asc::std::enable_if_t<detail::packed_format<Packed>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr Packed pack_elements(asc::std::uint8_t low, asc::std::uint8_t high) noexcept
+asc_stl_lib_host_device constexpr Packed pack_elements(asc::std::uint8_t low, asc::std::uint8_t high) noexcept
 {
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(!(low > 15 || high > 15), "invalid packed element or index");
+    asc_stl_lib_detail_shared_precondition(!(low > 15 || high > 15), "invalid packed element or index");
     if (low > 15 || high > 15)
         __builtin_unreachable();
     return from_bits<Packed>(static_cast<asc::std::uint8_t>((high << 4) | low));
 }
 
 template <class Packed, asc::std::enable_if_t<detail::packed_format<Packed>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr asc::std::uint8_t unpack_element(Packed value, unsigned index) noexcept
+asc_stl_lib_host_device constexpr asc::std::uint8_t unpack_element(Packed value, unsigned index) noexcept
 {
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(!(index > 1), "invalid packed element or index");
+    asc_stl_lib_detail_shared_precondition(!(index > 1), "invalid packed element or index");
     if (index > 1)
         __builtin_unreachable();
     return static_cast<asc::std::uint8_t>((to_bits(value) >> (4 * index)) & 15);

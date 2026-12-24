@@ -27,7 +27,7 @@
 namespace asc_stl_test_atomic {
 
 template <class A, class T>
-CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_atomic_alias(void* workspace)
+CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline bool check_atomic_alias(void* workspace)
 {
     namespace s = asc::std;
     static_assert(s::is_same_v<A, s::atomic<T>> && s::is_same_v<typename A::value_type, T>);
@@ -68,7 +68,7 @@ CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
         return 115;
     if (!check_atomic_alias<s::atomic_char32_t, char32_t>(workspace))
         return 116;
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     if (!check_atomic_alias<s::atomic_char8_t, char8_t>(workspace))
         return 117;
 #endif

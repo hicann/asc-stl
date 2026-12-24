@@ -180,7 +180,7 @@ CANN_ASC_STL_API constexpr bool contracts()
 
 enum class excluded_enum { value };
 struct convertible {
-    CANN_ASC_STL_HOST_DEVICE operator int() const noexcept;
+    asc_stl_lib_host_device operator int() const noexcept;
 };
 static_assert(!arithmetic_callable<int, unsigned>::value);
 static_assert(!output_callable<int, int, long>::value);

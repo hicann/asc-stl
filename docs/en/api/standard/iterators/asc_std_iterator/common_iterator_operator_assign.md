@@ -40,14 +40,14 @@ Member of: [`asc::std::common_iterator`](common_iterator.md).
 
 ```cpp
 // Excerpt of the declaration inside common_iterator.
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(common_iterator&&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator& operator=(common_iterator&&) = default;
 ```
 
 ### Prototype 2
 
 ```cpp
 // Excerpt of the declaration inside common_iterator.
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(const common_iterator&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator& operator=(const common_iterator&) = default;
 ```
 
 ### Prototype 3
@@ -57,10 +57,10 @@ CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(const common_iter
 template<class I2, class S2,
     enable_if_t<convertible_to<const I2&, Iter> && convertible_to<const S2&, Sent> &&
         assignable_from<Iter&, const I2&> && assignable_from<Sent&, const S2&>, int> = 0>
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(const common_iterator<I2, S2>& other);
+asc_stl_lib_detail_constexpr_cxx20 common_iterator& operator=(const common_iterator<I2, S2>& other);
 ```
 
-The converting assignment shows the C++17 and Device form; Host C++20 expresses the same condition with `requires` and declares it `constexpr`. The macro `CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20` is `constexpr` in C++20 and above and empty in C++17.
+The converting assignment shows the C++17 and Device form; Host C++20 expresses the same condition with `requires` and declares it `constexpr`. The macro `asc_stl_lib_detail_constexpr_cxx20` is `constexpr` in C++20 and above and empty in C++17.
 
 ## Parameters
 

@@ -38,16 +38,16 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/promote.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -58,7 +58,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // mixed-type promote are host-only (double is forbidden on the vector cores,
 // long double on device); extended floating point (half/bfloat16/fp8 family)
 // transits through float precision and round-trips in its original format.
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 // Compare the exact sum of squares with the binary32 overflow midpoint.
 // The magnitudes are sorted, finite, and the leading exponent is 127.
 CANN_ASC_STL_HOST_SIMT_API bool __hypot_overflows(unsigned hi, unsigned mid, unsigned lo) noexcept
@@ -89,11 +89,11 @@ CANN_ASC_STL_HOST_SIMT_API bool __hypot_overflows(unsigned hi, unsigned mid, uns
 
 //! @brief Overflow-free implementation of sqrt(x*x + y*y) (internal scaling;
 //! the NaN/infinity contract is carried by native hypotf).
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float hypot(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypot(
     float x, float y) noexcept
 {
-    const float result = CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(hypotf, __builtin_hypotf, (x, y));
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+    const float result = asc_stl_lib_detail_float_math_call(hypotf, __builtin_hypotf, (x, y));
+#if asc_stl_lib_detail_simt_compilation()
     const unsigned ax = ::asc::std::__fp_get_storage(x) & 0x7fffffffU;
     const unsigned ay = ::asc::std::__fp_get_storage(y) & 0x7fffffffU;
     const unsigned hi = ax > ay ? ax : ay;
@@ -107,7 +107,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
     return result;
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float hypotf(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypotf(
     float x, float y) noexcept
 {
     return ::asc::std::hypot(x, y);
@@ -115,10 +115,10 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 
 //! @brief Three-dimensional hypotenuse sqrt(x*x+y*y+z*z): two two-argument
 //! layers composed, no intermediate overflow/underflow.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float hypot(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypot(
     float x, float y, float z) noexcept
 {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     constexpr unsigned infinity_bits = 0x7f800000U;
     const unsigned ax = ::asc::std::__fp_get_storage(x) & 0x7fffffffU;
     const unsigned ay = ::asc::std::__fp_get_storage(y) & 0x7fffffffU;
@@ -146,7 +146,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 #endif
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float hypotf(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypotf(
     float x, float y, float z) noexcept
 {
     return ::asc::std::hypot(x, y, z);
@@ -155,7 +155,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 //! @brief Extended floating point (half/bfloat16/fp8 family) hypot: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp hypot(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp hypot(
     Tp x, Tp y) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
@@ -163,76 +163,76 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp hypot(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp hypot(
     Tp x, Tp y, Tp z) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::hypot(
         ::asc::std::__fp_cast<float>(x), ::asc::std::__fp_cast<float>(y), ::asc::std::__fp_cast<float>(z)));
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 // Full host type surface: double/long double primary names, the l-suffix
 // alias, and mixed-type promote (a mixed int+float call normalizes to the
 // common width through __promote_t, same shape as libstdc++).
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double hypot(double x, double y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double hypot(double x, double y) noexcept
 {
     return __builtin_hypot(x, y);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double hypot(long double x, long double y) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypot(long double x, long double y) noexcept
 {
     return __builtin_hypotl(x, y);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double hypotl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypotl(long double x, long double y) noexcept
 {
     return __builtin_hypotl(x, y);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief hypot over two arithmetic operands of different types: both promote
 //! to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> hypot(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> hypot(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
     return ::asc::std::hypot(static_cast<result_type>(x), static_cast<result_type>(y));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double hypot(double x, double y, double z) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double hypot(double x, double y, double z) noexcept
 {
     return __builtin_hypot(__builtin_hypot(x, y), z);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double hypot(
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypot(
     long double x, long double y, long double z) noexcept
 {
     return __builtin_hypotl(__builtin_hypotl(x, y), z);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double hypotl(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypotl(
     long double x, long double y, long double z) noexcept
 {
     return ::asc::std::hypot(x, y, z);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief hypot over three arithmetic operands of different types: all promote
 //! to the common width first.
 template <class Tp, class Up, class Vp,
     ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up> && is_arithmetic_v<Vp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up, Vp> hypot(Tp x, Up y, Vp z) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up, Vp> hypot(Tp x, Up y, Vp z) noexcept
 {
     using result_type = __promote_t<Tp, Up, Vp>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type> && is_same_v<Vp, result_type>));
     return ::asc::std::hypot(static_cast<result_type>(x), static_cast<result_type>(y), static_cast<result_type>(z));
 }
 
-#endif  // !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // !asc_stl_lib_detail_device_compilation()
 
 CANN_ASC_STL_END_NAMESPACE
 

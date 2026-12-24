@@ -43,33 +43,33 @@
 #include <asc/std/__utility/forward.h>
 
 // Destructors can be constexpr only since C++20. This relies on
-// CANN_ASC_STL_DETAIL_CPLUSPLUS from __config (_MSVC_LANG under MSVC, __cplusplus
+// asc_stl_lib_detail_cplusplus from __config (_MSVC_LANG under MSVC, __cplusplus
 // otherwise).
-#ifndef CANN_ASC_STL_DETAIL_STD_VER
-#if CANN_ASC_STL_DETAIL_CPLUSPLUS <= 199711L
-#define CANN_ASC_STL_DETAIL_STD_VER 2003
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201103L
-#define CANN_ASC_STL_DETAIL_STD_VER 2011
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201402L
-#define CANN_ASC_STL_DETAIL_STD_VER 2014
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201703L
-#define CANN_ASC_STL_DETAIL_STD_VER 2017
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202002L
-#define CANN_ASC_STL_DETAIL_STD_VER 2020
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202302L
-#define CANN_ASC_STL_DETAIL_STD_VER 2023
+#ifndef asc_stl_lib_detail_std_ver
+#if asc_stl_lib_detail_cplusplus <= 199711L
+#define asc_stl_lib_detail_std_ver 2003
+#elif asc_stl_lib_detail_cplusplus <= 201103L
+#define asc_stl_lib_detail_std_ver 2011
+#elif asc_stl_lib_detail_cplusplus <= 201402L
+#define asc_stl_lib_detail_std_ver 2014
+#elif asc_stl_lib_detail_cplusplus <= 201703L
+#define asc_stl_lib_detail_std_ver 2017
+#elif asc_stl_lib_detail_cplusplus <= 202002L
+#define asc_stl_lib_detail_std_ver 2020
+#elif asc_stl_lib_detail_cplusplus <= 202302L
+#define asc_stl_lib_detail_std_ver 2023
 #else
-#define CANN_ASC_STL_DETAIL_STD_VER 2024
+#define asc_stl_lib_detail_std_ver 2024
 #endif
-#endif  // CANN_ASC_STL_DETAIL_STD_VER
+#endif  // asc_stl_lib_detail_std_ver
 
-#ifndef CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
-#if CANN_ASC_STL_DETAIL_STD_VER >= 2020
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 constexpr
+#ifndef asc_stl_lib_detail_constexpr_cxx20
+#if asc_stl_lib_detail_std_ver >= 2020
+#define asc_stl_lib_detail_constexpr_cxx20 constexpr
 #else
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
+#define asc_stl_lib_detail_constexpr_cxx20
 #endif
-#endif  // CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
+#endif  // asc_stl_lib_detail_constexpr_cxx20
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -95,7 +95,7 @@ struct __npc_wrapper {
 template <class T, class = void>
 struct __npc_destruct_base {
     union {
-        CANN_ASC_STL_NO_UNIQUE_ADDRESS __npc_wrapper<T> __val_;
+        asc_stl_lib_no_unique_address __npc_wrapper<T> __val_;
     };
     bool __engaged_ = false;
 
@@ -112,14 +112,14 @@ struct __npc_destruct_base {
         : __val_(__forward_tag{}, ::asc::std::forward<Args>(args)...), __engaged_(true)
     {}
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 ~__npc_destruct_base() noexcept
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__npc_destruct_base() noexcept
     {
         if (__engaged_) {
             __val_.~__npc_wrapper<T>();
         }
     }
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 void __reset() noexcept
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void __reset() noexcept
     {
         if (__engaged_) {
             __val_.~__npc_wrapper<T>();
@@ -131,7 +131,7 @@ struct __npc_destruct_base {
 template <class T>
 struct __npc_destruct_base<T, enable_if_t<is_trivially_destructible_v<T>>> {
     union {
-        CANN_ASC_STL_NO_UNIQUE_ADDRESS __npc_wrapper<T> __val_;
+        asc_stl_lib_no_unique_address __npc_wrapper<T> __val_;
     };
     bool __engaged_ = false;
 

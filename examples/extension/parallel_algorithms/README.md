@@ -11,7 +11,7 @@
 
 ## 支持环境
 
-需要Ascend 950PR/950DT、当前支持的CANN和毕昇ASC工具链，CMake 3.20或更新版本。构建显式定义`CANN_ASC_STL_USE_SIMT_LAUNCH=1`，
+需要Ascend 950PR/950DT、当前支持的CANN和毕昇ASC工具链，CMake 3.20或更新版本。构建显式定义`asc_stl_lib_use_simt_launch=1`，
 并使用Clang兼容的ASC翻译单元及SIMT模式；普通GCC翻译单元不提供这些parallel入口。
 
 ## 编译运行

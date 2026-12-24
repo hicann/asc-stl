@@ -39,12 +39,12 @@ CANN_ASC_STL_API bool check_code_units(int seed)
         return false;
     return tr::eq_int_type(tr::to_int_type(n), tr::to_int_type(tr::to_char_type(tr::to_int_type(n))));
 }
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_character_traits(int seed)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_character_traits(int seed)
 {
     if (!check_code_units<char>(seed) || !check_code_units<char16_t>(seed) || !check_code_units<char32_t>(seed) ||
         !check_code_units<wchar_t>(seed))
         return 1;
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     if (!check_code_units<char8_t>(seed))
         return 2;
 #endif

@@ -45,7 +45,7 @@ class counting_semaphore {
     static_assert(least_max_value >= 0, "asc::std::counting_semaphore requires a nonnegative least maximum");
 
 public:
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API static constexpr long long max() noexcept
     {
         return least_max_value;
@@ -53,7 +53,7 @@ public:
 
     CANN_ASC_STL_SIMT_API explicit counting_semaphore(long long initial) noexcept : count_(initial)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(initial >= 0 && initial <= max(), "semaphore initial count outside [0, max()]");
+        asc_stl_lib_detail_assert(initial >= 0 && initial <= max(), "semaphore initial count outside [0, max()]");
     }
 
     counting_semaphore(const counting_semaphore&) = delete;
@@ -82,7 +82,7 @@ public:
         while (!try_acquire()) {
         }
     }
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
     static constexpr long long max() noexcept
     {
         return least_max_value;
@@ -90,7 +90,7 @@ public:
 
     explicit counting_semaphore(long long initial = 0) noexcept : count_(initial)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(initial >= 0 && initial <= max(), "semaphore initial count outside [0, max()]");
+        asc_stl_lib_detail_assert(initial >= 0 && initial <= max(), "semaphore initial count outside [0, max()]");
     }
 
     counting_semaphore(const counting_semaphore&) = delete;

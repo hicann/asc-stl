@@ -46,27 +46,27 @@
 #include <asc/std/span>
 namespace asc::std::ranges::views {
 struct __counted_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Iterator)
-    CANN_ASC_STL_DETAIL_REQUIRES((contiguous_iterator<Iterator>))
+    asc_stl_lib_detail_template(class Iterator)
+    asc_stl_lib_detail_requires((contiguous_iterator<Iterator>))
     CANN_ASC_STL_API static constexpr auto __go(Iterator it, iter_difference_t<Iterator> count) noexcept(
         noexcept(span(::asc::std::to_address(it), static_cast<size_t>(count))))
     // Deliberately omit return-type SFINAE, because to_address is not SFINAE-friendly
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "views::counted: count must be nonnegative");
+        asc_stl_lib_detail_assert(count >= 0, "views::counted: count must be nonnegative");
         return span(::asc::std::to_address(it), static_cast<size_t>(count));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Iterator)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!contiguous_iterator<Iterator> && random_access_iterator<Iterator>)))
+    asc_stl_lib_detail_template(class Iterator)
+    asc_stl_lib_detail_requires(((!contiguous_iterator<Iterator> && random_access_iterator<Iterator>)))
     CANN_ASC_STL_API static constexpr auto __go(Iterator it, iter_difference_t<Iterator> count) noexcept(
         noexcept(subrange(it, it + count))) -> subrange<Iterator>
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "views::counted: count must be nonnegative");
+        asc_stl_lib_detail_assert(count >= 0, "views::counted: count must be nonnegative");
         return subrange(it, it + count);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Iterator)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!contiguous_iterator<Iterator> && !random_access_iterator<Iterator>)))
+    asc_stl_lib_detail_template(class Iterator)
+    asc_stl_lib_detail_requires(((!contiguous_iterator<Iterator> && !random_access_iterator<Iterator>)))
     CANN_ASC_STL_API static constexpr auto __go(Iterator it, iter_difference_t<Iterator> count) noexcept(
         noexcept(subrange(counted_iterator(::asc::std::move(it), count), default_sentinel,
             static_cast<make_unsigned_t<iter_difference_t<Iterator>>>(
@@ -76,8 +76,8 @@ struct __counted_fn {
             static_cast<make_unsigned_t<iter_difference_t<Iterator>>>(count));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Iterator, class Difference)
-    CANN_ASC_STL_DETAIL_REQUIRES((convertible_to<Difference, iter_difference_t<decay_t<Iterator>>> &&
+    asc_stl_lib_detail_template(class Iterator, class Difference)
+    asc_stl_lib_detail_requires((convertible_to<Difference, iter_difference_t<decay_t<Iterator>>> &&
         input_or_output_iterator<decay_t<Iterator>>))
     CANN_ASC_STL_API constexpr auto operator()(Iterator&& it, Difference&& count) const
         noexcept(noexcept(__go(::asc::std::forward<Iterator>(it), ::asc::std::forward<Difference>(count))))

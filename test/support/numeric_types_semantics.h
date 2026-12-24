@@ -69,7 +69,7 @@ static_assert(asc::numeric_format_traits<asc::float4_e2m1x2>::has_native_type ==
 static_assert(asc::numeric_format_traits<asc::float4_e1m2x2>::has_native_type == expected_native);
 static_assert(!asc::numeric_format_traits<asc::int4>::has_native_type);
 static_assert(asc::numeric_format_traits<asc::int4x2>::has_native_type ==
-    (expected_native && CANN_ASC_STL_DETAIL_SIMD_COMPILATION()));
+    (expected_native && asc_stl_lib_detail_simd_compilation()));
 
 using R = asc::rounding_mode;
 using S = asc::saturation_mode;

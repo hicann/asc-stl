@@ -29,8 +29,8 @@
 
 #include <asc/__detail/precondition.h>
 
-#ifndef CANN_ASC_STL_DETAIL_ASSERT
-#define CANN_ASC_STL_DETAIL_ASSERT(expression, message) CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(expression, message)
+#ifndef asc_stl_lib_detail_assert
+#define asc_stl_lib_detail_assert(expression, message) asc_stl_lib_detail_shared_precondition(expression, message)
 #endif
 
 #endif  // asc_stl_lib_guard_detail_assert_h

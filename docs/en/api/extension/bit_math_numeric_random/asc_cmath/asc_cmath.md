@@ -8,7 +8,7 @@
 
 ## Preconditions
 
-Integer functions retain their value results. Respect the allowed divisors, exponents, radicands and representable result range. Pass two distinct writable output objects to `sincos`. Define `ASC_ENABLE_HOST_ASSERTIONS` or `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate on violations on Host or Device respectively. The preconditions apply even with checks off. Device checks for integer functions apply to SIMD scalar code, pure SIMT kernels and SIMT VFs launched with `asc_vf_call`.
+Integer functions retain their value results. Respect the allowed divisors, exponents, radicands and representable result range. Pass two distinct writable output objects to `sincos`. Define `asc_stl_lib_enable_host_assertions` or `asc_stl_lib_enable_device_assertions` to terminate on violations on Host or Device respectively. The preconditions apply even with checks off. Device checks for integer functions apply to SIMD scalar code, pure SIMT kernels and SIMT VFs launched with `asc_vf_call`.
 
 ## Description
 

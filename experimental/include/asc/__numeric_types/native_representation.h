@@ -19,11 +19,11 @@
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -40,18 +40,18 @@ struct native_format {
     static constexpr bool has_native_type = false;
 };
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
 template <class T, class Native>
 struct native_encoding {
     static constexpr bool has_native_type = true;
     using native_type = Native;
 
-    CANN_ASC_STL_HOST_DEVICE static Native to(T value) noexcept
+    asc_stl_lib_host_device static Native to(T value) noexcept
     {
         return asc::std::bit_cast<Native>(encoding_access::get(value));
     }
 
-    CANN_ASC_STL_HOST_DEVICE static T from(const Native& value) noexcept
+    asc_stl_lib_host_device static T from(const Native& value) noexcept
     {
         using Bits = decltype(encoding_access::get(T{}));
         return encoding_access::make<T>(asc::std::bit_cast<Bits>(value));
@@ -75,7 +75,7 @@ struct native_format<float4_e1m2x2> : native_encoding<float4_e1m2x2, ::float4_e1
 template <>
 struct native_format<float4_e2m1x2> : native_encoding<float4_e2m1x2, ::float4_e2m1x2_t> {};
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 // Newer SDKs expose a builtin. Older non-trivial wrappers expose a byte member.
 template <class Native, bool = asc::std::is_trivially_copyable_v<Native>>
 struct native_int4_pair : native_encoding<int4x2, Native> {};
@@ -85,14 +85,14 @@ struct native_int4_pair<Native, false> {
     static constexpr bool has_native_type = true;
     using native_type = Native;
 
-    CANN_ASC_STL_HOST_DEVICE static native_type to(int4x2 value) noexcept
+    asc_stl_lib_host_device static native_type to(int4x2 value) noexcept
     {
         native_type native;
         native.val = asc::std::bit_cast<decltype(native.val)>(encoding_access::get(value));
         return native;
     }
 
-    CANN_ASC_STL_HOST_DEVICE static int4x2 from(const native_type& value) noexcept
+    asc_stl_lib_host_device static int4x2 from(const native_type& value) noexcept
     {
         return encoding_access::make<int4x2>(asc::std::bit_cast<asc::std::uint8_t>(value.val));
     }

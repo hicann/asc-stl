@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS
+#ifndef asc_stl_lib_enable_host_assertions
+#define asc_stl_lib_enable_host_assertions
 #endif
 
 #include "support/repeat_piecewise_semantics.h"

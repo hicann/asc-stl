@@ -42,7 +42,7 @@ CANN_ASC_STL_API bool month_end(c::month month, unsigned number, unsigned last, 
 
 constexpr unsigned case_count = 67;
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check(unsigned which, int delta)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check(unsigned which, int delta)
 {
     const unsigned u = static_cast<unsigned>(delta);
     switch (which) {

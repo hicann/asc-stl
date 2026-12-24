@@ -40,7 +40,7 @@ struct __debug_less {
     {}
 
     template <class _Tp, class _Up>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Up& __y)
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Up& __y)
     {
         bool __r = __comp_(__x, __y);
         if (__r) {
@@ -50,7 +50,7 @@ struct __debug_less {
     }
 
     template <class _Tp, class _Up>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool operator()(_Tp& __x, _Up& __y)
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(_Tp& __x, _Up& __y)
     {
         bool __r = __comp_(__x, __y);
         if (__r) {
@@ -63,7 +63,7 @@ struct __debug_less {
     CANN_ASC_STL_API constexpr decltype((void)declval<_Compare&>()(declval<_LHS&>(), declval<_RHS&>()))
     __do_compare_assert(int, [[maybe_unused]] _LHS& __l, [[maybe_unused]] _RHS& __r)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!__comp_(__l, __r), "Comparator does not induce a strict weak ordering");
+        asc_stl_lib_detail_assert(!__comp_(__l, __r), "Comparator does not induce a strict weak ordering");
     }
 
     template <class _LHS, class _RHS>
@@ -72,7 +72,7 @@ struct __debug_less {
 };
 
 // Check the reverse comparison only when library checks are enabled.
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
 template <class _Comp>
 using __comp_ref_type = __debug_less<_Comp>;
 #else

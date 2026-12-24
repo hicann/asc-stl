@@ -63,7 +63,7 @@ using legacy = ast::iterator<ast::forward_iterator_tag, element>;
 template <class Inserter>
 constexpr bool check_insert_traits()
 {
-    using expected_difference = std::conditional_t<CANN_ASC_STL_DETAIL_HAS_CXX20(), std::ptrdiff_t, void>;
+    using expected_difference = std::conditional_t<asc_stl_lib_detail_has_cxx20(), std::ptrdiff_t, void>;
     return std::is_same_v<typename Inserter::container_type, container> &&
         std::is_same_v<typename Inserter::iterator_category, ast::output_iterator_tag> &&
         std::is_same_v<typename Inserter::difference_type, expected_difference> &&

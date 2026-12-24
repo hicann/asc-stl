@@ -60,7 +60,7 @@ static_assert(asc::std::round_indeterminate == -1 && asc::std::round_toward_zero
     asc::std::round_toward_neg_infinity == 3);
 static_assert(asc::std::denorm_indeterminate == -1 && asc::std::denorm_absent == 0 && asc::std::denorm_present == 1);
 
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#if asc_stl_lib_detail_has_float128()
 using quad = asc::std::numeric_limits<__float128>;
 using quad_word = unsigned __int128;
 constexpr quad_word quad_top = static_cast<quad_word>(0x7fffU) << 112;

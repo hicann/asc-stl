@@ -33,21 +33,21 @@
 
 // <asc/__config> does not define these feature macros; provide minimal
 // equivalents here, #ifndef-guarded against future definitions.
-#ifndef CANN_ASC_STL_DETAIL_HAS_INT128
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && defined(__linux__) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#ifndef asc_stl_lib_detail_has_int128
+#if !defined(asc_stl_lib_disable_int128_support) && defined(__linux__) && defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
-#ifndef CANN_ASC_STL_DETAIL_UNREACHABLE
+#ifndef asc_stl_lib_detail_unreachable
 #if defined(_MSC_VER)
-#define CANN_ASC_STL_DETAIL_UNREACHABLE() __assume(0)
+#define asc_stl_lib_detail_unreachable() __assume(0)
 #else
-#define CANN_ASC_STL_DETAIL_UNREACHABLE() __builtin_unreachable()
+#define asc_stl_lib_detail_unreachable() __builtin_unreachable()
 #endif
-#endif  // CANN_ASC_STL_DETAIL_UNREACHABLE
+#endif  // asc_stl_lib_detail_unreachable
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -63,13 +63,13 @@ CANN_ASC_STL_API constexpr auto __make_nbit_int_impl() noexcept
             return int32_t{};
         } else if constexpr (NBits == 64) {
             return int64_t{};
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
         } else if constexpr (NBits == 128) {
             return __int128_t{};
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
         } else {
             static_assert(__always_false_v<decltype(NBits)>, "Unsupported signed integer size");
-            CANN_ASC_STL_DETAIL_UNREACHABLE();
+            asc_stl_lib_detail_unreachable();
         }
     } else {
         if constexpr (NBits == 8) {
@@ -80,13 +80,13 @@ CANN_ASC_STL_API constexpr auto __make_nbit_int_impl() noexcept
             return uint32_t{};
         } else if constexpr (NBits == 64) {
             return uint64_t{};
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
         } else if constexpr (NBits == 128) {
             return __uint128_t{};
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
         } else {
             static_assert(__always_false_v<decltype(NBits)>, "Unsupported unsigned integer size");
-            CANN_ASC_STL_DETAIL_UNREACHABLE();
+            asc_stl_lib_detail_unreachable();
         }
     }
 }

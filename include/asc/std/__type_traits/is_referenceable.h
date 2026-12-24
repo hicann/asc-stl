@@ -32,21 +32,21 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/is_same.h>
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_referenceable)
-#define CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCEABLE(...) __is_referenceable(__VA_ARGS__)
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_referenceable)
+#if asc_stl_lib_detail_has_builtin(__is_referenceable)
+#define asc_stl_lib_detail_builtin_is_referenceable(...) __is_referenceable(__VA_ARGS__)
+#endif  // asc_stl_lib_detail_has_builtin(__is_referenceable)
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCEABLE) && !defined(CANN_ASC_STL_DETAIL_USE_IS_REFERENCEABLE_FALLBACK)
+#if defined(asc_stl_lib_detail_builtin_is_referenceable) && !defined(asc_stl_lib_detail_use_is_referenceable_fallback)
 
 template <class _Tp>
-struct __asc_is_referenceable : public integral_constant<bool, CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCEABLE(_Tp)> {};
+struct __asc_is_referenceable : public integral_constant<bool, asc_stl_lib_detail_builtin_is_referenceable(_Tp)> {};
 
 #else
 struct __asc_is_referenceable_impl {
     template <class _Tp>
-    CANN_ASC_STL_HOST_DEVICE static _Tp& __test(int);
+    asc_stl_lib_host_device static _Tp& __test(int);
     template <class _Tp>
     static false_type __test(long);
 };
@@ -54,8 +54,8 @@ struct __asc_is_referenceable_impl {
 template <class _Tp>
 struct __asc_is_referenceable
     : integral_constant<bool, _IsNotSame<decltype(__asc_is_referenceable_impl::__test<_Tp>(0)), false_type>::value> {};
-#endif  // defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCEABLE) &&
-        // !defined(CANN_ASC_STL_DETAIL_USE_IS_REFERENCEABLE_FALLBACK)
+#endif  // defined(asc_stl_lib_detail_builtin_is_referenceable) &&
+        // !defined(asc_stl_lib_detail_use_is_referenceable_fallback)
 
 // Old name kept for compatibility with existing consumers.
 template <class _Tp>

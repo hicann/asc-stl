@@ -37,7 +37,7 @@ namespace asc {
 namespace detail {
 
 template <auto Start, decltype(Start) End, decltype(Start) Step>
-CANN_ASC_STL_HOST_DEVICE constexpr asc::std::size_t unroll_count() noexcept
+asc_stl_lib_host_device constexpr asc::std::size_t unroll_count() noexcept
 {
     using T = decltype(Start);
     using U = asc::std::make_unsigned_t<T>;
@@ -53,7 +53,7 @@ CANN_ASC_STL_HOST_DEVICE constexpr asc::std::size_t unroll_count() noexcept
 }
 
 template <auto Start, decltype(Start) Step, asc::std::size_t Position>
-CANN_ASC_STL_HOST_DEVICE constexpr auto unroll_index() noexcept
+asc_stl_lib_host_device constexpr auto unroll_index() noexcept
 {
     using T = decltype(Start);
     using U = asc::std::make_unsigned_t<T>;
@@ -68,7 +68,7 @@ CANN_ASC_STL_HOST_DEVICE constexpr auto unroll_index() noexcept
 }
 
 template <auto Start, decltype(Start) Step, asc::std::size_t... I, class F, class... Args>
-CANN_ASC_STL_HOST_DEVICE constexpr void unroll(asc::std::index_sequence<I...>, F& operation, Args&&... args) noexcept(
+asc_stl_lib_host_device constexpr void unroll(asc::std::index_sequence<I...>, F& operation, Args&&... args) noexcept(
     (noexcept(operation(asc::std::integral_constant<decltype(Start), unroll_index<Start, Step, I>()>{},
          static_cast<Args&&>(args)...)) &&
         ...))
@@ -85,14 +85,14 @@ using unroll_positions = asc::std::make_index_sequence<unroll_count<Start, End, 
 
 template <auto Start, decltype(Start) End, decltype(Start) Step = decltype(Start){1}, class Operator, class... Args,
     asc::std::enable_if_t<detail::standard_integer<decltype(Start)>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr void static_for(Operator&& operation, Args&&... args) noexcept(noexcept(
+asc_stl_lib_host_device constexpr void static_for(Operator&& operation, Args&&... args) noexcept(noexcept(
     detail::unroll<Start, Step>(detail::unroll_positions<Start, End, Step>{}, operation, static_cast<Args&&>(args)...)))
 {
     detail::unroll<Start, Step>(detail::unroll_positions<Start, End, Step>{}, operation, static_cast<Args&&>(args)...);
 }
 
 template <auto N, class Operator, class... Args, asc::std::enable_if_t<detail::standard_integer<decltype(N)>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr void static_for(Operator&& operation, Args&&... args) noexcept(
+asc_stl_lib_host_device constexpr void static_for(Operator&& operation, Args&&... args) noexcept(
     noexcept(static_for<decltype(N){0}, N>(static_cast<Operator&&>(operation), static_cast<Args&&>(args)...)))
 {
     static_for<decltype(N){0}, N>(static_cast<Operator&&>(operation), static_cast<Args&&>(args)...);
@@ -100,7 +100,7 @@ CANN_ASC_STL_HOST_DEVICE constexpr void static_for(Operator&& operation, Args&&.
 
 template <class Index, Index Start, Index End, Index Step = Index{1}, class Operator, class... Args,
     asc::std::enable_if_t<detail::standard_integer<Index>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr void static_for(Operator&& operation, Args&&... args) noexcept(
+asc_stl_lib_host_device constexpr void static_for(Operator&& operation, Args&&... args) noexcept(
     noexcept(static_for<Start, End, Step>(static_cast<Operator&&>(operation), static_cast<Args&&>(args)...)))
 {
     static_for<Start, End, Step>(static_cast<Operator&&>(operation), static_cast<Args&&>(args)...);
@@ -108,7 +108,7 @@ CANN_ASC_STL_HOST_DEVICE constexpr void static_for(Operator&& operation, Args&&.
 
 template <class Index, Index N, class Operator, class... Args,
     asc::std::enable_if_t<detail::standard_integer<Index>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr void static_for(Operator&& operation, Args&&... args) noexcept(
+asc_stl_lib_host_device constexpr void static_for(Operator&& operation, Args&&... args) noexcept(
     noexcept(static_for<N>(static_cast<Operator&&>(operation), static_cast<Args&&>(args)...)))
 {
     static_for<N>(static_cast<Operator&&>(operation), static_cast<Args&&>(args)...);

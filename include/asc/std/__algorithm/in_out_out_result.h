@@ -36,20 +36,20 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 namespace ranges {
 template <class Input, class Output1, class Output2>
 struct in_out_out_result {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS Input in;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS Output1 out1;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS Output2 out2;
+    asc_stl_lib_no_unique_address Input in;
+    asc_stl_lib_no_unique_address Output1 out1;
+    asc_stl_lib_no_unique_address Output2 out2;
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class OtherInput, class OtherOutput1, class OtherOutput2)
-    CANN_ASC_STL_DETAIL_REQUIRES(convertible_to<Input const&, OtherInput>&&
+    asc_stl_lib_detail_template(class OtherInput, class OtherOutput1, class OtherOutput2)
+    asc_stl_lib_detail_requires(convertible_to<Input const&, OtherInput>&&
             convertible_to<Output1 const&, OtherOutput1>&& convertible_to<Output2 const&, OtherOutput2>)
     CANN_ASC_STL_API constexpr operator in_out_out_result<OtherInput, OtherOutput1, OtherOutput2>() const&
     {
         return {in, out1, out2};
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class OtherInput, class OtherOutput1, class OtherOutput2)
-    CANN_ASC_STL_DETAIL_REQUIRES(convertible_to<Input, OtherInput>&& convertible_to<Output1, OtherOutput1>&&
+    asc_stl_lib_detail_template(class OtherInput, class OtherOutput1, class OtherOutput2)
+    asc_stl_lib_detail_requires(convertible_to<Input, OtherInput>&& convertible_to<Output1, OtherOutput1>&&
             convertible_to<Output2, OtherOutput2>)
     CANN_ASC_STL_API constexpr operator in_out_out_result<OtherInput, OtherOutput1, OtherOutput2>() &&
     {

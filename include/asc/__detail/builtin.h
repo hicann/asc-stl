@@ -18,9 +18,9 @@
 #define asc_stl_lib_guard_detail_builtin_h
 
 #if defined(__has_builtin)
-#define CANN_ASC_STL_DETAIL_HAS_BUILTIN(builtin) __has_builtin(builtin)
+#define asc_stl_lib_detail_has_builtin(builtin) __has_builtin(builtin)
 #else
-#define CANN_ASC_STL_DETAIL_HAS_BUILTIN(builtin) 0
+#define asc_stl_lib_detail_has_builtin(builtin) 0
 #endif
 
 // Portable trap. All compiler builtins used by the library must be routed
@@ -28,32 +28,32 @@
 // the MSVC syntax-compatibility story promised by the other detail headers).
 // MSVC has no __builtin_trap; __fastfail is its intrinsic equivalent and a
 // plain abort() is the last-resort hosted fallback.
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_trap) || defined(__GNUC__) || defined(__clang__)
-#define CANN_ASC_STL_DETAIL_BUILTIN_TRAP() __builtin_trap()
+#if asc_stl_lib_detail_has_builtin(__builtin_trap) || defined(__GNUC__) || defined(__clang__)
+#define asc_stl_lib_detail_builtin_trap() __builtin_trap()
 #elif defined(_MSC_VER)
 #include <intrin.h>
-#define CANN_ASC_STL_DETAIL_BUILTIN_TRAP() __fastfail(0)
+#define asc_stl_lib_detail_builtin_trap() __fastfail(0)
 #else
 extern "C" void abort();
-#define CANN_ASC_STL_DETAIL_BUILTIN_TRAP() abort()
+#define asc_stl_lib_detail_builtin_trap() abort()
 #endif
 
 // A violated precondition need not report a Device error. In particular, CCE
 // can lower a trap to an unavailable Host abort symbol. This marker retains
 // rejection during constant evaluation without adding that runtime call.
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_unreachable) || defined(__GNUC__) || defined(__clang__)
-#define CANN_ASC_STL_DETAIL_BUILTIN_ASSUME_UNREACHABLE() __builtin_unreachable()
+#if asc_stl_lib_detail_has_builtin(__builtin_unreachable) || defined(__GNUC__) || defined(__clang__)
+#define asc_stl_lib_detail_builtin_assume_unreachable() __builtin_unreachable()
 #elif defined(_MSC_VER)
-#define CANN_ASC_STL_DETAIL_BUILTIN_ASSUME_UNREACHABLE() __assume(0)
+#define asc_stl_lib_detail_builtin_assume_unreachable() __assume(0)
 #else
-#define CANN_ASC_STL_DETAIL_BUILTIN_ASSUME_UNREACHABLE() CANN_ASC_STL_DETAIL_BUILTIN_TRAP()
+#define asc_stl_lib_detail_builtin_assume_unreachable() asc_stl_lib_detail_builtin_trap()
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_trap) || defined(__GNUC__)
-#define CANN_ASC_STL_DETAIL_BUILTIN_UNREACHABLE() \
-    do {                                          \
-        CANN_ASC_STL_DETAIL_BUILTIN_TRAP();       \
-        __builtin_unreachable();                  \
+#if asc_stl_lib_detail_has_builtin(__builtin_trap) || defined(__GNUC__)
+#define asc_stl_lib_detail_builtin_unreachable() \
+    do {                                         \
+        asc_stl_lib_detail_builtin_trap();       \
+        __builtin_unreachable();                 \
     } while (false)
 #else
 // Placeholder fallback only: on targets without a trap builtin the marker
@@ -61,35 +61,35 @@ extern "C" void abort();
 // trap branch above; treat this arm as a syntax-compatibility stub, not as
 // an observable failure strategy - an AI Core kernel reaching it would hang
 // its core instead of reporting a fault.
-#define CANN_ASC_STL_DETAIL_BUILTIN_UNREACHABLE() \
-    do {                                          \
-        for (;;) {                                \
-        }                                         \
+#define asc_stl_lib_detail_builtin_unreachable() \
+    do {                                         \
+        for (;;) {                               \
+        }                                        \
     } while (false)
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_FILE) || defined(__GNUC__)
-#define CANN_ASC_STL_DETAIL_BUILTIN_FILE() __builtin_FILE()
+#if asc_stl_lib_detail_has_builtin(__builtin_FILE) || defined(__GNUC__)
+#define asc_stl_lib_detail_builtin_file() __builtin_FILE()
 #else
-#define CANN_ASC_STL_DETAIL_BUILTIN_FILE() __FILE__
+#define asc_stl_lib_detail_builtin_file() __FILE__
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_FUNCTION) || defined(__GNUC__)
-#define CANN_ASC_STL_DETAIL_BUILTIN_FUNCTION() __builtin_FUNCTION()
+#if asc_stl_lib_detail_has_builtin(__builtin_FUNCTION) || defined(__GNUC__)
+#define asc_stl_lib_detail_builtin_function() __builtin_FUNCTION()
 #else
-#define CANN_ASC_STL_DETAIL_BUILTIN_FUNCTION() ""
+#define asc_stl_lib_detail_builtin_function() ""
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_LINE) || defined(__GNUC__)
-#define CANN_ASC_STL_DETAIL_BUILTIN_LINE() __builtin_LINE()
+#if asc_stl_lib_detail_has_builtin(__builtin_LINE) || defined(__GNUC__)
+#define asc_stl_lib_detail_builtin_line() __builtin_LINE()
 #else
-#define CANN_ASC_STL_DETAIL_BUILTIN_LINE() __LINE__
+#define asc_stl_lib_detail_builtin_line() __LINE__
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_COLUMN)
-#define CANN_ASC_STL_DETAIL_BUILTIN_COLUMN() __builtin_COLUMN()
+#if asc_stl_lib_detail_has_builtin(__builtin_COLUMN)
+#define asc_stl_lib_detail_builtin_column() __builtin_COLUMN()
 #else
-#define CANN_ASC_STL_DETAIL_BUILTIN_COLUMN() 0
+#define asc_stl_lib_detail_builtin_column() 0
 #endif
 
 #endif  // asc_stl_lib_guard_detail_builtin_h

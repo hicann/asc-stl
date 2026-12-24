@@ -37,12 +37,12 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 inline namespace literals {
 inline namespace chrono_literals {
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_PUSH()
+asc_stl_lib_detail_diagnostic_push()
 #if defined(__clang__)
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE("-Wuser-defined-literals")
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE("-Wreserved-user-defined-literal")
+asc_stl_lib_detail_diagnostic_ignore("-Wuser-defined-literals")
+asc_stl_lib_detail_diagnostic_ignore("-Wreserved-user-defined-literal")
 #else
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE("-Wliteral-suffix")
+asc_stl_lib_detail_diagnostic_ignore("-Wliteral-suffix")
 #endif
 // duration literals [time.duration.literals]
 CANN_ASC_STL_API constexpr chrono::hours operator"" h(unsigned long long value) noexcept
@@ -116,7 +116,7 @@ CANN_ASC_STL_API constexpr chrono::year operator"" y(unsigned long long value) n
 {
     return chrono::year(static_cast<int>(value));
 }
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_POP()
+asc_stl_lib_detail_diagnostic_pop()
 }  // namespace chrono_literals
 }  // namespace literals
 

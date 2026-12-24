@@ -193,7 +193,7 @@ CANN_ASC_STL_API int evaluate_algorithms()
             return 14;
         }
     }
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     static_assert(asc::std::ranges::random_access_range<asc::std::ranges::iota_view<int, int>>);
     static_assert(asc::std::ranges::sized_range<asc::std::ranges::iota_view<int, int>>);
 #endif
@@ -655,7 +655,7 @@ CANN_ASC_STL_API int evaluate_memory_and_support()
     if (asc::detail::adaptor_remaining(2, 7) != 5 || asc::detail::adaptor_remaining(9, 7) != 0) {
         return 18;
     }
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     // Host: the serialized claim tiles the range exactly.  Device claim
     // coverage runs from the runtime payload with GM-backed cursor storage.
     asc::detail::work_cursor cursor(0, 10, 4);

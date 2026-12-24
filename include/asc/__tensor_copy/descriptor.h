@@ -36,7 +36,7 @@
 // segmented checked_multiply below all compile, link and execute correctly
 // at -O3 on the pinned toolchain, so no optnone guard is applied; the
 // segmented 32-bit multiply stays as defensive arithmetic only.
-#define CANN_ASC_STL_DETAIL_TENSOR_VALIDATE_OPTNONE
+#define asc_stl_lib_detail_tensor_validate_optnone
 
 // Tensor-transfer descriptor value vocabulary for the later public
 // <asc/tensor_copy>.  A descriptor records, per dimension, the extent, the GM
@@ -107,7 +107,7 @@ private:
     // from the base - into span, with wrap detection on both the multiply and
     // the accumulate.  Shared by validate() so a standalone validation
     // verdict covers the same stride arithmetic the transfer paths apply.
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_TENSOR_VALIDATE_OPTNONE constexpr bool accumulate_stride_span(
+    CANN_ASC_STL_API asc_stl_lib_detail_tensor_validate_optnone constexpr bool accumulate_stride_span(
         unsigned long long& span, unsigned long long count, size_type stride) const noexcept
     {
         const unsigned long long reach = count - 1;
@@ -152,7 +152,7 @@ public:
         return Rank;
     }
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_TENSOR_VALIDATE_OPTNONE constexpr tensor_copy_status validate() const noexcept
+    CANN_ASC_STL_API asc_stl_lib_detail_tensor_validate_optnone constexpr tensor_copy_status validate() const noexcept
     {
         unsigned long long elements = 1;
         unsigned long long source_span = 1;
@@ -218,7 +218,7 @@ public:
     CANN_ASC_STL_API constexpr void set_dimension(unsigned dimension, size_type extent_value, size_type source_stride,
         size_type destination_stride, size_type left_pad, size_type right_pad) noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(dimension < Rank, "tensor copy dimension out of range");
+        asc_stl_lib_detail_shared_precondition(dimension < Rank, "tensor copy dimension out of range");
         if (dimension < Rank) {
             extents_[dimension] = extent_value;
             source_strides_[dimension] = source_stride;
@@ -230,7 +230,7 @@ public:
 };
 
 template <unsigned Rank>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr tensor_copy_descriptor<Rank> make_tensor_copy_descriptor(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tensor_copy_descriptor<Rank> make_tensor_copy_descriptor(
     const unsigned int (&extents)[Rank], const unsigned int (&source_strides)[Rank],
     const unsigned int (&destination_strides)[Rank], const unsigned int (&left_padding)[Rank],
     const unsigned int (&right_padding)[Rank]) noexcept
@@ -244,21 +244,21 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr tensor_copy_descriptor<Rank> m
 }
 
 template <unsigned Rank>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr tensor_copy_status validate_tensor_copy_descriptor(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tensor_copy_status validate_tensor_copy_descriptor(
     const tensor_copy_descriptor<Rank>& descriptor) noexcept
 {
     return descriptor.validate();
 }
 
 template <unsigned Rank>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr unsigned long long tensor_copy_required_elements(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr unsigned long long tensor_copy_required_elements(
     const tensor_copy_descriptor<Rank>& descriptor) noexcept
 {
     return descriptor.required_elements();
 }
 
 template <class T, unsigned Rank>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr unsigned int tensor_copy_required_alignment(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr unsigned int tensor_copy_required_alignment(
     const tensor_copy_descriptor<Rank>& descriptor) noexcept
 {
     // Byte width of the member above, computed in 64 bits because the padded
@@ -271,6 +271,6 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr unsigned int tensor_copy_requi
 
 }  // namespace asc
 
-#undef CANN_ASC_STL_DETAIL_TENSOR_VALIDATE_OPTNONE
+#undef asc_stl_lib_detail_tensor_validate_optnone
 
 #endif  // asc_stl_lib_guard_detail_tensor_copy_descriptor_h

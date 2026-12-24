@@ -19,7 +19,7 @@
 
 #include <asc/std/iterator>
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_cxx20()
 #include <iterator>
 #endif
 
@@ -64,7 +64,7 @@ CANN_ASC_STL_API int evaluate_endpoint(const asc::std::counted_iterator<int*>& f
     return 0;
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_cxx20()
 CANN_ASC_STL_HOST_API int evaluate_standard_order(
     int* values, const asc::std::counted_iterator<int*>& first, const asc::std::counted_iterator<int*>& later)
 {
@@ -99,7 +99,7 @@ CANN_ASC_STL_API int evaluate()
     const int endpoint_result = evaluate_endpoint(first, later, last);
     if (endpoint_result != 0)
         return endpoint_result;
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_cxx20()
     return evaluate_standard_order(values, first, later);
 #else
     return 0;

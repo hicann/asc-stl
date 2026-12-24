@@ -57,14 +57,14 @@ CANN_ASC_STL_API constexpr auto ssize(const _Cont& __c) noexcept(
 
 // GCC warns about the conversion of the array bound from ptrdiff_t to size_t in the
 // parameter type; suppress it for the duration of this declaration.
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_PUSH()
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE("-Wsign-conversion")
+asc_stl_lib_detail_diagnostic_push()
+asc_stl_lib_detail_diagnostic_ignore("-Wsign-conversion")
 template <class _Tp, ptrdiff_t _Sz>
 CANN_ASC_STL_API constexpr ptrdiff_t ssize(const _Tp (&)[_Sz]) noexcept
 {
     return _Sz;
 }
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_POP()
+asc_stl_lib_detail_diagnostic_pop()
 
 CANN_ASC_STL_END_NAMESPACE
 

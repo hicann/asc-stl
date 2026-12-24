@@ -34,7 +34,7 @@
 namespace asc {
 
 template <class T>
-CANN_ASC_STL_NODISCARD
+asc_stl_lib_nodiscard
     CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     add_overflow(T left, T right) noexcept
 {
@@ -42,7 +42,7 @@ CANN_ASC_STL_NODISCARD
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 add_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::add_overflow(left, right);
@@ -51,7 +51,7 @@ add_overflow(T left, T right, T& result) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD
+asc_stl_lib_nodiscard
     CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     sub_overflow(T left, T right) noexcept
 {
@@ -59,7 +59,7 @@ CANN_ASC_STL_NODISCARD
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 sub_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::sub_overflow(left, right);
@@ -68,7 +68,7 @@ sub_overflow(T left, T right, T& result) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD
+asc_stl_lib_nodiscard
     CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     mul_overflow(T left, T right) noexcept
 {
@@ -76,7 +76,7 @@ CANN_ASC_STL_NODISCARD
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 mul_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::mul_overflow(left, right);
@@ -85,7 +85,7 @@ mul_overflow(T left, T right, T& result) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD
+asc_stl_lib_nodiscard
     CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     div_overflow(T left, T right) noexcept
 {
@@ -93,7 +93,7 @@ CANN_ASC_STL_NODISCARD
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 div_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::div_overflow(left, right);
@@ -102,7 +102,7 @@ div_overflow(T left, T right, T& result) noexcept
 }
 
 template <class To, class From>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<
     detail::numeric_integer<To>::value && detail::numeric_integer<From>::value, ::asc::std::optional<To>>
 overflow_cast(From value) noexcept
 {

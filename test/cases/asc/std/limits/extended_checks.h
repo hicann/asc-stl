@@ -54,27 +54,27 @@ CANN_ASC_STL_API bool check_format(int seed, unsigned min_bits, unsigned max_bit
 
 CANN_ASC_STL_API int extended_limits(int seed)
 {
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
+#if asc_stl_lib_detail_has_half()
     if (!check_format<half, unsigned short, 10, -14, 15, -4, 4, true, true, true>(
             seed, 0x0400U, 0x7bffU, 0x1400U, 0x3800U, 0x7c00U, 0x7e00U, 0x7d00U))
         return 2;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_has_bfloat16()
     if (!check_format<bfloat16_t, unsigned short, 7, -126, 127, -37, 38, true, true, true>(
             seed, 0x0080U, 0x7f7fU, 0x3c00U, 0x3f00U, 0x7f80U, 0x7fc0U, 0x7fa0U))
         return 3;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#if asc_stl_lib_detail_has_fp8_e4m3()
     if (!check_format<float8_e4m3_t, unsigned char, 3, -6, 8, -1, 2, true, false, false>(
             seed, 0x08U, 0x7eU, 0x20U, 0x30U, 0U, 0x7fU, 0U))
         return 4;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#if asc_stl_lib_detail_has_fp8_e5m2()
     if (!check_format<float8_e5m2_t, unsigned char, 2, -14, 15, -4, 4, true, true, false>(
             seed, 0x04U, 0x7bU, 0x34U, 0x38U, 0x7cU, 0x7eU, 0x7dU))
         return 5;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#if asc_stl_lib_detail_has_fp8_e8m0()
     if (!check_format<float8_e8m0_t, unsigned char, 0, -127, 127, -38, 38, false, false, false>(
             seed, 0, 0xfeU, 0x7fU, 0x7fU, 0, 0xffU, 0))
         return 6;

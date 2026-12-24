@@ -41,10 +41,10 @@ namespace detail {
 // Keep the Host launch pass independent of Device-only standard helpers.
 // These instantiations copy binary32 float and uint32_t representations.
 template <class To, class From>
-CANN_ASC_STL_DETAIL_NUMERIC_API To numeric_bit_copy(const From& value) noexcept
+asc_stl_lib_detail_numeric_api To numeric_bit_copy(const From& value) noexcept
 {
     static_assert(sizeof(To) == sizeof(From), "numeric representation widths must match");
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_bit_cast)
+#if asc_stl_lib_detail_has_builtin(__builtin_bit_cast)
     return __builtin_bit_cast(To, value);
 #else
     To result;
@@ -61,7 +61,7 @@ inline constexpr bool numeric_scalar_float_v = asc::std::is_same_v<T, float16> |
     asc::std::is_same_v<T, float8_e4m3fn> || asc::std::is_same_v<T, float8_e5m2>;
 
 // ASC also compiles a Host launch pass, where no NPU architecture is set.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(__NPU_ARCH__) || \
+#if !asc_stl_lib_detail_device_compilation() || !defined(__NPU_ARCH__) || \
     (defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && defined(__BISHENG_CCEC__) && __clang_major__ == 15)
 inline constexpr bool numeric_execution_supported = true;
 #else
@@ -107,7 +107,7 @@ struct numeric_float_layout {
 // Rounding is entirely integer based, including shifts exceeding the source
 // significand width. No target rounding register or denormal mode is consulted.
 template <rounding_mode R>
-CANN_ASC_STL_DETAIL_NUMERIC_API asc::std::uint32_t numeric_round(
+asc_stl_lib_detail_numeric_api asc::std::uint32_t numeric_round(
     asc::std::uint32_t significand, unsigned shift, bool negative) noexcept
 {
     const auto truncated = shift < 32 ? significand >> shift : 0U;
@@ -127,7 +127,7 @@ CANN_ASC_STL_DETAIL_NUMERIC_API asc::std::uint32_t numeric_round(
 }
 
 template <class T, rounding_mode R, saturation_mode S>
-CANN_ASC_STL_DETAIL_NUMERIC_API unsigned numeric_overflow(bool negative) noexcept
+asc_stl_lib_detail_numeric_api unsigned numeric_overflow(bool negative) noexcept
 {
     using L = numeric_float_layout<T>;
     const unsigned sign = negative ? L::sign : 0;
@@ -143,7 +143,7 @@ CANN_ASC_STL_DETAIL_NUMERIC_API unsigned numeric_overflow(bool negative) noexcep
 }
 
 template <class T, rounding_mode R, saturation_mode S>
-CANN_ASC_STL_DETAIL_NUMERIC_API unsigned numeric_encode(asc::std::uint32_t input) noexcept
+asc_stl_lib_detail_numeric_api unsigned numeric_encode(asc::std::uint32_t input) noexcept
 {
     using L = numeric_float_layout<T>;
     const bool negative = (input >> 31) != 0;
@@ -175,7 +175,7 @@ CANN_ASC_STL_DETAIL_NUMERIC_API unsigned numeric_encode(asc::std::uint32_t input
 }
 
 template <class T, saturation_mode S>
-CANN_ASC_STL_DETAIL_NUMERIC_API asc::std::uint32_t numeric_decode(unsigned input) noexcept
+asc_stl_lib_detail_numeric_api asc::std::uint32_t numeric_decode(unsigned input) noexcept
 {
     using L = numeric_float_layout<T>;
     const unsigned sign = (input & L::sign) != 0 ? 0x80000000U : 0;
@@ -216,7 +216,7 @@ inline constexpr bool is_numeric_conversion_supported_v = detail::numeric_conver
 
 template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none,
     class From, asc::std::enable_if_t<is_numeric_conversion_supported_v<To, From, R, S>, int> = 0>
-CANN_ASC_STL_DETAIL_NUMERIC_API To numeric_convert(From value) noexcept
+asc_stl_lib_detail_numeric_api To numeric_convert(From value) noexcept
 {
     if constexpr (asc::std::is_same_v<From, float>) {
         using Storage = typename numeric_format_traits<To>::storage_type;

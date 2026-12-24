@@ -33,12 +33,12 @@ CANN_ASC_STL_API bool near_parts(const ::asc::std::complex<float>& actual, float
 }
 
 // Keep each principal-value evaluation shared by the interior and branch-cut probes.
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool asinh_near(float x, float y, float real, float imag)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool asinh_near(float x, float y, float real, float imag)
 {
     return near_parts(::asc::std::asinh(::asc::std::complex<float>(x, y)), real, imag);
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool acosh_near(float x, float y, float real, float imag)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool acosh_near(float x, float y, float real, float imag)
 {
     return near_parts(::asc::std::acosh(::asc::std::complex<float>(x, y)), real, imag);
 }
@@ -82,7 +82,7 @@ CANN_ASC_STL_API int check_inverse_hyperbolic(float two)
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int axis_boundaries(float two)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int axis_boundaries(float two)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -108,7 +108,22 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int axis_boundaries(float two)
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_special_values(float two)
+CANN_ASC_STL_API int check_imaginary_arithmetic(float two)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
+    if (z(two, -two) * z(0.0F, 1.0F) != z(two, two))
+        return 26;
+    if (z(two, -two) + z(-two, two) != z{})
+        return 27;
+    if (two - z(two, two) != z(0.0F, -two))
+        return 28;
+    if (z(0.0F, two) / z(-two, 0.0F) != z(0.0F, -1.0F))
+        return 29;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_special_values(float two)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -124,14 +139,8 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_special_values(float tw
     const z missing(nan, two);
     if (!(missing != missing) || missing == missing)
         return 25;
-    if (z(two, -two) * z(0.0F, 1.0F) != z(two, two))
-        return 26;
-    if (z(two, -two) + z(-two, two) != z{})
-        return 27;
-    if (two - z(two, two) != z(0.0F, -two))
-        return 28;
-    if (z(0.0F, two) / z(-two, 0.0F) != z(0.0F, -1.0F))
-        return 29;
+    if (const int failure = check_imaginary_arithmetic(two))
+        return failure;
     if (!(negative_zero == 0.0F) || !(0.0F == negative_zero))
         return 30;
     const z at_origin = s::polar(0.0F, two);
@@ -145,7 +154,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_special_values(float tw
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_exp_axes(int seed)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check_exp_axes(int seed)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -161,7 +170,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_exp_axes(int seed)
     return true;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check_sqrt_cut(float negative)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check_sqrt_cut(float negative)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;

@@ -37,24 +37,24 @@
 #include <asc/std/__type_traits/void_t.h>
 
 // Base asc/__config has no standard-version number macro, so key the local
-// STD_VER ladder on CANN_ASC_STL_DETAIL_CPLUSPLUS instead.
-#ifndef CANN_ASC_STL_DETAIL_STD_VER
-#if CANN_ASC_STL_DETAIL_CPLUSPLUS <= 199711L
-#define CANN_ASC_STL_DETAIL_STD_VER 2003
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201103L
-#define CANN_ASC_STL_DETAIL_STD_VER 2011
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201402L
-#define CANN_ASC_STL_DETAIL_STD_VER 2014
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201703L
-#define CANN_ASC_STL_DETAIL_STD_VER 2017
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202002L
-#define CANN_ASC_STL_DETAIL_STD_VER 2020
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202302L
-#define CANN_ASC_STL_DETAIL_STD_VER 2023
+// STD_VER ladder on asc_stl_lib_detail_cplusplus instead.
+#ifndef asc_stl_lib_detail_std_ver
+#if asc_stl_lib_detail_cplusplus <= 199711L
+#define asc_stl_lib_detail_std_ver 2003
+#elif asc_stl_lib_detail_cplusplus <= 201103L
+#define asc_stl_lib_detail_std_ver 2011
+#elif asc_stl_lib_detail_cplusplus <= 201402L
+#define asc_stl_lib_detail_std_ver 2014
+#elif asc_stl_lib_detail_cplusplus <= 201703L
+#define asc_stl_lib_detail_std_ver 2017
+#elif asc_stl_lib_detail_cplusplus <= 202002L
+#define asc_stl_lib_detail_std_ver 2020
+#elif asc_stl_lib_detail_cplusplus <= 202302L
+#define asc_stl_lib_detail_std_ver 2023
 #else
-#define CANN_ASC_STL_DETAIL_STD_VER 2024
+#define asc_stl_lib_detail_std_ver 2024
 #endif
-#endif  // CANN_ASC_STL_DETAIL_STD_VER
+#endif  // asc_stl_lib_detail_std_ver
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -272,12 +272,12 @@ CANN_ASC_STL_API constexpr __wrap_iter<_Iter1> operator+(
     return __x;
 }
 
-#if CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#if asc_stl_lib_detail_std_ver <= 2017
 namespace __wrap_iter_detail {
 template <class _It>
 inline constexpr bool __has_contiguous_traversal<__wrap_iter<_It>> = true;
 }  // namespace __wrap_iter_detail
-#endif  // CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#endif  // asc_stl_lib_detail_std_ver <= 2017
 
 template <class _It>
 struct pointer_traits<__wrap_iter<_It>> {

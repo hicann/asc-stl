@@ -42,7 +42,7 @@ template <class T>
 inline constexpr bool __boolean_testable_v<T, decltype(void(!::asc::std::forward<T>(::asc::std::declval<T>())))> =
     is_convertible_v<T, bool> && is_convertible_v<decltype(!::asc::std::forward<T>(::asc::std::declval<T>())), bool>;
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T>
 concept __boolean_testable_impl = convertible_to<T, bool>;
 template <class T>

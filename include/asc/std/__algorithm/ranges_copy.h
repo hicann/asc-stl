@@ -42,8 +42,8 @@ template <class Iterator, class Output>
 using copy_result = in_out_result<Iterator, Output>;
 
 struct __copy_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class I, class S, class O)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class I, class S, class O)
+    asc_stl_lib_detail_requires(
         input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O>&& indirectly_copyable<I, O>)
     CANN_ASC_STL_API constexpr copy_result<I, O> operator()(I first, S last, O out) const
     {
@@ -52,8 +52,8 @@ struct __copy_fn {
         }
         return {::asc::std::move(first), ::asc::std::move(out)};
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class R, class O)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_range<R>&& weakly_incrementable<O>&& indirectly_copyable<iterator_t<R>, O>)
+    asc_stl_lib_detail_template(class R, class O)
+    asc_stl_lib_detail_requires(input_range<R>&& weakly_incrementable<O>&& indirectly_copyable<iterator_t<R>, O>)
     CANN_ASC_STL_API constexpr copy_result<borrowed_iterator_t<R>, O> operator()(R&& range, O out) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range),

@@ -24,7 +24,7 @@ namespace asc_stl_b022_runtime_inputs {
 // Slots 40..45 belong to visibility; 48..51 hold the narrow CAS objects.
 enum : unsigned { reordered_begin = 52, heap_begin = 57, seed_slot = 62 };
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_HOST_API void initialize(int* storage)
 {
     for (unsigned index = 0; index < 5; ++index)
@@ -48,7 +48,7 @@ CANN_ASC_STL_HOST_API bool unchanged(const int* storage)
 }
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class InputPointer>
 CANN_ASC_STL_SIMT_API int value(InputPointer storage, unsigned slot)
 {

@@ -14,7 +14,7 @@
 
 ```cpp
 template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none, class From>
-__aicore__ execution_status vector_cast(asc::std::span<ASC_SIMT_UBUF To> dst, asc::std::span<ASC_SIMT_UBUF const From> src) noexcept;
+__aicore__ execution_status vector_cast(asc::std::span<asc_stl_lib_simt_ubuf To> dst, asc::std::span<asc_stl_lib_simt_ubuf const From> src) noexcept;
 
 template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none, class From>
 __simd_callee__ vector_value<To> vector_cast(vector_value<From> src, unsigned part, vector_mask active) noexcept;
@@ -31,7 +31,7 @@ __simd_callee__ vector_value<To> vector_cast(vector_value<From> src, unsigned pa
 
 ## 返回值说明
 
-UB 重载返回 `execution_status`。`success()` 为真时可使用结果，失败时通过 `code()` 判断原因。不支持的类型或转换模式组合返回 `unsupported`，不写入 `dst`。支持的转换要求两个视图等长。定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 后，长度不等会终止执行。默认关闭这项诊断，调用前仍须保证等长。
+UB 重载返回 `execution_status`。`success()` 为真时可使用结果，失败时通过 `code()` 判断原因。不支持的类型或转换模式组合返回 `unsupported`，不写入 `dst`。支持的转换要求两个视图等长。定义 `asc_stl_lib_enable_device_assertions` 后，长度不等会终止执行。默认关闭这项诊断，调用前仍须保证等长。
 
 寄存器重载直接返回结果向量。
 
@@ -71,9 +71,9 @@ __aicore__ inline asc::execution_status store_pixels(__ubuf__ unsigned char* pix
 __simd_vf__ inline void round_pixels(__ubuf__ const float* src, __ubuf__ int* dst, unsigned n)
 {
     auto active = asc::first_n_mask<float>(n);
-    auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(src, n), 0, 1, active);
+    auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(src, n), 0, 1, active);
     auto rounded = asc::vector_cast<int>(x, 0, active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF int>(dst, n), 0, 1, rounded, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf int>(dst, n), 0, 1, rounded, active);
 }
 #endif
 ```

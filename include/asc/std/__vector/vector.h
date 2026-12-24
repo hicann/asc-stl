@@ -33,7 +33,7 @@
 #include <asc/std/__utility/exception_guard.h>
 #include <asc/std/__utility/move.h>
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <stdexcept>
 #endif
 
@@ -125,32 +125,32 @@ public:
     }
     CANN_ASC_STL_API reference operator[](size_type index) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(index < size(), "vector::operator[]: index out of range");
+        asc_stl_lib_detail_assert(index < size(), "vector::operator[]: index out of range");
         return data_[index];
     }
     CANN_ASC_STL_API const_reference operator[](size_type index) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(index < size(), "vector::operator[]: index out of range");
+        asc_stl_lib_detail_assert(index < size(), "vector::operator[]: index out of range");
         return data_[index];
     }
     CANN_ASC_STL_API reference front() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "vector::front: empty container");
+        asc_stl_lib_detail_assert(!empty(), "vector::front: empty container");
         return data_[0];
     }
     CANN_ASC_STL_API const_reference front() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "vector::front: empty container");
+        asc_stl_lib_detail_assert(!empty(), "vector::front: empty container");
         return data_[0];
     }
     CANN_ASC_STL_API reference back() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "vector::back: empty container");
+        asc_stl_lib_detail_assert(!empty(), "vector::back: empty container");
         return data_[size_ - 1];
     }
     CANN_ASC_STL_API const_reference back() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "vector::back: empty container");
+        asc_stl_lib_detail_assert(!empty(), "vector::back: empty container");
         return data_[size_ - 1];
     }
 
@@ -205,7 +205,7 @@ public:
     }
     CANN_ASC_STL_API void pop_back()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "vector::pop_back: empty container");
+        asc_stl_lib_detail_assert(!empty(), "vector::pop_back: empty container");
         --size_;
         data_[size_].~T();
     }
@@ -224,7 +224,7 @@ private:
     }
     CANN_ASC_STL_API void raise_allocation_failure() const
     {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
         throw ::std::bad_alloc();
 #else
         ::asc::std::terminate();
@@ -232,7 +232,7 @@ private:
     }
     CANN_ASC_STL_API void raise_length_failure() const
     {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
         throw ::std::length_error("asc::std::vector: requested capacity exceeds max_size()");
 #else
         ::asc::std::terminate();

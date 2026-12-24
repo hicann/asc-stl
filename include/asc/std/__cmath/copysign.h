@@ -37,16 +37,16 @@
 #include <asc/std/limits>
 #include <limits>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -61,10 +61,10 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! recombine through the compiler's bit-exact copysign builtin, which is
 //! the same magnitude-of-x / sign-of-y bit operation.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto copysign(Tp x, Tp y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto copysign(Tp x, Tp y) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
         // The vector cores have no double-precision arithmetic: reject the
         // integral widening instead of silently changing the contract. The
         // gate covers every device context (mixed CCE and pure SIMT alike —
@@ -109,17 +109,17 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto copysign(Tp x, Tp y) noex
     }
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr float copysignf(float x, float y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float copysignf(float x, float y) noexcept
 {
     return ::asc::std::copysign(x, y);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr long double copysignl(long double x, long double y) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double copysignl(long double x, long double y) noexcept
 {
     return ::asc::std::copysign(x, y);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 CANN_ASC_STL_END_NAMESPACE
 

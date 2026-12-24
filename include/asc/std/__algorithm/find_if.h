@@ -31,8 +31,8 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if !defined(CANN_ASC_STL_DETAIL_FIND_IF_DEFINED)
-#define CANN_ASC_STL_DETAIL_FIND_IF_DEFINED
+#if !defined(asc_stl_lib_detail_find_if_defined)
+#define asc_stl_lib_detail_find_if_defined
 template <class _InputIterator, class _Predicate>
 CANN_ASC_STL_API constexpr _InputIterator find_if(_InputIterator __first, _InputIterator __last, _Predicate __pred)
 {

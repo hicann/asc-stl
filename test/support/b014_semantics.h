@@ -76,7 +76,7 @@ CANN_ASC_STL_API int evaluate_common() noexcept
 
     asc::std::complex<float> complex_value(3.0F, 4.0F);
     failures += asc::std::real(complex_value) != 3.0F || asc::std::imag(complex_value) != 4.0F;
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     failures += asc::std::abs(complex_value) != 5.0F;
 #endif
     failures += asc::std::get<0>(complex_value) != 3.0F || asc::std::get<1>(complex_value) != 4.0F;

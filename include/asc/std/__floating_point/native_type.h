@@ -34,35 +34,36 @@
 #include <asc/std/__type_traits/is_void.h>
 #include <asc/std/cfloat>
 
-// <asc/__config> does not provide CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE():
+// <asc/__config> does not provide asc_stl_lib_detail_has_long_double():
 // inline the gate here — long double is host-only, ASC device compilation
 // (AI Core) does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
-// <asc/__config> does not provide CANN_ASC_STL_DETAIL_HAS_FLOAT128(): inline
+// <asc/__config> does not provide asc_stl_lib_detail_has_float128(): inline
 // the gate here — __float128 needs __int128, a Linux non-ARM64 target, a
 // compiler that advertises the type, host compilation only (CCE device
 // compilation does not support __float128), and GCC must not run strict-ANSI
 // without extended numeric literals (no q/Q floating point literals under
 // __STRICT_ANSI__).
-#if !defined(CANN_ASC_STL_DETAIL_HAS_FLOAT128)
-#define CANN_ASC_STL_DETAIL_HAS_FLOAT128() 0
-#if (defined(__SIZEOF_FLOAT128__) || defined(__FLOAT128__)) && defined(__SIZEOF_INT128__) &&                         \
-    (defined(__linux__) || defined(__LP64__)) &&                                                                     \
-    !(defined(__aarch64__) || defined(_M_ARM64) || defined(_M_ARM64EC)) && !defined(ASC_DISABLE_FLOAT128_SUPPORT) && \
-    !defined(ASC_DISABLE_INT128_SUPPORT) && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() &&                             \
-    !(defined(__GNUC__) && !defined(__clang__) && defined(__STRICT_ANSI__) &&                                        \
-        !defined(ASC_GCC_HAS_EXTENDED_NUMERIC_LITERALS))
-#undef CANN_ASC_STL_DETAIL_HAS_FLOAT128
-#define CANN_ASC_STL_DETAIL_HAS_FLOAT128() 1
+#if !defined(asc_stl_lib_detail_has_float128)
+#define asc_stl_lib_detail_has_float128() 0
+#if (defined(__SIZEOF_FLOAT128__) || defined(__FLOAT128__)) && defined(__SIZEOF_INT128__) &&          \
+    (defined(__linux__) || defined(__LP64__)) &&                                                      \
+    !(defined(__aarch64__) || defined(_M_ARM64) || defined(_M_ARM64EC)) &&                            \
+    !defined(asc_stl_lib_disable_float128_support) && !defined(asc_stl_lib_disable_int128_support) && \
+    !asc_stl_lib_detail_device_compilation() &&                                                       \
+    !(defined(__GNUC__) && !defined(__clang__) && defined(__STRICT_ANSI__) &&                         \
+        !defined(asc_stl_lib_gcc_has_extended_numeric_literals))
+#undef asc_stl_lib_detail_has_float128
+#define asc_stl_lib_detail_has_float128() 1
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_FLOAT128
+#endif  // asc_stl_lib_detail_has_float128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -83,10 +84,10 @@ inline constexpr bool __is_ext_compiler_fp_v<volatile T> = __is_ext_compiler_fp_
 template <class T>
 inline constexpr bool __is_ext_compiler_fp_v<const volatile T> = __is_ext_compiler_fp_v<T>;
 
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#if asc_stl_lib_detail_has_float128()
 template <>
 inline constexpr bool __is_ext_compiler_fp_v<__float128> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#endif  // asc_stl_lib_detail_has_float128()
 
 //! @brief Maps a format to its native C++ type: binary32/64 always exist;
 //! binary128 and x86 fp80 are provided only when the host long double matches
@@ -95,22 +96,22 @@ inline constexpr bool __is_ext_compiler_fp_v<__float128> = true;
 //! characteristic macros (Ascend devices have no 128-bit floating point, so
 //! binary128/fp80 are always void there).
 template <__fp_format Fmt>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto __fp_native_type_impl() noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __fp_native_type_impl() noexcept
 {
     if constexpr (Fmt == __fp_format::__binary32) {
         return float{};
     } else if constexpr (Fmt == __fp_format::__binary64) {
         return double{};
     } else if constexpr (Fmt == __fp_format::__binary128) {
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#if asc_stl_lib_detail_has_float128()
         return __float128{0.0};
-#elif CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() && LDBL_MIN_EXP == -16381 && LDBL_MAX_EXP == 16384 && LDBL_MANT_DIG == 113
+#elif asc_stl_lib_detail_has_long_double() && LDBL_MIN_EXP == -16381 && LDBL_MAX_EXP == 16384 && LDBL_MANT_DIG == 113
         return static_cast<long double>(0);
 #else   // ^^^ native binary128 ^^^ / vvv no native binary128 vvv
         return;
 #endif  // ^^^ no native binary128 ^^^
     } else if constexpr (Fmt == __fp_format::__fp80_x86) {
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() && LDBL_MIN_EXP == -16381 && LDBL_MAX_EXP == 16384 && LDBL_MANT_DIG == 64
+#if asc_stl_lib_detail_has_long_double() && LDBL_MIN_EXP == -16381 && LDBL_MAX_EXP == 16384 && LDBL_MANT_DIG == 64
         return static_cast<long double>(0);
 #else   // ^^^ native x86 fp80 ^^^ / vvv no native x86 fp80 vvv
         return;

@@ -41,44 +41,44 @@
 
 // The base <asc/__config> provides no standard-version number macro and no
 // MSVC diagnostic suppression, so minimal equivalents are defined here.
-#ifndef CANN_ASC_STL_DETAIL_STD_VER
-#if CANN_ASC_STL_DETAIL_CPLUSPLUS <= 199711L
-#define CANN_ASC_STL_DETAIL_STD_VER 2003
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201103L
-#define CANN_ASC_STL_DETAIL_STD_VER 2011
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201402L
-#define CANN_ASC_STL_DETAIL_STD_VER 2014
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201703L
-#define CANN_ASC_STL_DETAIL_STD_VER 2017
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202002L
-#define CANN_ASC_STL_DETAIL_STD_VER 2020
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202302L
-#define CANN_ASC_STL_DETAIL_STD_VER 2023
+#ifndef asc_stl_lib_detail_std_ver
+#if asc_stl_lib_detail_cplusplus <= 199711L
+#define asc_stl_lib_detail_std_ver 2003
+#elif asc_stl_lib_detail_cplusplus <= 201103L
+#define asc_stl_lib_detail_std_ver 2011
+#elif asc_stl_lib_detail_cplusplus <= 201402L
+#define asc_stl_lib_detail_std_ver 2014
+#elif asc_stl_lib_detail_cplusplus <= 201703L
+#define asc_stl_lib_detail_std_ver 2017
+#elif asc_stl_lib_detail_cplusplus <= 202002L
+#define asc_stl_lib_detail_std_ver 2020
+#elif asc_stl_lib_detail_cplusplus <= 202302L
+#define asc_stl_lib_detail_std_ver 2023
 #else
-#define CANN_ASC_STL_DETAIL_STD_VER 2024
+#define asc_stl_lib_detail_std_ver 2024
 #endif
-#endif  // CANN_ASC_STL_DETAIL_STD_VER
+#endif  // asc_stl_lib_detail_std_ver
 
-#ifndef CANN_ASC_STL_DETAIL_DIAG_PUSH
-#define CANN_ASC_STL_DETAIL_DIAG_PUSH CANN_ASC_STL_DETAIL_DIAGNOSTIC_PUSH()
-#define CANN_ASC_STL_DETAIL_DIAG_POP CANN_ASC_STL_DETAIL_DIAGNOSTIC_POP()
+#ifndef asc_stl_lib_detail_diag_push
+#define asc_stl_lib_detail_diag_push asc_stl_lib_detail_diagnostic_push()
+#define asc_stl_lib_detail_diag_pop asc_stl_lib_detail_diagnostic_pop()
 #if defined(_MSC_VER)
-#define CANN_ASC_STL_DETAIL_DIAG_SUPPRESS_MSVC(x) __pragma(warning(disable : x))
+#define asc_stl_lib_detail_diag_suppress_msvc(x) __pragma(warning(disable : x))
 #else
-#define CANN_ASC_STL_DETAIL_DIAG_SUPPRESS_MSVC(x)
+#define asc_stl_lib_detail_diag_suppress_msvc(x)
 #endif
-#endif  // CANN_ASC_STL_DETAIL_DIAG_PUSH
+#endif  // asc_stl_lib_detail_diag_push
 
 // Gate for the GCC pre-9 constexpr workaround: genuine GCC only (never CCE,
 // pure-SIMT or clang, which may also define __GNUC__).
-#ifndef CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9
+#ifndef asc_stl_lib_detail_bit_ref_gcc_pre9
 #if defined(__GNUC__) && !defined(__clang__) && !defined(__CCE__) && !defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__) && \
     __GNUC__ < 9
-#define CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9 1
+#define asc_stl_lib_detail_bit_ref_gcc_pre9 1
 #else
-#define CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9 0
+#define asc_stl_lib_detail_bit_ref_gcc_pre9 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9
+#endif  // asc_stl_lib_detail_bit_ref_gcc_pre9
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -125,7 +125,7 @@ public:
         return *this;
     }
 
-#if CANN_ASC_STL_DETAIL_STD_VER >= 2023
+#if asc_stl_lib_detail_std_ver >= 2023
     CANN_ASC_STL_API constexpr const __bit_reference& operator=(bool x) const noexcept
     {
         if (x) {
@@ -135,7 +135,7 @@ public:
         }
         return *this;
     }
-#endif  // CANN_ASC_STL_DETAIL_STD_VER >= 2023
+#endif  // asc_stl_lib_detail_std_ver >= 2023
 
     CANN_ASC_STL_API constexpr __bit_reference& operator=(const __bit_reference& x) noexcept
     {
@@ -451,7 +451,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_aligned(
         // do last word
         if (n > 0) {
             __storage_type m = ~__storage_type(0) << (bits_per_word - n);
-#if CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9
+#if asc_stl_lib_detail_bit_ref_gcc_pre9
             // workaround for GCC pre-9 being really bad at tracking one-past-the-end pointers at constexpr
             // can't check for is-constant-evaluated, because GCC pre-9 also lacks _that_.
             if (last.__seg_ == first.__seg_ + 1) {
@@ -463,7 +463,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_aligned(
             --last.__seg_;
 #endif  // !GCC || GCC >= 9
             __storage_type b = *last.__seg_ & m;
-#if CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9
+#if asc_stl_lib_detail_bit_ref_gcc_pre9
             // workaround for GCC pre-9 being really bad at tracking one-past-the-end pointers at constexpr
             // can't check for is-constant-evaluated, because GCC pre-9 also lacks _that_.
             if (result.__seg_ == first.__seg_ + 1) {
@@ -482,12 +482,11 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_aligned(
     return result;
 }
 
-CANN_ASC_STL_DETAIL_DIAG_PUSH
-CANN_ASC_STL_DETAIL_DIAG_SUPPRESS_MSVC(4146)  // unary minus applied to unsigned type
+asc_stl_lib_detail_diag_push asc_stl_lib_detail_diag_suppress_msvc(4146)  // unary minus applied to unsigned type
 
-template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_unaligned(
-    __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
+    template <class _Cp, bool _IsConst>
+    CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_unaligned(
+        __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     using _In = __bit_iterator<_Cp, _IsConst>;
     using difference_type = typename _In::difference_type;
@@ -518,7 +517,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_unaligned(
             }
             if (dn > 0) {
                 // result.__ctz_ == 0
-#if CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9
+#if asc_stl_lib_detail_bit_ref_gcc_pre9
                 // workaround for GCC pre-9 being really bad at tracking one-past-the-end pointers at constexpr
                 // can't check for is-constant-evaluated, because GCC pre-9 also lacks _that_.
                 if (result.__seg_ == first.__seg_ + 1) {
@@ -529,11 +528,10 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_unaligned(
 #else   // GCC < 9
                 --result.__seg_;
 #endif  // !GCC || GCC >= 9
-                CANN_ASC_STL_DETAIL_DIAG_PUSH
-                CANN_ASC_STL_DETAIL_DIAG_SUPPRESS_MSVC(4146)  // unary minus applied to unsigned type
-                result.__ctz_ = static_cast<unsigned>(-dn & (bits_per_word - 1));
-                CANN_ASC_STL_DETAIL_DIAG_POP
-                m = ~__storage_type(0) << result.__ctz_;
+                asc_stl_lib_detail_diag_push asc_stl_lib_detail_diag_suppress_msvc(
+                    4146)  // unary minus applied to unsigned type
+                    result.__ctz_ = static_cast<unsigned>(-dn & (bits_per_word - 1));
+                asc_stl_lib_detail_diag_pop m = ~__storage_type(0) << result.__ctz_;
                 *result.__seg_ &= ~m;
                 last.__ctz_ -= static_cast<unsigned>(dn + ddn);
                 *result.__seg_ |= b << (result.__ctz_ - last.__ctz_);
@@ -576,11 +574,11 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_unaligned(
     return result;
 }
 
-CANN_ASC_STL_DETAIL_DIAG_POP
+asc_stl_lib_detail_diag_pop
 
-template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> copy_backward(
-    __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
+    template <class _Cp, bool _IsConst>
+    CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> copy_backward(
+        __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     if (last.__ctz_ == result.__ctz_) {
         return __copy_backward_aligned(first, last, result);
@@ -1093,7 +1091,7 @@ public:
 
     CANN_ASC_STL_API constexpr friend difference_type operator-(const __bit_iterator& x, const __bit_iterator& y)
     {
-#if CANN_ASC_STL_DETAIL_BIT_REF_GCC_PRE9 && __GNUC__ >= 8
+#if asc_stl_lib_detail_bit_ref_gcc_pre9 && __GNUC__ >= 8
         // workaround for GCC 8 being really bad at tracking one-past-the-end pointers at constexpr
         if (y.__seg_ && y.__seg_ != x.__seg_) {
             return (x.__seg_ == y.__seg_ + 1 ? 1 : x.__seg_ - y.__seg_) * __bits_per_word + x.__ctz_ - y.__ctz_;

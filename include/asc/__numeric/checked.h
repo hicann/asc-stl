@@ -42,10 +42,10 @@
 // overflow flag; the saturating forms clamp to the target bounds in the
 // direction determined by the operation. __int128 is not part of the
 // supported matrix.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_add_overflow)
-#define CANN_ASC_STL_DETAIL_CHECKED_HOST_BUILTINS 1
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_builtin(__builtin_add_overflow)
+#define asc_stl_lib_detail_checked_host_builtins 1
 #else
-#define CANN_ASC_STL_DETAIL_CHECKED_HOST_BUILTINS 0
+#define asc_stl_lib_detail_checked_host_builtins 0
 #endif
 namespace asc::detail {
 
@@ -104,7 +104,7 @@ CANN_ASC_STL_API constexpr T checked_maximum() noexcept
 template <class T>
 CANN_ASC_STL_API constexpr overflow_result<T> add_overflow_impl(T left, T right) noexcept
 {
-#if CANN_ASC_STL_DETAIL_CHECKED_HOST_BUILTINS
+#if asc_stl_lib_detail_checked_host_builtins
     T value{};
     const bool overflow = __builtin_add_overflow(left, right, &value);
     return overflow_result<T>{value, overflow};
@@ -124,7 +124,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> add_overflow_impl(T left, T right)
 template <class T>
 CANN_ASC_STL_API constexpr overflow_result<T> sub_overflow_impl(T left, T right) noexcept
 {
-#if CANN_ASC_STL_DETAIL_CHECKED_HOST_BUILTINS
+#if asc_stl_lib_detail_checked_host_builtins
     T value{};
     const bool overflow = __builtin_sub_overflow(left, right, &value);
     return overflow_result<T>{value, overflow};
@@ -147,7 +147,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> mul_overflow_impl(T left, T right)
     if (left == 0 || right == 0) {
         return overflow_result<T>{T{0}, false};
     }
-#if CANN_ASC_STL_DETAIL_CHECKED_HOST_BUILTINS
+#if asc_stl_lib_detail_checked_host_builtins
     T value{};
     const bool overflow = __builtin_mul_overflow(left, right, &value);
     return overflow_result<T>{value, overflow};
@@ -241,6 +241,6 @@ CANN_ASC_STL_API constexpr overflow_result<T> saturating_div_impl(T left, T righ
 }  // namespace asc::detail
 
 // Local gate macro, undefined again to keep the macro surface clean.
-#undef CANN_ASC_STL_DETAIL_CHECKED_HOST_BUILTINS
+#undef asc_stl_lib_detail_checked_host_builtins
 
 #endif  // asc_stl_lib_guard_detail_numeric_checked_h

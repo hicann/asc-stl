@@ -55,7 +55,7 @@ Initializes the current object for repeated divisions by the same value.
 
 Call in a 950 SIMT thread. UInt must be a standard unsigned integer type and the divisor must be positive.
 
-Construction requires a nonzero divisor. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to check it on device.
+Construction requires a nonzero divisor. Define `asc_stl_lib_enable_device_assertions` to check it on device.
 
 ## Example
 

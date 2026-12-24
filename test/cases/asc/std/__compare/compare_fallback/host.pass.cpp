@@ -20,7 +20,7 @@
 
 #include <cassert>
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 // Built-in three-way operands produce the compiler's own category type; the
 // standard vocabulary declares it on the Host side.
 #include <compare>
@@ -40,7 +40,7 @@ struct Plain {
     }
 };
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 struct ThreeWayCapable {
     int value;
     friend asc::std::strong_ordering operator<=>(const ThreeWayCapable& left, const ThreeWayCapable& right)
@@ -84,7 +84,7 @@ int main()
     const Unorderable second{2};
     assert(asc::std::compare_partial_order_fallback{}(first, second) == asc::std::partial_ordering::unordered);
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     // In C++20 the fallback prefers a real three-way comparison.
     const ThreeWayCapable capable_low{1};
     const ThreeWayCapable capable_high{2};

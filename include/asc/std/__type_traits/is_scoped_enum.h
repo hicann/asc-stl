@@ -35,7 +35,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_scoped_enum)
+#if asc_stl_lib_detail_has_builtin(__is_scoped_enum)
 
 template <class _Tp>
 struct is_scoped_enum : bool_constant<__is_scoped_enum(_Tp)> {};
@@ -64,7 +64,7 @@ inline constexpr bool is_scoped_enum_v = __scoped_enum_impl<_Tp>::value;
 template <class _Tp>
 struct is_scoped_enum : bool_constant<is_scoped_enum_v<_Tp> > {};
 
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_scoped_enum)
+#endif  // asc_stl_lib_detail_has_builtin(__is_scoped_enum)
 
 CANN_ASC_STL_END_NAMESPACE
 

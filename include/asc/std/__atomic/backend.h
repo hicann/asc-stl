@@ -32,7 +32,7 @@
 #include <asc/std/__atomic/memory_order.h>
 #include <asc/std/__type_traits/is_same.h>
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #include <simt_api/device_atomic_functions.h>
 #include <simt_api/device_functions.h>
 #include <simt_api/device_sync_functions.h>
@@ -61,7 +61,7 @@ CANN_ASC_STL_API constexpr std::memory_order atomic_failure_order(std::memory_or
                                                 order;
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 
 CANN_ASC_STL_SIMT_API void atomic_compiler_barrier() noexcept
 {
@@ -347,26 +347,26 @@ struct spin_backoff {
 
 #endif
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 
 // Host order checks run before the builtin and follow the library assertion switch.
 // Pure SIMT keeps its unconditional checks above.
 CANN_ASC_STL_API void atomic_validate_load([[maybe_unused]] std::memory_order order) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(
+    asc_stl_lib_detail_assert(
         order != std::memory_order_release && order != std::memory_order_acq_rel, "invalid atomic load order");
 }
 
 CANN_ASC_STL_API void atomic_validate_store([[maybe_unused]] std::memory_order order) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(
+    asc_stl_lib_detail_assert(
         order != std::memory_order_consume && order != std::memory_order_acquire && order != std::memory_order_acq_rel,
         "invalid atomic store order");
 }
 
 CANN_ASC_STL_API void atomic_validate_compare_exchange([[maybe_unused]] std::memory_order failure) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(failure != std::memory_order_release && failure != std::memory_order_acq_rel,
+    asc_stl_lib_detail_assert(failure != std::memory_order_release && failure != std::memory_order_acq_rel,
         "invalid atomic compare-exchange failure order");
 }
 

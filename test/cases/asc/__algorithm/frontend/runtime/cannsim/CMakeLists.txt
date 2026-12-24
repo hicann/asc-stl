@@ -24,6 +24,6 @@ set(ASC_STL_B019_CANNSIM_STAGE "5" CACHE STRING "B019 cannsim backend probe stag
 set_source_files_properties(kernel.cpp PROPERTIES LANGUAGE ASC)
 add_executable(asc_stl_b019_cannsim kernel.cpp launcher.cpp main.cpp)
 set_target_properties(asc_stl_b019_cannsim PROPERTIES LINKER_LANGUAGE ASC)
-target_compile_definitions(asc_stl_b019_cannsim PRIVATE CANN_ASC_STL_USE_SIMT_LAUNCH=1 asc_stl_lib_test_b019_cannsim_stage=${ASC_STL_B019_CANNSIM_STAGE})
+target_compile_definitions(asc_stl_b019_cannsim PRIVATE asc_stl_lib_use_simt_launch=1 asc_stl_lib_test_b019_cannsim_stage=${ASC_STL_B019_CANNSIM_STAGE})
 target_compile_options(asc_stl_b019_cannsim PRIVATE $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} --enable-simt -std=c++${ASC_STL_CXX_STANDARD} -Werror -Wno-error=ignored-attributes>)
 target_include_directories(asc_stl_b019_cannsim PRIVATE "${ASC_STL_INCLUDE_DIR}" "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc" "${ASCEND_CANN_PACKAGE_LINUX_PATH}/asc/include" "$ENV{ASCEND_HOME_PATH}/include")

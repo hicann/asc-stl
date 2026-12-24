@@ -25,13 +25,13 @@
 #endif
 void launch_asc_stl_b017_cannsim(int*, aclrtStream);
 void launch_asc_stl_b017(int*, aclrtStream);
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 namespace asc_stl_b017_runtime {
 template <class OutputPointer>
 CANN_ASC_STL_DEVICE_API void evaluate(OutputPointer output)
 {
     unsigned int failures = 0;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     const unsigned int lane = asc::lane_id();
     const auto active = asc::active_mask();
     failures |= static_cast<unsigned int>(active != asc::lane_mask::all()) << 0U;
@@ -79,7 +79,7 @@ CANN_ASC_STL_DEVICE_API void evaluate(OutputPointer output)
 #endif
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class OutputPointer>
 CANN_ASC_STL_SIMT_API void evaluate_message_passing(OutputPointer output)
 {

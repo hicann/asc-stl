@@ -43,9 +43,10 @@ __simd_callee__ inline vector_value<T> add(vector_value<T> x, vector_value<T> y,
     return detail::register_access::make<T>(result);
 }
 template <class T>
-__aicore__ inline void add(asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void add(asc::std::span<asc_stl_lib_simt_ubuf T> dst, asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(
+    detail::map_binary(
         dst, x, y, [](T a, T b) __aicore__ { return detail::unchecked_arithmetic<detail::arithmetic_op::add>(a, b); });
 }
 
@@ -58,10 +59,11 @@ __simd_callee__ inline vector_value<T> subtract(vector_value<T> x, vector_value<
     return detail::register_access::make<T>(result);
 }
 template <class T>
-__aicore__ inline void subtract(
-    asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void subtract(asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(
+    detail::map_binary(
         dst, x, y, [](T a, T b) __aicore__ { return detail::unchecked_arithmetic<detail::arithmetic_op::sub>(a, b); });
 }
 
@@ -74,10 +76,11 @@ __simd_callee__ inline vector_value<T> multiply(vector_value<T> x, vector_value<
     return detail::register_access::make<T>(result);
 }
 template <class T>
-__aicore__ inline void multiply(
-    asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void multiply(asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y,
+    detail::map_binary(dst, x, y,
         [](T a, T b) __aicore__ { return detail::unchecked_arithmetic<detail::arithmetic_op::multiply>(a, b); });
 }
 
@@ -90,10 +93,11 @@ __simd_callee__ inline vector_value<T> divide(vector_value<T> x, vector_value<T>
     return detail::register_access::make<T>(result);
 }
 template <class T>
-__aicore__ inline void divide(
-    asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void divide(asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y,
+    detail::map_binary(dst, x, y,
         [](T a, T b) __aicore__ { return detail::unchecked_arithmetic<detail::arithmetic_op::divide>(a, b); });
 }
 
@@ -105,9 +109,10 @@ __simd_callee__ inline vector_value<T> negate(vector_value<T> input, vector_mask
     return detail::register_access::make<T>(result);
 }
 template <class T>
-__aicore__ inline void negate(asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void negate(asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_unary(
+    detail::map_unary(
         dst, x, [](T v) __aicore__ { return detail::unchecked_arithmetic<detail::arithmetic_op::sub>(T{0}, v); });
 }
 

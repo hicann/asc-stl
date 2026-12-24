@@ -46,16 +46,11 @@ CANN_ASC_STL_API bool convert_rank_one(int n)
 
 // Keep this independent matrix out of the nested indexing loops. Inlining
 // both into one checked SIMT kernel overwhelms the dav-3510 optimizer.
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_layout(int seed)
+CANN_ASC_STL_API int check_accessors(int seed, int (&raw)[28], asc::std::aligned_accessor<int, 32>& aligned,
+    asc::std::aligned_accessor<const int, 16>& weak)
 {
-    namespace s = asc::std;
-    if (!convert_rank_one<s::layout_left, s::layout_right>(seed) ||
-        !convert_rank_one<s::layout_right, s::layout_left>(seed))
-        return 1;
-    alignas(32) int raw[28]{};
-    s::aligned_accessor<int, 32> aligned(s::default_accessor<int>{});
-    s::aligned_accessor<const int, 16> weak(aligned);
-    static_assert(!s::is_convertible_v<decltype(weak), s::default_accessor<int>>);
+    namespace s = ::asc::std;
+    static_assert(!s::is_convertible_v<s::aligned_accessor<const int, 16>, s::default_accessor<int>>);
     s::default_accessor<const int> ordinary = aligned;
     s::default_accessor<const int> cv(s::default_accessor<int>{});
     if (aligned.offset(raw, 3) != raw + 3 || &weak.access(raw, 5) != raw + 5 || ordinary.offset(raw, 2) != raw + 2 ||
@@ -75,6 +70,60 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_layout(int seed)
     const s::extents<int, 0, s::dynamic_extent> no_rows(seed);
     if (no_rows.extent(0) != 0 || no_rows.extent(1) != seed)
         return 8;
+    return 0;
+}
+
+template <class Mapping>
+CANN_ASC_STL_API int check_padded_mapping(Mapping& padded)
+{
+    auto padded_copy = padded;
+    padded_copy = padded;
+    if (!(padded_copy == padded) || padded.strides()[0] != 9 || padded.is_exhaustive() ||
+        padded.required_span_size() != 25 || !padded.is_unique() || !padded.is_strided())
+        return 4;
+    return 0;
+}
+
+template <class Mapping, class Extents>
+CANN_ASC_STL_API int check_slices(Mapping& padded, Extents& a, int seed)
+{
+    namespace s = ::asc::std;
+    using zero = s::integral_constant<int, 0>;
+    using two = s::integral_constant<int, 2>;
+    using three = s::integral_constant<int, 3>;
+    constexpr s::strided_slice<zero, three, two> every_other{};
+    static_assert(s::submdspan_extents(s::extents<int, 3>{}, every_other).extent(0) == 2);
+    const auto stepped = s::submdspan_mapping(padded, every_other, s::full_extent);
+    const auto empty = s::submdspan_mapping(padded, s::full_extent, s::strided_slice<int, int, int>{seed, 0, 2});
+    const auto end = s::submdspan_mapping(padded, s::pair<int, int>{3, 3}, s::full_extent);
+    if (stepped.mapping.stride(0) != 18 || stepped.mapping.extents().extent(0) != 2 ||
+        empty.mapping.required_span_size() != 0 || empty.offset != 25 || end.mapping.required_span_size() != 0 ||
+        end.offset != 25)
+        return 9;
+    auto sub = s::submdspan_mapping(padded, s::full_extent, 4);
+    auto ext = s::submdspan_extents(a, s::full_extent, 4);
+    return sub.offset == 4 && sub.mapping.stride(0) == 9 && sub.mapping.extents() == ext && ext.extent(0) == 3 ? 0 : 6;
+}
+
+template <class Extents>
+CANN_ASC_STL_API int check_extent_conversions(const Extents& a, const Extents& b, const Extents& c, const Extents& d)
+{
+    if (!(a == b && b == c && c == d) || d.rank_dynamic() != 1 || d.static_extent(0) != 3)
+        return 3;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_layout(int seed)
+{
+    namespace s = asc::std;
+    if (!convert_rank_one<s::layout_left, s::layout_right>(seed) ||
+        !convert_rank_one<s::layout_right, s::layout_left>(seed))
+        return 1;
+    alignas(32) int raw[28]{};
+    s::aligned_accessor<int, 32> aligned(s::default_accessor<int>{});
+    s::aligned_accessor<const int, 16> weak(aligned);
+    if (const int failure = check_accessors(seed, raw, aligned, weak))
+        return failure;
     using dyn = s::dextents<unsigned, 2>;
     using partial = s::extents<unsigned, 3, s::dynamic_extent>;
     s::array<int, 2> shape{{3, seed}};
@@ -82,17 +131,14 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_layout(int seed)
     s::span<int, 2> full(shape);
     s::span<int, 1> tail(dynamic_extent);
     partial a(shape), b(dynamic_extent), c(full), d(tail);
-    if (!(a == b && b == c && c == d) || d.rank_dynamic() != 1 || d.static_extent(0) != 3)
-        return 3;
+    if (const int failure = check_extent_conversions(a, b, c, d))
+        return failure;
     dyn dimensions(a);
     partial narrowed(dimensions);
     s::array<int, 2> stride{{9, 1}};
     s::layout_stride::mapping<partial> padded(narrowed, s::span<int, 2>(stride));
-    auto padded_copy = padded;
-    padded_copy = padded;
-    if (!(padded_copy == padded) || padded.strides()[0] != 9 || padded.is_exhaustive() ||
-        padded.required_span_size() != 25 || !padded.is_unique() || !padded.is_strided())
-        return 4;
+    if (const int failure = check_padded_mapping(padded))
+        return failure;
     s::mdspan<int, partial> first(raw, dynamic_extent), second(raw, shape);
     s::mdspan<int, partial> third(raw, full), fourth(raw + 1, tail);
     s::mdspan<const int, dyn> converted = first;
@@ -110,21 +156,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_layout(int seed)
     if (default_view.extent(1) != static_cast<unsigned>(seed) || &default_view(2, 6) != raw + 20 ||
         &second(1, 6) != &third(1, 6) || &third(1, 6) != &fourth(1, 6) || &with_accessor(2, 6) != raw + 24)
         return 5;
-    using zero = s::integral_constant<int, 0>;
-    using two = s::integral_constant<int, 2>;
-    using three = s::integral_constant<int, 3>;
-    constexpr s::strided_slice<zero, three, two> every_other{};
-    static_assert(s::submdspan_extents(s::extents<int, 3>{}, every_other).extent(0) == 2);
-    const auto stepped = s::submdspan_mapping(padded, every_other, s::full_extent);
-    const auto empty = s::submdspan_mapping(padded, s::full_extent, s::strided_slice<int, int, int>{seed, 0, 2});
-    const auto end = s::submdspan_mapping(padded, s::pair<int, int>{3, 3}, s::full_extent);
-    if (stepped.mapping.stride(0) != 18 || stepped.mapping.extents().extent(0) != 2 ||
-        empty.mapping.required_span_size() != 0 || empty.offset != 25 || end.mapping.required_span_size() != 0 ||
-        end.offset != 25)
-        return 9;
-    auto sub = s::submdspan_mapping(padded, s::full_extent, 4);
-    auto ext = s::submdspan_extents(a, s::full_extent, 4);
-    return sub.offset == 4 && sub.mapping.stride(0) == 9 && sub.mapping.extents() == ext && ext.extent(0) == 3 ? 0 : 6;
+    return check_slices(padded, a, seed);
 }
 }  // namespace asc_stl_test_mdspan
 

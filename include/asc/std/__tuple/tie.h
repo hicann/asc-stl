@@ -36,17 +36,17 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class... Types>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr tuple<Types&...> tie(Types&... values) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tuple<Types&...> tie(Types&... values) noexcept
 {
     return tuple<Types&...>(values...);
 }
 template <class... Types>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr tuple<Types&&...> forward_as_tuple(Types&&... values) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tuple<Types&&...> forward_as_tuple(Types&&... values) noexcept
 {
     return tuple<Types&&...>(::asc::std::forward<Types>(values)...);
 }
 template <class... Types>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr tuple<unwrap_ref_decay_t<Types>...> make_tuple(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tuple<unwrap_ref_decay_t<Types>...> make_tuple(
     Types&&... values) noexcept(is_nothrow_constructible_v<tuple<unwrap_ref_decay_t<Types>...>, Types...>)
 {
     return tuple<unwrap_ref_decay_t<Types>...>(  // NOLINT(build/include_what_you_use)

@@ -38,7 +38,7 @@ template <class _ForwardIterator>
 CANN_ASC_STL_API constexpr _ForwardIterator shift_left(
     _ForwardIterator __first, _ForwardIterator __last, typename iterator_traits<_ForwardIterator>::difference_type __n)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "shift_left: count must be nonnegative");
+    asc_stl_lib_detail_assert(__n >= 0, "shift_left: count must be nonnegative");
     if (__n == 0) {
         return __last;
     }

@@ -58,7 +58,7 @@ namespace ranges {
 
 // Both language modes and execution spaces share the same view semantics.
 // The shared constraints select native concepts or SFINAE as appropriate.
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <view _View, class _Pred>
     requires input_range<_View> && ::asc::std::is_object_v<_Pred> &&
     ::asc::std::indirect_unary_predicate<const _Pred, iterator_t<_View>>
@@ -72,9 +72,9 @@ class drop_while_view : public view_interface<drop_while_view<_View, _Pred>> {
         "range view constraints are not satisfied");
 
 private:
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _View __base_ = _View();
+    asc_stl_lib_no_unique_address _View __base_ = _View();
 
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS __movable_box<_Pred> __pred_{};
+    asc_stl_lib_no_unique_address __movable_box<_Pred> __pred_{};
 
     // For a forward_range, cache the first iterator that fails the predicate, giving
     // an amortized O(1) begin(); for an input_range, begin() is not equality-preserving
@@ -82,10 +82,10 @@ private:
     static constexpr bool _use_cache = forward_range<_View>;
     using _cache_type =
         ::asc::std::conditional_t<_use_cache, __non_propagating_cache<iterator_t<_View>>, __empty_cache>;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _cache_type __cached_begin_{};
+    asc_stl_lib_no_unique_address _cache_type __cached_begin_{};
 
 public:
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr drop_while_view()
         requires ::asc::std::default_initializable<_View> && ::asc::std::default_initializable<_Pred>
     = default;
@@ -104,8 +104,8 @@ public:
           __pred_(in_place_t{}, ::asc::std::move(__pred))
     {}
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((::asc::std::copy_constructible<_View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((::asc::std::copy_constructible<_View2>))
     CANN_ASC_STL_API constexpr _View base() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<_View2>)
     {
         return __base_;
@@ -123,7 +123,7 @@ public:
 
     CANN_ASC_STL_API constexpr auto begin()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __pred_.__has_value(), "drop_while_view needs to have a valid predicate before calling begin()");
 
         if constexpr (_use_cache) {
@@ -143,7 +143,7 @@ public:
 };
 
 template <class _Range, class _Pred>
-CANN_ASC_STL_HOST_DEVICE drop_while_view(
+asc_stl_lib_host_device drop_while_view(
     _Range&&, _Pred) -> drop_while_view<::asc::std::ranges::views::all_t<_Range>, _Pred>;
 
 template <class _Tp, class _Pred>
@@ -156,8 +156,8 @@ namespace ranges::views {
 namespace __drop_while {
 
 struct __fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Range, class _Pred, class _View = all_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class _Range, class _Pred, class _View = all_t<_Range>)
+    asc_stl_lib_detail_requires(
         input_range<_View>&& is_object_v<decay_t<_Pred>>&& indirect_unary_predicate<const decay_t<_Pred>,
             iterator_t<_View>>&& constructible_from<decay_t<_Pred>, _Pred>)
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Pred&& __pred) const
@@ -167,8 +167,8 @@ struct __fn {
         return drop_while_view{::asc::std::forward<_Range>(__range), ::asc::std::forward<_Pred>(__pred)};
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Pred)
-    CANN_ASC_STL_DETAIL_REQUIRES((::asc::std::constructible_from<::asc::std::decay_t<_Pred>, _Pred>))
+    asc_stl_lib_detail_template(class _Pred)
+    asc_stl_lib_detail_requires((::asc::std::constructible_from<::asc::std::decay_t<_Pred>, _Pred>))
     CANN_ASC_STL_API constexpr auto operator()(_Pred&& __pred) const
         noexcept(::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<_Pred>, _Pred>)
     {

@@ -14,7 +14,7 @@ Header `<asc/numeric>`. Put `experimental/include` before `include` to select th
 
 ```cpp
 template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none, class From>
-__aicore__ execution_status vector_cast(asc::std::span<ASC_SIMT_UBUF To> dst, asc::std::span<ASC_SIMT_UBUF const From> src) noexcept;
+__aicore__ execution_status vector_cast(asc::std::span<asc_stl_lib_simt_ubuf To> dst, asc::std::span<asc_stl_lib_simt_ubuf const From> src) noexcept;
 
 template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none, class From>
 __simd_callee__ vector_value<To> vector_cast(vector_value<From> src, unsigned part, vector_mask active) noexcept;
@@ -31,7 +31,7 @@ __simd_callee__ vector_value<To> vector_cast(vector_value<From> src, unsigned pa
 
 ## Return value
 
-The UB overload returns `execution_status`. Use the output when `success()` is true. On failure, inspect `code()`. An unsupported combination of types or conversion modes returns `unsupported` without writing `dst`. Supported conversions require equal view lengths. Defining `ASC_ENABLE_DEVICE_ASSERTIONS` makes a length mismatch terminate execution. This diagnostic is off by default. The caller must always supply equal lengths.
+The UB overload returns `execution_status`. Use the output when `success()` is true. On failure, inspect `code()`. An unsupported combination of types or conversion modes returns `unsupported` without writing `dst`. Supported conversions require equal view lengths. Defining `asc_stl_lib_enable_device_assertions` makes a length mismatch terminate execution. This diagnostic is off by default. The caller must always supply equal lengths.
 
 The register overload returns the result vector directly.
 
@@ -71,9 +71,9 @@ Process 1 to 64 floats in UB. Inputs are finite and each rounded result fits in 
 __simd_vf__ inline void round_pixels(__ubuf__ const float* src, __ubuf__ int* dst, unsigned n)
 {
     auto active = asc::first_n_mask<float>(n);
-    auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(src, n), 0, 1, active);
+    auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(src, n), 0, 1, active);
     auto rounded = asc::vector_cast<int>(x, 0, active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF int>(dst, n), 0, 1, rounded, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf int>(dst, n), 0, 1, rounded, active);
 }
 #endif
 ```

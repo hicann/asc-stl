@@ -54,7 +54,7 @@ struct __bind_front_op {
 
 template <class Fn, class... BoundArgs>
 struct __bind_front_t : __perfect_forward<__bind_front_op, Fn, BoundArgs...> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__bind_front_t, __perfect_forward, __bind_front_op, Fn, BoundArgs...);
+    asc_stl_lib_detail_delegate_constructors(__bind_front_t, __perfect_forward, __bind_front_op, Fn, BoundArgs...);
 };
 
 template <class Fn, class... Args,

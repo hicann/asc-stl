@@ -37,10 +37,10 @@ namespace asc::detail {
 template <class Counter, class T>
 CANN_ASC_STL_HOST_SIMT_API T sync_decrement(Counter counter, T update, std::memory_order order) noexcept
 {
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
     T current = counter.load(std::memory_order_relaxed);
     do {
-        CANN_ASC_STL_DETAIL_ASSERT(update >= 0 && update <= current, "arrival exceeds remaining count");
+        asc_stl_lib_detail_assert(update >= 0 && update <= current, "arrival exceeds remaining count");
     } while (!counter.compare_exchange_strong(current, current - update, order, std::memory_order_relaxed));
     return current;
 #else
@@ -51,10 +51,10 @@ CANN_ASC_STL_HOST_SIMT_API T sync_decrement(Counter counter, T update, std::memo
 template <class Counter, class T>
 CANN_ASC_STL_HOST_SIMT_API void sync_release(Counter counter, T update, [[maybe_unused]] T maximum) noexcept
 {
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
     T current = counter.load(std::memory_order_relaxed);
     do {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             update >= 0 && current >= 0 && update <= maximum - current, "semaphore release outside [0, max() - count]");
     } while (!counter.compare_exchange_strong(
         current, current + update, std::memory_order_release, std::memory_order_relaxed));

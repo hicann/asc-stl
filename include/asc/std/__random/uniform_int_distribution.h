@@ -111,7 +111,7 @@ public:
     }
 
     // generating functions
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr result_type operator()() noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr result_type operator()() noexcept
     {
         if (range == 0) {
             return static_cast<result_type>(engine_() & small_mask_);
@@ -160,7 +160,7 @@ public:
             result_type lower = 0, result_type upper = numeric_limits<result_type>::max()) noexcept
             : lower_(lower), upper_(upper)
         {
-            CANN_ASC_STL_DETAIL_ASSERT(lower <= upper, "reversed uniform integer interval");
+            asc_stl_lib_detail_assert(lower <= upper, "reversed uniform integer interval");
         }
         CANN_ASC_STL_API constexpr result_type a() const noexcept
         {

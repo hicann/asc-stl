@@ -37,7 +37,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 namespace __format_detail {
 template <class T>
 struct __is_format_char8 : false_type {};
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 template <>
 struct __is_format_char8<char8_t> : true_type {};
 #endif

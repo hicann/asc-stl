@@ -341,8 +341,8 @@ inline constexpr bool __can_iter_swap<Iter1, Iter2,
             --::asc::std::declval<Iter1&>(), --::asc::std::declval<Iter2&>()))>> = indirectly_swappable<Iter1, Iter2>;
 }  // namespace __reverse_iterator_detail
 
-CANN_ASC_STL_DETAIL_TEMPLATE(class Iter1, class Iter2)
-CANN_ASC_STL_DETAIL_REQUIRES(__reverse_iterator_detail::__can_iter_swap<Iter1, Iter2>)
+asc_stl_lib_detail_template(class Iter1, class Iter2)
+asc_stl_lib_detail_requires(__reverse_iterator_detail::__can_iter_swap<Iter1, Iter2>)
 CANN_ASC_STL_API constexpr void iter_swap(const reverse_iterator<Iter1>& left,
     const reverse_iterator<Iter2>& right) noexcept(is_nothrow_copy_constructible_v<Iter1> &&
     is_nothrow_copy_constructible_v<Iter2> &&

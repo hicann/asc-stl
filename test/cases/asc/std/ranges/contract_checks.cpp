@@ -50,7 +50,7 @@ struct count_once {
     }
 };
 
-static_assert(CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED == asc_stl_lib_test_expect_check);
+static_assert(asc_stl_lib_detail_assertions_enabled == asc_stl_lib_test_expect_check);
 using alloc = asc_stl_test::inline_arena_allocator<s::__arena_pair<const int, int>>;
 using ints = asc_stl_test::inline_arena_allocator<int>;
 using hashtable = s::unordered_map<int, int, std::hash<int>, std::equal_to<int>, alloc>;

@@ -95,14 +95,14 @@ public:
         return __month_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
     {
         return __month_ >= 1 && __month_ <= 12;
     }
 
     // Arithmetics
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr month operator+(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr month operator+(
         const month& __lhs, const months& __rhs) noexcept
     {
         month __ret{__lhs};
@@ -110,7 +110,7 @@ public:
         return __ret;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr month operator+(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr month operator+(
         const months& __lhs, const month& __rhs) noexcept
     {
         month __ret{__rhs};
@@ -118,7 +118,7 @@ public:
         return __ret;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr month operator-(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr month operator-(
         const month& __lhs, const months& __rhs) noexcept
     {
         month __ret{__lhs};
@@ -126,7 +126,7 @@ public:
         return __ret;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr months operator-(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr months operator-(
         const month& __lhs, const month& __rhs) noexcept
     {
         auto const __dm = static_cast<unsigned>(__lhs) - static_cast<unsigned>(__rhs);
@@ -134,41 +134,41 @@ public:
     }
 
     // Comparisons
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) == static_cast<unsigned>(__rhs);
     }
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator!=(
+#if !asc_stl_lib_detail_has_cxx20()
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) != static_cast<unsigned>(__rhs);
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
     // Traditional relational operators (spaceship not supported)
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator<(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) < static_cast<unsigned>(__rhs);
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator>(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) > static_cast<unsigned>(__rhs);
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) <= static_cast<unsigned>(__rhs);
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) >= static_cast<unsigned>(__rhs);

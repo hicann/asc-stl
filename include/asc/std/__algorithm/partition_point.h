@@ -36,7 +36,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _ForwardIterator, class _Predicate>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _ForwardIterator partition_point(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator partition_point(
     _ForwardIterator __first, _ForwardIterator __last, _Predicate __pred)
 {
     using difference_type = typename iterator_traits<_ForwardIterator>::difference_type;

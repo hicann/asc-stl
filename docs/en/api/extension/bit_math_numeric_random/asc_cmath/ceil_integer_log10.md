@@ -51,7 +51,7 @@ Returns the base-10 logarithm rounded up as `unsigned`.
 
 Available on Host and in 950 scalar device code. T must be a supported standard integer other than bool.
 
-Supply `x > 0`. An invalid constant expression is rejected at compile time. Define `ASC_ENABLE_ASSERTIONS` for runtime checks.
+Supply `x > 0`. An invalid constant expression is rejected at compile time. Define `asc_stl_lib_enable_assertions` for runtime checks.
 
 ## Example
 

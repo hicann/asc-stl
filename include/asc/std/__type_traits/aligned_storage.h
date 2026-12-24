@@ -101,34 +101,34 @@ struct aligned_storage {
 template <size_t _Len, size_t _Align = __find_max_align<__all_types, _Len>::value>
 using aligned_storage_t = typename aligned_storage<_Len, _Align>::type;
 
-#define __CREATE_ALIGNED_STORAGE_SPECIALIZATION(n)      \
-    template <size_t _Len>                              \
-    struct aligned_storage<_Len, n> {                   \
-        struct alignas(n) type {                        \
-            unsigned char __lx[(_Len + n - 1) / n * n]; \
-        };                                              \
+#define asc_stl_lib_detail_create_aligned_storage_specialization(n) \
+    template <size_t _Len>                                          \
+    struct aligned_storage<_Len, n> {                               \
+        struct alignas(n) type {                                    \
+            unsigned char __lx[(_Len + n - 1) / n * n];             \
+        };                                                          \
     }
 
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x1);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x2);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x4);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x8);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x10);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x20);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x40);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x80);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x100);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x200);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x400);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x800);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x1000);
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x2000);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x1);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x2);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x4);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x8);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x10);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x20);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x40);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x80);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x100);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x200);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x400);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x800);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x1000);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x2000);
 // PE/COFF does not support alignment beyond 8192 (=0x2000)
 #if !defined(_WIN32)
-__CREATE_ALIGNED_STORAGE_SPECIALIZATION(0x4000);
+asc_stl_lib_detail_create_aligned_storage_specialization(0x4000);
 #endif  // !defined(_WIN32)
 
-#undef __CREATE_ALIGNED_STORAGE_SPECIALIZATION
+#undef asc_stl_lib_detail_create_aligned_storage_specialization
 
 CANN_ASC_STL_END_NAMESPACE
 

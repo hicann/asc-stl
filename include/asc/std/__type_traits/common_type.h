@@ -67,7 +67,7 @@ struct __common_type_extended_floating_point<_Tp, _Up,
 template <class _Tp, class _Up, class = void>
 struct __common_type3 : __common_type_extended_floating_point<_Tp, _Up> {};
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 template <class _Tp, class _Up>
 struct __common_type3<_Tp, _Up, void_t<__cond_type<const _Tp&, const _Up&>>> {
     using type = remove_cvref_t<__cond_type<const _Tp&, const _Up&>>;
@@ -79,7 +79,7 @@ struct __common_type2_imp : __common_type3<_Tp, _Up> {};
 
 template <class _Tp, class _Up>
 using __msvc_declval_workaround =
-#if CANN_ASC_STL_DETAIL_COMPILER_MSVC
+#if asc_stl_lib_detail_compiler_msvc
     enable_if_t<is_same_v<__cond_type<_Tp, _Up>, __cond_type<_Up, _Tp>>>;
 #else
     void;

@@ -22,7 +22,7 @@
 
 namespace asc_stl_test_cmath {
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool binary64_category(__UINT64_TYPE__ bits, int category, bool negative)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool binary64_category(__UINT64_TYPE__ bits, int category, bool negative)
 {
     namespace s = ::asc::std;
     const double value = s::bit_cast<double>(bits);

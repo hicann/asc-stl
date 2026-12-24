@@ -41,7 +41,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // what this header is not: there is no asc::std::reduce(policy, ...) overload
 // set here - the device-policy entry points live in namespace asc::parallel,
 // return execution_status and write results to caller-owned GM sinks, and
-// exist only on __clang__ builds that define CANN_ASC_STL_USE_SIMT_LAUNCH.
+// exist only on __clang__ builds that define asc_stl_lib_use_simt_launch.
 // Include-cost note: <asc/algorithm> below transitively carries the whole
 // algorithm parallel/runtime stack for the sake of the numeric frontends;
 // splitting a lightweight subset header is a facade-layering decision

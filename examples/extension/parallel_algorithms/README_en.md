@@ -14,7 +14,7 @@ cleanup. Successful submission alone does not establish correctness.
 
 Ascend 950PR/950DT, CANN with the ASC CMake module and BiSheng, and CMake 3.20 or newer.
 Execution requires a matching Runtime, driver and available logical device 0.
-The project uses SIMT and defines `CANN_ASC_STL_USE_SIMT_LAUNCH=1`. The parallel APIs
+The project uses SIMT and defines `asc_stl_lib_use_simt_launch=1`. The parallel APIs
 require Clang-compatible ASC translation units and are unavailable in ordinary GCC units.
 C++17 and C++20 use separate builds and results.
 

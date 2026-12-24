@@ -22,9 +22,9 @@
 
 namespace asc_stl_numeric_math_review {
 
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
 template <class T>
-CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int neighbors(
+CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int neighbors(
     unsigned int one, unsigned int two, unsigned int up, unsigned int down)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
@@ -44,7 +44,7 @@ CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int neighbors(
 }
 
 template <class T>
-CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int public_functions(
+CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int public_functions(
     unsigned one, unsigned two, unsigned four, unsigned sine_one)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
@@ -67,7 +67,7 @@ CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int public_functions(
     return failures;
 }
 
-CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate_float_cases()
+CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate_float_cases()
 {
     volatile float large = 3.0e38F;
     const float a = -large, b = large;
@@ -97,8 +97,8 @@ CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate_float_case
     return failures;
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
-CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate_half_cases()
+#if asc_stl_lib_detail_has_half()
+CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate_half_cases()
 {
     int failures = 0;
     failures += neighbors<half>(0x3c00U, 0x4000U, 0x3c01U, 0x3bffU);
@@ -117,29 +117,29 @@ CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate_half_cases
 }
 #endif
 
-CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate()
+CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate()
 {
     int failures = evaluate_float_cases();
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
+#if asc_stl_lib_detail_has_half()
     failures += evaluate_half_cases();
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_has_bfloat16()
     failures += neighbors<bfloat16_t>(0x3f80U, 0x4000U, 0x3f81U, 0x3f7fU);
     failures += public_functions<bfloat16_t>(0x3f80U, 0x4000U, 0x4080U, 0x3f57U);
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#if asc_stl_lib_detail_has_fp8_e4m3()
     failures += neighbors<float8_e4m3_t>(0x38U, 0x40U, 0x39U, 0x37U);
     failures += public_functions<float8_e4m3_t>(0x38U, 0x40U, 0x48U, 0x35U);
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#if asc_stl_lib_detail_has_fp8_e5m2()
     failures += neighbors<float8_e5m2_t>(0x3cU, 0x40U, 0x3dU, 0x3bU);
     failures += public_functions<float8_e5m2_t>(0x3cU, 0x40U, 0x44U, 0x3bU);
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#if asc_stl_lib_detail_has_fp8_e8m0()
     failures += neighbors<float8_e8m0_t>(0x7fU, 0x80U, 0x80U, 0x7eU);
     failures += public_functions<float8_e8m0_t>(0x7fU, 0x80U, 0x81U, 0x7eU);
 #endif
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_long_double()
     static_assert(asc::std::is_same_v<decltype(asc::std::fabs(1.0L)), long double>);
     static_assert(asc::std::is_same_v<decltype(asc::std::copysign(1.0L, -1.0L)), long double>);
     volatile long double input = 1.0L + __LDBL_EPSILON__;

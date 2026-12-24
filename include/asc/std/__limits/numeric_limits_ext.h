@@ -43,7 +43,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 // ASC half
 
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
+#if asc_stl_lib_detail_has_half()
 template <class _Tp>
 class __numeric_limits_impl<half, __numeric_limits_type::__floating_point, _Tp> {
 public:
@@ -124,11 +124,11 @@ public:
     static constexpr bool tinyness_before = false;
     static constexpr float_round_style round_style = round_to_nearest;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_HALF()
+#endif  // asc_stl_lib_detail_has_half()
 
 // ASC bfloat16
 
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_has_bfloat16()
 template <class _Tp>
 class __numeric_limits_impl<bfloat16_t, __numeric_limits_type::__floating_point, _Tp> {
 public:
@@ -209,11 +209,11 @@ public:
     static constexpr bool tinyness_before = false;
     static constexpr float_round_style round_style = round_to_nearest;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#endif  // asc_stl_lib_detail_has_bfloat16()
 
 // ASC fp8 e4m3
 
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#if asc_stl_lib_detail_has_fp8_e4m3()
 template <class _Tp>
 class __numeric_limits_impl<float8_e4m3_t, __numeric_limits_type::__floating_point, _Tp> {
 public:
@@ -285,11 +285,11 @@ public:
     static constexpr bool tinyness_before = false;
     static constexpr float_round_style round_style = round_to_nearest;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#endif  // asc_stl_lib_detail_has_fp8_e4m3()
 
 // ASC fp8 e5m2
 
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#if asc_stl_lib_detail_has_fp8_e5m2()
 template <class _Tp>
 class __numeric_limits_impl<float8_e5m2_t, __numeric_limits_type::__floating_point, _Tp> {
 public:
@@ -361,11 +361,11 @@ public:
     static constexpr bool tinyness_before = false;
     static constexpr float_round_style round_style = round_to_nearest;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#endif  // asc_stl_lib_detail_has_fp8_e5m2()
 
 // ASC fp8 e8m0
 
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#if asc_stl_lib_detail_has_fp8_e8m0()
 template <class _Tp>
 class __numeric_limits_impl<float8_e8m0_t, __numeric_limits_type::__floating_point, _Tp> {
 public:
@@ -437,11 +437,11 @@ public:
     static constexpr bool tinyness_before = false;
     static constexpr float_round_style round_style = round_toward_zero;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#endif  // asc_stl_lib_detail_has_fp8_e8m0()
 
 // __float128
 
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#if asc_stl_lib_detail_has_float128()
 template <>
 class __numeric_limits_impl<__float128, __numeric_limits_type::__floating_point> {
 public:
@@ -518,7 +518,7 @@ public:
     static constexpr bool tinyness_before = false;
     static constexpr float_round_style round_style = round_to_nearest;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#endif  // asc_stl_lib_detail_has_float128()
 
 CANN_ASC_STL_END_NAMESPACE
 

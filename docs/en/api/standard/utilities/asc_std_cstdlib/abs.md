@@ -37,7 +37,7 @@ constexpr long abs(long value) noexcept;
 constexpr long long abs(long long value) noexcept;
 [[nodiscard]] constexpr float abs(float value) noexcept;
 [[nodiscard]] constexpr double abs(double value) noexcept;
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#if asc_stl_lib_detail_has_long_double()
 [[nodiscard]] constexpr long double abs(long double value) noexcept;
 #endif
 }

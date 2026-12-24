@@ -40,7 +40,7 @@ struct output_buffer {
     CANN_ASC_STL_API constexpr void put(char value) noexcept
     {
         if (total < capacity) {
-            CANN_ASC_STL_DETAIL_ASSERT(output, "formatting requires writable output storage");
+            asc_stl_lib_detail_assert(output, "formatting requires writable output storage");
             output[total] = value;
         }
         ++total;

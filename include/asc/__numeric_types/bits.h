@@ -36,7 +36,7 @@ namespace asc {
 namespace detail {
 
 // The installed packing API guarantees termination even without assertions.
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 __aicore__ inline void terminate_invalid_packed_element() noexcept
 {
     shared_precondition_failed();
@@ -44,7 +44,7 @@ __aicore__ inline void terminate_invalid_packed_element() noexcept
 
 __host__ inline void terminate_invalid_packed_element() noexcept
 #else
-CANN_ASC_STL_DETAIL_NUMERIC_API void terminate_invalid_packed_element() noexcept
+asc_stl_lib_detail_numeric_api void terminate_invalid_packed_element() noexcept
 #endif
 {
     ::asc::std::terminate();
@@ -53,13 +53,13 @@ CANN_ASC_STL_DETAIL_NUMERIC_API void terminate_invalid_packed_element() noexcept
 }  // namespace detail
 
 template <class T>
-CANN_ASC_STL_DETAIL_NUMERIC_API constexpr typename numeric_format_traits<T>::storage_type to_bits(T value) noexcept
+asc_stl_lib_detail_numeric_api constexpr typename numeric_format_traits<T>::storage_type to_bits(T value) noexcept
 {
     return detail::numeric_access::read(value);
 }
 
 template <class T>
-CANN_ASC_STL_DETAIL_NUMERIC_API constexpr T from_bits(typename numeric_format_traits<T>::storage_type bits) noexcept
+asc_stl_lib_detail_numeric_api constexpr T from_bits(typename numeric_format_traits<T>::storage_type bits) noexcept
 {
     if constexpr (numeric_format_traits<T>::format == numeric_format::int4) {
         if (bits > 15) {
@@ -70,7 +70,7 @@ CANN_ASC_STL_DETAIL_NUMERIC_API constexpr T from_bits(typename numeric_format_tr
 }
 
 template <class Packed, asc::std::enable_if_t<(numeric_format_traits<Packed>::lanes == 2), int> = 0>
-CANN_ASC_STL_DETAIL_NUMERIC_API constexpr Packed pack_elements(asc::std::uint8_t low, asc::std::uint8_t high) noexcept
+asc_stl_lib_detail_numeric_api constexpr Packed pack_elements(asc::std::uint8_t low, asc::std::uint8_t high) noexcept
 {
     if (low > 15 || high > 15) {
         detail::terminate_invalid_packed_element();
@@ -79,7 +79,7 @@ CANN_ASC_STL_DETAIL_NUMERIC_API constexpr Packed pack_elements(asc::std::uint8_t
 }
 
 template <class Packed, asc::std::enable_if_t<(numeric_format_traits<Packed>::lanes == 2), int> = 0>
-CANN_ASC_STL_DETAIL_NUMERIC_API constexpr asc::std::uint8_t unpack_element(Packed value, unsigned index) noexcept
+asc_stl_lib_detail_numeric_api constexpr asc::std::uint8_t unpack_element(Packed value, unsigned index) noexcept
 {
     if (index > 1) {
         detail::terminate_invalid_packed_element();

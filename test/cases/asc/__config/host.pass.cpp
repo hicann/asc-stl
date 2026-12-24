@@ -18,14 +18,14 @@
 
 int main()
 {
-    static_assert(CANN_ASC_STL_DETAIL_HAS_CXX17());
-#if CANN_ASC_STL_DETAIL_CPLUSPLUS >= 202002L
-    static_assert(CANN_ASC_STL_DETAIL_HAS_CXX20());
-    static_assert(CANN_ASC_STL_DETAIL_HAS_CONSTEVAL());
+    static_assert(asc_stl_lib_detail_has_cxx17());
+#if asc_stl_lib_detail_cplusplus >= 202002L
+    static_assert(asc_stl_lib_detail_has_cxx20());
+    static_assert(asc_stl_lib_detail_has_consteval());
 #else
-    static_assert(!CANN_ASC_STL_DETAIL_HAS_CXX20());
-    static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEVAL());
+    static_assert(!asc_stl_lib_detail_has_cxx20());
+    static_assert(!asc_stl_lib_detail_has_consteval());
 #endif
-    static_assert(!CANN_ASC_STL_DETAIL_DEVICE_COMPILATION());
+    static_assert(!asc_stl_lib_detail_device_compilation());
     return 0;
 }

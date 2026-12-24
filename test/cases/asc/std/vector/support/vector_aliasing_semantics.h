@@ -68,7 +68,7 @@ struct item {
     }
 };
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int integers()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int integers()
 {
     storage memory;
     {
@@ -88,7 +88,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int integers()
     return memory.allocations == memory.deallocations ? 0 : 4;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int subobjects()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int subobjects()
 {
     storage memory;
     {
@@ -108,7 +108,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int subobjects()
     return memory.allocations == memory.deallocations ? 0 : 8;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int move_alias()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int move_alias()
 {
     storage memory;
     {

@@ -28,7 +28,7 @@
 #endif
 
 // C++17 retains the C-compatibility feature macro; C++20 removed it.
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20() && !defined(__bool_true_false_are_defined)
+#if !asc_stl_lib_detail_has_cxx20() && !defined(__bool_true_false_are_defined)
 #define __bool_true_false_are_defined 1
 #endif
 

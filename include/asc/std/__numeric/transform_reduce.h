@@ -35,7 +35,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class InputIterator1, class InputIterator2, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T transform_reduce(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T transform_reduce(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, T init)
 {
     for (; first1 != last1; ++first1, ++first2) {
@@ -45,7 +45,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T transform_reduce(
 }
 
 template <class InputIterator1, class InputIterator2, class T, class BinaryOperation1, class BinaryOperation2>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T transform_reduce(InputIterator1 first1, InputIterator1 last1,
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T transform_reduce(InputIterator1 first1, InputIterator1 last1,
     InputIterator2 first2, T init, BinaryOperation1 reduce_op, BinaryOperation2 transform_op)
 {
     for (; first1 != last1; ++first1, ++first2) {
@@ -55,7 +55,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T transform_reduce(InputIterat
 }
 
 template <class InputIterator, class T, class BinaryOperation, class UnaryOperation>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T transform_reduce(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T transform_reduce(
     InputIterator first, InputIterator last, T init, BinaryOperation reduce_op, UnaryOperation transform_op)
 {
     for (; first != last; ++first) {

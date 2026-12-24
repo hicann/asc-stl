@@ -42,18 +42,18 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/limits>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HOSTED() gate (the __config
+// Inline definition of the asc_stl_lib_detail_hosted() gate (the __config
 // does not provide it): AI-core kernel compilation has no host standard
 // library and counts as freestanding, as does an explicit opt-out.
-#if !defined(CANN_ASC_STL_DETAIL_HOSTED)
-#if defined(CANN_ASC_STL_DETAIL_ENABLE_FREESTANDING) || defined(__CCE__)
-#define CANN_ASC_STL_DETAIL_HOSTED() 0
+#if !defined(asc_stl_lib_detail_hosted)
+#if defined(asc_stl_lib_detail_enable_freestanding) || defined(__CCE__)
+#define asc_stl_lib_detail_hosted() 0
 #else
-#define CANN_ASC_STL_DETAIL_HOSTED() 1
+#define asc_stl_lib_detail_hosted() 1
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HOSTED
+#endif  // asc_stl_lib_detail_hosted
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
 #include <complex>
 #endif
 
@@ -66,7 +66,7 @@ struct __get_complex_impl;
 // double and long double pair evaluations exist on the Host only (the AI-core
 // math surface is float precision), so complex<double> instantiations keep a
 // clear "no matching function" diagnostic in device TUs.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_HOST_API __sincos_result<double> __sincos(double value) noexcept
 {
     __sincos_result<double> result{};
@@ -107,7 +107,7 @@ public:
         : real_(static_cast<T>(other.real())), imag_(static_cast<T>(other.imag()))
     {}
 
-#if CANN_ASC_STL_DETAIL_HOSTED()
+#if asc_stl_lib_detail_hosted()
     // Read through the public C++ API. Reinterpreting std::complex as an
     // array would violate its aliasing.
     template <class U>
@@ -125,7 +125,7 @@ public:
     {
         return {real_, imag_};
     }
-#endif  // CANN_ASC_STL_DETAIL_HOSTED()
+#endif  // asc_stl_lib_detail_hosted()
 
     CANN_ASC_STL_API constexpr T real() const noexcept
     {
@@ -256,8 +256,8 @@ CANN_ASC_STL_API constexpr complex<T> operator-(const complex<T>& left, const co
 // signed units and the product is scaled back through infinity so that
 // (inf, y) * z and friends keep their signed infinite components.
 template <class T>
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-CANN_ASC_STL_DETAIL_FORCE_INLINE
+#if asc_stl_lib_detail_simt_compilation()
+asc_stl_lib_detail_force_inline
 #endif
     CANN_ASC_STL_API constexpr complex<T>
     operator*(const complex<T>& left, const complex<T>& right) noexcept
@@ -356,8 +356,8 @@ CANN_ASC_STL_API constexpr T __complex_ratio_product(T scaled, T ratio, T minor,
 // keeps the infinite/zero divisor special values exact. BiSheng 9.3 cannot
 // lower the out-of-line return of this aligned two-float result in SIMT code.
 template <class T>
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-CANN_ASC_STL_DETAIL_FORCE_INLINE
+#if asc_stl_lib_detail_simt_compilation()
+asc_stl_lib_detail_force_inline
 #endif
     CANN_ASC_STL_API constexpr complex<T>
     operator/(const complex<T>& left, const complex<T>& right) noexcept
@@ -389,8 +389,8 @@ CANN_ASC_STL_DETAIL_FORCE_INLINE
 }
 
 template <class T>
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-CANN_ASC_STL_DETAIL_FORCE_INLINE
+#if asc_stl_lib_detail_simt_compilation()
+asc_stl_lib_detail_force_inline
 #endif
     CANN_ASC_STL_API constexpr complex<T>&
     complex<T>::operator*=(complex rhs) noexcept
@@ -399,9 +399,9 @@ CANN_ASC_STL_DETAIL_FORCE_INLINE
     return *this;
 }
 template <class T>
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 // BiSheng cannot lower the out-of-line compound division call on local complex values.
-CANN_ASC_STL_DETAIL_FORCE_INLINE
+asc_stl_lib_detail_force_inline
 #endif
     CANN_ASC_STL_API constexpr complex<T>&
     complex<T>::operator/=(complex rhs) noexcept
@@ -454,8 +454,8 @@ CANN_ASC_STL_API constexpr complex<T>& complex<T>::operator/=(const T& value) no
 }
 // Keep the scalar numerator in the same SIMT call frame as the complex quotient.
 template <class T>
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-CANN_ASC_STL_DETAIL_FORCE_INLINE
+#if asc_stl_lib_detail_simt_compilation()
+asc_stl_lib_detail_force_inline
 #endif
     CANN_ASC_STL_API constexpr complex<T>
     operator/(const T& left, const complex<T>& right) noexcept

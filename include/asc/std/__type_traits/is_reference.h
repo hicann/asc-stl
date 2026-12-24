@@ -29,41 +29,41 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_lvalue_reference)
-#define CANN_ASC_STL_DETAIL_BUILTIN_IS_LVALUE_REFERENCE(...) __is_lvalue_reference(__VA_ARGS__)
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_lvalue_reference)
+#if asc_stl_lib_detail_has_builtin(__is_lvalue_reference)
+#define asc_stl_lib_detail_builtin_is_lvalue_reference(...) __is_lvalue_reference(__VA_ARGS__)
+#endif  // asc_stl_lib_detail_has_builtin(__is_lvalue_reference)
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_rvalue_reference)
-#define CANN_ASC_STL_DETAIL_BUILTIN_IS_RVALUE_REFERENCE(...) __is_rvalue_reference(__VA_ARGS__)
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_rvalue_reference)
+#if asc_stl_lib_detail_has_builtin(__is_rvalue_reference)
+#define asc_stl_lib_detail_builtin_is_rvalue_reference(...) __is_rvalue_reference(__VA_ARGS__)
+#endif  // asc_stl_lib_detail_has_builtin(__is_rvalue_reference)
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_reference)
-#define CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCE(...) __is_reference(__VA_ARGS__)
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_reference)
+#if asc_stl_lib_detail_has_builtin(__is_reference)
+#define asc_stl_lib_detail_builtin_is_reference(...) __is_reference(__VA_ARGS__)
+#endif  // asc_stl_lib_detail_has_builtin(__is_reference)
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_LVALUE_REFERENCE) &&       \
-    !defined(CANN_ASC_STL_DETAIL_USE_IS_LVALUE_REFERENCE_FALLBACK) && \
-    defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_RVALUE_REFERENCE) &&       \
-    !defined(CANN_ASC_STL_DETAIL_USE_IS_RVALUE_REFERENCE_FALLBACK) && \
-    defined(CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCE) && !defined(CANN_ASC_STL_DETAIL_USE_IS_REFERENCE_FALLBACK)
+#if defined(asc_stl_lib_detail_builtin_is_lvalue_reference) &&       \
+    !defined(asc_stl_lib_detail_use_is_lvalue_reference_fallback) && \
+    defined(asc_stl_lib_detail_builtin_is_rvalue_reference) &&       \
+    !defined(asc_stl_lib_detail_use_is_rvalue_reference_fallback) && \
+    defined(asc_stl_lib_detail_builtin_is_reference) && !defined(asc_stl_lib_detail_use_is_reference_fallback)
 
 template <class _Tp>
-struct is_lvalue_reference : bool_constant<CANN_ASC_STL_DETAIL_BUILTIN_IS_LVALUE_REFERENCE(_Tp)> {};
+struct is_lvalue_reference : bool_constant<asc_stl_lib_detail_builtin_is_lvalue_reference(_Tp)> {};
 
 template <class _Tp>
-struct is_rvalue_reference : bool_constant<CANN_ASC_STL_DETAIL_BUILTIN_IS_RVALUE_REFERENCE(_Tp)> {};
+struct is_rvalue_reference : bool_constant<asc_stl_lib_detail_builtin_is_rvalue_reference(_Tp)> {};
 
 template <class _Tp>
-struct is_reference : bool_constant<CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCE(_Tp)> {};
+struct is_reference : bool_constant<asc_stl_lib_detail_builtin_is_reference(_Tp)> {};
 
 template <class _Tp>
-inline constexpr bool is_lvalue_reference_v = CANN_ASC_STL_DETAIL_BUILTIN_IS_LVALUE_REFERENCE(_Tp);
+inline constexpr bool is_lvalue_reference_v = asc_stl_lib_detail_builtin_is_lvalue_reference(_Tp);
 template <class _Tp>
-inline constexpr bool is_rvalue_reference_v = CANN_ASC_STL_DETAIL_BUILTIN_IS_RVALUE_REFERENCE(_Tp);
+inline constexpr bool is_rvalue_reference_v = asc_stl_lib_detail_builtin_is_rvalue_reference(_Tp);
 template <class _Tp>
-inline constexpr bool is_reference_v = CANN_ASC_STL_DETAIL_BUILTIN_IS_REFERENCE(_Tp);
+inline constexpr bool is_reference_v = asc_stl_lib_detail_builtin_is_reference(_Tp);
 
 #else
 
@@ -93,7 +93,7 @@ inline constexpr bool is_reference_v<_Tp&&> = true;
 template <class _Tp>
 struct is_reference : bool_constant<is_reference_v<_Tp> > {};
 
-#endif  // !CANN_ASC_STL_DETAIL_BUILTIN_IS_LVALUE_REFERENCE
+#endif  // !asc_stl_lib_detail_builtin_is_lvalue_reference
 
 CANN_ASC_STL_END_NAMESPACE
 

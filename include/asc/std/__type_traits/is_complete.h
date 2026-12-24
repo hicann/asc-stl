@@ -30,18 +30,18 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/void_t.h>
 
-#ifndef CANN_ASC_STL_DETAIL_BUILTIN_IS_COMPLETE_TYPE
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_complete_type)
-#define CANN_ASC_STL_DETAIL_BUILTIN_IS_COMPLETE_TYPE(...) __is_complete_type(__VA_ARGS__)
+#ifndef asc_stl_lib_detail_builtin_is_complete_type
+#if asc_stl_lib_detail_has_builtin(__is_complete_type)
+#define asc_stl_lib_detail_builtin_is_complete_type(...) __is_complete_type(__VA_ARGS__)
 #endif
 #endif
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#ifdef CANN_ASC_STL_DETAIL_BUILTIN_IS_COMPLETE_TYPE
+#ifdef asc_stl_lib_detail_builtin_is_complete_type
 
 template <class T>
-inline constexpr bool __is_complete_v = CANN_ASC_STL_DETAIL_BUILTIN_IS_COMPLETE_TYPE(T);
+inline constexpr bool __is_complete_v = asc_stl_lib_detail_builtin_is_complete_type(T);
 
 #else   // ^^^ builtin __is_complete_type ^^^ / vvv SFINAE fallback vvv
 // Must be a SFINAE trait instead of

@@ -35,7 +35,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr remove_reference_t<T>&& move(T&& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr remove_reference_t<T>&& move(T&& value) noexcept
 {
     return static_cast<remove_reference_t<T>&&>(value);
 }
@@ -43,7 +43,7 @@ template <class T>
 using __move_if_noexcept_result_t =
     conditional_t<!is_nothrow_move_constructible_v<T> && is_copy_constructible_v<T>, const T&, T&&>;
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __move_if_noexcept_result_t<T> move_if_noexcept(T& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __move_if_noexcept_result_t<T> move_if_noexcept(T& value) noexcept
 {
     return ::asc::std::move(value);  // NOLINT(build/include_what_you_use)
 }

@@ -28,15 +28,15 @@
 #endif
 
 #if defined(INC_EXTERNAL_ACL_ACL_RT_H_)
-#define CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_stream_runtime 1
 #elif defined(__has_include)
 #if __has_include(<acl/acl_rt.h>)
 #include <acl/acl_rt.h>
-#define CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_stream_runtime 1
 #endif
 #endif
 
-#if !defined(CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME)
+#if !defined(asc_stl_lib_detail_has_acl_stream_runtime)
 extern "C" int aclrtSynchronizeStream(void* stream);
 extern "C" int aclrtStreamQuery(void* stream, int* status);
 extern "C" int aclrtStreamGetPriority(void* stream, unsigned int* priority);
@@ -84,7 +84,7 @@ public:
     }
     bool is_done(bool& output) const noexcept
     {
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME)
+#if defined(asc_stl_lib_detail_has_acl_stream_runtime)
         aclrtStreamStatus status = ACL_STREAM_STATUS_COMPLETE;
 #else
         int status = 0;
@@ -92,7 +92,7 @@ public:
         if (handle_ == nullptr || ::aclrtStreamQuery(handle_, &status) != 0) {
             return false;
         }
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME)
+#if defined(asc_stl_lib_detail_has_acl_stream_runtime)
         output = status == ACL_STREAM_STATUS_COMPLETE;
 #else
         output = status == 0;
@@ -152,7 +152,7 @@ public:
     }
     bool is_done(bool& output) const noexcept
     {
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME)
+#if defined(asc_stl_lib_detail_has_acl_stream_runtime)
         aclrtEventRecordedStatus status = ACL_EVENT_RECORDED_STATUS_NOT_READY;
 #else
         int status = 0;
@@ -160,7 +160,7 @@ public:
         if (handle_ == nullptr || ::aclrtQueryEventStatus(handle_, &status) != 0) {
             return false;
         }
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME)
+#if defined(asc_stl_lib_detail_has_acl_stream_runtime)
         output = status == ACL_EVENT_RECORDED_STATUS_COMPLETE;
 #else
         output = status == 1;
@@ -349,8 +349,8 @@ inline bool elapsed_time(event_ref start, event_ref end, float& milliseconds) no
 
 }  // namespace asc
 
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME)
-#undef CANN_ASC_STL_DETAIL_HAS_ACL_STREAM_RUNTIME
+#if defined(asc_stl_lib_detail_has_acl_stream_runtime)
+#undef asc_stl_lib_detail_has_acl_stream_runtime
 #endif
 
 #endif  // asc_stl_lib_guard_detail_runtime_stream_h

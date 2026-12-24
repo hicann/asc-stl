@@ -39,11 +39,11 @@ class counting_semaphore {
 public:
     counting_semaphore(const counting_semaphore&) = delete;
     counting_semaphore& operator=(const counting_semaphore&) = delete;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API constexpr explicit counting_semaphore(__PTRDIFF_TYPE__ desired = 0) noexcept
         : state_{static_cast<__INT64_TYPE__>(desired)}
     {
-        CANN_ASC_STL_DETAIL_ASSERT(desired >= 0 && desired <= max(), "semaphore initial count outside [0, max()]");
+        asc_stl_lib_detail_assert(desired >= 0 && desired <= max(), "semaphore initial count outside [0, max()]");
     }
     CANN_ASC_STL_SIMT_API void release(__PTRDIFF_TYPE__ update = 1) noexcept
     {
@@ -51,7 +51,7 @@ public:
         if (update < 0)
             ::asc::detail::atomic_trap();
         atomic_ref<__INT64_TYPE__, Scope> permits(state_.permits);
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
         detail::sync_release(permits, static_cast<__INT64_TYPE__>(update), static_cast<__INT64_TYPE__>(max()));
 #else
         const __INT64_TYPE__ previous =

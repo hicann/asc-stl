@@ -41,7 +41,7 @@ CANN_ASC_STL_API constexpr void make_heap(RandomAccessIterator first, RandomAcce
 {
     using difference_type = typename iterator_traits<RandomAccessIterator>::difference_type;
     const difference_type length = last - first;
-    CANN_ASC_STL_DETAIL_ASSERT(length >= 0, "make_heap: invalid range");
+    asc_stl_lib_detail_assert(length >= 0, "make_heap: invalid range");
     if (length > 1) {
         for (difference_type start = (length - 2) / 2;; --start) {
             ::asc::std::__sift_down<__classic_algorithm_iterator_operations>(first, compare, length, first + start);

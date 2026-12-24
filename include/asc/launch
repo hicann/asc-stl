@@ -60,15 +60,15 @@ CANN_ASC_STL_HOST_API constexpr bool valid_extent(extent3d value) noexcept
     return value.x <= maximum / value.y && static_cast<unsigned long long>(value.x) * value.y <= maximum / value.z;
 }
 
-#if defined(__clang__) && defined(CANN_ASC_STL_USE_SIMT_LAUNCH)
+#if defined(__clang__) && defined(asc_stl_lib_use_simt_launch)
 template <class Operation>
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
 __global__ void parallel_operation_kernel(Operation operation)
 #else
 __vector__ __global__ __aicore__ void parallel_operation_kernel(Operation operation)
 #endif
 {
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
     if (blockIdx.x != 0 || blockIdx.y != 0 || blockIdx.z != 0 || threadIdx.x != 0 || threadIdx.y != 0 ||
         threadIdx.z != 0) {
         return;
@@ -83,8 +83,8 @@ __vector__ __global__ __aicore__ void parallel_operation_kernel(Operation operat
 #endif
 }  // namespace detail
 
-#if defined(__clang__) && defined(CANN_ASC_STL_USE_SIMT_LAUNCH)
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if defined(__clang__) && defined(asc_stl_lib_use_simt_launch)
+#if asc_stl_lib_use_simt_launch
 template <auto Kernel, class... Args>
 CANN_ASC_STL_HOST_API execution_status launch(stream_ref stream, simt_launch_config config, Args... args) noexcept
 {
@@ -113,7 +113,7 @@ CANN_ASC_STL_HOST_API execution_status launch(stream_ref stream, aicore_launch_c
 #endif
 #endif
 
-#if defined(__clang__) && defined(CANN_ASC_STL_USE_SIMT_LAUNCH)
+#if defined(__clang__) && defined(asc_stl_lib_use_simt_launch)
 namespace detail {
 template <class Operation>
 CANN_ASC_STL_HOST_API execution_status submit_parallel_operation(stream_ref stream, Operation operation) noexcept
@@ -121,7 +121,7 @@ CANN_ASC_STL_HOST_API execution_status submit_parallel_operation(stream_ref stre
     if (!stream) {
         return execution_status{execution_errc::invalid_argument};
     }
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
     dim3 grid(1, 1, 1);
     dim3 block(1, 1, 1);
     parallel_operation_kernel<Operation><<<grid, block, 0, stream.native_handle()>>>(operation);

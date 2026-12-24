@@ -24,7 +24,7 @@ static_assert(std::is_same<typename std::iterator_traits<strided_pointer>::value
 static_assert(std::is_same<typename std::iterator_traits<strided_pointer>::iterator_category,
                   std::random_access_iterator_tag>::value,
     "");
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 static_assert(std::random_access_iterator<strided_pointer>);
 #endif
 

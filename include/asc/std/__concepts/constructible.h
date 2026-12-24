@@ -41,7 +41,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T, class... Args>
 concept constructible_from = destructible<T> && is_constructible_v<T, Args...>;
 template <class T>
@@ -96,7 +96,7 @@ template <class T, class... Args>
 using __list_initializable_expr = decltype(T{::asc::std::declval<Args>()...});
 
 template <class T, class... Args>
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 concept __list_initializable_from = ::asc::std::_IsValidExpansion<__list_initializable_expr, T, Args...>::value;
 #else
 inline constexpr bool __list_initializable_from =
@@ -112,14 +112,14 @@ inline constexpr bool
         noexcept(T{::asc::std::declval<Args>()...});
 
 template <class T, class... Args>
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 concept __nothrow_list_initializable_from = __nothrow_list_initializable_impl<T, void, Args...>;
 #else
 inline constexpr bool __nothrow_list_initializable_from = __nothrow_list_initializable_impl<T, void, Args...>;
 #endif
 
 template <class T, class... Args>
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 concept __initializable_from = ::asc::std::constructible_from<T, Args...> || __list_initializable_from<T, Args...>;
 #else
 inline constexpr bool __initializable_from =
@@ -127,7 +127,7 @@ inline constexpr bool __initializable_from =
 #endif
 
 template <class T, class... Args>
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 concept __nothrow_initializable_from = __initializable_from<T, Args...> &&
     (::asc::std::constructible_from<T, Args...> ? ::asc::std::is_nothrow_constructible_v<T, Args...> :
                                                   __nothrow_list_initializable_from<T, Args...>);
@@ -141,7 +141,7 @@ template <class T, class Fn, class... Args>
 using __emplaceable_expr = decltype(T(::asc::std::declval<Fn>()(::asc::std::declval<Args>()...)));
 
 template <class T, class Fn, class... Args>
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 concept __emplaceable_from = ::asc::std::_IsValidExpansion<__emplaceable_expr, T, Fn, Args...>::value;
 #else
 inline constexpr bool __emplaceable_from = ::asc::std::_IsValidExpansion<__emplaceable_expr, T, Fn, Args...>::value;
@@ -156,7 +156,7 @@ inline constexpr bool
         noexcept(T(::asc::std::declval<Fn>()(::asc::std::declval<Args>()...)));
 
 template <class T, class Fn, class... Args>
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 concept __nothrow_emplaceable_from = __nothrow_emplaceable_impl<T, Fn, void, Args...>;
 #else
 inline constexpr bool __nothrow_emplaceable_from = __nothrow_emplaceable_impl<T, Fn, void, Args...>;

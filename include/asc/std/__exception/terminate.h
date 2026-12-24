@@ -48,13 +48,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 #if defined(__CCE_AICORE__)
 __host__ void terminate() noexcept;
 #else
-CANN_ASC_STL_NORETURN __host__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline void terminate() noexcept
+asc_stl_lib_noreturn __host__ asc_stl_lib_detail_visibility_hidden inline void terminate() noexcept
 {
     ::std::terminate();
 }
 #endif
 
-CANN_ASC_STL_NORETURN __aicore__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline void terminate() noexcept
+asc_stl_lib_noreturn __aicore__ asc_stl_lib_detail_visibility_hidden inline void terminate() noexcept
 {
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
     // The supported pure-SIMT backend lowers builtin traps to an uncallable
@@ -70,7 +70,7 @@ CANN_ASC_STL_NORETURN __aicore__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline vo
     }
 }
 #else
-CANN_ASC_STL_NORETURN CANN_ASC_STL_API void terminate() noexcept
+asc_stl_lib_noreturn CANN_ASC_STL_API void terminate() noexcept
 {
     ::std::terminate();
 }

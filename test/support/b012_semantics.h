@@ -48,7 +48,7 @@ inline int evaluate_runtime()
     if (asc::std::lerp(2.0F, 6.0F, 0.5F) != 4.0F) {
         return 3;
     }
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     return asc_stl_numeric_math_review::evaluate() == 0 ? 0 : 4;
 #else
     return 0;

@@ -38,7 +38,7 @@
 
 namespace asc {
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 
 template <class T>
 class block_collective_workspace;
@@ -81,7 +81,7 @@ template <class T>
 struct block_collective_workspace_access {
     static CANN_ASC_STL_SIMT_API T* data(block_collective_workspace<T> workspace) noexcept
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(thread_count() >= 32 && thread_count() <= 1024 &&
+        asc_stl_lib_detail_precondition(thread_count() >= 32 && thread_count() <= 1024 &&
                 thread_count() % warp_size == 0 && workspace.size() >= warp_count(),
             "invalid block or workspace size");
         return workspace.pointer_;
@@ -107,7 +107,7 @@ template <class T>
 CANN_ASC_STL_SIMT_API constexpr __SIZE_TYPE__ block_collective_workspace_bytes(__UINT32_TYPE__ thread_count) noexcept
 {
     static_assert(detail::is_block_collective_value_v<T>, "unsupported block collective value type");
-    CANN_ASC_STL_DETAIL_PRECONDITION(thread_count >= 32 && thread_count <= 1024 && thread_count % warp_size == 0,
+    asc_stl_lib_detail_precondition(thread_count >= 32 && thread_count <= 1024 && thread_count % warp_size == 0,
         "block size must be a multiple of 32 in [32, 1024]");
     return static_cast<__SIZE_TYPE__>(thread_count / 32u) * sizeof(T);
 }
@@ -242,9 +242,9 @@ CANN_ASC_STL_SIMT_API bool block_any(block_collective_workspace<__UINT32_TYPE__>
         detail::block_collective_workspace_access<__UINT32_TYPE__>::data(workspace), predicate);
 }
 
-#endif  // CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#endif  // asc_stl_lib_detail_simt_compilation()
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 
 CANN_ASC_STL_DEVICE_API __INT32_TYPE__ ub_reduce_add(ub_span<const __INT32_TYPE__> input) noexcept
 {
@@ -325,7 +325,7 @@ CANN_ASC_STL_DEVICE_API void ub_exclusive_scan(ub_span<float> output, ub_span<co
     detail::ub_exclusive_scan_add_impl(output, input);
 }
 
-#endif  // CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#endif  // asc_stl_lib_detail_simd_compilation()
 
 }  // namespace asc
 

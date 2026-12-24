@@ -25,19 +25,19 @@
 #include <asc/std/__type_traits/is_comparable.h>
 #include <asc/std/__type_traits/is_swappable.h>
 
-#if !defined(CANN_ASC_STL_DETAIL_CONCEPT) || !defined(CANN_ASC_STL_DETAIL_TEMPLATE) || \
-    !defined(CANN_ASC_STL_DETAIL_REQUIRES)
+#if !defined(asc_stl_lib_detail_concept) || !defined(asc_stl_lib_detail_template) || \
+    !defined(asc_stl_lib_detail_requires)
 #error "C++17 library constraints require the portable bool and SFINAE bridge"
 #endif
 
 namespace {
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT integer_type = asc::std::integral<T>;
+asc_stl_lib_detail_concept integer_type = asc::std::integral<T>;
 
 struct constrained_callable {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class T)
-    CANN_ASC_STL_DETAIL_REQUIRES(integer_type<T>)
+    asc_stl_lib_detail_template(class T)
+    asc_stl_lib_detail_requires(integer_type<T>)
     constexpr int operator()(T value) const noexcept
     {
         return value + 1;
@@ -59,11 +59,11 @@ struct callable {
 
 int main()
 {
-    static_assert(CANN_ASC_STL_DETAIL_HAS_CXX17());
-    static_assert(!CANN_ASC_STL_DETAIL_HAS_CXX20());
-    static_assert(!CANN_ASC_STL_DETAIL_HAS_CONCEPTS());
-    static_assert(!CANN_ASC_STL_DETAIL_HAS_CHAR8_T());
-    static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEVAL());
+    static_assert(asc_stl_lib_detail_has_cxx17());
+    static_assert(!asc_stl_lib_detail_has_cxx20());
+    static_assert(!asc_stl_lib_detail_has_concepts());
+    static_assert(!asc_stl_lib_detail_has_char8_t());
+    static_assert(!asc_stl_lib_detail_has_consteval());
     // The bridge exposes bool predicates and constrained ordinary templates;
     // it does not enable native concept / requires syntax in this mode.
     static_assert(asc::std::is_same_v<decltype(integer_type<int>), const bool>);

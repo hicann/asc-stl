@@ -181,12 +181,12 @@ CANN_ASC_STL_API constexpr void __nth_element(
                 while (true) {
                     while (!__comp(*__first, *__i)) {
                         ++__i;
-                        CANN_ASC_STL_DETAIL_ASSERT(__i != __last,
+                        asc_stl_lib_detail_assert(__i != __last,
                             "Would read out of bounds, does your comparator satisfy the strict-weak ordering "
                             "requirement?");
                     }
                     do {
-                        CANN_ASC_STL_DETAIL_ASSERT(__j != __first,
+                        asc_stl_lib_detail_assert(__j != __first,
                             "Would read out of bounds, does your comparator satisfy the strict-weak ordering "
                             "requirement?");
                         --__j;
@@ -217,13 +217,13 @@ CANN_ASC_STL_API constexpr void __nth_element(
                 //  __m still guards upward moving __i
                 while (__comp(*__i, *__m)) {
                     ++__i;
-                    CANN_ASC_STL_DETAIL_ASSERT(__i != __last,
+                    asc_stl_lib_detail_assert(__i != __last,
                         "Would read out of bounds, does your comparator satisfy the strict-weak "
                         "ordering requirement?");
                 }
                 //  It is now known that a guard exists for downward moving __j
                 do {
-                    CANN_ASC_STL_DETAIL_ASSERT(__j != __first,
+                    asc_stl_lib_detail_assert(__j != __first,
                         "Would read out of bounds, does your comparator satisfy the strict-weak "
                         "ordering requirement?");
                     --__j;
@@ -295,7 +295,7 @@ template <class _RandomAccessIterator, class _Compare>
 CANN_ASC_STL_API constexpr void __nth_element_impl(
     _RandomAccessIterator __first, _RandomAccessIterator __nth, _RandomAccessIterator __last, _Compare& __comp)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(__nth - __first >= 0 && __last - __nth >= 0, "nth_element: invalid range");
+    asc_stl_lib_detail_assert(__nth - __first >= 0 && __last - __nth >= 0, "nth_element: invalid range");
     if (__nth == __last) {
         return;
     }

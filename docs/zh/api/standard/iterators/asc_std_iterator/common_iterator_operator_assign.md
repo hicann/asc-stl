@@ -40,14 +40,14 @@
 
 ```cpp
 // common_iterator 类内声明节选。
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(common_iterator&&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator& operator=(common_iterator&&) = default;
 ```
 
 ### 原型2
 
 ```cpp
 // common_iterator 类内声明节选。
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(const common_iterator&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator& operator=(const common_iterator&) = default;
 ```
 
 ### 原型3
@@ -57,10 +57,10 @@ CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(const common_iter
 template<class I2, class S2,
     enable_if_t<convertible_to<const I2&, Iter> && convertible_to<const S2&, Sent> &&
         assignable_from<Iter&, const I2&> && assignable_from<Sent&, const S2&>, int> = 0>
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator& operator=(const common_iterator<I2, S2>& other);
+asc_stl_lib_detail_constexpr_cxx20 common_iterator& operator=(const common_iterator<I2, S2>& other);
 ```
 
-转换赋值展示C++17及Device形式；Host C++20以`requires`表达相同条件并声明`constexpr`。宏`CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20`在C++20及以上为`constexpr`，在C++17为空。
+转换赋值展示C++17及Device形式；Host C++20以`requires`表达相同条件并声明`constexpr`。宏`asc_stl_lib_detail_constexpr_cxx20`在C++20及以上为`constexpr`，在C++17为空。
 
 ## 参数说明
 

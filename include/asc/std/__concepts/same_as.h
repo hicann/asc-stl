@@ -33,7 +33,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T, class U>
-CANN_ASC_STL_DETAIL_CONCEPT same_as = is_same_v<T, U> && is_same_v<U, T>;
+asc_stl_lib_detail_concept same_as = is_same_v<T, U> && is_same_v<U, T>;
 
 CANN_ASC_STL_END_NAMESPACE
 

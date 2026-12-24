@@ -63,17 +63,17 @@ public:
         {}
         CANN_ASC_STL_HOST_SIMT_API reference operator*() const
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "forward_list::operator*: invalid iterator");
+            asc_stl_lib_detail_assert(current_ != nullptr, "forward_list::operator*: invalid iterator");
             return current_->value;
         }
         CANN_ASC_STL_HOST_SIMT_API pointer operator->() const
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "forward_list::operator->: invalid iterator");
+            asc_stl_lib_detail_assert(current_ != nullptr, "forward_list::operator->: invalid iterator");
             return ::asc::std::addressof(current_->value);
         }
         CANN_ASC_STL_HOST_SIMT_API iterator& operator++()
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "forward_list::operator++: invalid iterator");
+            asc_stl_lib_detail_assert(current_ != nullptr, "forward_list::operator++: invalid iterator");
             current_ = current_->next;
             return *this;
         }
@@ -126,12 +126,12 @@ public:
     }
     CANN_ASC_STL_HOST_SIMT_API reference front() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "forward_list::front: empty container");
+        asc_stl_lib_detail_assert(!empty(), "forward_list::front: empty container");
         return head_->value;
     }
     CANN_ASC_STL_HOST_SIMT_API const_reference front() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "forward_list::front: empty container");
+        asc_stl_lib_detail_assert(!empty(), "forward_list::front: empty container");
         return head_->value;
     }
     CANN_ASC_STL_HOST_SIMT_API iterator begin() noexcept
@@ -166,7 +166,7 @@ public:
     }
     CANN_ASC_STL_HOST_SIMT_API void pop_front()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "forward_list::pop_front: empty container");
+        asc_stl_lib_detail_assert(!empty(), "forward_list::pop_front: empty container");
         node_allocator nodes(allocator_);
         node* removed = head_;
         head_ = head_->next;
@@ -183,7 +183,7 @@ public:
 private:
     CANN_ASC_STL_HOST_SIMT_API void raise_allocation_failure() const
     {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
         throw ::std::bad_alloc();
 #else
         ::asc::std::terminate();

@@ -277,7 +277,7 @@ CANN_ASC_STL_API int check(int seed = 7)
     const auto sign = static_cast<__UINT64_TYPE__>(seed & 1) << 63;
     if (asc::std::hash<double>{}(asc::std::bit_cast<double>(sign)) != asc::std::hash<double>{}(0.0))
         return 4;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && __SIZEOF_LONG_DOUBLE__ == 8 && __LDBL_MANT_DIG__ == 53
+#if asc_stl_lib_detail_device_compilation() && __SIZEOF_LONG_DOUBLE__ == 8 && __LDBL_MANT_DIG__ == 53
     const long double negative_zero = asc::std::bit_cast<long double>(sign);
     const long double positive_zero = asc::std::bit_cast<long double>(static_cast<__UINT64_TYPE__>(0));
     if (asc::std::hash<long double>{}(negative_zero) != asc::std::hash<long double>{}(positive_zero))

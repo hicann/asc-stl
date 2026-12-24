@@ -99,7 +99,7 @@ __aicore__ inline void shift_left(asc::std::span<__ubuf__ T> dst, asc::std::span
     asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ {
-        CANN_ASC_STL_DETAIL_PRECONDITION(static_cast<asc::std::make_unsigned_t<T>>(rhs) < sizeof(T) * 8,
+        asc_stl_lib_detail_precondition(static_cast<asc::std::make_unsigned_t<T>>(rhs) < sizeof(T) * 8,
             "shift count must be in the element bit range");
         using Word = asc::std::make_unsigned_t<T>;
         return asc::std::bit_cast<T>(static_cast<Word>(static_cast<asc::std::uint64_t>(static_cast<Word>(lhs)) << rhs));
@@ -122,7 +122,7 @@ __aicore__ inline void shift_right(asc::std::span<__ubuf__ T> dst, asc::std::spa
     asc::std::span<__ubuf__ const T> y, asc::std::span<__ubuf__ asc::std::byte>) noexcept
 {
     detail::map_binary(dst, x, y, [](T lhs, T rhs) __aicore__ {
-        CANN_ASC_STL_DETAIL_PRECONDITION(static_cast<asc::std::make_unsigned_t<T>>(rhs) < sizeof(T) * 8,
+        asc_stl_lib_detail_precondition(static_cast<asc::std::make_unsigned_t<T>>(rhs) < sizeof(T) * 8,
             "shift count must be in the element bit range");
         return static_cast<T>(lhs >> rhs);
     });

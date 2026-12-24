@@ -34,13 +34,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 CANN_ASC_STL_API constexpr int abs(int value) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(value >= -__INT_MAX__, "absolute value is not representable");
+    asc_stl_lib_detail_assert(value >= -__INT_MAX__, "absolute value is not representable");
     return (value < 0) ? -value : value;
 }
 
 CANN_ASC_STL_API constexpr long labs(long value) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(value >= -__LONG_MAX__, "absolute value is not representable");
+    asc_stl_lib_detail_assert(value >= -__LONG_MAX__, "absolute value is not representable");
     return (value < 0l) ? -value : value;
 }
 
@@ -51,7 +51,7 @@ CANN_ASC_STL_API constexpr long abs(long value) noexcept
 
 CANN_ASC_STL_API constexpr long long llabs(long long value) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(value >= -__LONG_LONG_MAX__, "absolute value is not representable");
+    asc_stl_lib_detail_assert(value >= -__LONG_LONG_MAX__, "absolute value is not representable");
     return (value < 0ll) ? -value : value;
 }
 

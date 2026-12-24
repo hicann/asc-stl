@@ -219,7 +219,7 @@ int main()
     static_assert(std::is_same<asc::std::reverse_iterator<int*>::reference, int&>::value, "reference");
 
     // --- disable_sized_sentinel_for: a reversed sized pair stays sized ---
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
     static_assert(asc::std::sized_sentinel_for<asc::std::reverse_iterator<int*>, asc::std::reverse_iterator<int*>>,
         "reversed pointer pair is a sized sentinel pair");
 #endif

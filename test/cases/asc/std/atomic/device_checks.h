@@ -111,7 +111,7 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     }
     s::atomic_thread_fence(s::memory_order_relaxed);
     s::atomic_thread_fence(s::memory_order_release);
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     s::atomic_thread_fence(s::memory_order_consume);
     s::atomic_thread_fence(s::memory_order_acquire);
     s::atomic_thread_fence(s::memory_order_acq_rel);

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS 1
+#ifndef asc_stl_lib_enable_host_assertions
+#define asc_stl_lib_enable_host_assertions 1
 #endif
 
 #include "../../../support/b015_semantics.h"

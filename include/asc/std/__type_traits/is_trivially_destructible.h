@@ -32,12 +32,12 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_trivially_destructible)
+#if asc_stl_lib_detail_has_builtin(__is_trivially_destructible)
 
 template <class T>
 inline constexpr bool is_trivially_destructible_v = __is_trivially_destructible(T);
 
-#elif CANN_ASC_STL_DETAIL_HAS_BUILTIN(__has_trivial_destructor) || CANN_ASC_STL_DETAIL_COMPILER_GCC
+#elif asc_stl_lib_detail_has_builtin(__has_trivial_destructor) || asc_stl_lib_detail_compiler_gcc
 
 // GCC releases without __has_builtin still provide __has_trivial_destructor.
 

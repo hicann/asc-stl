@@ -50,9 +50,9 @@ inline constexpr bool stored_callable_v = ::asc::std::is_copy_constructible_v<::
 
 CANN_ASC_STL_API constexpr void require(bool condition) noexcept
 {
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(condition, "invalid iterator operation or offset");
+    asc_stl_lib_detail_shared_precondition(condition, "invalid iterator operation or offset");
     if (!condition) {
-        CANN_ASC_STL_DETAIL_BUILTIN_ASSUME_UNREACHABLE();
+        asc_stl_lib_detail_builtin_assume_unreachable();
     }
 }
 
@@ -363,7 +363,7 @@ CANN_ASC_STL_API constexpr auto read_postfix(I& current) noexcept(read_postfix_n
         ++current;
         return old;
     } else {
-        static_assert(CANN_ASC_STL_DETAIL_HAS_CXX20() || !::asc::std::is_same_v<I, I>,
+        static_assert(asc_stl_lib_detail_has_cxx20() || !::asc::std::is_same_v<I, I>,
             "C++17 single-pass input must preserve its old value");
         ++current;
     }

@@ -35,7 +35,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT semiregular = copyable<T> && default_initializable<T>;
+asc_stl_lib_detail_concept semiregular = copyable<T> && default_initializable<T>;
 
 CANN_ASC_STL_END_NAMESPACE
 

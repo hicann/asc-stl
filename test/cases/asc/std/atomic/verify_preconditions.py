@@ -42,9 +42,9 @@ def main():
         exe = Path(directory) / "check"
         for flags, enabled in [
             ([], False),
-            (["-DASC_ENABLE_DEVICE_ASSERTIONS"], False),
-            (["-DASC_ENABLE_HOST_ASSERTIONS", "-DNDEBUG"], True),
-            (["-DASC_ENABLE_ASSERTIONS"], True),
+            (["-Dasc_stl_lib_enable_device_assertions"], False),
+            (["-Dasc_stl_lib_enable_host_assertions", "-DNDEBUG"], True),
+            (["-Dasc_stl_lib_enable_assertions"], True),
         ]:
             subprocess.run([compiler, f"-std=c++{standard}", "-Werror", "-O2", f"-I{include}",
                             *flags, source, "-o", exe], check=True)

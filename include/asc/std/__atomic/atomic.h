@@ -106,7 +106,7 @@ template <>
 struct owned_atomic_storage<char32_t> {
     using type = __UINT32_TYPE__;
 };
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 template <>
 struct owned_atomic_storage<char8_t> {
     using type = __UINT32_TYPE__;
@@ -127,7 +127,7 @@ public:
     atomic(const atomic&) = delete;
     atomic& operator=(const atomic&) = delete;
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API atomic() noexcept = default;
     CANN_ASC_STL_SIMT_API constexpr atomic(T value) noexcept : storage_(static_cast<storage_type>(value))
     {}
@@ -239,7 +239,7 @@ public:
     {
         return load();
     }
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
     atomic() noexcept = default;
     // NOLINTNEXTLINE(runtime/explicit)
     constexpr atomic(T value) noexcept : storage_(static_cast<storage_type>(value))

@@ -35,7 +35,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class InputIterator1, class InputIterator2, class Compare>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool lexicographical_compare(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool lexicographical_compare(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, InputIterator2 last2, Compare compare)
 {
     for (; first1 != last1 && first2 != last2; ++first1, (void)++first2) {
@@ -50,7 +50,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool lexicographical_compare(
 }
 
 template <class InputIterator1, class InputIterator2>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool lexicographical_compare(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool lexicographical_compare(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, InputIterator2 last2)
 {
     return ::asc::std::lexicographical_compare(first1, last1, first2, last2, __less{});

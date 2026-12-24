@@ -48,7 +48,7 @@ CANN_ASC_STL_API bool destroy_calendar(const T& source, bool valid)
 
 constexpr unsigned case_count = 100;
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool check(unsigned which, int d)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check(unsigned which, int d)
 {
     const unsigned u = static_cast<unsigned>(d);
     switch (which) {

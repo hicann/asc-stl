@@ -49,8 +49,8 @@ __simd_callee__ inline asc::vector_value<asc::std::uint64_t> weighted_counts(
     __ubuf__ const unsigned* counts, __ubuf__ const unsigned* weights, unsigned n)
 {
     const auto active = asc::first_n_mask<unsigned>(n);
-    const auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const unsigned>(counts, n), 0, 1, active);
-    const auto w = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const unsigned>(weights, n), 0, 1, active);
+    const auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const unsigned>(counts, n), 0, 1, active);
+    const auto w = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const unsigned>(weights, n), 0, 1, active);
     return asc::multiply_wide<asc::std::uint64_t>(x, w, 0, active);
 }
 #endif

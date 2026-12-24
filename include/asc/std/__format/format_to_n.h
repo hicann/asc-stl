@@ -42,7 +42,7 @@ struct format_to_n_result {
     ptrdiff_t size;
 };
 
-#if CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#if asc_stl_lib_detail_has_consteval()
 
 // Bounded form of format_to: writes at most count characters and reports the
 // untruncated size a full-capacity buffer would have received.
@@ -56,7 +56,7 @@ CANN_ASC_STL_API constexpr format_to_n_result<char*> format_to_n(
     return {output + written, static_cast<ptrdiff_t>(result.total)};
 }
 
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#endif  // asc_stl_lib_detail_has_consteval()
 
 CANN_ASC_STL_END_NAMESPACE
 

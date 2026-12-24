@@ -94,7 +94,7 @@ CANN_ASC_STL_API constexpr void advance(InputIter& __i, Distance __orig_n)
             }
         }
     } else {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __n >= 0, "Attempt to advance(it, n) with negative n on a non-bidirectional iterator");
         for (; __n > 0; --__n) {
             ++__i;
@@ -114,7 +114,7 @@ namespace __advance {
 struct __fn {
 private:
     template <class _IterDifference>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr auto __magnitude_geq(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr auto __magnitude_geq(
         _IterDifference __a, _IterDifference __b) noexcept
     {
         return __a == 0 ? __b == 0 :  //
@@ -128,7 +128,7 @@ public:
     template <class _Ip, enable_if_t<input_or_output_iterator<_Ip>, int> = 0>
     CANN_ASC_STL_API constexpr void operator()(_Ip& __i, iter_difference_t<_Ip> __n) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             __n >= 0 || bidirectional_iterator<_Ip>, "If `n < 0`, then `bidirectional_iterator<I>` must be true.");
 
         // If `I` models `random_access_iterator`, equivalent to `i += n`.
@@ -188,14 +188,14 @@ public:
     CANN_ASC_STL_API constexpr iter_difference_t<_Ip> operator()(
         _Ip& __i, iter_difference_t<_Ip> __n, _Sp __bound_sentinel) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT((__n >= 0) || (bidirectional_iterator<_Ip> && same_as<_Ip, _Sp>),
+        asc_stl_lib_detail_assert((__n >= 0) || (bidirectional_iterator<_Ip> && same_as<_Ip, _Sp>),
             "If `n < 0`, then `bidirectional_iterator<I> && same_as<I, S>` must be true.");
         // If `S` and `I` model `sized_sentinel_for<S, I>`:
         if constexpr (sized_sentinel_for<_Sp, _Ip>) {
             // If |n| >= |bound_sentinel - i|, equivalent to `ranges::advance(i, bound_sentinel)`.
             // __magnitude_geq(a, b) returns |a| >= |b|, assuming they have the same sign.
             const auto __M = __bound_sentinel - __i;
-            CANN_ASC_STL_DETAIL_ASSERT((__n <= 0 || __M >= 0) && (__n >= 0 || __M <= 0),
+            asc_stl_lib_detail_assert((__n <= 0 || __M >= 0) && (__n >= 0 || __M <= 0),
                 "ranges::advance: bound is in the opposite direction");
             if (__magnitude_geq(__n, __M)) {
                 (*this)(__i, __bound_sentinel);

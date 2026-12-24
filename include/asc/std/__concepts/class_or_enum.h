@@ -35,7 +35,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T>
 concept __class_or_enum = is_class_v<T> || is_union_v<T> || is_enum_v<T>;
 template <class T>

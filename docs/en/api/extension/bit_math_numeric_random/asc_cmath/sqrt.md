@@ -65,7 +65,7 @@ vector_value<T> sqrt(vector_value<T> input, vector_mask active) noexcept;
 
 ## Return Value
 
-The UB overload returns `void` and writes the output spans. On the 950 AIV, provide equally sized inputs and outputs with 32-byte aligned starting addresses for nonempty spans. All-empty spans are a no-op. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
+The UB overload returns `void` and writes the output spans. On the 950 AIV, provide equally sized inputs and outputs with 32-byte aligned starting addresses for nonempty spans. All-empty spans are a no-op. Define `asc_stl_lib_enable_device_assertions` to terminate execution on a violated precondition. Checks are off by default.
 
 Negative inputs are still handled by `sqrtf`.
 

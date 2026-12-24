@@ -54,7 +54,7 @@
 // diagnostics for the not-supported case): the host side inlines a minimal
 // equivalent probe, while the device side is constant false (viewable_range then
 // performs no braced-init-list exclusion).
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <initializer_list>
 #endif
 
@@ -62,7 +62,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace ranges {
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 template <class T>
 inline constexpr bool __is_asc_std_initializer_list = false;
 
@@ -73,7 +73,7 @@ template <class T>
 inline constexpr bool __is_asc_std_initializer_list = false;
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 
 template <class T>
 concept range = requires(T& value) {

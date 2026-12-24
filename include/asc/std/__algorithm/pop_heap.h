@@ -50,7 +50,7 @@ CANN_ASC_STL_API constexpr void __pop_heap(_RandomAccessIterator __first, _Rando
     _Compare& __comp, typename iterator_traits<_RandomAccessIterator>::difference_type __len)
 {
     // Calling `pop_heap` on an empty range is undefined behavior, but in practice it will be a no-op.
-    CANN_ASC_STL_DETAIL_ASSERT(__len > 0, "The heap given to pop_heap must be non-empty");
+    asc_stl_lib_detail_assert(__len > 0, "The heap given to pop_heap must be non-empty");
 
     __comp_ref_type<_Compare> __comp_ref = __comp;
 

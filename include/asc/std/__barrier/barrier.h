@@ -56,7 +56,7 @@ public:
     barrier(const barrier&) = delete;
     barrier& operator=(const barrier&) = delete;
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API static constexpr long long max() noexcept
     {
         return 9223372036854775807LL;
@@ -64,12 +64,12 @@ public:
     CANN_ASC_STL_SIMT_API explicit barrier(long long expected, CompletionFunction completion = CompletionFunction())
         : expected_(expected), remaining_(expected), completion_(static_cast<CompletionFunction&&>(completion))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0, "barrier initial count cannot be negative");
+        asc_stl_lib_detail_assert(expected >= 0, "barrier initial count cannot be negative");
     }
 
     CANN_ASC_STL_SIMT_API arrival_token arrive(long long update = 1)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(update > 0, "barrier arrival must be positive");
+        asc_stl_lib_detail_assert(update > 0, "barrier arrival must be positive");
         atomic_ref<__UINT64_TYPE__> phase(phase_);
         atomic_ref<__INT64_TYPE__> remaining(remaining_);
         const __UINT64_TYPE__ value = phase.load(memory_order_acquire);
@@ -86,7 +86,7 @@ public:
     CANN_ASC_STL_SIMT_API void wait(arrival_token&& token) const
     {
         atomic_ref<__UINT64_TYPE__> phase(const_cast<__UINT64_TYPE__&>(phase_));
-        CANN_ASC_STL_DETAIL_ASSERT(phase.load(memory_order_acquire) - token.phase_ <= 1,
+        asc_stl_lib_detail_assert(phase.load(memory_order_acquire) - token.phase_ <= 1,
             "barrier token must belong to the current or previous phase");
         while (phase.load(memory_order_acquire) == token.phase_) {
         }
@@ -102,7 +102,7 @@ public:
         (void)::asc::detail::sync_decrement(expected, static_cast<__INT64_TYPE__>(1), memory_order_relaxed);
         (void)arrive();
     }
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
     static constexpr long long max() noexcept
     {
         return 9223372036854775807LL;
@@ -110,11 +110,11 @@ public:
     explicit barrier(long long expected, CompletionFunction completion = CompletionFunction())
         : expected_(expected), remaining_(expected), completion_(static_cast<CompletionFunction&&>(completion))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0, "barrier initial count cannot be negative");
+        asc_stl_lib_detail_assert(expected >= 0, "barrier initial count cannot be negative");
     }
     arrival_token arrive(long long update = 1)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(update > 0, "barrier arrival must be positive");
+        asc_stl_lib_detail_assert(update > 0, "barrier arrival must be positive");
         const unsigned long long value = __atomic_load_n(&phase_, __ATOMIC_ACQUIRE);
         atomic_ref<__INT64_TYPE__> remaining(remaining_);
         const __INT64_TYPE__ previous =
@@ -128,7 +128,7 @@ public:
     }
     void wait(arrival_token&& token) const
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__atomic_load_n(&phase_, __ATOMIC_ACQUIRE) - token.phase_ <= 1,
+        asc_stl_lib_detail_assert(__atomic_load_n(&phase_, __ATOMIC_ACQUIRE) - token.phase_ <= 1,
             "barrier token must belong to the current or previous phase");
         while (__atomic_load_n(&phase_, __ATOMIC_ACQUIRE) == token.phase_) {
         }

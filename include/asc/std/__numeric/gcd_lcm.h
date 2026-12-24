@@ -58,7 +58,7 @@ CANN_ASC_STL_API constexpr make_unsigned_t<Result> __gcd_magnitude(T value)
 {
     using unsigned_type = make_unsigned_t<Result>;
     const auto magnitude = static_cast<unsigned_type>(::asc::std::__uabs(value));
-    CANN_ASC_STL_DETAIL_ASSERT(magnitude <= static_cast<unsigned_type>((numeric_limits<Result>::max)()),
+    asc_stl_lib_detail_assert(magnitude <= static_cast<unsigned_type>((numeric_limits<Result>::max)()),
         "gcd/lcm: argument magnitude must be representable in the common type");
     return magnitude;
 }
@@ -89,7 +89,7 @@ CANN_ASC_STL_API constexpr common_type_t<T, U> lcm(T left, U right)
     const unsigned_type left_magnitude = left_abs / __gcd_unsigned(left_abs, right_magnitude);
     [[maybe_unused]] const unsigned_type limit =
         static_cast<unsigned_type>(numeric_limits<result_type>::max());  // NOLINT(build/include_what_you_use)
-    CANN_ASC_STL_DETAIL_ASSERT(limit / left_magnitude >= right_magnitude, "Overflow in lcm");
+    asc_stl_lib_detail_assert(limit / left_magnitude >= right_magnitude, "Overflow in lcm");
     return static_cast<result_type>(left_magnitude * right_magnitude);
 }
 

@@ -57,7 +57,7 @@ template <class Difference>
 CANN_ASC_STL_HOST_API constexpr __SIZE_TYPE__ parallel_range_count(Difference distance) noexcept
 {
     if constexpr (asc::std::is_integral<Difference>::value) {
-        CANN_ASC_STL_DETAIL_PRECONDITION(distance >= 0, "reversed parallel range");
+        asc_stl_lib_detail_precondition(distance >= 0, "reversed parallel range");
     }
     return static_cast<__SIZE_TYPE__>(distance);
 }
@@ -122,9 +122,9 @@ CANN_ASC_STL_HOST_API launch_state elementwise_launch_state(__SIZE_TYPE__ count)
     return state;
 }
 
-#if defined(__clang__) && defined(CANN_ASC_STL_USE_SIMT_LAUNCH)
+#if defined(__clang__) && defined(asc_stl_lib_use_simt_launch)
 // Availability gate: every asc::parallel::* frontend in this header exists
-// only on __clang__ builds that define CANN_ASC_STL_USE_SIMT_LAUNCH (the CCE
+// only on __clang__ builds that define asc_stl_lib_use_simt_launch (the CCE
 // toolchain contract); the macro is a build-time contract with no in-tree
 // default, so a build that omits it compiles the facade to plain includes
 // with no parallel names. The registry semantic column is expected to state
@@ -228,7 +228,7 @@ CANN_ASC_STL_HOST_API execution_status finish_synchronous(
 
 }  // namespace asc::detail
 
-#if defined(__clang__) && defined(CANN_ASC_STL_USE_SIMT_LAUNCH)
+#if defined(__clang__) && defined(asc_stl_lib_use_simt_launch)
 namespace asc::parallel {
 
 template <class Input, class Output, class BinaryOperation>

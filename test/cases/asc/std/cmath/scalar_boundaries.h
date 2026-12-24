@@ -28,7 +28,7 @@ CANN_ASC_STL_API bool near(float actual, float expected)
     return s::fabs(actual - expected) <= 0.00002F;
 }
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 template <class T, class = void>
 struct explicit_acos : s::false_type {};
 
@@ -42,7 +42,7 @@ static_assert(s::is_same_v<decltype(s::acos(1)), float>);
 constexpr unsigned case_count = 133;
 
 // A nonzero result identifies the first failing expectation within this case.
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check(unsigned which, float one)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check(unsigned which, float one)
 {
     // Hardware passes one through device memory. Offset zero preserves the target bit
     // patterns while requiring instructions to classify and transform runtime inputs.
@@ -796,7 +796,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check(unsigned which, float o
             const char payload[] = {'0', 'x', '2', static_cast<char>('a' + offset), '\0'};
             if (!(s::isnan(s::nanf(invalid))))
                 return 1;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
             if (s::bit_cast<unsigned>(s::nanf(payload)) != 0x7fc0002aU)
                 return 2;
 #else

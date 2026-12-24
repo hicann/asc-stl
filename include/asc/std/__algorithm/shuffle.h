@@ -67,7 +67,7 @@ template <class _RandomAccessIterator, class _UniformRandomNumberGenerator>
 CANN_ASC_STL_API void shuffle(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _UniformRandomNumberGenerator&& __g)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(__last - __first >= 0, "shuffle: invalid range");
+    asc_stl_lib_detail_assert(__last - __first >= 0, "shuffle: invalid range");
     (void)::asc::std::__shuffle<__classic_algorithm_iterator_operations>(  // NOLINT(build/include_what_you_use)
                                                                            // NOLINTNEXTLINE(build/include_what_you_use)
         ::asc::std::move(__first), ::asc::std::move(__last), ::asc::std::forward<_UniformRandomNumberGenerator>(__g));

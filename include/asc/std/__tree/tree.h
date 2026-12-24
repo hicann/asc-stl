@@ -39,8 +39,8 @@
 
 namespace asc::std {
 
-#ifndef CANN_ASC_STL_DETAIL_ARENA_TREE_IMPLEMENTATION
-#define CANN_ASC_STL_DETAIL_ARENA_TREE_IMPLEMENTATION
+#ifndef asc_stl_lib_detail_arena_tree_implementation
+#define asc_stl_lib_detail_arena_tree_implementation
 namespace __arena_associative_detail {
 
 template <class Key, class Value, class KeyOfValue, class Compare, class Allocator>
@@ -78,17 +78,17 @@ public:
         {}
         CANN_ASC_STL_API reference operator*() const
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "tree iterator: invalid position");
+            asc_stl_lib_detail_assert(current_ != nullptr, "tree iterator: invalid position");
             return current_->value;
         }
         CANN_ASC_STL_API pointer operator->() const
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "tree iterator: invalid position");
+            asc_stl_lib_detail_assert(current_ != nullptr, "tree iterator: invalid position");
             return ::asc::std::addressof(current_->value);
         }
         CANN_ASC_STL_API iterator& operator++()
         {
-            CANN_ASC_STL_DETAIL_ASSERT(current_ != nullptr, "tree iterator: invalid position");
+            asc_stl_lib_detail_assert(current_ != nullptr, "tree iterator: invalid position");
             if (current_->right != nullptr) {
                 current_ = minimum(current_->right);
             } else {

@@ -23,7 +23,7 @@ namespace asc_stl_private_sort_test {
 
 // Keep this result-only call separate: making the array escape changes
 // BiSheng's release code generation for naturally aligned private storage.
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int constant_five()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int constant_five()
 {
     int values[] = {5, 1, 4, 2, 3};
     asc::std::sort(values, values + 5);  // NOLINT(build/include_what_you_use)
@@ -37,7 +37,7 @@ struct descending {
     }
 };
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool dynamic_five(int seed)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool dynamic_five(int seed)
 {
     int small[] = {seed + 5, seed + 1, seed + 4, seed + 2, seed + 3};
     asc::std::sort(small, small + 5, descending{});  // NOLINT(build/include_what_you_use)
@@ -53,7 +53,7 @@ CANN_ASC_STL_API constexpr int fixed_value(int index)
     return index % 2 == 0 ? 17 - index / 2 : 8 - index / 2;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int constant_seventeen()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int constant_seventeen()
 {
     // A fused SIMT kernel can miscopy a 68-byte constant initializer before
     // sort runs. Materialize the same fixed permutation and check its input.
@@ -73,7 +73,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int constant_seventeen()
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE bool dynamic_seventeen(int seed)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool dynamic_seventeen(int seed)
 {
     int dynamic[17];
     for (int i = 0; i < 17; ++i)

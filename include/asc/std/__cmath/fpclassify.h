@@ -34,16 +34,16 @@
 #include <asc/std/__type_traits/is_extended_floating_point.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 // Classification return values use the glibc/facade numbering as bare
 // literals (FP_NAN=0, FP_INFINITE=1, FP_ZERO=2, FP_SUBNORMAL=3, FP_NORMAL=4).
@@ -65,7 +65,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! floating-point arithmetic and of any numeric_limits surface on every
 //! compilation path — usable for the extended floating-point formats too.
 template <class Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int __fpclassify_impl(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __fpclassify_impl(Tp x) noexcept
 {
     const auto storage = ::asc::std::__fp_get_storage(x);
     if constexpr (__fp_format_of_v<Tp> == __fp_format::__fp8_e8m0) {
@@ -95,28 +95,28 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int __fpclassify_impl(Tp x) no
 //! @brief Classifies @p x as FP_NAN, FP_INFINITE, FP_NORMAL, FP_SUBNORMAL or
 //! FP_ZERO — constexpr on every path, host and AI-core alike, through the
 //! storage representation.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int fpclassify(float x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(float x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int fpclassify(double x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(double x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int fpclassify(long double x) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(long double x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief Extended floating point (half/bfloat16/fp8 family) classification:
 //! goes directly through the storage bits (no numeric_limits surface
 //! dependency), judged in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
@@ -126,7 +126,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
 //! normal number once given a floating-point representation). Exact matching
 //! disambiguates the equal-rank int->float/int->double conversions.
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
 {
     return x == Tp{} ? 2 : 4;  // FP_ZERO : FP_NORMAL
 }

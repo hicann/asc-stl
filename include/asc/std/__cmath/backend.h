@@ -27,26 +27,26 @@
 #pragma system_header
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #include <simt_api/math_functions.h>
-#define CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(function, builtin, arguments) ::function arguments
+#define asc_stl_lib_detail_float_math_call(function, builtin, arguments) ::function arguments
 #else
-#define CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(function, builtin, arguments) builtin arguments
+#define asc_stl_lib_detail_float_math_call(function, builtin, arguments) builtin arguments
 #endif
 
 // Functions routed through FLOAT_MATH_CALL to libm/simt_api are not
 // constant-evaluable on the device side, so the constexpr marker is
 // host-only.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-#define CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR
+#if asc_stl_lib_detail_device_compilation()
+#define asc_stl_lib_detail_cmath_runtime_constexpr
 #else
-#define CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR constexpr
+#define asc_stl_lib_detail_cmath_runtime_constexpr constexpr
 #endif
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace __cmath_backend {
-inline constexpr bool simt_available = CANN_ASC_STL_DETAIL_SIMT_COMPILATION() != 0;
+inline constexpr bool simt_available = asc_stl_lib_detail_simt_compilation() != 0;
 }
 
 CANN_ASC_STL_END_NAMESPACE

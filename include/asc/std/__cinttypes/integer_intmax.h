@@ -50,7 +50,7 @@ CANN_ASC_STL_API constexpr __INTMAX_TYPE__ intmax_min() noexcept
 
 CANN_ASC_STL_API constexpr __INTMAX_TYPE__ intmax_abs(__INTMAX_TYPE__ value) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(value != intmax_min(), "absolute value is not representable");
+    asc_stl_lib_detail_assert(value != intmax_min(), "absolute value is not representable");
     return value < 0 ? -value : value;
 }
 
@@ -73,8 +73,8 @@ CANN_ASC_STL_API constexpr intmax_t imaxabs(intmax_t value) noexcept
 }
 CANN_ASC_STL_API constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != 0, "division by zero");
-    CANN_ASC_STL_DETAIL_ASSERT(denominator != -1 || numerator != detail::intmax_min(), "quotient is not representable");
+    asc_stl_lib_detail_assert(denominator != 0, "division by zero");
+    asc_stl_lib_detail_assert(denominator != -1 || numerator != detail::intmax_min(), "quotient is not representable");
     // Retain the existing device guard when diagnostics are disabled.
     const intmax_t divisor = denominator == intmax_t(0) ? intmax_t(1) : denominator;
     return {numerator / divisor, numerator % divisor};

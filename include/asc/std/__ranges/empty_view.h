@@ -34,7 +34,7 @@
 #include <asc/std/__ranges/view_interface.h>
 #include <asc/std/__type_traits/is_object.h>
 namespace asc::std::ranges {
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <class T>
     requires is_object_v<T>
 #else

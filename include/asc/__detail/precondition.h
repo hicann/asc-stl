@@ -29,25 +29,25 @@
 
 #include <asc/__detail/execution_space.h>
 
-#if !defined(CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE) && (defined(_DEBUG) || defined(DEBUG))
-#define CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE
+#if !defined(asc_stl_lib_detail_enable_debug_mode) && (defined(_DEBUG) || defined(DEBUG))
+#define asc_stl_lib_detail_enable_debug_mode
 #endif
 
 // Select the current compilation pass. Do not define user switches or depend on
 // the assert macro: <asc/std/cassert> may be included again with a new NDEBUG.
-#if defined(ASC_ENABLE_ASSERTIONS) || defined(CANN_ASC_STL_DETAIL_ENABLE_DEBUG_MODE) ||    \
-    (CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(ASC_ENABLE_DEVICE_ASSERTIONS)) || \
-    (!CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(ASC_ENABLE_HOST_ASSERTIONS))
-#define CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED 1
+#if defined(asc_stl_lib_enable_assertions) || defined(asc_stl_lib_detail_enable_debug_mode) ||    \
+    (asc_stl_lib_detail_device_compilation() && defined(asc_stl_lib_enable_device_assertions)) || \
+    (!asc_stl_lib_detail_device_compilation() && defined(asc_stl_lib_enable_host_assertions))
+#define asc_stl_lib_detail_assertions_enabled 1
 #else
-#define CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED 0
+#define asc_stl_lib_detail_assertions_enabled 0
 #endif
 
-#if !CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
-#define CANN_ASC_STL_DETAIL_PRECONDITION(expression, message) ((void)0)
-#elif CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_assertions_enabled
+#define asc_stl_lib_detail_precondition(expression, message) ((void)0)
+#elif asc_stl_lib_detail_device_compilation()
 #include <asc/std/__exception/terminate.h>
-#define CANN_ASC_STL_DETAIL_PRECONDITION(expression, message) \
+#define asc_stl_lib_detail_precondition(expression, message) \
     (static_cast<bool>(expression) ? (void)0 : ::asc::std::terminate())
 #else
 #include <cstdio>
@@ -61,7 +61,7 @@ namespace asc::detail {
 }
 }  // namespace asc::detail
 
-#define CANN_ASC_STL_DETAIL_PRECONDITION(expression, message) \
+#define asc_stl_lib_detail_precondition(expression, message) \
     (static_cast<bool>(expression) ? (void)0 : ::asc::detail::precondition_failed(message, __FILE__, __LINE__))
 #endif
 
@@ -69,9 +69,9 @@ namespace asc::detail {
 // An AICore TRAP in that VF fails code generation on dav-3510. Use the
 // same observable fault and halt as the pure SIMT termination path.
 // Keep this path available for APIs that always terminate on invalid input.
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 namespace asc::detail {
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
 __host__ inline void shared_precondition_failed() noexcept
 {
     ::asc::std::terminate();
@@ -88,12 +88,11 @@ __aicore__ inline void shared_precondition_failed() noexcept
 }  // namespace asc::detail
 #endif
 
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED && CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
-#define CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(expression, message) \
+#if asc_stl_lib_detail_assertions_enabled && asc_stl_lib_detail_simd_compilation()
+#define asc_stl_lib_detail_shared_precondition(expression, message) \
     (static_cast<bool>(expression) ? (void)0 : ::asc::detail::shared_precondition_failed())
 #else
-#define CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(expression, message) \
-    CANN_ASC_STL_DETAIL_PRECONDITION(expression, message)
+#define asc_stl_lib_detail_shared_precondition(expression, message) asc_stl_lib_detail_precondition(expression, message)
 #endif
 
 #endif  // asc_stl_lib_guard_detail_precondition_h

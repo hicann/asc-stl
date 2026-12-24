@@ -70,7 +70,7 @@ struct hash<monostate> {
     using argument_type = monostate;
     using result_type = ::asc::std::size_t;
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API result_type operator()(const argument_type&) const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API result_type operator()(const argument_type&) const noexcept
     {
         return 66740831;
     }

@@ -43,8 +43,8 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace ranges {
 struct __min_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class T, class Projection = identity, class Compare = ranges::less)
-    CANN_ASC_STL_DETAIL_REQUIRES(indirect_strict_weak_order<Compare, projected<const T*, Projection>>)
+    asc_stl_lib_detail_template(class T, class Projection = identity, class Compare = ranges::less)
+    asc_stl_lib_detail_requires(indirect_strict_weak_order<Compare, projected<const T*, Projection>>)
     CANN_ASC_STL_API constexpr const T& operator()(
         const T& left, const T& right, Compare compare = {}, Projection projection = {}) const
     {
@@ -53,16 +53,16 @@ struct __min_fn {
             right :
             left;
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range, class Compare = ranges::less, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class Range, class Compare = ranges::less, class Projection = identity)
+    asc_stl_lib_detail_requires(
         input_range<Range>&& indirect_strict_weak_order<Compare, projected<iterator_t<Range>, Projection>>&&
             indirectly_copyable_storable<iterator_t<Range>, range_value_t<Range>*>)
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr range_value_t<Range> operator()(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr range_value_t<Range> operator()(
         Range&& range, Compare compare = {}, Projection projection = {}) const
     {
         auto first = ranges::__begin_cpo{}(range);
         const auto last = ranges::__end_cpo{}(range);
-        CANN_ASC_STL_DETAIL_ASSERT(first != last, "range passed to ranges::min must be non-empty");
+        asc_stl_lib_detail_assert(first != last, "range passed to ranges::min must be non-empty");
         range_value_t<Range> result = *first;
         while (++first != last) {
             if (::asc::std::invoke(

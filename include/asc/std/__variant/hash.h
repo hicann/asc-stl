@@ -70,7 +70,7 @@ CANN_ASC_STL_API size_t __variant_hash_at(const variant<Types...>& value) noexce
 
 template <class... Types>
 struct hash<variant<Types...>> {
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API size_t operator()(const variant<Types...>& value) const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API size_t operator()(const variant<Types...>& value) const noexcept
     {
         // Combine the hash of the active alternative's value (the sentinel
         // when valueless) with the hash of the index, so equal values held

@@ -61,7 +61,7 @@
 #include <asc/std/__variant/variant_match.h>
 #include <asc/std/__variant/variant_traits.h>
 #include <asc/std/__variant/variant_visit.h>
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 // Brace-list constructor/emplace overloads go through the host initializer_list
 // (the device side does not participate).
 #include <initializer_list>
@@ -97,7 +97,7 @@ public:
         is_nothrow_constructible_v<variant_alternative_t<Index, variant>, Args...>)
         : base(in_place_index<Index>, ::asc::std::forward<Args>(args)...)
     {}
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <size_t Index, class Up, class... Args,
         enable_if_t<(Index < sizeof...(Types)) &&
                 is_constructible_v<variant_alternative_t<Index, variant>, ::std::initializer_list<Up>&, Args...>,
@@ -114,7 +114,7 @@ public:
         is_nothrow_constructible_v<T, Args...>)
         : base(in_place_index<Index>, ::asc::std::forward<Args>(args)...)
     {}
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class T, class Up, class... Args, __SIZE_TYPE__ Index = __variant_index_v<T, Types...>,
         enable_if_t<Index != variant_npos && __variant_type_count_v<T, Types...> == 1 &&
                 is_constructible_v<T, ::std::initializer_list<Up>&, Args...>,
@@ -149,7 +149,7 @@ public:
         static_assert(Index < sizeof...(Types), "variant index out of range");
         return this->template __emplace<Index>(::asc::std::forward<Args>(args)...);
     }
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <size_t Index, class Up, class... Args,
         enable_if_t<(Index < sizeof...(Types)) &&
                 is_constructible_v<variant_alternative_t<Index, variant>, ::std::initializer_list<Up>&, Args...>,
@@ -167,7 +167,7 @@ public:
     {
         return emplace<Index>(::asc::std::forward<Args>(args)...);
     }
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class T, class Up, class... Args, __SIZE_TYPE__ Index = __variant_index_v<T, Types...>,
         enable_if_t<Index != variant_npos && __variant_type_count_v<T, Types...> == 1 &&
                 is_constructible_v<T, ::std::initializer_list<Up>&, Args...>,
@@ -178,11 +178,11 @@ public:
         return this->template __emplace<Index>(list, ::asc::std::forward<Args>(args)...);
     }
 #endif
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __SIZE_TYPE__ index() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __SIZE_TYPE__ index() const noexcept
     {
         return index_;
     }
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool valueless_by_exception() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool valueless_by_exception() const noexcept
     {
         return index_ == variant_npos;
     }

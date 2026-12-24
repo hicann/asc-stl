@@ -51,7 +51,7 @@ template <class _AlgPolicy, class _Compare, class _Iter, class _Sent, class _Tp,
 CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __equal_range(
     _Iter __first, _Sent __last, const _Tp& __value, _Compare&& __comp, _Proj&& __proj)
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     // The Device bounds use 32-bit indices for short pointer ranges.
     auto __lower = ::asc::std::__lower_bound<_AlgPolicy>(__first, __last, __value, __comp, __proj);
     auto __upper = ::asc::std::__upper_bound<_AlgPolicy>(__lower, __last, __value, __comp, __proj);
@@ -79,7 +79,7 @@ CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __equal_range(
 }
 
 template <class _ForwardIterator, class _Tp, class _Compare>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value, _Compare __comp)
 {
     static_assert(__is_callable<_Compare, decltype(*__first), const _Tp&>::value, "The comparator has to be callable");
@@ -89,7 +89,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr pair<_ForwardIterator, _Forwar
 }
 
 template <class _ForwardIterator, class _Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value)
 {
     return ::asc::std::equal_range(

@@ -32,7 +32,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__array_extent)
+#if asc_stl_lib_detail_has_builtin(__array_extent)
 
 template <class T, size_t Ip = 0>
 struct extent : integral_constant<size_t, __array_extent(T, Ip)> {};

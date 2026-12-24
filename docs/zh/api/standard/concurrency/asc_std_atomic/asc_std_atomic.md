@@ -10,7 +10,7 @@
 - `atomic::store`、`atomic_ref::store` 和 `atomic_flag::clear` 不接受 `memory_order_consume`、`memory_order_acquire`、`memory_order_acq_rel`。
 - 比较交换显式指定的失败内存序不能为 `memory_order_release` 或 `memory_order_acq_rel`。只传一个内存序时，这两种内存序分别在失败路径上转换为 `memory_order_relaxed` 和 `memory_order_acquire`，其余值保持不变。
 
-相应的非成员函数遵循相同规则。Host 端可定义 `ASC_ENABLE_HOST_ASSERTIONS` 或 `ASC_ENABLE_ASSERTIONS`，在执行原子操作前检查上述条件，检查失败时终止。关闭检查仍须满足这些条件。纯 SIMT 端保留原有的强制检查。
+相应的非成员函数遵循相同规则。Host 端可定义 `asc_stl_lib_enable_host_assertions` 或 `asc_stl_lib_enable_assertions`，在执行原子操作前检查上述条件，检查失败时终止。关闭检查仍须满足这些条件。纯 SIMT 端保留原有的强制检查。
 
 ## 使用方式
 

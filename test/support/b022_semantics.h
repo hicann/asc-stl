@@ -223,7 +223,7 @@ CANN_ASC_STL_API constexpr int evaluate_ccomplex()
 
 CANN_ASC_STL_API int evaluate_atomic()
 {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     int failures = 0;
     asc::std::atomic_int value{7};
     failures += !value.is_lock_free();
@@ -293,7 +293,7 @@ CANN_ASC_STL_API int evaluate_atomic()
 
 CANN_ASC_STL_API int evaluate_semaphore()
 {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     int failures = 0;
     failures += asc::std::counting_semaphore<4>::max() != 4;
     asc::std::counting_semaphore<2> semaphore(0);
@@ -322,7 +322,7 @@ CANN_ASC_STL_API int evaluate_all()
 {
     int failures = (evaluate_predicate_algorithms() != 0 ? 1 : 0) | (evaluate_reordering_algorithms() != 0 ? 2 : 0) |
         (evaluate_ccomplex() != 0 ? 4 : 0);
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     failures |= (evaluate_atomic() != 0 ? 8 : 0) | (evaluate_semaphore() != 0 ? 16 : 0);
 #endif
     return failures;
@@ -333,7 +333,7 @@ CANN_ASC_STL_API constexpr int evaluate_reordering_only()
     return evaluate_reordering_algorithms() != 0 ? 2 : 0;
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 // Ascend SIMT atomics only operate on GlobalMemory storage, so every Device
 // object below is placed in caller-owned GM positions of the output buffer.
 template <class OutputPointer>

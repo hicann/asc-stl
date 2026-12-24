@@ -401,7 +401,7 @@ struct __type_try_catch {
 };
 
 // Implementation for indexing into a list of types:
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__type_pack_element)
+#if asc_stl_lib_detail_has_builtin(__type_pack_element)
 
 namespace __detail {
 // On some versions of gcc, __type_pack_element cannot be mangled so

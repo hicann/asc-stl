@@ -81,7 +81,7 @@ private:
 };
 
 template <class U, ::asc::std::enable_if_t<!detail::functional_is_predicate<::asc::std::decay_t<U>>::value, int> = 0>
-CANN_ASC_STL_HOST_DEVICE equal_to_value(U&&) -> equal_to_value<::asc::std::decay_t<U>>;
+asc_stl_lib_host_device equal_to_value(U&&) -> equal_to_value<::asc::std::decay_t<U>>;
 
 template <class T = void>
 struct minimum {

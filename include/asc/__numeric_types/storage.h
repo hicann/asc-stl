@@ -31,9 +31,9 @@
 
 // The pure-SIMT frontend also compiles Host argument preparation in ASC files.
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_DETAIL_NUMERIC_API __host__ __aicore__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
+#define asc_stl_lib_detail_numeric_api __host__ __aicore__ asc_stl_lib_detail_visibility_hidden inline
 #else
-#define CANN_ASC_STL_DETAIL_NUMERIC_API CANN_ASC_STL_API
+#define asc_stl_lib_detail_numeric_api CANN_ASC_STL_API
 #endif
 
 namespace asc {
@@ -65,29 +65,29 @@ struct numeric_description {
     static constexpr unsigned lanes = Lanes;
 };
 
-#define CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(FORMAT, STORAGE, BITS, LANES) \
-    template <>                                                               \
-    struct numeric_descriptor<numeric_format::FORMAT>                         \
+#define asc_stl_lib_detail_numeric_description(FORMAT, STORAGE, BITS, LANES) \
+    template <>                                                              \
+    struct numeric_descriptor<numeric_format::FORMAT>                        \
         : numeric_description<numeric_format::FORMAT, STORAGE, BITS, LANES> {};
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(fp16, asc::std::uint16_t, 16, 1)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(bf16, asc::std::uint16_t, 16, 1)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(fp8_e4m3fn, asc::std::uint8_t, 8, 1)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(fp8_e5m2, asc::std::uint8_t, 8, 1)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(fp8_e8m0, asc::std::uint8_t, 8, 1)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(hif8, asc::std::uint8_t, 8, 1)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(fp4_e2m1x2, asc::std::uint8_t, 4, 2)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(fp4_e1m2x2, asc::std::uint8_t, 4, 2)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(int4x2, asc::std::uint8_t, 4, 2)
-CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION(int4, asc::std::uint8_t, 4, 1)
-#undef CANN_ASC_STL_DETAIL_NUMERIC_DESCRIPTION
+asc_stl_lib_detail_numeric_description(fp16, asc::std::uint16_t, 16, 1)
+asc_stl_lib_detail_numeric_description(bf16, asc::std::uint16_t, 16, 1)
+asc_stl_lib_detail_numeric_description(fp8_e4m3fn, asc::std::uint8_t, 8, 1)
+asc_stl_lib_detail_numeric_description(fp8_e5m2, asc::std::uint8_t, 8, 1)
+asc_stl_lib_detail_numeric_description(fp8_e8m0, asc::std::uint8_t, 8, 1)
+asc_stl_lib_detail_numeric_description(hif8, asc::std::uint8_t, 8, 1)
+asc_stl_lib_detail_numeric_description(fp4_e2m1x2, asc::std::uint8_t, 4, 2)
+asc_stl_lib_detail_numeric_description(fp4_e1m2x2, asc::std::uint8_t, 4, 2)
+asc_stl_lib_detail_numeric_description(int4x2, asc::std::uint8_t, 4, 2)
+asc_stl_lib_detail_numeric_description(int4, asc::std::uint8_t, 4, 1)
+#undef asc_stl_lib_detail_numeric_description
 
 struct numeric_access;
 
 // Kernel argument setup copies these values in the pure-SIMT Host launch pass.
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD __host__ __aicore__
+#define asc_stl_lib_detail_numeric_value_hd __host__ __aicore__
 #else
-#define CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD CANN_ASC_STL_HOST_DEVICE
+#define asc_stl_lib_detail_numeric_value_hd asc_stl_lib_host_device
 #endif
 
 template <numeric_format Format>
@@ -96,31 +96,31 @@ class numeric_storage {
     storage_type bits_;
     friend struct numeric_access;
 
-    CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD explicit constexpr numeric_storage(storage_type bits) noexcept : bits_(bits)
+    asc_stl_lib_detail_numeric_value_hd explicit constexpr numeric_storage(storage_type bits) noexcept : bits_(bits)
     {}
 
 public:
     // Defaulting on the first declaration, without a member initializer, keeps
     // default construction trivial. Value initialization still clears bits_.
-    CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD numeric_storage() = default;
-    CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD numeric_storage(const numeric_storage&) = default;
-    CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD numeric_storage(numeric_storage&&) = default;
-    CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD numeric_storage& operator=(const numeric_storage&) = default;
-    CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD numeric_storage& operator=(numeric_storage&&) = default;
-    CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD ~numeric_storage() = default;
+    asc_stl_lib_detail_numeric_value_hd numeric_storage() = default;
+    asc_stl_lib_detail_numeric_value_hd numeric_storage(const numeric_storage&) = default;
+    asc_stl_lib_detail_numeric_value_hd numeric_storage(numeric_storage&&) = default;
+    asc_stl_lib_detail_numeric_value_hd numeric_storage& operator=(const numeric_storage&) = default;
+    asc_stl_lib_detail_numeric_value_hd numeric_storage& operator=(numeric_storage&&) = default;
+    asc_stl_lib_detail_numeric_value_hd ~numeric_storage() = default;
 };
 
-#undef CANN_ASC_STL_DETAIL_NUMERIC_VALUE_HD
+#undef asc_stl_lib_detail_numeric_value_hd
 
 struct numeric_access {
     template <numeric_format F>
-    CANN_ASC_STL_DETAIL_NUMERIC_API static constexpr auto read(numeric_storage<F> value) noexcept
+    asc_stl_lib_detail_numeric_api static constexpr auto read(numeric_storage<F> value) noexcept
     {
         return value.bits_;
     }
 
     template <numeric_format F>
-    CANN_ASC_STL_DETAIL_NUMERIC_API static constexpr numeric_storage<F> make(
+    asc_stl_lib_detail_numeric_api static constexpr numeric_storage<F> make(
         typename numeric_descriptor<F>::storage_type bits) noexcept
     {
         return numeric_storage<F>(bits);

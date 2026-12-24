@@ -15,7 +15,7 @@
 ```cpp
 template <class T>
 __aicore__ void logical_not(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> input, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst, asc::std::span<asc_stl_lib_simt_ubuf const T> input, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## 参数说明
@@ -28,7 +28,7 @@ __aicore__ void logical_not(
 
 ## 返回值说明
 
-UB 重载返回 `void`，写入等长输出。定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 时，违反先决条件会终止执行。默认关闭检查。
+UB 重载返回 `void`，写入等长输出。定义 `asc_stl_lib_enable_device_assertions` 时，违反先决条件会终止执行。默认关闭检查。
 
 ## 约束说明
 

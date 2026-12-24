@@ -38,14 +38,14 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 class latch {
 public:
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API static constexpr ptrdiff_t max() noexcept
     {
         return numeric_limits<ptrdiff_t>::max();
     }
     CANN_ASC_STL_SIMT_API constexpr explicit latch(ptrdiff_t expected) noexcept : counter_(expected)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0, "latch initial count cannot be negative");
+        asc_stl_lib_detail_assert(expected >= 0, "latch initial count cannot be negative");
     }
     latch(const latch&) = delete;
     latch& operator=(const latch&) = delete;
@@ -72,14 +72,14 @@ public:
         count_down(update);
         wait();
     }
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
     static constexpr ptrdiff_t max() noexcept
     {
         return numeric_limits<ptrdiff_t>::max();  // NOLINT(build/include_what_you_use)
     }
     constexpr explicit latch(ptrdiff_t expected) noexcept : counter_(expected)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0, "latch initial count cannot be negative");
+        asc_stl_lib_detail_assert(expected >= 0, "latch initial count cannot be negative");
     }
     latch(const latch&) = delete;
     latch& operator=(const latch&) = delete;

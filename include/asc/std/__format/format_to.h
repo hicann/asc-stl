@@ -112,7 +112,7 @@ CANN_ASC_STL_API constexpr output_buffer render_unchecked(
     return buffer;
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#if asc_stl_lib_detail_has_consteval()
 template <class... Args>
 CANN_ASC_STL_API constexpr output_buffer render_all(
     char* output, __SIZE_TYPE__ capacity, format_string<Args...> format, Args&&... args) noexcept
@@ -123,7 +123,7 @@ CANN_ASC_STL_API constexpr output_buffer render_all(
 
 }  // namespace __format_detail
 
-#if CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#if asc_stl_lib_detail_has_consteval()
 
 // Writes the formatted arguments into the caller-owned buffer and returns one
 // past the last written character; the buffer is not bounded, the caller
@@ -136,7 +136,7 @@ CANN_ASC_STL_API constexpr char* format_to(char* output, format_string<Args...> 
     return output + result.total;
 }
 
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#endif  // asc_stl_lib_detail_has_consteval()
 
 CANN_ASC_STL_END_NAMESPACE
 

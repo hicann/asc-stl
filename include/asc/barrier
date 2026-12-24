@@ -48,13 +48,13 @@ class barrier {
 public:
     barrier(const barrier&) = delete;
     barrier& operator=(const barrier&) = delete;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API constexpr explicit barrier(
         __PTRDIFF_TYPE__ expected, CompletionFunction completion = CompletionFunction()) noexcept
         : state_{static_cast<__INT64_TYPE__>(expected), static_cast<__INT64_TYPE__>(expected), 0},
           completion_(static_cast<CompletionFunction&&>(completion))
     {
-        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0 && expected <= max(), "barrier initial count outside [0, max()]");
+        asc_stl_lib_detail_assert(expected >= 0 && expected <= max(), "barrier initial count outside [0, max()]");
     }
     CANN_ASC_STL_SIMT_API barrier_arrival_token arrive(__PTRDIFF_TYPE__ update = 1) noexcept
     {
@@ -64,7 +64,7 @@ public:
         atomic_ref<__UINT64_TYPE__, Scope> phase(state_.phase);
         atomic_ref<__INT64_TYPE__, Scope> remaining(state_.remaining);
         const __UINT64_TYPE__ old_phase = phase.load(std::memory_order_relaxed);
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
         const __INT64_TYPE__ previous =
             detail::sync_decrement(remaining, static_cast<__INT64_TYPE__>(update), std::memory_order_acq_rel);
 #else
@@ -105,7 +105,7 @@ public:
     CANN_ASC_STL_SIMT_API void arrive_and_drop() noexcept
     {
         atomic_ref<__INT64_TYPE__, Scope> expected(state_.expected);
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
         (void)detail::sync_decrement(expected, static_cast<__INT64_TYPE__>(1), std::memory_order_relaxed);
 #else
         if (expected.fetch_sub(1, std::memory_order_relaxed) <= 0)
@@ -125,7 +125,7 @@ private:
     CompletionFunction completion_;
 };
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 // Placement: object must address device global memory visible to every
 // participating thread (the barrier_state fields are the cross-thread
 // handshake; see __synchronization/barrier.h for the full contract). Do not

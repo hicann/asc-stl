@@ -60,10 +60,10 @@ template <class _Tp, class _Up>
 CANN_ASC_STL_API constexpr bool __dispatch_memmove(_Up* __result, _Tp* __first, const size_t __n)
 {
     if (!::asc::std::is_constant_evaluated()) {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && (defined(__GNUC__) || defined(__clang__))
+#if !asc_stl_lib_detail_device_compilation() && (defined(__GNUC__) || defined(__clang__))
         __builtin_memmove(__result, __first, __n * sizeof(_Up));
         return true;
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
         ::memmove(__result, __first, __n * sizeof(_Up));
         return true;
 #endif
@@ -76,7 +76,7 @@ template <class _Tp, class _Up, enable_if_t<is_same_v<remove_const_t<_Tp>, _Up>,
 CANN_ASC_STL_API constexpr _Up* __copy_backward(_Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
-    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "copy_backward: invalid range");
+    asc_stl_lib_detail_assert(__n >= 0, "copy_backward: invalid range");
     if (__n > 0) {
         if (__dispatch_memmove(__result - __n, __first, __n)) {
             return __result - __n;

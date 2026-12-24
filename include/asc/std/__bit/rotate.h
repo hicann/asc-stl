@@ -36,7 +36,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp, _Tp> rotl(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp, _Tp> rotl(
     const _Tp value, const int count) noexcept
 {
     // NOLINTNEXTLINE(build/include_what_you_use)
@@ -52,7 +52,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_T
 }
 
 template <class _Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp, _Tp> rotr(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp, _Tp> rotr(
     const _Tp value, const int count) noexcept
 {
     // NOLINTNEXTLINE(build/include_what_you_use)

@@ -32,22 +32,22 @@
 #include <asc/std/__type_traits/remove_volatile.h>
 #include <asc/std/cstdint>
 
-// Base asc/__config provides no CANN_ASC_STL_DETAIL_ASSUME macro, so inline
+// Base asc/__config provides no asc_stl_lib_detail_assume macro, so inline
 // its minimal semantic equivalent here, #ifndef-guarded against redefinition.
-#ifndef CANN_ASC_STL_DETAIL_ASSUME
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_assume)
-#define CANN_ASC_STL_DETAIL_ASSUME(...) __builtin_assume(__VA_ARGS__)
+#ifndef asc_stl_lib_detail_assume
+#if asc_stl_lib_detail_has_builtin(__builtin_assume)
+#define asc_stl_lib_detail_assume(...) __builtin_assume(__VA_ARGS__)
 #else
-#define CANN_ASC_STL_DETAIL_ASSUME(...) ((void)sizeof(!(__VA_ARGS__)))
+#define asc_stl_lib_detail_assume(...) ((void)sizeof(!(__VA_ARGS__)))
 #endif
-#endif  // CANN_ASC_STL_DETAIL_ASSUME
+#endif  // asc_stl_lib_detail_assume
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <typename _Tp>
 [[nodiscard]] CANN_ASC_STL_API _Tp* __runtime_assume_aligned(_Tp* __ptr, ::asc::std::size_t __alignment) noexcept
 {
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_assume_aligned) || CANN_ASC_STL_DETAIL_COMPILER_GCC
+#if asc_stl_lib_detail_has_builtin(__builtin_assume_aligned) || asc_stl_lib_detail_compiler_gcc
     using _Up = remove_volatile_t<_Tp>;
     if (__alignment == 1) {
         return static_cast<_Tp*>(__builtin_assume_aligned(const_cast<_Up*>(__ptr), 1));
@@ -66,9 +66,9 @@ template <typename _Tp>
     // Without the builtin, still keep the alignment assumption (the
     // optimization hint is not lost) instead of dropping it by passing the
     // pointer through unchanged.
-    CANN_ASC_STL_DETAIL_ASSUME(reinterpret_cast< ::asc::std::uintptr_t>(__ptr) % __alignment == 0);
+    asc_stl_lib_detail_assume(reinterpret_cast< ::asc::std::uintptr_t>(__ptr) % __alignment == 0);
     return __ptr;
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_assume_aligned) || CANN_ASC_STL_DETAIL_COMPILER_GCC
+#endif  // asc_stl_lib_detail_has_builtin(__builtin_assume_aligned) || asc_stl_lib_detail_compiler_gcc
 }
 
 CANN_ASC_STL_END_NAMESPACE

@@ -38,7 +38,7 @@ namespace asc::detail {
 // classification and sign primitives are expressed through compiler builtins
 // so Host, D-SIMD and D-SIMT share one spelling.  The delivered float math
 // itself is owned by the standard __cmath backend.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_API constexpr bool math_is_nan(float value) noexcept
 #else
 CANN_ASC_STL_API bool math_is_nan(float value) noexcept
@@ -47,7 +47,7 @@ CANN_ASC_STL_API bool math_is_nan(float value) noexcept
     return __builtin_isnan(value);
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_API constexpr bool math_is_inf(float value) noexcept
 #else
 CANN_ASC_STL_API bool math_is_inf(float value) noexcept
@@ -56,7 +56,7 @@ CANN_ASC_STL_API bool math_is_inf(float value) noexcept
     return __builtin_isinf(value);
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_API constexpr bool math_sign_bit(float value) noexcept
 #else
 CANN_ASC_STL_API bool math_sign_bit(float value) noexcept
@@ -65,7 +65,7 @@ CANN_ASC_STL_API bool math_sign_bit(float value) noexcept
     return __builtin_signbit(value);
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_API constexpr float math_quiet_nan() noexcept
 #else
 CANN_ASC_STL_API float math_quiet_nan() noexcept

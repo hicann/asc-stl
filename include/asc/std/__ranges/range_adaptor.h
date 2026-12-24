@@ -65,12 +65,12 @@ struct __pipeable : _Fn, __range_adaptor_closure<__pipeable<_Fn>> {
     CANN_ASC_STL_API constexpr explicit __pipeable(_Fn&& __f) : _Fn(::asc::std::move(__f))
     {}
 };
-CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(__pipeable);
+asc_stl_lib_detail_ctad_supported_for_type(__pipeable);
 
 template <class _Tp>
 CANN_ASC_STL_API _Tp __derived_from_range_adaptor_closure(__range_adaptor_closure<_Tp>*);
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
 template <class _Tp>
 concept __is_range_adaptor_closure = requires {

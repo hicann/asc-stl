@@ -64,7 +64,7 @@ CANN_ASC_STL_API constexpr _Iter __lower_bound(
     _Iter __first, _Sent __last, const _Type& __value, _Comp& __comp, _Proj& __proj)
 {
     auto __len = _AlgPolicy::distance(__first, __last);
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     // Keep Device pointer indices in 32 bits when the range fits.
     // Larger ranges retain the iterator difference_type in the fallback below.
     if constexpr (is_pointer_v<_Iter>) {

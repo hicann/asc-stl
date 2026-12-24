@@ -31,23 +31,23 @@
 
 // Builtin hook for the __remove_pointer type transform: use the compiler's
 // __remove_pointer when available.
-#if !defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_POINTER)
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__remove_pointer)
-#define CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_POINTER(...) __remove_pointer(__VA_ARGS__)
+#if !defined(asc_stl_lib_detail_builtin_remove_pointer)
+#if asc_stl_lib_detail_has_builtin(__remove_pointer)
+#define asc_stl_lib_detail_builtin_remove_pointer(...) __remove_pointer(__VA_ARGS__)
 #endif
-#endif  // CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_POINTER
+#endif  // asc_stl_lib_detail_builtin_remove_pointer
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_POINTER) && !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_POINTER_FALLBACK)
+#if defined(asc_stl_lib_detail_builtin_remove_pointer) && !defined(asc_stl_lib_detail_use_remove_pointer_fallback)
 
 template <class T>
 struct remove_pointer {
-    using type = CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_POINTER(T);
+    using type = asc_stl_lib_detail_builtin_remove_pointer(T);
 };
 
 template <class T>
-using remove_pointer_t = CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_POINTER(T);
+using remove_pointer_t = asc_stl_lib_detail_builtin_remove_pointer(T);
 
 #else
 
@@ -75,8 +75,8 @@ struct remove_pointer<T* const volatile> {
 template <class T>
 using remove_pointer_t = typename remove_pointer<T>::type;
 
-#endif  // defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_POINTER) &&
-        // !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_POINTER_FALLBACK)
+#endif  // defined(asc_stl_lib_detail_builtin_remove_pointer) &&
+        // !defined(asc_stl_lib_detail_use_remove_pointer_fallback)
 
 CANN_ASC_STL_END_NAMESPACE
 

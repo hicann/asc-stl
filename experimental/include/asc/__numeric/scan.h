@@ -35,7 +35,8 @@
 namespace asc {
 
 template <class Output, class Input>
-__aicore__ inline execution_status inclusive_scan(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status inclusive_scan(
+    Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     using T = detail::local_element_t<Output>;
     if constexpr (detail::view_rank<Input> != detail::view_rank<Output>) {

@@ -71,7 +71,7 @@ CANN_ASC_STL_API constexpr void __push_heap(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare& __comp)
 {
     typename iterator_traits<_RandomAccessIterator>::difference_type __len = __last - __first;
-    CANN_ASC_STL_DETAIL_ASSERT(__len > 0, "push_heap: range must contain the new element");
+    asc_stl_lib_detail_assert(__len > 0, "push_heap: range must contain the new element");
     ::asc::std::__sift_up<_AlgPolicy, __comp_ref_type<_Compare>>(
         ::asc::std::move(__first), ::asc::std::move(__last), __comp, __len);
 }

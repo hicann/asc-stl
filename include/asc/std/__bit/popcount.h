@@ -34,30 +34,30 @@
 #include <asc/std/cstdint>
 #include <asc/std/limits>
 
-// The shared <asc/__config> does not provide CANN_ASC_STL_DETAIL_ASSUME:
+// The shared <asc/__config> does not provide asc_stl_lib_detail_assume:
 // inline a minimal equivalent of its semantics, guarded by #ifndef so a
 // future centralized definition wins.
-#ifndef CANN_ASC_STL_DETAIL_ASSUME
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_assume)
-#define CANN_ASC_STL_DETAIL_ASSUME(...) __builtin_assume(__VA_ARGS__)
+#ifndef asc_stl_lib_detail_assume
+#if asc_stl_lib_detail_has_builtin(__builtin_assume)
+#define asc_stl_lib_detail_assume(...) __builtin_assume(__VA_ARGS__)
 #else
-#define CANN_ASC_STL_DETAIL_ASSUME(...) ((void)sizeof(!(__VA_ARGS__)))
+#define asc_stl_lib_detail_assume(...) ((void)sizeof(!(__VA_ARGS__)))
 #endif
-#endif  // CANN_ASC_STL_DETAIL_ASSUME
+#endif  // asc_stl_lib_detail_assume
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 //! @brief Counts the set bits in @p value (Kernighan's bit-clearing method:
 //! clears the lowest set bit on each iteration).
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> popcount(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> popcount(T value) noexcept
 {
     int __count = 0;
     while (value != 0) {
         value &= static_cast<T>(value - 1);
         ++__count;
     }
-    CANN_ASC_STL_DETAIL_ASSUME(
+    asc_stl_lib_detail_assume(
         __count >= 0 && __count <= numeric_limits<T>::digits);  // NOLINT(build/include_what_you_use)
     return __count;
 }

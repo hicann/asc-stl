@@ -48,7 +48,7 @@ __simd_vf__ inline void process_tile(__ubuf__ float* output,
 {
     const auto active = asc::first_n_mask<float>(n);
     const auto result = asc::iota_values(0.0f, 1.0f, active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF float>(output, n), 0, 1, result, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf float>(output, n), 0, 1, result, active);
 }
 #endif
 ```

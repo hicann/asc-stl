@@ -40,7 +40,7 @@ template <class T>
 CANN_ASC_STL_API constexpr T saturating_div(T left, T right) noexcept
 {
     static_assert(__is_integer_v<T>, "saturating_div requires an integer type");
-    CANN_ASC_STL_DETAIL_ASSERT(right != T(0), "division by zero");
+    asc_stl_lib_detail_assert(right != T(0), "division by zero");
     if constexpr (is_signed_v<T>) {
         if (left == numeric_limits<T>::min() && right == T(-1)) {  // NOLINT(build/include_what_you_use)
             return numeric_limits<T>::max();                       // NOLINT(build/include_what_you_use)

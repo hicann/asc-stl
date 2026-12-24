@@ -23,7 +23,7 @@
 #include <asc/std/string_view>
 #include <asc/std/type_traits>
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_cxx20()
 #include <ranges>
 #endif
 
@@ -202,7 +202,7 @@ CANN_ASC_STL_API int evaluate_predicate_caches()
 
 CANN_ASC_STL_API int evaluate_filter_transform()
 {
-#if CANN_ASC_STL_DETAIL_COMPILER_PURE_SIMT
+#if asc_stl_lib_detail_compiler_pure_simt
     // Exercise runtime view operations independently of the constant-array
     // reverse-loop issue in the CANN SIMT compilation/simulation chain.
     // Keep the original fixture in Host/SIMD; see this directory's README.
@@ -407,7 +407,7 @@ CANN_ASC_STL_API int evaluate_iota_boundaries()
         typename decltype(heterogeneous.begin())::difference_type>);
     if (heterogeneous.end() - heterogeneous.begin() != 3 || heterogeneous.begin() - heterogeneous.end() != -3)
         return 92;
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_cxx20()
     using standard_short_size = decltype(::std::ranges::iota_view<short, short>(short{}, short{}).size());
     using standard_int_size = decltype(::std::ranges::iota_view<int, int>(0, 0).size());
     static_assert(asc::std::is_same_v<decltype(narrow.size()), standard_short_size>);

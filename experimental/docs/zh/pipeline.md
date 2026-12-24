@@ -132,7 +132,7 @@ __global__ void pair_sum_block(const int* x, int* y, State* state)
 
 ## 限时等待
 
-块共享版的 `consumer_wait_for` 使用 SIMT 计数器。使用它时，须在相关翻译单元中一致定义 `ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ`，取值为该设备配置下已确认的稳定计数频率，单位 Hz。正时长向上取整到计数器刻度，最大间隔为 2⁶³ − 1 个刻度。未配置时该成员禁用。`consumer_wait_until` 直接使用给定时钟的 `Clock::now()`，要求设备可读且可与截止时间比较。
+块共享版的 `consumer_wait_for` 使用 SIMT 计数器。使用它时，须在相关翻译单元中一致定义 `asc_stl_lib_experimental_simt_clock_hz`，取值为该设备配置下已确认的稳定计数频率，单位 Hz。正时长向上取整到计数器刻度，最大间隔为 2⁶³ − 1 个刻度。未配置时该成员禁用。`consumer_wait_until` 直接使用给定时钟的 `Clock::now()`，要求设备可读且可与截止时间比较。
 
 两种调用都先检查当前阶段，已就绪则返回 `true`，与普通等待有相同的可见性。零时长、负时长和已过期的截止时间只检查一次。超时返回 `false`，保留原来的消费位置。须在等待成功后才能读数据并释放。
 
@@ -148,7 +148,7 @@ __global__ void pair_sum_block(const int* x, int* y, State* state)
 
 单线程流水线的 `quit()` 总是返回 `true`。块级流水线须使用有效的共享状态。移交所有权或调用 `quit()` 后，原句柄只可析构。启用检查后，再次从原句柄移动构造、将它传入任一 `memcpy_async` 重载（包括复制 0 字节），或通过它生产、消费和退出时都会终止执行。定时等待超时仍返回 `false`，块内只有最后一个退出的所有者从 `quit()` 得到 `true`。
 
-在包含头文件前定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 可启用先决条件检查，检查失败时终止执行。默认关闭检查，调用者始终须满足上述条件。
+在包含头文件前定义 `asc_stl_lib_enable_device_assertions` 可启用先决条件检查，检查失败时终止执行。默认关闭检查，调用者始终须满足上述条件。
 
 ## 相关实现与测试
 

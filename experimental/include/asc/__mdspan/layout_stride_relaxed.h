@@ -67,8 +67,8 @@ struct layout_stride_relaxed {
         static constexpr bool constant_offset = asc::std::__mdspan_detail::__integral_constant_like_v<O>;
 
         E extents_;
-        CANN_ASC_STL_NO_UNIQUE_ADDRESS S strides_;
-        CANN_ASC_STL_NO_UNIQUE_ADDRESS O offset_;
+        asc_stl_lib_no_unique_address S strides_;
+        asc_stl_lib_no_unique_address O offset_;
 
         template <class M>
         asc_stl_lib_experimental_host_device static constexpr bool accepts_mapping() noexcept
@@ -330,7 +330,7 @@ struct layout_stride_relaxed {
             return left.equal(right);
         }
 
-#if CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#if asc_stl_lib_detail_std_ver <= 2017
         template <class M, asc::std::enable_if_t<comparable_mapping<M>(), int> = 0>
         asc_stl_lib_experimental_host_device friend constexpr bool operator!=(
             const mapping& left, const M& right) noexcept

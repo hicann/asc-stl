@@ -55,7 +55,7 @@ a 为被除数，b 为非零除数，二者同型。
 
 整数模板仅支持不超过64位的 signed char、short、int、long、long long 及五种对应无符号类型；别名按实际类型判定。bool、普通char、其他字符、枚举、浮点和低精度包装不参与重载。
 
-调用者须满足数值先决条件。违反条件的调用无法作为常量表达式。运行时可定义 `ASC_ENABLE_ASSERTIONS` 启用诊断并在失败时终止，默认配置下违反条件的行为未定义。支持C++17/20的constexpr、noexcept；返回T不随整数提升变化。适用于Host、950PR/950DT的SIMT及普通SIMD标量控制代码。
+调用者须满足数值先决条件。违反条件的调用无法作为常量表达式。运行时可定义 `asc_stl_lib_enable_assertions` 启用诊断并在失败时终止，默认配置下违反条件的行为未定义。支持C++17/20的constexpr、noexcept；返回T不随整数提升变化。适用于Host、950PR/950DT的SIMT及普通SIMD标量控制代码。
 
 ## 调用示例
 

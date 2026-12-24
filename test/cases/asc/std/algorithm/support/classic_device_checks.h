@@ -417,7 +417,7 @@ CANN_ASC_STL_API int selection(int seed)
     return 0;
 }
 
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
 CANN_ASC_STL_API int stable_order(int seed)
 {
     struct record {
@@ -515,7 +515,7 @@ CANN_ASC_STL_API int ordered_and_random_boundaries(int seed)
     s::sort_heap(singleton, singleton + 1);
     if (singleton[0] != seed)
         return 4;
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
     int calls = 0;
     s::stable_sort(singleton, singleton, [&calls](int a, int b) {
         ++calls;
@@ -552,7 +552,7 @@ CANN_ASC_STL_API int check(int seed)
         return 900 + failure;
     if (const int failure = selection(seed))
         return 1000 + failure;
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
     if (const int failure = stable_order(seed))
         return 500 + failure;
 #endif

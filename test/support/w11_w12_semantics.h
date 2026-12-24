@@ -63,19 +63,19 @@ CANN_ASC_STL_API unsigned int evaluate_sort(int (&values)[5])
     return values[0] != 1 || values[1] != 2 || values[2] != 3 || values[3] != 4 || values[4] != 5;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_sort()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_sort()
 {
     return asc_stl_private_sort_test::constant_five();
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_nth_and_stable()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_nth_and_stable()
 {
     unsigned int failures = 0;
     int values[] = {5, 1, 4, 2, 3};
     asc::std::nth_element(values, values + 2, values + 5);
     failures += values[2] != 3 || values[0] > values[2] || values[1] > values[2] || values[3] < values[2] ||
         values[4] < values[2];
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
     int stable[] = {3, 1, 2, 1};
     asc::std::stable_sort(stable, stable + 4);  // NOLINT(build/include_what_you_use)
     failures += stable[0] != 1 || stable[3] != 3;
@@ -83,27 +83,10 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_nth_and_sta
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_foundation()
+CANN_ASC_STL_API unsigned int evaluate_format_and_charconv()
 {
     unsigned int failures = 0;
-    asc::pcg64 engine;  // NOLINT(build/include_what_you_use)
-#if defined(asc_stl_lib_test_w08_hardware)
-    engine.discard(9999);
-    const unsigned long long random_value = engine();
-    failures += random_value != 11135645891219275043ULL;
-#else
-    const unsigned long long random_value = engine();
-    failures += random_value != 14951315693135216709ULL;
-#endif
-    asc::std::expected<int, int> expected(7);
-    failures += !expected || *expected != 7;
-    failures += asc_stl_expected_monad_test::evaluate();
-    failures += asc::std::saturating_add(2147483647, 1) != 2147483647;
-    const auto sum = asc::add_overflow(2147483647, 1);
-    failures += sum.has_value();
-    failures += asc::std::saturating_sub(0U, 1U) != 0U || asc::std::saturating_mul(~0U, 2U) != ~0U;
-    failures += !asc::mul_overflow(0x80000000U, 1U) || !asc::div_overflow(0x80000000U, ~0U);
-#if CANN_ASC_STL_DETAIL_HAS_CONSTEVAL()
+#if asc_stl_lib_detail_has_consteval()
     char text[16]{};
     auto* text_end = asc::std::format_to(text, "{:x}", 255);
     failures += text_end - text != 2 || text[0] != 'f' || text[1] != 'f';
@@ -128,6 +111,30 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_foundation(
     const auto overflow_result = asc::std::from_chars(overflow, overflow + 10, unchanged);
     failures += overflow_result.ptr != overflow + 10 || overflow_result.ec != asc::std::errc::result_out_of_range ||
         unchanged != 19;
+    return failures;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_foundation()
+{
+    unsigned int failures = 0;
+    asc::pcg64 engine;  // NOLINT(build/include_what_you_use)
+#if defined(asc_stl_lib_test_w08_hardware)
+    engine.discard(9999);
+    const unsigned long long random_value = engine();
+    failures += random_value != 11135645891219275043ULL;
+#else
+    const unsigned long long random_value = engine();
+    failures += random_value != 14951315693135216709ULL;
+#endif
+    asc::std::expected<int, int> expected(7);
+    failures += !expected || *expected != 7;
+    failures += asc_stl_expected_monad_test::evaluate();
+    failures += asc::std::saturating_add(2147483647, 1) != 2147483647;
+    const auto sum = asc::add_overflow(2147483647, 1);
+    failures += sum.has_value();
+    failures += asc::std::saturating_sub(0U, 1U) != 0U || asc::std::saturating_mul(~0U, 2U) != ~0U;
+    failures += !asc::mul_overflow(0x80000000U, 1U) || !asc::div_overflow(0x80000000U, ~0U);
+    failures += evaluate_format_and_charconv();
     asc::std::mbstate_t state{};
     char encoded[2] = {};
     char32_t decoded = U'!';
@@ -136,12 +143,12 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_foundation(
     failures += asc::std::mbrtoc32(nullptr, encoded, 0, &state) != static_cast<__SIZE_TYPE__>(-2);
     failures += asc::std::mbrtoc32(&decoded, nullptr, 0, &state) != 0 || decoded != U'\0';
     failures += asc::std::c16rtomb(nullptr, u'A', nullptr) != 1;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     const char invalid[] = {static_cast<char>(0x80), '\0'};
     failures += asc::std::mbrtoc32(&decoded, invalid, 1, &state) != static_cast<__SIZE_TYPE__>(-1);
     failures += asc::std::c32rtomb(encoded, U'\u0080', &state) != static_cast<__SIZE_TYPE__>(-1);
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     char8_t decoded8 = u8'!';
     failures += asc::std::c8rtomb(encoded, u8'A', &state) != 1 || encoded[0] != 'A';
     failures += asc::std::mbrtoc8(&decoded8, encoded, 1, &state) != 1 || decoded8 != u8'A';
@@ -149,7 +156,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_foundation(
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_ranges_and_vocabulary()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_ranges_and_vocabulary()
 {
     unsigned int failures = 0;
     int values[] = {1, 2, 3, 4, 5};
@@ -184,7 +191,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_ranges_and_
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_group(unsigned int group)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_group(unsigned int group)
 {
     if (group == 0) {
         return evaluate_sort();

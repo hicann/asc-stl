@@ -30,7 +30,7 @@
 
 #include <asc/std/__atomic/backend.h>
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 #include <c_api/scalar_compute/scalar_compute.h>
 #endif
 
@@ -68,7 +68,7 @@ CANN_ASC_STL_API constexpr __UINT64_TYPE__ work_saturating_stop(
 CANN_ASC_STL_API bool finish_work_claim(__UINT64_TYPE__ current, __UINT64_TYPE__ grain_size, __UINT64_TYPE__ end,
     __UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
 {
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+    asc_stl_lib_detail_shared_precondition(
         grain_size > 0 && !work_uint64_less(~static_cast<__UINT64_TYPE__>(0) - grain_size, current),
         "invalid cursor increment");
     if (!work_uint64_less(current, end)) {
@@ -99,7 +99,7 @@ struct work_cursor {
 
     CANN_ASC_STL_HOST_SIMT_API bool try_claim(__UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
     {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
         const __UINT64_TYPE__ current = atomic_add(&next, grain_size);
 #else
         const __UINT64_TYPE__ current = __atomic_fetch_add(&next, grain_size, __ATOMIC_RELAXED);
@@ -108,7 +108,7 @@ struct work_cursor {
     }
 };
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 // Ordinary-AICore core claim: the caller owns the cursor in global memory, so
 // the atomic advances the __gm__-qualified cell through the CANN scalar
 // atomic.  The bound and grain travel by value, so a claim never re-reads the

@@ -27,20 +27,20 @@
 #pragma system_header
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 #include <c_api/asc_simd.h>
 #endif
 
 namespace asc {
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 
-CANN_ASC_STL_DEVICE inline unsigned int sub_block_count() noexcept
+asc_stl_lib_device inline unsigned int sub_block_count() noexcept
 {
     return static_cast<unsigned>(asc_get_sub_block_num());
 }
 
-CANN_ASC_STL_DEVICE inline unsigned int sub_block_index() noexcept
+asc_stl_lib_device inline unsigned int sub_block_index() noexcept
 {
     if ASC_IS_AIC {
         return 0;
@@ -48,12 +48,12 @@ CANN_ASC_STL_DEVICE inline unsigned int sub_block_index() noexcept
     return static_cast<unsigned>(asc_get_sub_block_id());
 }
 
-CANN_ASC_STL_DEVICE inline unsigned core_count() noexcept
+asc_stl_lib_device inline unsigned core_count() noexcept
 {
     return static_cast<unsigned>(block_num);
 }
 
-CANN_ASC_STL_DEVICE inline unsigned core_index() noexcept
+asc_stl_lib_device inline unsigned core_index() noexcept
 {
     return static_cast<unsigned>(block_idx);
 }

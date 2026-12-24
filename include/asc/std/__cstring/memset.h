@@ -32,9 +32,9 @@
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/cstdint>
 
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 #include <cstring>
-#endif  // CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -53,9 +53,9 @@ CANN_ASC_STL_API bool __is_valid_address_range(const void* pointer, size_t count
 
 CANN_ASC_STL_API void* memset(void* destination, int value, __SIZE_TYPE__ count) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(
+    asc_stl_lib_detail_assert(
         __memset_detail::__is_valid_address_range(destination, count), "memset: destination range is invalid");
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
     return ::memset(destination, value, count);
 #else
     // Device TU: __builtin_memset fully inlines only when the length is a

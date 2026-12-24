@@ -31,6 +31,7 @@
 #include "../__detail/integer_range.h"
 #include "../__detail/integer.h"
 #include "../__detail/elements.h"
+#include "../__detail/status.h"
 #if asc_stl_lib_experimental_device
 #include <simt_api/math_functions.h>
 #endif
@@ -56,13 +57,15 @@ asc_stl_lib_experimental_simt_fn inline To rounded_cast(From value) noexcept
 
 #if asc_stl_lib_experimental_registers
 
-template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none, class From>
-__aicore__ inline execution_status vector_cast(asc::std::span<ASC_SIMT_UBUF To> dst, asc::std::span<ASC_SIMT_UBUF const From> src) noexcept
+template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none,
+    class From>
+__aicore__ inline execution_status vector_cast(
+    asc::std::span<asc_stl_lib_simt_ubuf To> dst, asc::std::span<asc_stl_lib_simt_ubuf const From> src) noexcept
 {
     if constexpr (is_numeric_conversion_supported_v<To, From, R, S>) {
-        detail::numeric_map_unary(dst, src, [](From value) __aicore__ { return numeric_convert<To, R, S>(value); });
+        detail::map_unary(dst, src, [](From value) __aicore__ { return numeric_convert<To, R, S>(value); });
     } else if constexpr (detail::standard_integer<To> && detail::standard_integer<From>) {
-        detail::numeric_map_unary(dst, src, [](From value) __aicore__ {
+        detail::map_unary(dst, src, [](From value) __aicore__ {
             if constexpr (S == saturation_mode::finite) {
                 if (!detail::representable<To>(value)) {
                     return value < 0 ? (asc::std::numeric_limits<To>::lowest)() : (asc::std::numeric_limits<To>::max)();

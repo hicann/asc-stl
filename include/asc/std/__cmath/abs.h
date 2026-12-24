@@ -37,16 +37,16 @@
 #include <asc/std/limits>
 #include <limits>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -62,10 +62,10 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! delivered storage vocabulary (x87 fp80 / binary128 native long double)
 //! clear the sign through the compiler's bit-exact fabs builtin.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto fabs(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto fabs(Tp x) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
         static_assert(sizeof(Tp) == 0, "integral fabs widens to double, which device TUs do not support");
 #else
         if constexpr (numeric_limits<Tp>::is_signed) {
@@ -89,37 +89,37 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto fabs(Tp x) noexcept
     }
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr float fabsf(float x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float fabsf(float x) noexcept
 {
     return ::asc::std::fabs(x);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr long double fabsl(long double x) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double fabsl(long double x) noexcept
 {
     return ::asc::std::fabs(x);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 // Floating-point abs entry points: presence taken from the classic cmath
 // surface, implementation forwarded to the constexpr template fabs above
 // (never the non-constexpr builtin path).
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr float abs(float x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float abs(float x) noexcept
 {
     return ::asc::std::fabs(x);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr double abs(double x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr double abs(double x) noexcept
 {
     return ::asc::std::fabs(x);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr long double abs(long double x) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double abs(long double x) noexcept
 {
     return ::asc::std::fabs(x);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 CANN_ASC_STL_END_NAMESPACE
 

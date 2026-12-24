@@ -53,7 +53,7 @@
 #include <asc/std/__utility/in_place.h>
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/swap.h>
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 // In-place list construction/emplace overloads go through the host initializer_list
 // (the device side does not participate).
 #include <initializer_list>
@@ -160,7 +160,7 @@ public:
     CANN_ASC_STL_API constexpr explicit optional(in_place_t, Args&&... args)
         : base(in_place, ::asc::std::forward<Args>(args)...)
     {}
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class U, class... Args, enable_if_t<is_constructible_v<T, ::std::initializer_list<U>&, Args...>, int> = 0>
     CANN_ASC_STL_API constexpr explicit optional(in_place_t, ::std::initializer_list<U> list, Args&&... args)
         : base(in_place, list, ::asc::std::forward<Args>(args)...)
@@ -210,7 +210,7 @@ public:
         reset();
         return this->construct(::asc::std::forward<Args>(args)...);
     }
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class U, class... Args, enable_if_t<is_constructible_v<T, ::std::initializer_list<U>&, Args...>, int> = 0>
     CANN_ASC_STL_API constexpr T& emplace(::std::initializer_list<U> list, Args&&... args)
     {
@@ -239,32 +239,32 @@ public:
 
     CANN_ASC_STL_API constexpr T* operator->() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::addressof(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr const T* operator->() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::addressof(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr T& operator*() & noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return this->storage_.value_;
     }
     CANN_ASC_STL_API constexpr const T& operator*() const& noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return this->storage_.value_;
     }
     CANN_ASC_STL_API constexpr T&& operator*() && noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::move(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr const T&& operator*() const&& noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::move(this->storage_.value_);
     }
     CANN_ASC_STL_API constexpr explicit operator bool() const noexcept
@@ -333,12 +333,12 @@ public:
     }
     CANN_ASC_STL_API constexpr T& operator*() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return *pointer_;
     }
     CANN_ASC_STL_API constexpr T* operator->() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(has_value(), "optional has no value");
+        asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return pointer_;
     }
 

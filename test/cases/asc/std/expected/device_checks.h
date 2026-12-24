@@ -145,7 +145,7 @@ CANN_ASC_STL_API int check(int seed = 7)
         !monads(asc::std::move(fixed_value), true) || !monads(asc::std::move(fixed_error), false))
         return 1;
     asc::std::unexpected<short> one(static_cast<short>(-3));
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     asc::std::unexpected<short> two(static_cast<short>(4));
 #else
     asc::std::unexpected<short> two(asc::std::in_place, static_cast<short>(4));

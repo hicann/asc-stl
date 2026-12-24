@@ -87,7 +87,7 @@ public:
     CANN_ASC_STL_API constexpr basic_string_view(const Character* text, size_type count) noexcept
         : data_(text), size_(count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(text != nullptr || count == 0, "nonempty string_view requires storage");
+        asc_stl_lib_detail_assert(text != nullptr || count == 0, "nonempty string_view requires storage");
     }
     CANN_ASC_STL_API constexpr basic_string_view(const Character* text) noexcept
         : data_(text), size_(Traits::length(text))
@@ -143,17 +143,17 @@ public:
     }
     CANN_ASC_STL_API constexpr const_reference operator[](size_type position) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(position < size_, "string_view index out of bounds");
+        asc_stl_lib_detail_assert(position < size_, "string_view index out of bounds");
         return data_[position];
     }
     CANN_ASC_STL_API constexpr const_reference front() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "string_view is empty");
+        asc_stl_lib_detail_assert(!empty(), "string_view is empty");
         return data_[0];
     }
     CANN_ASC_STL_API constexpr const_reference back() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "string_view is empty");
+        asc_stl_lib_detail_assert(!empty(), "string_view is empty");
         return data_[size_ - 1];
     }
     CANN_ASC_STL_API constexpr const_pointer data() const noexcept
@@ -163,13 +163,13 @@ public:
 
     CANN_ASC_STL_API constexpr void remove_prefix(size_type count) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count <= size_, "removing more than string_view size");
+        asc_stl_lib_detail_assert(count <= size_, "removing more than string_view size");
         data_ += count;
         size_ -= count;
     }
     CANN_ASC_STL_API constexpr void remove_suffix(size_type count) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(count <= size_, "removing more than string_view size");
+        asc_stl_lib_detail_assert(count <= size_, "removing more than string_view size");
         size_ -= count;
     }
     CANN_ASC_STL_API constexpr void swap(basic_string_view& other) noexcept
@@ -308,7 +308,7 @@ public:
         } while (i-- != 0);
         return npos;
     }
-#define CANN_ASC_STL_DETAIL_STRING_VIEW_SET_OVERLOADS(name, default_position)                                        \
+#define asc_stl_lib_detail_string_view_set_overloads(name, default_position)                                         \
     CANN_ASC_STL_API constexpr size_type name(Character value, size_type position = default_position) const noexcept \
     {                                                                                                                \
         return name(basic_string_view(&value, 1), position);                                                         \
@@ -323,11 +323,11 @@ public:
     {                                                                                                                \
         return name(basic_string_view(value), position);                                                             \
     }
-    CANN_ASC_STL_DETAIL_STRING_VIEW_SET_OVERLOADS(find_first_of, 0)
-    CANN_ASC_STL_DETAIL_STRING_VIEW_SET_OVERLOADS(find_last_of, npos)
-    CANN_ASC_STL_DETAIL_STRING_VIEW_SET_OVERLOADS(find_first_not_of, 0)
-    CANN_ASC_STL_DETAIL_STRING_VIEW_SET_OVERLOADS(find_last_not_of, npos)
-#undef CANN_ASC_STL_DETAIL_STRING_VIEW_SET_OVERLOADS
+    asc_stl_lib_detail_string_view_set_overloads(find_first_of, 0)
+    asc_stl_lib_detail_string_view_set_overloads(find_last_of, npos)
+    asc_stl_lib_detail_string_view_set_overloads(find_first_not_of, 0)
+    asc_stl_lib_detail_string_view_set_overloads(find_last_not_of, npos)
+#undef asc_stl_lib_detail_string_view_set_overloads
 
 private:
     const_pointer data_{};
@@ -365,7 +365,7 @@ CANN_ASC_STL_API constexpr bool operator>=(basic_string_view<C, T> left, basic_s
     return !(left < right);
 }
 
-#define CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(op)                               \
+#define asc_stl_lib_detail_string_view_comparison_overloads(op)                                \
     template <class C, class T, int = 1>                                                       \
     CANN_ASC_STL_API constexpr bool operator op(                                               \
         basic_string_view<C, T> left, type_identity_t<basic_string_view<C, T>> right) noexcept \
@@ -379,14 +379,13 @@ CANN_ASC_STL_API constexpr bool operator>=(basic_string_view<C, T> left, basic_s
         return left op right;                                                                  \
     }
 
-CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(==)
-CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(!=)
-CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(<)
-CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(>)
-CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(<=)
-CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS(>=)
-
-#undef CANN_ASC_STL_DETAIL_STRING_VIEW_COMPARISON_OVERLOADS
+asc_stl_lib_detail_string_view_comparison_overloads(==)
+asc_stl_lib_detail_string_view_comparison_overloads(!=)
+asc_stl_lib_detail_string_view_comparison_overloads(<)
+asc_stl_lib_detail_string_view_comparison_overloads(>)
+asc_stl_lib_detail_string_view_comparison_overloads(<=)
+asc_stl_lib_detail_string_view_comparison_overloads(>=)
+#undef asc_stl_lib_detail_string_view_comparison_overloads
 
 template <class C, class T>
 struct hash<basic_string_view<C, T>> {
@@ -406,11 +405,11 @@ struct hash<basic_string_view<C>> {
     }
 };
 
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_PUSH()
+asc_stl_lib_detail_diagnostic_push()
 #if defined(__clang__)
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE("-Wuser-defined-literals")
+asc_stl_lib_detail_diagnostic_ignore("-Wuser-defined-literals")
 #elif defined(__GNUC__)
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_IGNORE("-Wliteral-suffix")
+asc_stl_lib_detail_diagnostic_ignore("-Wliteral-suffix")
 #endif
 inline namespace literals {
 inline namespace string_view_literals {
@@ -430,7 +429,7 @@ CANN_ASC_STL_API constexpr wstring_view operator"" sv(const wchar_t* text, size_
 {
     return {text, count};
 }
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 CANN_ASC_STL_API constexpr u8string_view operator"" sv(const char8_t* text, size_t count) noexcept
 {
     return {text, count};
@@ -438,7 +437,7 @@ CANN_ASC_STL_API constexpr u8string_view operator"" sv(const char8_t* text, size
 #endif
 }  // namespace string_view_literals
 }  // namespace literals
-CANN_ASC_STL_DETAIL_DIAGNOSTIC_POP()
+asc_stl_lib_detail_diagnostic_pop()
 
 namespace ranges {
 // basic_string_view 按标准为借用范围与视图（悬垂语义经 ranges 可观察）。

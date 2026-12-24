@@ -68,7 +68,7 @@ inline constexpr bool __fp_is_fp6_fp4_variant_v = (__fp_exp_nbits_v<Fmt> == 2 &&
 template <>
 struct __fp_overflow_handler<__fp_overflow_handler_kind::__no_sat> {
     template <class T>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr T __handle_overflow() noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_overflow() noexcept
     {
         constexpr auto fmt = __fp_format_of_v<T>;
 
@@ -86,7 +86,7 @@ struct __fp_overflow_handler<__fp_overflow_handler_kind::__no_sat> {
     }
 
     template <class T>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr T __handle_underflow() noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_underflow() noexcept
     {
         constexpr auto fmt = __fp_format_of_v<T>;
 
@@ -109,13 +109,13 @@ struct __fp_overflow_handler<__fp_overflow_handler_kind::__no_sat> {
 template <>
 struct __fp_overflow_handler<__fp_overflow_handler_kind::__sat_finite> {
     template <class T>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr T __handle_overflow() noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_overflow() noexcept
     {
         return __fp_max<T>();
     }
 
     template <class T>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr T __handle_underflow() noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_underflow() noexcept
     {
         return __fp_lowest<T>();
     }

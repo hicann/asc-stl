@@ -41,7 +41,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // simt_api or libm — device math library calls must stay out of constant
 // evaluation.
 template <class T, enable_if_t<is_integral<T>::value, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T __neg(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T __neg(T value) noexcept
 {
     static_assert(sizeof(T) <= 8, "__neg wraps through the 64-bit unsigned lane; wider integer types are unsupported");
     return static_cast<T>(__UINT64_C(0) - static_cast<__UINT64_TYPE__>(value));

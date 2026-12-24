@@ -75,30 +75,30 @@ inline constexpr bool __is_ext_asc_fp_v<volatile T> = __is_ext_asc_fp_v<T>;
 template <class T>
 inline constexpr bool __is_ext_asc_fp_v<const volatile T> = __is_ext_asc_fp_v<T>;
 
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
+#if asc_stl_lib_detail_has_half()
 template <>
 inline constexpr bool __is_ext_asc_fp_v<half> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_HALF()
+#endif  // asc_stl_lib_detail_has_half()
 
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_has_bfloat16()
 template <>
 inline constexpr bool __is_ext_asc_fp_v<bfloat16_t> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#endif  // asc_stl_lib_detail_has_bfloat16()
 
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#if asc_stl_lib_detail_has_fp8_e4m3()
 template <>
 inline constexpr bool __is_ext_asc_fp_v<float8_e4m3_t> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#endif  // asc_stl_lib_detail_has_fp8_e4m3()
 
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#if asc_stl_lib_detail_has_fp8_e5m2()
 template <>
 inline constexpr bool __is_ext_asc_fp_v<float8_e5m2_t> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#endif  // asc_stl_lib_detail_has_fp8_e5m2()
 
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#if asc_stl_lib_detail_has_fp8_e8m0()
 template <>
 inline constexpr bool __is_ext_asc_fp_v<float8_e8m0_t> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#endif  // asc_stl_lib_detail_has_fp8_e8m0()
 
 template <__fp_format Fmt>
 inline constexpr bool __is_ext_asc_fp_v<__asc_fp<Fmt>> = true;
@@ -123,10 +123,10 @@ inline constexpr bool __fp_is_compiler_fp_v<volatile T> = __fp_is_compiler_fp_v<
 template <class T>
 inline constexpr bool __fp_is_compiler_fp_v<const volatile T> = __fp_is_compiler_fp_v<T>;
 
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#if asc_stl_lib_detail_has_float128()
 template <>
 inline constexpr bool __fp_is_compiler_fp_v<__float128> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#endif  // asc_stl_lib_detail_has_float128()
 
 // __is_ext_accl_fp_v
 //

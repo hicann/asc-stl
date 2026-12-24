@@ -82,7 +82,7 @@ struct software_decode {
     }
 };
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_simd_compilation() && asc_stl_lib_detail_has_bfloat16()
 struct simd_encode {
     CANN_ASC_STL_DEVICE_API asc::std::uint16_t operator()(float input) const
     {
@@ -101,7 +101,7 @@ struct simd_decode {
 CANN_ASC_STL_DEVICE_API unsigned evaluate()
 {
     unsigned failures = check_encoding(software_encode{}) + check_decoding(software_decode{});
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_simd_compilation() && asc_stl_lib_detail_has_bfloat16()
     failures += check_encoding(simd_encode{}) + check_decoding(simd_decode{});
     const auto payload = asc::std::__fp_from_storage<bfloat16_t>(asc::std::uint16_t{0x7f81U});
     failures += asc::std::__fp_get_storage(asc::std::__fp_cast<bfloat16_t>(payload)) != 0x7f81U;

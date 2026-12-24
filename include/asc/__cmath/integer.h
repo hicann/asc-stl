@@ -56,7 +56,7 @@ CANN_ASC_STL_API constexpr void cmath_require(bool condition) noexcept
     if (::asc::std::__default_is_constant_evaluated() && !condition) {
         __builtin_unreachable();
     }
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(condition, "invalid integer math argument or unrepresentable result");
+    asc_stl_lib_detail_shared_precondition(condition, "invalid integer math argument or unrepresentable result");
 }
 
 template <class T>
@@ -74,7 +74,7 @@ template <class T>
 CANN_ASC_STL_API constexpr T cmath_product(T a, T b) noexcept
 {
     // Overflow checks use additional divisions. Compile them out on the fast path.
-    if (CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED || ::asc::std::__default_is_constant_evaluated()) {
+    if (asc_stl_lib_detail_assertions_enabled || ::asc::std::__default_is_constant_evaluated()) {
         constexpr T highest = ::asc::std::numeric_limits<T>::max();
         if constexpr (::asc::std::is_signed_v<T>) {
             constexpr T lowest = ::asc::std::numeric_limits<T>::min();

@@ -56,7 +56,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // zero, and -inf/+inf real parts propagate with NaN fixes for non-finite
 // imaginary components.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> exp(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> exp(const complex<T>& value) noexcept
 {
     T i = value.imag();
     if (i == T(0)) {
@@ -82,7 +82,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> exp(const complex<T
 // A real exp that doesn't combine the final polynomial estimate with the
 // ldexp factor. Useful in cases where an extended-range exp is needed for
 // intermediate calculations.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_exp_with_reduction(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_exp_with_reduction(
     float r, float* ldexp_factor) noexcept
 {
     // A slightly more efficient way of doing
@@ -113,8 +113,8 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_exp_wi
 }
 
 // fp64 is a host-only math path.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API double __internal_unsafe_exp_with_reduction(
+#if !asc_stl_lib_detail_device_compilation()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API double __internal_unsafe_exp_with_reduction(
     double r, double* ldexp_factor) noexcept
 {
     // A slightly more efficient way of doing
@@ -154,10 +154,10 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API double __internal_unsafe_exp_with_r
 // denormal sin/cos products keep their bits and guaranteed over/underflow is
 // clamped instead of branching.
 template <>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API
+#if asc_stl_lib_detail_simt_compilation()
     // BiSheng 15 fails to lower an out-of-line complex<float> return on this SIMT path.
-    CANN_ASC_STL_DETAIL_FORCE_INLINE
+    asc_stl_lib_detail_force_inline
 #endif
         complex<float>
         exp(const complex<float>& value) noexcept
@@ -244,7 +244,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API
 // pow
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> pow(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> pow(
     const complex<T>& base, const complex<T>& exponent) noexcept
 {
     return ::asc::std::exp(exponent * ::asc::std::log(base));
@@ -254,7 +254,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> pow(
 // constrain their scalar operand through the return type so that a complex
 // right/left operand resolves here instead of producing an ambiguity.
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<common_type_t<T, U>> pow(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<common_type_t<T, U>> pow(
     const complex<T>& base, const complex<U>& exponent) noexcept
 {
     using result_type = complex<common_type_t<T, U>>;
@@ -262,7 +262,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<common_type_t<T, U>> p
 }
 
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API enable_if_t<!__is_asc_std_complex_v<U>, complex<common_type_t<T, U>>>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API enable_if_t<!__is_asc_std_complex_v<U>, complex<common_type_t<T, U>>>
 pow(const complex<T>& base, const U& exponent) noexcept
 {
     using result_type = complex<common_type_t<T, U>>;
@@ -270,7 +270,7 @@ pow(const complex<T>& base, const U& exponent) noexcept
 }
 
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API enable_if_t<!__is_asc_std_complex_v<T>, complex<common_type_t<T, U>>>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API enable_if_t<!__is_asc_std_complex_v<T>, complex<common_type_t<T, U>>>
 pow(const T& base, const complex<U>& exponent) noexcept
 {
     using result_type = complex<common_type_t<T, U>>;
@@ -280,7 +280,7 @@ pow(const T& base, const complex<U>& exponent) noexcept
 // __sqr, computes pow(x, 2)
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> __sqr(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> __sqr(const complex<T>& value) noexcept
 {
     return complex<T>(
         (value.real() - value.imag()) * (value.real() + value.imag()), T(2) * value.real() * value.imag());

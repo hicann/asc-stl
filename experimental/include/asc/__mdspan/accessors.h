@@ -119,18 +119,17 @@ struct mdspan_device_access {
     using reference = typename A::reference;
 
 #if asc_stl_lib_experimental_simd && defined(__NPU_DEVICE__)
-    static_assert(!asc::std::is_pointer_v<data_handle_type> ||
-            address_kind_v<data_handle_type> == address_kind::gm,
+    static_assert(!asc::std::is_pointer_v<data_handle_type> || address_kind_v<data_handle_type> == address_kind::gm,
         "the underlying pointer must point to GM");
 #endif
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_FORCE_INLINE static constexpr reference access(
+    CANN_ASC_STL_API asc_stl_lib_detail_force_inline static constexpr reference access(
         const A& accessor, data_handle_type pointer, asc::std::size_t n) noexcept(noexcept(accessor.access(pointer, n)))
     {
         return accessor.access(pointer, n);
     }
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_FORCE_INLINE static constexpr data_handle_type offset(
+    CANN_ASC_STL_API asc_stl_lib_detail_force_inline static constexpr data_handle_type offset(
         const A& accessor, data_handle_type pointer, asc::std::size_t n) noexcept(noexcept(accessor.offset(pointer, n)))
     {
         return accessor.offset(pointer, n);
@@ -147,13 +146,13 @@ struct mdspan_device_access<A, true> {
 #endif
     using reference = decltype(*asc::std::declval<data_handle_type>());
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_FORCE_INLINE static constexpr reference access(
+    CANN_ASC_STL_API asc_stl_lib_detail_force_inline static constexpr reference access(
         const A&, data_handle_type pointer, asc::std::size_t n) noexcept
     {
         return pointer[n];
     }
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_FORCE_INLINE static constexpr data_handle_type offset(
+    CANN_ASC_STL_API asc_stl_lib_detail_force_inline static constexpr data_handle_type offset(
         const A&, data_handle_type pointer, asc::std::size_t n) noexcept
     {
         if (n == 0) {
@@ -167,7 +166,7 @@ struct mdspan_device_access<A, true> {
         asc::std::uintptr_t address = reinterpret_cast<asc::std::uintptr_t>(pointer);
         if (!pointer || !checked_multiply<asc::std::uintptr_t>(n, sizeof(Element), bytes) ||
             !checked_add(address, bytes, address)) {
-            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(false, "GM offset cannot be represented");
+            asc_stl_lib_detail_shared_precondition(false, "GM offset cannot be represented");
             __builtin_unreachable();
         }
         return reinterpret_cast<data_handle_type>(address);
@@ -197,7 +196,7 @@ public:
     // BiSheng's Host pass also defines the ASC language mode macros.
 #if defined(__NPU_DEVICE__)
     // Inline through the access policy so a mixed SIMT VF emits its own native load or store.
-    CANN_ASC_STL_DEVICE_API CANN_ASC_STL_DETAIL_FORCE_INLINE constexpr reference access(data_handle_type pointer,
+    CANN_ASC_STL_DEVICE_API asc_stl_lib_detail_force_inline constexpr reference access(data_handle_type pointer,
         asc::std::size_t n) const noexcept(noexcept(Access::access(static_cast<const A&>(*this), pointer, n)))
     {
         return Access::access(static_cast<const A&>(*this), pointer, n);
@@ -206,7 +205,7 @@ public:
     reference access(data_handle_type, asc::std::size_t) const = delete;
 #endif
 
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_FORCE_INLINE constexpr data_handle_type offset(data_handle_type pointer,
+    CANN_ASC_STL_API asc_stl_lib_detail_force_inline constexpr data_handle_type offset(data_handle_type pointer,
         asc::std::size_t n) const noexcept(noexcept(Access::offset(static_cast<const A&>(*this), pointer, n)))
     {
         return Access::offset(static_cast<const A&>(*this), pointer, n);
@@ -253,7 +252,7 @@ public:
 
     template <class B = A,
         class = decltype(asc::std::declval<const B&>().access(asc::std::declval<Pointer>(), asc::std::size_t{}))>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_FORCE_INLINE constexpr reference access(data_handle_type pointer,
+    CANN_ASC_STL_API asc_stl_lib_detail_force_inline constexpr reference access(data_handle_type pointer,
         asc::std::size_t n) const noexcept(noexcept(asc::std::declval<const B&>().access(pointer, n)))
     {
         return A::access(pointer, n);
@@ -261,7 +260,7 @@ public:
 
     template <class B = A,
         class = decltype(asc::std::declval<const B&>().offset(asc::std::declval<Pointer>(), asc::std::size_t{}))>
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_FORCE_INLINE constexpr Pointer offset(data_handle_type pointer,
+    CANN_ASC_STL_API asc_stl_lib_detail_force_inline constexpr Pointer offset(data_handle_type pointer,
         asc::std::size_t n) const noexcept(noexcept(asc::std::declval<const B&>().offset(pointer, n)))
     {
         return A::offset(pointer, n);

@@ -65,7 +65,7 @@ struct runtime_bounds_state {
     CANN_ASC_STL_API constexpr runtime_bounds_state(T low, T high) noexcept : lower(low), upper(high)
     {
         if constexpr (::asc::std::is_arithmetic_v<T>) {
-            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(lower <= upper, "lower bound exceeds upper bound");
+            asc_stl_lib_detail_shared_precondition(lower <= upper, "lower bound exceeds upper bound");
         }
     }
 };

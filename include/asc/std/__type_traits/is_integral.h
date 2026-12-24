@@ -30,20 +30,21 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/remove_cv.h>
 
-// <asc/__config> does not define the CANN_ASC_STL_DETAIL_HAS_INT128() gate:
+// <asc/__config> does not define the asc_stl_lib_detail_has_int128() gate:
 // the compiler-provided 128-bit integer types are available on LP64 Linux
 // targets unless explicitly disabled.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_INT128)
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && (defined(__linux__) || defined(__LP64__)) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#if !defined(asc_stl_lib_detail_has_int128)
+#if !defined(asc_stl_lib_disable_int128_support) && (defined(__linux__) || defined(__LP64__)) && \
+    defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_integral)
+#if asc_stl_lib_detail_has_builtin(__is_integral)
 
 template <class T>
 struct is_integral : bool_constant<__is_integral(T)> {};
@@ -62,7 +63,7 @@ inline constexpr bool __is_integral_helper_v<bool> = true;
 template <>
 inline constexpr bool __is_integral_helper_v<char> = true;
 
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 template <>
 inline constexpr bool __is_integral_helper_v<char8_t> = true;
 #endif
@@ -91,10 +92,10 @@ inline constexpr bool __is_integral_helper_v<long> = true;
 template <>
 inline constexpr bool __is_integral_helper_v<long long> = true;
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 template <>
 inline constexpr bool __is_integral_helper_v<__int128_t> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 template <>
 inline constexpr bool __is_integral_helper_v<unsigned char> = true;
@@ -111,10 +112,10 @@ inline constexpr bool __is_integral_helper_v<unsigned long> = true;
 template <>
 inline constexpr bool __is_integral_helper_v<unsigned long long> = true;
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 template <>
 inline constexpr bool __is_integral_helper_v<__uint128_t> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 template <class T>
 inline constexpr bool is_integral_v = __is_integral_helper_v<asc::std::remove_cv_t<T> >;

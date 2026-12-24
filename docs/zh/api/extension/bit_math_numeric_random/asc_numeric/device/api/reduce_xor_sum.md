@@ -15,7 +15,7 @@
 ```cpp
 template <class T>
 __aicore__ execution_status reduce_xor_sum(
-    asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst, asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## 参数说明

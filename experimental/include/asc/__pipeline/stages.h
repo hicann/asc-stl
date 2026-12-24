@@ -28,10 +28,14 @@
 #pragma system_header
 #endif
 
+#if defined(ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ)
+#error "Use asc_stl_lib_experimental_simt_clock_hz instead"
+#endif
+
 #include <asc/barrier>
 #include <asc/std/__chrono/time_point.h>
 #include "state.h"
-#if asc_stl_lib_experimental_pure_simt && defined(ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ)
+#if asc_stl_lib_experimental_pure_simt && defined(asc_stl_lib_experimental_simt_clock_hz)
 #include <asc/__semaphore/timeout.h>
 #include <utils/debug/asc_time.h>
 #endif
@@ -74,7 +78,7 @@ class pipeline {
 
     __aicore__ bool try_wait() const noexcept
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(owners_ != nullptr, "pipeline handle is no longer active");
+        asc_stl_lib_detail_precondition(owners_ != nullptr, "pipeline handle is no longer active");
         if (!detail::pipeline_ready(&slots_[tail_.index].produced, tail_.previous + participants_)) {
             return false;
         }
@@ -95,7 +99,7 @@ public:
           head_(other.head_),
           tail_(other.tail_)
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(owners_ != nullptr, "pipeline handle is no longer active");
+        asc_stl_lib_detail_precondition(owners_ != nullptr, "pipeline handle is no longer active");
         other.owners_ = nullptr;
     }
 
@@ -108,7 +112,7 @@ public:
 
     __aicore__ bool quit()
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(owners_ != nullptr, "pipeline handle is no longer active");
+        asc_stl_lib_detail_precondition(owners_ != nullptr, "pipeline handle is no longer active");
         auto* owners = owners_;
         owners_ = nullptr;
         detail::pipeline_fence();
@@ -118,31 +122,31 @@ public:
 
     __aicore__ void producer_acquire()
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(owners_ != nullptr, "pipeline handle is no longer active");
+        asc_stl_lib_detail_precondition(owners_ != nullptr, "pipeline handle is no longer active");
         detail::pipeline_wait(&slots_[head_.index].released, head_.previous);
     }
 
     __aicore__ void producer_commit()
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(owners_ != nullptr, "pipeline handle is no longer active");
+        asc_stl_lib_detail_precondition(owners_ != nullptr, "pipeline handle is no longer active");
         detail::pipeline_arrive(&slots_[head_.index].produced);
         head_.advance(capacity_, participants_);
     }
 
     __aicore__ void consumer_wait()
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(owners_ != nullptr, "pipeline handle is no longer active");
+        asc_stl_lib_detail_precondition(owners_ != nullptr, "pipeline handle is no longer active");
         detail::pipeline_wait(&slots_[tail_.index].produced, tail_.previous + participants_);
     }
 
     __aicore__ void consumer_release()
     {
-        CANN_ASC_STL_DETAIL_PRECONDITION(owners_ != nullptr, "pipeline handle is no longer active");
+        asc_stl_lib_detail_precondition(owners_ != nullptr, "pipeline handle is no longer active");
         detail::pipeline_arrive(&slots_[tail_.index].released);
         tail_.advance(capacity_, participants_);
     }
 
-#if defined(ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ)
+#if defined(asc_stl_lib_experimental_simt_clock_hz)
     template <class Rep, class Period>
     [[nodiscard]] __aicore__ bool consumer_wait_for(const asc::std::chrono::duration<Rep, Period>& rel_time)
     {
@@ -150,7 +154,7 @@ public:
         if (try_wait()) {
             return true;
         }
-        const auto ticks = detail::semaphore_ticks<ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ>(rel_time);
+        const auto ticks = detail::semaphore_ticks<asc_stl_lib_experimental_simt_clock_hz>(rel_time);
         while (clock() - start < ticks) {
             if (try_wait()) {
                 return true;
@@ -180,7 +184,7 @@ __aicore__ pipeline<Scope> make_pipeline(const Group& group, pipeline_shared_sta
 {
     static_assert(asc::std::is_same_v<Group, cooperative_groups::thread_block>, "pipeline requires a complete block");
     const unsigned participants = group.size();
-    CANN_ASC_STL_DETAIL_PRECONDITION(state != nullptr, "make_pipeline requires shared state");
+    asc_stl_lib_detail_precondition(state != nullptr, "make_pipeline requires shared state");
     if (group.thread_rank() == 0) {
         state->owners_ = participants;
         for (unsigned i = 0; i < Stages; ++i) {

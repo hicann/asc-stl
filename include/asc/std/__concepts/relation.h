@@ -34,12 +34,12 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class R, class T, class U>
-CANN_ASC_STL_DETAIL_CONCEPT relation =
+asc_stl_lib_detail_concept relation =
     predicate<R, T, T> && predicate<R, U, U> && predicate<R, T, U> && predicate<R, U, T>;
 template <class R, class T, class U>
-CANN_ASC_STL_DETAIL_CONCEPT equivalence_relation = relation<R, T, U>;
+asc_stl_lib_detail_concept equivalence_relation = relation<R, T, U>;
 template <class R, class T, class U>
-CANN_ASC_STL_DETAIL_CONCEPT strict_weak_order = relation<R, T, U>;
+asc_stl_lib_detail_concept strict_weak_order = relation<R, T, U>;
 
 CANN_ASC_STL_END_NAMESPACE
 

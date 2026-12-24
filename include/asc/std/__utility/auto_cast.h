@@ -29,6 +29,6 @@
 
 #include <asc/std/__type_traits/decay.h>
 
-#define CANN_ASC_STL_DETAIL_AUTO_CAST(expression) static_cast<::asc::std::decay_t<decltype((expression))>>(expression)
+#define asc_stl_lib_detail_auto_cast(expression) static_cast<::asc::std::decay_t<decltype((expression))>>(expression)
 
 #endif  // asc_stl_lib_guard_std_detail_utility_auto_cast_h

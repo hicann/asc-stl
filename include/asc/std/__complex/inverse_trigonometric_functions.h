@@ -43,7 +43,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> asin(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> asin(const complex<T>& value) noexcept
 {
     const complex<T> result = ::asc::std::asinh(complex<T>(-value.imag(), value.real()));
     return {result.imag(), -result.real()};
@@ -54,7 +54,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> asin(const complex<
 // fma-friendly factors, so the real part keeps full precision instead of
 // subtracting a pre-rounded pi/2 from asin's result.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> acos(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> acos(const complex<T>& value) noexcept
 {
     // Get both real and imag parts >= +0.0
     const bool real_neg = ::asc::std::signbit(value.real());
@@ -82,7 +82,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> acos(const complex<
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> atan(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> atan(const complex<T>& value) noexcept
 {
     const complex<T> result = ::asc::std::atanh(complex<T>(-value.imag(), value.real()));
     return {result.imag(), -result.real()};

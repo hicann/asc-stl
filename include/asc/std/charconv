@@ -50,22 +50,22 @@ enum class chars_format {
     general = fixed | scientific,
 };
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator~(chars_format value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator~(chars_format value) noexcept
 {
     return chars_format(~::asc::std::to_underlying(value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) & ::asc::std::to_underlying(rhs));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) | ::asc::std::to_underlying(rhs));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) ^ ::asc::std::to_underlying(rhs));
 }

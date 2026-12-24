@@ -30,13 +30,13 @@
 #include <asc/__memory/storage_ref.h>
 #include <asc/std/type_traits>
 #include <asc/std/cstdint>
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #include <simt_api/device_functions.h>
 #endif
 
 namespace asc {
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class T>
 __aicore__ inline bool is_gm_address(T* pointer) noexcept
 {

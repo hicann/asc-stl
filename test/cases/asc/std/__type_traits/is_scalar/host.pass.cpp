@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#define CANN_ASC_STL_DETAIL_USE_IS_SCALAR_FALLBACK 1
+#define asc_stl_lib_detail_use_is_scalar_fallback 1
 #include <asc/std/__type_traits/is_scalar.h>
 #include "../../memory/support/pointer_traits_regressions.h"
 #include "support/type_transform_semantics.h"

@@ -31,55 +31,55 @@
 
 // Centralized endianness probing, inlined here with #ifndef guards so a future
 // centralized definition in <asc/__config> wins.
-#ifndef CANN_ASC_STL_DETAIL_ENDIAN_LITTLE
-#define CANN_ASC_STL_DETAIL_ENDIAN_LITTLE() 0xDEAD
-#endif  // CANN_ASC_STL_DETAIL_ENDIAN_LITTLE
+#ifndef asc_stl_lib_detail_endian_little
+#define asc_stl_lib_detail_endian_little() 0xDEAD
+#endif  // asc_stl_lib_detail_endian_little
 
-#ifndef CANN_ASC_STL_DETAIL_ENDIAN_BIG
-#define CANN_ASC_STL_DETAIL_ENDIAN_BIG() 0xFACE
-#endif  // CANN_ASC_STL_DETAIL_ENDIAN_BIG
+#ifndef asc_stl_lib_detail_endian_big
+#define asc_stl_lib_detail_endian_big() 0xFACE
+#endif  // asc_stl_lib_detail_endian_big
 
-#ifndef CANN_ASC_STL_DETAIL_ENDIAN_PDP
-#define CANN_ASC_STL_DETAIL_ENDIAN_PDP() 0xBEEF
-#endif  // CANN_ASC_STL_DETAIL_ENDIAN_PDP
+#ifndef asc_stl_lib_detail_endian_pdp
+#define asc_stl_lib_detail_endian_pdp() 0xBEEF
+#endif  // asc_stl_lib_detail_endian_pdp
 
-#ifndef CANN_ASC_STL_DETAIL_ENDIAN_NATIVE
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || __LITTLE_ENDIAN__
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_LITTLE()
+#ifndef asc_stl_lib_detail_endian_native
+#if asc_stl_lib_detail_device_compilation() || __LITTLE_ENDIAN__
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_little()
 #elif __BIG_ENDIAN__
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_BIG()
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_big()
 #elif defined(__BYTE_ORDER__)
 #if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_LITTLE()
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_little()
 #elif __BYTE_ORDER__ == __ORDER_PDP_ENDIAN__
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_PDP()
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_pdp()
 #elif __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_BIG()
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_big()
 #endif  // __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
 #elif __has_include(<endian.h>)
 #include <endian.h>
 #if __BYTE_ORDER == __LITTLE_ENDIAN
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_LITTLE()
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_little()
 #elif __BYTE_ORDER == __PDP_ENDIAN
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_PDP()
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_pdp()
 #elif __BYTE_ORDER == __BIG_ENDIAN
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_BIG()
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_big()
 #endif  // __BYTE_ORDER == __BIG_ENDIAN
 #endif  // ^^^ has endian.h ^^^
 
-#if !defined(CANN_ASC_STL_DETAIL_ENDIAN_NATIVE)
+#if !defined(asc_stl_lib_detail_endian_native)
 // Failed to determine the endianness of the host architecture; default to
 // little-endian in that case.
-#define CANN_ASC_STL_DETAIL_ENDIAN_NATIVE() CANN_ASC_STL_DETAIL_ENDIAN_LITTLE()
-#endif  // !defined(CANN_ASC_STL_DETAIL_ENDIAN_NATIVE)
-#endif  // CANN_ASC_STL_DETAIL_ENDIAN_NATIVE
+#define asc_stl_lib_detail_endian_native() asc_stl_lib_detail_endian_little()
+#endif  // !defined(asc_stl_lib_detail_endian_native)
+#endif  // asc_stl_lib_detail_endian_native
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 enum class endian {
-    little = CANN_ASC_STL_DETAIL_ENDIAN_LITTLE(),
-    big = CANN_ASC_STL_DETAIL_ENDIAN_BIG(),
-    native = CANN_ASC_STL_DETAIL_ENDIAN_NATIVE(),
+    little = asc_stl_lib_detail_endian_little(),
+    big = asc_stl_lib_detail_endian_big(),
+    native = asc_stl_lib_detail_endian_native(),
 };
 
 static_assert(endian::native == endian::little || endian::native == endian::big,

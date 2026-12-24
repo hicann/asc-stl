@@ -122,7 +122,7 @@ int weaker_bases()
     }
     auto mixed = asc::make_zip_iterator(input.begin(), list.begin());
     static_assert(!has_decrement<decltype(mixed)>::value);
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     static_assert(asc::std::forward_iterator<decltype(forward)>);
     static_assert(asc::std::bidirectional_iterator<decltype(bidirectional)>);
     static_assert(asc::std::forward_iterator<decltype(mixed)>);
@@ -230,7 +230,7 @@ int movable_values()
     if (destination || !value || *value != 11) {
         return 85;
     }
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     static_assert(asc::std::indirectly_readable<decltype(zip)>);
     static_assert(asc::std::indirectly_movable_storable<decltype(rw), decltype(rw)>);
 #endif
@@ -303,7 +303,7 @@ struct noncopy_input {
 
 int single_pass_noncopy()
 {
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     std::unique_ptr<int> data[2];
     data[0] = std::make_unique<int>(3);
     data[1] = std::make_unique<int>(7);

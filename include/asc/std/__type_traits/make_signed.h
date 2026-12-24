@@ -35,15 +35,15 @@
 #include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/__type_traits/type_list.h>
 
-// <asc/__config> does not define CANN_ASC_STL_DETAIL_HAS_INT128; provide a
+// <asc/__config> does not define asc_stl_lib_detail_has_int128; provide a
 // minimal equivalent here, #ifndef-guarded against a future definition.
-#ifndef CANN_ASC_STL_DETAIL_HAS_INT128
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && defined(__linux__) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#ifndef asc_stl_lib_detail_has_int128
+#if !defined(asc_stl_lib_disable_int128_support) && defined(__linux__) && defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -51,7 +51,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // stable __make_signed builtin type transform, so host and device semantics
 // stay identical, covering enums and the target-gated 128-bit extension.
 using __signed_types = __type_list<signed char, signed short, signed int, signed long, signed long long
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
     ,
     __int128_t
 #endif
@@ -105,7 +105,7 @@ struct __make_signed_impl<unsigned long long, true> {
     using type = long long;
 };
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 template <>
 struct __make_signed_impl<__int128_t, true> {
     using type = __int128_t;
@@ -114,7 +114,7 @@ template <>
 struct __make_signed_impl<__uint128_t, true> {
     using type = __int128_t;
 };
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 // CCE aicore rejects a device function signature that expands the
 // decltype(__apply_cvref<...>) detection of __copy_cvref_t, so the _t helper

@@ -45,44 +45,32 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // The pure-SIMT math API exposes a native reciprocal sqrt; Host and
 // unsupported precisions keep the mathematically equivalent 1/sqrt path.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API T __internal_rsqrt(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __internal_rsqrt(T value) noexcept
 {
     if constexpr (is_same_v<T, float>) {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
         return ::rsqrtf(value);
 #endif
     }
     return T(1) / ::asc::std::sqrt(value);
 }
 
-// sqrt
+namespace __complex_sqrt_detail {
 
-// Numerically robust complex square root: fma-accumulated |z|^2 with a
-// three-interval range reduction (overflow / normal / denormal), an inlined
-// hypot, and conjugate cancellation terms that avoid the catastrophic loss
-// of (|z| +- re)/2 for either sign of the real part.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<T>& value) noexcept
+struct __scale_factors {
+    T input;
+    T output;
+};
+
+template <class T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API __scale_factors<T> __select_scale(T x_abs_sq) noexcept
 {
     using uint_t = __fp_storage_of_t<T>;
 
     constexpr int32_t max_exponent = __fp_exp_max_v<__fp_format_of_v<T>>;
     constexpr int32_t mant_nbits = __fp_mant_nbits_v<__fp_format_of_v<T>>;
     constexpr int32_t exp_bias = __fp_exp_bias_v<__fp_format_of_v<T>>;
-
-    const T re = value.real();
-    const T im = value.imag();
-
-    if (::asc::std::isinf(im)) {
-        return complex<T>{numeric_limits<T>::infinity(), im};  // NOLINT(build/include_what_you_use)
-    }
-
-    if ((re == T(0)) && (im == T(0))) {
-        return complex<T>{T(0), im};
-    }
-
-    // Pre-check to see if we over/underflow:
-    const T x_abs_sq = ::asc::std::fma(re, re, im * im);
 
     // Get some bounds where re +- |x| won't overflow. Doesn't need to be too
     // exact, enough to cover extremal cases.
@@ -105,7 +93,6 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<
     // (denormals are to blame).
     T ldexp_factor_1 = T(2.0);  // Power of 2 of the form 2^(2m + 1)
     T ldexp_factor_2 = T(0.5);  // 1/sqrt(2*ldexp_factor_1)
-    T ldexp_combined = T(1.0);  // ldexp_factor_1*ldexp_factor_2
 
     if (x_abs_sq > overflow_bound) {
         // Construct some compile-time ldexp_factor_* powers of 2 for range
@@ -131,7 +118,6 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<
         // Set our scaling values:
         ldexp_factor_1 = ::asc::std::__fp_from_storage<T>(lxexp_1_uint);
         ldexp_factor_2 = ::asc::std::__fp_from_storage<T>(lxexp_2_uint);
-        ldexp_combined = ldexp_factor_1 * ldexp_factor_2;
     }
 
     if (x_abs_sq < underflow_bound) {
@@ -150,11 +136,39 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<
         // Set our scaling values:
         ldexp_factor_1 = ::asc::std::__fp_from_storage<T>(lxexp_1_uint);
         ldexp_factor_2 = ::asc::std::__fp_from_storage<T>(lxexp_2_uint);
-        ldexp_combined = ldexp_factor_1 * ldexp_factor_2;
+    }
+    return {ldexp_factor_1, ldexp_factor_2};
+}
+
+}  // namespace __complex_sqrt_detail
+
+// sqrt
+
+// Numerically robust complex square root: fma-accumulated |z|^2 with a
+// three-interval range reduction (overflow / normal / denormal), an inlined
+// hypot, and conjugate cancellation terms that avoid the catastrophic loss
+// of (|z| +- re)/2 for either sign of the real part.
+template <class T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<T>& value) noexcept
+{
+    const T re = value.real();
+    const T im = value.imag();
+
+    if (::asc::std::isinf(im)) {
+        return complex<T>{numeric_limits<T>::infinity(), im};  // NOLINT(build/include_what_you_use)
     }
 
-    const T re_scaled = re * ldexp_factor_1;
-    const T im_scaled = im * ldexp_factor_1;
+    if ((re == T(0)) && (im == T(0))) {
+        return complex<T>{T(0), im};
+    }
+
+    // Pre-check to see if we over/underflow:
+    const T x_abs_sq = ::asc::std::fma(re, re, im * im);
+    const auto scale = __complex_sqrt_detail::__select_scale(x_abs_sq);
+    const T ldexp_combined = scale.input * scale.output;
+
+    const T re_scaled = re * scale.input;
+    const T im_scaled = im * scale.input;
 
     // An inlined hypot. Surprisingly, the final accuracy gets worse if you
     // try and make this hypot calculation more accurate for the case
@@ -188,7 +202,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<
     // using (im) briefly. Multiply by (im) last to avoid over/underflow:
     const T hard_part = (im) * (ldexp_combined * sqrt_easy_part);
 
-    easy_part = ldexp_factor_2 * ::asc::std::sqrt(easy_part);
+    easy_part = scale.output * ::asc::std::sqrt(easy_part);
 
     // Don't need fabs on the second line, but better for code generation:
     const T ans_re = im_part_is_hard ? easy_part : ::asc::std::fabs(hard_part);

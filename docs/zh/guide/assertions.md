@@ -4,17 +4,17 @@
 
 | 编译宏 | 启用范围 |
 | --- | --- |
-| `ASC_ENABLE_ASSERTIONS`、`DEBUG` 或 `_DEBUG` | Host 和 Device |
-| `ASC_ENABLE_HOST_ASSERTIONS` | Host |
-| `ASC_ENABLE_DEVICE_ASSERTIONS` | Device，包括 SIMD 和 SIMT |
+| `asc_stl_lib_enable_assertions`、`DEBUG` 或 `_DEBUG` | Host 和 Device |
+| `asc_stl_lib_enable_host_assertions` | Host |
+| `asc_stl_lib_enable_device_assertions` | Device，包括 SIMD 和 SIMT |
 
-开关按是否定义判断。默认关闭，条件表达式不求值。开启后条件只求值一次。普通 Host 失败时输出位置与原因并中止。纯 SIMT 和 AIV 专用检查调用 `asc::std::terminate()`。在 CCE 混合编译中，可能从 SIMT VF 调用的共享代码和 SIMT 专用代码使用设备故障路径，避免在 VF 中生成仅适用于 AIV 控制段的指令。定位问题时可在编译命令中添加 `-DASC_ENABLE_DEVICE_ASSERTIONS`。不要把赋值、资源释放或同步等必需操作放进检查表达式。
+开关按是否定义判断。默认关闭，条件表达式不求值。开启后条件只求值一次。普通 Host 失败时输出位置与原因并中止。纯 SIMT 和 AIV 专用检查调用 `asc::std::terminate()`。在 CCE 混合编译中，可能从 SIMT VF 调用的共享代码和 SIMT 专用代码使用设备故障路径，避免在 VF 中生成仅适用于 AIV 控制段的指令。定位问题时可在编译命令中添加 `-Dasc_stl_lib_enable_device_assertions`。不要把赋值、资源释放或同步等必需操作放进检查表达式。
 
 以 `asc::std::span` 为例，访问 `v[i]` 前调用者必须保证 `i < v.size()`。关闭检查不会让越界访问合法。运行时资源不足、后端失败等仍须处理返回值。编译期约束保持生效。
 
 `<asc/std/cassert>` 中的标准 `assert` 仍由 `NDEBUG` 控制。显式开启库内检查时，`NDEBUG` 不会覆盖上述开关。
 
-按翻译单元选择开关。普通 Host 编译使用 Host 开关。CCE 混合编译和纯 SIMT 编译使用 Device 开关，混合单元中的 Host 函数也按该开关决定是否启用检查。调试两端时可定义 `ASC_ENABLE_ASSERTIONS`。
+按翻译单元选择开关。普通 Host 编译使用 Host 开关。CCE 混合编译和纯 SIMT 编译使用 Device 开关，混合单元中的 Host 函数也按该开关决定是否启用检查。调试两端时可定义 `asc_stl_lib_enable_assertions`。
 
 切片前先检查每一维。对长度为 `n` 的维度，整数索引须满足 `0 <= i < n`，半开区间须满足 `0 <= first <= last <= n`。`strided_slice` 要求步长为正，偏移量和覆盖长度非负，并且 `extent <= n - offset`。`{n, 0, 1}` 是合法的空切片。`submdspan_extents`、`submdspan_mapping` 和 `submdspan` 使用相同的检查。
 

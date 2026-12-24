@@ -36,18 +36,18 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 namespace ranges {
 template <class Input, class Output>
 struct in_out_result {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS Input in;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS Output out;
+    asc_stl_lib_no_unique_address Input in;
+    asc_stl_lib_no_unique_address Output out;
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class OtherInput, class OtherOutput)
-    CANN_ASC_STL_DETAIL_REQUIRES(convertible_to<Input const&, OtherInput>&& convertible_to<Output const&, OtherOutput>)
+    asc_stl_lib_detail_template(class OtherInput, class OtherOutput)
+    asc_stl_lib_detail_requires(convertible_to<Input const&, OtherInput>&& convertible_to<Output const&, OtherOutput>)
     CANN_ASC_STL_API constexpr operator in_out_result<OtherInput, OtherOutput>() const&
     {
         return {in, out};
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class OtherInput, class OtherOutput)
-    CANN_ASC_STL_DETAIL_REQUIRES(convertible_to<Input, OtherInput>&& convertible_to<Output, OtherOutput>)
+    asc_stl_lib_detail_template(class OtherInput, class OtherOutput)
+    asc_stl_lib_detail_requires(convertible_to<Input, OtherInput>&& convertible_to<Output, OtherOutput>)
     CANN_ASC_STL_API constexpr operator in_out_result<OtherInput, OtherOutput>() &&
     {
         return {::asc::std::move(in), ::asc::std::move(out)};  // NOLINT(build/include_what_you_use)

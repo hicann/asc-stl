@@ -160,7 +160,7 @@ static_assert(bit_semantics<unsigned short>());
 static_assert(bit_semantics<unsigned>());
 static_assert(bit_semantics<unsigned long>());
 static_assert(bit_semantics<unsigned long long>());
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 static_assert(bit_semantics<__uint128_t>());
 #endif
 

@@ -219,7 +219,7 @@ CANN_ASC_STL_API int evaluate_bytes_and_complex(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate_text_boundaries(int seed)
+CANN_ASC_STL_API int evaluate_integer_text(int seed)
 {
     const char overflow[] = {'1', '2', '8', 'x'};
     signed char decoded = static_cast<signed char>(seed % 16);
@@ -237,7 +237,13 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate_text_boundaries(int 
         if (encoded[i] != minimum[i])
             return 9;
     }
+    return 0;
+}
 
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate_text_boundaries(int seed)
+{
+    if (const int failure = evaluate_integer_text(seed))
+        return failure;
     unsigned char bytes[] = {static_cast<unsigned char>(seed % 16), 0xff, 0x80, 0, 4, 5, 113};
     if (ast::memmove(bytes + 2, bytes, 4) != bytes + 2 || bytes[0] != seed % 16 || bytes[1] != 0xff ||
         bytes[2] != bytes[0] || bytes[3] != 0xff || bytes[4] != 0x80 || bytes[5] != 0 || bytes[6] != 113)

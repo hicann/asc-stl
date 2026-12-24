@@ -28,12 +28,12 @@
 #pragma system_header
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
-#define CANN_ASC_STL_DETAIL_MEMORY_GM __gm__
-#define CANN_ASC_STL_DETAIL_MEMORY_UB __ubuf__
+#if asc_stl_lib_detail_simd_compilation()
+#define asc_stl_lib_detail_memory_gm __gm__
+#define asc_stl_lib_detail_memory_ub __ubuf__
 #else
-#define CANN_ASC_STL_DETAIL_MEMORY_GM
-#define CANN_ASC_STL_DETAIL_MEMORY_UB
+#define asc_stl_lib_detail_memory_gm
+#define asc_stl_lib_detail_memory_ub
 #endif
 
 namespace asc {
@@ -42,7 +42,7 @@ template <class T>
 class gm_span {
 public:
     using element_type = T;
-    using pointer = CANN_ASC_STL_DETAIL_MEMORY_GM T*;
+    using pointer = asc_stl_lib_detail_memory_gm T*;
     using size_type = __SIZE_TYPE__;
 
     CANN_ASC_STL_API constexpr gm_span() noexcept = default;
@@ -59,7 +59,7 @@ public:
     }
     CANN_ASC_STL_API constexpr size_type size_bytes() const noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+        asc_stl_lib_detail_shared_precondition(
             size_ <= static_cast<size_type>(-1) / sizeof(T), "span byte size is not representable");
         return size_ * sizeof(T);
     }
@@ -67,9 +67,9 @@ public:
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API constexpr CANN_ASC_STL_DETAIL_MEMORY_GM T& operator[](size_type index) const noexcept
+    CANN_ASC_STL_API constexpr asc_stl_lib_detail_memory_gm T& operator[](size_type index) const noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index < size_, "span index out of range");
+        asc_stl_lib_detail_shared_precondition(index < size_, "span index out of range");
         return data_[index];
     }
     // Slicing is fail-closed like the rest of the memory layer: a count or
@@ -93,12 +93,12 @@ private:
     size_type size_{};
 };
 
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
 template <class T>
 class ub_span {
 public:
     using element_type = T;
-    using pointer = CANN_ASC_STL_DETAIL_MEMORY_UB T*;
+    using pointer = asc_stl_lib_detail_memory_ub T*;
     using size_type = __SIZE_TYPE__;
 
     CANN_ASC_STL_API constexpr ub_span() noexcept = default;
@@ -115,7 +115,7 @@ public:
     }
     CANN_ASC_STL_API constexpr size_type size_bytes() const noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+        asc_stl_lib_detail_shared_precondition(
             size_ <= static_cast<size_type>(-1) / sizeof(T), "span byte size is not representable");
         return size_ * sizeof(T);
     }
@@ -123,9 +123,9 @@ public:
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API constexpr CANN_ASC_STL_DETAIL_MEMORY_UB T& operator[](size_type index) const noexcept
+    CANN_ASC_STL_API constexpr asc_stl_lib_detail_memory_ub T& operator[](size_type index) const noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index < size_, "span index out of range");
+        asc_stl_lib_detail_shared_precondition(index < size_, "span index out of range");
         return data_[index];
     }
     // Slicing is fail-closed exactly as gm_span.
@@ -151,7 +151,7 @@ private:
 
 }  // namespace asc
 
-#undef CANN_ASC_STL_DETAIL_MEMORY_GM
-#undef CANN_ASC_STL_DETAIL_MEMORY_UB
+#undef asc_stl_lib_detail_memory_gm
+#undef asc_stl_lib_detail_memory_ub
 
 #endif  // asc_stl_lib_guard_detail_memory_compat_views_h

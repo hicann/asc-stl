@@ -30,16 +30,16 @@
 
 #include <asc/__detail/attributes.h>
 
-#ifndef CANN_ASC_STL_DETAIL_UNREACHABLE
-#define CANN_ASC_STL_DETAIL_UNREACHABLE() __builtin_unreachable()
-#endif  // CANN_ASC_STL_DETAIL_UNREACHABLE
+#ifndef asc_stl_lib_detail_unreachable
+#define asc_stl_lib_detail_unreachable() __builtin_unreachable()
+#endif  // asc_stl_lib_detail_unreachable
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-CANN_ASC_STL_NORETURN CANN_ASC_STL_API void unreachable() noexcept
+asc_stl_lib_noreturn CANN_ASC_STL_API void unreachable() noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(false, "unreachable");
-    CANN_ASC_STL_DETAIL_UNREACHABLE();
+    asc_stl_lib_detail_assert(false, "unreachable");
+    asc_stl_lib_detail_unreachable();
 }
 
 CANN_ASC_STL_END_NAMESPACE

@@ -45,7 +45,7 @@ constexpr counted_iterator& operator++();
 
 ```cpp
 // counted_iterator 类内声明节选。
-#if CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() && !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_exceptions() && !asc_stl_lib_detail_has_cxx20()
 template<class I2 = Iter>
 auto operator++(int);
 #else

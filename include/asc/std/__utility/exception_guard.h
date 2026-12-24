@@ -36,25 +36,25 @@
 
 // <asc/__config> does not define the following macros; provide minimal
 // equivalents here, #ifndef-guarded against future definitions.
-#ifndef CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
+#ifndef asc_stl_lib_detail_constexpr_cxx20
 #if __cplusplus >= 202002L
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 constexpr
+#define asc_stl_lib_detail_constexpr_cxx20 constexpr
 #else
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
+#define asc_stl_lib_detail_constexpr_cxx20
 #endif
-#endif  // CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20
+#endif  // asc_stl_lib_detail_constexpr_cxx20
 
-#ifndef CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS
-#if defined(ASC_DISABLE_EXCEPTIONS)
-#define CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() 0
-#elif CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()  // device compilation has no exceptions
-#define CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() 0
+#ifndef asc_stl_lib_detail_has_exceptions
+#if defined(asc_stl_lib_disable_exceptions)
+#define asc_stl_lib_detail_has_exceptions() 0
+#elif asc_stl_lib_detail_device_compilation()  // device compilation has no exceptions
+#define asc_stl_lib_detail_has_exceptions() 0
 #elif defined(__EXCEPTIONS)  // disabled with -fno-exceptions
-#define CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() 1
+#define asc_stl_lib_detail_has_exceptions() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS() 0
+#define asc_stl_lib_detail_has_exceptions() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS
+#endif  // asc_stl_lib_detail_has_exceptions
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -77,7 +77,7 @@ struct __exception_guard_exceptions {
     {
         completed_ = true;
     }
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 ~__exception_guard_exceptions()
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__exception_guard_exceptions()
     {
         if (!completed_) {
             rollback_();
@@ -110,9 +110,9 @@ struct __exception_guard_noexceptions {
     {
         completed_ = true;
     }
-    CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 ~__exception_guard_noexceptions()
+    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__exception_guard_noexceptions()
     {
-        CANN_ASC_STL_DETAIL_ASSERT(completed_, "__exception_guard not completed with exceptions disabled");
+        asc_stl_lib_detail_assert(completed_, "__exception_guard not completed with exceptions disabled");
     }
 
 private:
@@ -122,7 +122,7 @@ private:
 template <class Rollback>
 __exception_guard_noexceptions(Rollback) -> __exception_guard_noexceptions<Rollback>;
 
-#if !CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS()
+#if !asc_stl_lib_detail_has_exceptions()
 template <class Rollback>
 using __exception_guard = __exception_guard_noexceptions<Rollback>;
 #else

@@ -41,7 +41,7 @@
 // errno is deliberately not maintained on device (no EILSEQ store), matching
 // the registered cerrno device contract where errno itself does not cross
 // the device boundary.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 #if !defined(WEOF)
 #define WEOF (static_cast<asc::std::wint_t>(-1))
 #endif
@@ -51,18 +51,18 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 using wint_t = unsigned int;
-#ifndef CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
-#define CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
+#ifndef asc_stl_lib_detail_mbstate_t_defined
+#define asc_stl_lib_detail_mbstate_t_defined
 struct mbstate_t {
     unsigned int state = 0;
 };
 #endif
 #else
 using wint_t = ::std::wint_t;
-#ifndef CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
-#define CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
+#ifndef asc_stl_lib_detail_mbstate_t_defined
+#define asc_stl_lib_detail_mbstate_t_defined
 using mbstate_t = ::std::mbstate_t;
 #endif
 #endif
@@ -88,8 +88,8 @@ CANN_ASC_STL_API bool is_delimiter(wchar_t value, const wchar_t* delimiters) noe
 
 CANN_ASC_STL_API int wcscoll(const wchar_t* left, const wchar_t* right) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(left && right, "wcscoll: null pointer");
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    asc_stl_lib_detail_assert(left && right, "wcscoll: null pointer");
+#if asc_stl_lib_detail_device_compilation()
     while (*left != L'\0' && *left == *right) {
         ++left;
         ++right;
@@ -102,8 +102,8 @@ CANN_ASC_STL_API int wcscoll(const wchar_t* left, const wchar_t* right) noexcept
 
 CANN_ASC_STL_API __SIZE_TYPE__ wcsxfrm(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(source && (count == 0 || destination), "wcsxfrm: null pointer");
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    asc_stl_lib_detail_assert(source && (count == 0 || destination), "wcsxfrm: null pointer");
+#if asc_stl_lib_detail_device_compilation()
     __SIZE_TYPE__ length = 0;
     while (source[length] != L'\0') {
         ++length;
@@ -121,8 +121,8 @@ CANN_ASC_STL_API __SIZE_TYPE__ wcsxfrm(wchar_t* destination, const wchar_t* sour
 
 CANN_ASC_STL_API wchar_t* wcstok(wchar_t* input, const wchar_t* delimiters, wchar_t** state) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(delimiters && state, "wcstok: null pointer");
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    asc_stl_lib_detail_assert(delimiters && state, "wcstok: null pointer");
+#if asc_stl_lib_detail_device_compilation()
     wchar_t* current = input == nullptr ? *state : input;
     if (current == nullptr) {
         return nullptr;
@@ -152,7 +152,7 @@ CANN_ASC_STL_API wchar_t* wcstok(wchar_t* input, const wchar_t* delimiters, wcha
 
 CANN_ASC_STL_API wint_t btowc(int value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     if (value < 0 || value > 0x7f) {
         return detail::wide_eof;
     }
@@ -164,7 +164,7 @@ CANN_ASC_STL_API wint_t btowc(int value) noexcept
 
 CANN_ASC_STL_API int wctob(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return value <= 0x7f ? static_cast<int>(value) : -1;
 #else
     return ::std::wctob(value);
@@ -173,7 +173,7 @@ CANN_ASC_STL_API int wctob(wint_t value) noexcept
 
 CANN_ASC_STL_API int mbsinit(const mbstate_t* state) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return state == nullptr || state->state == 0;
 #else
     return ::std::mbsinit(state);
@@ -183,7 +183,7 @@ CANN_ASC_STL_API int mbsinit(const mbstate_t* state) noexcept
 CANN_ASC_STL_API __SIZE_TYPE__ mbrtowc(
     wchar_t* output, const char* input, __SIZE_TYPE__ count, mbstate_t* state) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     (void)state;
     if (input == nullptr) {
         return 0;
@@ -206,7 +206,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ mbrtowc(
 
 CANN_ASC_STL_API __SIZE_TYPE__ mbrlen(const char* input, __SIZE_TYPE__ count, mbstate_t* state) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::mbrtowc(nullptr, input, count, state);
 #else
     return ::std::mbrlen(input, count, state);
@@ -215,7 +215,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ mbrlen(const char* input, __SIZE_TYPE__ count, mb
 
 CANN_ASC_STL_API __SIZE_TYPE__ wcrtomb(char* output, wchar_t input, mbstate_t* state) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     (void)state;
     if (output == nullptr) {
         return 1;
@@ -233,8 +233,8 @@ CANN_ASC_STL_API __SIZE_TYPE__ wcrtomb(char* output, wchar_t input, mbstate_t* s
 CANN_ASC_STL_API __SIZE_TYPE__ mbsrtowcs(
     wchar_t* destination, const char** source, __SIZE_TYPE__ count, mbstate_t* state) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(source && *source, "mbsrtowcs: null pointer");
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    asc_stl_lib_detail_assert(source && *source, "mbsrtowcs: null pointer");
+#if asc_stl_lib_detail_device_compilation()
     (void)state;
     const char* current = *source;
     __SIZE_TYPE__ converted = 0;
@@ -271,8 +271,8 @@ CANN_ASC_STL_API __SIZE_TYPE__ mbsrtowcs(
 CANN_ASC_STL_API __SIZE_TYPE__ wcsrtombs(
     char* destination, const wchar_t** source, __SIZE_TYPE__ count, mbstate_t* state) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(source && *source, "wcsrtombs: null pointer");
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    asc_stl_lib_detail_assert(source && *source, "wcsrtombs: null pointer");
+#if asc_stl_lib_detail_device_compilation()
     (void)state;
     const wchar_t* current = *source;
     __SIZE_TYPE__ converted = 0;

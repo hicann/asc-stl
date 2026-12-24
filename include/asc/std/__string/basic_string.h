@@ -144,32 +144,32 @@ public:
     }
     CANN_ASC_STL_API reference operator[](size_type index) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(index <= size(), "basic_string::operator[]: index out of range");
+        asc_stl_lib_detail_assert(index <= size(), "basic_string::operator[]: index out of range");
         return data_[index];
     }
     CANN_ASC_STL_API const_reference operator[](size_type index) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(index <= size(), "basic_string::operator[]: index out of range");
+        asc_stl_lib_detail_assert(index <= size(), "basic_string::operator[]: index out of range");
         return data_[index];
     }
     CANN_ASC_STL_API reference front() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "basic_string::front: empty container");
+        asc_stl_lib_detail_assert(!empty(), "basic_string::front: empty container");
         return data_[0];
     }
     CANN_ASC_STL_API const_reference front() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "basic_string::front: empty container");
+        asc_stl_lib_detail_assert(!empty(), "basic_string::front: empty container");
         return data_[0];
     }
     CANN_ASC_STL_API reference back() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "basic_string::back: empty container");
+        asc_stl_lib_detail_assert(!empty(), "basic_string::back: empty container");
         return data_[size_ - 1];
     }
     CANN_ASC_STL_API const_reference back() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(!empty(), "basic_string::back: empty container");
+        asc_stl_lib_detail_assert(!empty(), "basic_string::back: empty container");
         return data_[size_ - 1];
     }
 

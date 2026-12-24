@@ -61,11 +61,11 @@ def codegen_variants(args, common, simt):
         variants["product"].append("-UNDEBUG")
         variants["debug-true"] = ["-UNDEBUG", "-Dasc_stl_lib_test_assert_true=1"]
         variants["disabled"] = ["-DNDEBUG"]
-        variants["library"] = ["-Dasc_stl_lib_test_library_check", "-DASC_ENABLE_DEVICE_ASSERTIONS", "-DNDEBUG"]
-        variants["host-only"] = ["-Dasc_stl_lib_test_library_check", "-DASC_ENABLE_HOST_ASSERTIONS"]
+        variants["library"] = ["-Dasc_stl_lib_test_library_check", "-Dasc_stl_lib_enable_device_assertions", "-DNDEBUG"]
+        variants["host-only"] = ["-Dasc_stl_lib_test_library_check", "-Dasc_stl_lib_enable_host_assertions"]
         if not simt:
             # Compile an actual SIMT VF using a dynamic standard-library index.
-            subprocess.run([*common, "-Dasc_stl_lib_test_mixed_check", "-DASC_ENABLE_DEVICE_ASSERTIONS",
+            subprocess.run([*common, "-Dasc_stl_lib_test_mixed_check", "-Dasc_stl_lib_enable_device_assertions",
                             "-DNDEBUG", "-c", args.source, "-o", args.output / "mixed.o"], check=True)
     return variants
 
@@ -89,7 +89,7 @@ def main():
     common = [
         compiler, "--asc-aicore-lang", "--cce-aicore-only", f"--npu-arch={args.arch}",
         f"-std=c++{args.standard}", "-O3", f"-I{args.include}",
-        f"-DCANN_ASC_STL_USE_SIMT_LAUNCH={int(simt)}",
+        f"-Dasc_stl_lib_use_simt_launch={int(simt)}",
     ]
     if simt:
         common.append("--enable-simt")

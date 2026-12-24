@@ -41,27 +41,27 @@ enum class execution_errc : int {
 
 // Pure-SIMT translation units construct status values in both host launch code and kernels.
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_DETAIL_STATUS_HD __host__ __aicore__
+#define asc_stl_lib_detail_status_hd __host__ __aicore__
 #else
-#define CANN_ASC_STL_DETAIL_STATUS_HD CANN_ASC_STL_HOST_DEVICE
+#define asc_stl_lib_detail_status_hd asc_stl_lib_host_device
 #endif
 
 class [[nodiscard]] execution_status {
 public:
-    CANN_ASC_STL_DETAIL_STATUS_HD constexpr execution_status() noexcept = default;
-    CANN_ASC_STL_DETAIL_STATUS_HD constexpr explicit execution_status(execution_errc code, int native_code = 0) noexcept
+    asc_stl_lib_detail_status_hd constexpr execution_status() noexcept = default;
+    asc_stl_lib_detail_status_hd constexpr explicit execution_status(execution_errc code, int native_code = 0) noexcept
         : code_(code), native_code_(code == execution_errc::backend_error ? native_code : 0)
     {}
 
-    CANN_ASC_STL_DETAIL_STATUS_HD constexpr bool success() const noexcept
+    asc_stl_lib_detail_status_hd constexpr bool success() const noexcept
     {
         return code_ == execution_errc::success;
     }
-    CANN_ASC_STL_DETAIL_STATUS_HD constexpr execution_errc code() const noexcept
+    asc_stl_lib_detail_status_hd constexpr execution_errc code() const noexcept
     {
         return code_;
     }
-    CANN_ASC_STL_DETAIL_STATUS_HD constexpr int native_code() const noexcept
+    asc_stl_lib_detail_status_hd constexpr int native_code() const noexcept
     {
         return native_code_;
     }
@@ -71,7 +71,7 @@ private:
     int native_code_{};
 };
 
-#undef CANN_ASC_STL_DETAIL_STATUS_HD
+#undef asc_stl_lib_detail_status_hd
 
 }  // namespace asc
 

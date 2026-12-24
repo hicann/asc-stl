@@ -73,7 +73,7 @@ template <class _View, class _Pred>
 inline constexpr bool __take_while_const_is_range<_View, _Pred, void_t<iterator_t<const _View>>> =
     range<const _View> && indirect_unary_predicate<const _Pred, iterator_t<const _View>>;
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <view _View, class _Pred>
     requires input_range<_View> && ::asc::std::is_object_v<_Pred> &&
     ::asc::std::indirect_unary_predicate<const _Pred, iterator_t<_View>>
@@ -86,8 +86,8 @@ class take_while_view : public view_interface<take_while_view<_View, _Pred>> {
                 ::asc::std::indirect_unary_predicate<const _Pred, iterator_t<_View>>),
         "range view constraints are not satisfied");
 
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS __movable_box<_Pred> __pred_;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _View __base_ = _View();
+    asc_stl_lib_no_unique_address __movable_box<_Pred> __pred_;
+    asc_stl_lib_no_unique_address _View __base_ = _View();
 
 public:
     template <bool>
@@ -111,9 +111,8 @@ public:
             : __end_(::asc::std::move(__end)), __pred_(__pred)
         {}
 
-        CANN_ASC_STL_DETAIL_TEMPLATE(bool _OtherConst = _Const)
-        CANN_ASC_STL_DETAIL_REQUIRES(
-            (_OtherConst && convertible_to<sentinel_t<_View>, sentinel_t<_Base2<_OtherConst>>>))
+        asc_stl_lib_detail_template(bool _OtherConst = _Const)
+        asc_stl_lib_detail_requires((_OtherConst && convertible_to<sentinel_t<_View>, sentinel_t<_Base2<_OtherConst>>>))
         CANN_ASC_STL_API constexpr __sentinel(__sentinel<!_OtherConst> __s)
             : __end_(::asc::std::move(__s.__end_)), __pred_(__s.__pred_)
         {}
@@ -163,29 +162,29 @@ public:
             return __y != __x.__end_ && ::asc::std::invoke(*__x.__pred_, *__y);
         }
 
-        CANN_ASC_STL_DETAIL_TEMPLATE(bool _OtherConst = !_Const)
-        CANN_ASC_STL_DETAIL_REQUIRES(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
+        asc_stl_lib_detail_template(bool _OtherConst = !_Const)
+        asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
         [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator==(
             const iterator_t<_Base2<_OtherConst>>& __x, const __sentinel& __y)
         {
             return __x == __y.__end_ || !::asc::std::invoke(*__y.__pred_, *__x);
         }
-        CANN_ASC_STL_DETAIL_TEMPLATE(bool _OtherConst = !_Const)
-        CANN_ASC_STL_DETAIL_REQUIRES(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
+        asc_stl_lib_detail_template(bool _OtherConst = !_Const)
+        asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
         [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator==(
             const __sentinel& __x, const iterator_t<_Base2<_OtherConst>>& __y)
         {
             return __y == __x.__end_ || !::asc::std::invoke(*__x.__pred_, *__y);
         }
-        CANN_ASC_STL_DETAIL_TEMPLATE(bool _OtherConst = !_Const)
-        CANN_ASC_STL_DETAIL_REQUIRES(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
+        asc_stl_lib_detail_template(bool _OtherConst = !_Const)
+        asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
         [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator!=(
             const iterator_t<_Base2<_OtherConst>>& __x, const __sentinel& __y)
         {
             return __x != __y.__end_ && ::asc::std::invoke(*__y.__pred_, *__x);
         }
-        CANN_ASC_STL_DETAIL_TEMPLATE(bool _OtherConst = !_Const)
-        CANN_ASC_STL_DETAIL_REQUIRES(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
+        asc_stl_lib_detail_template(bool _OtherConst = !_Const)
+        asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
         [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator!=(
             const __sentinel& __x, const iterator_t<_Base2<_OtherConst>>& __y)
         {
@@ -193,7 +192,7 @@ public:
         }
     };
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr take_while_view()
         requires ::asc::std::default_initializable<_View> && ::asc::std::default_initializable<_Pred>
     = default;
@@ -212,8 +211,8 @@ public:
           __base_(::asc::std::move(__base))
     {}
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((::asc::std::copy_constructible<_View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((::asc::std::copy_constructible<_View2>))
     CANN_ASC_STL_API constexpr _View base() const&
     {
         return __base_;
@@ -229,29 +228,29 @@ public:
         return *__pred_;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!__take_while_simple_view<_View2>)))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires(((!__take_while_simple_view<_View2>)))
     CANN_ASC_STL_API constexpr auto begin()
     {
         return ::asc::std::ranges::__begin_cpo{}(__base_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((__take_while_const_is_range<_View2, _Pred>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((__take_while_const_is_range<_View2, _Pred>))
     CANN_ASC_STL_API constexpr auto begin() const
     {
         return ::asc::std::ranges::__begin_cpo{}(__base_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!__take_while_simple_view<_View2>)))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires(((!__take_while_simple_view<_View2>)))
     CANN_ASC_STL_API constexpr auto end()
     {
         return __sentinel<false>(::asc::std::ranges::__end_cpo{}(__base_), ::asc::std::addressof(*__pred_));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((__take_while_const_is_range<_View2, _Pred>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((__take_while_const_is_range<_View2, _Pred>))
     CANN_ASC_STL_API constexpr auto end() const
     {
         return __sentinel<true>(::asc::std::ranges::__end_cpo{}(__base_), ::asc::std::addressof(*__pred_));
@@ -259,7 +258,7 @@ public:
 };
 
 template <class _Range, class _Pred>
-CANN_ASC_STL_HOST_DEVICE take_while_view(
+asc_stl_lib_host_device take_while_view(
     _Range&&, _Pred) -> take_while_view<::asc::std::ranges::views::all_t<_Range>, _Pred>;
 
 }  // namespace ranges
@@ -269,8 +268,8 @@ namespace ranges::views {
 namespace __take_while {
 
 struct __fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Range, class _Pred, class _View = all_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class _Range, class _Pred, class _View = all_t<_Range>)
+    asc_stl_lib_detail_requires(
         input_range<_View>&& is_object_v<decay_t<_Pred>>&& indirect_unary_predicate<const decay_t<_Pred>,
             iterator_t<_View>>&& constructible_from<decay_t<_Pred>, _Pred>)
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Pred&& __pred) const
@@ -280,8 +279,8 @@ struct __fn {
         return take_while_view(::asc::std::forward<_Range>(__range), ::asc::std::forward<_Pred>(__pred));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Pred)
-    CANN_ASC_STL_DETAIL_REQUIRES((::asc::std::constructible_from<::asc::std::decay_t<_Pred>, _Pred>))
+    asc_stl_lib_detail_template(class _Pred)
+    asc_stl_lib_detail_requires((::asc::std::constructible_from<::asc::std::decay_t<_Pred>, _Pred>))
     CANN_ASC_STL_API constexpr auto operator()(_Pred&& __pred) const
         noexcept(::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<_Pred>, _Pred>)
     {

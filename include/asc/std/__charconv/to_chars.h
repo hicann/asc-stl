@@ -50,8 +50,8 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // presence flag); when this header is compiled standalone, the same
 // definition is inlined behind a shared guard, shared with
 // __charconv/from_chars.h to avoid redefinition.
-#if !defined(asc_stl_lib_guard_std_charconv) && !defined(CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED)
-#define CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED
+#if !defined(asc_stl_lib_guard_std_charconv) && !defined(asc_stl_lib_detail_charconv_chars_format_defined)
+#define asc_stl_lib_detail_charconv_chars_format_defined
 // The enumeration values are decoupled from the host standard library; host
 // and device compilations share the same stable representation.
 enum class chars_format {
@@ -61,22 +61,22 @@ enum class chars_format {
     general = fixed | scientific,
 };
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator~(chars_format value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator~(chars_format value) noexcept
 {
     return chars_format(~::asc::std::to_underlying(value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) & ::asc::std::to_underlying(rhs));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) | ::asc::std::to_underlying(rhs));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) ^ ::asc::std::to_underlying(rhs));
 }
@@ -98,11 +98,11 @@ CANN_ASC_STL_API constexpr chars_format& operator^=(chars_format& lhs, chars_for
     lhs = lhs ^ rhs;
     return lhs;
 }
-#endif  // !asc_stl_lib_guard_std_charconv && !CANN_ASC_STL_DETAIL_CHARCONV_CHARS_FORMAT_DEFINED
+#endif  // !asc_stl_lib_guard_std_charconv && !asc_stl_lib_detail_charconv_chars_format_defined
 
 namespace __charconv_detail {
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr char __to_chars_value_to_char(int value, int base) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr char __to_chars_value_to_char(int value, int base) noexcept
 {
     const int offset = (base < 10 || value < 10) ? '0' : ('a' - 10);
     return static_cast<char>(offset + value);
@@ -111,7 +111,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr char __to_chars_value_to_char(
 // Width precomputation: compares in batches of 4 digits, used by the
 // direct-write path to decide value_too_large.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int __to_chars_int_width(T value, int base) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __to_chars_int_width(T value, int base) noexcept
 {
     using U = conditional_t<sizeof(T) >= sizeof(uint32_t), make_unsigned_t<T>, uint32_t>;
     auto unsigned_value = static_cast<U>(value);
@@ -157,7 +157,7 @@ CANN_ASC_STL_API constexpr to_chars_result __to_chars_integer(char* first, char*
     if (base < 2 || base > 36) {
         return {first, errc::invalid_argument};
     }
-    CANN_ASC_STL_DETAIL_ASSERT(first == last || (first && last && first < last), "invalid character range");
+    asc_stl_lib_detail_assert(first == last || (first && last && first < last), "invalid character range");
     if constexpr (is_signed_v<T>) {
         if (value < T{0} && first < last) {
             *first++ = '-';

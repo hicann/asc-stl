@@ -35,13 +35,13 @@
 #include "../support/narrow_atomic_cas_semantics.h"
 #include "native_overloads.h"
 #include "value_boundaries.h"
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #include "../device_checks.h"
 #endif
 
 namespace asc_stl_b022_runtime {
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class OutputPointer>
 CANN_ASC_STL_SIMT_API void asc_stl_b022_device_semantics(OutputPointer output)
 {
@@ -176,7 +176,7 @@ CANN_ASC_STL_API int evaluate_reordering(OutputPointer output, int seed)
 {
     int failures = 0;
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     namespace inputs = asc_stl_b022_runtime_inputs;
     int reordered[] = {inputs::value(output, inputs::reordered_begin) + seed,
         inputs::value(output, inputs::reordered_begin + 1) + seed,
@@ -190,7 +190,7 @@ CANN_ASC_STL_API int evaluate_reordering(OutputPointer output, int seed)
 #endif
     failures += asc::std::rotate(reordered, reordered + 2, reordered + 5) != reordered + 3;
     failures += reordered[0] != 3 || reordered[4] != 2;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     int one_element_tail[] = {inputs::value(output, inputs::reordered_begin) + seed,
         inputs::value(output, inputs::reordered_begin + 1) + seed,
         inputs::value(output, inputs::reordered_begin + 2) + seed,
@@ -211,7 +211,7 @@ template <class OutputPointer>
 CANN_ASC_STL_API int evaluate_heap_transform(OutputPointer output, int seed)
 {
     int failures = 0;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     namespace inputs = asc_stl_b022_runtime_inputs;
     int heap[] = {inputs::value(output, inputs::heap_begin) + seed,
         inputs::value(output, inputs::heap_begin + 1) + seed, inputs::value(output, inputs::heap_begin + 2) + seed,
@@ -224,7 +224,7 @@ CANN_ASC_STL_API int evaluate_heap_transform(OutputPointer output, int seed)
     asc::std::make_heap(heap, heap + 5);
     asc::std::sort_heap(heap, heap + 5);
     failures += heap[0] != 1 || heap[4] != 5;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     int mapped[5] = {seed, seed, seed, seed, seed};
 #else
     int mapped[5] = {};
@@ -239,7 +239,7 @@ CANN_ASC_STL_API int evaluate_heap_transform(OutputPointer output, int seed)
 template <class OutputPointer>
 CANN_ASC_STL_API void evaluate(OutputPointer output)
 {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     namespace inputs = asc_stl_b022_runtime_inputs;
     const int seed = inputs::value(output, inputs::seed_slot);
 #else
@@ -252,7 +252,7 @@ CANN_ASC_STL_API void evaluate(OutputPointer output)
     value += asc::std::complex<float>(1.0f, 1.0f);
     failures += value.real() != 4.0f || value.imag() != 5.0f;
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     // Real GlobalMemory synchronization through the public facade: fetch/CAS
     // chains, fences, an owning atomic_flag, and a counting semaphore whose
     // state lives in the caller-owned GM buffer.

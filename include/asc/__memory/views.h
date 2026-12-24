@@ -46,7 +46,7 @@ struct memory_space_of<gm_span<T>> {
     static constexpr memory_space value = memory_space::global;
 };
 
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
 template <class T>
 struct memory_space_of<ub_span<T>> {
     static constexpr memory_space value = memory_space::unified_buffer;
@@ -65,14 +65,14 @@ template <class Integer>
 CANN_ASC_STL_API constexpr Integer aligned_size(Integer size, Integer alignment) noexcept
 {
     if constexpr (::asc::std::numeric_limits<Integer>::is_signed) {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(size >= 0 && alignment >= 0, "negative size or alignment");
+        asc_stl_lib_detail_shared_precondition(size >= 0 && alignment >= 0, "negative size or alignment");
     }
     if (alignment == 0)
         return size;
     // Compute only the padding needed. An already aligned maximum needs no headroom.
     const Integer remainder = static_cast<Integer>(size % alignment);
     const Integer padding = remainder == 0 ? Integer(0) : static_cast<Integer>(alignment - remainder);
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+    asc_stl_lib_detail_shared_precondition(
         size <= ::asc::std::numeric_limits<Integer>::max() - padding, "aligned size is not representable");
     return static_cast<Integer>(size + padding);
 }

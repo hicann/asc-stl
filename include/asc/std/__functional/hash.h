@@ -484,7 +484,7 @@ struct hash<long long> : public __scalar_hash<long long> {};
 template <>
 struct hash<unsigned long long> : public __scalar_hash<unsigned long long> {};
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 
 template <>
 struct hash<__int128_t> : public __scalar_hash<__int128_t> {};
@@ -492,7 +492,7 @@ struct hash<__int128_t> : public __scalar_hash<__int128_t> {};
 template <>
 struct hash<__uint128_t> : public __scalar_hash<__uint128_t> {};
 
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 template <>
 struct hash<float> : public __scalar_hash<float> {
@@ -510,7 +510,7 @@ template <>
 struct hash<double> : public __scalar_hash<double> {
     CANN_ASC_STL_API size_t operator()(double v) const noexcept
     {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
         // Normalize either binary64 zero using integer operations on AI Core.
         if ((::asc::std::bit_cast<__UINT64_TYPE__>(v) << 1) == 0) {
             return 0;
@@ -530,9 +530,9 @@ template <>
 struct hash<long double> : public __scalar_hash<long double> {
     CANN_ASC_STL_API size_t operator()(long double v) const noexcept
     {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && __SIZEOF_LONG_DOUBLE__ == 8 && __LDBL_MANT_DIG__ == 53
+#if asc_stl_lib_detail_device_compilation() && __SIZEOF_LONG_DOUBLE__ == 8 && __LDBL_MANT_DIG__ == 53
         return hash<double>{}(::asc::std::bit_cast<double>(v));
-#elif CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif asc_stl_lib_detail_device_compilation()
         return __scalar_hash<long double>::operator()(v);
 #else
         // -0.0 and 0.0 must hash the same
@@ -551,7 +551,7 @@ struct hash<long double> : public __scalar_hash<long double> {
 #else
         return __scalar_hash<long double>::operator()(v);
 #endif
-#endif  // CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_device_compilation()
     }
 };
 
@@ -565,7 +565,7 @@ struct hash<long double> : public __scalar_hash<long double> {
 // enablement probes below check invocation, not these semantic requirements.
 template <class T>
 struct __byte_hash : public __unary_function<T, size_t> {
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API size_t operator()(const T& value) const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API size_t operator()(const T& value) const noexcept
     {
         const auto* bytes = reinterpret_cast<const unsigned char*>(&value);
         size_t result = sizeof(size_t) == 8 ? static_cast<size_t>(1469598103934665603ULL) : 2166136261U;

@@ -39,7 +39,7 @@
 // interface (rank/extent/source_stride/destination_stride/left_padding/
 // right_padding) so both roots stay self-contained.
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 // The load-cache vocabulary is a scoped enum the delivery unit owns; it is
 // included by name instead of relying on the transfer header's impl chain
 // leaking it, so this root stays self-sufficient.
@@ -56,21 +56,21 @@ struct is_ndim_copy_element {
     static constexpr bool value = false;
 };
 
-#define CANN_ASC_STL_DETAIL_NDIM_ELEMENT(...)  \
+#define asc_stl_lib_detail_ndim_element(...)   \
     template <>                                \
     struct is_ndim_copy_element<__VA_ARGS__> { \
         static constexpr bool value = true;    \
-    };
-CANN_ASC_STL_DETAIL_NDIM_ELEMENT(__INT8_TYPE__)
-CANN_ASC_STL_DETAIL_NDIM_ELEMENT(__UINT8_TYPE__)
-CANN_ASC_STL_DETAIL_NDIM_ELEMENT(__INT16_TYPE__)
-CANN_ASC_STL_DETAIL_NDIM_ELEMENT(__UINT16_TYPE__)
-CANN_ASC_STL_DETAIL_NDIM_ELEMENT(__INT32_TYPE__)
-CANN_ASC_STL_DETAIL_NDIM_ELEMENT(__UINT32_TYPE__)
-CANN_ASC_STL_DETAIL_NDIM_ELEMENT(float)
-#undef CANN_ASC_STL_DETAIL_NDIM_ELEMENT
+    }
+asc_stl_lib_detail_ndim_element(__INT8_TYPE__);
+asc_stl_lib_detail_ndim_element(__UINT8_TYPE__);
+asc_stl_lib_detail_ndim_element(__INT16_TYPE__);
+asc_stl_lib_detail_ndim_element(__UINT16_TYPE__);
+asc_stl_lib_detail_ndim_element(__INT32_TYPE__);
+asc_stl_lib_detail_ndim_element(__UINT32_TYPE__);
+asc_stl_lib_detail_ndim_element(float);
+#undef asc_stl_lib_detail_ndim_element
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 
 // The ND-DMA pad counters are 8-bit hardware fields.  Descriptor validation
 // rejects padding above 255 before any transfer path reaches this

@@ -42,7 +42,7 @@ inline bool verify(const unsigned int* values)
     return true;
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class T>
 CANN_ASC_STL_SIMT_API void evaluate_group(T* shared, unsigned int* output, unsigned int thread)
 {

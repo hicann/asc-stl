@@ -98,7 +98,7 @@ public:
     asc_stl_lib_experimental_simt_fn explicit fixed_divisor(UInt divisor) noexcept
         : divisor_(divisor), reciprocal_(divisor > 1 ? static_cast<UInt>(UInt(~UInt{0}) / divisor + 1) : 0)
     {
-        CANN_ASC_STL_DETAIL_SIMT_PRECONDITION(divisor != 0, "fixed_divisor requires a positive divisor");
+        asc_stl_lib_experimental_detail_simt_precondition(divisor != 0, "fixed_divisor requires a positive divisor");
     }
 };
 

@@ -54,7 +54,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace ranges {
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <view _View>
     requires bidirectional_range<_View>
 #else
@@ -85,11 +85,11 @@ private:
         !(random_access_range<_View> && sized_sentinel_for<sentinel_t<_View>, iterator_t<_View>>);
     using _Cache =
         conditional_t<_UseCache, __non_propagating_cache<reverse_iterator<iterator_t<_View>>>, __empty_cache>;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _Cache __cached_begin_ = _Cache();
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _View __base_ = _View();
+    asc_stl_lib_no_unique_address _Cache __cached_begin_ = _Cache();
+    asc_stl_lib_no_unique_address _View __base_ = _View();
 
 public:
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr reverse_view()
         requires ::asc::std::default_initializable<_View>
     = default;
@@ -103,8 +103,8 @@ public:
     CANN_ASC_STL_API constexpr explicit reverse_view(_View __view) : __base_(::asc::std::move(__view))
     {}
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((::asc::std::copy_constructible<_View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((::asc::std::copy_constructible<_View2>))
     CANN_ASC_STL_API constexpr _View base() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<_View>)
     {
         return __base_;
@@ -115,8 +115,8 @@ public:
         return ::asc::std::move(__base_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!common_range<_View2>)))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires(((!common_range<_View2>)))
     CANN_ASC_STL_API constexpr reverse_iterator<iterator_t<_View2>> begin()
     {
         if constexpr (_UseCache) {
@@ -133,15 +133,15 @@ public:
         return __tmp;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((common_range<_View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((common_range<_View2>))
     CANN_ASC_STL_API constexpr reverse_iterator<iterator_t<_View2>> begin()
     {
         return ::asc::std::make_reverse_iterator(::asc::std::ranges::__end_cpo{}(__base_));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((common_range<const _View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((common_range<const _View2>))
     CANN_ASC_STL_API constexpr auto begin() const
     {
         return ::asc::std::make_reverse_iterator(::asc::std::ranges::__end_cpo{}(__base_));
@@ -152,22 +152,22 @@ public:
         return ::asc::std::make_reverse_iterator(::asc::std::ranges::__begin_cpo{}(__base_));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((common_range<const _View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((common_range<const _View2>))
     CANN_ASC_STL_API constexpr auto end() const
     {
         return ::asc::std::make_reverse_iterator(::asc::std::ranges::__begin_cpo{}(__base_));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((sized_range<_View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((sized_range<_View2>))
     CANN_ASC_STL_API constexpr auto size()
     {
         return ::asc::std::ranges::__size_cpo{}(__base_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((sized_range<const _View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((sized_range<const _View2>))
     CANN_ASC_STL_API constexpr auto size() const
     {
         return ::asc::std::ranges::__size_cpo{}(__base_);
@@ -175,7 +175,7 @@ public:
 };
 
 template <class _Range>
-CANN_ASC_STL_HOST_DEVICE reverse_view(_Range&&) -> reverse_view<::asc::std::ranges::views::all_t<_Range>>;
+asc_stl_lib_host_device reverse_view(_Range&&) -> reverse_view<::asc::std::ranges::views::all_t<_Range>>;
 
 template <class _Tp>
 inline constexpr bool enable_borrowed_range<reverse_view<_Tp>> = enable_borrowed_range<_Tp>;
@@ -223,34 +223,34 @@ template <class _Tp>
 using __unwrapped_reverse_subrange_t = typename __unwrapped_reverse_subrange<_Tp>::type;
 
 struct __fn : __range_adaptor_closure<__fn> {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Range)
-    CANN_ASC_STL_DETAIL_REQUIRES((__is_reverse_view<remove_cvref_t<_Range>>))
+    asc_stl_lib_detail_template(class _Range)
+    asc_stl_lib_detail_requires((__is_reverse_view<remove_cvref_t<_Range>>))
     [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_Range&& __range) const noexcept(
         noexcept(::asc::std::forward<_Range>(__range).base())) -> decltype(::asc::std::forward<_Range>(__range).base())
     {
         return ::asc::std::forward<_Range>(__range).base();
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class _Range, class _UnwrappedSubrange = __unwrapped_reverse_subrange_t<remove_cvref_t<_Range>>)
-    CANN_ASC_STL_DETAIL_REQUIRES((__is_sized_reverse_subrange<remove_cvref_t<_Range>>))
+    asc_stl_lib_detail_requires((__is_sized_reverse_subrange<remove_cvref_t<_Range>>))
     [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_Range&& __range) const noexcept(noexcept(
         _UnwrappedSubrange(__range.end().base(), __range.begin().base(), __range.size()))) -> _UnwrappedSubrange
     {
         return _UnwrappedSubrange(__range.end().base(), __range.begin().base(), __range.size());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class _Range, class _UnwrappedSubrange = __unwrapped_reverse_subrange_t<remove_cvref_t<_Range>>)
-    CANN_ASC_STL_DETAIL_REQUIRES((__is_unsized_reverse_subrange<remove_cvref_t<_Range>>))
+    asc_stl_lib_detail_requires((__is_unsized_reverse_subrange<remove_cvref_t<_Range>>))
     [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_Range&& __range) const
         noexcept(noexcept(_UnwrappedSubrange(__range.end().base(), __range.begin().base()))) -> _UnwrappedSubrange
     {
         return _UnwrappedSubrange(__range.end().base(), __range.begin().base());
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Range, class _View = all_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES((bidirectional_range<_View> && (!__is_reverse_view<remove_cvref_t<_Range>>) &&
+    asc_stl_lib_detail_template(class _Range, class _View = all_t<_Range>)
+    asc_stl_lib_detail_requires((bidirectional_range<_View> && (!__is_reverse_view<remove_cvref_t<_Range>>) &&
         (!__is_sized_reverse_subrange<remove_cvref_t<_Range>>) &&
         (!__is_unsized_reverse_subrange<remove_cvref_t<_Range>>)))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range) const

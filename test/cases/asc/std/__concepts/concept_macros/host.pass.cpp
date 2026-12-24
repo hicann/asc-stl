@@ -19,11 +19,11 @@
 #include <asc/std/type_traits>
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT integer_type = asc::std::same_as<T, int>;
+asc_stl_lib_detail_concept integer_type = asc::std::same_as<T, int>;
 
 struct constrained_function {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class T)
-    CANN_ASC_STL_DETAIL_REQUIRES(integer_type<T>)
+    asc_stl_lib_detail_template(class T)
+    asc_stl_lib_detail_requires(integer_type<T>)
     constexpr int operator()(T value) const
     {
         return value + 1;

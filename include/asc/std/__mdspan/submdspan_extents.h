@@ -123,7 +123,7 @@ inline constexpr bool __subextents_is_strided_slice = __subextents_is_strided_sl
 struct __get_subextent {
     // [mdspan.sub.extents-4.2.1]-[mdspan.sub.extents-4.2.5]
     template <class Extents, size_t SliceIndex, class SliceType>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr size_t __get_static_subextents() noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr size_t __get_static_subextents() noexcept
     {
         // [mdspan.sub.extents-4.2.1]-[mdspan.sub.extents-4.2.5]
         if constexpr (is_convertible_v<SliceType, full_extent_t>) {
@@ -144,7 +144,7 @@ struct __get_subextent {
 
     // [mdspan.sub.extents-5.1]-[mdspan.sub.extents-5.2]
     template <size_t SliceIndex, class Extents, class... Slices>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr typename Extents::index_type __get_dynamic_subextents(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr typename Extents::index_type __get_dynamic_subextents(
         const Extents& source, Slices... slices) noexcept
     {
         using slice_type = __get_slice_type<SliceIndex, Slices...>;
@@ -161,7 +161,7 @@ struct __get_subextent {
     }
 
     template <class Extents, class... Slices, size_t... SliceIndices>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr auto __impl(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr auto __impl(
         index_sequence<SliceIndices...>, const Extents& source, Slices... slices) noexcept
     {
         using index_type = typename Extents::index_type;
@@ -171,9 +171,9 @@ struct __get_subextent {
     }
 
     template <class Extents, class... Slices>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto operator()(const Extents& source, Slices... slices) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto operator()(const Extents& source, Slices... slices) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             ::asc::std::__valid_submdspan_slices(::asc::std::index_sequence_for<Slices...>{}, source, slices...),
             "submdspan: invalid index, range, or stride");
         const auto filtered_indices =

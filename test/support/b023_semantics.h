@@ -178,7 +178,7 @@ CANN_ASC_STL_API constexpr int evaluate_core()
     return failures;
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_HOST_API int evaluate_host_only()
 {
     int failures = 0;

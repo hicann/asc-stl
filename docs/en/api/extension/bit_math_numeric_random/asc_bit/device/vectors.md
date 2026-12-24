@@ -61,7 +61,7 @@ __simd_callee__ vector_value<To> unpack_bits(
 
 ## Return Value
 
-Register operations return a vector. AIV UB overloads return `void` and write `dst`. Use equal lengths and nonnegative shifts smaller than the element bit width. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
+Register operations return a vector. AIV UB overloads return `void` and write `dst`. Use equal lengths and nonnegative shifts smaller than the element bit width. Define `asc_stl_lib_enable_device_assertions` to terminate execution on a violated precondition. Checks are off by default.
 
 ## Constraints
 

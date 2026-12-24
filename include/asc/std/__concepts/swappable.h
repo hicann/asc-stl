@@ -60,7 +60,7 @@ namespace __swap_detail {
 template <class T>
 void swap(T&, T&) = delete;
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
 template <class T, class U>
 concept __unqualified_swappable_with = (__class_or_enum<remove_cvref_t<T>> || __class_or_enum<remove_cvref_t<U>>) &&
@@ -105,7 +105,7 @@ inline constexpr bool __noexcept_swappable_arrays = false;
 struct __fn {
     // (2.1) `S` is `(void)swap(E1, E2)`: E1/E2 have class or enumeration type and
     // (unqualified) swap(E1, E2) is valid (the name `swap` is found by unqualified lookup).
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class T, class U>
         requires __unqualified_swappable_with<T, U>
     CANN_ASC_STL_API constexpr void operator()(T&& t, U&& u) const
@@ -158,7 +158,7 @@ struct __fn {
 #endif  // !concepts
 };
 
-#if !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#if !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
 // The swappable-arrays detection needs __fn to be complete (it requires the
 // element call to be a valid expression), so it is defined after __fn.
 template <class T, class U, size_t N>
@@ -182,7 +182,7 @@ using __swap_cpo = __swap_detail::__fn;
 
 }  // namespace ranges
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T>
 concept swappable = requires(T& left, T& right) { ::asc::std::ranges::__swap_cpo{}(left, right); };
 

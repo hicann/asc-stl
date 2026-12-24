@@ -44,8 +44,8 @@ struct __in_fun_enable<true, T> {
 
 template <class _InIter1, class _Func1>
 struct in_fun_result {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _InIter1 in;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _Func1 fun;
+    asc_stl_lib_no_unique_address _InIter1 in;
+    asc_stl_lib_no_unique_address _Func1 fun;
 
     template <class _InIter2, class _Func2,
         typename __in_fun_enable<is_convertible_v<const _InIter1&, _InIter2> && is_convertible_v<const _Func1&, _Func2>,

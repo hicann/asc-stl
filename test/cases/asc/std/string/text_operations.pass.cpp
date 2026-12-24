@@ -117,7 +117,7 @@ bool check_string_state()
 
 static_assert(std::is_same_v<ast::u32string_view, ast::basic_string_view<char32_t>>);
 static_assert(std::is_same_v<ast::wstring_view, ast::basic_string_view<wchar_t>>);
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 static_assert(std::is_same_v<ast::u8string_view, ast::basic_string_view<char8_t>>);
 #endif
 
@@ -144,7 +144,7 @@ bool check_views()
     return ast::u32string_view(U"\u6d4b\u8bd5").size() == 2 && ast::wstring_view(L"\u6d4b\u8bd5").size() == 2;
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 bool check_format_wrapper()
 {
     constexpr ast::basic_format_string<char, int> converted{"[{}]"};
@@ -166,7 +166,7 @@ int main()
     if (!check_string_state() || !check_views()) {
         return 1;
     }
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     return check_format_wrapper() ? 0 : 2;
 #else
     return 0;

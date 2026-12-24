@@ -52,7 +52,7 @@ CANN_ASC_STL_API constexpr RandomAccessIterator partial_sort_copy(InputIterator 
     static_assert(
         __is_callable<Compare, decltype(*first), decltype(*result_first)>::value, "Comparator has to be callable");
 
-    CANN_ASC_STL_DETAIL_ASSERT(result_last - result_first >= 0, "partial_sort_copy: invalid range");
+    asc_stl_lib_detail_assert(result_last - result_first >= 0, "partial_sort_copy: invalid range");
     RandomAccessIterator result = result_first;
     if (result_first != result_last) {
         for (; first != last && result != result_last; ++first, ++result) {

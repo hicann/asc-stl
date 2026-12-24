@@ -15,7 +15,7 @@
 ```cpp
 template <class T, class Count = asc::std::uint32_t>
 __aicore__ execution_status cumulative_histogram(
-    asc::std::span<ASC_SIMT_UBUF Count> counts, asc::std::span<ASC_SIMT_UBUF const T> values, asc::std::span<ASC_SIMT_UBUF const T> edges) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf Count> counts, asc::std::span<asc_stl_lib_simt_ubuf const T> values, asc::std::span<asc_stl_lib_simt_ubuf const T> edges) noexcept;
 ```
 
 ## 参数说明

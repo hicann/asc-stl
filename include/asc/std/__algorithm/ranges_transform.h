@@ -49,8 +49,8 @@ template <class Iterator1, class Iterator2, class Output>
 using binary_transform_result = in_in_out_result<Iterator1, Iterator2, Output>;
 
 struct __transform_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class I, class S, class O, class F, class Proj = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O>&&
+    asc_stl_lib_detail_template(class I, class S, class O, class F, class Proj = identity)
+    asc_stl_lib_detail_requires(input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O>&&
             copy_constructible<F>&& indirectly_writable<O, indirect_result_t<F&, projected<I, Proj>>>)
     CANN_ASC_STL_API constexpr unary_transform_result<I, O> operator()(
         I first, S last, O out, F function, Proj projection = {}) const
@@ -60,8 +60,8 @@ struct __transform_fn {
         }
         return {::asc::std::move(first), ::asc::std::move(out)};
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class R, class O, class F, class Proj = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_range<R>&& weakly_incrementable<O>&& copy_constructible<F>&&
+    asc_stl_lib_detail_template(class R, class O, class F, class Proj = identity)
+    asc_stl_lib_detail_requires(input_range<R>&& weakly_incrementable<O>&& copy_constructible<F>&&
             indirectly_writable<O, indirect_result_t<F&, projected<iterator_t<R>, Proj>>>)
     CANN_ASC_STL_API constexpr unary_transform_result<borrowed_iterator_t<R>, O> operator()(
         R&& range, O out, F function, Proj projection = {}) const
@@ -69,9 +69,9 @@ struct __transform_fn {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(out),
             ::asc::std::move(function), ::asc::std::move(projection));
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class I1, class S1, class I2, class S2, class O, class F, class Proj1 = identity, class Proj2 = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_iterator<I1>&& sentinel_for<S1, I1>&& input_iterator<I2>&& sentinel_for<S2, I2>&&
+    asc_stl_lib_detail_requires(input_iterator<I1>&& sentinel_for<S1, I1>&& input_iterator<I2>&& sentinel_for<S2, I2>&&
             weakly_incrementable<O>&& copy_constructible<F>&&
                 indirectly_writable<O, indirect_result_t<F&, projected<I1, Proj1>, projected<I2, Proj2>>>)
     CANN_ASC_STL_API constexpr binary_transform_result<I1, I2, O> operator()(I1 first1, S1 last1, I2 first2, S2 last2,
@@ -84,8 +84,8 @@ struct __transform_fn {
         return {::asc::std::move(first1), ::asc::std::move(first2), ::asc::std::move(output)};
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class R1, class R2, class O, class F, class Proj1 = identity, class Proj2 = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class R1, class R2, class O, class F, class Proj1 = identity, class Proj2 = identity)
+    asc_stl_lib_detail_requires(
         input_range<R1>&& input_range<R2>&& weakly_incrementable<O>&& copy_constructible<F>&& indirectly_writable<O,
             indirect_result_t<F&, projected<iterator_t<R1>, Proj1>, projected<iterator_t<R2>, Proj2>>>)
     CANN_ASC_STL_API constexpr binary_transform_result<borrowed_iterator_t<R1>, borrowed_iterator_t<R2>, O> operator()(

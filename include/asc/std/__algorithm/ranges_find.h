@@ -42,10 +42,10 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace ranges {
 struct __find_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Iterator, class Sentinel, class T, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
+    asc_stl_lib_detail_template(class Iterator, class Sentinel, class T, class Projection = identity)
+    asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             indirect_binary_predicate<ranges::equal_to, projected<Iterator, Projection>, const T*>)
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr Iterator operator()(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Iterator operator()(
         Iterator first, Sentinel last, const T& value, Projection projection = {}) const
     {
         for (; first != last; ++first) {
@@ -56,10 +56,10 @@ struct __find_fn {
         return first;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range, class T, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_range<Range>&&
+    asc_stl_lib_detail_template(class Range, class T, class Projection = identity)
+    asc_stl_lib_detail_requires(input_range<Range>&&
             indirect_binary_predicate<ranges::equal_to, projected<iterator_t<Range>, Projection>, const T*>)
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
         Range&& range, const T& value, Projection projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), value,

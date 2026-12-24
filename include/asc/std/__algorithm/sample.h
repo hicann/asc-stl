@@ -143,7 +143,7 @@ CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _Populati
             __sample_detail::__has_random_access_traversal<_SampleIterator>,
         "SampleIterator must meet the requirements of RandomAccessIterator");
     using _CommonType = typename common_type<_Distance, _Difference>::type;
-    CANN_ASC_STL_DETAIL_ASSERT(!is_signed_v<_Distance> || __n >= 0, "sample: count must be nonnegative");
+    asc_stl_lib_detail_assert(!is_signed_v<_Distance> || __n >= 0, "sample: count must be nonnegative");
     return ::asc::std::__sample(__first, __last, __output_iter, _CommonType(__n), __g, _PopCategory());
 }
 

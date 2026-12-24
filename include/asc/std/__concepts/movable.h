@@ -38,7 +38,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T>
 concept movable = is_object_v<T> && move_constructible<T> && assignable_from<T&, T> && swappable<T>;
 #else

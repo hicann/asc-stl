@@ -31,7 +31,7 @@ CANN_ASC_STL_API constexpr asc::tensor_copy_descriptor<2> make_pair_descriptor(
     return asc::make_tensor_copy_descriptor(extents, strides, strides, pads, zeros);
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate(unsigned int maximum)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate(unsigned int maximum)
 {
     unsigned int failures = 0;
     const auto low_product = make_pair_descriptor(maximum, 0, maximum, 0);

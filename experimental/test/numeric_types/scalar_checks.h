@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef ASC_STL_NUMERIC_SCALAR_CHECKS_H
-#define ASC_STL_NUMERIC_SCALAR_CHECKS_H
+#ifndef asc_stl_lib_guard_experimental_test_numeric_types_scalar_checks_h
+#define asc_stl_lib_guard_experimental_test_numeric_types_scalar_checks_h
 #include <asc/numeric_types>
 
 namespace scalar_checks {

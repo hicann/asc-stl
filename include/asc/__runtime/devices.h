@@ -30,15 +30,15 @@
 #include <asc/std/cstdint>
 
 #if defined(INC_EXTERNAL_ACL_ACL_RT_H_)
-#define CANN_ASC_STL_DETAIL_HAS_ACL_DEVICE_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_device_runtime 1
 #elif defined(__has_include)
 #if __has_include(<acl/acl_rt.h>)
 #include <acl/acl_rt.h>
-#define CANN_ASC_STL_DETAIL_HAS_ACL_DEVICE_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_device_runtime 1
 #endif
 #endif
 
-#if !defined(CANN_ASC_STL_DETAIL_HAS_ACL_DEVICE_RUNTIME)
+#if !defined(asc_stl_lib_detail_has_acl_device_runtime)
 extern "C" int aclrtGetDeviceCount(asc::std::uint32_t*);
 extern "C" int aclrtGetDevice(int*);
 extern "C" int aclrtSetDevice(int);
@@ -112,7 +112,7 @@ inline bool set_current_device(device_ref device) noexcept
 }
 inline bool device_ref::properties(device_properties& output) const noexcept
 {
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_DEVICE_RUNTIME)
+#if defined(asc_stl_lib_detail_has_acl_device_runtime)
     constexpr aclrtDevAttr attrs[] = {ACL_DEV_ATTR_AICORE_CORE_NUM, ACL_DEV_ATTR_VECTOR_CORE_NUM,
         ACL_DEV_ATTR_WARP_SIZE, ACL_DEV_ATTR_MAX_THREADS_PER_BLOCK, ACL_DEV_ATTR_UBUF_PER_VECTOR_CORE,
         ACL_DEV_ATTR_TOTAL_GLOBAL_MEM_SIZE, ACL_DEV_ATTR_L2_CACHE_SIZE, ACL_DEV_ATTR_NPU_ARCH};
@@ -141,8 +141,8 @@ inline bool device_ref::properties(device_properties& output) const noexcept
 }
 }  // namespace asc
 
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_DEVICE_RUNTIME)
-#undef CANN_ASC_STL_DETAIL_HAS_ACL_DEVICE_RUNTIME
+#if defined(asc_stl_lib_detail_has_acl_device_runtime)
+#undef asc_stl_lib_detail_has_acl_device_runtime
 #endif
 
 #endif  // asc_stl_lib_guard_detail_runtime_devices_h

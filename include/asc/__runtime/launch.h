@@ -46,27 +46,27 @@ struct launch_state {
     unsigned int threads{};
 };
 
-// CANN_ASC_STL_USE_SIMT_LAUNCH is a build-time contract with no in-tree
+// asc_stl_lib_use_simt_launch is a build-time contract with no in-tree
 // default: the submit channel below (and the asc::launch/asc::parallel
 // surfaces gated by the same macro) exists only on __clang__ builds that
 // define it through the build command line. Giving the macro a defaulted
 // toolchain probe belongs in asc/__config so that every gated facade sees the
 // same value; that file is outside this header's ownership, so the dependency
 // is documented here instead.
-#if defined(__clang__) && defined(CANN_ASC_STL_USE_SIMT_LAUNCH)
+#if defined(__clang__) && defined(asc_stl_lib_use_simt_launch)
 // Coordinate-parameterized companion of the asc/launch parallel_operation_
 // kernel: instead of admitting only thread (0, 0, 0), every launched thread
 // executes the operation with its linear thread index and the total thread
 // count, so element-wise operations can visit their range grid-strided while
 // order-sensitive operations keep using the single-thread channel.
 template <class Operation>
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
 __global__ void parallel_elementwise_kernel(Operation operation)
 #else
 __vector__ __global__ __aicore__ void parallel_elementwise_kernel(Operation operation)
 #endif
 {
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
     operation(blockIdx.x * blockDim.x + threadIdx.x, gridDim.x * blockDim.x);
 #else
     if (block_idx != 0) {
@@ -93,7 +93,7 @@ CANN_ASC_STL_HOST_API execution_status submit_parallel_operation(
     if (!stream || state.blocks == 0 || state.threads == 0) {
         return execution_status{execution_errc::invalid_argument};
     }
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
     dim3 grid(state.blocks, 1, 1);
     dim3 block(state.threads, 1, 1);
     parallel_elementwise_kernel<Operation><<<grid, block, 0, stream.native_handle()>>>(operation);

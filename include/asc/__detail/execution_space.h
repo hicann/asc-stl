@@ -28,39 +28,39 @@
 // activate only in pure host compilers (GCC/Clang/MSVC).
 
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() 1
-#define CANN_ASC_STL_DETAIL_SIMT_COMPILATION() 1
-#define CANN_ASC_STL_DETAIL_SIMD_COMPILATION() 0
-#define CANN_ASC_STL_HOST
-#define CANN_ASC_STL_DEVICE __aicore__
-#define CANN_ASC_STL_HOST_DEVICE __aicore__
-#define CANN_ASC_STL_SIMT_DEVICE __aicore__
-#define CANN_ASC_STL_HOST_SIMT_DEVICE __aicore__
+#define asc_stl_lib_detail_device_compilation() 1
+#define asc_stl_lib_detail_simt_compilation() 1
+#define asc_stl_lib_detail_simd_compilation() 0
+#define asc_stl_lib_host
+#define asc_stl_lib_device __aicore__
+#define asc_stl_lib_host_device __aicore__
+#define asc_stl_lib_simt_device __aicore__
+#define asc_stl_lib_host_simt_device __aicore__
 #elif defined(__CCE__)
-#define CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() 1
-#define CANN_ASC_STL_DETAIL_SIMT_COMPILATION() 0
-#define CANN_ASC_STL_DETAIL_SIMD_COMPILATION() 1
-#define CANN_ASC_STL_HOST __host__
-#define CANN_ASC_STL_DEVICE __aicore__
-#define CANN_ASC_STL_HOST_DEVICE __host__ __aicore__
-#define CANN_ASC_STL_SIMT_DEVICE
-#define CANN_ASC_STL_HOST_SIMT_DEVICE __host__
+#define asc_stl_lib_detail_device_compilation() 1
+#define asc_stl_lib_detail_simt_compilation() 0
+#define asc_stl_lib_detail_simd_compilation() 1
+#define asc_stl_lib_host __host__
+#define asc_stl_lib_device __aicore__
+#define asc_stl_lib_host_device __host__ __aicore__
+#define asc_stl_lib_simt_device
+#define asc_stl_lib_host_simt_device __host__
 #else
-#define CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() 0
-#define CANN_ASC_STL_DETAIL_SIMT_COMPILATION() 0
-#define CANN_ASC_STL_DETAIL_SIMD_COMPILATION() 0
-#define CANN_ASC_STL_HOST
-#define CANN_ASC_STL_DEVICE
-#define CANN_ASC_STL_HOST_DEVICE
-#define CANN_ASC_STL_SIMT_DEVICE
-#define CANN_ASC_STL_HOST_SIMT_DEVICE
+#define asc_stl_lib_detail_device_compilation() 0
+#define asc_stl_lib_detail_simt_compilation() 0
+#define asc_stl_lib_detail_simd_compilation() 0
+#define asc_stl_lib_host
+#define asc_stl_lib_device
+#define asc_stl_lib_host_device
+#define asc_stl_lib_simt_device
+#define asc_stl_lib_host_simt_device
 #endif
 
 // Qualify a view's element type. Declare SIMT shared storage with __ubuf__ itself.
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
-#define ASC_SIMT_UBUF __ubuf__
+#if asc_stl_lib_detail_simd_compilation()
+#define asc_stl_lib_simt_ubuf __ubuf__
 #else
-#define ASC_SIMT_UBUF
+#define asc_stl_lib_simt_ubuf
 #endif
 
 #endif  // asc_stl_lib_guard_detail_execution_space_h

@@ -120,7 +120,7 @@ struct __classic_algorithm_iterator_operations {
     // ADL branch of the ranges CPO fails to instantiate (observed error: no
     // matching function for call to object), so it falls back to classic
     // iter_swap (i.e. swap(*a, *b)).
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     template <class Iterator1, class Iterator2>
     CANN_ASC_STL_API static constexpr void iter_swap(Iterator1 left, Iterator2 right) noexcept(
         noexcept(::asc::std::iter_swap(left, right)))

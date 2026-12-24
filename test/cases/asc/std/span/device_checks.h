@@ -22,8 +22,8 @@
 #include <asc/std/type_traits>
 
 namespace asc_stl_test_span {
-using UbFloatView = asc::std::span<ASC_SIMT_UBUF float>;
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+using UbFloatView = asc::std::span<asc_stl_lib_simt_ubuf float>;
+#if asc_stl_lib_detail_simd_compilation()
 static_assert(asc::std::is_same_v<UbFloatView::pointer, __ubuf__ float*>);
 #if defined(__NPU_ARCH__)
 static_assert(!asc::std::is_constructible_v<UbFloatView, __gm__ float*, unsigned>);

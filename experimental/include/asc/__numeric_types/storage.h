@@ -19,11 +19,11 @@
 
 #include <asc/__config>
 
-#if defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_GCC)
+#if defined(asc_stl_lib_detail_implicit_system_header_gcc)
 #pragma GCC system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_CLANG)
+#elif defined(asc_stl_lib_detail_implicit_system_header_clang)
 #pragma clang system_header
-#elif defined(CANN_ASC_STL_DETAIL_IMPLICIT_SYSTEM_HEADER_MSVC)
+#elif defined(asc_stl_lib_detail_implicit_system_header_msvc)
 #pragma system_header
 #endif
 
@@ -52,7 +52,7 @@ namespace detail {
 
 struct encoding_access {
     template <class T, class Bits>
-    CANN_ASC_STL_HOST_DEVICE static constexpr T make(Bits bits) noexcept
+    asc_stl_lib_host_device static constexpr T make(Bits bits) noexcept
     {
         T value{};
         value.encoding_ = bits;
@@ -60,7 +60,7 @@ struct encoding_access {
     }
 
     template <class T>
-    CANN_ASC_STL_HOST_DEVICE static constexpr auto get(T value) noexcept
+    asc_stl_lib_host_device static constexpr auto get(T value) noexcept
     {
         return value.encoding_;
     }

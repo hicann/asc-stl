@@ -33,7 +33,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class InputIterator1, class InputIterator2, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T inner_product(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T inner_product(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, T init)
 {
     for (; first1 != last1; ++first1, (void)++first2) {
@@ -43,7 +43,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T inner_product(
 }
 
 template <class InputIterator1, class InputIterator2, class T, class BinaryOperation1, class BinaryOperation2>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T inner_product(InputIterator1 first1, InputIterator1 last1,
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T inner_product(InputIterator1 first1, InputIterator1 last1,
     InputIterator2 first2, T init, BinaryOperation1 binary_op1, BinaryOperation2 binary_op2)
 {
     for (; first1 != last1; ++first1, (void)++first2) {

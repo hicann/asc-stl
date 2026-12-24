@@ -194,11 +194,11 @@ static_assert(asc::std::is_same_v<decltype(asc::std::ranges::begin(asc::std::dec
 static_assert(asc::std::is_same_v<decltype(asc::std::ranges::ssize(asc::std::declval<small_size_range&>())),
     asc::std::ptrdiff_t>);
 static_assert(asc::std::is_same_v<asc::std::ranges::views::all_t<plain_view&>, plain_view>);
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 static_assert(asc::std::ranges::viewable_range<owned_nonview_range>);
 #endif
-static_assert(CANN_ASC_STL_DETAIL_AUTO_CAST(7) == 7);
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+static_assert(asc_stl_lib_detail_auto_cast(7) == 7);
+#if asc_stl_lib_detail_has_concepts()
 static_assert(asc::std::input_or_output_iterator<int*>);
 static_assert(asc::std::random_access_iterator<int*>);
 static_assert(asc::std::contiguous_iterator<int*>);
@@ -253,7 +253,7 @@ CANN_ASC_STL_API int evaluate_runtime() noexcept
     auto* value = asc::std::construct_at(reinterpret_cast<lifetime_probe*>(storage), 23);
     const bool constructed = value->value == 23;
     asc::std::destroy_at(value);
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     const auto trig = asc::std::__sincos(0.0F);
     const bool trigonometry = trig.sin == 0.0F && trig.cos == 1.0F;
 #else

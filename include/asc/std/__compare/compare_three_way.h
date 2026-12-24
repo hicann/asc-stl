@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_floating_point.h>
 #include <asc/std/__type_traits/remove_cvref.h>
 
-#if CANN_ASC_STL_DETAIL_HAS_THREE_WAY_COMPARISON() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_three_way_comparison() && !asc_stl_lib_detail_device_compilation()
 #if __has_include(<compare>)
 #include <compare>
 #endif
@@ -45,12 +45,12 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // exposed only in C++20-or-newer modes, matching the conditional exposure
 // rule for language-only facilities. C++17 parses the header without the
 // callable surface.
-#if CANN_ASC_STL_DETAIL_HAS_THREE_WAY_COMPARISON()
+#if asc_stl_lib_detail_has_three_way_comparison()
 struct compare_three_way {
     template <class T, class U>
     CANN_ASC_STL_API constexpr auto operator()(T&& left, U&& right) const
     {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || !defined(__cpp_lib_three_way_comparison)
+#if asc_stl_lib_detail_device_compilation() || !defined(__cpp_lib_three_way_comparison)
         // Built-in <=> requires the native standard library's comparison categories.
         // The device library supplies its own categories for arithmetic operands.
         if constexpr (is_arithmetic_v<remove_cvref_t<T>> && is_arithmetic_v<remove_cvref_t<U>>) {

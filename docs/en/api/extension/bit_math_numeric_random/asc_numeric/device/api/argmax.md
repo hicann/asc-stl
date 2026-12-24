@@ -14,7 +14,7 @@ Header `<asc/numeric>`. Put `experimental/include` before `include` to select th
 
 ```cpp
 template <class T, class Input, class Output>
-__aicore__ execution_status argmax(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+__aicore__ execution_status argmax(Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## Parameters

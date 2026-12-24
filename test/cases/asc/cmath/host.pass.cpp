@@ -158,7 +158,7 @@ static int check_precondition(const char* name)
     float output = 0;
     if (name[0] == 'v')
         return asc::integer_pow(3, 4) == 81 && asc::ceil_div(largest, 1) == largest ? 0 : 1;
-    if (!CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED)
+    if (!asc_stl_lib_detail_assertions_enabled)
         return 2;
     switch (name[0]) {
         case 'd':

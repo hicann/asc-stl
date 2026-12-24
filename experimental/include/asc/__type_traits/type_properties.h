@@ -60,7 +60,7 @@ inline constexpr bool native_extended_float = false;
 template <class T>
 inline constexpr bool native_packed = false;
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
 template <>
 inline constexpr bool native_low_precision<::half> = true;
 template <>
@@ -82,7 +82,7 @@ inline constexpr bool native_low_precision<::hifloat8_t> = true;
 template <>
 inline constexpr bool native_extended_float<::hifloat8_t> = true;
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 // These types are exposed by the SIMD C API.
 template <>
 inline constexpr bool native_low_precision<::float8_e8m0_t> = true;
@@ -104,15 +104,15 @@ inline constexpr bool native_packed<::int4x2_t> = true;
 template <class T>
 inline constexpr bool additional_floating_point = false;
 
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#if asc_stl_lib_detail_has_float128()
 template <>
 inline constexpr bool additional_floating_point<__float128> = true;
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && !defined(__NPU_ARCH__)
+#if asc_stl_lib_detail_simd_compilation() && !defined(__NPU_ARCH__)
 template <>
 inline constexpr bool additional_floating_point<::half> = true;
-#elif CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#elif asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
 template <>
 inline constexpr bool additional_floating_point<::float8_e8m0_t> = true;
 #endif

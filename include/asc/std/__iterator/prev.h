@@ -41,7 +41,7 @@ template <class InputIterator>
 CANN_ASC_STL_API constexpr InputIterator prev(
     InputIterator value, typename iterator_traits<InputIterator>::difference_type count = 1)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(count <= 0 || __advance_detail::__has_bidirectional_traversal<InputIterator>,
+    asc_stl_lib_detail_assert(count <= 0 || __advance_detail::__has_bidirectional_traversal<InputIterator>,
         "Attempt to prev(it, +n) on a non-bidirectional iterator");
 
     ::asc::std::advance(value, -count);
@@ -59,21 +59,21 @@ namespace ranges {
 namespace __prev {
 struct __fn {
     template <class _Ip, enable_if_t<bidirectional_iterator<_Ip>, int> = 0>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Ip operator()(_Ip __x) const
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Ip operator()(_Ip __x) const
     {
         --__x;
         return __x;
     }
 
     template <class _Ip, enable_if_t<bidirectional_iterator<_Ip>, int> = 0>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Ip operator()(_Ip __x, iter_difference_t<_Ip> __n) const
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Ip operator()(_Ip __x, iter_difference_t<_Ip> __n) const
     {
         ::asc::std::ranges::__advance_cpo{}(__x, -__n);
         return __x;
     }
 
     template <class _Ip, enable_if_t<bidirectional_iterator<_Ip>, int> = 0>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Ip operator()(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Ip operator()(
         _Ip __x, iter_difference_t<_Ip> __n, _Ip __bound_iter) const
     {
         ::asc::std::ranges::__advance_cpo{}(__x, -__n, __bound_iter);

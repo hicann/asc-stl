@@ -41,8 +41,8 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#ifndef CANN_ASC_STL_DETAIL_ITER_SWAP_DEFINED
-#define CANN_ASC_STL_DETAIL_ITER_SWAP_DEFINED
+#ifndef asc_stl_lib_detail_iter_swap_defined
+#define asc_stl_lib_detail_iter_swap_defined
 template <class ForwardIterator1, class ForwardIterator2>
 CANN_ASC_STL_API constexpr auto iter_swap(ForwardIterator1 left, ForwardIterator2 right) noexcept(
     noexcept(swap(*left, *right))) -> decltype(void(swap(*left, *right)))

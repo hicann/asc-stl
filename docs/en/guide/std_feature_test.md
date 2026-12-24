@@ -7,7 +7,7 @@ These object-like macros support preprocessing and revision thresholds. Unsuppor
 features are undefined rather than defined as zero.
 
 `asc_stl_lib_has_*` remains a 0/1 query for selected interface subsets, without a
-full-feature conformance claim. `CANN_ASC_STL_DETAIL_*` is private implementation
+full-feature conformance claim. `asc_stl_lib_detail_*` is private implementation
 vocabulary. Product release and extension information remains in `<asc/version>`;
 release dates are not standard feature revision values.
 

@@ -44,7 +44,7 @@ struct native_pointer_space : asc::std::integral_constant<native_memory_space, n
 // The mixed frontend retains address spaces in both its control code and SIMT
 // VFs. In pure SIMT, these spellings are declaration attributes, not type
 // qualifiers; defining these specializations there would redefine T* twice.
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
     defined(__BISHENG_CCEC__) && __clang_major__ == 15
 template <class T>
 struct native_pointer_space<__gm__ T*> : asc::std::integral_constant<native_memory_space, native_memory_space::global> {

@@ -44,7 +44,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // static_assert is reached before make_unsigned<bool> substitution drops
 // the candidate from the overload set.
 template <class T, enable_if_t<is_integral<T>::value, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto __uabs(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __uabs(T value) noexcept
 {
     static_assert(!is_same<T, bool>::value, "__uabs is not defined for bool");
     using unsigned_type = make_unsigned_t<T>;

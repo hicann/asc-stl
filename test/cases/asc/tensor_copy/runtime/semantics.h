@@ -55,7 +55,7 @@
 
 namespace asc_stl_w08_runtime {
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 // The result buffer reserves words [128, 480) for scratch. Word 480 starts
 // the per-group results. Out-of-line allocator calls need their state in GM.
 constexpr unsigned int scratch_word = 128;
@@ -74,12 +74,12 @@ struct simt_scratch {
 static_assert(sizeof(simt_scratch) <= (first_group_word - scratch_word) * sizeof(unsigned int));
 #endif
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 template <class ResultPointer>
 CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena, ResultPointer result);
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 template <class ResultPointer, class InputPointer>
 CANN_ASC_STL_DEVICE_API void evaluate_simd(ResultPointer result, InputPointer input)
 {
@@ -136,7 +136,7 @@ CANN_ASC_STL_DEVICE_API void evaluate_simd(ResultPointer result, InputPointer in
 }
 #endif
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 struct mutex_probe {
     bool locked = false;
     CANN_ASC_STL_API void lock()
@@ -358,11 +358,11 @@ CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena
     failures += !asc_stl_functional_properties::evaluate(descriptor_maximum);
     failures += !asc_stl_pair_piecewise_test::evaluate(static_cast<int>(descriptor_maximum & 7U));
     failures += asc_stl_w09_w10_test::evaluate_extension_mdspan() != 0;
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
     failures += asc_stl_w11_w12_test::evaluate(result) != 0;
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     auto& node_state = reinterpret_cast<simt_scratch*>(result + scratch_word)->nodes;
     using node_allocator = asc_stl_b028_test::arena_allocator<int>;
     asc::std::forward_list<int, node_allocator> forward{node_allocator(&node_state)};
@@ -388,7 +388,7 @@ CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena
 
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class ResultPointer>
 CANN_ASC_STL_SIMT_API void evaluate_simt(ResultPointer result, unsigned int thread_count)
 {

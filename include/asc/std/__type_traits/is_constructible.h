@@ -45,7 +45,7 @@ namespace __is_construct {
 struct __nat {};
 }  // namespace __is_construct
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_constructible)
+#if asc_stl_lib_detail_has_builtin(__is_constructible)
 
 template <class Tp, class... Args>
 struct is_constructible : integral_constant<bool, __is_constructible(Tp, Args...)> {};

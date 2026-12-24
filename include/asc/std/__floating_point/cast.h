@@ -55,18 +55,20 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
+template <class To, class From>
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast(From value) noexcept;
+
 namespace __detail {
 
 // Exact BF16 expansion and round-to-nearest-even binary32 narrowing. These
 // helpers use no BF16 scalar conversion instructions. Narrowing quiets NaNs,
 // preserves their sign and retained payload bits, and never maps a NaN to Inf.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST float __bf16_decode(
-    uint16_t bits) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast float __bf16_decode(uint16_t bits) noexcept
 {
     return ::asc::std::bit_cast<float>(static_cast<uint32_t>(bits) << 16);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST uint16_t __bf16_encode(
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast uint16_t __bf16_encode(
     float value) noexcept
 {
     const uint32_t bits = ::asc::std::bit_cast<uint32_t>(value);
@@ -86,7 +88,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST u
 // ebits/mbits are the fp8 format's field widths; fn_no_inf selects the e4m3
 // no-Inf variant (exponent all ones with the largest mantissa -> NaN, otherwise
 // the largest finite value on the 448 scale).
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST float __fp8_decode(
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast float __fp8_decode(
     unsigned char bits, int ebits, int mbits, bool fn_no_inf) noexcept
 {
     const unsigned int sign = (static_cast<unsigned int>(bits) >> (ebits + mbits)) & 1u;
@@ -138,81 +140,12 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST f
         out | (static_cast<unsigned int>(float_exponent) << 23) | (mant << (23 - mbits)));
 }
 
-// float -> fp8 bit pattern (RN-even; NOSAT semantics). constexpr when bit_cast is constexpr.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST unsigned char __fp8_encode(
-    float value, int ebits, int mbits, bool fn_no_inf) noexcept
+// Round the significand to a subnormal step, including carry into the first normal binade.
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned char __fp8_subnormal(
+    unsigned int sign_field, unsigned int float_mant, int shift_div, int mbits) noexcept
 {
-    const unsigned int float_bits = ::asc::std::bit_cast<unsigned int>(value);
-    const unsigned int sign = (float_bits >> 31) & 1u;
-    const unsigned int float_abs = float_bits & 0x7fffffffu;
-    const int bias = (1 << (ebits - 1)) - 1;
-
-    if (float_abs > 0x7f800000u) {
-        // NaN: quieted (mantissa set to the smallest nonzero value)
-        return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits) | 1u);
-    }
-    if (float_abs == 0x7f800000u) {
-        // Inf: the e4m3 variant has no Inf -> NaN; other formats keep Inf
-        if (fn_no_inf) {
-            return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits) | 1u);
-        }
-        return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits));
-    }
-    if (float_abs == 0u) {
-        return static_cast<unsigned char>(sign << (ebits + mbits));
-    }
-
-    const int float_exp = static_cast<int>((float_abs >> 23) & 0xffu);
-    const unsigned int float_mant = float_abs & 0x7fffffu;
-    int etarget = float_exp - 127 + bias;  // target exponent (before any mantissa carry)
-
-    // Overflow ceiling: in the e4m3 variant E=15 with M<=6 is still the largest
-    // finite binade (the 448 scale), only M==7 is NaN; in the other formats an
-    // all-ones E field is reserved for Inf/NaN.
-    const int emax_field = (1 << ebits) - 1 - (fn_no_inf ? 0 : 1);
-    if (etarget > emax_field) {
-        if (fn_no_inf) {
-            return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits) | 1u);
-        }
-        return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits));
-    }
-
-    if (etarget >= 1) {
-        // Normal range: round the significand (with the implicit leading bit)
-        // RN-even to mbits+1 bits; the implicit bit goes to the exponent, and
-        // the mantissa field = the low mbits
-        const unsigned int full = (float_mant | 0x800000u) >> (23 - mbits);  // truncated, implicit leading 1 included
-        const unsigned int rest = float_mant & ((1u << (23 - mbits)) - 1u);
-        const unsigned int half = 1u << (23 - mbits - 1);
-        unsigned int rounded = full;
-        if (rest > half || (rest == half && (full & 1u))) {
-            ++rounded;  // the carry may push this to mbits+2 bits -> exponent +1
-        }
-        if (rounded >= (1u << (mbits + 1))) {
-            rounded = 1u << mbits;  // rounding carry crossed the top bit: the implicit bit shifts right
-            ++etarget;
-            if (etarget > emax_field) {
-                if (fn_no_inf) {
-                    return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits) | 1u);
-                }
-                return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits));
-            }
-        }
-        // e4m3 variant with E=15 and M==7 -> NaN (above 448, or filled in by rounding)
-        if (fn_no_inf && etarget == (1 << ebits) - 1 && rounded == (1u << mbits) - 1u) {
-            return static_cast<unsigned char>((sign << (ebits + mbits)) | (((1u << ebits) - 1u) << mbits) | 1u);
-        }
-        return static_cast<unsigned char>((sign << (ebits + mbits)) | (static_cast<unsigned int>(etarget) << mbits) |
-            (rounded & ((1u << mbits) - 1u)));
-    }
-
-    // Subnormal/underflow region: exponent field 0, implicit bit 0. The target
-    // step size = 2^(1-bias-mbits), and |v| measured in steps = (0x800000|mant)
-    // divided by 2^(23-e_eff+1-bias-mbits).
-    const int e_eff = float_exp - 127;                    // true exponent (< 1-bias)
-    const int shift_div = 23 - e_eff + 1 - bias - mbits;  // divisor shift (>0: right shift)
     if (shift_div >= 24) {
-        return static_cast<unsigned char>(sign << (ebits + mbits));  // deep underflow -> ±0
+        return static_cast<unsigned char>(sign_field);  // deep underflow -> ±0
     }
     const unsigned int significand = 0x800000u | float_mant;
     unsigned int steps = significand >> shift_div;
@@ -227,13 +160,80 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST u
     }
     if (steps >= (1u << mbits)) {
         // the step-count carry lands exactly on the smallest normal
-        return static_cast<unsigned char>((sign << (ebits + mbits)) | (1u << mbits));
+        return static_cast<unsigned char>(sign_field | (1u << mbits));
     }
-    return static_cast<unsigned char>((sign << (ebits + mbits)) | steps);
+    return static_cast<unsigned char>(sign_field | steps);
+}
+
+// Round the normal significand, including the implicit leading bit.
+// Leave the carry intact for the exponent adjustment in the encoder.
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned int __fp8_round_significand(
+    unsigned int float_mant, int mbits) noexcept
+{
+    const unsigned int full = (float_mant | 0x800000u) >> (23 - mbits);  // truncated, implicit leading 1 included
+    const unsigned int rest = float_mant & ((1u << (23 - mbits)) - 1u);
+    const unsigned int half = 1u << (23 - mbits - 1);
+    unsigned int rounded = full;
+    if (rest > half || (rest == half && (full & 1u))) {
+        ++rounded;  // the carry may push this to mbits+2 bits -> exponent +1
+    }
+    return rounded;
+}
+
+// float -> fp8 bit pattern (RN-even; NOSAT semantics). constexpr when bit_cast is constexpr.
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned char __fp8_encode(
+    float value, int ebits, int mbits, bool fn_no_inf) noexcept
+{
+    const unsigned int float_bits = ::asc::std::bit_cast<unsigned int>(value);
+    const unsigned int sign = (float_bits >> 31) & 1u;
+    const unsigned int float_abs = float_bits & 0x7fffffffu;
+    const int bias = (1 << (ebits - 1)) - 1;
+
+    const unsigned int sign_field = sign << (ebits + mbits);
+    const unsigned int special = sign_field | (((1u << ebits) - 1u) << mbits);
+    const auto nan_code = static_cast<unsigned char>(special | 1u);
+    const auto overflow_code = fn_no_inf ? nan_code : static_cast<unsigned char>(special);
+    if (float_abs > 0x7f800000u) {
+        return nan_code;
+    }
+    if (float_abs == 0x7f800000u) {
+        return overflow_code;
+    }
+    if (float_abs == 0u) {
+        return static_cast<unsigned char>(sign_field);
+    }
+
+    const int float_exp = static_cast<int>((float_abs >> 23) & 0xffu);
+    const unsigned int float_mant = float_abs & 0x7fffffu;
+    int etarget = float_exp - 127 + bias;
+    // E4M3 has no infinity. Only the last mantissa in the top binade denotes NaN.
+    const int emax_field = (1 << ebits) - 1 - (fn_no_inf ? 0 : 1);
+    if (etarget > emax_field) {
+        return overflow_code;
+    }
+    if (etarget < 1) {
+        const int shift_div = 23 - (float_exp - 127) + 1 - bias - mbits;
+        return __fp8_subnormal(sign_field, float_mant, shift_div, mbits);
+    }
+
+    unsigned int rounded = __fp8_round_significand(float_mant, mbits);
+    if (rounded >= (1u << (mbits + 1))) {
+        rounded = 1u << mbits;  // rounding carry crossed the top bit: the implicit bit shifts right
+        ++etarget;
+        if (etarget > emax_field) {
+            return overflow_code;
+        }
+    }
+    // e4m3 variant with E=15 and M==7 -> NaN (above 448, or filled in by rounding)
+    if (fn_no_inf && etarget == (1 << ebits) - 1 && rounded == (1u << mbits) - 1u) {
+        return nan_code;
+    }
+    return static_cast<unsigned char>(
+        sign_field | (static_cast<unsigned int>(etarget) << mbits) | (rounded & ((1u << mbits) - 1u)));
 }
 
 // e8m0 encoding (exponent-only format, truncation semantics): value -> 2^(floor(log2|v|)).
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST unsigned char __e8m0_encode(
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned char __e8m0_encode(
     float value) noexcept
 {
     const unsigned int float_bits = ::asc::std::bit_cast<unsigned int>(value);
@@ -259,7 +259,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST u
 
 // Exponent-only E8M0 has finite values 2^(field-127), including field zero.
 // Its minimum 2^-127 is a binary32 subnormal, not a numerical zero.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST float __e8m0_decode(
+asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast float __e8m0_decode(
     unsigned char field) noexcept
 {
     const unsigned int bits =
@@ -267,10 +267,43 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST f
     return ::asc::std::bit_cast<float>(bits);
 }
 
+template <class To, class From>
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast_destination(From value) noexcept
+{
+    // Conversions to the float pivot need no further format dispatch.
+    if constexpr (is_same_v<To, float> && __is_fp_v<From>) {
+        return static_cast<float>(value);
+    }
+#if asc_stl_lib_detail_has_fp8_e4m3()
+    else if constexpr (__fp_format_of_v<To> == __fp_format::__fp8_e4m3) {
+        return __fp_from_storage<To>(
+            ::asc::std::__detail::__fp8_encode(::asc::std::__fp_cast<float>(value), 4, 3, true));
+    }
+#endif  // asc_stl_lib_detail_has_fp8_e4m3()
+#if asc_stl_lib_detail_has_fp8_e5m2()
+    else if constexpr (__fp_format_of_v<To> == __fp_format::__fp8_e5m2) {
+        return __fp_from_storage<To>(
+            ::asc::std::__detail::__fp8_encode(::asc::std::__fp_cast<float>(value), 5, 2, false));
+    }
+#endif  // asc_stl_lib_detail_has_fp8_e5m2()
+#if asc_stl_lib_detail_has_fp8_e8m0()
+    else if constexpr (__fp_format_of_v<To> == __fp_format::__fp8_e8m0) {
+        return __fp_from_storage<To>(::asc::std::__detail::__e8m0_encode(::asc::std::__fp_cast<float>(value)));
+    }
+#endif  // asc_stl_lib_detail_has_fp8_e8m0()
+    else if constexpr (is_same_v<From, float>) {
+        // float -> half/bfloat16_t/long double: native conversion in the remaining supported modes
+        return static_cast<To>(value);
+    } else {
+        // Relay the remaining cross-format conversions through float.
+        return ::asc::std::__fp_cast<To>(static_cast<float>(value));
+    }
+}
+
 }  // namespace __detail
 
 template <class To, class From>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr To __fp_cast(From value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast(From value) noexcept
 {
     if constexpr (is_same_v<To, From>) {
         return value;
@@ -280,52 +313,30 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr To __fp_cast(From value) noexc
         // same format: storage bits pass through (__asc_fp wrapper vs CCE native scalar)
         return __fp_from_storage<To>(__fp_get_storage(value));
     }
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
     else if constexpr (__fp_format_of_v<From> == __fp_format::__bfloat16) {
         return ::asc::std::__fp_cast<To>(::asc::std::__detail::__bf16_decode(__fp_get_storage(value)));
     } else if constexpr (__fp_format_of_v<To> == __fp_format::__bfloat16) {
         return __fp_from_storage<To>(::asc::std::__detail::__bf16_encode(::asc::std::__fp_cast<float>(value)));
     }
-#endif  // CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#endif  // asc_stl_lib_detail_simd_compilation()
+#if asc_stl_lib_detail_has_fp8_e4m3()
     else if constexpr (__fp_format_of_v<From> == __fp_format::__fp8_e4m3) {
         return ::asc::std::__fp_cast<To>(::asc::std::__detail::__fp8_decode(__fp_get_storage(value), 4, 3, true));
     }
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#endif  // asc_stl_lib_detail_has_fp8_e4m3()
+#if asc_stl_lib_detail_has_fp8_e5m2()
     else if constexpr (__fp_format_of_v<From> == __fp_format::__fp8_e5m2) {
         return ::asc::std::__fp_cast<To>(::asc::std::__detail::__fp8_decode(__fp_get_storage(value), 5, 2, false));
     }
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#endif  // asc_stl_lib_detail_has_fp8_e5m2()
+#if asc_stl_lib_detail_has_fp8_e8m0()
     else if constexpr (__fp_format_of_v<From> == __fp_format::__fp8_e8m0) {
         return ::asc::std::__fp_cast<To>(::asc::std::__detail::__e8m0_decode(__fp_get_storage(value)));
     }
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
-    else if constexpr (__fp_format_of_v<To> == __fp_format::__fp8_e4m3) {
-        return __fp_from_storage<To>(
-            ::asc::std::__detail::__fp8_encode(::asc::std::__fp_cast<float>(value), 4, 3, true));
-    }
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
-    else if constexpr (__fp_format_of_v<To> == __fp_format::__fp8_e5m2) {
-        return __fp_from_storage<To>(
-            ::asc::std::__detail::__fp8_encode(::asc::std::__fp_cast<float>(value), 5, 2, false));
-    }
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
-    else if constexpr (__fp_format_of_v<To> == __fp_format::__fp8_e8m0) {
-        return __fp_from_storage<To>(::asc::std::__detail::__e8m0_encode(::asc::std::__fp_cast<float>(value)));
-    }
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
-    else if constexpr (is_same_v<From, float>) {
-        // float -> half/bfloat16_t/long double: native conversion in the remaining supported modes
-        return static_cast<To>(value);
-    } else if constexpr (__is_fp_v<From> && __is_fp_v<To>) {
-        // remaining cross-format conversions of double/long double/half/bfloat16_t:
-        // relayed through float as the pivot
-        return ::asc::std::__fp_cast<To>(static_cast<float>(value));
+#endif  // asc_stl_lib_detail_has_fp8_e8m0()
+    else if constexpr (is_same_v<From, float> || (__is_fp_v<From> && __is_fp_v<To>)) {
+        return ::asc::std::__detail::__fp_cast_destination<To>(value);
     } else {
         static_assert(__always_false_v<To>, "Unsupported floating point conversion");
     }

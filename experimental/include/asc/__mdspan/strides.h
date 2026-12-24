@@ -197,7 +197,7 @@ public:
         return true;
     }
 
-#if CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#if asc_stl_lib_detail_std_ver <= 2017
     template <class Other, asc::std::ptrdiff_t... R>
     asc_stl_lib_experimental_host_device friend constexpr bool operator!=(
         const strides& left, const asc::strides<Other, R...>& right) noexcept

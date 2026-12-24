@@ -46,14 +46,14 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-#define CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API CANN_ASC_STL_HOST_API
+#if asc_stl_lib_detail_simt_compilation()
+#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_HOST_API
 #else
-#define CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API CANN_ASC_STL_API
+#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_API
 #endif
 
 template <class BidirectionalIterator, class Compare>
-CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void inplace_merge(
+asc_stl_lib_detail_stable_algorithm_api constexpr void inplace_merge(
     BidirectionalIterator first, BidirectionalIterator middle, BidirectionalIterator last, Compare compare)
 {
     // Rotate each out-of-order right element into the first range. Equal left
@@ -72,7 +72,7 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void inplace_merge(
 }
 
 template <class BidirectionalIterator>
-CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void inplace_merge(
+asc_stl_lib_detail_stable_algorithm_api constexpr void inplace_merge(
     BidirectionalIterator first, BidirectionalIterator middle, BidirectionalIterator last)
 {
     ::asc::std::inplace_merge(first, middle, last, __less{});
@@ -80,6 +80,6 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void inplace_merge(
 
 CANN_ASC_STL_END_NAMESPACE
 
-#undef CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API
+#undef asc_stl_lib_detail_stable_algorithm_api
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_inplace_merge_h

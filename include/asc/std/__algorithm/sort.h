@@ -303,7 +303,7 @@ CANN_ASC_STL_API constexpr void __insertion_sort_unguarded(
             do {
                 *__j = _Ops::iter_move(__k);
                 __j = __k;
-                CANN_ASC_STL_DETAIL_ASSERT(__k != __leftmost,
+                asc_stl_lib_detail_assert(__k != __leftmost,
                     "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
             } while (__comp(__t, *--__k));  // no bounds check needed due to the assumption above
             *__j = ::asc::std::move(__t);
@@ -507,7 +507,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __bitse
     using _Ops = _AlgPolicy;
     using value_type = typename iterator_traits<_RandomAccessIterator>::value_type;
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
-    CANN_ASC_STL_DETAIL_ASSERT(__last - __first >= difference_type(3), "");
+    asc_stl_lib_detail_assert(__last - __first >= difference_type(3), "");
     const _RandomAccessIterator __begin = __first;  // used only for bounds checks, never moved
     const _RandomAccessIterator __end = __last;
     (void)__end;
@@ -519,7 +519,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __bitse
         // search needs no guard.
         do {
             ++__first;
-            CANN_ASC_STL_DETAIL_ASSERT(__first != __end,
+            asc_stl_lib_detail_assert(__first != __end,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
         } while (!__comp(__pivot, *__first));
     } else {
@@ -531,7 +531,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __bitse
         // __introsort always takes a three-value sample before calling this
         // function, so this search is guaranteed a guard.
         do {
-            CANN_ASC_STL_DETAIL_ASSERT(__last != __begin,
+            asc_stl_lib_detail_assert(__last != __begin,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
             --__last;
         } while (__comp(__pivot, *__last));
@@ -594,7 +594,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __parti
     using _Ops = _AlgPolicy;
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
     using value_type = typename iterator_traits<_RandomAccessIterator>::value_type;
-    CANN_ASC_STL_DETAIL_ASSERT(__last - __first >= difference_type(3), "");
+    asc_stl_lib_detail_assert(__last - __first >= difference_type(3), "");
     const _RandomAccessIterator __begin = __first;  // used only for bounds checks, never moved
     const _RandomAccessIterator __end = __last;
     (void)__end;
@@ -604,7 +604,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __parti
     // guaranteed a guard.
     do {
         ++__first;
-        CANN_ASC_STL_DETAIL_ASSERT(__first != __end,
+        asc_stl_lib_detail_assert(__first != __end,
             "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
     } while (__comp(*__first, __pivot));
 
@@ -615,7 +615,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __parti
     } else {
         // Has a guard.
         do {
-            CANN_ASC_STL_DETAIL_ASSERT(__last != __begin,
+            asc_stl_lib_detail_assert(__last != __begin,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
             --__last;
         } while (!__comp(*__last, __pivot));
@@ -631,11 +631,11 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __parti
         _Ops::iter_swap(__first, __last);
         do {
             ++__first;
-            CANN_ASC_STL_DETAIL_ASSERT(__first != __end,
+            asc_stl_lib_detail_assert(__first != __end,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
         } while (__comp(*__first, __pivot));
         do {
-            CANN_ASC_STL_DETAIL_ASSERT(__last != __begin,
+            asc_stl_lib_detail_assert(__last != __begin,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
             --__last;
         } while (!__comp(*__last, __pivot));
@@ -666,7 +666,7 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __partition_with_equals_on_left
         // Has a guard.
         do {
             ++__first;
-            CANN_ASC_STL_DETAIL_ASSERT(__first != __end,
+            asc_stl_lib_detail_assert(__first != __end,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
         } while (!__comp(__pivot, *__first));
     } else {
@@ -678,7 +678,7 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __partition_with_equals_on_left
         // __introsort always takes a three-value sample before calling, so this
         // search is guaranteed a guard.
         do {
-            CANN_ASC_STL_DETAIL_ASSERT(__last != __begin,
+            asc_stl_lib_detail_assert(__last != __begin,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
             --__last;
         } while (__comp(__pivot, *__last));
@@ -687,11 +687,11 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __partition_with_equals_on_left
         _Ops::iter_swap(__first, __last);
         do {
             ++__first;
-            CANN_ASC_STL_DETAIL_ASSERT(__first != __end,
+            asc_stl_lib_detail_assert(__first != __end,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
         } while (!__comp(__pivot, *__first));
         do {
-            CANN_ASC_STL_DETAIL_ASSERT(__last != __begin,
+            asc_stl_lib_detail_assert(__last != __begin,
                 "Would read out of bounds, does your comparator satisfy the strict-weak ordering requirement?");
             --__last;
         } while (__comp(__pivot, *__last));
@@ -901,7 +901,7 @@ CANN_ASC_STL_API constexpr void __sort_impl(_RandomAccessIterator __first, _Rand
     }
 }
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 template <class RandomAccessIterator, class Difference, class Compare>
 CANN_ASC_STL_API constexpr void __sort_sift_down(
     RandomAccessIterator first, Difference parent, Difference count, Compare& compare)
@@ -923,8 +923,8 @@ CANN_ASC_STL_API constexpr void __sort_sift_down(
 template <class RandomAccessIterator, class Compare>
 CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIterator last, Compare compare)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(last - first >= 0, "sort: invalid range");
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+    asc_stl_lib_detail_assert(last - first >= 0, "sort: invalid range");
+#if asc_stl_lib_detail_device_compilation()
     // Recursive calls are forbidden on the AI Core: the device side uses an
     // iterative in-place heapsort (no allocation, no recursion, preserving the
     // O(N log N) comparison bound); the host side takes the introsort fast
@@ -934,7 +934,7 @@ CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIte
     if (count < 2) {
         return;
     }
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     // BiSheng can generate misaligned UB accesses when it unrolls these
     // heap loops over naturally aligned SIMT lane-private arrays.
 #pragma clang loop unroll(disable)
@@ -945,7 +945,7 @@ CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIte
             break;
         }
     }
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #pragma clang loop unroll(disable)
 #endif
     for (auto remaining = count; remaining > 1; --remaining) {

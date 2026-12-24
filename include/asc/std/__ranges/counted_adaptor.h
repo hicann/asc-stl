@@ -72,19 +72,19 @@ CANN_ASC_STL_API constexpr Difference __clamp_count(Size size, Difference count)
 // own algorithms. Bind the derived CPO so closures retain its original type.
 template <class Derived, class Function>
 struct __counted_adaptor {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range, class Difference, class View = all_t<Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES(view<View>&& convertible_to<Difference, range_difference_t<View>>)
+    asc_stl_lib_detail_template(class Range, class Difference, class View = all_t<Range>)
+    asc_stl_lib_detail_requires(view<View>&& convertible_to<Difference, range_difference_t<View>>)
     CANN_ASC_STL_API constexpr auto operator()(Range&& range, Difference&& count) const ->
         typename __counted_adaptor_result<Function, Range, Difference>::type
     {
         // Convert a user-defined count only once, before any fast path forms an iterator or unsigned size.
         range_difference_t<View> n = ::asc::std::forward<Difference>(count);
-        CANN_ASC_STL_DETAIL_ASSERT(n >= 0, "views::take/drop: count must be nonnegative");
+        asc_stl_lib_detail_assert(n >= 0, "views::take/drop: count must be nonnegative");
         return Function{}(::asc::std::forward<Range>(range), n);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Difference)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class Difference)
+    asc_stl_lib_detail_requires(
         constructible_from<decay_t<Difference>, Difference>&& move_constructible<decay_t<Difference>>)
     CANN_ASC_STL_API constexpr auto operator()(Difference&& count) const
     {

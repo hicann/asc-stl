@@ -176,7 +176,7 @@ CANN_ASC_STL_API pair<Input, Forward> uninitialized_move_n(Input first, Size cou
         ::asc::std::__construct_at(::asc::std::addressof(*guard.current()), ::asc::std::move(*first));
     Forward result = guard.current();
     guard.release();
-#if CANN_ASC_STL_DETAIL_HAS_EXCEPTIONS()
+#if asc_stl_lib_detail_has_exceptions()
     // Copying the input iterator into the returned pair can still throw.
     try {
         return {first, result};

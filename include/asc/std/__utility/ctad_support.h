@@ -27,8 +27,8 @@
 #pragma system_header
 #endif
 
-#define CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(class_name) \
-    template <class... Tag>                                     \
+#define asc_stl_lib_detail_ctad_supported_for_type(class_name) \
+    template <class... Tag>                                    \
     class_name(typename Tag::__allow_ctad...)->class_name<Tag...>
 
 #endif  // asc_stl_lib_guard_std_detail_utility_ctad_support_h

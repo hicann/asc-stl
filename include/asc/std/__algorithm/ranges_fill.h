@@ -38,8 +38,8 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace ranges {
 struct __fill_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(class O, class S, class T)
-    CANN_ASC_STL_DETAIL_REQUIRES(output_iterator<O, const T&>&& sentinel_for<S, O>)
+    asc_stl_lib_detail_template(class O, class S, class T)
+    asc_stl_lib_detail_requires(output_iterator<O, const T&>&& sentinel_for<S, O>)
     CANN_ASC_STL_API constexpr O operator()(O first, S last, const T& value) const
     {
         for (; first != last; ++first) {
@@ -47,8 +47,8 @@ struct __fill_fn {
         }
         return first;
     }
-    CANN_ASC_STL_DETAIL_TEMPLATE(class R, class T)
-    CANN_ASC_STL_DETAIL_REQUIRES(output_range<R, const T&>)
+    asc_stl_lib_detail_template(class R, class T)
+    asc_stl_lib_detail_requires(output_range<R, const T&>)
     CANN_ASC_STL_API constexpr borrowed_iterator_t<R> operator()(R&& range, const T& value) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), value);

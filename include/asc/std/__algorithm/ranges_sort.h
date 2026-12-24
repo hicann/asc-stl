@@ -44,9 +44,9 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace ranges {
 struct __sort_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class Iterator, class Sentinel, class Compare = ranges::less, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_requires(
         random_access_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&& sortable<Iterator, Compare, Projection>)
     CANN_ASC_STL_API constexpr Iterator operator()(
         Iterator first, Sentinel last, Compare compare = {}, Projection projection = {}) const
@@ -57,8 +57,8 @@ struct __sort_fn {
         return end;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range, class Compare = ranges::less, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(random_access_range<Range>&& sortable<iterator_t<Range>, Compare, Projection>)
+    asc_stl_lib_detail_template(class Range, class Compare = ranges::less, class Projection = identity)
+    asc_stl_lib_detail_requires(random_access_range<Range>&& sortable<iterator_t<Range>, Compare, Projection>)
     CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
         Range&& range, Compare compare = {}, Projection projection = {}) const
     {

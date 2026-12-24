@@ -30,24 +30,24 @@
 #include <asc/std/cstddef>
 
 // Hosted ::std interoperation gate: a host standard library has been pulled in.
-#ifndef CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB
+#ifndef asc_stl_lib_detail_has_host_std_lib
 #if defined(__GLIBCXX__) || defined(_LIBCPP_VERSION) || defined(_MSVC_STL_VERSION)
-#define CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() 1
+#define asc_stl_lib_detail_has_host_std_lib() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() 0
+#define asc_stl_lib_detail_has_host_std_lib() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB
+#endif  // asc_stl_lib_detail_has_host_std_lib
 
 // std:: forward declarations
 
-#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && defined(_LIBCPP_VERSION)
+#if asc_stl_lib_detail_has_host_std_lib() && defined(_LIBCPP_VERSION)
 #include <array>
-#elif CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
+#elif asc_stl_lib_detail_has_host_std_lib()
 namespace std {
 template <class, ::size_t>
 struct array;
 }  // namespace std
-#endif  // CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
+#endif  // asc_stl_lib_detail_has_host_std_lib()
 
 // asc::std:: forward declarations
 
@@ -62,13 +62,13 @@ inline constexpr bool __is_asc_std_array_v = false;
 template <class T, size_t Size>
 inline constexpr bool __is_asc_std_array_v<array<T, Size>> = true;
 
-#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
+#if asc_stl_lib_detail_has_host_std_lib()
 template <class T>
 inline constexpr bool __is_std_array_v = false;
 
 template <class T, ::size_t Size>
 inline constexpr bool __is_std_array_v<::std::array<T, Size>> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB()
+#endif  // asc_stl_lib_detail_has_host_std_lib()
 
 CANN_ASC_STL_END_NAMESPACE
 

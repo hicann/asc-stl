@@ -42,10 +42,11 @@ __simd_callee__ inline vector_mask equal(vector_value<T> x, vector_value<T> y, v
     return detail::register_access::make_mask(result);
 }
 template <class T>
-__aicore__ inline void equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void equal(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y, [](T a, T b) __aicore__ { return a == b; });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return a == b; });
 }
 
 template <class T>
@@ -57,10 +58,11 @@ __simd_callee__ inline vector_mask not_equal(vector_value<T> x, vector_value<T> 
     return detail::register_access::make_mask(result);
 }
 template <class T>
-__aicore__ inline void not_equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void not_equal(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y, [](T a, T b) __aicore__ { return a != b; });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return a != b; });
 }
 
 template <class T>
@@ -72,10 +74,11 @@ __simd_callee__ inline vector_mask less(vector_value<T> x, vector_value<T> y, ve
     return detail::register_access::make_mask(result);
 }
 template <class T>
-__aicore__ inline void less(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void less(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y, [](T a, T b) __aicore__ { return a < b; });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return a < b; });
 }
 
 template <class T>
@@ -87,10 +90,11 @@ __simd_callee__ inline vector_mask less_equal(vector_value<T> x, vector_value<T>
     return detail::register_access::make_mask(result);
 }
 template <class T>
-__aicore__ inline void less_equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void less_equal(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y, [](T a, T b) __aicore__ { return a <= b; });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return a <= b; });
 }
 
 template <class T>
@@ -102,10 +106,11 @@ __simd_callee__ inline vector_mask greater(vector_value<T> x, vector_value<T> y,
     return detail::register_access::make_mask(result);
 }
 template <class T>
-__aicore__ inline void greater(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void greater(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y, [](T a, T b) __aicore__ { return a > b; });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return a > b; });
 }
 
 template <class T>
@@ -117,41 +122,42 @@ __simd_callee__ inline vector_mask greater_equal(vector_value<T> x, vector_value
     return detail::register_access::make_mask(result);
 }
 template <class T>
-__aicore__ inline void greater_equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void greater_equal(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(dst, x, y, [](T a, T b) __aicore__ { return a >= b; });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return a >= b; });
 }
 
 template <class T>
-__aicore__ inline void logical_and(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void logical_and(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(
-        dst, x, y, [](T a, T b) __aicore__ { return static_cast<bool>(a) && static_cast<bool>(b); });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return static_cast<bool>(a) && static_cast<bool>(b); });
 }
 
 template <class T>
-__aicore__ inline void logical_or(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void logical_or(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(
-        dst, x, y, [](T a, T b) __aicore__ { return static_cast<bool>(a) || static_cast<bool>(b); });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return static_cast<bool>(a) || static_cast<bool>(b); });
 }
 
 template <class T>
-__aicore__ inline void logical_xor(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void logical_xor(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_binary(
-        dst, x, y, [](T a, T b) __aicore__ { return static_cast<bool>(a) != static_cast<bool>(b); });
+    detail::map_binary(dst, x, y, [](T a, T b) __aicore__ { return static_cast<bool>(a) != static_cast<bool>(b); });
 }
 
 template <class T>
-__aicore__ inline void logical_not(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> input, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline void logical_not(asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> input, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
-    detail::numeric_map_unary(dst, input, [](T a) __aicore__ { return !static_cast<bool>(a); });
+    detail::map_unary(dst, input, [](T a) __aicore__ { return !static_cast<bool>(a); });
 }
 
 #endif

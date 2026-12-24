@@ -219,6 +219,6 @@ __simd_vf__ inline void unpack_tile(__ubuf__ int4b_t* src, __ubuf__ int32_t* dst
 | 标量转换 | 纯 SIMT 的 FP16、BF16 复用 SDK，其余浮点格式按编码规则仿真。 |
 | 原生互转 | 对应[SIMT 类型](https://asc.gitcode.com/api/SIMT-API/SIMT_programming_intro/extended_syntax/builtin_data_types.html)和[SIMD 类型](https://asc.gitcode.com/api/SIMD-API/basic_api/data_structures/builtin_data_types.html)。八种浮点及双元素浮点包装按位复制。SIMD 下，`int4x2_t` 可平凡复制时直接按位复制，旧版非平凡包装类型通过公开的 `val` 字段交换一个字节。两条路径都保留原始高、低半字节。 |
 
-`int4` 和单元素 FP4 的 `from_bits` 输入、`pack_elements` 的两个输入均限 0 到 15。`unpack_element` 的索引限 0、1。无效常量表达式会被拒绝。运行时须满足先决条件，可定义 `ASC_ENABLE_ASSERTIONS` 启用检查。
+`int4` 和单元素 FP4 的 `from_bits` 输入、`pack_elements` 的两个输入均限 0 到 15。`unpack_element` 的索引限 0、1。无效常量表达式会被拒绝。运行时须满足先决条件，可定义 `asc_stl_lib_enable_assertions` 启用检查。
 
 对照 CCCL 的格式、存储与转换分层，按昇腾格式定义包装和转换策略。HiFloat8 和 E1M2 使用昇腾编码。 [CCCL cast.h](https://github.com/NVIDIA/cccl/blob/9bffa830fcdf1bec1c7b6fef1d013d6c0ee69f79/libcudacxx/include/cuda/std/__floating_point/cast.h) · [Ascend](https://asc.gitcode.com/guide/technical_appendix/floating_point_computation/ascendc_data_type_summary.html)

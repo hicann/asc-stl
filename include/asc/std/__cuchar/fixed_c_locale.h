@@ -47,7 +47,7 @@
 // runtime semantic suite locks that behavior; the write is bounded to this
 // branch.
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <cuchar>
 #endif
 
@@ -55,16 +55,16 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 using size_t = __SIZE_TYPE__;
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 using ::std::c16rtomb;
 using ::std::c32rtomb;
 using ::std::mbrtoc16;
 using ::std::mbrtoc32;
-#ifndef CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
-#define CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
+#ifndef asc_stl_lib_detail_mbstate_t_defined
+#define asc_stl_lib_detail_mbstate_t_defined
 using ::std::mbstate_t;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 // Host conversion requires the actual system declarations and implementation.
 // A library major version cannot describe vendor backports or the configured C
 // library. The Host environment preflight verifies compilation, linking and use.
@@ -72,8 +72,8 @@ using ::std::c8rtomb;
 using ::std::mbrtoc8;
 #endif
 #else
-#ifndef CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
-#define CANN_ASC_STL_DETAIL_MBSTATE_T_DEFINED
+#ifndef asc_stl_lib_detail_mbstate_t_defined
+#define asc_stl_lib_detail_mbstate_t_defined
 struct mbstate_t {
     unsigned int state = 0;
 };
@@ -131,7 +131,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ mbrtoc16(
     return result;
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 CANN_ASC_STL_API __SIZE_TYPE__ c8rtomb(char* output, char8_t value, mbstate_t*) noexcept
 {
     if (value <= static_cast<char8_t>(0x7f)) {

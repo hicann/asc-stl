@@ -40,7 +40,7 @@ inline constexpr bool matches = asc::std::is_same_v<F, Operation<T>> || asc::std
 
 template <class T>
 inline constexpr bool functional_integer_operand_v = asc::std::__is_integer_v<T>
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
     && !asc::std::is_same_v<T, __int128_t> && !asc::std::is_same_v<T, __uint128_t>
 #endif
     ;
@@ -49,7 +49,7 @@ template <class T>
 inline constexpr bool functional_extrema_operand_v =
     functional_integer_operand_v<T> || asc::std::is_same_v<T, bool> || asc::std::is_same_v<T, char> ||
     asc::std::is_same_v<T, wchar_t> || asc::std::is_same_v<T, char16_t> || asc::std::is_same_v<T, char32_t>
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     || asc::std::is_same_v<T, char8_t>
 #endif
     ;
@@ -94,7 +94,7 @@ struct operation_properties<F, T, true> {
     static constexpr bool has_identity_element = add || multiply || band || bor || bxor || land || lor || max || min;
     static constexpr bool has_absorbing_element = multiply || band || bor || land || lor || max || min;
 
-    CANN_ASC_STL_HOST_DEVICE static constexpr T identity() noexcept
+    asc_stl_lib_host_device static constexpr T identity() noexcept
     {
         if constexpr (min || band) {
             return upper;
@@ -105,7 +105,7 @@ struct operation_properties<F, T, true> {
         }
     }
 
-    CANN_ASC_STL_HOST_DEVICE static constexpr T absorber() noexcept
+    asc_stl_lib_host_device static constexpr T absorber() noexcept
     {
         if constexpr (max || bor || lor) {
             return upper;
@@ -129,13 +129,13 @@ template <class F, class T>
 inline constexpr bool is_commutative_v = detail::operation_properties<F, T>::is_commutative;
 
 template <class F, class T, asc::std::enable_if_t<has_identity_element_v<F, T>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr T identity_element() noexcept
+asc_stl_lib_host_device constexpr T identity_element() noexcept
 {
     return detail::operation_properties<F, T>::identity();
 }
 
 template <class F, class T, asc::std::enable_if_t<has_absorbing_element_v<F, T>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr T absorbing_element() noexcept
+asc_stl_lib_host_device constexpr T absorbing_element() noexcept
 {
     return detail::operation_properties<F, T>::absorber();
 }

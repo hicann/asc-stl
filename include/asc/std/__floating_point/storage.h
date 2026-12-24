@@ -34,15 +34,15 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/cstdint>
 
-// <asc/__config> does not provide CANN_ASC_STL_DETAIL_HAS_INT128: inline the
+// <asc/__config> does not provide asc_stl_lib_detail_has_int128: inline the
 // same copy as __type_traits/make_signed.h.
-#ifndef CANN_ASC_STL_DETAIL_HAS_INT128
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && defined(__linux__) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#ifndef asc_stl_lib_detail_has_int128
+#if !defined(asc_stl_lib_disable_int128_support) && defined(__linux__) && defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -58,7 +58,7 @@ struct __fp_storage_enable_if<true, T> {
 // wider-than-binary64 formats need __int128 storage and stay in the
 // unsupported static_assert branch when it is unavailable.
 template <__fp_format Fmt>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto __fp_storage_type_impl() noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __fp_storage_type_impl() noexcept
 {
     if constexpr (Fmt == __fp_format::__fp8_e4m3 || Fmt == __fp_format::__fp8_e5m2 || Fmt == __fp_format::__fp8_e8m0 ||
         Fmt == __fp_format::__fp6_e2m3 || Fmt == __fp_format::__fp6_e3m2 || Fmt == __fp_format::__fp4_e2m1) {
@@ -70,11 +70,11 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto __fp_storage_type_impl() 
     } else if constexpr (Fmt == __fp_format::__binary64) {
         return uint64_t{};
     }
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
     else if constexpr (Fmt == __fp_format::__fp80_x86 || Fmt == __fp_format::__binary128) {
         return __uint128_t{};
     }
-#endif      // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif      // asc_stl_lib_detail_has_int128()
     else {  // NOLINT(readability/braces)
         static_assert(__always_false_v<decltype(Fmt)>, "Unsupported floating point format");
     }
@@ -87,7 +87,7 @@ template <class Tp>
 using __fp_storage_of_t = __fp_storage_t<__fp_format_of_v<Tp>>;
 
 template <class Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr Tp __fp_from_storage(__fp_storage_of_t<Tp> v) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Tp __fp_from_storage(__fp_storage_of_t<Tp> v) noexcept
 {
     if constexpr (__is_std_fp_v<Tp> || __fp_is_compiler_fp_v<Tp>) {
         return asc::std::bit_cast<Tp>(v);
@@ -97,7 +97,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr Tp __fp_from_storage(__fp_stor
         return ret;
     } else if constexpr (__is_ext_asc_fp_v<Tp>) {
         union __storage_access {
-            CANN_ASC_STL_HOST_DEVICE __storage_access() noexcept
+            asc_stl_lib_host_device __storage_access() noexcept
             {}
             __fp_storage_of_t<Tp> __storage;
             Tp __value;
@@ -118,7 +118,7 @@ CANN_ASC_STL_API constexpr auto __fp_from_storage(const Up&) noexcept ->
     typename __fp_storage_enable_if<!is_same_v<Up, __fp_storage_of_t<Tp>>, Tp>::type = delete;
 
 template <class Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __fp_storage_of_t<Tp> __fp_get_storage(Tp v) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __fp_storage_of_t<Tp> __fp_get_storage(Tp v) noexcept
 {
     if constexpr (__is_std_fp_v<Tp> || __fp_is_compiler_fp_v<Tp>) {
         return asc::std::bit_cast<__fp_storage_of_t<Tp>>(v);
@@ -126,7 +126,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __fp_storage_of_t<Tp> __fp_get
         return v.__storage_;
     } else if constexpr (__is_ext_asc_fp_v<Tp>) {
         union __storage_access {
-            CANN_ASC_STL_HOST_DEVICE __storage_access() noexcept
+            asc_stl_lib_host_device __storage_access() noexcept
             {}
             Tp __value;
             __fp_storage_of_t<Tp> __storage;

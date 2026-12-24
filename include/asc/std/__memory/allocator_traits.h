@@ -52,15 +52,15 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // the standard prescribes (pointer→T*, propagate_*→false_type,
 // is_always_equal→is_empty, rebind→template-parameter rebinding, etc.), so
 // C++20 minimal allocators are usable.
-#define CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(NAME, PROPERTY) \
-    template <class Allocator, class = void>                         \
-    inline constexpr bool NAME##_v = false;                          \
-    template <class Allocator>                                       \
+#define asc_stl_lib_detail_allocator_traits_has_xxx(NAME, PROPERTY) \
+    template <class Allocator, class = void>                        \
+    inline constexpr bool NAME##_v = false;                         \
+    template <class Allocator>                                      \
     inline constexpr bool NAME##_v<Allocator, void_t<typename Allocator::PROPERTY>> = true;
 
 // __allocator_pointer: falls back to value_type* when Allocator::pointer is absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_pointer, pointer)
-template <class T, class Allocator, bool = __allocator_has_pointer_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(
+    __allocator_has_pointer, pointer) template <class T, class Allocator, bool = __allocator_has_pointer_v<Allocator>>
 struct __allocator_pointer {
     using type = typename Allocator::pointer;
 };
@@ -70,8 +70,8 @@ struct __allocator_pointer<T, Allocator, false> {
 };
 
 // __allocator_const_pointer: rebound through pointer_traits when Allocator::const_pointer is absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_const_pointer, const_pointer)
-template <class T, class Pointer, class Allocator, bool = __allocator_has_const_pointer_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(__allocator_has_const_pointer,
+    const_pointer) template <class T, class Pointer, class Allocator, bool = __allocator_has_const_pointer_v<Allocator>>
 struct __allocator_const_pointer {
     using type = typename Allocator::const_pointer;
 };
@@ -81,8 +81,8 @@ struct __allocator_const_pointer<T, Pointer, Allocator, false> {
 };
 
 // __allocator_void_pointer: rebound through pointer_traits when Allocator::void_pointer is absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_void_pointer, void_pointer)
-template <class Pointer, class Allocator, bool = __allocator_has_void_pointer_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(__allocator_has_void_pointer,
+    void_pointer) template <class Pointer, class Allocator, bool = __allocator_has_void_pointer_v<Allocator>>
 struct __allocator_void_pointer {
     using type = typename Allocator::void_pointer;
 };
@@ -92,8 +92,9 @@ struct __allocator_void_pointer<Pointer, Allocator, false> {
 };
 
 // __allocator_const_void_pointer: rebound through pointer_traits when Allocator::const_void_pointer is absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_const_void_pointer, const_void_pointer)
-template <class Pointer, class Allocator, bool = __allocator_has_const_void_pointer_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(
+    __allocator_has_const_void_pointer, const_void_pointer) template <class Pointer, class Allocator,
+    bool = __allocator_has_const_void_pointer_v<Allocator>>
 struct __allocator_const_void_pointer {
     using type = typename Allocator::const_void_pointer;
 };
@@ -104,8 +105,8 @@ struct __allocator_const_void_pointer<Pointer, Allocator, false> {
 
 // __allocator_difference_type: takes the pointer_traits difference type when
 // Allocator::difference_type is absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_difference_type, difference_type)
-template <class Allocator, class Pointer, bool = __allocator_has_difference_type_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(__allocator_has_difference_type,
+    difference_type) template <class Allocator, class Pointer, bool = __allocator_has_difference_type_v<Allocator>>
 struct __allocator_difference_type {
     using type = typename Allocator::difference_type;
 };
@@ -116,8 +117,8 @@ struct __allocator_difference_type<Allocator, Pointer, false> {
 
 // __allocator_size_type: takes the unsigned version of the difference type
 // when Allocator::size_type is absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_size_type, size_type)
-template <class Allocator, class DifferenceType, bool = __allocator_has_size_type_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(__allocator_has_size_type,
+    size_type) template <class Allocator, class DifferenceType, bool = __allocator_has_size_type_v<Allocator>>
 struct __allocator_size_type {
     using type = typename Allocator::size_type;
 };
@@ -128,9 +129,9 @@ struct __allocator_size_type<Allocator, DifferenceType, false> {
 
 // __allocator_propagate_on_*: falls back to false_type when the propagation
 // policy is absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(
-    __allocator_has_propagate_on_container_copy_assignment, propagate_on_container_copy_assignment)
-template <class Allocator, bool = __allocator_has_propagate_on_container_copy_assignment_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(__allocator_has_propagate_on_container_copy_assignment,
+    propagate_on_container_copy_assignment) template <class Allocator,
+    bool = __allocator_has_propagate_on_container_copy_assignment_v<Allocator>>
 struct __allocator_propagate_on_container_copy_assignment {
     using type = typename Allocator::propagate_on_container_copy_assignment;
 };
@@ -139,9 +140,9 @@ struct __allocator_propagate_on_container_copy_assignment<Allocator, false> {
     using type = false_type;
 };
 
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(
-    __allocator_has_propagate_on_container_move_assignment, propagate_on_container_move_assignment)
-template <class Allocator, bool = __allocator_has_propagate_on_container_move_assignment_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(__allocator_has_propagate_on_container_move_assignment,
+    propagate_on_container_move_assignment) template <class Allocator,
+    bool = __allocator_has_propagate_on_container_move_assignment_v<Allocator>>
 struct __allocator_propagate_on_container_move_assignment {
     using type = typename Allocator::propagate_on_container_move_assignment;
 };
@@ -150,8 +151,9 @@ struct __allocator_propagate_on_container_move_assignment<Allocator, false> {
     using type = false_type;
 };
 
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_propagate_on_container_swap, propagate_on_container_swap)
-template <class Allocator, bool = __allocator_has_propagate_on_container_swap_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(
+    __allocator_has_propagate_on_container_swap, propagate_on_container_swap) template <class Allocator,
+    bool = __allocator_has_propagate_on_container_swap_v<Allocator>>
 struct __allocator_propagate_on_container_swap {
     using type = typename Allocator::propagate_on_container_swap;
 };
@@ -161,8 +163,8 @@ struct __allocator_propagate_on_container_swap<Allocator, false> {
 };
 
 // __allocator_is_always_equal: falls back to is_empty<Allocator> when absent.
-CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX(__allocator_has_is_always_equal, is_always_equal)
-template <class Allocator, bool = __allocator_has_is_always_equal_v<Allocator>>
+asc_stl_lib_detail_allocator_traits_has_xxx(__allocator_has_is_always_equal,
+    is_always_equal) template <class Allocator, bool = __allocator_has_is_always_equal_v<Allocator>>
 struct __allocator_is_always_equal {
     using type = typename Allocator::is_always_equal;
 };
@@ -309,7 +311,7 @@ struct allocator_traits {
     }
 };
 
-#undef CANN_ASC_STL_DETAIL_ALLOCATOR_TRAITS_HAS_XXX
+#undef asc_stl_lib_detail_allocator_traits_has_xxx
 
 CANN_ASC_STL_END_NAMESPACE
 

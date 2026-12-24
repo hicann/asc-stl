@@ -35,7 +35,7 @@ template<class T> void sqrt(asc::std::span<__ubuf__ T> dst,
     asc::std::span<__ubuf__ const T> x, asc::std::span<__ubuf__ asc::std::byte> work) noexcept;
 ```
 
-寄存器重载 `sqrt(input, active)` 返回有效位置的 `vector_value<T>`。例如计算 130 个元素时，调用 `sqrt(dst, x, {})`，两个视图的长度均为 130。UB 重载返回 `void`，结果写入输出视图。调用方须在 950 AIV 上传入等长的输入和输出，非空视图的起始地址均须按 32 字节对齐。视图均为空时跳过计算。定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 时，违反先决条件会终止执行。默认关闭检查。
+寄存器重载 `sqrt(input, active)` 返回有效位置的 `vector_value<T>`。例如计算 130 个元素时，调用 `sqrt(dst, x, {})`，两个视图的长度均为 130。UB 重载返回 `void`，结果写入输出视图。调用方须在 950 AIV 上传入等长的输入和输出，非空视图的起始地址均须按 32 字节对齐。视图均为空时跳过计算。定义 `asc_stl_lib_enable_device_assertions` 时，违反先决条件会终止执行。默认关闭检查。
 
 ## 每项功能对应的昇腾底层接口
 

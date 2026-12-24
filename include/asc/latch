@@ -37,11 +37,11 @@ class latch {
 public:
     latch(const latch&) = delete;
     latch& operator=(const latch&) = delete;
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API constexpr explicit latch(__PTRDIFF_TYPE__ expected) noexcept
         : state_{static_cast<__INT64_TYPE__>(expected)}
     {
-        CANN_ASC_STL_DETAIL_ASSERT(expected >= 0 && expected <= max(), "latch initial count outside [0, max()]");
+        asc_stl_lib_detail_assert(expected >= 0 && expected <= max(), "latch initial count outside [0, max()]");
     }
     CANN_ASC_STL_SIMT_API void count_down(__PTRDIFF_TYPE__ update = 1) noexcept
     {
@@ -49,7 +49,7 @@ public:
         if (update <= 0)
             ::asc::detail::atomic_trap();
         atomic_ref<__INT64_TYPE__, Scope> counter(state_.count);
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
         (void)detail::sync_decrement(counter, static_cast<__INT64_TYPE__>(update), std::memory_order_release);
 #else
         const __INT64_TYPE__ previous =

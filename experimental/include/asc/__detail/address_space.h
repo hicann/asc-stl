@@ -37,7 +37,7 @@ template <class T>
 inline constexpr address_kind address_kind_v = address_kind::unknown;
 
 // The CCE Host pass ignores the GM type qualifier.
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__)
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__)
 
 template <class T>
 inline constexpr address_kind address_kind_v<__gm__ T*> = address_kind::gm;

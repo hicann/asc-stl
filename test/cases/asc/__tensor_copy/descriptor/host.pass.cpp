@@ -82,7 +82,7 @@ int main()
     auto edited = descriptor5;
     edited.set_dimension(4, 3, 1, 1, 0, 0);
     assert(edited.extent(4) == 3 && edited.extent(5) == 0);
-#if !CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if !asc_stl_lib_detail_assertions_enabled
     edited.set_dimension(5, 9, 1, 1, 0, 0);
     assert(edited.extent(4) == 3 && edited.extent(5) == 0);
 #endif

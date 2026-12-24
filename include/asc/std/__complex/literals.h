@@ -31,23 +31,23 @@
 #include <asc/__detail/execution_space.h>
 #include <asc/std/__complex/complex.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HOSTED() gate (the __config
+// Inline definition of the asc_stl_lib_detail_hosted() gate (the __config
 // does not provide it): AI-core kernel compilation has no host standard
 // library and counts as freestanding, as does an explicit opt-out.
-#if !defined(CANN_ASC_STL_DETAIL_HOSTED)
-#if defined(CANN_ASC_STL_DETAIL_ENABLE_FREESTANDING) || defined(__CCE__)
-#define CANN_ASC_STL_DETAIL_HOSTED() 0
+#if !defined(asc_stl_lib_detail_hosted)
+#if defined(asc_stl_lib_detail_enable_freestanding) || defined(__CCE__)
+#define asc_stl_lib_detail_hosted() 0
 #else
-#define CANN_ASC_STL_DETAIL_HOSTED() 1
+#define asc_stl_lib_detail_hosted() 1
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HOSTED
+#endif  // asc_stl_lib_detail_hosted
 
 // User-defined literal declarations have long-double arguments. Keep these in
 // Host code: AI-core compilation has no long-double arithmetic or UDL call
 // path. complex is float-only in this tree, so only the imaginary-float
 // suffix family is deliverable; the double/long-double suffixes (i, il)
 // arrive together with a widened complex.
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wliteral-suffix"
@@ -74,11 +74,11 @@ CANN_ASC_STL_API constexpr complex<float> operator*(float left, const complex<fl
 
 inline namespace literals {
 inline namespace complex_literals {
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr complex<float> operator""if(long double x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr complex<float> operator""if(long double x) noexcept
 {
     return {0.0f, static_cast<float>(x)};
 }
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr complex<float> operator""if(unsigned long long x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr complex<float> operator""if(unsigned long long x) noexcept
 {
     return {0.0f, static_cast<float>(x)};
 }
@@ -93,6 +93,6 @@ CANN_ASC_STL_END_NAMESPACE
 #if defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 
 #endif  // asc_stl_lib_guard_std_detail_complex_literals_h

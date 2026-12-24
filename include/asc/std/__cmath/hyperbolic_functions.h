@@ -36,16 +36,16 @@
 #include <asc/std/__type_traits/is_extended_floating_point.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -58,145 +58,145 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // through float precision and round-trips in its original format.
 
 //! @brief Hyperbolic sine sinh(@p value) = (e^x - e^-x) / 2.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float sinh(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float sinh(
     float value) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(sinhf, __builtin_sinhf, (value));
+    return asc_stl_lib_detail_float_math_call(sinhf, __builtin_sinhf, (value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float sinhf(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float sinhf(
     float value) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(sinhf, __builtin_sinhf, (value));
+    return asc_stl_lib_detail_float_math_call(sinhf, __builtin_sinhf, (value));
 }
 
 //! @brief Extended floating point (half/bfloat16/fp8 family) sinh: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp sinh(Tp value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp sinh(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::sinh(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Hyperbolic cosine cosh(@p value) = (e^x + e^-x) / 2.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float cosh(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float cosh(
     float value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     if (::asc::std::isinf(value)) {
         return __builtin_huge_valf();
     }
 #endif
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(coshf, __builtin_coshf, (value));
+    return asc_stl_lib_detail_float_math_call(coshf, __builtin_coshf, (value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float coshf(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float coshf(
     float value) noexcept
 {
     return ::asc::std::cosh(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp cosh(Tp value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp cosh(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::cosh(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Hyperbolic tangent tanh(@p value) = sinh(x) / cosh(x).
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float tanh(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tanh(
     float value) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(tanhf, __builtin_tanhf, (value));
+    return asc_stl_lib_detail_float_math_call(tanhf, __builtin_tanhf, (value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float tanhf(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tanhf(
     float value) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(tanhf, __builtin_tanhf, (value));
+    return asc_stl_lib_detail_float_math_call(tanhf, __builtin_tanhf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp tanh(Tp value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp tanh(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::tanh(::asc::std::__fp_cast<float>(value)));
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 // Full host type surface: double/long double primary names, the l-suffix
 // alias, and integral promotion. Integral promotion aligns with the <cmath>
 // standard: integral arguments are promoted to double, computed and returned
 // as double.
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double sinh(double value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double sinh(double value) noexcept
 {
     return __builtin_sinh(value);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double sinh(long double value) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double sinh(long double value) noexcept
 {
     return __builtin_sinhl(value);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double sinhl(long double value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double sinhl(long double value) noexcept
 {
     return __builtin_sinhl(value);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double sinh(Tp value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double sinh(Tp value) noexcept
 {
     return ::asc::std::sinh(static_cast<double>(value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double cosh(double value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double cosh(double value) noexcept
 {
     return __builtin_cosh(value);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double cosh(long double value) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double cosh(long double value) noexcept
 {
     return __builtin_coshl(value);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double coshl(long double value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double coshl(long double value) noexcept
 {
     return __builtin_coshl(value);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double cosh(Tp value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double cosh(Tp value) noexcept
 {
     return ::asc::std::cosh(static_cast<double>(value));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double tanh(double value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double tanh(double value) noexcept
 {
     return __builtin_tanh(value);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double tanh(long double value) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double tanh(long double value) noexcept
 {
     return __builtin_tanhl(value);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double tanhl(long double value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double tanhl(long double value) noexcept
 {
     return __builtin_tanhl(value);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double tanh(Tp value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double tanh(Tp value) noexcept
 {
     return ::asc::std::tanh(static_cast<double>(value));
 }
 
-#endif  // !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // !asc_stl_lib_detail_device_compilation()
 
 CANN_ASC_STL_END_NAMESPACE
 

@@ -23,12 +23,12 @@
 // such code does not reinvent local variants. Adding consumers is welcome;
 // do not copy the patterns ad hoc into feature headers instead of here.
 
-#define CANN_ASC_STL_DETAIL_PP_EXPAND(...) __VA_ARGS__
-#define CANN_ASC_STL_DETAIL_PP_CAT_IMPL(left, right) left##right
-#define CANN_ASC_STL_DETAIL_PP_CAT(left, right) CANN_ASC_STL_DETAIL_PP_CAT_IMPL(left, right)
-#define CANN_ASC_STL_DETAIL_PP_STRINGIZE_IMPL(value) #value
-#define CANN_ASC_STL_DETAIL_PP_STRINGIZE(value) CANN_ASC_STL_DETAIL_PP_STRINGIZE_IMPL(value)
-#define CANN_ASC_STL_DETAIL_PP_EMPTY()
-#define CANN_ASC_STL_DETAIL_PP_COMMA() ,
+#define asc_stl_lib_detail_pp_expand(...) __VA_ARGS__
+#define asc_stl_lib_detail_pp_cat_impl(left, right) left##right
+#define asc_stl_lib_detail_pp_cat(left, right) asc_stl_lib_detail_pp_cat_impl(left, right)
+#define asc_stl_lib_detail_pp_stringize_impl(value) #value
+#define asc_stl_lib_detail_pp_stringize(value) asc_stl_lib_detail_pp_stringize_impl(value)
+#define asc_stl_lib_detail_pp_empty()
+#define asc_stl_lib_detail_pp_comma() ,
 
 #endif  // asc_stl_lib_guard_detail_preprocessor_h

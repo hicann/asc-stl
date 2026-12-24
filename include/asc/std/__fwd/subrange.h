@@ -34,7 +34,7 @@ namespace asc::std::ranges {
 
 enum class subrange_kind : bool { unsized, sized };
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <input_or_output_iterator Iter, sentinel_for<Iter> Sent = Iter,
     subrange_kind Kind = sized_sentinel_for<Sent, Iter> ? subrange_kind::sized : subrange_kind::unsized>
     requires(Kind == subrange_kind::sized || !sized_sentinel_for<Sent, Iter>)

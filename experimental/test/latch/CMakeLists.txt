@@ -32,7 +32,7 @@ asc_stl_experimental_suite(latch simt)
 
 add_executable(experimental_latch_checked ../host_latch.cpp)
 target_compile_features(experimental_latch_checked PRIVATE cxx_std_20)
-target_compile_definitions(experimental_latch_checked PRIVATE ASC_ENABLE_HOST_ASSERTIONS)
+target_compile_definitions(experimental_latch_checked PRIVATE asc_stl_lib_enable_host_assertions)
 target_include_directories(experimental_latch_checked PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../../include" "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
 add_test(NAME experimental.latch.checked COMMAND experimental_latch_checked)

@@ -23,7 +23,7 @@
 
 namespace asc_stl_test_cwchar {
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int private_conversions(int seed)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int private_conversions(int seed)
 {
     wchar_t local[] = {L'A', static_cast<wchar_t>(L'B' + seed - 7), 0};
     if (asc::std::wcslen(local) != 2 || asc::std::wcschr(local, L'B') != local + 1)
@@ -54,10 +54,9 @@ struct buffers {
     wchar_t wc = 0;
 };
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int empty_ranges(buffers& data)
+CANN_ASC_STL_API int check_empty_queries(buffers& data)
 {
-    namespace s = asc::std;
-    auto& dst = data.buf;
+    namespace s = ::asc::std;
     const auto& empty = data.empty;
     const auto& word = data.word;
     const auto& different = data.separators;
@@ -66,6 +65,15 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int empty_ranges(buffers& data)
         s::wcsncmp(word, different, 0) != 0 || s::wcsspn(word, empty) != 0 || s::wcscspn(word, empty) != 3 ||
         s::wcsstr(word, different) != nullptr || s::wcspbrk(word, different) != nullptr)
         return 1;
+    return 0;
+}
+
+CANN_ASC_STL_API int check_zero_length_writes(buffers& data)
+{
+    namespace s = ::asc::std;
+    auto& dst = data.buf;
+    const auto& empty = data.empty;
+    const auto& word = data.word;
     dst[0] = L'z';
     dst[1] = 0;
     dst[2] = L'!';
@@ -77,6 +85,18 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int empty_ranges(buffers& data)
         s::wmemchr(dst, L'z', 0) != nullptr || s::wmemcmp(dst, word, 0) != 0 || dst[0] != L'z' ||
         s::wcscpy(dst, empty) != dst || dst[0] != 0)
         return 3;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int empty_ranges(buffers& data)
+{
+    namespace s = asc::std;
+    if (const int failure = check_empty_queries(data))
+        return failure;
+    if (const int failure = check_zero_length_writes(data))
+        return failure;
+    auto& dst = data.buf;
+    const auto& word = data.word;
     s::wmemcpy(dst, word, 4);
     if (s::wmemmove(dst, dst + 1, 3) != dst || dst[0] != L'b' || dst[1] != L'a' || dst[2] != 0)
         return 4;
@@ -85,8 +105,8 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int empty_ranges(buffers& data)
     return 0;
 }
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int conversion_edges(buffers& data)
+#if asc_stl_lib_detail_device_compilation()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int conversion_edges(buffers& data)
 {
     namespace s = asc::std;
     static_assert(WEOF == static_cast<s::wint_t>(-1));
@@ -118,7 +138,7 @@ CANN_ASC_STL_API int check(int seed, void* workspace)
     ::new (workspace) buffers{};
     if (const int failure = empty_ranges(*storage))
         return 20 + failure;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     if (const int failure = conversion_edges(*storage))
         return 30 + failure;
 #endif

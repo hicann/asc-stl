@@ -48,7 +48,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! native long double) classify through the compiler's bit-exact signbit
 //! builtin, which reads the same sign bit.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool signbit(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool signbit(Tp x) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
         if constexpr (numeric_limits<Tp>::is_signed) {

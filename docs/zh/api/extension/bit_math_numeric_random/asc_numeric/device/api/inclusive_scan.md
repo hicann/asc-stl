@@ -14,7 +14,7 @@
 
 ```cpp
 template <class Output, class Input>
-__aicore__ execution_status inclusive_scan(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+__aicore__ execution_status inclusive_scan(Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## 参数说明

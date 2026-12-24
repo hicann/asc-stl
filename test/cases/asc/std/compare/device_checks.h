@@ -21,7 +21,7 @@
 #include "support/comparison_helpers_semantics.h"
 
 namespace asc_stl_test_compare {
-#if CANN_ASC_STL_DETAIL_HAS_THREE_WAY_COMPARISON()
+#if asc_stl_lib_detail_has_three_way_comparison()
 struct rvalue_key {
     int value;
     friend CANN_ASC_STL_API constexpr asc::std::strong_ordering operator<=>(rvalue_key&& a, rvalue_key&& b)
@@ -45,7 +45,7 @@ CANN_ASC_STL_API int check(int seed = 7)
         !asc::std::is_gt(asc::std::compare_weak_order_fallback{}(b, a)) ||
         !asc::std::is_eq(asc::std::compare_partial_order_fallback{}(a, a)))
         return 1;
-#if CANN_ASC_STL_DETAIL_HAS_THREE_WAY_COMPARISON()
+#if asc_stl_lib_detail_has_three_way_comparison()
     if (!(asc::std::compare_three_way{}(a, b) < 0) || !(asc::std::compare_three_way{}(1.0f, 1.0f) == 0) ||
         asc::std::compare_three_way{}(__builtin_nanf(""), 1.0f) == 0)
         return 2;
@@ -64,7 +64,7 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (partial(nan, 1.0F) != s::partial_ordering::unordered || partial(1.0F, nan) != s::partial_ordering::unordered ||
         partial(-0.0F, 0.0F) != s::partial_ordering::equivalent)
         return 4;
-#if CANN_ASC_STL_DETAIL_HAS_THREE_WAY_COMPARISON()
+#if asc_stl_lib_detail_has_three_way_comparison()
     if (s::compare_three_way{}(high, low) <= 0 || s::compare_three_way{}(-0.0F, 0.0F) != 0)
         return 5;
 #endif

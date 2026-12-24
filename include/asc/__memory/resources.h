@@ -30,15 +30,15 @@
 #include <asc/std/__cstddef/types.h>
 
 #if defined(INC_EXTERNAL_ACL_ACL_RT_H_)
-#define CANN_ASC_STL_DETAIL_HAS_ACL_MEMORY_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_memory_runtime 1
 #elif defined(__has_include)
 #if __has_include(<acl/acl_rt.h>)
 #include <acl/acl_rt.h>
-#define CANN_ASC_STL_DETAIL_HAS_ACL_MEMORY_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_memory_runtime 1
 #endif
 #endif
 
-#if !defined(CANN_ASC_STL_DETAIL_HAS_ACL_MEMORY_RUNTIME)
+#if !defined(asc_stl_lib_detail_has_acl_memory_runtime)
 extern "C" int aclrtGetDevice(int* device);
 extern "C" int aclrtMalloc(void** pointer, __SIZE_TYPE__ bytes, int policy);
 extern "C" int aclrtFree(void* pointer);
@@ -50,10 +50,10 @@ extern "C" int aclrtFreeHost(void* pointer);
 // the real header; the internal macro keeps one spelling for the policy so
 // the header-present and header-absent arms cannot drift apart, and a future
 // toolkit that renumbers the enum only needs this single place updated.
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_MEMORY_RUNTIME)
-#define CANN_ASC_STL_DETAIL_ACL_MALLOC_HUGE_FIRST ACL_MEM_MALLOC_HUGE_FIRST
+#if defined(asc_stl_lib_detail_has_acl_memory_runtime)
+#define asc_stl_lib_detail_acl_malloc_huge_first ACL_MEM_MALLOC_HUGE_FIRST
 #else
-#define CANN_ASC_STL_DETAIL_ACL_MALLOC_HUGE_FIRST 0
+#define asc_stl_lib_detail_acl_malloc_huge_first 0
 #endif
 
 namespace asc::detail {
@@ -67,7 +67,7 @@ CANN_ASC_STL_HOST_API int memory_current_device(int* device) noexcept
 }
 CANN_ASC_STL_HOST_API int memory_allocate_device(void** output, __SIZE_TYPE__ bytes) noexcept
 {
-    return ::aclrtMalloc(output, bytes, CANN_ASC_STL_DETAIL_ACL_MALLOC_HUGE_FIRST);
+    return ::aclrtMalloc(output, bytes, asc_stl_lib_detail_acl_malloc_huge_first);
 }
 CANN_ASC_STL_HOST_API int memory_deallocate_device(void* pointer) noexcept
 {
@@ -83,10 +83,10 @@ CANN_ASC_STL_HOST_API int memory_deallocate_pinned(void* pointer) noexcept
 }
 }  // namespace asc::detail
 
-#undef CANN_ASC_STL_DETAIL_ACL_MALLOC_HUGE_FIRST
+#undef asc_stl_lib_detail_acl_malloc_huge_first
 
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_MEMORY_RUNTIME)
-#undef CANN_ASC_STL_DETAIL_HAS_ACL_MEMORY_RUNTIME
+#if defined(asc_stl_lib_detail_has_acl_memory_runtime)
+#undef asc_stl_lib_detail_has_acl_memory_runtime
 #endif
 
 #endif  // asc_stl_lib_guard_detail_memory_resources_h

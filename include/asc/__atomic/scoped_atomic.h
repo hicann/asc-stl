@@ -42,7 +42,7 @@ template <class T>
 inline constexpr bool is_exact_scoped_atomic_integer_v = std::is_same_v<T, __INT32_TYPE__> ||
     std::is_same_v<T, __UINT32_TYPE__> || std::is_same_v<T, __INT64_TYPE__> || std::is_same_v<T, __UINT64_TYPE__>;
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 
 CANN_ASC_STL_SIMT_API void validate_load_order(std::memory_order order) noexcept
 {
@@ -154,7 +154,7 @@ class atomic_ref {
         "asc::atomic_ref supports exactly 32/64-bit signed and unsigned integers");
 
 public:
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API explicit atomic_ref(T& object) noexcept : address_(&object)
     {}
 
@@ -252,7 +252,7 @@ class atomic {
         "asc::atomic supports exactly 32/64-bit signed and unsigned integers");
 
 public:
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API atomic() noexcept = default;
     CANN_ASC_STL_SIMT_API explicit atomic(T desired) noexcept : value_(desired)
     {}
@@ -281,26 +281,26 @@ public:
     {
         return reference().compare_exchange_strong(expected, desired, order);
     }
-#define CANN_ASC_STL_SCOPED_ATOMIC_FETCH(name)                                                                    \
+#define asc_stl_lib_scoped_atomic_fetch(name)                                                                     \
     CANN_ASC_STL_SIMT_API T fetch_##name(T operand, std::memory_order order = std::memory_order_seq_cst) noexcept \
     {                                                                                                             \
         return reference().fetch_##name(operand, order);                                                          \
     }
-    CANN_ASC_STL_SCOPED_ATOMIC_FETCH(add)
-    CANN_ASC_STL_SCOPED_ATOMIC_FETCH(sub)
-    CANN_ASC_STL_SCOPED_ATOMIC_FETCH(and)
-    CANN_ASC_STL_SCOPED_ATOMIC_FETCH(or)
-    CANN_ASC_STL_SCOPED_ATOMIC_FETCH(xor)
-    CANN_ASC_STL_SCOPED_ATOMIC_FETCH(min)
-    CANN_ASC_STL_SCOPED_ATOMIC_FETCH(max)
-#undef CANN_ASC_STL_SCOPED_ATOMIC_FETCH
+    asc_stl_lib_scoped_atomic_fetch(add)
+    asc_stl_lib_scoped_atomic_fetch(sub)
+    asc_stl_lib_scoped_atomic_fetch(and)
+    asc_stl_lib_scoped_atomic_fetch(or)
+    asc_stl_lib_scoped_atomic_fetch(xor)
+    asc_stl_lib_scoped_atomic_fetch(min)
+    asc_stl_lib_scoped_atomic_fetch(max)
+#undef asc_stl_lib_scoped_atomic_fetch
 #else
     atomic() = delete;
     explicit atomic(T) = delete;
 #endif
 
 private:
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API atomic_ref<T, Scope> reference() const noexcept
     {
         return atomic_ref<T, Scope>(const_cast<T&>(value_));
@@ -315,7 +315,7 @@ class relaxed_atomic_ref {
         "asc::relaxed_atomic_ref supports exactly 32/64-bit signed and unsigned integers");
 
 public:
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API explicit relaxed_atomic_ref(T& object) noexcept : address_(&object)
     {}
     CANN_ASC_STL_SIMT_API T load() const noexcept
@@ -355,7 +355,7 @@ private:
     T* address_;
 };
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 CANN_ASC_STL_SIMT_API void atomic_thread_fence(std::memory_order order, memory_scope scope) noexcept
 {
     if (order == std::memory_order_relaxed) {

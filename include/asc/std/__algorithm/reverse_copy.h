@@ -32,7 +32,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _BidirectionalIterator, class _OutputIterator>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _OutputIterator reverse_copy(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _OutputIterator reverse_copy(
     _BidirectionalIterator __first, _BidirectionalIterator __last, _OutputIterator __result)
 {
     for (; __first != __last; ++__result) {

@@ -88,7 +88,7 @@ CANN_ASC_STL_API int check(int seed)
     static_assert(asc_stl_lib_type_identity == 201806L);
     static_assert(asc_stl_lib_unwrap_ref == 201811L);
     static_assert(asc_stl_lib_void_t == 201411L);
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(asc_stl_lib_source_location)
+#if asc_stl_lib_detail_device_compilation() && defined(asc_stl_lib_source_location)
 #error The full source_location feature must not be advertised on the device
 #endif
     int source[] = {seed, -seed};

@@ -29,20 +29,20 @@
 
 #include <asc/__detail/attributes.h>
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__remove_const)
-#define CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CONST(...) __remove_const(__VA_ARGS__)
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__remove_const)
+#if asc_stl_lib_detail_has_builtin(__remove_const)
+#define asc_stl_lib_detail_builtin_remove_const(...) __remove_const(__VA_ARGS__)
+#endif  // asc_stl_lib_detail_has_builtin(__remove_const)
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CONST) && !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_CONST_FALLBACK)
+#if defined(asc_stl_lib_detail_builtin_remove_const) && !defined(asc_stl_lib_detail_use_remove_const_fallback)
 template <class _Tp>
 struct remove_const {
-    using type = CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CONST(_Tp);
+    using type = asc_stl_lib_detail_builtin_remove_const(_Tp);
 };
 
 template <class _Tp>
-using remove_const_t = CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CONST(_Tp);
+using remove_const_t = asc_stl_lib_detail_builtin_remove_const(_Tp);
 
 #else
 
@@ -58,8 +58,8 @@ struct remove_const<const _Tp> {
 template <class _Tp>
 using remove_const_t = typename remove_const<_Tp>::type;
 
-#endif  // defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CONST) &&
-        // !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_CONST_FALLBACK)
+#endif  // defined(asc_stl_lib_detail_builtin_remove_const) &&
+        // !defined(asc_stl_lib_detail_use_remove_const_fallback)
 
 CANN_ASC_STL_END_NAMESPACE
 

@@ -34,7 +34,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace __atomic_ref_detail {
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 CANN_ASC_STL_SIMT_API bool has_release(memory_order order) noexcept
 {
     return order == memory_order_release || order == memory_order_acq_rel || order == memory_order_seq_cst;
@@ -97,7 +97,7 @@ class atomic_ref {
 public:
     static constexpr bool is_always_lock_free = true;
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API explicit atomic_ref(T& value) noexcept : address_(&value)
     {}
     atomic_ref(const atomic_ref&) noexcept = default;
@@ -210,7 +210,7 @@ public:
         __atomic_ref_detail::fence_after(order, address_);
         return old;
     }
-#elif !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif !asc_stl_lib_detail_device_compilation()
     explicit atomic_ref(T& value) noexcept : address_(&value)
     {}
     atomic_ref(const atomic_ref&) noexcept = default;

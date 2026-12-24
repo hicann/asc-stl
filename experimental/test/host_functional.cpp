@@ -109,11 +109,11 @@ constexpr bool character_extrema()
 
 static_assert(character_extrema<char>() && character_extrema<wchar_t>());
 static_assert(character_extrema<char16_t>() && character_extrema<char32_t>());
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 static_assert(character_extrema<char8_t>());
 #endif
 
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 static_assert(!asc::has_identity_element_v<asc::std::plus<>, __int128_t>);
 static_assert(!asc::has_identity_element_v<asc::std::plus<>, __uint128_t>);
 #endif

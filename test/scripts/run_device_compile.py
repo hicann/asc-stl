@@ -87,7 +87,7 @@ class DeviceCompiler:
         if task.options.simt:
             # Keep CANN SDK attribute warnings visible without relaxing other diagnostics.
             command.extend(["--enable-simt", "-Wno-error=ignored-attributes"])
-        command.append(f"-DCANN_ASC_STL_USE_SIMT_LAUNCH={int(task.options.simt)}")
+        command.append(f"-Dasc_stl_lib_use_simt_launch={int(task.options.simt)}")
         return command + ["-c", str(task.source), "-o", str(task.output)]
 
     def compile(self, task: CompileTask) -> CompileResult:

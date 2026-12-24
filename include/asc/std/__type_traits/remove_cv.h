@@ -30,16 +30,16 @@
 #include <asc/std/__type_traits/remove_const.h>
 #include <asc/std/__type_traits/remove_volatile.h>
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__remove_cv)
-#define CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CV(...) __remove_cv(__VA_ARGS__)
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__remove_cv)
+#if asc_stl_lib_detail_has_builtin(__remove_cv)
+#define asc_stl_lib_detail_builtin_remove_cv(...) __remove_cv(__VA_ARGS__)
+#endif  // asc_stl_lib_detail_has_builtin(__remove_cv)
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CV) && !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_CV_FALLBACK)
+#if defined(asc_stl_lib_detail_builtin_remove_cv) && !defined(asc_stl_lib_detail_use_remove_cv_fallback)
 template <class _Tp>
 struct remove_cv {
-    using type = CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CV(_Tp);
+    using type = asc_stl_lib_detail_builtin_remove_cv(_Tp);
 };
 
 template <class _Tp>
@@ -55,7 +55,7 @@ struct remove_cv {
 template <class _Tp>
 using remove_cv_t = remove_volatile_t<remove_const_t<_Tp> >;
 
-#endif  // defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_CV) && !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_CV_FALLBACK)
+#endif  // defined(asc_stl_lib_detail_builtin_remove_cv) && !defined(asc_stl_lib_detail_use_remove_cv_fallback)
 
 CANN_ASC_STL_END_NAMESPACE
 

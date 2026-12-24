@@ -40,16 +40,16 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/promote.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -71,22 +71,22 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 //! @brief IEEE remainder x - n*y (n is the nearest quotient, ties to even):
 //! |result| <= |y|/2; the nearest-even quotient can produce either sign.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float remainder(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remainder(
     float x, float y) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(remainderf, __builtin_remainderf, (x, y));
+    return asc_stl_lib_detail_float_math_call(remainderf, __builtin_remainderf, (x, y));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float remainderf(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remainderf(
     float x, float y) noexcept
 {
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(remainderf, __builtin_remainderf, (x, y));
+    return asc_stl_lib_detail_float_math_call(remainderf, __builtin_remainderf, (x, y));
 }
 
 //! @brief Extended floating point (half/bfloat16/fp8 family) remainder:
 //! transits through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp remainder(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp remainder(
     Tp x, Tp y) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
@@ -165,20 +165,20 @@ CANN_ASC_STL_API constexpr float __remquo_binary32(float x, float y, int* quotie
 //! a backend-defined power of two (at least three low quotient bits, with
 //! sign following x/y) into
 //! @p quotient. Returns the IEEE remainder.
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float remquo(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remquo(
     float x, float y, int* quotient) noexcept
 {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-    CANN_ASC_STL_DETAIL_ASSERT(quotient != nullptr, "math function needs writable output storage");
+#if !asc_stl_lib_detail_device_compilation()
+    asc_stl_lib_detail_assert(quotient != nullptr, "math function needs writable output storage");
 #endif
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     return __cmath_backend::__remquo_binary32(x, y, quotient);
 #else
     return __builtin_remquof(x, y, quotient);
 #endif
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float remquof(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remquof(
     float x, float y, int* quotient) noexcept
 {
     return ::asc::std::remquo(x, y, quotient);
@@ -187,7 +187,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 //! @brief Extended floating point remquo: transits through float precision,
 //! returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp remquo(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp remquo(
     Tp x, Tp y, int* quotient) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
@@ -196,10 +196,10 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 
 //! @brief Next representable value in the direction of @p y (returns x when
 //! x == y; equal signed zero returns y).
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float nextafter(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float nextafter(
     float x, float y) noexcept
 {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     // Step the IEEE binary32 encoding directly on SIMT. In Cannsim the
     // scalar library does not step a finite input toward infinity correctly.
     constexpr unsigned sign_mask = 0x80000000U;
@@ -218,10 +218,10 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
         return ::asc::std::__fp_from_storage<float>(away_from_zero ? from + 1U : from - 1U);
     }
 #endif
-    return CANN_ASC_STL_DETAIL_FLOAT_MATH_CALL(nextafterf, __builtin_nextafterf, (x, y));
+    return asc_stl_lib_detail_float_math_call(nextafterf, __builtin_nextafterf, (x, y));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR float nextafterf(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float nextafterf(
     float x, float y) noexcept
 {
     return ::asc::std::nextafter(x, y);
@@ -230,7 +230,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
 //! @brief Step one encoding in the original format, avoiding a float step
 //! that can round back to the original half/bfloat16/fp8 value.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNTIME_CONSTEXPR Tp nextafter(
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp nextafter(
     Tp x, Tp y) noexcept
 {
     using storage_type = __fp_storage_of_t<Tp>;
@@ -256,66 +256,66 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_CMATH_RUNT
     return ::asc::std::__fp_from_storage<Tp>(bits);
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 // Full host type surface: double/long double primary names, the l-suffix
 // alias, and mixed-type promote (a mixed int+float call normalizes to the
 // common width through __promote_t, same shape as libstdc++).
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double remainder(double x, double y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double remainder(double x, double y) noexcept
 {
     return __builtin_remainder(x, y);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double remainder(long double x, long double y) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double remainder(long double x, long double y) noexcept
 {
     return __builtin_remainderl(x, y);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double remainderl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double remainderl(long double x, long double y) noexcept
 {
     return __builtin_remainderl(x, y);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief remainder over two arithmetic operands of different types: both
 //! promote to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> remainder(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> remainder(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
     return ::asc::std::remainder(static_cast<result_type>(x), static_cast<result_type>(y));
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr double nextafter(double x, double y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double nextafter(double x, double y) noexcept
 {
     return __builtin_nextafter(x, y);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double nextafter(long double x, long double y) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nextafter(long double x, long double y) noexcept
 {
     return __builtin_nextafterl(x, y);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr long double nextafterl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nextafterl(long double x, long double y) noexcept
 {
     return __builtin_nextafterl(x, y);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief nextafter over two arithmetic operands of different types: both
 //! promote to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> nextafter(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> nextafter(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
     return ::asc::std::nextafter(static_cast<result_type>(x), static_cast<result_type>(y));
 }
 
-#endif  // !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // !asc_stl_lib_detail_device_compilation()
 
 CANN_ASC_STL_END_NAMESPACE
 

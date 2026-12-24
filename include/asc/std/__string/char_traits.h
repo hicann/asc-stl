@@ -39,9 +39,9 @@
 // Inline three-way-comparison gate: the comparison_category member stays
 // disabled until the ordering vocabulary (asc::std::strong_ordering from
 // __compare/ordering.h) is wired into this header, so it defaults to 0.
-#ifndef CANN_ASC_STL_DETAIL_HAS_SPACESHIP_OPERATOR
-#define CANN_ASC_STL_DETAIL_HAS_SPACESHIP_OPERATOR() 0
-#endif  // CANN_ASC_STL_DETAIL_HAS_SPACESHIP_OPERATOR
+#ifndef asc_stl_lib_detail_has_spaceship_operator
+#define asc_stl_lib_detail_has_spaceship_operator() 0
+#endif  // asc_stl_lib_detail_has_spaceship_operator
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -49,10 +49,10 @@ template <class _CharT, class _IntT, _IntT _EOFVal = _IntT(-1) /*todo: remove de
 struct __asc_char_traits_impl {
     using char_type = _CharT;
     using int_type = _IntT;
-#if CANN_ASC_STL_DETAIL_HAS_SPACESHIP_OPERATOR()
+#if asc_stl_lib_detail_has_spaceship_operator()
     // Requires asc::std::strong_ordering (__compare/ordering.h).
     using comparison_category = strong_ordering;
-#endif  // CANN_ASC_STL_DETAIL_HAS_SPACESHIP_OPERATOR()
+#endif  // asc_stl_lib_detail_has_spaceship_operator()
 
     CANN_ASC_STL_API static constexpr void assign(char_type& __lhs, const char_type& __rhs) noexcept
     {
@@ -77,8 +77,8 @@ struct __asc_char_traits_impl {
         const char_type* __lhs, const char_type* __rhs, size_t __count) noexcept
     {
         if (__count > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(__lhs != nullptr, "char_traits::compare: lhs pointer is null");
-            CANN_ASC_STL_DETAIL_ASSERT(__rhs != nullptr, "char_traits::compare: rhs pointer is null");
+            asc_stl_lib_detail_assert(__lhs != nullptr, "char_traits::compare: lhs pointer is null");
+            asc_stl_lib_detail_assert(__rhs != nullptr, "char_traits::compare: rhs pointer is null");
         }
         if constexpr (sizeof(char_type) == 1) {
             return ::asc::std::__asc_memcmp(__lhs, __rhs, __count);
@@ -95,7 +95,7 @@ struct __asc_char_traits_impl {
 
     [[nodiscard]] CANN_ASC_STL_API static constexpr size_t length(const char_type* __s) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__s != nullptr, "char_traits::length: nullptr passed as an argument");
+        asc_stl_lib_detail_assert(__s != nullptr, "char_traits::length: nullptr passed as an argument");
         return ::asc::std::__asc_strlen(__s);
     }
 
@@ -103,7 +103,7 @@ struct __asc_char_traits_impl {
         const char_type* __s, size_t __n, const char_type& __a) noexcept
     {
         if (__n > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(__s != nullptr, "char_traits::find: nullptr passed as an argument");
+            asc_stl_lib_detail_assert(__s != nullptr, "char_traits::find: nullptr passed as an argument");
         }
         return ::asc::std::__asc_memchr<const char_type>(__s, __a, __n);
     }
@@ -112,8 +112,8 @@ struct __asc_char_traits_impl {
         char_type* __s1, const char_type* __s2, size_t __n) noexcept
     {
         if (__n > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(__s1 != nullptr, "char_traits::move: destination pointer is null");
-            CANN_ASC_STL_DETAIL_ASSERT(__s2 != nullptr, "char_traits::move: source pointer is null");
+            asc_stl_lib_detail_assert(__s1 != nullptr, "char_traits::move: destination pointer is null");
+            asc_stl_lib_detail_assert(__s2 != nullptr, "char_traits::move: source pointer is null");
         }
         return ::asc::std::__asc_memmove(__s1, __s2, __n);  // NOLINT(build/include_what_you_use)
     }
@@ -122,8 +122,8 @@ struct __asc_char_traits_impl {
         char_type* __s1, const char_type* __s2, size_t __n) noexcept
     {
         if (__n > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(__s1 != nullptr, "char_traits::copy: destination pointer is null");
-            CANN_ASC_STL_DETAIL_ASSERT(__s2 != nullptr, "char_traits::copy: source pointer is null");
+            asc_stl_lib_detail_assert(__s1 != nullptr, "char_traits::copy: destination pointer is null");
+            asc_stl_lib_detail_assert(__s2 != nullptr, "char_traits::copy: source pointer is null");
         }
         return ::asc::std::__asc_memcpy(__s1, __s2, __n);
     }
@@ -131,7 +131,7 @@ struct __asc_char_traits_impl {
     CANN_ASC_STL_API static constexpr char_type* assign(char_type* __s, size_t __n, char_type __a) noexcept
     {
         if (__n > 0) {
-            CANN_ASC_STL_DETAIL_ASSERT(__s != nullptr, "char_traits::assign: destination pointer is null");
+            asc_stl_lib_detail_assert(__s != nullptr, "char_traits::assign: destination pointer is null");
         }
         return ::asc::std::__asc_memset(__s, __a, __n);
     }
@@ -171,10 +171,10 @@ struct __asc_char_traits_impl {
 template <>
 struct char_traits<char> : __asc_char_traits_impl<char, int /*, EOF*/> {};
 
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 template <>
 struct char_traits<char8_t> : __asc_char_traits_impl<char8_t, unsigned /*, ??? */> {};
-#endif  // CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#endif  // asc_stl_lib_detail_has_char8_t()
 
 template <>
 struct char_traits<char16_t> : __asc_char_traits_impl<char16_t, uint_least16_t /*, ??? */> {};

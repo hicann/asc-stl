@@ -41,16 +41,16 @@ class unsequenced_policy;
 template <class T>
 struct is_execution_policy : integral_constant<bool, false> {};
 
-#define CANN_ASC_STL_DETAIL_EXECUTION_POLICY_TRAIT(policy) \
-    template <>                                            \
+#define asc_stl_lib_detail_execution_policy_trait(policy) \
+    template <>                                           \
     struct is_execution_policy<execution::policy> : integral_constant<bool, true> {}
 
-CANN_ASC_STL_DETAIL_EXECUTION_POLICY_TRAIT(sequenced_policy);
-CANN_ASC_STL_DETAIL_EXECUTION_POLICY_TRAIT(parallel_policy);
-CANN_ASC_STL_DETAIL_EXECUTION_POLICY_TRAIT(parallel_unsequenced_policy);
-CANN_ASC_STL_DETAIL_EXECUTION_POLICY_TRAIT(unsequenced_policy);
+asc_stl_lib_detail_execution_policy_trait(sequenced_policy);
+asc_stl_lib_detail_execution_policy_trait(parallel_policy);
+asc_stl_lib_detail_execution_policy_trait(parallel_unsequenced_policy);
+asc_stl_lib_detail_execution_policy_trait(unsequenced_policy);
 
-#undef CANN_ASC_STL_DETAIL_EXECUTION_POLICY_TRAIT
+#undef asc_stl_lib_detail_execution_policy_trait
 
 template <class T>
 inline constexpr bool is_execution_policy_v = is_execution_policy<T>::value;

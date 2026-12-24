@@ -74,13 +74,13 @@ struct __fn;
 // __iterator/concepts.h does not provide these internals.
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT __integer_like = integral<T> && !same_as<T, bool>;
+asc_stl_lib_detail_concept __integer_like = integral<T> && !same_as<T, bool>;
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT __signed_integer_like = signed_integral<T>;
+asc_stl_lib_detail_concept __signed_integer_like = signed_integral<T>;
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT __integer_like_with_usable_difference_type =
+asc_stl_lib_detail_concept __integer_like_with_usable_difference_type =
     __signed_integer_like<T> || (__integer_like<T> && weakly_incrementable<T>);
 
 // Equivalent of _IotaDiffT: a signed-integer-like type maps to itself; otherwise
@@ -89,7 +89,7 @@ template <class T>
 using __repeat_view_iterator_difference_t =
     conditional_t<__signed_integer_like<T>, T, make_signed_t<common_type_t<__PTRDIFF_TYPE__, T>>>;
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <move_constructible T, semiregular Bound = __PTRDIFF_TYPE__>
     requires(is_object_v<T> && is_same_v<T, remove_cv_t<T>> &&
         (__integer_like_with_usable_difference_type<Bound> || is_same_v<Bound, unreachable_sentinel_t>))
@@ -124,7 +124,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
 
         CANN_ASC_STL_API constexpr const T& operator*() const noexcept
         {
-            CANN_ASC_STL_DETAIL_ASSERT(value_ != nullptr, "repeat_view: singular iterator");
+            asc_stl_lib_detail_assert(value_ != nullptr, "repeat_view: singular iterator");
             return *value_;
         }
         CANN_ASC_STL_API constexpr iterator& operator++()
@@ -141,7 +141,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
         CANN_ASC_STL_API constexpr iterator& operator--()
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
-                CANN_ASC_STL_DETAIL_ASSERT(current_ > 0, "The value of bound must be greater than or equal to 0");
+                asc_stl_lib_detail_assert(current_ > 0, "The value of bound must be greater than or equal to 0");
             }
             --current_;
             return *this;
@@ -155,7 +155,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
         CANN_ASC_STL_API constexpr iterator& operator+=(difference_type value)
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
-                CANN_ASC_STL_DETAIL_ASSERT(
+                asc_stl_lib_detail_assert(
                     value >= 0 || ::asc::std::cmp_less(-(value + 1), +current_), "repeat_view: before begin");
             }
             current_ += static_cast<decltype(current_)>(value);
@@ -164,7 +164,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
         CANN_ASC_STL_API constexpr iterator& operator-=(difference_type value)
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
-                CANN_ASC_STL_DETAIL_ASSERT(::asc::std::cmp_less_equal(+value, +current_), "repeat_view: before begin");
+                asc_stl_lib_detail_assert(::asc::std::cmp_less_equal(+value, +current_), "repeat_view: before begin");
             }
             current_ -= static_cast<decltype(current_)>(value);
             return *this;
@@ -223,7 +223,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
     };
 
 public:
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr repeat_view()
         requires default_initializable<T>
     = default;
@@ -233,13 +233,13 @@ public:
     {}
 #endif
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class T2 = T)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!same_as<T2, repeat_view> && copy_constructible<T2>)))
+    asc_stl_lib_detail_template(class T2 = T)
+    asc_stl_lib_detail_requires(((!same_as<T2, repeat_view> && copy_constructible<T2>)))
     CANN_ASC_STL_API constexpr explicit repeat_view(const T2& value, Bound bound_sentinel)
         : value_(in_place_t{}, value), bound_(bound_sentinel)
     {
         if constexpr (!is_same_v<Bound, unreachable_sentinel_t> && is_signed_v<Bound>) {
-            CANN_ASC_STL_DETAIL_ASSERT(bound_ >= 0, "The value of bound must be greater than or equal to 0");
+            asc_stl_lib_detail_assert(bound_ >= 0, "The value of bound must be greater than or equal to 0");
         }
     }
 
@@ -247,19 +247,19 @@ public:
         : value_(in_place_t{}, ::asc::std::move(value)), bound_(bound_sentinel)
     {
         if constexpr (!is_same_v<Bound, unreachable_sentinel_t> && is_signed_v<Bound>) {
-            CANN_ASC_STL_DETAIL_ASSERT(bound_ >= 0, "The value of bound must be greater than or equal to 0");
+            asc_stl_lib_detail_assert(bound_ >= 0, "The value of bound must be greater than or equal to 0");
         }
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class... TArgs, class... BoundArgs)
-    CANN_ASC_STL_DETAIL_REQUIRES(((constructible_from<T, TArgs...> && constructible_from<Bound, BoundArgs...>)))
+    asc_stl_lib_detail_template(class... TArgs, class... BoundArgs)
+    asc_stl_lib_detail_requires(((constructible_from<T, TArgs...> && constructible_from<Bound, BoundArgs...>)))
     CANN_ASC_STL_API constexpr explicit repeat_view(piecewise_construct_t, tuple<TArgs...> value_args,
         tuple<BoundArgs...> bound_args)  // NOLINT(build/include_what_you_use)
         : value_(in_place_t{}, ::asc::std::make_from_tuple<T>(::asc::std::move(value_args))),
           bound_(::asc::std::make_from_tuple<Bound>(::asc::std::move(bound_args)))
     {
         if constexpr (!is_same_v<Bound, unreachable_sentinel_t> && is_signed_v<Bound>) {
-            CANN_ASC_STL_DETAIL_ASSERT(
+            asc_stl_lib_detail_assert(
                 bound_ >= 0, "The behavior is undefined if Bound is not unreachable_sentinel_t and bound is negative");
         }
     }
@@ -277,8 +277,8 @@ public:
         }
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!same_as<Bound2, unreachable_sentinel_t>)))
+    asc_stl_lib_detail_template(class Bound2 = Bound)
+    asc_stl_lib_detail_requires(((!same_as<Bound2, unreachable_sentinel_t>)))
     CANN_ASC_STL_API constexpr auto size() const
     {
         return ::asc::std::__to_unsigned_like(bound_);
@@ -290,20 +290,20 @@ private:
     friend struct views::__drop_detail::__fn;
 
     // The shared movable box reconstructs a non-assignable stored value.
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS __movable_box<T> value_;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS Bound bound_ = Bound();
+    asc_stl_lib_no_unique_address __movable_box<T> value_;
+    asc_stl_lib_no_unique_address Bound bound_ = Bound();
 };
 
 template <class T, class Bound>
-CANN_ASC_STL_HOST_DEVICE repeat_view(T, Bound) -> repeat_view<T, Bound>;
+asc_stl_lib_host_device repeat_view(T, Bound) -> repeat_view<T, Bound>;
 
 namespace views {
 // Only the two-argument bounded form is provided; the single-argument unbounded
 // repeat is deliberately excluded and has no entry point.
 struct __repeat_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class T, class Bound, class Stored = remove_cvref_t<T>, class Count = remove_cvref_t<Bound>)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_requires(
         is_object_v<Stored>&& move_constructible<Stored>&& same_as<Stored, remove_cv_t<Stored>>&& semiregular<Count> &&
         (__integer_like_with_usable_difference_type<Count> || same_as<Count, unreachable_sentinel_t>) &&
         constructible_from<Stored, T> && constructible_from<Count, Bound>)

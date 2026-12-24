@@ -142,129 +142,129 @@ Register addition, subtraction, multiplication and division call `asc_add`, `asc
 
 ### Element-wise UB operations
 
-Include `<asc/std/span>` or `<asc/numeric>` to use the element type qualifier `ASC_SIMT_UBUF`. In AIV/SIMD it expands to `__ubuf__`, so `asc::std::span<ASC_SIMT_UBUF float>` retains the UB address space and rejects a GM pointer at construction. The UB operations below, including the four-argument `asc::add`, are available only in AIV/SIMD.
+Include `<asc/std/span>` or `<asc/numeric>` to use the element type qualifier `asc_stl_lib_simt_ubuf`. In AIV/SIMD it expands to `__ubuf__`, so `asc::std::span<asc_stl_lib_simt_ubuf float>` retains the UB address space and rejects a GM pointer at construction. The UB operations below, including the four-argument `asc::add`, are available only in AIV/SIMD.
 
-In pure SIMT and ordinary host compilation the macro expands to nothing. In a pure SIMT kernel, declare dynamic UB storage with `extern __ubuf__ float shared[]` and use `asc::std::span<ASC_SIMT_UBUF float> view(shared, n)` to access its `n` elements. This avoids the `-Wignored-attributes` diagnostic on a template argument. The view has type `asc::std::span<float>` and accesses the storage addressed by the supplied pointer.
+In pure SIMT and ordinary host compilation the macro expands to nothing. In a pure SIMT kernel, declare dynamic UB storage with `extern __ubuf__ float shared[]` and use `asc::std::span<asc_stl_lib_simt_ubuf float> view(shared, n)` to access its `n` elements. This avoids the `-Wignored-attributes` diagnostic on a template argument. The view has type `asc::std::span<float>` and accesses the storage addressed by the supplied pointer.
 
-`x`, `y` or `input` supply input elements. `dst` receives the output of the same length. Comparisons and logical operations write one byte per result. Multiply-add overloads accumulate into the old contents of `dst`. Matching lengths are a precondition. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default. The trailing unnamed byte span is an unused workspace parameter.
+`x`, `y` or `input` supply input elements. `dst` receives the output of the same length. Comparisons and logical operations write one byte per result. Multiply-add overloads accumulate into the old contents of `dst`. Matching lengths are a precondition. Define `asc_stl_lib_enable_device_assertions` to terminate execution on a violated precondition. Checks are off by default. The trailing unnamed byte span is an unused workspace parameter.
 
 Integer add, subtract and multiply retain the low bits of the element width. Integer divide requires a nonzero divisor and a representable quotient. Use the scalar `*_overflow` operations for checked integer results. UB `multiply_add` computes `dst[i] += a[i]*b[i]`, and `scaled_add` computes `dst[i] += x[i]*factor`. Both read the original destination and make no single-rounding FMA guarantee.
 
 ```cpp
 template <class T>
 void add(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void divide(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void greater(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void greater_equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void less(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void less_equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void logical_and(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void logical_not(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> input,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> input,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void logical_or(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void logical_xor(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void multiply(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void multiply_add(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> a,
-    asc::std::span<ASC_SIMT_UBUF const T> b) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> a,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> b) noexcept;
 
 template <class T>
 void negate(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void not_equal(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T>
 void scaled_add(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
     T factor) noexcept;
 
 template <class T>
 void subtract(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ### Scalar and UB conversions
@@ -278,7 +278,7 @@ void subtract(
 | `int32_t` → `int4` and `int4` → `int32_t` | The first requires `finite`. The reverse supports either saturation mode. |
 | Other pairs, including `float` → `int32_t` | Returns `unsupported`. |
 
-Low-precision conversions depend on the build conditions in `is_numeric_conversion_supported_v<To, From, R, S>`. Fast-math disables them. An unsupported combination of types or conversion modes returns `unsupported` without writing `dst`. Supported conversions require equal view lengths. Defining `ASC_ENABLE_DEVICE_ASSERTIONS` makes a length mismatch terminate execution. This diagnostic is off by default. The caller must always supply equal lengths.
+Low-precision conversions depend on the build conditions in `is_numeric_conversion_supported_v<To, From, R, S>`. Fast-math disables them. An unsupported combination of types or conversion modes returns `unsupported` without writing `dst`. Supported conversions require equal view lengths. Defining `asc_stl_lib_enable_device_assertions` makes a length mismatch terminate execution. This diagnostic is off by default. The caller must always supply equal lengths.
 
 ```cpp
 template <class To, rounding_mode R = rounding_mode::nearest_even, class From>
@@ -286,8 +286,8 @@ To rounded_cast(From value) noexcept;
 
 template <class To, rounding_mode R = rounding_mode::nearest_even, saturation_mode S = saturation_mode::none, class From>
 execution_status vector_cast(
-    asc::std::span<ASC_SIMT_UBUF To> dst,
-    asc::std::span<ASC_SIMT_UBUF const From> src) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf To> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const From> src) noexcept;
 ```
 
 ### Axis reductions and prefix sums
@@ -318,70 +318,70 @@ execution_status argmax(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status argmin(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class Output, class Input>
 execution_status inclusive_scan(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status reduce_all(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status reduce_any(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status reduce_max(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status reduce_mean(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status reduce_min(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status reduce_product(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 
 template <class T, class Input, class Output>
 execution_status reduce_sum(
     Output dst,
     Input src,
     unsigned axis,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ### UB histograms and XOR sum
@@ -405,22 +405,22 @@ For example, let `bins` be a writable UB `uint32_t` pointer and let `values` and
 ```cpp
 template <class T, class Count = asc::std::uint32_t>
 execution_status cumulative_histogram(
-    asc::std::span<ASC_SIMT_UBUF Count> counts,
-    asc::std::span<ASC_SIMT_UBUF const T> values,
-    asc::std::span<ASC_SIMT_UBUF const T> edges) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf Count> counts,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> values,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> edges) noexcept;
 
 template <class T, class Count = asc::std::uint32_t>
 execution_status histogram(
-    asc::std::span<ASC_SIMT_UBUF Count> counts,
-    asc::std::span<ASC_SIMT_UBUF const T> values,
-    asc::std::span<ASC_SIMT_UBUF const T> edges) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf Count> counts,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> values,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> edges) noexcept;
 
 template <class T>
 execution_status reduce_xor_sum(
-    asc::std::span<ASC_SIMT_UBUF T> dst,
-    asc::std::span<ASC_SIMT_UBUF const T> x,
-    asc::std::span<ASC_SIMT_UBUF const T> y,
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## Operator example
@@ -435,8 +435,8 @@ using Word = asc::std::uint32_t;
 __simd_vf__ inline void add_tile(__ubuf__ Word* out, __ubuf__ const Word* a,
                                  __ubuf__ const Word* b, unsigned length)
 {
-    asc::std::span<ASC_SIMT_UBUF const Word> lhs(a, length), rhs(b, length);
-    asc::std::span<ASC_SIMT_UBUF Word> dst(out, length);
+    asc::std::span<asc_stl_lib_simt_ubuf const Word> lhs(a, length), rhs(b, length);
+    asc::std::span<asc_stl_lib_simt_ubuf Word> dst(out, length);
     unsigned remaining = length;
     while (remaining != 0) {
         const unsigned offset = length - remaining;
@@ -461,7 +461,7 @@ The preceding VF calls add(x, y, active) for the lanes enabled in a register. Th
 __aicore__ inline void add_residual(__ubuf__ float* output,
     __ubuf__ const float* activation, __ubuf__ const float* residual, unsigned n)
 {
-    asc::std::span<ASC_SIMT_UBUF asc::std::byte> scratch;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte> scratch;
     asc::add(asc::std::span(output, n), asc::std::span(activation, n),
                     asc::std::span(residual, n), scratch);
 }
@@ -496,9 +496,9 @@ Process 1 to 64 floats in UB. Inputs are finite and each rounded result fits in 
 __simd_vf__ inline void round_pixels(__ubuf__ const float* src, __ubuf__ int* dst, unsigned n)
 {
     auto active = asc::first_n_mask<float>(n);
-    auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(src, n), 0, 1, active);
+    auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(src, n), 0, 1, active);
     auto rounded = asc::vector_cast<int>(x, 0, active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF int>(dst, n), 0, 1, rounded, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf int>(dst, n), 0, 1, rounded, active);
 }
 #endif
 ```

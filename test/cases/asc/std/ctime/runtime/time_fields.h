@@ -21,7 +21,7 @@
 #include <asc/std/type_traits>
 
 namespace asc_stl_time_fields_test {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 static_assert(asc::std::is_same_v<asc::std::clock_t, long long>);
 static_assert(asc::std::is_same_v<asc::std::time_t, long long>);
 static_assert(asc::std::is_same_v<asc::std::size_t, __SIZE_TYPE__>);
@@ -42,7 +42,7 @@ CANN_ASC_STL_API void write_fields(OutputPointer output, asc::std::clock_t ticks
     output[3] = static_cast<int>(stamp.tv_nsec);
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 inline bool matches(const int (&result)[4])
 {
     return result[0] == 0 && result[1] >= 0 && result[1] <= 0x3fff && result[2] == -37 - result[1] &&

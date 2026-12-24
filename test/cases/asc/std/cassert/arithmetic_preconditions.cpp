@@ -32,7 +32,7 @@ using ticks = s::chrono::duration<int>;
 using integers = s::uniform_int_distribution<int>;
 using reals = s::uniform_real_distribution<float>;
 
-static_assert(CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED == asc_stl_lib_test_expect_check);
+static_assert(asc_stl_lib_detail_assertions_enabled == asc_stl_lib_test_expect_check);
 constexpr auto lo = s::numeric_limits<int>::min();
 constexpr auto least = s::numeric_limits<long>::min();
 constexpr auto wide = s::numeric_limits<long long>::min();

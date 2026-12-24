@@ -60,7 +60,7 @@ namespace ranges {
 // until C++23, `__movable_box` was named `__copyable_box` and required the stored type to be copy-constructible, not
 // just move-constructible; we always use the C++23 behavior
 template <class _Tp>
-CANN_ASC_STL_DETAIL_CONCEPT __movable_box_object = move_constructible<_Tp> && is_object_v<_Tp>;
+asc_stl_lib_detail_concept __movable_box_object = move_constructible<_Tp> && is_object_v<_Tp>;
 
 // The partial specialization implements an optimization for when we know we don't need to store
 // an empty state to represent failure to perform an assignment. For copy-assignment, this happens:
@@ -112,7 +112,7 @@ template <class _Tp>
 
 template <class _Tp, bool = default_initializable<_Tp>>
 struct __mb_optional_destruct_base {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS optional<_Tp> __val_;
+    asc_stl_lib_no_unique_address optional<_Tp> __val_;
 
     template <class... _Args, enable_if_t<is_constructible_v<_Tp, _Args...>, int> = 0>
     CANN_ASC_STL_API constexpr explicit __mb_optional_destruct_base(in_place_t, _Args&&... __args) noexcept(
@@ -123,7 +123,7 @@ struct __mb_optional_destruct_base {
 
 template <class _Tp>
 struct __mb_optional_destruct_base<_Tp, true> {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS optional<_Tp> __val_;
+    asc_stl_lib_no_unique_address optional<_Tp> __val_;
 
     CANN_ASC_STL_API constexpr __mb_optional_destruct_base() noexcept(is_nothrow_default_constructible_v<_Tp>)
         : __val_(in_place_t{})
@@ -138,7 +138,7 @@ struct __mb_optional_destruct_base<_Tp, true> {
 
 template <class _Tp, bool = copy_constructible<_Tp>>
 struct __mb_optional_copy_assign : __mb_optional_destruct_base<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_optional_copy_assign, __mb_optional_destruct_base, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_optional_copy_assign, __mb_optional_destruct_base, _Tp);
 
     CANN_ASC_STL_API constexpr __mb_optional_copy_assign(const __mb_optional_copy_assign&) = delete;
     CANN_ASC_STL_API constexpr __mb_optional_copy_assign(__mb_optional_copy_assign&&) = default;
@@ -149,7 +149,7 @@ struct __mb_optional_copy_assign : __mb_optional_destruct_base<_Tp> {
 
 template <class _Tp>
 struct __mb_optional_copy_assign<_Tp, true> : __mb_optional_destruct_base<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_optional_copy_assign, __mb_optional_destruct_base, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_optional_copy_assign, __mb_optional_destruct_base, _Tp);
 
     CANN_ASC_STL_API constexpr __mb_optional_copy_assign(const __mb_optional_copy_assign&) = default;
     CANN_ASC_STL_API constexpr __mb_optional_copy_assign(__mb_optional_copy_assign&&) = default;
@@ -171,12 +171,12 @@ struct __mb_optional_copy_assign<_Tp, true> : __mb_optional_destruct_base<_Tp> {
 
 template <class _Tp, bool = movable<_Tp>>
 struct __mb_optional_move_assign : __mb_optional_copy_assign<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_optional_move_assign, __mb_optional_copy_assign, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_optional_move_assign, __mb_optional_copy_assign, _Tp);
 };
 
 template <class _Tp>
 struct __mb_optional_move_assign<_Tp, false> : __mb_optional_copy_assign<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_optional_move_assign, __mb_optional_copy_assign, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_optional_move_assign, __mb_optional_copy_assign, _Tp);
 
     CANN_ASC_STL_API constexpr __mb_optional_move_assign(const __mb_optional_move_assign&) = default;
     CANN_ASC_STL_API constexpr __mb_optional_move_assign(__mb_optional_move_assign&&) = default;
@@ -198,7 +198,7 @@ struct __mb_optional_move_assign<_Tp, false> : __mb_optional_copy_assign<_Tp> {
 
 template <class _Tp>
 struct __mb_optional_base : __mb_optional_move_assign<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_optional_base, __mb_optional_move_assign, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_optional_base, __mb_optional_move_assign, _Tp);
 
     [[nodiscard]] CANN_ASC_STL_API constexpr _Tp const& operator*() const noexcept
     {
@@ -238,7 +238,7 @@ struct __mb_holder {
 
 template <class _Tp>
 struct __mb_holder<_Tp, true> {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _Tp __val_;
+    asc_stl_lib_no_unique_address _Tp __val_;
 
     template <class... _Args>
     CANN_ASC_STL_API constexpr explicit __mb_holder(in_place_t, _Args&&... __args) noexcept(
@@ -249,7 +249,7 @@ struct __mb_holder<_Tp, true> {
 
 template <class _Tp, bool = default_initializable<_Tp>>
 struct __mb_holder_base {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS __mb_holder<_Tp> __holder_;
+    asc_stl_lib_no_unique_address __mb_holder<_Tp> __holder_;
 
     template <class... _Args, enable_if_t<is_constructible_v<_Tp, _Args...>, int> = 0>
     CANN_ASC_STL_API constexpr explicit __mb_holder_base(in_place_t, _Args&&... __args) noexcept(
@@ -260,7 +260,7 @@ struct __mb_holder_base {
 
 template <class _Tp>
 struct __mb_holder_base<_Tp, true> {
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS __mb_holder<_Tp> __holder_;
+    asc_stl_lib_no_unique_address __mb_holder<_Tp> __holder_;
 
     CANN_ASC_STL_API constexpr __mb_holder_base() noexcept(is_nothrow_default_constructible_v<_Tp>)
         : __holder_(in_place_t{})
@@ -275,12 +275,12 @@ struct __mb_holder_base<_Tp, true> {
 
 template <class _Tp, bool = copyable<_Tp>>
 struct __mb_copy_assign : __mb_holder_base<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_copy_assign, __mb_holder_base, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_copy_assign, __mb_holder_base, _Tp);
 };
 
 template <class _Tp>
 struct __mb_copy_assign<_Tp, false> : __mb_holder_base<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_copy_assign, __mb_holder_base, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_copy_assign, __mb_holder_base, _Tp);
 
     CANN_ASC_STL_API constexpr __mb_copy_assign(const __mb_copy_assign&) = default;
     CANN_ASC_STL_API constexpr __mb_copy_assign(__mb_copy_assign&&) = default;
@@ -300,12 +300,12 @@ struct __mb_copy_assign<_Tp, false> : __mb_holder_base<_Tp> {
 
 template <class _Tp, bool = movable<_Tp>>
 struct __mb_move_assign : __mb_copy_assign<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_move_assign, __mb_copy_assign, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_move_assign, __mb_copy_assign, _Tp);
 };
 
 template <class _Tp>
 struct __mb_move_assign<_Tp, false> : __mb_copy_assign<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_move_assign, __mb_copy_assign, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_move_assign, __mb_copy_assign, _Tp);
 
     CANN_ASC_STL_API constexpr __mb_move_assign(const __mb_move_assign&) = default;
     CANN_ASC_STL_API constexpr __mb_move_assign(__mb_move_assign&&) = default;
@@ -327,7 +327,7 @@ struct __mb_move_assign<_Tp, false> : __mb_copy_assign<_Tp> {
 
 template <class _Tp>
 struct __mb_base : __mb_move_assign<_Tp> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(__mb_base, __mb_move_assign, _Tp);
+    asc_stl_lib_detail_delegate_constructors(__mb_base, __mb_move_assign, _Tp);
 
     [[nodiscard]] CANN_ASC_STL_API constexpr _Tp const& operator*() const noexcept
     {

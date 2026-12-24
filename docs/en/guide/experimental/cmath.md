@@ -44,7 +44,7 @@ template<class T> void sqrt(asc::std::span<__ubuf__ T> dst,
 
 The device math overloads target the 950 AIV. UB inputs and outputs must have equal lengths and 32-byte-aligned starts when nonempty. Supported input types are float and native half. Half values are converted to float for computation and converted back for a half output. An empty workspace is sufficient. Use separate source and output buffers for paired UB sine and cosine.
 
-The register overload `sqrt(input, active)` returns a `vector_value<T>` for the selected lanes. To compute 130 elements, call `sqrt(dst, x, {})` with both spans of length 130. The UB overload returns `void` and writes the output spans. On the 950 AIV, provide equally sized inputs and outputs with 32-byte aligned starting addresses for nonempty spans. All-empty spans are a no-op. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
+The register overload `sqrt(input, active)` returns a `vector_value<T>` for the selected lanes. To compute 130 elements, call `sqrt(dst, x, {})` with both spans of length 130. The UB overload returns `void` and writes the output spans. On the 950 AIV, provide equally sized inputs and outputs with 32-byte aligned starting addresses for nonempty spans. All-empty spans are a no-op. Define `asc_stl_lib_enable_device_assertions` to terminate execution on a violated precondition. Checks are off by default.
 
 For 130 floats and 64 lanes per register, the third register needs two lanes. Pass `first_n_mask<float>(2)` to `load_vector`, `sqrt` and `store_vector` for this final group. For an entire UB buffer, the span overload takes the full length of 130.
 

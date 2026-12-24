@@ -34,7 +34,7 @@ namespace detail {
 
 template <class T>
 inline constexpr bool range_number = asc::std::__is_integer_v<T> || asc::std::is_same_v<T, float>
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     || asc::std::is_same_v<T, double> || asc::std::is_same_v<T, long double>
 #endif
     ;
@@ -42,7 +42,7 @@ inline constexpr bool range_number = asc::std::__is_integer_v<T> || asc::std::is
 }  // namespace detail
 
 template <class T, asc::std::enable_if_t<detail::range_number<T>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr bool in_range(T value, T first, T last) noexcept
+asc_stl_lib_host_device constexpr bool in_range(T value, T first, T last) noexcept
 {
     return first <= value && value <= last;
 }

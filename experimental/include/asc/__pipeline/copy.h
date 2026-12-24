@@ -45,7 +45,7 @@ struct aligned_size_t {
 
     asc_stl_lib_experimental_host_device explicit constexpr aligned_size_t(asc::std::size_t bytes) : value(bytes)
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(bytes % A == 0, "copy size must be a multiple of its alignment");
+        asc_stl_lib_detail_shared_precondition(bytes % A == 0, "copy size must be a multiple of its alignment");
     }
     asc_stl_lib_experimental_host_device constexpr operator asc::std::size_t() const noexcept
     {
@@ -72,9 +72,9 @@ __aicore__ inline void pipeline_copy_bytes(
     constexpr auto alignment = pipeline_alignment<Size>;
     if constexpr (alignment > 1) {
         // The public value can change after construction. A UB address of zero is aligned.
-        CANN_ASC_STL_DETAIL_PRECONDITION(bytes == 0 ||
-            (bytes % alignment == 0 && reinterpret_cast<asc::std::uintptr_t>(dst) % alignment == 0 &&
-                reinterpret_cast<asc::std::uintptr_t>(src) % alignment == 0),
+        asc_stl_lib_detail_precondition(bytes == 0 ||
+                (bytes % alignment == 0 && reinterpret_cast<asc::std::uintptr_t>(dst) % alignment == 0 &&
+                    reinterpret_cast<asc::std::uintptr_t>(src) % alignment == 0),
             "copy requires aligned addresses and byte count");
     }
     auto* output = static_cast<unsigned char*>(dst);
@@ -85,8 +85,7 @@ __aicore__ inline void pipeline_copy_bytes(
 }
 
 template <class Group, class Size>
-__aicore__ async_contract_fulfillment pipeline_copy_block(
-    const Group& group, void* dst, const void* src, Size bytes)
+__aicore__ async_contract_fulfillment pipeline_copy_block(const Group& group, void* dst, const void* src, Size bytes)
 {
     static_assert(asc::std::is_same_v<Group, cooperative_groups::thread_block>, "copy requires a complete block");
     pipeline_copy_bytes(dst, src, bytes, group.thread_rank(), group.size());
@@ -101,7 +100,7 @@ template <class Group, class T, thread_scope Scope>
 __aicore__ async_contract_fulfillment memcpy_async(
     const Group& group, T* dst, const T* src, asc::std::size_t bytes, pipeline<Scope>& pipe)
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(detail::pipeline_active(pipe), "pipeline handle is no longer active");
+    asc_stl_lib_detail_precondition(detail::pipeline_active(pipe), "pipeline handle is no longer active");
     static_assert(asc::std::is_trivially_copyable_v<T>, "copy requires a trivially copyable element");
     return detail::pipeline_copy_block(group, dst, src, bytes);
 }
@@ -110,7 +109,7 @@ template <class Group, class T, asc::std::size_t A, thread_scope Scope>
 __aicore__ async_contract_fulfillment memcpy_async(
     const Group& group, T* dst, const T* src, aligned_size_t<A> bytes, pipeline<Scope>& pipe)
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(detail::pipeline_active(pipe), "pipeline handle is no longer active");
+    asc_stl_lib_detail_precondition(detail::pipeline_active(pipe), "pipeline handle is no longer active");
     static_assert(asc::std::is_trivially_copyable_v<T>, "copy requires a trivially copyable element");
     static_assert(A >= alignof(T), "copy alignment is less than the element alignment");
     return detail::pipeline_copy_block(group, dst, src, bytes);
@@ -120,7 +119,7 @@ template <class Group, thread_scope Scope>
 __aicore__ async_contract_fulfillment memcpy_async(
     const Group& group, void* dst, const void* src, asc::std::size_t bytes, pipeline<Scope>& pipe)
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(detail::pipeline_active(pipe), "pipeline handle is no longer active");
+    asc_stl_lib_detail_precondition(detail::pipeline_active(pipe), "pipeline handle is no longer active");
     return detail::pipeline_copy_block(group, dst, src, bytes);
 }
 
@@ -128,14 +127,14 @@ template <class Group, asc::std::size_t A, thread_scope Scope>
 __aicore__ async_contract_fulfillment memcpy_async(
     const Group& group, void* dst, const void* src, aligned_size_t<A> bytes, pipeline<Scope>& pipe)
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(detail::pipeline_active(pipe), "pipeline handle is no longer active");
+    asc_stl_lib_detail_precondition(detail::pipeline_active(pipe), "pipeline handle is no longer active");
     return detail::pipeline_copy_block(group, dst, src, bytes);
 }
 
 template <class T, class Size, thread_scope Scope>
 __aicore__ async_contract_fulfillment memcpy_async(T* dst, const T* src, Size bytes, pipeline<Scope>& pipe)
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(detail::pipeline_active(pipe), "pipeline handle is no longer active");
+    asc_stl_lib_detail_precondition(detail::pipeline_active(pipe), "pipeline handle is no longer active");
     static_assert(asc::std::is_trivially_copyable_v<T>, "copy requires a trivially copyable element");
     static_assert(asc::std::is_same_v<Size, asc::std::size_t> || detail::pipeline_alignment<Size> >= alignof(T),
         "copy requires a byte count or a compatible alignment");
@@ -146,7 +145,7 @@ __aicore__ async_contract_fulfillment memcpy_async(T* dst, const T* src, Size by
 template <class Size, thread_scope Scope>
 __aicore__ async_contract_fulfillment memcpy_async(void* dst, const void* src, Size bytes, pipeline<Scope>& pipe)
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(detail::pipeline_active(pipe), "pipeline handle is no longer active");
+    asc_stl_lib_detail_precondition(detail::pipeline_active(pipe), "pipeline handle is no longer active");
     static_assert(detail::pipeline_alignment<Size> != 0, "copy requires a byte count or an aligned size");
     detail::pipeline_copy_bytes(dst, src, bytes, 0, 1);
     return none;

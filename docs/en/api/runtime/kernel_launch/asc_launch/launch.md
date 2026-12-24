@@ -95,7 +95,7 @@ asc::execution_status launch(asc::stream_ref stream, asc::simt_launch_config con
 
 ## Constraints
 
-- These kernel submission overloads require a Clang-compatible BiSheng ASC translation unit and an explicit definition of `CANN_ASC_STL_USE_SIMT_LAUNCH`.
+- These kernel submission overloads require a Clang-compatible BiSheng ASC translation unit and an explicit definition of `asc_stl_lib_use_simt_launch`.
 - When the macro value is non-zero, only the `simt_launch_config` overload is provided; when it is zero, only the `aicore_launch_config` overload is provided; when it is undefined, neither is provided. Select the corresponding configuration according to the actual compilation mode.
 
 - Can only be called in the Host submission phase of a BiSheng ASC translation unit.
@@ -108,7 +108,7 @@ asc::execution_status launch(asc::stream_ref stream, asc::simt_launch_config con
 
 ## Example
 
-This complete example uses the real CANN Runtime and selects device 0, which must be available before running. Asynchronous waits are limited to 10 seconds. Failure terminates the example process to avoid releasing resources still in use; the controller must stop subsequent tasks and recheck device health. On success, work completes before resources are closed, the device is reset, and the Runtime is finalized. Compile this mixed Host/AI Core translation unit in BiSheng ASC mode with `-DCANN_ASC_STL_USE_SIMT_LAUNCH=0`; the documentation gate records SIMD compilation only, not successful device execution.
+This complete example uses the real CANN Runtime and selects device 0, which must be available before running. Asynchronous waits are limited to 10 seconds. Failure terminates the example process to avoid releasing resources still in use; the controller must stop subsequent tasks and recheck device health. On success, work completes before resources are closed, the device is reset, and the Runtime is finalized. Compile this mixed Host/AI Core translation unit in BiSheng ASC mode with `-Dasc_stl_lib_use_simt_launch=0`; the documentation gate records SIMD compilation only, not successful device execution.
 
 ```cpp
 #include <acl/acl.h>

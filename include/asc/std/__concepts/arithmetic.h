@@ -39,15 +39,15 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT integral = is_integral_v<T>;
+asc_stl_lib_detail_concept integral = is_integral_v<T>;
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT signed_integral = integral<T> && is_signed_v<T>;
+asc_stl_lib_detail_concept signed_integral = integral<T> && is_signed_v<T>;
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT unsigned_integral = integral<T> && !signed_integral<T>;
+asc_stl_lib_detail_concept unsigned_integral = integral<T> && !signed_integral<T>;
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT floating_point = is_floating_point_v<T>;
+asc_stl_lib_detail_concept floating_point = is_floating_point_v<T>;
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT __asc_signed_integer = __is_signed_integer_v<remove_cv_t<T>>;
+asc_stl_lib_detail_concept __asc_signed_integer = __is_signed_integer_v<remove_cv_t<T>>;
 
 CANN_ASC_STL_END_NAMESPACE
 

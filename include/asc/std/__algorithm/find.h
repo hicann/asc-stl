@@ -33,7 +33,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class _Iter, class _Sent, class _Tp, class _Proj>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Iter __find_impl(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Iter __find_impl(
     _Iter __first, _Sent __last, const _Tp& __value, _Proj& __proj)
 {
     for (; __first != __last; ++__first)
@@ -43,7 +43,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Iter __find_impl(
 }
 
 template <class _InputIterator, class _Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _InputIterator find(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _InputIterator find(
     _InputIterator __first, _InputIterator __last, const _Tp& __value)
 {
     for (; __first != __last; ++__first)

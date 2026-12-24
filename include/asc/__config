@@ -51,15 +51,15 @@
 #include <asc/__detail/preprocessor.h>       // IWYU pragma: export
 #include <asc/__detail/visibility.h>         // IWYU pragma: export
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX17()
+#if !asc_stl_lib_detail_has_cxx17()
 #error "ASC-STL requires C++17 or newer"
 #endif
 
-#define CANN_ASC_STL_API CANN_ASC_STL_HOST_DEVICE CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
-#define CANN_ASC_STL_HOST_API CANN_ASC_STL_HOST CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
-#define CANN_ASC_STL_DEVICE_API CANN_ASC_STL_DEVICE CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
-#define CANN_ASC_STL_SIMT_API CANN_ASC_STL_SIMT_DEVICE CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
-#define CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_HOST_SIMT_DEVICE CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
+#define CANN_ASC_STL_API asc_stl_lib_host_device asc_stl_lib_detail_visibility_hidden inline
+#define CANN_ASC_STL_HOST_API asc_stl_lib_host asc_stl_lib_detail_visibility_hidden inline
+#define CANN_ASC_STL_DEVICE_API asc_stl_lib_device asc_stl_lib_detail_visibility_hidden inline
+#define CANN_ASC_STL_SIMT_API asc_stl_lib_simt_device asc_stl_lib_detail_visibility_hidden inline
+#define CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_host_simt_device asc_stl_lib_detail_visibility_hidden inline
 
 #define CANN_ASC_STL_BEGIN_NAMESPACE \
     namespace asc {                  \

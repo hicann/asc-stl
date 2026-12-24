@@ -73,7 +73,7 @@ constexpr bool host_boolean_form()
 static_assert(host_boolean_form());
 
 template <class T, bool Floating, bool Packed>
-CANN_ASC_STL_HOST_DEVICE constexpr bool wrapper()
+asc_stl_lib_host_device constexpr bool wrapper()
 {
     static_assert(asc::is_low_precision_v<T>);
     static_assert(asc::is_low_precision_v<const volatile T>);
@@ -113,7 +113,7 @@ static_assert(wrapper<asc::int4, false, false>());
 static_assert(wrapper<asc::int4x2, false, true>());
 
 template <class T>
-CANN_ASC_STL_HOST_DEVICE constexpr bool excluded()
+asc_stl_lib_host_device constexpr bool excluded()
 {
     static_assert(!asc::is_low_precision_v<T>);
     static_assert(!asc::is_extended_floating_point_v<T>);
@@ -168,10 +168,10 @@ static_assert(excluded<Forward>() && excluded<ForwardUnion>());
 static_assert(!asc::is_trivially_relocatable_v<Forward>);
 static_assert(!asc::is_bitwise_comparable_v<ForwardUnion>);
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
+#if asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
     defined(__BISHENG_CCEC__) && __clang_major__ == 15
 template <class T, bool Floating, bool Packed>
-CANN_ASC_STL_HOST_DEVICE constexpr bool native()
+asc_stl_lib_host_device constexpr bool native()
 {
     static_assert(asc::is_low_precision_v<T>);
     static_assert(asc::is_extended_floating_point_v<T> == Floating);
@@ -185,14 +185,14 @@ static_assert(native<hifloat8_t, true, false>() && native<float8_e8m0_t, false, 
 static_assert(native<float4_e2m1x2_t, false, true>() && native<float4_e1m2x2_t, false, true>());
 static_assert(asc::is_trivially_relocatable_v<half> && asc::is_trivially_relocatable_v<float8_e4m3_t>);
 static_assert(!asc::is_low_precision_v<::int4>);
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 static_assert(native<int4x2_t, false, true>());
 // SDK 9.2 uses a nontrivial class; newer SDKs expose a distinct builtin.
 static_assert(asc::is_trivially_relocatable_v<int4x2_t> == !asc::std::is_class_v<int4x2_t>);
 #endif
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
     defined(__BISHENG_CCEC__) && __clang_major__ == 15
 using Gm = __gm__ int*;
 using Ub = const volatile __ubuf__ int*;

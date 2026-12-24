@@ -27,23 +27,23 @@
 #pragma system_header
 #endif
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <new>
 #endif
 
-#ifndef CANN_ASC_STL_DETAIL_PLACEMENT_NEW_DECLARED
-#define CANN_ASC_STL_DETAIL_PLACEMENT_NEW_DECLARED
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#ifndef asc_stl_lib_detail_placement_new_declared
+#define asc_stl_lib_detail_placement_new_declared
+#if asc_stl_lib_detail_simd_compilation()
 CANN_ASC_STL_DEVICE_API void* operator new(__SIZE_TYPE__, void* address) noexcept
 {
     return address;
 }
-#elif CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#elif asc_stl_lib_detail_device_compilation()
 void* operator new(__SIZE_TYPE__, void* address) noexcept;
 #endif
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 // The SIMT runtime wrapper already provides this placement overload.
 CANN_ASC_STL_DEVICE_API void* operator new[](__SIZE_TYPE__, void* address) noexcept
 {
@@ -68,7 +68,7 @@ inline constexpr nothrow_t nothrow{};
 template <class T>
 CANN_ASC_STL_API constexpr T* launder(T* pointer) noexcept
 {
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_launder) || defined(__GNUC__)
+#if asc_stl_lib_detail_has_builtin(__builtin_launder) || defined(__GNUC__)
     return __builtin_launder(pointer);
 #else
     return pointer;

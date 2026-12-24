@@ -31,7 +31,7 @@ asc_stl_lib_test_check_atomic_alias(atomic_uchar, unsigned char);
 asc_stl_lib_test_check_atomic_alias(atomic_char16_t, char16_t);
 asc_stl_lib_test_check_atomic_alias(atomic_char32_t, char32_t);
 asc_stl_lib_test_check_atomic_alias(atomic_wchar_t, wchar_t);
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 asc_stl_lib_test_check_atomic_alias(atomic_char8_t, char8_t);
 #endif
 asc_stl_lib_test_check_atomic_alias(atomic_short, short);

@@ -21,7 +21,7 @@
 
 // A SIMT vector function in a mixed CCE translation unit cannot call an
 // AICore control function. Pure SIMT uses the library termination path.
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED && CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_assertions_enabled && asc_stl_lib_detail_simd_compilation()
 namespace asc::detail {
 // The callee qualifier must match the VF. BiSheng lowers __builtin_trap
 // here to an unavailable abort symbol. Match the pure SIMT fault sequence.
@@ -34,11 +34,11 @@ __simt_callee__ inline void simt_precondition_failed() noexcept
 }
 }  // namespace asc::detail
 
-#define CANN_ASC_STL_DETAIL_SIMT_PRECONDITION(condition, message) \
+#define asc_stl_lib_experimental_detail_simt_precondition(condition, message) \
     (static_cast<bool>(condition) ? (void)0 : ::asc::detail::simt_precondition_failed())
 #else
-#define CANN_ASC_STL_DETAIL_SIMT_PRECONDITION(condition, message) \
-    CANN_ASC_STL_DETAIL_PRECONDITION(condition, message)
+#define asc_stl_lib_experimental_detail_simt_precondition(condition, message) \
+    asc_stl_lib_detail_precondition(condition, message)
 #endif
 
 #endif  // asc_stl_lib_experimental_detail_simt_precondition_h

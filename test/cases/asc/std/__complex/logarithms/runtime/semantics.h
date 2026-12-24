@@ -43,7 +43,7 @@ CANN_ASC_STL_API int evaluate_bit() noexcept
 CANN_ASC_STL_API void evaluate(__INT32_TYPE__* output)
 {
     int failures = evaluate_bit();
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     const asc::std::complex<float> value(1.0F, 0.5F);
     const auto round_trip = asc::std::exp(asc::std::log(value));
     failures += __builtin_fabsf(round_trip.real() - value.real()) > 0.001F;

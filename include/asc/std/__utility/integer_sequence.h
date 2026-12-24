@@ -47,21 +47,21 @@ struct __integer_sequence {
     using __to_tuple_indices = __tuple_indices<(Values + Sp)...>;
 };
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__make_integer_seq)
+#if asc_stl_lib_detail_has_builtin(__make_integer_seq)
 
-#define CANN_ASC_STL_DETAIL_BUILTIN_MAKE_INTEGER_SEQ(...) __make_integer_seq<__VA_ARGS__>
+#define asc_stl_lib_detail_builtin_make_integer_seq(...) __make_integer_seq<__VA_ARGS__>
 
 template <size_t Ep, size_t Sp>
-using __make_indices_imp = typename CANN_ASC_STL_DETAIL_BUILTIN_MAKE_INTEGER_SEQ(
+using __make_indices_imp = typename asc_stl_lib_detail_builtin_make_integer_seq(
     __integer_sequence, size_t, Ep - Sp)::template __to_tuple_indices<Sp>;
 
-#elif CANN_ASC_STL_DETAIL_HAS_BUILTIN(__integer_pack)
+#elif asc_stl_lib_detail_has_builtin(__integer_pack)
 
-#define CANN_ASC_STL_DETAIL_BUILTIN_INTEGER_PACK(...) __integer_pack(__VA_ARGS__)
+#define asc_stl_lib_detail_builtin_integer_pack(...) __integer_pack(__VA_ARGS__)
 
 template <size_t Ep, size_t Sp>
 using __make_indices_imp = typename __integer_sequence<size_t,
-    CANN_ASC_STL_DETAIL_BUILTIN_INTEGER_PACK(Ep - Sp)...>::template __to_tuple_indices<Sp>;
+    asc_stl_lib_detail_builtin_integer_pack(Ep - Sp)...>::template __to_tuple_indices<Sp>;
 
 #else
 
@@ -192,15 +192,15 @@ struct integer_sequence {
 template <size_t... Ip>
 using index_sequence = integer_sequence<size_t, Ip...>;
 
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_MAKE_INTEGER_SEQ)
+#if defined(asc_stl_lib_detail_builtin_make_integer_seq)
 
 template <class T, T Ep>
-using __make_integer_sequence = CANN_ASC_STL_DETAIL_BUILTIN_MAKE_INTEGER_SEQ(integer_sequence, T, Ep);
+using __make_integer_sequence = asc_stl_lib_detail_builtin_make_integer_seq(integer_sequence, T, Ep);
 
-#elif defined(CANN_ASC_STL_DETAIL_BUILTIN_INTEGER_PACK)
+#elif defined(asc_stl_lib_detail_builtin_integer_pack)
 
 template <class T, T Ep>
-using __make_integer_sequence = integer_sequence<T, CANN_ASC_STL_DETAIL_BUILTIN_INTEGER_PACK(Ep)...>;
+using __make_integer_sequence = integer_sequence<T, asc_stl_lib_detail_builtin_integer_pack(Ep)...>;
 
 #else
 
@@ -251,7 +251,7 @@ struct tuple_element<Ip, const integer_sequence<T, Indices...>> {
 };
 
 template <size_t Ip, class T, T... Indices>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T get(integer_sequence<T, Indices...>) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T get(integer_sequence<T, Indices...>) noexcept
 {
     static_assert(Ip < sizeof...(Indices), "Index out of bounds in asc::std::get<> (asc::std::integer_sequence)");
     constexpr T indices[]{Indices...};

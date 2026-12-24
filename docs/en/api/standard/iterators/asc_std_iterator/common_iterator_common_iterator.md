@@ -62,14 +62,14 @@ constexpr common_iterator(Sent value) noexcept(is_nothrow_move_constructible_v<S
 
 ```cpp
 // Excerpt of the declaration inside common_iterator.
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator(common_iterator&&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator(common_iterator&&) = default;
 ```
 
 ### Prototype 5
 
 ```cpp
 // Excerpt of the declaration inside common_iterator.
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator(const common_iterator&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator(const common_iterator&) = default;
 ```
 
 ### Prototype 6
@@ -81,7 +81,7 @@ constexpr common_iterator(const common_iterator<I2, S2>& other) noexcept(
     is_nothrow_constructible_v<Iter, const I2&> && is_nothrow_constructible_v<Sent, const S2&>);
 ```
 
-The default constructor and converting constructor show the selection form used by C++17 and Device; Host C++20 uses an equivalent `requires` condition. `CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20` is `constexpr` in C++20 and above and empty in C++17.
+The default constructor and converting constructor show the selection form used by C++17 and Device; Host C++20 uses an equivalent `requires` condition. `asc_stl_lib_detail_constexpr_cxx20` is `constexpr` in C++20 and above and empty in C++17.
 
 ## Parameters
 

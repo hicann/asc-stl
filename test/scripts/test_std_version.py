@@ -243,20 +243,20 @@ void newer(int* begin, int* end) { asc::std::ranges::shift_left(begin, end, 1); 
     def check_builtin_fallbacks(self, standard):
         disabled = self.run("no-bit-cast", """
 #include <asc/__config>
-#undef CANN_ASC_STL_DETAIL_HAS_BUILTIN
-#define CANN_ASC_STL_DETAIL_HAS_BUILTIN(x) 0
+#undef asc_stl_lib_detail_has_builtin
+#define asc_stl_lib_detail_has_builtin(x) 0
 #include <asc/std/bit>
 #include <asc/std/version>
 #ifdef asc_stl_lib_bit_cast
 #error "memcpy fallback is not constexpr bit_cast"
 #endif
-static_assert(!CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST());
+static_assert(!asc_stl_lib_detail_has_constexpr_bit_cast());
 """, standard, Options(preprocess=False))
         assert disabled == {}
         self.run("no-constant-evaluation-builtin", """
 #include <asc/__config>
-#undef CANN_ASC_STL_DETAIL_HAS_BUILTIN
-#define CANN_ASC_STL_DETAIL_HAS_BUILTIN(x) 0
+#undef asc_stl_lib_detail_has_builtin
+#define asc_stl_lib_detail_has_builtin(x) 0
 #undef __GNUC__
 #define __GNUC__ 8
 #include <asc/std/__type_traits/is_constant_evaluated.h>

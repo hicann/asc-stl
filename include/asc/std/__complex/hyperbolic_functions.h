@@ -50,7 +50,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // sinh
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> sinh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> sinh(const complex<T>& value) noexcept
 {
     // Need to distinguish +-0.0, use signbit rather than >
     const bool x_neg = ::asc::std::signbit(value.real());
@@ -159,7 +159,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> sinh(const complex<
 // cosh
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> cosh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> cosh(const complex<T>& value) noexcept
 {
     // Need to distinguish +-0.0, use signbit rather than >
     const bool x_neg = ::asc::std::signbit(value.real());
@@ -244,7 +244,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> cosh(const complex<
 
 // Reduce the real argument in place and return the scale for the imaginary part.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API T __tanh_reduce(T& real_x_reduced) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __tanh_reduce(T& real_x_reduced) noexcept
 {
     // We can avoid under/overflow issues by scaling large real values
     // appropriately and correcting afterwards. floor(log(MAX_FLOAT) / 4):
@@ -303,7 +303,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API T __tanh_reduce(T& real_x_redu
 // tanh
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> tanh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> tanh(const complex<T>& value) noexcept
 {
     const T real_x_abs = ::asc::std::fabs(value.real());
     const T imag_x = value.imag();

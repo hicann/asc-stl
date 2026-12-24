@@ -41,7 +41,7 @@ struct movable_range {
     }
 };
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 static_assert(asc::std::ranges::viewable_range<movable_range>);
 static_assert(asc::std::ranges::viewable_range<movable_range&>);
 #endif

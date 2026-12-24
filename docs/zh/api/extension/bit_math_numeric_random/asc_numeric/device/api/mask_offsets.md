@@ -46,7 +46,7 @@ __simd_vf__ inline void process_tile(__ubuf__ unsigned* output,
 {
     const auto active = asc::first_n_mask<unsigned>(n);
     const auto result = asc::mask_offsets<unsigned>(active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF unsigned>(output, n), 0, 1, result, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf unsigned>(output, n), 0, 1, result, active);
 }
 #endif
 ```

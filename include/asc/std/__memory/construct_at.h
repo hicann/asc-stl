@@ -48,9 +48,9 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-#ifndef CANN_ASC_STL_DETAIL_PLACEMENT_NEW_DECLARED
-#define CANN_ASC_STL_DETAIL_PLACEMENT_NEW_DECLARED
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#ifndef asc_stl_lib_detail_placement_new_declared
+#define asc_stl_lib_detail_placement_new_declared
+#if asc_stl_lib_detail_simd_compilation()
 CANN_ASC_STL_DEVICE_API void* operator new(__SIZE_TYPE__, void* address) noexcept
 {
     return address;
@@ -105,7 +105,7 @@ inline constexpr bool __can_optimize_construct_at = sizeof...(Args) == 1 && is_t
 template <class T, class... Args>
 CANN_ASC_STL_API constexpr T* construct_at(T* location, Args&&... args)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(location != nullptr, "null pointer given to construct_at");
+    asc_stl_lib_detail_assert(location != nullptr, "null pointer given to construct_at");
     // Keep the assignment optimization for trivial, non-narrowing single-source
     // construction. Zero/multiple arguments use the exact placement-new form:
     // in particular, C++20 aggregate T(args...) can permit narrowing that the
@@ -129,7 +129,7 @@ CANN_ASC_STL_API constexpr T* __construct_at(T* location, Args&&... args)
 template <class T>
 CANN_ASC_STL_API constexpr void __destroy_at([[maybe_unused]] T* location)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(location != nullptr, "null pointer given to __destroy_at");
+    asc_stl_lib_detail_assert(location != nullptr, "null pointer given to __destroy_at");
     if constexpr (is_array_v<T>) {
         for (auto& value : *location) {
             ::asc::std::__destroy_at(::asc::std::addressof(value));
@@ -161,7 +161,7 @@ CANN_ASC_STL_API constexpr BidirectionalIter __reverse_destroy(BidirectionalIter
 template <class T>
 CANN_ASC_STL_API constexpr void destroy_at([[maybe_unused]] T* location)
 {
-    CANN_ASC_STL_DETAIL_ASSERT(location != nullptr, "null pointer given to destroy_at");
+    asc_stl_lib_detail_assert(location != nullptr, "null pointer given to destroy_at");
     ::asc::std::__destroy_at(location);
 }
 

@@ -22,7 +22,7 @@ namespace asc_stl_test_exception {
 __aicore__ inline void reference_terminate()
 {
 #if asc_stl_lib_test_termination_reference
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
     *reinterpret_cast<volatile unsigned char*>(-1) = 0;
 #else
     // The labels enclose exactly one instruction assembled for the current target.

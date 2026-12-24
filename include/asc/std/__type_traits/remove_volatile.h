@@ -29,20 +29,20 @@
 
 #include <asc/__detail/attributes.h>
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__remove_volatile)
-#define CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_VOLATILE(...) __remove_volatile(__VA_ARGS__)
-#endif  // CANN_ASC_STL_DETAIL_HAS_BUILTIN(__remove_volatile)
+#if asc_stl_lib_detail_has_builtin(__remove_volatile)
+#define asc_stl_lib_detail_builtin_remove_volatile(...) __remove_volatile(__VA_ARGS__)
+#endif  // asc_stl_lib_detail_has_builtin(__remove_volatile)
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_VOLATILE) && !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_VOLATILE_FALLBACK)
+#if defined(asc_stl_lib_detail_builtin_remove_volatile) && !defined(asc_stl_lib_detail_use_remove_volatile_fallback)
 template <class _Tp>
 struct remove_volatile {
-    using type = CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_VOLATILE(_Tp);
+    using type = asc_stl_lib_detail_builtin_remove_volatile(_Tp);
 };
 
 template <class _Tp>
-using remove_volatile_t = CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_VOLATILE(_Tp);
+using remove_volatile_t = asc_stl_lib_detail_builtin_remove_volatile(_Tp);
 
 #else
 
@@ -58,8 +58,8 @@ struct remove_volatile<volatile _Tp> {
 template <class _Tp>
 using remove_volatile_t = typename remove_volatile<_Tp>::type;
 
-#endif  // defined(CANN_ASC_STL_DETAIL_BUILTIN_REMOVE_VOLATILE) &&
-        // !defined(CANN_ASC_STL_DETAIL_USE_REMOVE_VOLATILE_FALLBACK)
+#endif  // defined(asc_stl_lib_detail_builtin_remove_volatile) &&
+        // !defined(asc_stl_lib_detail_use_remove_volatile_fallback)
 
 CANN_ASC_STL_END_NAMESPACE
 

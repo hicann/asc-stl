@@ -36,11 +36,11 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <semiregular _Sent>
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
 template <class _Sent>
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 class move_sentinel {
     static_assert(semiregular<_Sent>, "move_sentinel requires a semiregular sentinel");
 
@@ -51,21 +51,21 @@ public:
         : __last_(::asc::std::move(__s))  // NOLINT(build/include_what_you_use)
     {}
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class _S2>
         requires convertible_to<const _S2&, _Sent>
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
     template <class _S2, enable_if_t<convertible_to<const _S2&, _Sent>, int> = 0>
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr move_sentinel(const move_sentinel<_S2>& __s) : __last_(__s.base())
     {}
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class _S2>
         requires assignable_from<_Sent&, const _S2&>
-#else   // !(CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION())
+#else   // !(asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation())
     template <class _S2, enable_if_t<assignable_from<_Sent&, const _S2&>, int> = 0>
-#endif  // CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#endif  // asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr move_sentinel& operator=(const move_sentinel<_S2>& __s)
     {
         __last_ = __s.base();

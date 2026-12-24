@@ -31,13 +31,13 @@
 #include <asc/hierarchy>
 #include <asc/__warp/operations.h>
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #include <simt_api/device_sync_functions.h>
 #endif
 
 namespace asc::detail {
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class T>
 CANN_ASC_STL_SIMT_API T collective_add(T left, T right) noexcept
 {
@@ -114,7 +114,7 @@ CANN_ASC_STL_SIMT_API T block_reduce_max_impl(T* workspace, T value) noexcept
 template <class T>
 CANN_ASC_STL_SIMT_API T block_broadcast_impl(T* workspace, T value, unsigned int source_thread) noexcept
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(source_thread < thread_count(), "broadcast source thread out of range");
+    asc_stl_lib_detail_precondition(source_thread < thread_count(), "broadcast source thread out of range");
     if (thread_index() == source_thread) {
         workspace[0] = value;
     }

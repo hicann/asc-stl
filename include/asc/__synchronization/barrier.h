@@ -40,7 +40,7 @@ struct barrier_state {
     __UINT64_TYPE__ phase;
 };
 struct barrier_empty_completion {
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     CANN_ASC_STL_SIMT_API void operator()() const noexcept
     {}
 #else

@@ -28,6 +28,6 @@ After `wait()` or `arrive_and_wait()` returns, or `try_wait()` returns `true`, t
 
 Contributors must be able to run while others wait. A waiting branch can mask a contributor in the same warp. Waiting blocks can also occupy all execution resources and prevent a producer block from starting. Polling `try_wait()` in a loop has the same progress requirement.
 
-Define `ASC_ENABLE_DEVICE_ASSERTIONS` before including headers to terminate on a precondition violation. Checks are off by default. The caller must always meet the preconditions.
+Define `asc_stl_lib_enable_device_assertions` before including headers to terminate on a precondition violation. Checks are off by default. The caller must always meet the preconditions.
 
 [Block and count boundary tests](../../test/latch/contract.asc) · [Cross-block GM handoff](../../test/latch/device.asc) · [Issue #104](https://gitcode.com/cann/asc-stl/issues/104)

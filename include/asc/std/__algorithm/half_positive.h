@@ -39,7 +39,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 template <class T, enable_if_t<is_integral_v<T>, int> = 0>
 CANN_ASC_STL_API constexpr T __half_positive(T value) noexcept
 {
-    CANN_ASC_STL_DETAIL_ASSERT(value >= 0, "binary search: range length must be nonnegative");
+    asc_stl_lib_detail_assert(value >= 0, "binary search: range length must be nonnegative");
     return static_cast<T>(static_cast<make_unsigned_t<T>>(value) / 2);
 }
 

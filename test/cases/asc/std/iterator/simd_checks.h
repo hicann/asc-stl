@@ -69,7 +69,7 @@ namespace asc_stl_test_iterator {
 CANN_ASC_STL_API int check(int seed)
 {
     namespace s = asc::std;
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     using output_difference = s::ptrdiff_t;
 #else
     using output_difference = void;

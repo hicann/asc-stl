@@ -32,16 +32,16 @@
 #include <asc/std/version>
 #include <stdint.h>
 
-// 基座 __config 未提供 CANN_ASC_STL_DETAIL_HAS_INT128（定义于开发树
+// 基座 __config 未提供 asc_stl_lib_detail_has_int128（定义于开发树
 // asc/std/__asc/extended_data_types.h）：内联其语义的最小等价，#ifndef 守卫
 // 以免与树内其他文件的同名内联或未来基座定义冲突。
-#ifndef CANN_ASC_STL_DETAIL_HAS_INT128
-#if !defined(ASC_DISABLE_INT128_SUPPORT) && defined(__linux__) && defined(__SIZEOF_INT128__)
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 1
+#ifndef asc_stl_lib_detail_has_int128
+#if !defined(asc_stl_lib_disable_int128_support) && defined(__linux__) && defined(__SIZEOF_INT128__)
+#define asc_stl_lib_detail_has_int128() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_INT128() 0
+#define asc_stl_lib_detail_has_int128() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128
+#endif  // asc_stl_lib_detail_has_int128
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -79,13 +79,13 @@ using ::uintptr_t;
 
 // 最宽整数别名：优先映射到 int128（若工具链提供），否则退回 long long，
 // 供位运算与数值内部件在统一的“最大整数”类型上展开。
-#if CANN_ASC_STL_DETAIL_HAS_INT128()
+#if asc_stl_lib_detail_has_int128()
 using __asc_intmax_t = __int128_t;
 using __asc_uintmax_t = __uint128_t;
 #else
 using __asc_intmax_t = long long;
 using __asc_uintmax_t = unsigned long long;
-#endif  // CANN_ASC_STL_DETAIL_HAS_INT128()
+#endif  // asc_stl_lib_detail_has_int128()
 
 CANN_ASC_STL_END_NAMESPACE
 

@@ -41,8 +41,8 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if !defined(CANN_ASC_STL_DETAIL_FIND_IF_DEFINED)
-#define CANN_ASC_STL_DETAIL_FIND_IF_DEFINED
+#if !defined(asc_stl_lib_detail_find_if_defined)
+#define asc_stl_lib_detail_find_if_defined
 template <class InputIterator, class Predicate>
 CANN_ASC_STL_API constexpr InputIterator find_if(InputIterator first, InputIterator last, Predicate predicate)
 {
@@ -69,20 +69,20 @@ struct __find_if_fn {
         return first;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Iterator, class Sentinel, class Predicate, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
+    asc_stl_lib_detail_template(class Iterator, class Sentinel, class Predicate, class Projection = identity)
+    asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             indirect_unary_predicate<Predicate, projected<Iterator, Projection>>)
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr Iterator operator()(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Iterator operator()(
         Iterator first, Sentinel last, Predicate predicate, Projection projection = {}) const
     {
         // NOLINTNEXTLINE(build/include_what_you_use)
         return __find_if_impl(::asc::std::move(first), ::asc::std::move(last), predicate, projection);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range, class Predicate, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class Range, class Predicate, class Projection = identity)
+    asc_stl_lib_detail_requires(
         input_range<Range>&& indirect_unary_predicate<Predicate, projected<iterator_t<Range>, Projection>>)
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
         Range&& range, Predicate predicate, Projection projection = {}) const
     {
         return __find_if_impl(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), predicate, projection);

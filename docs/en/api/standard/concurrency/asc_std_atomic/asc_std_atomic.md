@@ -10,7 +10,7 @@ See [atomic_ref members](atomic_ref.md) for construction, assignment, `is_lock_f
 - `atomic::store`, `atomic_ref::store` and `atomic_flag::clear` reject `memory_order_consume`, `memory_order_acquire` and `memory_order_acq_rel`.
 - Explicit compare-exchange failure orders exclude `memory_order_release` and `memory_order_acq_rel`. The single-order overloads map these two orders to `memory_order_relaxed` and `memory_order_acquire`, respectively, on failure. Other orders stay unchanged.
 
-The corresponding free functions follow the same rules. On Host, define `ASC_ENABLE_HOST_ASSERTIONS` or `ASC_ENABLE_ASSERTIONS` to check these conditions before the atomic operation and terminate on violations. The preconditions apply even with checks off. Pure SIMT retains its unconditional checks.
+The corresponding free functions follow the same rules. On Host, define `asc_stl_lib_enable_host_assertions` or `asc_stl_lib_enable_assertions` to check these conditions before the atomic operation and terminate on violations. The preconditions apply even with checks off. Pure SIMT retains its unconditional checks.
 
 ## Usage
 

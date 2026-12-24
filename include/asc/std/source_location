@@ -46,33 +46,33 @@ private:
     {}
 
 public:
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static CANN_ASC_STL_DETAIL_SOURCE_LOCATION_CURRENT source_location current(
-        const char* file_name = CANN_ASC_STL_DETAIL_BUILTIN_FILE(),
-        const char* function_name = CANN_ASC_STL_DETAIL_BUILTIN_FUNCTION(),
-        uint_least32_t line = CANN_ASC_STL_DETAIL_BUILTIN_LINE(),
-        uint_least32_t column = CANN_ASC_STL_DETAIL_BUILTIN_COLUMN()) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static asc_stl_lib_detail_source_location_current source_location current(
+        const char* file_name = asc_stl_lib_detail_builtin_file(),
+        const char* function_name = asc_stl_lib_detail_builtin_function(),
+        uint_least32_t line = asc_stl_lib_detail_builtin_line(),
+        uint_least32_t column = asc_stl_lib_detail_builtin_column()) noexcept
     {
         return source_location(file_name, function_name, line, column);
     }
 
     constexpr source_location() noexcept = default;
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr uint_least32_t line() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr uint_least32_t line() const noexcept
     {
         return line_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr uint_least32_t column() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr uint_least32_t column() const noexcept
     {
         return column_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const char* file_name() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* file_name() const noexcept
     {
         return file_name_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const char* function_name() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* function_name() const noexcept
     {
         return function_name_;
     }

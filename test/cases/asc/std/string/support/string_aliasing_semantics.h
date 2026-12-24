@@ -93,7 +93,7 @@ CANN_ASC_STL_API int check_small_assignment(StringPointer small, StatePointer me
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate()
 {
     storage memory;
     using allocator_type = arena_test_allocator<decltype(&memory)>;

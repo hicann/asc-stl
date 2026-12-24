@@ -51,24 +51,24 @@
 #include <asc/std/__utility/swap.h>
 #include <asc/std/cstddef>
 
-#ifndef CANN_ASC_STL_DETAIL_STD_VER
+#ifndef asc_stl_lib_detail_std_ver
 // Simplified standard-version number corresponding to __cplusplus.
 #if __cplusplus <= 199711L
-#define CANN_ASC_STL_DETAIL_STD_VER 2003
+#define asc_stl_lib_detail_std_ver 2003
 #elif __cplusplus <= 201103L
-#define CANN_ASC_STL_DETAIL_STD_VER 2011
+#define asc_stl_lib_detail_std_ver 2011
 #elif __cplusplus <= 201402L
-#define CANN_ASC_STL_DETAIL_STD_VER 2014
+#define asc_stl_lib_detail_std_ver 2014
 #elif __cplusplus <= 201703L
-#define CANN_ASC_STL_DETAIL_STD_VER 2017
+#define asc_stl_lib_detail_std_ver 2017
 #elif __cplusplus <= 202002L
-#define CANN_ASC_STL_DETAIL_STD_VER 2020
+#define asc_stl_lib_detail_std_ver 2020
 #elif __cplusplus <= 202302L
-#define CANN_ASC_STL_DETAIL_STD_VER 2023
+#define asc_stl_lib_detail_std_ver 2023
 #else
-#define CANN_ASC_STL_DETAIL_STD_VER 2024
+#define asc_stl_lib_detail_std_ver 2024
 #endif
-#endif  // CANN_ASC_STL_DETAIL_STD_VER
+#endif  // asc_stl_lib_detail_std_ver
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -113,7 +113,7 @@ CANN_ASC_STL_API constexpr bool __mul_overflow(T left, T right, T* res) noexcept
         if (left < 0 || right < 0)
             return true;
     }
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     if constexpr (sizeof(T) == 8) {
         // Avoid lowering an overflow test to the unavailable __multi3 helper.
         using U = unsigned long long;

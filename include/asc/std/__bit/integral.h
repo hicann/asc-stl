@@ -38,13 +38,13 @@
 #include <asc/std/cstdint>
 #include <asc/std/limits>
 
-#ifndef CANN_ASC_STL_DETAIL_ASSUME
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_assume)
-#define CANN_ASC_STL_DETAIL_ASSUME(...) __builtin_assume(__VA_ARGS__)
+#ifndef asc_stl_lib_detail_assume
+#if asc_stl_lib_detail_has_builtin(__builtin_assume)
+#define asc_stl_lib_detail_assume(...) __builtin_assume(__VA_ARGS__)
 #else
-#define CANN_ASC_STL_DETAIL_ASSUME(...) ((void)sizeof(!(__VA_ARGS__)))
+#define asc_stl_lib_detail_assume(...) ((void)sizeof(!(__VA_ARGS__)))
 #endif
-#endif  // CANN_ASC_STL_DETAIL_ASSUME
+#endif  // asc_stl_lib_detail_assume
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -66,10 +66,10 @@ CANN_ASC_STL_API constexpr uint32_t __bit_log2(_Tp __t) noexcept
 //!
 //! For @p value == 0, __bit_log2 wraps to 0xFFFFFFFF and adding 1 yields 0.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> bit_width(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> bit_width(T value) noexcept
 {
     auto __ret = ::asc::std::__bit_log2(value) + 1;
-    CANN_ASC_STL_DETAIL_ASSUME(__ret <= numeric_limits<T>::digits);
+    asc_stl_lib_detail_assume(__ret <= numeric_limits<T>::digits);
     return static_cast<int>(__ret);
 }
 
@@ -81,16 +81,16 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T,
 //! therefore used instead of the `max(1, shl)` shift trick, keeping the 0/1
 //! results on a constant branch.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, T> bit_ceil(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, T> bit_ceil(T value) noexcept
 {
     using _Up = _If<(sizeof(T) <= 4), uint32_t, T>;
-    CANN_ASC_STL_DETAIL_ASSERT(
+    asc_stl_lib_detail_assert(
         value <= numeric_limits<T>::max() / 2 + 1, "bit_ceil overflow");  // NOLINT(build/include_what_you_use)
     // For value == 0, value - 1 is all ones, bit_width yields the width, and
     // the constant branch returns 1
     const auto __width = static_cast<uint32_t>(::asc::std::bit_width(static_cast<_Up>(value) - 1));
     const auto __ret = static_cast<T>(value <= 1 ? _Up{1} : _Up{1} << __width);
-    CANN_ASC_STL_DETAIL_ASSUME(__ret >= value);
+    asc_stl_lib_detail_assume(__ret >= value);
     return __ret;
 }
 
@@ -99,12 +99,12 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T,
 //! As with bit_ceil: the 0 case lands on a constant branch and does not rely
 //! on over-wide shift semantics.
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, T> bit_floor(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, T> bit_floor(T value) noexcept
 {
     using _Up = _If<(sizeof(T) <= 4), uint32_t, T>;
     const auto __log2 = ::asc::std::__bit_log2(static_cast<_Up>(value));
     const auto __ret = static_cast<T>(value == 0 ? _Up{0} : _Up{1} << __log2);
-    CANN_ASC_STL_DETAIL_ASSUME(__ret >= value / 2 && __ret <= value);
+    asc_stl_lib_detail_assume(__ret >= value / 2 && __ret <= value);
     return __ret;
 }
 

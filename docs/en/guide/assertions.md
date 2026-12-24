@@ -4,17 +4,17 @@ Set these macros before the first ASC-STL include. Use a consistent configuratio
 
 | Definition | Enabled passes |
 | --- | --- |
-| `ASC_ENABLE_ASSERTIONS`, `DEBUG` or `_DEBUG` | Host and Device |
-| `ASC_ENABLE_HOST_ASSERTIONS` | Host |
-| `ASC_ENABLE_DEVICE_ASSERTIONS` | Device, both SIMD and SIMT |
+| `asc_stl_lib_enable_assertions`, `DEBUG` or `_DEBUG` | Host and Device |
+| `asc_stl_lib_enable_host_assertions` | Host |
+| `asc_stl_lib_enable_device_assertions` | Device, both SIMD and SIMT |
 
-The presence of a definition enables checks. By default the condition is never evaluated. Enabled checks evaluate it once. An ordinary Host failure reports the location and reason and aborts. Pure SIMT and AIV-only checks call `asc::std::terminate()`. In a mixed CCE unit, shared functions callable from a SIMT VF and SIMT-specific functions use a device fault path to avoid emitting an AIV control instruction in a VF. To diagnose kernel problems build with `-DASC_ENABLE_DEVICE_ASSERTIONS`. Keep required assignments, cleanup and synchronization outside check expressions.
+The presence of a definition enables checks. By default the condition is never evaluated. Enabled checks evaluate it once. An ordinary Host failure reports the location and reason and aborts. Pure SIMT and AIV-only checks call `asc::std::terminate()`. In a mixed CCE unit, shared functions callable from a SIMT VF and SIMT-specific functions use a device fault path to avoid emitting an AIV control instruction in a VF. To diagnose kernel problems build with `-Dasc_stl_lib_enable_device_assertions`. Keep required assignments, cleanup and synchronization outside check expressions.
 
 For example, callers of `asc::std::span` must ensure `i < v.size()` before accessing `v[i]`, even with checks off. Continue to handle runtime results such as resource exhaustion and backend failures. Compile-time constraints still apply.
 
 Standard `assert` from `<asc/std/cassert>` follows `NDEBUG`. Explicit library checks remain enabled under `NDEBUG`.
 
-Switches apply per translation unit. Ordinary host compilation uses the Host switch. Mixed CCE and pure SIMT compilations use the Device switch throughout, including host functions in mixed units. Define `ASC_ENABLE_ASSERTIONS` to cover both.
+Switches apply per translation unit. Ordinary host compilation uses the Host switch. Mixed CCE and pure SIMT compilations use the Device switch throughout, including host functions in mixed units. Define `asc_stl_lib_enable_assertions` to cover both.
 
 For a dimension of length `n`, a scalar index must satisfy `0 <= i < n` and a half-open range must satisfy `0 <= first <= last <= n`. A `strided_slice` requires a positive stride, a nonnegative offset and length, and `extent <= n - offset`. The slice `{n, 0, 1}` is empty and valid. The same checks apply to `submdspan_extents`, `submdspan_mapping`, and `submdspan`.
 

@@ -180,7 +180,7 @@ CANN_ASC_STL_API constexpr bool registrations()
 
 CANN_ASC_STL_API constexpr bool extreme_registrations()
 {
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     if (!extreme_registration<char8_t>())
         return false;
 #endif

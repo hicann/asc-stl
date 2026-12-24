@@ -23,7 +23,7 @@
 namespace asc_stl_floating_storage_test {
 
 template <class T>
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned check_format(
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned check_format(
     unsigned one, unsigned two, unsigned low_pattern, unsigned other_pattern)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
@@ -49,7 +49,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned check_format(
 }
 
 template <class T>
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned signed_bits(unsigned one, unsigned sign, unsigned nan)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned signed_bits(unsigned one, unsigned sign, unsigned nan)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
     const T positive = asc::std::__fp_from_storage<T>(static_cast<storage>(one));
@@ -71,7 +71,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned signed_bits(unsigned one
 }
 
 template <class T>
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned format_constants(
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned format_constants(
     unsigned minimum, unsigned maximum, unsigned lowest, unsigned one)
 {
     unsigned failures = asc::std::__fp_get_storage(asc::std::__fp_min<T>()) != minimum;
@@ -81,7 +81,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned format_constants(
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned e8m0_codec_boundaries()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned e8m0_codec_boundaries()
 {
     using asc::std::__fp_get_storage;
     using asc::std::__detail::__e8m0_decode;
@@ -100,8 +100,8 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned e8m0_codec_boundaries()
     return failures;
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned e8m0_storage_boundaries()
+#if asc_stl_lib_detail_has_fp8_e8m0()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned e8m0_storage_boundaries()
 {
     using T = float8_e8m0_t;
     const T minimum = asc::std::__fp_from_storage<T>(asc::std::uint8_t{0x00u});
@@ -123,7 +123,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned e8m0_storage_boundaries(
 }
 #endif
 
-CANN_ASC_STL_DEVICE_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned evaluate()
+CANN_ASC_STL_DEVICE_API asc_stl_lib_detail_no_inline unsigned evaluate()
 {
     static_assert(asc::std::__fp_has_nan_v<asc::std::__fp_format::__fp8_e4m3>);
     static_assert(asc::std::__fp_has_nan_v<asc::std::__fp_format::__fp8_e8m0>);
@@ -139,27 +139,27 @@ CANN_ASC_STL_DEVICE_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned evaluate()
     unsigned failures = check_format<float>(0x3f800000U, 0x40000000U, 0x1U, 0x80000000U);
     failures |= signed_bits<float>(0x3f800000U, 0x80000000U, 0x7fc12345U) ? (1U << 24) : 0U;
     failures |= e8m0_codec_boundaries() ? (1U << 25) : 0U;
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
+#if asc_stl_lib_detail_has_half()
     failures |= check_format<half>(0x3c00U, 0x4000U, 0x1U, 0x8000U) << 4;
     failures |= format_constants<half>(0x0400U, 0x7bffU, 0xfbffU, 0x3c00U) ? (1U << 28) : 0U;
     failures |= signed_bits<half>(0x3c00U, 0x8000U, 0x7e15U) ? (1U << 26) : 0U;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_has_bfloat16()
     failures |= check_format<bfloat16_t>(0x3f80U, 0x4000U, 0x1U, 0x8000U) << 8;
     failures |= format_constants<bfloat16_t>(0x0080U, 0x7f7fU, 0xff7fU, 0x3f80U) ? (1U << 28) : 0U;
     failures |= signed_bits<bfloat16_t>(0x3f80U, 0x8000U, 0x7fc5U) ? (1U << 26) : 0U;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#if asc_stl_lib_detail_has_fp8_e4m3()
     failures |= check_format<float8_e4m3_t>(0x38U, 0x40U, 0x1U, 0x80U) << 12;
     failures |= format_constants<float8_e4m3_t>(0x08U, 0x7eU, 0xfeU, 0x38U) ? (1U << 28) : 0U;
     failures |= signed_bits<float8_e4m3_t>(0x38U, 0x80U, 0x7fU) ? (1U << 26) : 0U;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#if asc_stl_lib_detail_has_fp8_e5m2()
     failures |= check_format<float8_e5m2_t>(0x3cU, 0x40U, 0x1U, 0x80U) << 16;
     failures |= format_constants<float8_e5m2_t>(0x04U, 0x7bU, 0xfbU, 0x3cU) ? (1U << 28) : 0U;
     failures |= signed_bits<float8_e5m2_t>(0x3cU, 0x80U, 0x7fU) ? (1U << 26) : 0U;
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#if asc_stl_lib_detail_has_fp8_e8m0()
     // E8M0 has no signed zero: use a large finite exponent as its fourth case.
     failures |= check_format<float8_e8m0_t>(0x7fU, 0x80U, 0x1U, 0xfeU) << 20;
     failures |= format_constants<float8_e8m0_t>(0x00U, 0xfeU, 0x00U, 0x7fU) ? (1U << 28) : 0U;

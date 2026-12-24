@@ -52,22 +52,22 @@ struct __get_complex_impl {
     }
 };
 template <size_t Index, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T& get(complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T& get(complex<T>& value) noexcept
 {
     return __get_complex_impl<T>::template get<Index>(value);
 }
 template <size_t Index, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const T& get(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& get(const complex<T>& value) noexcept
 {
     return __get_complex_impl<T>::template get<Index>(value);
 }
 template <size_t Index, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T&& get(complex<T>&& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& get(complex<T>&& value) noexcept
 {
     return ::asc::std::move(get<Index>(value));  // NOLINT(build/include_what_you_use)
 }
 template <size_t Index, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const T&& get(const complex<T>&& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T&& get(const complex<T>&& value) noexcept
 {
     return ::asc::std::move(get<Index>(value));  // NOLINT(build/include_what_you_use)
 }

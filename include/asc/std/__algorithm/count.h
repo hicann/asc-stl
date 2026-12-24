@@ -33,7 +33,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class InputIterator, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr typename iterator_traits<InputIterator>::difference_type count(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr typename iterator_traits<InputIterator>::difference_type count(
     InputIterator first, InputIterator last, const T& value)
 {
     typename iterator_traits<InputIterator>::difference_type result = 0;

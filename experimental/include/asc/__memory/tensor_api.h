@@ -19,7 +19,8 @@
 
 #include <asc/__config>
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && __has_include(<tensor_api/tensor.h>)
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
+    __has_include(<tensor_api/tensor.h>)
 #include "address_space.h"
 #include <tensor_api/tensor.h>
 #include <asc/numeric>
@@ -34,8 +35,7 @@ template <class S, class = void>
 struct span_tensor_stride : asc::std::is_integral<S> {};
 
 template <class S>
-struct span_tensor_stride<S, asc::std::void_t<decltype(S::value)>>
-    : asc::std::bool_constant<S::value == 1> {};
+struct span_tensor_stride<S, asc::std::void_t<decltype(S::value)>> : asc::std::bool_constant<S::value == 1> {};
 
 template <class Layout>
 inline constexpr bool span_tensor_layout = false;
@@ -46,9 +46,8 @@ inline constexpr bool span_tensor_layout<te::layout<te::shape<N>, te::stride<S>,
 
 // Flat multidimensional layouts carry one scalar extent and stride per axis.
 template <class... N, class... S, class Info>
-inline constexpr bool span_tensor_layout<te::layout<te::shape<N...>, te::stride<S...>, Info>> =
-    sizeof...(N) > 1 && sizeof...(N) == sizeof...(S) &&
-    (!te::Std::is_tuple_v<N> && ...) && (!te::Std::is_tuple_v<S> && ...);
+inline constexpr bool span_tensor_layout<te::layout<te::shape<N...>, te::stride<S...>, Info>> = sizeof...(N) > 1 &&
+    sizeof...(N) == sizeof...(S) && (!te::Std::is_tuple_v<N> && ...) && (!te::Std::is_tuple_v<S> && ...);
 
 template <class T>
 inline constexpr bool span_tensor_element = !te::is_b4_type<asc::std::remove_cv_t<T>>;
@@ -108,8 +107,8 @@ struct tensor_span_access {
 };
 
 template <class E, class L, class Location, memory_address_kind Kind>
-inline constexpr bool compatible_span_tensor = span_tensor_layout<L> &&
-    asc::std::is_same_v<te::get_mem_location<E>, Location> && tensor_pointer_kind<E> == Kind &&
+inline constexpr bool compatible_span_tensor =
+    span_tensor_layout<L> && asc::std::is_same_v<te::get_mem_location<E>, Location> && tensor_pointer_kind<E> == Kind &&
     span_tensor_element<typename E::element_type>;
 
 }  // namespace detail
@@ -118,26 +117,28 @@ inline constexpr bool compatible_span_tensor = span_tensor_layout<L> &&
 CANN_ASC_STL_BEGIN_NAMESPACE
 namespace __span_detail {
 template <class E, class L>
-struct tensor_access<te::global_tensor<E, L>, enable_if_t<::asc::detail::compatible_span_tensor<E, L,
-    te::location::gm, ::asc::detail::memory_address_kind::global>>>
+struct tensor_access<te::global_tensor<E, L>,
+    enable_if_t<
+        ::asc::detail::compatible_span_tensor<E, L, te::location::gm, ::asc::detail::memory_address_kind::global>>>
     : ::asc::detail::tensor_span_access<te::global_tensor<E, L>> {};
 
 template <class E, class L>
-struct tensor_access<te::local_tensor<E, L>, enable_if_t<::asc::detail::compatible_span_tensor<E, L,
-    te::location::ub, ::asc::detail::memory_address_kind::unified_buffer>>>
+struct tensor_access<te::local_tensor<E, L>,
+    enable_if_t<::asc::detail::compatible_span_tensor<E, L, te::location::ub,
+        ::asc::detail::memory_address_kind::unified_buffer>>>
     : ::asc::detail::tensor_span_access<te::local_tensor<E, L>> {};
 }  // namespace __span_detail
 
 template <class Tensor>
-CANN_ASC_STL_HOST_DEVICE span(const Tensor&) -> span<typename __span_detail::tensor_access<Tensor>::element_type>;
+asc_stl_lib_host_device span(const Tensor&) -> span<typename __span_detail::tensor_access<Tensor>::element_type>;
 CANN_ASC_STL_END_NAMESPACE
 
 namespace asc {
 template <class T, asc::std::size_t Extent, asc::std::enable_if_t<detail::span_tensor_element<T>, int> = 0>
 __aicore__ inline auto as_tensor(asc::std::span<__gm__ T, Extent> src) noexcept
 {
-    return te::make_tensor(te::make_mem_ptr<te::location::gm>(src.data()),
-        te::make_shape(src.size()), te::make_stride(te::_1{}));
+    return te::make_tensor(
+        te::make_mem_ptr<te::location::gm>(src.data()), te::make_shape(src.size()), te::make_stride(te::_1{}));
 }
 
 template <class T, asc::std::size_t Extent, asc::std::enable_if_t<detail::span_tensor_element<T>, int> = 0>

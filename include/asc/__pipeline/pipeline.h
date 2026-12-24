@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 
 // The borrowed CANN C API owns the pipe_t/event_t vocabulary, the MTE2/MTE3
 // aligned async-copy primitives and the cross-pipe event synchronization.  It
@@ -57,19 +57,19 @@ struct is_pipeline_copy_element {
     static constexpr bool value = false;
 };
 
-#define CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(...)  \
+#define asc_stl_lib_detail_pipeline_element(...)   \
     template <>                                    \
     struct is_pipeline_copy_element<__VA_ARGS__> { \
         static constexpr bool value = true;        \
-    };
-CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(__INT8_TYPE__)
-CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(__UINT8_TYPE__)
-CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(__INT16_TYPE__)
-CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(__UINT16_TYPE__)
-CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(__INT32_TYPE__)
-CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(__UINT32_TYPE__)
-CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT(float)
-#undef CANN_ASC_STL_DETAIL_PIPELINE_ELEMENT
+    }
+asc_stl_lib_detail_pipeline_element(__INT8_TYPE__);
+asc_stl_lib_detail_pipeline_element(__UINT8_TYPE__);
+asc_stl_lib_detail_pipeline_element(__INT16_TYPE__);
+asc_stl_lib_detail_pipeline_element(__UINT16_TYPE__);
+asc_stl_lib_detail_pipeline_element(__INT32_TYPE__);
+asc_stl_lib_detail_pipeline_element(__UINT32_TYPE__);
+asc_stl_lib_detail_pipeline_element(float);
+#undef asc_stl_lib_detail_pipeline_element
 
 // Borrowed coordinator state: the caller owns the GM/UB storage and supplies
 // one load and one store event ID per stage (at most two stages).  Event IDs
@@ -147,7 +147,7 @@ CANN_ASC_STL_API constexpr void pipeline_allocate_auxiliary_events(unsigned char
     }
 }
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 
 CANN_ASC_STL_DEVICE_API void pipeline_load_commit(unsigned int load_event) noexcept
 {

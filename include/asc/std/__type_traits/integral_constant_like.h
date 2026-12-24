@@ -59,7 +59,7 @@ inline constexpr bool __integral_constant_like_impl<_Tp,
     __integral_constant_like_eq_comparable<_Tp, decltype(_Tp::value)>;
 
 template <class _Tp>
-CANN_ASC_STL_DETAIL_CONCEPT __integral_constant_like = __integral_constant_like_impl<_Tp>;
+asc_stl_lib_detail_concept __integral_constant_like = __integral_constant_like_impl<_Tp>;
 
 CANN_ASC_STL_END_NAMESPACE
 

@@ -42,7 +42,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_equal(T left, U right) noexcept
 {
     static_assert(__is_integer_v<T> && __is_integer_v<U>, "cmp_equal requires integer types");
     if constexpr (is_signed_v<T> == is_signed_v<U>) {
@@ -54,12 +54,12 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_equal(T left, U right
     }
 }
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_not_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_not_equal(T left, U right) noexcept
 {
     return !::asc::std::cmp_equal(left, right);
 }
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_less(T left, U right) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_less(T left, U right) noexcept
 {
     static_assert(__is_integer_v<T> && __is_integer_v<U>, "cmp_less requires integer types");
     if constexpr (is_signed_v<T> == is_signed_v<U>) {
@@ -71,22 +71,22 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_less(T left, U right)
     }
 }
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_greater(T left, U right) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_greater(T left, U right) noexcept
 {
     return ::asc::std::cmp_less(right, left);
 }
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_less_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_less_equal(T left, U right) noexcept
 {
     return !::asc::std::cmp_greater(left, right);
 }
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool cmp_greater_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_greater_equal(T left, U right) noexcept
 {
     return !::asc::std::cmp_less(left, right);
 }
 template <class T, class U>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool in_range(U value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool in_range(U value) noexcept
 {
     static_assert(__is_integer_v<T> && __is_integer_v<U>, "in_range requires integer types");
     return ::asc::std::cmp_greater_equal(  // NOLINT(build/include_what_you_use)

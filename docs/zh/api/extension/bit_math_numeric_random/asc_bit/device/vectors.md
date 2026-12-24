@@ -61,7 +61,7 @@ __simd_callee__ vector_value<To> unpack_bits(
 
 ## 返回值说明
 
-寄存器重载返回结果向量。AIV 上的 UB 重载返回 `void`，直接写入 `dst`。输入、输出须等长，移位量必须非负且小于元素位宽。定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 时，违反先决条件会终止执行。默认关闭检查。
+寄存器重载返回结果向量。AIV 上的 UB 重载返回 `void`，直接写入 `dst`。输入、输出须等长，移位量必须非负且小于元素位宽。定义 `asc_stl_lib_enable_device_assertions` 时，违反先决条件会终止执行。默认关闭检查。
 
 ## 约束说明
 

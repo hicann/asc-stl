@@ -35,27 +35,27 @@
 #include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/__type_traits/is_same.h>
 
-// <asc/__config> does not provide CANN_ASC_STL_DETAIL_CONSTEVAL: inline a
+// <asc/__config> does not provide asc_stl_lib_detail_consteval: inline a
 // minimal equivalent (consteval in C++20 and newer when the compiler advertises
 // <consteval>, constexpr otherwise).
-#if !defined(CANN_ASC_STL_DETAIL_CONSTEVAL)
-#if CANN_ASC_STL_DETAIL_HAS_CXX20() && defined(__cpp_consteval) && __cpp_consteval >= 201811L
-#define CANN_ASC_STL_DETAIL_CONSTEVAL consteval
+#if !defined(asc_stl_lib_detail_consteval)
+#if asc_stl_lib_detail_has_cxx20() && defined(__cpp_consteval) && __cpp_consteval >= 201811L
+#define asc_stl_lib_detail_consteval consteval
 #else
-#define CANN_ASC_STL_DETAIL_CONSTEVAL constexpr
+#define asc_stl_lib_detail_consteval constexpr
 #endif
-#endif  // CANN_ASC_STL_DETAIL_CONSTEVAL
+#endif  // asc_stl_lib_detail_consteval
 
-// <asc/__config> does not provide CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE():
+// <asc/__config> does not provide asc_stl_lib_detail_has_long_double():
 // inline the gate here — long double is host-only, ASC device compilation
 // (AI Core) does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -74,7 +74,7 @@ constexpr __fp_conv_rank_order __fp_conv_rank_order_v_impl() noexcept
 {
     if constexpr (__is_fp_v<Lhs> && __is_fp_v<Rhs>) {
         if constexpr (__fp_is_subset_of_v<Lhs, Rhs> && __fp_is_subset_of_v<Rhs, Lhs>) {
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#if asc_stl_lib_detail_has_long_double()
             // When double and long double have identical properties, long double
             // takes the higher sub-rank
             if constexpr (__fp_is_subset_of_v<long double, double>) {
@@ -86,7 +86,7 @@ constexpr __fp_conv_rank_order __fp_conv_rank_order_v_impl() noexcept
                     return __fp_conv_rank_order::__equal;
                 }
             } else  // NOLINT(readability/braces)
-#endif              // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif              // asc_stl_lib_detail_has_long_double()
             {
                 return __fp_conv_rank_order::__equal;
             }

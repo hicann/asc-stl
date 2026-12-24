@@ -33,7 +33,7 @@
 #include <asc/memory>
 #include <asc/pipeline>
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if asc_stl_lib_detail_simd_compilation()
 
 namespace asc {
 namespace detail {

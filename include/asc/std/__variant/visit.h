@@ -130,7 +130,7 @@ CANN_ASC_STL_API constexpr Result __visit_n(Visitor&& visitor, Variant&& value, 
         return ::asc::std::__visit_n<Result, Index + 1>(::asc::std::forward<Visitor>(visitor),
             ::asc::std::forward<Variant>(value), ::asc::std::forward<Rest>(rest)...);
     } else {
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_unreachable();
     }
 }
 

@@ -35,12 +35,12 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <__fp_format Fmt>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_neg(__fp_storage_t<Fmt> value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_neg(__fp_storage_t<Fmt> value) noexcept
 {
     return static_cast<__fp_storage_t<Fmt>>(value ^ __fp_sign_mask_v<Fmt>);
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T __fp_neg(const T& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T __fp_neg(const T& value) noexcept
 {
     if constexpr (__fp_is_native_type_v<T>) {
         return -value;

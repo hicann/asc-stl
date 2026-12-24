@@ -37,24 +37,24 @@
 #include <asc/std/cstddef>
 
 // Base asc/__config has no standard-version number macro, so key the local
-// STD_VER ladder on CANN_ASC_STL_DETAIL_CPLUSPLUS instead.
-#ifndef CANN_ASC_STL_DETAIL_STD_VER
-#if CANN_ASC_STL_DETAIL_CPLUSPLUS <= 199711L
-#define CANN_ASC_STL_DETAIL_STD_VER 2003
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201103L
-#define CANN_ASC_STL_DETAIL_STD_VER 2011
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201402L
-#define CANN_ASC_STL_DETAIL_STD_VER 2014
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201703L
-#define CANN_ASC_STL_DETAIL_STD_VER 2017
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202002L
-#define CANN_ASC_STL_DETAIL_STD_VER 2020
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202302L
-#define CANN_ASC_STL_DETAIL_STD_VER 2023
+// STD_VER ladder on asc_stl_lib_detail_cplusplus instead.
+#ifndef asc_stl_lib_detail_std_ver
+#if asc_stl_lib_detail_cplusplus <= 199711L
+#define asc_stl_lib_detail_std_ver 2003
+#elif asc_stl_lib_detail_cplusplus <= 201103L
+#define asc_stl_lib_detail_std_ver 2011
+#elif asc_stl_lib_detail_cplusplus <= 201402L
+#define asc_stl_lib_detail_std_ver 2014
+#elif asc_stl_lib_detail_cplusplus <= 201703L
+#define asc_stl_lib_detail_std_ver 2017
+#elif asc_stl_lib_detail_cplusplus <= 202002L
+#define asc_stl_lib_detail_std_ver 2020
+#elif asc_stl_lib_detail_cplusplus <= 202302L
+#define asc_stl_lib_detail_std_ver 2023
 #else
-#define CANN_ASC_STL_DETAIL_STD_VER 2024
+#define asc_stl_lib_detail_std_ver 2024
 #endif
-#endif  // CANN_ASC_STL_DETAIL_STD_VER
+#endif  // asc_stl_lib_detail_std_ver
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -86,12 +86,12 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __back_insert_iterator& operator*() noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __back_insert_iterator& operator*() noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const __back_insert_iterator& operator*() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const __back_insert_iterator& operator*() const noexcept
     {
         return *this;
     }
@@ -106,7 +106,7 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Container* __get_container() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Container* __get_container() const noexcept
     {
         return container;
     }
@@ -120,7 +120,7 @@ protected:
 public:
     using iterator_category = output_iterator_tag;
     using value_type = void;
-#if CANN_ASC_STL_DETAIL_STD_VER > 2017
+#if asc_stl_lib_detail_std_ver > 2017
     using difference_type = ptrdiff_t;
 #else
     using difference_type = void;
@@ -149,7 +149,7 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const back_insert_iterator& operator*() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const back_insert_iterator& operator*() const noexcept
     {
         return *this;
     }
@@ -164,12 +164,12 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _Container* __get_container() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Container* __get_container() const noexcept
     {
         return container;
     }
 };
-CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(back_insert_iterator);
+asc_stl_lib_detail_ctad_supported_for_type(back_insert_iterator);
 
 template <class _Container>
 CANN_ASC_STL_API constexpr back_insert_iterator<_Container> back_inserter(_Container& __x) noexcept

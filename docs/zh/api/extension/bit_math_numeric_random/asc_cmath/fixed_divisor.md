@@ -50,7 +50,7 @@ template<class UInt> class fixed_divisor;
 
 950 SIMT 线程中调用。UInt 是标准无符号整数类型，除数须大于零。
 
-构造时除数必须非零。定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 可启用设备检查。
+构造时除数必须非零。定义 `asc_stl_lib_enable_device_assertions` 可启用设备检查。
 
 ## 调用示例
 

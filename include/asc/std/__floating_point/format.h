@@ -33,31 +33,31 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/cfloat>
 
-// <asc/__config> does not provide CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE():
+// <asc/__config> does not provide asc_stl_lib_detail_has_long_double():
 // inline the gate here — long double is host-only, ASC device compilation
 // (AI Core) does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 // Inline FP6 / FP4 scalar capability gates: the scalar FP6 E2M3 / E3M2 and
 // FP4 E2M1 spellings have no ASC SIMT equivalent (only the packed X2/X4
 // vector variants exist upstream), so the probes below compile them out.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_FP6_E2M3)
-#define CANN_ASC_STL_DETAIL_HAS_FP6_E2M3() 0
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP6_E2M3
+#if !defined(asc_stl_lib_detail_has_fp6_e2m3)
+#define asc_stl_lib_detail_has_fp6_e2m3() 0
+#endif  // asc_stl_lib_detail_has_fp6_e2m3
 
-#if !defined(CANN_ASC_STL_DETAIL_HAS_FP6_E3M2)
-#define CANN_ASC_STL_DETAIL_HAS_FP6_E3M2() 0
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP6_E3M2
+#if !defined(asc_stl_lib_detail_has_fp6_e3m2)
+#define asc_stl_lib_detail_has_fp6_e3m2() 0
+#endif  // asc_stl_lib_detail_has_fp6_e3m2
 
-#if !defined(CANN_ASC_STL_DETAIL_HAS_FP4_E2M1)
-#define CANN_ASC_STL_DETAIL_HAS_FP4_E2M1() 0
-#endif  // CANN_ASC_STL_DETAIL_HAS_FP4_E2M1
+#if !defined(asc_stl_lib_detail_has_fp4_e2m1)
+#define asc_stl_lib_detail_has_fp4_e2m1() 0
+#endif  // asc_stl_lib_detail_has_fp4_e2m1
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -85,7 +85,7 @@ enum class __fp_format {
 
 // Probing for float / double / long double formats.
 template <class T>
-CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_basic() noexcept
+asc_stl_lib_nodiscard constexpr __fp_format __fp_format_of_basic() noexcept
 {
     if constexpr (is_same_v<T, float>) {
         return __fp_format::__binary32;
@@ -112,14 +112,14 @@ CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_basic() noexcept
 
 // Probing for half / bfloat16 formats.
 template <class T>
-CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_16bit() noexcept
+asc_stl_lib_nodiscard constexpr __fp_format __fp_format_of_16bit() noexcept
 {
-#if CANN_ASC_STL_DETAIL_HAS_HALF()
+#if asc_stl_lib_detail_has_half()
     if constexpr (is_same_v<T, half>) {
         return __fp_format::__binary16;
     } else  // NOLINT(readability/braces)
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_BFLOAT16()
+#if asc_stl_lib_detail_has_bfloat16()
         if constexpr (is_same_v<T, bfloat16_t>) {
         return __fp_format::__bfloat16;
     } else  // NOLINT(readability/braces)
@@ -131,19 +131,19 @@ CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_16bit() noexcept
 
 // Probing for the FP8 family formats.
 template <class T>
-CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_fp8() noexcept
+asc_stl_lib_nodiscard constexpr __fp_format __fp_format_of_fp8() noexcept
 {
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E4M3()
+#if asc_stl_lib_detail_has_fp8_e4m3()
     if constexpr (is_same_v<T, float8_e4m3_t>) {
         return __fp_format::__fp8_e4m3;
     } else  // NOLINT(readability/braces)
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E5M2()
+#if asc_stl_lib_detail_has_fp8_e5m2()
         if constexpr (is_same_v<T, float8_e5m2_t>) {
         return __fp_format::__fp8_e5m2;
     } else  // NOLINT(readability/braces)
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP8_E8M0()
+#if asc_stl_lib_detail_has_fp8_e8m0()
         if constexpr (is_same_v<T, float8_e8m0_t>) {
         return __fp_format::__fp8_e8m0;
     } else  // NOLINT(readability/braces)
@@ -155,24 +155,24 @@ CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_fp8() noexcept
 
 // Probing for FP6 / FP4 / __float128 formats.
 template <class T>
-CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_narrow_and_qlike() noexcept
+asc_stl_lib_nodiscard constexpr __fp_format __fp_format_of_narrow_and_qlike() noexcept
 {
-#if CANN_ASC_STL_DETAIL_HAS_FP6_E2M3()
+#if asc_stl_lib_detail_has_fp6_e2m3()
     if constexpr (is_same_v<T, float6_e2m3_t>) {
         return __fp_format::__fp6_e2m3;
     } else  // NOLINT(readability/braces)
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP6_E3M2()
+#if asc_stl_lib_detail_has_fp6_e3m2()
         if constexpr (is_same_v<T, float6_e3m2_t>) {
         return __fp_format::__fp6_e3m2;
     } else  // NOLINT(readability/braces)
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FP4_E2M1()
+#if asc_stl_lib_detail_has_fp4_e2m1()
         if constexpr (is_same_v<T, float4_e2m1_t>) {
         return __fp_format::__fp4_e2m1;
     } else  // NOLINT(readability/braces)
 #endif
-#if CANN_ASC_STL_DETAIL_HAS_FLOAT128()
+#if asc_stl_lib_detail_has_float128()
         if constexpr (is_same_v<T, __float128>) {
         return __fp_format::__binary128;
     } else  // NOLINT(readability/braces)
@@ -183,7 +183,7 @@ CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_narrow_and_qlike() n
 }
 
 template <class T>
-CANN_ASC_STL_NODISCARD constexpr __fp_format __fp_format_of_v_impl() noexcept
+asc_stl_lib_nodiscard constexpr __fp_format __fp_format_of_v_impl() noexcept
 {
     const __fp_format basic = __fp_format_of_basic<T>();
     if (basic != __fp_format::__invalid) {

@@ -51,7 +51,7 @@ template<class T> constexpr unsigned integer_log10(T x) noexcept;
 
 Host、950 设备标量代码可用。T 为受支持的标准整数类型，不含 bool。
 
-`x` 须大于 0。非法常量表达式在编译期拒绝，运行期检查由 `ASC_ENABLE_ASSERTIONS` 控制。
+`x` 须大于 0。非法常量表达式在编译期拒绝，运行期检查由 `asc_stl_lib_enable_assertions` 控制。
 
 ## 调用示例
 

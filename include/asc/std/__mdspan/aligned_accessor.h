@@ -78,7 +78,7 @@ public:
         return {};
     }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API static constexpr bool __detectably_invalid(data_handle_type pointer, size_t count) noexcept
     {
         return count != 0 && pointer == nullptr;
@@ -87,8 +87,8 @@ public:
 
     CANN_ASC_STL_API constexpr reference access(data_handle_type pointer, size_t index) const noexcept
     {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-        CANN_ASC_STL_DETAIL_ASSERT(pointer != nullptr, "aligned_accessor::access: invalid data handle");
+#if !asc_stl_lib_detail_device_compilation()
+        asc_stl_lib_detail_assert(pointer != nullptr, "aligned_accessor::access: invalid data handle");
 #endif
         return ::asc::std::assume_aligned<byte_alignment>(pointer)[index];
     }
@@ -96,8 +96,8 @@ public:
     CANN_ASC_STL_API constexpr typename offset_policy::data_handle_type offset(
         data_handle_type pointer, size_t index) const noexcept
     {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-        CANN_ASC_STL_DETAIL_ASSERT(index == 0 || pointer != nullptr, "aligned_accessor::offset: invalid data handle");
+#if !asc_stl_lib_detail_device_compilation()
+        asc_stl_lib_detail_assert(index == 0 || pointer != nullptr, "aligned_accessor::offset: invalid data handle");
 #endif
         return ::asc::std::assume_aligned<byte_alignment>(pointer) + index;
     }

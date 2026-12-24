@@ -132,7 +132,7 @@ Supply valid, disjoint ranges of sufficient capacity and use distinct storage fo
 
 ## Timed waits
 
-For a block pipeline, define `ASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ` consistently across translation units to enable `consumer_wait_for`. Use the verified stable SIMT counter frequency in Hz for the device configuration. Positive durations round up to a whole tick, up to 2⁶³ − 1 ticks. `consumer_wait_until` reads `Clock::now()` on the device and compares it to the deadline.
+For a block pipeline, define `asc_stl_lib_experimental_simt_clock_hz` consistently across translation units to enable `consumer_wait_for`. Use the verified stable SIMT counter frequency in Hz for the device configuration. Positive durations round up to a whole tick, up to 2⁶³ − 1 ticks. `consumer_wait_until` reads `Clock::now()` on the device and compares it to the deadline.
 
 Both calls first check the current stage. Success returns `true` with the same visibility as `consumer_wait()`. A nonpositive duration or expired deadline permits just one check. A timeout returns `false` without advancing the consumer position. Retry and wait for success before reading or releasing.
 
@@ -152,7 +152,7 @@ With assertions enabled, `aligned_size_t<A>` checks that the byte count is a mul
 
 The [ring buffer example](../../test/pipeline/ring.asc) transfers ownership twice and uses the final handle for all six copy overloads.
 
-Define `ASC_ENABLE_DEVICE_ASSERTIONS` before including headers to terminate on a precondition violation. Checks are off by default. The caller must always meet the preconditions.
+Define `asc_stl_lib_enable_device_assertions` before including headers to terminate on a precondition violation. Checks are off by default. The caller must always meet the preconditions.
 
 ## Implementation and tests
 

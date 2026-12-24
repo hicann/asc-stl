@@ -51,10 +51,10 @@ public:
         CANN_ASC_STL_API constexpr explicit param_type(result_type low = 0.0F, result_type high = 1.0F) noexcept
             : low_(low), high_(high)
         {
-            CANN_ASC_STL_DETAIL_ASSERT(low <= high, "reversed uniform real interval");
+            asc_stl_lib_detail_assert(low <= high, "reversed uniform real interval");
             // Subtract the larger magnitude from max first, avoiding overflow in high - low.
             [[maybe_unused]] constexpr auto limit = (numeric_limits<result_type>::max)();
-            CANN_ASC_STL_DETAIL_ASSERT(low >= -limit && high <= limit &&
+            asc_stl_lib_detail_assert(low >= -limit && high <= limit &&
                     (low >= 0 || high <= 0 || (high > -low ? -low <= limit - high : high <= limit + low)),
                 "uniform real interval is not representable");
         }

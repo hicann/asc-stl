@@ -47,19 +47,19 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
-#define CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API CANN_ASC_STL_HOST_API
+#if asc_stl_lib_detail_simt_compilation()
+#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_HOST_API
 #else
-#define CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API CANN_ASC_STL_API
+#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_API
 #endif
 
 template <class RandomAccessIterator, class Compare>
-CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void stable_sort(
+asc_stl_lib_detail_stable_algorithm_api constexpr void stable_sort(
     RandomAccessIterator first, RandomAccessIterator last, Compare compare)
 {
     using difference_type = typename iterator_traits<RandomAccessIterator>::difference_type;
     const difference_type count = last - first;
-    CANN_ASC_STL_DETAIL_ASSERT(count >= 0, "stable_sort: invalid range");
+    asc_stl_lib_detail_assert(count >= 0, "stable_sort: invalid range");
     for (difference_type width = 1; width < count;) {
         for (difference_type offset = 0; offset < count - width;) {
             const difference_type middle = offset + width;
@@ -75,7 +75,7 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void stable_sort(
 }
 
 template <class RandomAccessIterator>
-CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void stable_sort(
+asc_stl_lib_detail_stable_algorithm_api constexpr void stable_sort(
     RandomAccessIterator first, RandomAccessIterator last)
 {
     ::asc::std::stable_sort(first, last, __less{});
@@ -83,6 +83,6 @@ CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API constexpr void stable_sort(
 
 CANN_ASC_STL_END_NAMESPACE
 
-#undef CANN_ASC_STL_DETAIL_STABLE_ALGORITHM_API
+#undef asc_stl_lib_detail_stable_algorithm_api
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_stable_sort_h

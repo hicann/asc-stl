@@ -31,17 +31,17 @@
 #include <asc/std/__fwd/char_traits.h>
 
 // Hosted ::std interoperation gate: a host standard library has been pulled in.
-#ifndef CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB
+#ifndef asc_stl_lib_detail_has_host_std_lib
 #if defined(__GLIBCXX__) || defined(_LIBCPP_VERSION) || defined(_MSVC_STL_VERSION)
-#define CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() 1
+#define asc_stl_lib_detail_has_host_std_lib() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() 0
+#define asc_stl_lib_detail_has_host_std_lib() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB
+#endif  // asc_stl_lib_detail_has_host_std_lib
 
 // std:: forward declarations
 
-#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && defined(__cpp_lib_string_view) && __cpp_lib_string_view >= 201606L
+#if asc_stl_lib_detail_has_host_std_lib() && defined(__cpp_lib_string_view) && __cpp_lib_string_view >= 201606L
 #if defined(_LIBCPP_VERSION)
 #include <string_view>
 #else
@@ -50,7 +50,7 @@ template <class, class>
 class basic_string_view;
 }  // namespace std
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && __cpp_lib_string_view >= 201606L
+#endif  // asc_stl_lib_detail_has_host_std_lib() && __cpp_lib_string_view >= 201606L
 
 // asc::std:: forward declarations
 
@@ -59,7 +59,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 template <class Character, class Traits = char_traits<Character>>  // NOLINT(build/include_what_you_use)
 class basic_string_view;
 using string_view = basic_string_view<char>;
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
 using u8string_view = basic_string_view<char8_t>;
 #endif
 using u16string_view = basic_string_view<char16_t>;
@@ -67,10 +67,10 @@ using u32string_view = basic_string_view<char32_t>;
 using wstring_view = basic_string_view<wchar_t>;
 template <class T>
 inline constexpr bool __is_std_basic_string_view_v = false;
-#if CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && defined(__cpp_lib_string_view) && __cpp_lib_string_view >= 201606L
+#if asc_stl_lib_detail_has_host_std_lib() && defined(__cpp_lib_string_view) && __cpp_lib_string_view >= 201606L
 template <class Character, class Traits>
 inline constexpr bool __is_std_basic_string_view_v<::std::basic_string_view<Character, Traits>> = true;
-#endif  // CANN_ASC_STL_DETAIL_HAS_HOST_STD_LIB() && __cpp_lib_string_view >= 201606L
+#endif  // asc_stl_lib_detail_has_host_std_lib() && __cpp_lib_string_view >= 201606L
 template <class T>
 inline constexpr bool __is_asc_std_basic_string_view_v = false;
 template <class T>

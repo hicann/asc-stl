@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef ASC_ENABLE_HOST_ASSERTIONS
-#define ASC_ENABLE_HOST_ASSERTIONS 1
+#ifndef asc_stl_lib_enable_host_assertions
+#define asc_stl_lib_enable_host_assertions 1
 #endif
 
 #include <asc/std/__cstring/memset.h>

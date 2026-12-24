@@ -69,7 +69,7 @@ struct numeric_native_mapping {
 };
 
 // The native format/ABI adapter is qualified for BiSheng 15, dav-3510.
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
+#if asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && \
     defined(__BISHENG_CCEC__) && __clang_major__ == 15
 template <class Native, bool Compatible>
 struct numeric_native_registration {
@@ -82,7 +82,7 @@ struct numeric_native_registration<Native, true> {
     static constexpr bool has_native_type = true;
 };
 
-#define CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(TYPE, NATIVE, REQUIRE_TRIVIAL)                                           \
+#define asc_stl_lib_detail_numeric_native(TYPE, NATIVE, REQUIRE_TRIVIAL)                                            \
     template <>                                                                                                     \
     struct numeric_native_mapping<TYPE>                                                                             \
         : numeric_native_registration<NATIVE,                                                                       \
@@ -91,18 +91,18 @@ struct numeric_native_registration<Native, true> {
                       (!(REQUIRE_TRIVIAL) && numeric_native_byte_member<NATIVE>::value))> {};                       \
     template <>                                                                                                     \
     struct numeric_type_registration<NATIVE> : numeric_type_registration<TYPE> {};
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(float16, ::half, true)
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(bfloat16, ::bfloat16_t, true)
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(float8_e4m3fn, ::float8_e4m3_t, true)
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(float8_e5m2, ::float8_e5m2_t, true)
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(float8_e8m0, ::float8_e8m0_t, true)
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(hifloat8, ::hifloat8_t, true)
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(float4_e2m1x2, ::float4_e2m1x2_t, true)
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(float4_e1m2x2, ::float4_e1m2x2_t, true)
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
-CANN_ASC_STL_DETAIL_NUMERIC_NATIVE(int4x2, ::int4x2_t, false)
+asc_stl_lib_detail_numeric_native(float16, ::half, true)
+asc_stl_lib_detail_numeric_native(bfloat16, ::bfloat16_t, true)
+asc_stl_lib_detail_numeric_native(float8_e4m3fn, ::float8_e4m3_t, true)
+asc_stl_lib_detail_numeric_native(float8_e5m2, ::float8_e5m2_t, true)
+asc_stl_lib_detail_numeric_native(float8_e8m0, ::float8_e8m0_t, true)
+asc_stl_lib_detail_numeric_native(hifloat8, ::hifloat8_t, true)
+asc_stl_lib_detail_numeric_native(float4_e2m1x2, ::float4_e2m1x2_t, true)
+asc_stl_lib_detail_numeric_native(float4_e1m2x2, ::float4_e1m2x2_t, true)
+#if asc_stl_lib_detail_simd_compilation()
+asc_stl_lib_detail_numeric_native(int4x2, ::int4x2_t, false)
 #endif
-#undef CANN_ASC_STL_DETAIL_NUMERIC_NATIVE
+#undef asc_stl_lib_detail_numeric_native
 #endif
 
 }  // namespace detail

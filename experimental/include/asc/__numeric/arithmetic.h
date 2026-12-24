@@ -46,10 +46,10 @@ __aicore__ T unchecked_arithmetic(T a, T b) noexcept
 {
     if constexpr (Op == arithmetic_op::divide) {
         if constexpr (asc::std::is_integral_v<T>) {
-            CANN_ASC_STL_DETAIL_PRECONDITION(b != 0, "integer division requires a nonzero divisor");
+            asc_stl_lib_detail_precondition(b != 0, "integer division requires a nonzero divisor");
             if constexpr (asc::std::is_signed_v<T>) {
-                CANN_ASC_STL_DETAIL_PRECONDITION(a != (asc::std::numeric_limits<T>::min)() || b != T{-1},
-                    "integer quotient must be representable");
+                asc_stl_lib_detail_precondition(
+                    a != (asc::std::numeric_limits<T>::min)() || b != T{-1}, "integer quotient must be representable");
             }
         }
         return a / b;

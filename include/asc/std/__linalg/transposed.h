@@ -156,8 +156,8 @@ public:
 
         CANN_ASC_STL_API constexpr index_type stride(size_t r) const
         {
-            CANN_ASC_STL_DETAIL_ASSERT(this->is_strided(), "layout must be strided");
-            CANN_ASC_STL_DETAIL_ASSERT(r < extents_type::rank(), "rank must be less than extents rank");
+            asc_stl_lib_detail_assert(this->is_strided(), "layout must be strided");
+            asc_stl_lib_detail_assert(r < extents_type::rank(), "rank must be less than extents rank");
             return nested_mapping_.stride(r == 0 ? 1 : 0);
         }
 

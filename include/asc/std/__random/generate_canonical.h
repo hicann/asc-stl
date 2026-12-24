@@ -47,7 +47,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! rounding boundaries, zero differences), host semantics are unchanged, and
 //! the device path produces correct results.
 template <class Draw>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr float __asc_random_draw_to_float(Draw draw) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float __asc_random_draw_to_float(Draw draw) noexcept
 {
     const uint32_t value = static_cast<uint32_t>(draw);
     return static_cast<float>(static_cast<float>(value >> 8)) * 256.0f + static_cast<float>(value & 0xFFu);
@@ -57,7 +57,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr float __asc_random_draw_to_flo
 //! with unsigned draws of at most 32 bits takes the safe decomposition; the
 //! rest (host double, wider engine values) convert directly.
 template <class RealType, class Draw>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr RealType __asc_random_draw_to_real(Draw draw) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr RealType __asc_random_draw_to_real(Draw draw) noexcept
 {
     if constexpr (is_same_v<RealType, float> && __asc_random_is_valid_uinttype<Draw> && sizeof(Draw) <= 4) {
         return ::asc::std::__asc_random_draw_to_float(draw);

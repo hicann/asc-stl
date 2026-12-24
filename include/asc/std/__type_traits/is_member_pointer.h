@@ -33,7 +33,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_member_pointer)
+#if asc_stl_lib_detail_has_builtin(__is_member_pointer)
 
 template <class T>
 struct is_member_pointer : integral_constant<bool, __is_member_pointer(T)> {};

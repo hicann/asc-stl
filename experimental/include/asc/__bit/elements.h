@@ -29,45 +29,6 @@
 #endif
 
 #include <asc/memory>
-#include <asc/std/span>
-
-#if asc_stl_lib_experimental_simd
-#include <kernel_operator.h>
-#endif
-
-#if asc_stl_lib_experimental_simd
-namespace asc::detail {
-
-template <class D, class T, class Operation>
-__aicore__ inline void map_unary(
-    asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T> input, Operation fn) noexcept
-{
-    if ASCEND_IS_AIC {
-        CANN_ASC_STL_DETAIL_PRECONDITION(false, "elementwise operation requires AIV");
-        return;
-    }
-    CANN_ASC_STL_DETAIL_PRECONDITION(dst.size() == input.size(), "elementwise lengths must match");
-    for (asc::std::size_t i = 0; i < dst.size(); ++i) {
-        dst[i] = static_cast<D>(fn(input[i]));
-    }
-}
-
-template <class D, class T, class Operation>
-__aicore__ inline void map_binary(asc::std::span<__ubuf__ D> dst, asc::std::span<__ubuf__ const T> x,
-    asc::std::span<__ubuf__ const T> y, Operation fn) noexcept
-{
-    if ASCEND_IS_AIC {
-        CANN_ASC_STL_DETAIL_PRECONDITION(false, "elementwise operation requires AIV");
-        return;
-    }
-    CANN_ASC_STL_DETAIL_PRECONDITION(
-        dst.size() == x.size() && dst.size() == y.size(), "elementwise lengths must match");
-    for (asc::std::size_t i = 0; i < dst.size(); ++i) {
-        dst[i] = static_cast<D>(fn(x[i], y[i]));
-    }
-}
-
-}  // namespace asc::detail
-#endif
+#include "../__detail/elements.h"
 
 #endif  // asc_stl_lib_experimental_detail_elements_h

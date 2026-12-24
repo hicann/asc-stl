@@ -60,7 +60,7 @@ namespace ranges {
 
 // The shared movable box supports move-only and non-default-constructible
 // elements without requiring their assignment operators.
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <move_constructible _Tp>
     requires is_object_v<_Tp>
 #else
@@ -69,10 +69,10 @@ template <class _Tp>
 class single_view : public view_interface<single_view<_Tp>> {
     static_assert(move_constructible<_Tp> && (is_object_v<_Tp>), "range view constraints are not satisfied");
 
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS __movable_box<_Tp> __value_;
+    asc_stl_lib_no_unique_address __movable_box<_Tp> __value_;
 
 public:
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr single_view()
         requires default_initializable<_Tp>
     = default;
@@ -84,8 +84,8 @@ public:
 
     // Below, exclude this overload before checking copy construction of the argument.
     // Testing that property for single_view itself would look at this constructor again.
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Tp2 = _Tp, enable_if_t<!is_same_v<remove_cvref_t<_Tp2>, single_view>, int> = 0)
-    CANN_ASC_STL_DETAIL_REQUIRES((copy_constructible<_Tp2>))
+    asc_stl_lib_detail_template(class _Tp2 = _Tp, enable_if_t<!is_same_v<remove_cvref_t<_Tp2>, single_view>, int> = 0)
+    asc_stl_lib_detail_requires((copy_constructible<_Tp2>))
     CANN_ASC_STL_API constexpr explicit single_view(const _Tp2& __t) noexcept(is_nothrow_copy_constructible_v<_Tp2>)
         : view_interface<single_view<_Tp>>(), __value_(in_place_t{}, __t)
     {}
@@ -94,8 +94,8 @@ public:
         : view_interface<single_view<_Tp>>(), __value_(in_place_t{}, ::asc::std::move(__t))
     {}
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class... _Args)
-    CANN_ASC_STL_DETAIL_REQUIRES((constructible_from<_Tp, _Args...>))
+    asc_stl_lib_detail_template(class... _Args)
+    asc_stl_lib_detail_requires((constructible_from<_Tp, _Args...>))
     CANN_ASC_STL_API constexpr explicit single_view(in_place_t, _Args&&... __args) noexcept(
         is_nothrow_constructible_v<_Tp, _Args...>)
         : view_interface<single_view<_Tp>>(), __value_{in_place_t{}, ::asc::std::forward<_Args>(__args)...}
@@ -138,7 +138,7 @@ public:
 };
 
 template <class _Tp>
-CANN_ASC_STL_HOST_DEVICE single_view(_Tp) -> single_view<_Tp>;
+asc_stl_lib_host_device single_view(_Tp) -> single_view<_Tp>;
 
 namespace views {
 

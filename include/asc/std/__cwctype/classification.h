@@ -44,13 +44,13 @@
 // the descriptors root; the same-type redeclaration is legal when the
 // later public facade composes both roots.
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <cwctype>
 #endif
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 using wint_t = unsigned int;
 #else
 using wint_t = ::std::wint_t;
@@ -130,7 +130,7 @@ CANN_ASC_STL_API constexpr wint_t to_upper(wint_t value) noexcept
 
 }  // namespace detail
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 // WEOF is all bits set in the unsigned device wint_t, so it must fall
 // outside every classification range; pinned statically so future range
 // edits cannot silently break the documented out-of-domain contract.
@@ -145,7 +145,7 @@ static_assert(!(detail::is_upper(static_cast<wint_t>(-1)) || detail::is_lower(st
 
 CANN_ASC_STL_API int iswupper(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_upper(value);
 #else
     return ::std::iswupper(value);
@@ -154,7 +154,7 @@ CANN_ASC_STL_API int iswupper(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswlower(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_lower(value);
 #else
     return ::std::iswlower(value);
@@ -163,7 +163,7 @@ CANN_ASC_STL_API int iswlower(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswalpha(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alpha(value);
 #else
     return ::std::iswalpha(value);
@@ -172,7 +172,7 @@ CANN_ASC_STL_API int iswalpha(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswdigit(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_digit(value);
 #else
     return ::std::iswdigit(value);
@@ -181,7 +181,7 @@ CANN_ASC_STL_API int iswdigit(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswxdigit(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_xdigit(value);
 #else
     return ::std::iswxdigit(value);
@@ -190,7 +190,7 @@ CANN_ASC_STL_API int iswxdigit(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswalnum(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alnum(value);
 #else
     return ::std::iswalnum(value);
@@ -199,7 +199,7 @@ CANN_ASC_STL_API int iswalnum(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswblank(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_blank(value);
 #else
     return ::std::iswblank(value);
@@ -208,7 +208,7 @@ CANN_ASC_STL_API int iswblank(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswspace(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_space(value);
 #else
     return ::std::iswspace(value);
@@ -217,7 +217,7 @@ CANN_ASC_STL_API int iswspace(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswcntrl(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_cntrl(value);
 #else
     return ::std::iswcntrl(value);
@@ -226,7 +226,7 @@ CANN_ASC_STL_API int iswcntrl(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswprint(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_print(value);
 #else
     return ::std::iswprint(value);
@@ -235,7 +235,7 @@ CANN_ASC_STL_API int iswprint(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswgraph(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_graph(value);
 #else
     return ::std::iswgraph(value);
@@ -244,7 +244,7 @@ CANN_ASC_STL_API int iswgraph(wint_t value) noexcept
 
 CANN_ASC_STL_API int iswpunct(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_punct(value);
 #else
     return ::std::iswpunct(value);
@@ -253,7 +253,7 @@ CANN_ASC_STL_API int iswpunct(wint_t value) noexcept
 
 CANN_ASC_STL_API wint_t towlower(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_lower(value);
 #else
     return ::std::towlower(value);
@@ -262,7 +262,7 @@ CANN_ASC_STL_API wint_t towlower(wint_t value) noexcept
 
 CANN_ASC_STL_API wint_t towupper(wint_t value) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_upper(value);
 #else
     return ::std::towupper(value);

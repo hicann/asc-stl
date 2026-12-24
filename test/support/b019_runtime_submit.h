@@ -69,7 +69,7 @@ inline int submit(int* input, int* output, void* workspace, void* stream, int* c
     const asc::stream_ref stream_reference{stream};
     const auto policy =
         asc::execution::device.on(stream_reference).with_temporary_storage({workspace, 256, asc::memory_space::global});
-#if CANN_ASC_STL_USE_SIMT_LAUNCH
+#if asc_stl_lib_use_simt_launch
     const auto rejected =
         asc::launch<Kernel>(stream_reference, asc::simt_launch_config{{0, 1, 1}, {1, 1, 1}, 0}, output + 37);
     asc::execution_status status = rejected.code() == asc::execution_errc::invalid_argument ?

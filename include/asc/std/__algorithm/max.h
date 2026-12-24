@@ -35,12 +35,12 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T, class Compare>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const T& max(const T& left, const T& right, Compare compare)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& max(const T& left, const T& right, Compare compare)
 {
     return compare(left, right) ? right : left;
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr const T& max(const T& left, const T& right)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& max(const T& left, const T& right)
 {
     return ::asc::std::max(left, right, __less{});  // NOLINT(build/include_what_you_use)
 }

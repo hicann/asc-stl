@@ -39,7 +39,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class T, class U>
 concept __weakly_equality_comparable_with = requires(__make_const_lvalue_ref<T> t, __make_const_lvalue_ref<U> u) {
     { t == u } -> __boolean_testable;

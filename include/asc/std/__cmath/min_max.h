@@ -37,16 +37,16 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/promote.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -60,10 +60,10 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! rejected at compile time in device TUs instead of silently changing
 //! the contract.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr conditional_t<is_integral_v<Tp>, double, Tp> fmax(Tp x, Tp y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr conditional_t<is_integral_v<Tp>, double, Tp> fmax(Tp x, Tp y) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
         static_assert(sizeof(Tp) == 0, "integral fmax widens to double, which device TUs do not support");
 #else
         return x < y ? static_cast<double>(y) : static_cast<double>(x);
@@ -79,23 +79,23 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr conditional_t<is_integral_v<Tp
     }
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr float fmaxf(float x, float y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float fmaxf(float x, float y) noexcept
 {
     return ::asc::std::fmax(x, y);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr long double fmaxl(long double x, long double y) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double fmaxl(long double x, long double y) noexcept
 {
     return ::asc::std::fmax(x, y);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief fmax over two floating-point types of different width: both
 //! operands promote to the wider type first.
 template <class Tp, class Up,
     ::asc::std::enable_if_t<::asc::std::is_floating_point_v<Tp>&& ::asc::std::is_floating_point_v<Up>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto fmax(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto fmax(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
@@ -106,10 +106,10 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto fmax(Tp x, Up y) noexcept
 //! NaN operand yields the other operand. Integral widening is host-only
 //! for the same double-precision reason as fmax.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr conditional_t<is_integral_v<Tp>, double, Tp> fmin(Tp x, Tp y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr conditional_t<is_integral_v<Tp>, double, Tp> fmin(Tp x, Tp y) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
         static_assert(sizeof(Tp) == 0, "integral fmin widens to double, which device TUs do not support");
 #else
         return x < y ? static_cast<double>(x) : static_cast<double>(y);
@@ -125,23 +125,23 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr conditional_t<is_integral_v<Tp
     }
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr float fminf(float x, float y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float fminf(float x, float y) noexcept
 {
     return ::asc::std::fmin(x, y);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr long double fminl(long double x, long double y) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double fminl(long double x, long double y) noexcept
 {
     return ::asc::std::fmin(x, y);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief fmin over two floating-point types of different width: both
 //! operands promote to the wider type first.
 template <class Tp, class Up,
     ::asc::std::enable_if_t<::asc::std::is_floating_point_v<Tp>&& ::asc::std::is_floating_point_v<Up>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto fmin(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto fmin(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));

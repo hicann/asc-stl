@@ -76,7 +76,7 @@ CANN_ASC_STL_API int evaluate_functional_strings() noexcept
     failures += !asc::std::ranges::less{}(2, 3);
     const char text[] = {'a', 's', 'c', '\0'};
     failures += asc::std::char_traits<char>::length(text) != 3;
-#if CANN_ASC_STL_DETAIL_HOSTED() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
     // char_traits<wchar_t>::int_type is wint_t, matching the standard (WEOF value range).
     failures += !::asc::std::is_same_v<::asc::std::char_traits<wchar_t>::int_type, ::std::wint_t>;
 #endif
@@ -86,7 +86,7 @@ CANN_ASC_STL_API int evaluate_functional_strings() noexcept
     return failures;
 }
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_HOST_API int evaluate_execution_policy() noexcept
 {
     int failures = 0;
@@ -105,7 +105,7 @@ CANN_ASC_STL_HOST_API int evaluate_execution_policy() noexcept
 }
 #endif
 
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
 CANN_ASC_STL_HOST_SIMT_API int evaluate_complex_math() noexcept
 {
     int failures = 0;
@@ -127,10 +127,10 @@ CANN_ASC_STL_API int evaluate_common() noexcept
 {
     int failures = evaluate_bit_algorithms();
     failures += evaluate_functional_strings();
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     failures += evaluate_execution_policy();
 #endif
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     failures += evaluate_complex_math();
 #endif
     return failures;

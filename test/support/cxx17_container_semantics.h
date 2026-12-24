@@ -139,7 +139,7 @@ CANN_ASC_STL_API int evaluate_format_and_pointer_facilities()
     char buffer[3] = {};
     asc::std::format_to_n_result<char*> result{buffer, 3};
     static_assert(asc::std::is_same_v<decltype(asc::std::destroying_delete), const asc::std::destroying_delete_t>);
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_has_cxx20()
 #ifndef __alignas_is_defined
 #error "C++17 cstdalign compatibility macro is required"
 #endif

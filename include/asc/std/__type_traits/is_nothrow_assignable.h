@@ -34,7 +34,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_nothrow_assignable)
+#if asc_stl_lib_detail_has_builtin(__is_nothrow_assignable)
 
 template <class Tp, class Arg>
 struct is_nothrow_assignable : integral_constant<bool, __is_nothrow_assignable(Tp, Arg)> {};

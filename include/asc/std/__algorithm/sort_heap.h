@@ -50,7 +50,7 @@ CANN_ASC_STL_API constexpr void __sort_heap(
 
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
     difference_type __n = __last - __first;
-    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "sort_heap: invalid range");
+    asc_stl_lib_detail_assert(__n >= 0, "sort_heap: invalid range");
     for (; __n > 1; --__last, (void)--__n) {
         ::asc::std::__pop_heap<_AlgPolicy>(__first, __last, __comp_ref, __n);
     }

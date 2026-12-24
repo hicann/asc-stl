@@ -38,7 +38,8 @@
 namespace asc {
 
 template <class T, class Count = asc::std::uint32_t>
-__aicore__ inline execution_status histogram(asc::std::span<ASC_SIMT_UBUF Count> counts, asc::std::span<ASC_SIMT_UBUF const T> values, asc::std::span<ASC_SIMT_UBUF const T> edges) noexcept
+__aicore__ inline execution_status histogram(asc::std::span<asc_stl_lib_simt_ubuf Count> counts,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> values, asc::std::span<asc_stl_lib_simt_ubuf const T> edges) noexcept
 {
     if (edges.size() < 2 || counts.size() != edges.size() - 1 ||
         values.size() > static_cast<asc::std::size_t>((asc::std::numeric_limits<Count>::max)())) {
@@ -72,8 +73,8 @@ __aicore__ inline execution_status histogram(asc::std::span<ASC_SIMT_UBUF Count>
 }
 
 template <class T, class Count = asc::std::uint32_t>
-__aicore__ inline execution_status cumulative_histogram(
-    asc::std::span<ASC_SIMT_UBUF Count> counts, asc::std::span<ASC_SIMT_UBUF const T> values, asc::std::span<ASC_SIMT_UBUF const T> edges) noexcept
+__aicore__ inline execution_status cumulative_histogram(asc::std::span<asc_stl_lib_simt_ubuf Count> counts,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> values, asc::std::span<asc_stl_lib_simt_ubuf const T> edges) noexcept
 {
     const auto state = histogram(counts, values, edges);
     if (state.success()) {
@@ -85,8 +86,9 @@ __aicore__ inline execution_status cumulative_histogram(
 }
 
 template <class T>
-__aicore__ inline execution_status reduce_xor_sum(
-    asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept
+__aicore__ inline execution_status reduce_xor_sum(asc::std::span<asc_stl_lib_simt_ubuf T> dst,
+    asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y,
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept
 {
     if (dst.size() != 1 || x.size() != y.size()) {
         return execution_status(execution_errc::invalid_argument);

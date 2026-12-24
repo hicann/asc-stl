@@ -80,12 +80,12 @@ struct array {
     T elements[Size];
     CANN_ASC_STL_API constexpr reference operator[](size_type index) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(index < Size, "out-of-bounds access in std::array<T, N>");
+        asc_stl_lib_detail_assert(index < Size, "out-of-bounds access in std::array<T, N>");
         return elements[index];
     }
     CANN_ASC_STL_API constexpr const_reference operator[](size_type index) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(index < Size, "out-of-bounds access in std::array<T, N>");
+        asc_stl_lib_detail_assert(index < Size, "out-of-bounds access in std::array<T, N>");
         return elements[index];
     }
     CANN_ASC_STL_API constexpr reference front() noexcept
@@ -197,38 +197,38 @@ struct array<T, 0> {
     using const_reverse_iterator = ::asc::std::reverse_iterator<const_iterator>;
     CANN_ASC_STL_API constexpr reference operator[](size_type) noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(false, "cannot call array<T, 0>::operator[] on a zero-sized array");
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_assert(false, "cannot call array<T, 0>::operator[] on a zero-sized array");
+        asc_stl_lib_detail_unreachable();
         return *data();
     }
     CANN_ASC_STL_API constexpr const_reference operator[](size_type) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(false, "cannot call array<T, 0>::operator[] on a zero-sized array");
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_assert(false, "cannot call array<T, 0>::operator[] on a zero-sized array");
+        asc_stl_lib_detail_unreachable();
         return *data();
     }
     CANN_ASC_STL_API constexpr reference front() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(false, "cannot call array<T, 0>::front() on a zero-sized array");
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_assert(false, "cannot call array<T, 0>::front() on a zero-sized array");
+        asc_stl_lib_detail_unreachable();
         return *data();
     }
     CANN_ASC_STL_API constexpr const_reference front() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(false, "cannot call array<T, 0>::front() on a zero-sized array");
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_assert(false, "cannot call array<T, 0>::front() on a zero-sized array");
+        asc_stl_lib_detail_unreachable();
         return *data();
     }
     CANN_ASC_STL_API constexpr reference back() noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(false, "cannot call array<T, 0>::back() on a zero-sized array");
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_assert(false, "cannot call array<T, 0>::back() on a zero-sized array");
+        asc_stl_lib_detail_unreachable();
         return *data();
     }
     CANN_ASC_STL_API constexpr const_reference back() const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(false, "cannot call array<T, 0>::back() on a zero-sized array");
-        CANN_ASC_STL_DETAIL_UNREACHABLE();
+        asc_stl_lib_detail_assert(false, "cannot call array<T, 0>::back() on a zero-sized array");
+        asc_stl_lib_detail_unreachable();
         return *data();
     }
     CANN_ASC_STL_API constexpr pointer data() noexcept

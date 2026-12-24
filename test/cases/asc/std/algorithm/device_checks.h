@@ -154,7 +154,71 @@ CANN_ASC_STL_API int range_results(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_ordering_and_ranges(int seed)
+// Keep the lane-private arrays in check_ordering_and_ranges. On BiSheng 15,
+// passing their addresses across these SIMT calls can cause unaligned UB access.
+CANN_ASC_STL_API asc_stl_lib_detail_force_inline int check_heap_operations(int* values, const int* sorted)
+{
+    namespace s = ::asc::std;
+    s::make_heap(values, values + 5, less{});
+    s::push_heap(values, values + 6, less{});
+    if (values[0] != 9 || !s::is_heap(values, values + 6))
+        return 1;
+    s::pop_heap(values, values + 6, less{});
+    if (values[5] != 9 || !s::is_heap(values, values + 5))
+        return 2;
+    s::sort_heap(values, values + 5, less{});
+    if (!s::equal(values, values + 6, sorted))
+        return 3;
+    s::make_heap(values, values + 5);
+    s::push_heap(values, values + 6);
+    s::pop_heap(values, values + 6);
+    s::sort_heap(values, values + 5);
+    if (!s::equal(values, values + 6, sorted))
+        return 4;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_force_inline int check_permutation_steps()
+{
+    namespace s = ::asc::std;
+    int perms[] = {1, 1, 2};
+    if (!s::next_permutation(perms, perms + 3) || perms[1] != 2 || !s::next_permutation(perms, perms + 3, less{}) ||
+        perms[0] != 2 || s::next_permutation(perms, perms + 3) || perms[2] != 2 ||
+        s::prev_permutation(perms, perms + 3, less{}) || perms[0] != 2 || !s::prev_permutation(perms, perms + 3) ||
+        perms[1] != 2)
+        return 5;
+    s::iter_swap(perms, perms + 1);
+    int pair[] = {3, 4};
+    if (s::swap_ranges(perms, perms + 2, pair) != pair + 2 || perms[0] != 3 || perms[1] != 4 || pair[0] != 2 ||
+        pair[1] != 1)
+        return 6;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_force_inline int check_range_operations(const int* sorted, int* sample)
+{
+    namespace s = ::asc::std;
+    int range[] = {4, 1, 2, 1};
+    if (s::ranges::sort(range) != range + 4 || !s::ranges::contains(range, 4) || s::ranges::find(range, 1) != range ||
+        s::ranges::find_if(range, even{}) != range + 2 || s::ranges::find_if_not(range, even{}) != range ||
+        s::ranges::min_element(range) != range || s::ranges::min(range) != 1 ||
+        s::ranges::fold_left(range, 1, add{}) != 9)
+        return 10;
+    const auto descending = [](int a, int b) { return a > b; };
+    if (s::equal(range, range + 3, range, range + 4) || s::is_heap(range, range + 4) ||
+        s::is_sorted(sorted, sorted + 6, descending) || s::is_permutation(range, range + 4, sorted, sorted + 6) ||
+        s::includes(range, range + 4, sorted, sorted + 6))
+        return 12;
+    int second[] = {2, 3};
+    const s::ranges::binary_transform_result<int*, int*, int*> combined =
+        s::ranges::transform(range, second, sample, add{});
+    if (combined.in1 != range + 2 || combined.in2 != second + 2 || combined.out != sample + 2 || sample[0] != 3 ||
+        sample[1] != 4)
+        return 11;
+    return 0;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_ordering_and_ranges(int seed)
 {
     namespace s = ::asc::std;
     // Materialize the lane-private input and independent oracle with scalar
@@ -176,33 +240,10 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_ordering_and_ranges(int
     expected[4] = 7;
     expected[5] = 9;
     const int* const sorted = sorted_storage;
-    s::make_heap(values, values + 5, less{});
-    s::push_heap(values, values + 6, less{});
-    if (values[0] != 9 || !s::is_heap(values, values + 6))
-        return 1;
-    s::pop_heap(values, values + 6, less{});
-    if (values[5] != 9 || !s::is_heap(values, values + 5))
-        return 2;
-    s::sort_heap(values, values + 5, less{});
-    if (!s::equal(values, values + 6, sorted))
-        return 3;
-    s::make_heap(values, values + 5);
-    s::push_heap(values, values + 6);
-    s::pop_heap(values, values + 6);
-    s::sort_heap(values, values + 5);
-    if (!s::equal(values, values + 6, sorted))
-        return 4;
-    int perms[] = {1, 1, 2};
-    if (!s::next_permutation(perms, perms + 3) || perms[1] != 2 || !s::next_permutation(perms, perms + 3, less{}) ||
-        perms[0] != 2 || s::next_permutation(perms, perms + 3) || perms[2] != 2 ||
-        s::prev_permutation(perms, perms + 3, less{}) || perms[0] != 2 || !s::prev_permutation(perms, perms + 3) ||
-        perms[1] != 2)
-        return 5;
-    s::iter_swap(perms, perms + 1);
-    int pair[] = {3, 4};
-    if (s::swap_ranges(perms, perms + 2, pair) != pair + 2 || perms[0] != 3 || perms[1] != 4 || pair[0] != 2 ||
-        pair[1] != 1)
-        return 6;
+    if (const int failure = check_heap_operations(values, sorted))
+        return failure;
+    if (const int failure = check_permutation_steps())
+        return failure;
     s::minstd_rand rng(17);
     s::shuffle(values, values + 6, rng);
     if (!s::is_permutation(values, values + 6, sorted))
@@ -214,24 +255,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_ordering_and_ranges(int
     if (s::sample(sorted, sorted + 6, sample, 3, rng) != sample + 3 || !s::is_sorted(sample, sample + 3) ||
         !s::includes(sorted, sorted + 6, sample, sample + 3))
         return 9;
-    int range[] = {4, 1, 2, 1};
-    if (s::ranges::sort(range) != range + 4 || !s::ranges::contains(range, 4) || s::ranges::find(range, 1) != range ||
-        s::ranges::find_if(range, even{}) != range + 2 || s::ranges::find_if_not(range, even{}) != range ||
-        s::ranges::min_element(range) != range || s::ranges::min(range) != 1 ||
-        s::ranges::fold_left(range, 1, add{}) != 9)
-        return 10;
-    const auto descending = [](int a, int b) { return a > b; };
-    if (s::equal(range, range + 3, range, range + 4) || s::is_heap(range, range + 4) ||
-        s::is_sorted(sorted, sorted + 6, descending) || s::is_permutation(range, range + 4, sorted, sorted + 6) ||
-        s::includes(range, range + 4, sorted, sorted + 6))
-        return 12;
-    int second[] = {2, 3};
-    const s::ranges::binary_transform_result<int*, int*, int*> combined =
-        s::ranges::transform(range, second, sample, add{});
-    if (combined.in1 != range + 2 || combined.in2 != second + 2 || combined.out != sample + 2 || sample[0] != 3 ||
-        sample[1] != 4)
-        return 11;
-    return 0;
+    return check_range_operations(sorted, sample);
 }
 
 CANN_ASC_STL_API int check(int seed = 7)

@@ -87,7 +87,7 @@ template <class T>
 struct __ref_view_has_data<T, void_t<decltype((void)::asc::std::ranges::__data_cpo{}(::asc::std::declval<T&>()))>>
     : true_type {};
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <range _Range>
     requires is_object_v<_Range>
 #else
@@ -144,7 +144,7 @@ public:
 };
 
 template <class _Range>
-CANN_ASC_STL_HOST_DEVICE ref_view(_Range&) -> ref_view<_Range>;
+asc_stl_lib_host_device ref_view(_Range&) -> ref_view<_Range>;
 
 template <class _Tp>
 inline constexpr bool enable_borrowed_range<ref_view<_Tp>> = true;

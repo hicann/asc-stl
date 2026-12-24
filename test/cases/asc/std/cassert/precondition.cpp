@@ -76,7 +76,7 @@ int main(int argc, char** argv)
     if (!check_slice_strides())
         return 2;
     int calls = 0;
-    CANN_ASC_STL_DETAIL_ASSERT(++calls == 1, "evaluate once");
+    asc_stl_lib_detail_assert(++calls == 1, "evaluate once");
     if (calls != asc_stl_lib_test_expect_check)
         return 1;
     if (argc > 1) {

@@ -31,18 +31,18 @@
 
 // BiSheng's optimized pure-SIMT lowering can stall on these value-based
 // operations. Keep the workaround local to them; predicate overloads retain
-// their normal optimization path. CANN_ASC_STL_DISABLE_BISHENG_WORKAROUND
+// their normal optimization path. asc_stl_lib_disable_bisheng_workaround
 // drops both attributes for A/B measurement after a compiler upgrade; the
 // guard below must be re-pinned to the exact BiSheng version that reproduces
 // the stall (and removed once that version is out of support) - define it
 // with -D only, never in-tree.
-#if !defined(CANN_ASC_STL_DISABLE_BISHENG_WORKAROUND) && \
+#if !defined(asc_stl_lib_disable_bisheng_workaround) && \
     (defined(__CCE__) || defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__))
-#define CANN_ASC_STL_DETAIL_REPLACE_NOINLINE __attribute__((noinline))
-#define CANN_ASC_STL_DETAIL_REPLACE_COPY_NOINLINE __attribute__((optnone, noinline))
+#define asc_stl_lib_detail_replace_noinline __attribute__((noinline))
+#define asc_stl_lib_detail_replace_copy_noinline __attribute__((optnone, noinline))
 #else
-#define CANN_ASC_STL_DETAIL_REPLACE_NOINLINE
-#define CANN_ASC_STL_DETAIL_REPLACE_COPY_NOINLINE
+#define asc_stl_lib_detail_replace_noinline
+#define asc_stl_lib_detail_replace_copy_noinline
 #endif
 
 namespace asc::detail {
@@ -222,7 +222,7 @@ struct grid_strided_replace_value_operation {
     __SIZE_TYPE__ count;
     T old_value;
     T new_value;
-    CANN_ASC_STL_DEVICE_API CANN_ASC_STL_DETAIL_REPLACE_NOINLINE void operator()(
+    CANN_ASC_STL_DEVICE_API asc_stl_lib_detail_replace_noinline void operator()(
         __SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
@@ -263,7 +263,7 @@ struct grid_strided_replace_copy_equal_operation {
     Output result;
     Predicate predicate;
     T value;
-    CANN_ASC_STL_DEVICE_API CANN_ASC_STL_DETAIL_REPLACE_COPY_NOINLINE void operator()(
+    CANN_ASC_STL_DEVICE_API asc_stl_lib_detail_replace_copy_noinline void operator()(
         __SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
@@ -283,7 +283,7 @@ struct grid_strided_swap_ranges_operation {
 };
 }  // namespace asc::detail
 
-#undef CANN_ASC_STL_DETAIL_REPLACE_NOINLINE
-#undef CANN_ASC_STL_DETAIL_REPLACE_COPY_NOINLINE
+#undef asc_stl_lib_detail_replace_noinline
+#undef asc_stl_lib_detail_replace_copy_noinline
 
 #endif  // asc_stl_lib_guard_detail_parallel_transform_h

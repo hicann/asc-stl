@@ -35,22 +35,22 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 namespace rel_ops {
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API bool operator!=(const T& left, const T& right)
+asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator!=(const T& left, const T& right)
 {
     return !(left == right);
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API bool operator>(const T& left, const T& right)
+asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator>(const T& left, const T& right)
 {
     return right < left;
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API bool operator<=(const T& left, const T& right)
+asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator<=(const T& left, const T& right)
 {
     return !(right < left);
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API bool operator>=(const T& left, const T& right)
+asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator>=(const T& left, const T& right)
 {
     return !(left < right);
 }

@@ -62,7 +62,7 @@
 // namespace std at the bottom of this header; the bridge needs the primary
 // std::tuple_size / std::tuple_element templates, which hosted builds take
 // from the host standard library. Device compilations have none and skip it.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && __has_include(<utility>)
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
 #include <utility>
 #endif
 
@@ -447,7 +447,7 @@ CANN_ASC_STL_END_NAMESPACE
 // the ADL free asc::std::get. The protocol additionally requires
 // std::tuple_size / std::tuple_element specializations, bridged here for
 // hosted builds (device compilations have no std namespace to bridge into).
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && __has_include(<utility>)
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
 namespace std {
 template <class... Types>
 struct tuple_size<::asc::std::tuple<Types...>> : ::asc::std::integral_constant<::asc::std::size_t, sizeof...(Types)> {};

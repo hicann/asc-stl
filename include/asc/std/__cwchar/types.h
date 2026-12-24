@@ -39,11 +39,11 @@
 // roots -- and the WEOF text is duplicated verbatim behind its #ifndef guard
 // by the cwctype facade so that facade stays self-contained. All of these
 // are legal same-type redeclarations; keep the guards in place.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <cwchar>
 #endif
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 // NULL is a registered cwchar macro on the device side, so it is exported
 // (never #undef'd); the nullptr spelling is only a fallback for toolchains
 // that do not predefine NULL themselves.
@@ -69,7 +69,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 using size_t = __SIZE_TYPE__;
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 using wint_t = unsigned int;
 #else
 using wint_t = ::std::wint_t;

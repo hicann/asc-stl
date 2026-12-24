@@ -39,16 +39,16 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <size_t Alignment, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T* assume_aligned(T* pointer) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T* assume_aligned(T* pointer) noexcept
 {
     static_assert(__is_valid_alignment<T>(Alignment), "invalid alignment for T");
     // Make no runtime alignment assumption during constant evaluation: return
     // the pointer unchanged (the conservative fallback assumes constant
     // evaluation).
     if (!__default_is_constant_evaluated()) {
-        CANN_ASC_STL_DETAIL_ASSERT(
+        asc_stl_lib_detail_assert(
             reinterpret_cast<uintptr_t>(pointer) % Alignment == 0, "Alignment assumption is violated");
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__builtin_assume_aligned) || defined(__GNUC__)
+#if asc_stl_lib_detail_has_builtin(__builtin_assume_aligned) || defined(__GNUC__)
         // The builtin does not accept volatile pointers: strip it and return in
         // the original pointer type.
         using ValueType = remove_volatile_t<T>;
@@ -59,7 +59,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T* assume_aligned(T* pointer) 
 }
 
 template <size_t Alignment, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API bool is_sufficiently_aligned(T* pointer) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API bool is_sufficiently_aligned(T* pointer) noexcept
 {
     static_assert(__is_valid_alignment<T>(Alignment), "invalid alignment for T");
     return (reinterpret_cast<uintptr_t>(pointer) & static_cast<uintptr_t>(Alignment - 1)) == 0;

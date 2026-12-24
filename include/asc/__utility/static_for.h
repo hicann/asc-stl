@@ -46,7 +46,7 @@ inline constexpr bool utility_index_type_v =
 
 template <class T>
 inline constexpr bool utility_range_type_v = utility_index_type_v<T> || asc::std::is_same_v<T, float> ||
-    (!CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() &&
+    (!asc_stl_lib_detail_device_compilation() &&
         (asc::std::is_same_v<T, double> || asc::std::is_same_v<T, long double>));
 
 // Macro constants also work in the Host phase of pure SIMT compilation.

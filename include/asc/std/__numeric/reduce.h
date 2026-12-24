@@ -35,7 +35,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class InputIterator, class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T reduce(InputIterator first, InputIterator last, T init)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T reduce(InputIterator first, InputIterator last, T init)
 {
     for (; first != last; ++first) {
         init = ::asc::std::move(init) + *first;
@@ -44,7 +44,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T reduce(InputIterator first, 
 }
 
 template <class InputIterator, class T, class BinaryOperation>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T reduce(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T reduce(
     InputIterator first, InputIterator last, T init, BinaryOperation binary_op)
 {
     for (; first != last; ++first) {
@@ -54,7 +54,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T reduce(
 }
 
 template <class InputIterator>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr typename iterator_traits<InputIterator>::value_type reduce(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr typename iterator_traits<InputIterator>::value_type reduce(
     InputIterator first, InputIterator last)
 {
     return ::asc::std::reduce(first, last, typename iterator_traits<InputIterator>::value_type{});

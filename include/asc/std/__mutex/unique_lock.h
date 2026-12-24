@@ -80,7 +80,7 @@ public:
         // instead of dereferencing a null mutex on the default-constructed
         // state, fail fast. std hosted throws system_error here; the device
         // path stays zero-cost by compiling the checks out.
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
         if (mutex_ == nullptr)
             ::asc::std::terminate();
 #endif
@@ -89,7 +89,7 @@ public:
     }
     CANN_ASC_STL_API bool try_lock()
     {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
         if (mutex_ == nullptr || owns_)
             ::asc::std::terminate();
 #endif
@@ -98,7 +98,7 @@ public:
     }
     CANN_ASC_STL_API void unlock()
     {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
         if (mutex_ == nullptr || !owns_)
             ::asc::std::terminate();
 #endif

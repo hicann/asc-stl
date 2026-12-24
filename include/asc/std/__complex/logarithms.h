@@ -46,7 +46,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // log
 
 // 0.5 * log1p on [-0.25, 0.5]:
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_log1p_poly(float x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_log1p_poly(float x) noexcept
 {
     float log1p_poly = 0.5f * -4.50736098e-2f;
     log1p_poly = ::asc::std::fma(log1p_poly, x, 0.5f * 0.10464530f);
@@ -64,8 +64,8 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_log1p_
 
 // 0.5 * log1p on [-0.25, 0.5] (Host double polynomial; fp64 is a host-only
 // math path):
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API double __internal_unsafe_log1p_poly(double x) noexcept
+#if !asc_stl_lib_detail_device_compilation()
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API double __internal_unsafe_log1p_poly(double x) noexcept
 {
     double log1p_poly = 0.5 * -7.09111630733153322503e-3;
     log1p_poly = ::asc::std::fma(log1p_poly, x, 0.5 * 2.66022308034025677103e-2);
@@ -94,12 +94,81 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_API double __internal_unsafe_log1p_poly
 }
 #endif  // Host double polynomial
 
-// Bit-level range reduction plus a log1p polynomial: hypot(x, y)^2 is
-// evaluated close to 1 with double-double high/low splitting, so log keeps
-// near-libm accuracy without calling the heavy hypot/log pair, and denormal,
-// NaN, infinite and zero inputs are handled explicitly.
+namespace __complex_log_detail {
+
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> log(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __log_reduced(T max_reduced, T min_reduced, int32_t exp) noexcept
+{
+    // We now have max and min reduced so that 0.5 <= max <= 1.0. However, we
+    // need to have it so hypot(max, min)^2 is reduced. At the moment we have:
+    //   0.5 <= hypot(min_reduced, max_reduced) <= sqrt(2)
+    // We will take the logarithm of this; for the most accuracy (and to
+    // reduce the log1p polynomial length) we would like
+    // hypot_sq_scaled to be close to 1.
+    T hypot_sq_scaled = ::asc::std::fma(max_reduced, max_reduced, min_reduced * min_reduced);
+
+    if (hypot_sq_scaled < T(0.5)) {
+        max_reduced *= T(2.0);
+        min_reduced *= T(2.0);
+        exp -= 1;
+    }
+
+    // hypot(max_reduced, min_reduced) is now ~1.0. We can end up with large
+    // ulp errors due to catastrophic cancellation with hypot, so we instead
+    // calculate ((real^2 + imag^2) - 1) accurately and use log1p.
+    const T max_2_hi = max_reduced * max_reduced;
+    const T max_2_lo = ::asc::std::fma(max_reduced, max_reduced, -max_2_hi);
+
+    const T min_2_hi = min_reduced * min_reduced;
+    const T min_2_lo = ::asc::std::fma(min_reduced, min_reduced, -min_2_hi);
+
+    T sum_hi = max_2_hi + min_2_hi;
+    T sum_lo = min_2_hi + (max_2_hi - sum_hi);
+
+    // Exact where it matters, with the previous range reduction.
+    sum_hi -= T(1.0);
+
+    // The compiler can rearrange the sum in brackets, same max error. Need
+    // all terms.
+    hypot_sq_scaled = sum_hi + (sum_lo + max_2_lo + min_2_lo);
+
+    // We now need log1p(hypot_sq_scaled). The range of hypot_sq_scaled is too
+    // large for a simple polynomial at the moment, and the log1p function
+    // itself is quite heavy. We do yet more reduction using:
+    //    log1p(x) = -ln(C) + log1p(C-1 + C*x)
+    T exp_d = static_cast<T>(exp);
+
+    // C = 2: log1p = ln(1/2) + log1p(1 + 2*x)
+    if (hypot_sq_scaled < T(-0.25)) {
+        hypot_sq_scaled = ::asc::std::fma(T(2.0), hypot_sq_scaled, T(1.0));
+        exp_d -= T(0.5);
+    }
+
+    // C = 0.5: log1p = ln(2) + log1p(0.5 + 0.5*x)
+    if (hypot_sq_scaled >= T(0.5)) {
+        hypot_sq_scaled = ::asc::std::fma(T(0.5), hypot_sq_scaled, T(-0.5));
+        exp_d += T(0.5);
+    }
+
+    // hypot_sq_scaled is now in [-0.25, 0.5]; a log1p polynomial estimate
+    // applies. ln2 is spelled directly: the mathematical-constant accessor
+    // family is float-specialized in this tree.
+    constexpr T ln2 = static_cast<T>(0.693147180559945309417232121458176568L);
+    const T log1p_poly = ::asc::std::__internal_unsafe_log1p_poly(hypot_sq_scaled);
+
+    // Scale our answer back up.
+    return ::asc::std::fma(ln2, exp_d, log1p_poly);
+}
+
+template <class T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API
+#if defined(__BISHENG_CCEC__) && __clang_major__ == 15 && asc_stl_lib_detail_compiler_pure_simt && \
+    defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && !defined(asc_stl_lib_disable_bisheng_workaround)
+    // BiSheng 15 can fail in HiTPE instruction selection when log calls this helper out of line.
+    asc_stl_lib_detail_force_inline
+#endif
+        T
+        __log_magnitude(T max, T min) noexcept
 {
     // Uint of the same size as our fp type. Shouldn't need make_unsigned, but
     // just in case:
@@ -115,12 +184,6 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> log(const complex<T
     // Cut off the hi and low bit of exp_mask. 0x3F000000 for fp32,
     // 0x3FE0000000000000 for fp64 etc.
     constexpr uint_t exp_mask_of_half = ((exp_mask >> (mant_nbits + 2)) << (mant_nbits + 1));
-
-    const T real_abs = ::asc::std::fabs(value.real());
-    const T imag_abs = ::asc::std::fabs(value.imag());
-
-    T max = (real_abs > imag_abs) ? real_abs : imag_abs;
-    T min = (real_abs > imag_abs) ? imag_abs : real_abs;
 
     // Range-reduce so that abs(x) ~ 1 before taking the logarithm. The code
     // below inlines and removes these two calls:
@@ -181,66 +244,24 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> log(const complex<T
             }
         }
     }
+    return __log_reduced(max_reduced, min_reduced, exp);
+}
 
-    // We now have max and min reduced so that 0.5 <= max <= 1.0. However, we
-    // need to have it so hypot(max, min)^2 is reduced. At the moment we have:
-    //   0.5 <= hypot(min_reduced, max_reduced) <= sqrt(2)
-    // We will take the logarithm of this; for the most accuracy (and to
-    // reduce the log1p polynomial length) we would like
-    // hypot_sq_scaled to be close to 1.
-    T hypot_sq_scaled = ::asc::std::fma(max_reduced, max_reduced, min_reduced * min_reduced);
+}  // namespace __complex_log_detail
 
-    if (hypot_sq_scaled < T(0.5)) {
-        max_reduced *= T(2.0);
-        min_reduced *= T(2.0);
-        exp -= 1;
-    }
+// Bit-level range reduction plus a log1p polynomial: hypot(x, y)^2 is
+// evaluated close to 1 with double-double high/low splitting, so log keeps
+// near-libm accuracy without calling the heavy hypot/log pair, and denormal,
+// NaN, infinite and zero inputs are handled explicitly.
+template <class T>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> log(const complex<T>& value) noexcept
+{
+    const T real_abs = ::asc::std::fabs(value.real());
+    const T imag_abs = ::asc::std::fabs(value.imag());
 
-    // hypot(max_reduced, min_reduced) is now ~1.0. We can end up with large
-    // ulp errors due to catastrophic cancellation with hypot, so we instead
-    // calculate ((real^2 + imag^2) - 1) accurately and use log1p.
-    const T max_2_hi = max_reduced * max_reduced;
-    const T max_2_lo = ::asc::std::fma(max_reduced, max_reduced, -max_2_hi);
-
-    const T min_2_hi = min_reduced * min_reduced;
-    const T min_2_lo = ::asc::std::fma(min_reduced, min_reduced, -min_2_hi);
-
-    T sum_hi = max_2_hi + min_2_hi;
-    T sum_lo = min_2_hi + (max_2_hi - sum_hi);
-
-    // Exact where it matters, with the previous range reduction.
-    sum_hi -= T(1.0);
-
-    // The compiler can rearrange the sum in brackets, same max error. Need
-    // all terms.
-    hypot_sq_scaled = sum_hi + (sum_lo + max_2_lo + min_2_lo);
-
-    // We now need log1p(hypot_sq_scaled). The range of hypot_sq_scaled is too
-    // large for a simple polynomial at the moment, and the log1p function
-    // itself is quite heavy. We do yet more reduction using:
-    //    log1p(x) = -ln(C) + log1p(C-1 + C*x)
-    T exp_d = static_cast<T>(exp);
-
-    // C = 2: log1p = ln(1/2) + log1p(1 + 2*x)
-    if (hypot_sq_scaled < T(-0.25)) {
-        hypot_sq_scaled = ::asc::std::fma(T(2.0), hypot_sq_scaled, T(1.0));
-        exp_d -= T(0.5);
-    }
-
-    // C = 0.5: log1p = ln(2) + log1p(0.5 + 0.5*x)
-    if (hypot_sq_scaled >= T(0.5)) {
-        hypot_sq_scaled = ::asc::std::fma(T(0.5), hypot_sq_scaled, T(-0.5));
-        exp_d += T(0.5);
-    }
-
-    // hypot_sq_scaled is now in [-0.25, 0.5]; a log1p polynomial estimate
-    // applies. ln2 is spelled directly: the mathematical-constant accessor
-    // family is float-specialized in this tree.
-    constexpr T ln2 = static_cast<T>(0.693147180559945309417232121458176568L);
-    const T log1p_poly = ::asc::std::__internal_unsafe_log1p_poly(hypot_sq_scaled);
-
-    // Scale our answer back up.
-    T abs_rescaled = ::asc::std::fma(ln2, exp_d, log1p_poly);
+    const T max = (real_abs > imag_abs) ? real_abs : imag_abs;
+    const T min = (real_abs > imag_abs) ? imag_abs : real_abs;
+    T abs_rescaled = __complex_log_detail::__log_magnitude(max, min);
 
     // Fix x == 0.0.
     if (value.real() == T(0.0) && value.imag() == T(0.0)) {
@@ -259,7 +280,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> log(const complex<T
 // log10
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API complex<T> log10(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> log10(const complex<T>& value) noexcept
 {
     // log10(e) spelled directly: the mathematical-constant accessor family is
     // float-specialized in this tree.

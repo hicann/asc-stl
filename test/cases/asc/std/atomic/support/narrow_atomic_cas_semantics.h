@@ -23,7 +23,7 @@
 
 namespace asc_stl_narrow_atomic_cas_test {
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION() || !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation() || !asc_stl_lib_detail_device_compilation()
 template <class T>
 struct goldens {
     T minimum;
@@ -103,13 +103,13 @@ CANN_ASC_STL_HOST_SIMT_API unsigned check_bitwise(Pointer value, goldens<T> expe
 }
 
 template <class Pointer, class T>
-CANN_ASC_STL_HOST_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned check_all(Pointer value, goldens<T> expected)
+CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline unsigned check_all(Pointer value, goldens<T> expected)
 {
     return check_arithmetic(value, expected) + check_failure(value, expected) + check_bitwise(value, expected);
 }
 #endif
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 CANN_ASC_STL_HOST_API unsigned evaluate_host()
 {
     asc::std::atomic<__UINT8_TYPE__> u8{0};
@@ -124,7 +124,7 @@ CANN_ASC_STL_HOST_API unsigned evaluate_host()
 }
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class OutputPointer, class T>
 CANN_ASC_STL_SIMT_API unsigned check_device_cell(OutputPointer address, goldens<T> expected)
 {

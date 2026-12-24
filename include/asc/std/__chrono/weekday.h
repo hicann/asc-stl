@@ -46,7 +46,7 @@ private:
     unsigned char __weekday_;
 
     // https://howardhinnant.github.io/date_algorithms.html#weekday_from_days
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API static constexpr unsigned char __weekday_from_days(int __days) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr unsigned char __weekday_from_days(int __days) noexcept
     {
         return static_cast<unsigned char>(
             static_cast<unsigned>(__days >= -4 ? (__days % 7 + 4) % 7 : (__days + 5) % 7 + 6));
@@ -87,23 +87,23 @@ public:
         return __tmp;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr unsigned c_encoding() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr unsigned c_encoding() const noexcept
     {
         return __weekday_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr unsigned iso_encoding() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr unsigned iso_encoding() const noexcept
     {
         return __weekday_ == 0u ? 7 : __weekday_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
     {
         return __weekday_ <= 6;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr weekday_indexed operator[](unsigned __index) const noexcept;
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr weekday_last operator[](last_spec) const noexcept;
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr weekday_indexed operator[](unsigned __index) const noexcept;
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr weekday_last operator[](last_spec) const noexcept;
 
     // arithmetics
     CANN_ASC_STL_API constexpr weekday& operator+=(const days& __dd) noexcept
@@ -118,7 +118,7 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr days operator-(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr days operator-(
         const weekday& __lhs, const weekday& __rhs) noexcept
     {
         const int __wdu = static_cast<int>(__lhs.c_encoding()) - static_cast<int>(__rhs.c_encoding());
@@ -126,7 +126,7 @@ public:
         return days{__wdu - __wk * 7};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr weekday operator+(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr weekday operator+(
         const weekday& __lhs, const days& __rhs) noexcept
     {
         auto const __mu = static_cast<long long>(__lhs.c_encoding()) + __rhs.count();
@@ -134,54 +134,54 @@ public:
         return weekday{static_cast<unsigned>(__mu - __yr * 7)};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr weekday operator+(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr weekday operator+(
         const days& __lhs, const weekday& __rhs) noexcept
     {
         return __rhs + __lhs;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr weekday operator-(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr weekday operator-(
         const weekday& __lhs, const days& __rhs) noexcept
     {
         return __lhs + days{-(__rhs.count() % 7)};
     }
 
     // comparisons
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
         const weekday& __lhs, const weekday& __rhs) noexcept
     {
         return __lhs.c_encoding() == __rhs.c_encoding();
     }
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator!=(
+#if !asc_stl_lib_detail_has_cxx20()
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
         const weekday& __lhs, const weekday& __rhs) noexcept
     {
         return __lhs.c_encoding() != __rhs.c_encoding();
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
     // Traditional relational operators (spaceship not supported)
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator<(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
         const weekday& __lhs, const weekday& __rhs) noexcept
     {
         return __lhs.c_encoding() < __rhs.c_encoding();
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator>(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
         const weekday& __lhs, const weekday& __rhs) noexcept
     {
         return __lhs.c_encoding() > __rhs.c_encoding();
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
         const weekday& __lhs, const weekday& __rhs) noexcept
     {
         return __lhs.c_encoding() <= __rhs.c_encoding();
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
         const weekday& __lhs, const weekday& __rhs) noexcept
     {
         return __lhs.c_encoding() >= __rhs.c_encoding();
@@ -205,35 +205,35 @@ public:
         : __weekday_{__weekday}, __idx_(static_cast<unsigned char>(__idx))
     {}
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::weekday weekday() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::weekday weekday() const noexcept
     {
         return __weekday_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr unsigned index() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr unsigned index() const noexcept
     {
         return __idx_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
     {
         return __weekday_.ok() && __idx_ >= 1 && __idx_ <= 5;
     }
 
     // comparisons
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
         const weekday_indexed& __lhs, const weekday_indexed& __rhs) noexcept
     {
         return __lhs.weekday() == __rhs.weekday() && __lhs.index() == __rhs.index();
     }
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator!=(
+#if !asc_stl_lib_detail_has_cxx20()
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
         const weekday_indexed& __lhs, const weekday_indexed& __rhs) noexcept
     {
         return __lhs.weekday() != __rhs.weekday() || __lhs.index() != __rhs.index();
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 };
 
 class weekday_last {
@@ -244,38 +244,38 @@ public:
     CANN_ASC_STL_API explicit constexpr weekday_last(const chrono::weekday& __weekday) noexcept : __weekday_{__weekday}
     {}
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr chrono::weekday weekday() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::weekday weekday() const noexcept
     {
         return __weekday_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
     {
         return __weekday_.ok();
     }
 
     // comparisons
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
         const weekday_last& __lhs, const weekday_last& __rhs) noexcept
     {
         return __lhs.weekday() == __rhs.weekday();
     }
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator!=(
+#if !asc_stl_lib_detail_has_cxx20()
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
         const weekday_last& __lhs, const weekday_last& __rhs) noexcept
     {
         return __lhs.weekday() != __rhs.weekday();
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 };
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr weekday_indexed weekday::operator[](unsigned __index) const noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr weekday_indexed weekday::operator[](unsigned __index) const noexcept
 {
     return weekday_indexed{*this, __index};
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr weekday_last weekday::operator[](last_spec) const noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr weekday_last weekday::operator[](last_spec) const noexcept
 {
     return weekday_last{*this};
 }

@@ -32,29 +32,29 @@
 
 // asc/__detail/visibility.h provides no such macro, so define it here,
 // keeping only the inline semantics for hiding from the ABI.
-#ifndef CANN_ASC_STL_DETAIL_HIDE_FROM_ABI
-#define CANN_ASC_STL_DETAIL_HIDE_FROM_ABI inline
+#ifndef asc_stl_lib_detail_hide_from_abi
+#define asc_stl_lib_detail_hide_from_abi inline
 #endif
 
 // asc/__config provides no standard-version number macro, so derive it from
-// CANN_ASC_STL_DETAIL_CPLUSPLUS instead.
-#ifndef CANN_ASC_STL_DETAIL_STD_VER
-#if CANN_ASC_STL_DETAIL_CPLUSPLUS <= 199711L
-#define CANN_ASC_STL_DETAIL_STD_VER 2003
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201103L
-#define CANN_ASC_STL_DETAIL_STD_VER 2011
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201402L
-#define CANN_ASC_STL_DETAIL_STD_VER 2014
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 201703L
-#define CANN_ASC_STL_DETAIL_STD_VER 2017
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202002L
-#define CANN_ASC_STL_DETAIL_STD_VER 2020
-#elif CANN_ASC_STL_DETAIL_CPLUSPLUS <= 202302L
-#define CANN_ASC_STL_DETAIL_STD_VER 2023
+// asc_stl_lib_detail_cplusplus instead.
+#ifndef asc_stl_lib_detail_std_ver
+#if asc_stl_lib_detail_cplusplus <= 199711L
+#define asc_stl_lib_detail_std_ver 2003
+#elif asc_stl_lib_detail_cplusplus <= 201103L
+#define asc_stl_lib_detail_std_ver 2011
+#elif asc_stl_lib_detail_cplusplus <= 201402L
+#define asc_stl_lib_detail_std_ver 2014
+#elif asc_stl_lib_detail_cplusplus <= 201703L
+#define asc_stl_lib_detail_std_ver 2017
+#elif asc_stl_lib_detail_cplusplus <= 202002L
+#define asc_stl_lib_detail_std_ver 2020
+#elif asc_stl_lib_detail_cplusplus <= 202302L
+#define asc_stl_lib_detail_std_ver 2023
 #else
-#define CANN_ASC_STL_DETAIL_STD_VER 2024
+#define asc_stl_lib_detail_std_ver 2024
 #endif
-#endif  // CANN_ASC_STL_DETAIL_STD_VER
+#endif  // asc_stl_lib_detail_std_ver
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -64,7 +64,7 @@ private:
     unsigned char __day_;
 
 public:
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI day() = default;
+    asc_stl_lib_detail_hide_from_abi day() = default;
     CANN_ASC_STL_API explicit constexpr day(unsigned __day) noexcept : __day_(static_cast<unsigned char>(__day))
     {}
 
@@ -108,69 +108,65 @@ public:
         return __day_;
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
     {
         return __day_ >= 1 && __day_ <= 31;
     }
 
     // Arithmetics
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr day operator+(const day& __lhs, const days& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr day operator+(const day& __lhs, const days& __rhs) noexcept
     {
         return day{static_cast<unsigned>(__lhs) + static_cast<unsigned>(__rhs.count())};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr day operator+(const days& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr day operator+(const days& __lhs, const day& __rhs) noexcept
     {
         return day{static_cast<unsigned>(__lhs.count()) + static_cast<unsigned>(__rhs)};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr day operator-(const day& __lhs, const days& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr day operator-(const day& __lhs, const days& __rhs) noexcept
     {
         return day{static_cast<unsigned>(__lhs) - static_cast<unsigned>(__rhs.count())};
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr days operator-(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr days operator-(const day& __lhs, const day& __rhs) noexcept
     {
         return days{static_cast<int>(static_cast<unsigned>(__lhs)) - static_cast<int>(static_cast<unsigned>(__rhs))};
     }
 
     // Comparisons
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator==(
-        const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) == static_cast<unsigned>(__rhs);
     }
 
-#if CANN_ASC_STL_DETAIL_STD_VER <= 2017
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator!=(
-        const day& __lhs, const day& __rhs) noexcept
+#if asc_stl_lib_detail_std_ver <= 2017
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) != static_cast<unsigned>(__rhs);
     }
-#endif  // CANN_ASC_STL_DETAIL_STD_VER <= 2017
+#endif  // asc_stl_lib_detail_std_ver <= 2017
 
     // Traditional relational operators (spaceship not supported)
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator<(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) < static_cast<unsigned>(__rhs);
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator>(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) > static_cast<unsigned>(__rhs);
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator<=(
-        const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) <= static_cast<unsigned>(__rhs);
     }
 
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API friend constexpr bool operator>=(
-        const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) >= static_cast<unsigned>(__rhs);
     }

@@ -37,7 +37,7 @@ CANN_ASC_STL_API int check(int seed = 7)
     stamp.tv_nsec = 0;
     if (stamp.tv_sec != -1 || stamp.tv_nsec != 0)
         return 3;
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     int fields[4]{};
     asc_stl_b021_runtime::evaluate(fields);
     if (fields[0] != 0 || fields[1] < 0 || fields[1] > 0x3fff || fields[2] != -37 - fields[1] ||

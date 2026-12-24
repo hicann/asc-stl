@@ -37,28 +37,28 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <__fp_format Fmt>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int __fp_get_exp_biased(__fp_storage_t<Fmt> value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __fp_get_exp_biased(__fp_storage_t<Fmt> value) noexcept
 {
     static_assert(__fp_exp_nbits_v<Fmt> < static_cast<int>(sizeof(int) * CHAR_BIT));
     return static_cast<int>((value & __fp_exp_mask_v<Fmt>) >> __fp_mant_nbits_v<Fmt>);
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int __fp_get_exp_biased(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __fp_get_exp_biased(T value) noexcept
 {
     return __fp_get_exp_biased<__fp_format_of_v<T>>(__fp_get_storage(value));
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int __fp_get_exp(__fp_storage_t<Fmt> value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __fp_get_exp(__fp_storage_t<Fmt> value) noexcept
 {
     return __fp_get_exp_biased<Fmt>(value) - __fp_exp_bias_v<Fmt>;
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr int __fp_get_exp(T value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __fp_get_exp(T value) noexcept
 {
     return __fp_get_exp<__fp_format_of_v<T>>(__fp_get_storage(value));
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_set_exp_biased(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_set_exp_biased(
     __fp_storage_t<Fmt> value, int exponent) noexcept
 {
     using Storage = __fp_storage_t<Fmt>;
@@ -71,18 +71,18 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_set_e
     return result;
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T __fp_set_exp_biased(T value, int exponent) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T __fp_set_exp_biased(T value, int exponent) noexcept
 {
     return __fp_from_storage<T>(__fp_set_exp_biased<__fp_format_of_v<T>>(__fp_get_storage(value), exponent));
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_set_exp(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_set_exp(
     __fp_storage_t<Fmt> value, int exponent) noexcept
 {
     return __fp_set_exp_biased<Fmt>(value, exponent + __fp_exp_bias_v<Fmt>);
 }
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr T __fp_set_exp(T value, int exponent) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T __fp_set_exp(T value, int exponent) noexcept
 {
     return __fp_from_storage<T>(__fp_set_exp<__fp_format_of_v<T>>(__fp_get_storage(value), exponent));
 }

@@ -163,7 +163,7 @@ CANN_ASC_STL_API int evaluate_foundation()
     return 0;
 }
 
-#if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__) || !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__) || !asc_stl_lib_detail_device_compilation()
 template <class StoragePointer>
 CANN_ASC_STL_HOST_SIMT_API int evaluate_containers(StoragePointer storage, __SIZE_TYPE__ capacity)
 {
@@ -244,7 +244,7 @@ CANN_ASC_STL_API int evaluate_device(StoragePointer storage, __SIZE_TYPE__ capac
     const int foundation = evaluate_foundation();
     if (foundation != 0)
         return foundation;
-#if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__) || !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__) || !asc_stl_lib_detail_device_compilation()
     return evaluate_containers(storage, capacity);
 #else
     (void)storage;

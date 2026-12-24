@@ -23,7 +23,7 @@
 namespace asc_stl_test_atomic::value_boundaries {
 namespace s = ::asc::std;
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() || CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation() || asc_stl_lib_detail_simt_compilation()
 CANN_ASC_STL_HOST_SIMT_API int initial_states(void* slot, int seed)
 {
     using number = s::atomic_int;

@@ -33,7 +33,7 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_unsigned)
+#if asc_stl_lib_detail_has_builtin(__is_unsigned)
 
 template <class T>
 struct is_unsigned : bool_constant<__is_unsigned(T)> {};

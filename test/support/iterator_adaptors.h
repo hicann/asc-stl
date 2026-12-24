@@ -102,7 +102,7 @@ static_assert(noexcept(++asc::std::declval<counting&>()));
 static_assert(noexcept(asc::std::declval<counting&>()++));
 static_assert(!asc::std::is_convertible_v<asc::strided_iterator<const int*>, asc::strided_iterator<int*>>);
 static_assert(asc::std::is_convertible_v<asc::strided_iterator<int*>, asc::strided_iterator<const int*>>);
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
 static_assert(asc::std::random_access_iterator<counting>);
 static_assert(!asc::std::contiguous_iterator<counting>);
 static_assert(asc::std::random_access_iterator<asc::constant_iterator<int>>);

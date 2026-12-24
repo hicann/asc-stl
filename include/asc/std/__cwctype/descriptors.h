@@ -39,13 +39,13 @@
 // classification root, which is a legal same-type redeclaration when the
 // later public facade composes both roots.
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <cwctype>
 #endif
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 using wint_t = unsigned int;
 using wctype_t = unsigned int;
 using wctrans_t = unsigned int;
@@ -55,7 +55,7 @@ using wctype_t = ::std::wctype_t;
 using wctrans_t = ::std::wctrans_t;
 #endif
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 namespace detail {
 
 enum : wctrans_t {
@@ -183,7 +183,7 @@ CANN_ASC_STL_API wint_t wide_convert(wint_t value, wctrans_t descriptor) noexcep
 
 CANN_ASC_STL_API wctype_t wctype(const char* property) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     if (property == nullptr) {
         return detail::class_none;
     }
@@ -219,7 +219,7 @@ CANN_ASC_STL_API wctype_t wctype(const char* property) noexcept
 
 CANN_ASC_STL_API int iswctype(wint_t value, wctype_t descriptor) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return detail::wide_matches(value, descriptor) ? 1 : 0;
 #else
     return ::std::iswctype(value, descriptor);
@@ -228,7 +228,7 @@ CANN_ASC_STL_API int iswctype(wint_t value, wctype_t descriptor) noexcept
 
 CANN_ASC_STL_API wctrans_t wctrans(const char* property) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     if (property == nullptr) {
         return detail::trans_none;
     }
@@ -244,7 +244,7 @@ CANN_ASC_STL_API wctrans_t wctrans(const char* property) noexcept
 
 CANN_ASC_STL_API wint_t towctrans(wint_t value, wctrans_t descriptor) noexcept
 {
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
     return detail::wide_convert(value, descriptor);
 #else
     return ::std::towctrans(value, descriptor);

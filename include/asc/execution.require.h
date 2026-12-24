@@ -36,23 +36,23 @@ namespace asc {
 
 class execution_requirements {
 public:
-    CANN_ASC_STL_HOST inline constexpr execution_requirements() noexcept = default;
+    asc_stl_lib_host inline constexpr execution_requirements() noexcept = default;
 
-    CANN_ASC_STL_HOST inline constexpr determinism determinism_value() const noexcept
+    asc_stl_lib_host inline constexpr determinism determinism_value() const noexcept
     {
         return determinism_;
     }
-    CANN_ASC_STL_HOST inline constexpr output_ordering output_ordering_value() const noexcept
+    asc_stl_lib_host inline constexpr output_ordering output_ordering_value() const noexcept
     {
         return output_ordering_;
     }
-    CANN_ASC_STL_HOST inline constexpr tie_break tie_break_value() const noexcept
+    asc_stl_lib_host inline constexpr tie_break tie_break_value() const noexcept
     {
         return tie_break_;
     }
 
 private:
-    CANN_ASC_STL_HOST inline constexpr execution_requirements(
+    asc_stl_lib_host inline constexpr execution_requirements(
         determinism determinism_value, output_ordering ordering_value, tie_break tie_value) noexcept
         : determinism_(determinism_value), output_ordering_(ordering_value), tie_break_(tie_value)
     {}
@@ -61,37 +61,36 @@ private:
     output_ordering output_ordering_{output_ordering::unsorted};
     tie_break tie_break_{tie_break::unspecified};
 
-    friend CANN_ASC_STL_HOST inline constexpr execution_requirements require(
+    friend asc_stl_lib_host inline constexpr execution_requirements require(
         execution_requirements, determinism) noexcept;
-    friend CANN_ASC_STL_HOST inline constexpr execution_requirements require(
+    friend asc_stl_lib_host inline constexpr execution_requirements require(
         execution_requirements, output_ordering) noexcept;
-    friend CANN_ASC_STL_HOST inline constexpr execution_requirements require(
-        execution_requirements, tie_break) noexcept;
+    friend asc_stl_lib_host inline constexpr execution_requirements require(execution_requirements, tie_break) noexcept;
 };
 
-CANN_ASC_STL_HOST inline constexpr execution_requirements require(
+asc_stl_lib_host inline constexpr execution_requirements require(
     execution_requirements base, determinism value) noexcept
 {
     return {value, base.output_ordering_, base.tie_break_};
 }
-CANN_ASC_STL_HOST inline constexpr execution_requirements require(
+asc_stl_lib_host inline constexpr execution_requirements require(
     execution_requirements base, output_ordering value) noexcept
 {
     return {base.determinism_, value, base.tie_break_};
 }
-CANN_ASC_STL_HOST inline constexpr execution_requirements require(execution_requirements base, tie_break value) noexcept
+asc_stl_lib_host inline constexpr execution_requirements require(execution_requirements base, tie_break value) noexcept
 {
     return {base.determinism_, base.output_ordering_, value};
 }
-CANN_ASC_STL_HOST inline constexpr execution_requirements require(determinism value) noexcept
+asc_stl_lib_host inline constexpr execution_requirements require(determinism value) noexcept
 {
     return require(execution_requirements{}, value);
 }
-CANN_ASC_STL_HOST inline constexpr execution_requirements require(output_ordering value) noexcept
+asc_stl_lib_host inline constexpr execution_requirements require(output_ordering value) noexcept
 {
     return require(execution_requirements{}, value);
 }
-CANN_ASC_STL_HOST inline constexpr execution_requirements require(tie_break value) noexcept
+asc_stl_lib_host inline constexpr execution_requirements require(tie_break value) noexcept
 {
     return require(execution_requirements{}, value);
 }

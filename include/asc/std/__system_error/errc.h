@@ -34,8 +34,8 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // Single source of the lightweight errc subset (consumed by charconv and the
 // system_error facade through lightweight_error.h). The enumerator values
 // mirror the Linux errno numbers: EINVAL = 22, ERANGE = 34, EOVERFLOW = 75.
-#ifndef CANN_ASC_STL_DETAIL_ERRC_DEFINED
-#define CANN_ASC_STL_DETAIL_ERRC_DEFINED
+#ifndef asc_stl_lib_detail_errc_defined
+#define asc_stl_lib_detail_errc_defined
 enum class errc { invalid_argument = 22, result_out_of_range = 34, value_too_large = 75 };
 #endif
 

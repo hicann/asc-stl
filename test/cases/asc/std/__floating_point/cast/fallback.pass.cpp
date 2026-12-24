@@ -18,12 +18,12 @@
 
 // Exercise the non-constexpr implementation even on compilers with bit_cast.
 // Keep this configuration local to this single-translation-unit regression.
-#undef CANN_ASC_STL_DETAIL_BUILTIN_BIT_CAST
-#undef CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST
-#undef CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST
+#undef asc_stl_lib_detail_builtin_bit_cast
+#undef asc_stl_lib_detail_constexpr_bit_cast
+#undef asc_stl_lib_detail_has_constexpr_bit_cast
 #undef asc_stl_lib_bit_cast
-#define CANN_ASC_STL_DETAIL_CONSTEXPR_BIT_CAST
-#define CANN_ASC_STL_DETAIL_HAS_CONSTEXPR_BIT_CAST() 0
+#define asc_stl_lib_detail_constexpr_bit_cast
+#define asc_stl_lib_detail_has_constexpr_bit_cast() 0
 
 #include <asc/std/algorithm>
 #include <asc/std/complex>

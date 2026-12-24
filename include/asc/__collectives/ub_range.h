@@ -32,7 +32,7 @@
 
 namespace asc::detail {
 
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
 template <class T>
 CANN_ASC_STL_DEVICE_API T ub_reduce_add_impl(ub_span<const T> input) noexcept
 {
@@ -84,7 +84,7 @@ CANN_ASC_STL_DEVICE_API T ub_reduce_max_impl(ub_span<const T> input) noexcept
 template <class T>
 CANN_ASC_STL_DEVICE_API void ub_inclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(input.size() == output.size(), "UB scan ranges must have equal length");
+    asc_stl_lib_detail_precondition(input.size() == output.size(), "UB scan ranges must have equal length");
     const __SIZE_TYPE__ count = input.size() < output.size() ? input.size() : output.size();
     T prefix{};
     for (__SIZE_TYPE__ index = 0; index < count; ++index) {
@@ -96,7 +96,7 @@ CANN_ASC_STL_DEVICE_API void ub_inclusive_scan_add_impl(ub_span<T> output, ub_sp
 template <class T>
 CANN_ASC_STL_DEVICE_API void ub_exclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
 {
-    CANN_ASC_STL_DETAIL_PRECONDITION(input.size() == output.size(), "UB scan ranges must have equal length");
+    asc_stl_lib_detail_precondition(input.size() == output.size(), "UB scan ranges must have equal length");
     const __SIZE_TYPE__ count = input.size() < output.size() ? input.size() : output.size();
     T prefix{};
     for (__SIZE_TYPE__ index = 0; index < count; ++index) {

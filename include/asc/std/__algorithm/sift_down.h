@@ -97,7 +97,7 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __floyd_sift_down(_RandomAccess
     typename iterator_traits<_RandomAccessIterator>::difference_type __len)
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
-    CANN_ASC_STL_DETAIL_ASSERT(__len >= 2, "shouldn't be called unless __len >= 2");
+    asc_stl_lib_detail_assert(__len >= 2, "shouldn't be called unless __len >= 2");
 
     _RandomAccessIterator __hole = __first;
     _RandomAccessIterator __child_i = __first;

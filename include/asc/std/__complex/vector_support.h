@@ -42,7 +42,7 @@ inline constexpr bool __is_complex_float_v = is_floating_point_v<Tp> || __is_ext
 template <class Tp>
 inline constexpr size_t __complex_alignment_v = 2 * sizeof(Tp);
 
-#define CANN_ASC_STL_DETAIL_COMPLEX_ALIGNAS alignas(__complex_alignment_v<Tp>)
+#define asc_stl_lib_detail_complex_alignas alignas(__complex_alignment_v<Tp>)
 
 template <class Tp>
 struct __type_to_vector;

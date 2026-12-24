@@ -33,7 +33,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr add_const_t<T>& as_const(T& value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr add_const_t<T>& as_const(T& value) noexcept
 {
     return value;
 }

@@ -63,7 +63,7 @@ vector_value<T> abs(vector_value<T> input, vector_mask active) noexcept;
 
 ## 返回值说明
 
-UB 重载返回 `void`，结果写入输出视图。调用方须在 950 AIV 上传入等长的输入和输出，非空视图的起始地址均须按 32 字节对齐。视图均为空时跳过计算。定义 `ASC_ENABLE_DEVICE_ASSERTIONS` 时，违反先决条件会终止执行。默认关闭检查。
+UB 重载返回 `void`，结果写入输出视图。调用方须在 950 AIV 上传入等长的输入和输出，非空视图的起始地址均须按 32 字节对齐。视图均为空时跳过计算。定义 `asc_stl_lib_enable_device_assertions` 时，违反先决条件会终止执行。默认关闭检查。
 
 寄存器重载直接返回 `vector_value<T>`。用 `active` 选中的位置读取或写回结果。
 

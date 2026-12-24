@@ -44,7 +44,7 @@ struct __scoped_defer_t {};
 // provide a Mutex whose lock() blocks.
 CANN_ASC_STL_API void retry_backoff() noexcept
 {
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #if defined(__x86_64__) || defined(__i386__)
     __builtin_ia32_pause();
 #elif defined(__aarch64__)

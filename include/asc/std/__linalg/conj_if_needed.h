@@ -39,7 +39,7 @@ namespace __conj_if_needed {
 
 // Whether a qualified ::asc::std::conj is viable for T (ADL conj is
 // deliberately not searched).
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <class T>
 inline constexpr bool _HasConj = requires(const T& value) { static_cast<void>(::asc::std::conj(value)); };
 #else

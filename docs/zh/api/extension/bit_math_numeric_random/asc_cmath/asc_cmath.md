@@ -8,7 +8,7 @@
 
 ## 先决条件
 
-整数计算保留数值返回类型。除数、指数、根号内的值和结果的可表示性由调用者保证。`sincos` 的两个输出须指向不同的可写对象。定义 `ASC_ENABLE_HOST_ASSERTIONS` 或 `ASC_ENABLE_DEVICE_ASSERTIONS` 可分别启用 Host 或 Device 检查。违反条件时终止执行。关闭检查仍须满足这些条件。整数函数的设备检查同时适用于 SIMD 标量代码、纯 SIMT 内核和通过 `asc_vf_call` 调用的 SIMT VF。
+整数计算保留数值返回类型。除数、指数、根号内的值和结果的可表示性由调用者保证。`sincos` 的两个输出须指向不同的可写对象。定义 `asc_stl_lib_enable_host_assertions` 或 `asc_stl_lib_enable_device_assertions` 可分别启用 Host 或 Device 检查。违反条件时终止执行。关闭检查仍须满足这些条件。整数函数的设备检查同时适用于 SIMD 标量代码、纯 SIMT 内核和通过 `asc_vf_call` 调用的 SIMT VF。
 
 ## 功能说明
 

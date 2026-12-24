@@ -77,7 +77,7 @@ struct interface_view : asc::std::ranges::view_interface<interface_view> {
 static_assert(asc::std::ranges::enable_view<view>);
 static_assert(asc::std::ranges::enable_view<interface_view>);
 static_assert(!asc::std::ranges::enable_view<int>);
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
 static_assert(asc::std::is_same_v<asc::std::__comp_ref_type<compare>, asc::std::__debug_less<compare>>);
 #else
 static_assert(asc::std::is_same_v<asc::std::__comp_ref_type<compare>, compare&>);
@@ -94,7 +94,7 @@ static_assert(asc::std::__fp_has_native_type_v<asc::std::__fp_format::__binary32
 static_assert(asc::std::__fp_conv_rank_order_v<float, double> == asc::std::__fp_conv_rank_order::__less);
 static_assert(asc::std::__fp_is_implicit_conversion_v<float, double>);
 static_assert(asc::std::__fp_is_explicit_conversion_v<double, float>);
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 static_assert(asc::std::is_same_v<decltype(asc::std::sin(1)), float>);  // Device: integers take the float overload
 #else
 static_assert(asc::std::is_same_v<decltype(asc::std::sin(1)), double>);  // Host: integer promotion matches the standard
@@ -133,7 +133,7 @@ static_assert(evaluate_constexpr() == 0);
 
 CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
 {
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     alignas(16) unsigned char storage[64] = {};
     asc::monotonic_arena arena(storage, sizeof(storage));
     asc::arena_allocator<int> allocator(arena);
@@ -225,7 +225,7 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
         backend.code() == asc::execution_errc::backend_error && backend.native_code() == 17 &&
         timeout.code() == asc::execution_errc::timeout && timeout.native_code() == 0;
     unsigned failures = status_ok ? 0U : 131072U;
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     failures |= asc_stl_numeric_math_review::evaluate() == 0 ? 0U : 65536U;
 #endif
     failures |= evaluate_constexpr() == 0 ? 0U : 1U;
@@ -233,7 +233,7 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
     failures |= alias_ok ? 0U : 4U;
     failures |= storage_ok ? 0U : 8U;
     failures |= lifecycle_ok ? 0U : 16U;
-#if !CANN_ASC_STL_DETAIL_SIMD_COMPILATION()
+#if !asc_stl_lib_detail_simd_compilation()
     failures |= trig_ok ? 0U : 32U;
     failures |= hyperbolic_ok ? 0U : 64U;
     failures |= roots_gamma_ok ? 0U : 128U;

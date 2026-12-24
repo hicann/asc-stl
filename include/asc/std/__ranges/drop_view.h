@@ -72,7 +72,7 @@ namespace asc::std::ranges {
 template <class _View>
 inline constexpr bool __drop_simple_view = __simple_view<_View>;
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <view _View>
 #else
 template <class _View>
@@ -85,7 +85,7 @@ class drop_view : public view_interface<drop_view<_View>> {
     // must not be cached (a single-pass range calls begin() only once anyway).
     static constexpr bool _UseCache = forward_range<_View> && !(random_access_range<_View> && sized_range<_View>);
     using _Cache = conditional_t<_UseCache, __non_propagating_cache<iterator_t<_View>>, __empty_cache>;
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS _Cache __cached_begin_ = _Cache();
+    asc_stl_lib_no_unique_address _Cache __cached_begin_ = _Cache();
     _View __base_ = _View();
     range_difference_t<_View> __count_ = 0;
 
@@ -101,7 +101,7 @@ class drop_view : public view_interface<drop_view<_View>> {
     }
 
 public:
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     drop_view()
         requires default_initializable<_View>
     = default;
@@ -115,11 +115,11 @@ public:
         noexcept(is_nothrow_move_constructible_v<_View>)
         : view_interface<drop_view<_View>>(), __base_(::asc::std::move(__base)), __count_(__count)
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__count_ >= 0, "count must be greater than or equal to zero.");
+        asc_stl_lib_detail_assert(__count_ >= 0, "count must be greater than or equal to zero.");
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((copy_constructible<_View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((copy_constructible<_View2>))
     CANN_ASC_STL_API constexpr _View base() const& noexcept(is_nothrow_copy_constructible_v<_View2>)
     {
         return __base_;
@@ -130,8 +130,8 @@ public:
         return ::asc::std::move(__base_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires(
         ((!(__drop_simple_view<_View2> && random_access_range<const _View2> && sized_range<const _View2>))))
     CANN_ASC_STL_API constexpr auto begin()
     {
@@ -150,23 +150,23 @@ public:
         }
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((random_access_range<const _View2> && sized_range<const _View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((random_access_range<const _View2> && sized_range<const _View2>))
     CANN_ASC_STL_API constexpr auto begin() const
     {
         const auto __dist = views::__clamp_count(::asc::std::ranges::__size_cpo{}(__base_), __count_);
         return ::asc::std::ranges::__begin_cpo{}(__base_) + __dist;
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!__drop_simple_view<_View2>)))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires(((!__drop_simple_view<_View2>)))
     CANN_ASC_STL_API constexpr auto end()
     {
         return ::asc::std::ranges::__end_cpo{}(__base_);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((range<const _View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((range<const _View2>))
     CANN_ASC_STL_API constexpr auto end() const
     {
         return ::asc::std::ranges::__end_cpo{}(__base_);
@@ -180,15 +180,15 @@ public:
         return static_cast<decltype(__s)>(__s - static_cast<decltype(__s)>(__c));
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((sized_range<_View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((sized_range<_View2>))
     CANN_ASC_STL_API constexpr auto size()
     {
         return __size(*this);
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _View2 = _View)
-    CANN_ASC_STL_DETAIL_REQUIRES((sized_range<const _View2>))
+    asc_stl_lib_detail_template(class _View2 = _View)
+    asc_stl_lib_detail_requires((sized_range<const _View2>))
     CANN_ASC_STL_API constexpr auto size() const
     {
         return __size(*this);
@@ -196,7 +196,7 @@ public:
 };
 
 template <class _Range>
-CANN_ASC_STL_HOST_DEVICE drop_view(
+asc_stl_lib_host_device drop_view(
     _Range&&, range_difference_t<_Range>) -> drop_view<::asc::std::ranges::views::all_t<_Range>>;
 
 template <class _Tp>
@@ -278,8 +278,8 @@ inline constexpr bool __is_repeat_specialization<repeat_view<_Tp, _Bound>, void>
 
 struct __fn {
     // empty_view passthrough: the result is the original (empty) range.
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES((convertible_to<_Np, range_difference_t<_Range>> && __is_empty_view<_RawRange>))
+    asc_stl_lib_detail_template(class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>)
+    asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> && __is_empty_view<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&&) const -> _RawRange
     {
         return static_cast<::asc::std::decay_t<decltype((::asc::std::forward<_Range>(__range)))>>(
@@ -288,9 +288,9 @@ struct __fn {
 
     // span / basic_string_view / iota_view / subrange (without stored size) passthrough:
     // rebuild a range of the same type.
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>, class _Dist = range_difference_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES((convertible_to<_Np, range_difference_t<_Range>> && (!__is_empty_view<_RawRange>) &&
+    asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> && (!__is_empty_view<_RawRange>) &&
         random_access_range<_RawRange> && sized_range<_RawRange> && __is_passthrough_specialization<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __rng, _Np&& __n) const -> __passthrough_type_t<_RawRange>
     {
@@ -307,9 +307,9 @@ struct __fn {
 
     // subrange (with stored size) specialization: rebuild and state the remaining size
     // explicitly.
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>, class _Dist = range_difference_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES((convertible_to<_Np, range_difference_t<_Range>> && (!__is_empty_view<_RawRange>) &&
+    asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> && (!__is_empty_view<_RawRange>) &&
         random_access_range<_RawRange> && sized_range<_RawRange> && __is_subrange_with_stored_size<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __rng, _Np&& __n) const -> _RawRange
     {
@@ -321,9 +321,9 @@ struct __fn {
 
     // repeat_view satisfying sized_range: the repeated value is unchanged, the count
     // is reduced.
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>, class _Dist = range_difference_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES((convertible_to<_Np, range_difference_t<_Range>> &&
+    asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> &&
         __is_repeat_specialization<_RawRange> && sized_range<_RawRange>))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const -> _RawRange
     {
@@ -334,8 +334,8 @@ struct __fn {
 
     // repeat_view in the remaining case: drop does not change an unbounded repetition
     // sequence.
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES((convertible_to<_Np, range_difference_t<_Range>> &&
+    asc_stl_lib_detail_template(class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>)
+    asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> &&
         __is_repeat_specialization<_RawRange> && (!sized_range<_RawRange>)))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&&) const -> _RawRange
     {
@@ -344,8 +344,8 @@ struct __fn {
     }
 
     // General case: wrap in a drop_view.
-    CANN_ASC_STL_DETAIL_TEMPLATE(class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!__is_empty_view<_RawRange>) && (!__is_repeat_specialization<_RawRange>) &&
+    asc_stl_lib_detail_template(class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>)
+    asc_stl_lib_detail_requires(((!__is_empty_view<_RawRange>) && (!__is_repeat_specialization<_RawRange>) &&
         (!(random_access_range<_RawRange> && sized_range<_RawRange> &&
             (__is_passthrough_specialization<_RawRange> || __is_subrange_with_stored_size<_RawRange>)))))
     CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const

@@ -41,9 +41,9 @@
 #pragma system_header
 #endif
 
-#define asc_stl_lib_experimental_host CANN_ASC_STL_HOST
-#define asc_stl_lib_experimental_host_device CANN_ASC_STL_HOST_DEVICE
-#define asc_stl_lib_experimental_device_fn CANN_ASC_STL_DEVICE
-#define asc_stl_lib_experimental_detail_builtin_trap() CANN_ASC_STL_DETAIL_BUILTIN_TRAP()
+#define asc_stl_lib_experimental_host asc_stl_lib_host
+#define asc_stl_lib_experimental_host_device asc_stl_lib_host_device
+#define asc_stl_lib_experimental_device_fn asc_stl_lib_device
+#define asc_stl_lib_experimental_detail_builtin_trap() asc_stl_lib_detail_builtin_trap()
 
 #endif  // asc_stl_lib_experimental_detail_compiler_config_h

@@ -45,7 +45,7 @@ struct allocation_result {
     Pointer ptr;
     SizeType count;
 };
-CANN_ASC_STL_DETAIL_CTAD_SUPPORTED_FOR_TYPE(allocation_result);
+asc_stl_lib_detail_ctad_supported_for_type(allocation_result);
 
 namespace __allocate_at_least_detail {
 template <class Alloc, class = void>
@@ -58,7 +58,7 @@ struct has_member<Alloc,
 }  // namespace __allocate_at_least_detail
 
 template <class Alloc>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr allocation_result<typename allocator_traits<Alloc>::pointer>
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr allocation_result<typename allocator_traits<Alloc>::pointer>
 allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
 {
     if constexpr (__allocate_at_least_detail::has_member<Alloc>::value) {
@@ -69,7 +69,7 @@ allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
 }
 
 template <class Alloc>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr auto __allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
 {
     return ::asc::std::allocate_at_least(__alloc, __n);
 }

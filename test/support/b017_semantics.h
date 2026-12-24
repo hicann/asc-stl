@@ -74,7 +74,7 @@ CANN_ASC_STL_API int evaluate_common() noexcept
 
     int array[] = {1};
     failures += asc::std::ranges::empty(array);
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     int atomic_value = 0;
     asc::std::atomic_ref<int> reference(atomic_value);
     failures += !reference.is_always_lock_free || !reference.is_lock_free();

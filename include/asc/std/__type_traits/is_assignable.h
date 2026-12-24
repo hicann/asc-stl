@@ -38,7 +38,7 @@ struct __select_2nd {
     using type = T;
 };
 
-#if CANN_ASC_STL_DETAIL_HAS_BUILTIN(__is_assignable)
+#if asc_stl_lib_detail_has_builtin(__is_assignable)
 
 template <class T1, class T2>
 struct is_assignable : integral_constant<bool, __is_assignable(T1, T2)> {};

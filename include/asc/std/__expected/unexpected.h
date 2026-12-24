@@ -46,7 +46,7 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/swap.h>
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <initializer_list>
 #endif
 
@@ -83,13 +83,13 @@ public:
     CANN_ASC_STL_API constexpr explicit unexpected(Error2&& error) noexcept(is_nothrow_constructible_v<Error, Error2>)
         : error_(::asc::std::forward<Error2>(error))
     {}
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class... Args>
     CANN_ASC_STL_API constexpr explicit unexpected(in_place_t, Args&&... args)
         : error_(::asc::std::forward<Args>(args)...)
     {}
 #endif
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
     template <class U, class... Args,
         enable_if_t<is_constructible_v<Error, ::std::initializer_list<U>&, Args...>, int> = 0>
     CANN_ASC_STL_API constexpr explicit unexpected(in_place_t, ::std::initializer_list<U> il, Args&&... args) noexcept(
@@ -137,14 +137,14 @@ public:
     {
         return lhs.error() == rhs.error();
     }
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_has_cxx20()
     template <class UError>
     CANN_ASC_STL_API friend constexpr bool operator!=(const unexpected& lhs, const unexpected<UError>& rhs) noexcept(
         noexcept(static_cast<bool>(lhs.error() == rhs.error())))
     {
         return !(lhs == rhs);
     }
-#endif  // !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#endif  // !asc_stl_lib_detail_has_cxx20()
 
 private:
     Error error_;

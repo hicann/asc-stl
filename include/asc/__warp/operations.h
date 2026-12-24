@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 #include <simt_api/device_warp_functions.h>
 #endif
 
@@ -45,7 +45,7 @@ CANN_ASC_STL_API constexpr warp_mask warp_lower_lanes(unsigned int lane) noexcep
     return lane == 0 ? 0 : (lane >= 32U ? ~warp_mask{0} : (warp_mask{1} << lane) - 1U);
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 CANN_ASC_STL_SIMT_API warp_mask warp_active_mask() noexcept
 {
     return asc_activemask();

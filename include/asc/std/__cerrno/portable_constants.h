@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if !asc_stl_lib_detail_device_compilation()
 #include <cerrno>
 #else
 // Frozen product ABI on device: EDOM/EILSEQ/ERANGE are the fixed constants

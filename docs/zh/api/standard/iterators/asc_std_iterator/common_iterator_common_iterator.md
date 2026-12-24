@@ -62,14 +62,14 @@ constexpr common_iterator(Sent value) noexcept(is_nothrow_move_constructible_v<S
 
 ```cpp
 // common_iterator 类内声明节选。
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator(common_iterator&&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator(common_iterator&&) = default;
 ```
 
 ### 原型5
 
 ```cpp
 // common_iterator 类内声明节选。
-CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20 common_iterator(const common_iterator&) = default;
+asc_stl_lib_detail_constexpr_cxx20 common_iterator(const common_iterator&) = default;
 ```
 
 ### 原型6
@@ -81,7 +81,7 @@ constexpr common_iterator(const common_iterator<I2, S2>& other) noexcept(
     is_nothrow_constructible_v<Iter, const I2&> && is_nothrow_constructible_v<Sent, const S2&>);
 ```
 
-默认构造和转换构造展示C++17及Device的选择形式；Host C++20使用等价的`requires`条件。`CANN_ASC_STL_DETAIL_CONSTEXPR_CXX20`在C++20及以上为`constexpr`，在C++17为空。
+默认构造和转换构造展示C++17及Device的选择形式；Host C++20使用等价的`requires`条件。`asc_stl_lib_detail_constexpr_cxx20`在C++20及以上为`constexpr`，在C++17为空。
 
 ## 参数说明
 

@@ -38,7 +38,7 @@ def main():
     source = test_root / "cases" / "asc" / group / "host.pass.cpp"
     with tempfile.TemporaryDirectory() as directory:
         exe = Path(directory) / "check"
-        for options in ([], ["-DASC_ENABLE_HOST_ASSERTIONS", "-DNDEBUG"]):
+        for options in ([], ["-Dasc_stl_lib_enable_host_assertions", "-DNDEBUG"]):
             subprocess.run([compiler, f"-std=c++{standard}", "-O2", f"-I{include}", f"-I{test_root}",
                             *options, source, "-o", exe], check=True)
             subprocess.run([exe, "valid"], check=True, timeout=10)

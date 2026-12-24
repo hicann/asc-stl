@@ -39,10 +39,10 @@ template <class...>
 using __expand_to_true = true_type;
 
 template <class... _Pred>
-CANN_ASC_STL_HOST_DEVICE __expand_to_true<enable_if_t<_Pred::value>...> __and_helper(int);
+asc_stl_lib_host_device __expand_to_true<enable_if_t<_Pred::value>...> __and_helper(int);
 
 template <class...>
-CANN_ASC_STL_HOST_DEVICE false_type __and_helper(long);
+asc_stl_lib_host_device false_type __and_helper(long);
 
 // _And always performs lazy evaluation of its arguments.
 //

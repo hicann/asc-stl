@@ -33,8 +33,8 @@
 
 // asc/__detail/visibility.h provides no such macro, so define it here,
 // keeping only the inline semantics for hiding from the ABI.
-#ifndef CANN_ASC_STL_DETAIL_HIDE_FROM_ABI
-#define CANN_ASC_STL_DETAIL_HIDE_FROM_ABI inline
+#ifndef asc_stl_lib_detail_hide_from_abi
+#define asc_stl_lib_detail_hide_from_abi inline
 #endif
 
 CANN_ASC_STL_BEGIN_NAMESPACE
@@ -49,7 +49,7 @@ using local_seconds = local_time<seconds>;
 using local_days = local_time<days>;
 
 struct last_spec {
-    CANN_ASC_STL_DETAIL_HIDE_FROM_ABI explicit last_spec() = default;
+    asc_stl_lib_detail_hide_from_abi explicit last_spec() = default;
 };
 
 inline constexpr last_spec last{};

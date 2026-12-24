@@ -48,9 +48,9 @@
 #include <asc/std/__type_traits/void_t.h>
 
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
-#define CANN_ASC_STL_DETAIL_TRAIT_API __host__ __aicore__ CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN inline
+#define asc_stl_lib_detail_trait_api __host__ __aicore__ asc_stl_lib_detail_visibility_hidden inline
 #else
-#define CANN_ASC_STL_DETAIL_TRAIT_API CANN_ASC_STL_API
+#define asc_stl_lib_detail_trait_api CANN_ASC_STL_API
 #endif
 
 namespace asc {
@@ -60,11 +60,11 @@ namespace detail {
 // available in both phases of a pure-SIMT translation unit.
 template <bool Value>
 struct trait_bool_constant : asc::std::bool_constant<Value> {
-    CANN_ASC_STL_DETAIL_TRAIT_API constexpr operator bool() const noexcept
+    asc_stl_lib_detail_trait_api constexpr operator bool() const noexcept
     {
         return Value;
     }
-    CANN_ASC_STL_DETAIL_TRAIT_API constexpr bool operator()() const noexcept
+    asc_stl_lib_detail_trait_api constexpr bool operator()() const noexcept
     {
         return Value;
     }
@@ -78,7 +78,7 @@ inline constexpr bool standard_integer_type = asc::std::is_same_v<T, bool> || as
     asc::std::is_same_v<T, unsigned short> || asc::std::is_same_v<T, int> || asc::std::is_same_v<T, unsigned int> ||
     asc::std::is_same_v<T, long> || asc::std::is_same_v<T, unsigned long> || asc::std::is_same_v<T, long long> ||
     asc::std::is_same_v<T, unsigned long long> || asc::std::is_same_v<T, wchar_t> || asc::std::is_same_v<T, char16_t>
-#if CANN_ASC_STL_DETAIL_HAS_CHAR8_T()
+#if asc_stl_lib_detail_has_char8_t()
     || asc::std::is_same_v<T, char8_t>
 #endif
     || asc::std::is_same_v<T, char32_t>;
@@ -199,6 +199,6 @@ inline constexpr bool is_address_space_qualified_v = is_address_space_qualified<
 
 }  // namespace asc
 
-#undef CANN_ASC_STL_DETAIL_TRAIT_API
+#undef asc_stl_lib_detail_trait_api
 
 #endif  // asc_stl_lib_guard_detail_type_traits_extensions_h

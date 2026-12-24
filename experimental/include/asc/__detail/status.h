@@ -38,7 +38,7 @@ using status = execution_status;
 template <class T>
 using result = asc::std::expected<T, status>;
 
-CANN_ASC_STL_HOST inline const char* status_message(execution_errc code) noexcept
+asc_stl_lib_host inline const char* status_message(execution_errc code) noexcept
 {
     switch (code) {
         case execution_errc::success:

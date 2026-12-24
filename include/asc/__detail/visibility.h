@@ -27,14 +27,14 @@
 // falling through the GNUC check above.
 #if defined(_WIN32)
 // Windows (including MinGW): no ELF visibility attributes.
-#define CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN
-#define CANN_ASC_STL_DETAIL_VISIBILITY_DEFAULT
+#define asc_stl_lib_detail_visibility_hidden
+#define asc_stl_lib_detail_visibility_default
 #elif defined(__GNUC__) || defined(__clang__)
-#define CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN __attribute__((visibility("hidden")))
-#define CANN_ASC_STL_DETAIL_VISIBILITY_DEFAULT __attribute__((visibility("default")))
+#define asc_stl_lib_detail_visibility_hidden __attribute__((visibility("hidden")))
+#define asc_stl_lib_detail_visibility_default __attribute__((visibility("default")))
 #else
-#define CANN_ASC_STL_DETAIL_VISIBILITY_HIDDEN
-#define CANN_ASC_STL_DETAIL_VISIBILITY_DEFAULT
+#define asc_stl_lib_detail_visibility_hidden
+#define asc_stl_lib_detail_visibility_default
 #endif
 
 #endif  // asc_stl_lib_guard_detail_visibility_h

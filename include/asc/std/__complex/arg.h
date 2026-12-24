@@ -34,30 +34,30 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_NODISCARD
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+asc_stl_lib_nodiscard
+#if asc_stl_lib_detail_simt_compilation()
     // Keep the local complex reference in its caller on the BiSheng SIMT backend.
-    CANN_ASC_STL_DETAIL_FORCE_INLINE
+    asc_stl_lib_detail_force_inline
 #endif
         CANN_ASC_STL_HOST_SIMT_API T
         arg(const complex<T>& value) noexcept
 {
     return ::asc::std::atan2(value.imag(), value.real());
 }
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_HOST_SIMT_API float arg(float value) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API float arg(float value) noexcept
 {
     return ::asc::std::atan2(0.0F, value);
 }
-CANN_ASC_STL_NODISCARD inline double arg(double value) noexcept
+asc_stl_lib_nodiscard inline double arg(double value) noexcept
 {
     return __builtin_atan2(0.0, value);
 }
-CANN_ASC_STL_NODISCARD inline long double arg(long double value) noexcept
+asc_stl_lib_nodiscard inline long double arg(long double value) noexcept
 {
     return __builtin_atan2l(0.0L, value);
 }
 template <class T>
-CANN_ASC_STL_NODISCARD inline double arg(T value) noexcept
+asc_stl_lib_nodiscard inline double arg(T value) noexcept
 {
     static_assert(is_integral_v<T>, "scalar complex arg overload requires an integral type");
     return ::asc::std::arg(static_cast<double>(value));

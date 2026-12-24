@@ -89,12 +89,12 @@ public:
     CANN_ASC_STL_API static constexpr __PTRDIFF_TYPE__ static_stride(rank_type index) noexcept
     {
         const __PTRDIFF_TYPE__ values[rank() == 0 ? 1 : rank()] = {StaticStrides...};
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index < rank(), "stride index out of range");
+        asc_stl_lib_detail_shared_precondition(index < rank(), "stride index out of range");
         return values[index];
     }
     CANN_ASC_STL_API constexpr offset_type stride(rank_type index) const noexcept
     {
-        CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index < rank(), "stride index out of range");
+        asc_stl_lib_detail_shared_precondition(index < rank(), "stride index out of range");
         return values_[index];
     }
 
@@ -199,7 +199,7 @@ struct layout_stride_relaxed {
             }
             // The span may fit size_type even when high - low + 1 exceeds offset_type.
             const auto reach = static_cast<unsigned long long>(high) - static_cast<unsigned long long>(low);
-            CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+            asc_stl_lib_detail_shared_precondition(
                 reach < static_cast<size_type>(-1), "relaxed mdspan span size is not representable");
             return static_cast<size_type>(reach + 1);
         }
@@ -269,13 +269,13 @@ struct layout_stride_relaxed {
         template <class Index>
         CANN_ASC_STL_API constexpr offset_type coordinate(Index value, [[maybe_unused]] rank_type axis) const noexcept
         {
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
             if constexpr (::asc::std::numeric_limits<Index>::is_integer) {
-                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(value >= 0 &&
+                asc_stl_lib_detail_shared_precondition(value >= 0 &&
                         static_cast<unsigned long long>(value) < static_cast<unsigned long long>(extents_.extent(axis)),
                     "relaxed mdspan index out of range");
                 if constexpr (::asc::std::numeric_limits<offset_type>::is_integer) {
-                    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(stride(axis) == 0 ||
+                    asc_stl_lib_detail_shared_precondition(stride(axis) == 0 ||
                             static_cast<unsigned long long>(value) <=
                                 static_cast<unsigned long long>((::asc::std::numeric_limits<offset_type>::max)()),
                         "relaxed mdspan index is not representable");
@@ -288,16 +288,16 @@ struct layout_stride_relaxed {
         CANN_ASC_STL_API static constexpr offset_type accumulate(
             offset_type origin, offset_type index, offset_type step) noexcept
         {
-#if CANN_ASC_STL_DETAIL_ASSERTIONS_ENABLED
+#if asc_stl_lib_detail_assertions_enabled
             using limits = ::asc::std::numeric_limits<offset_type>;
             if constexpr (limits::is_integer) {
                 // Every caller supplies a coordinate or a nonnegative distance.
-                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(index >= 0, "negative relaxed mdspan distance");
-                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+                asc_stl_lib_detail_shared_precondition(index >= 0, "negative relaxed mdspan distance");
+                asc_stl_lib_detail_shared_precondition(
                     index == 0 || (step >= (limits::min)() / index && step <= (limits::max)() / index),
                     "relaxed mdspan stride product overflow");
                 const auto product = static_cast<offset_type>(index * step);
-                CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(
+                asc_stl_lib_detail_shared_precondition(
                     product < 0 ? origin >= (limits::min)() - product : origin <= (limits::max)() - product,
                     "relaxed mdspan offset overflow");
                 return static_cast<offset_type>(origin + product);
@@ -331,7 +331,7 @@ template <class Element, class Extents, class Layout = asc::std::layout_right,
     class Accessor = asc::std::default_accessor<Element>>
 using gm_mdspan = asc::std::mdspan<Element, Extents, Layout, gm_accessor<Accessor>>;
 
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
 template <class Element, class Extents, class Layout = asc::std::layout_right,
     class Accessor = asc::std::default_accessor<Element>>
 using ub_mdspan = asc::std::mdspan<Element, Extents, Layout, ub_accessor<Accessor>>;
@@ -351,7 +351,7 @@ template <class E, class X, class L, class A>
 inline constexpr bool is_gm_mdspan_v<asc::std::mdspan<E, X, L, A>> = is_gm_accessor_v<A>;
 template <class T>
 inline constexpr bool is_ub_mdspan_v = false;
-#if !CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if !asc_stl_lib_detail_simt_compilation()
 template <class E, class X, class L, class A>
 inline constexpr bool is_ub_mdspan_v<asc::std::mdspan<E, X, L, A>> = is_ub_accessor_v<A>;
 #endif
@@ -375,7 +375,7 @@ inline constexpr bool dlpack_dtype_supported =
     __is_same(Element, unsigned long) || __is_same(Element, long long) || __is_same(Element, unsigned long long);
 
 template <class Element>
-CANN_ASC_STL_HOST constexpr DLDataType dlpack_dtype() noexcept
+asc_stl_lib_host constexpr DLDataType dlpack_dtype() noexcept
 {
     constexpr uint8_t code = __is_same(Element, float) || __is_same(Element, double) ?
         kDLFloat :
@@ -387,14 +387,14 @@ CANN_ASC_STL_HOST constexpr DLDataType dlpack_dtype() noexcept
 }
 
 template <class Element>
-CANN_ASC_STL_HOST constexpr bool dlpack_dtype_matches(const DLDataType& dtype) noexcept
+asc_stl_lib_host constexpr bool dlpack_dtype_matches(const DLDataType& dtype) noexcept
 {
     const DLDataType expected = dlpack_dtype<Element>();
     return dtype.code == expected.code && dtype.bits == expected.bits && dtype.lanes == expected.lanes;
 }
 
 template <class Extents>
-CANN_ASC_STL_HOST constexpr __PTRDIFF_TYPE__ dlpack_stride(
+asc_stl_lib_host constexpr __PTRDIFF_TYPE__ dlpack_stride(
     const Extents& extents, const DLTensor& tensor, __SIZE_TYPE__ index) noexcept
 {
     if (tensor.strides != nullptr)
@@ -408,7 +408,7 @@ CANN_ASC_STL_HOST constexpr __PTRDIFF_TYPE__ dlpack_stride(
 // Validate signed reach before building a mapping. Rebasing the handle by
 // origin keeps every mapped index nonnegative for the standard accessor.
 template <class Extents>
-CANN_ASC_STL_HOST constexpr bool dlpack_mapping_origin(
+asc_stl_lib_host constexpr bool dlpack_mapping_origin(
     const Extents& extents, const DLTensor& tensor, __PTRDIFF_TYPE__& origin) noexcept
 {
     unsigned long long below = 0;
@@ -445,20 +445,19 @@ CANN_ASC_STL_HOST constexpr bool dlpack_mapping_origin(
 }
 
 template <class Mapping>
-CANN_ASC_STL_HOST constexpr auto mdspan_origin_offset(
-    const Mapping& mapping, int) noexcept -> decltype(mapping.offset())
+asc_stl_lib_host constexpr auto mdspan_origin_offset(const Mapping& mapping, int) noexcept -> decltype(mapping.offset())
 {
     return mapping.offset();
 }
 
 template <class Mapping>
-CANN_ASC_STL_HOST constexpr __PTRDIFF_TYPE__ mdspan_origin_offset(const Mapping&, long) noexcept
+asc_stl_lib_host constexpr __PTRDIFF_TYPE__ mdspan_origin_offset(const Mapping&, long) noexcept
 {
     return 0;
 }
 
 template <class Extents, __SIZE_TYPE__... I>
-CANN_ASC_STL_HOST constexpr auto make_dlpack_mapping(
+asc_stl_lib_host constexpr auto make_dlpack_mapping(
     const Extents& extents, const DLTensor& tensor, __PTRDIFF_TYPE__ origin, asc::std::index_sequence<I...>) noexcept
 {
     using stride_type = asc::steps<Extents::rank()>;
@@ -471,8 +470,8 @@ CANN_ASC_STL_HOST constexpr auto make_dlpack_mapping(
 template <__SIZE_TYPE__ Rank>
 class dlpack_tensor {
 public:
-    CANN_ASC_STL_HOST constexpr dlpack_tensor() noexcept = default;
-    CANN_ASC_STL_HOST DLTensor get() const noexcept
+    asc_stl_lib_host constexpr dlpack_tensor() noexcept = default;
+    asc_stl_lib_host DLTensor get() const noexcept
     {
         DLTensor result = tensor_;
         result.shape = Rank == 0 ? nullptr : const_cast<int64_t*>(shape_);
@@ -485,7 +484,7 @@ public:
 };
 
 template <class Element, __SIZE_TYPE__ Rank, class Layout = layout_stride_relaxed>
-CANN_ASC_STL_HOST bool to_host_mdspan(
+asc_stl_lib_host bool to_host_mdspan(
     const DLTensor& tensor, host_mdspan<Element, asc::std::dextents<asc::std::size_t, Rank>, Layout>& output) noexcept
 {
     if (tensor.device.device_type != kDLCPU || tensor.ndim != static_cast<int>(Rank) ||
@@ -514,7 +513,7 @@ CANN_ASC_STL_HOST bool to_host_mdspan(
 }
 
 template <class Element, __SIZE_TYPE__ Rank, class Layout = layout_stride_relaxed>
-CANN_ASC_STL_HOST bool to_gm_mdspan(
+asc_stl_lib_host bool to_gm_mdspan(
     const DLTensor& tensor, gm_mdspan<Element, asc::std::dextents<asc::std::size_t, Rank>, Layout>& output) noexcept
 {
     if (tensor.device.device_type != kDLExtDev || tensor.ndim != static_cast<int>(Rank) ||
@@ -543,7 +542,7 @@ CANN_ASC_STL_HOST bool to_gm_mdspan(
 }
 
 template <class Element, class Extents, class Layout, class Accessor>
-CANN_ASC_STL_HOST bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents, Layout, Accessor>& view,
+asc_stl_lib_host bool to_dlpack_tensor(const asc::std::mdspan<Element, Extents, Layout, Accessor>& view,
     DLDeviceType device_type, int device_id, dlpack_tensor<Extents::rank()>& output) noexcept
 {
     if (!detail::dlpack_dtype_supported<Element> || view.data_handle() == nullptr ||

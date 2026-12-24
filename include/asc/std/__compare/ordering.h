@@ -109,7 +109,7 @@ inline constexpr strong_ordering strong_ordering::equal{0, false};
 inline constexpr strong_ordering strong_ordering::equivalent{0, false};
 inline constexpr strong_ordering strong_ordering::greater{1, false};
 
-#define CANN_ASC_STL_DETAIL_ORDERING_OPERATORS(type)                           \
+#define asc_stl_lib_detail_ordering_operators(type)                            \
     CANN_ASC_STL_API constexpr bool operator==(type left, type right) noexcept \
     {                                                                          \
         return left.value() == right.value();                                  \
@@ -135,13 +135,13 @@ inline constexpr strong_ordering strong_ordering::greater{1, false};
         return value != nullptr;                                               \
     }
 
-CANN_ASC_STL_DETAIL_ORDERING_OPERATORS(partial_ordering)
-CANN_ASC_STL_DETAIL_ORDERING_OPERATORS(weak_ordering)
-CANN_ASC_STL_DETAIL_ORDERING_OPERATORS(strong_ordering)
+asc_stl_lib_detail_ordering_operators(partial_ordering)
+asc_stl_lib_detail_ordering_operators(weak_ordering)
+asc_stl_lib_detail_ordering_operators(strong_ordering)
 
-#undef CANN_ASC_STL_DETAIL_ORDERING_OPERATORS
+#undef asc_stl_lib_detail_ordering_operators
 
-#define CANN_ASC_STL_DETAIL_TOTAL_ORDERING_ZERO_OPERATORS(type)            \
+#define asc_stl_lib_detail_total_ordering_zero_operators(type)             \
     CANN_ASC_STL_API constexpr bool operator<(type value, void*) noexcept  \
     {                                                                      \
         return value.value() < 0;                                          \
@@ -175,10 +175,10 @@ CANN_ASC_STL_DETAIL_ORDERING_OPERATORS(strong_ordering)
         return value.value() <= 0;                                         \
     }
 
-CANN_ASC_STL_DETAIL_TOTAL_ORDERING_ZERO_OPERATORS(weak_ordering)
-CANN_ASC_STL_DETAIL_TOTAL_ORDERING_ZERO_OPERATORS(strong_ordering)
+asc_stl_lib_detail_total_ordering_zero_operators(weak_ordering)
+asc_stl_lib_detail_total_ordering_zero_operators(strong_ordering)
 
-#undef CANN_ASC_STL_DETAIL_TOTAL_ORDERING_ZERO_OPERATORS
+#undef asc_stl_lib_detail_total_ordering_zero_operators
 
 CANN_ASC_STL_API constexpr bool operator<(partial_ordering value, void*) noexcept
 {

@@ -204,7 +204,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();  // silence unused-result warnings
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -220,7 +220,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -234,7 +234,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -248,7 +248,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -262,7 +262,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -276,7 +276,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -289,7 +289,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -300,7 +300,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -310,7 +310,7 @@ public:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
     }
@@ -351,16 +351,16 @@ public:
     //--------------------------------------------------------------------------------
     // [mdspan.mdspan.members], members
 
-#if CANN_ASC_STL_DETAIL_HAS_MULTIDIMENSIONAL_SUBSCRIPT()
+#if asc_stl_lib_detail_has_multidimensional_subscript()
     template <class... OtherIndexTypes,
         enable_if_t<(sizeof...(OtherIndexTypes) == extents_type::rank()) &&
                 __mdspan_detail::__all_convertible_to_index_type<index_type, OtherIndexTypes...>,
             int> = 0>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr reference operator[](OtherIndexTypes... indices) const
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr reference operator[](OtherIndexTypes... indices) const
     {
         // The standard layouts check this precondition, but user-defined layouts may not,
         // so check it here.
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), indices...),
+        asc_stl_lib_detail_assert(__mdspan_detail::__is_multidimensional_index_in(extents(), indices...),
             "mdspan: operator[] out of bounds access");
         return accessor().access(data_handle(), mapping()(static_cast<index_type>(::asc::std::move(indices))...));
     }
@@ -381,7 +381,7 @@ public:
     {
         // The standard layouts check this precondition, but user-defined layouts may not,
         // so check it here.
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), indices[Idxs]...),
+        asc_stl_lib_detail_assert(__mdspan_detail::__is_multidimensional_index_in(extents(), indices[Idxs]...),
             "mdspan: operator[array] out of bounds access");
         return mapping()(indices[Idxs]...);
     }
@@ -390,7 +390,7 @@ public:
     CANN_ASC_STL_API constexpr decltype(auto) __op_bracket(
         span<OtherIndexType, Extents::rank()> indices, index_sequence<Idxs...>) const noexcept
     {
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), indices[Idxs]...),
+        asc_stl_lib_detail_assert(__mdspan_detail::__is_multidimensional_index_in(extents(), indices[Idxs]...),
             "mdspan: operator[span] out of bounds access");
         return mapping()(indices[Idxs]...);
     }
@@ -417,11 +417,11 @@ public:
     // kept to avoid breaking existing users.
     template <class... Indices,
         enable_if_t<__mdspan_detail::__all_convertible_to_index_type<index_type, Indices...>, int> = 0>
-    CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr reference operator()(Indices... indices) const
+    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr reference operator()(Indices... indices) const
     {
         // The standard layouts check this precondition, but user-defined layouts may not,
         // so check it here.
-        CANN_ASC_STL_DETAIL_ASSERT(__mdspan_detail::__is_multidimensional_index_in(extents(), indices...),
+        asc_stl_lib_detail_assert(__mdspan_detail::__is_multidimensional_index_in(extents(), indices...),
             "mdspan: operator() out of bounds access");
         return accessor().access(data_handle(), mapping()(indices...));
     }
@@ -459,7 +459,7 @@ public:
     {
         // By its semantics size() is not guaranteed to relate to any accessible range;
         // only the representability check is kept.
-        CANN_ASC_STL_DETAIL_ASSERT(__check_size(), "mdspan: size() is not representable as size_type");
+        asc_stl_lib_detail_assert(__check_size(), "mdspan: size() is not representable as size_type");
         return __op_size(make_index_sequence<rank()>());
     }
 
@@ -543,7 +543,7 @@ private:
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
             [[maybe_unused]] const auto& tmp = mapping();  // silence unused-result warnings
-            CANN_ASC_STL_DETAIL_ASSERT(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
+            asc_stl_lib_detail_assert(!accessor().__detectably_invalid(data_handle(), tmp.required_span_size()),
                 "mdspan: invalid data handle");
         }
         if constexpr (extents_type::rank() != 0) {
@@ -555,7 +555,7 @@ private:
             // mdspan<int, dextents<char, 1>, ...> m = mdspan<int, dextents<unsigned, 1>, ...>(ptr, 200)
             // would give m an extent of -56.
             for (size_t r = 0; r != extents_type::rank(); ++r) {
-                CANN_ASC_STL_DETAIL_ASSERT(
+                asc_stl_lib_detail_assert(
                     (static_extent(r) == dynamic_extent) || ::asc::std::cmp_equal(other.extent(r), static_extent(r)),
                     "mdspan: conversion mismatch of source dynamic extents with static extents");
             }
@@ -565,34 +565,33 @@ private:
 
 template <class Element, class... IndexTypes,
     enable_if_t<(sizeof...(IndexTypes) > 0) && (is_convertible_v<IndexTypes, size_t> && ... && true), int> = 0>
-CANN_ASC_STL_HOST_DEVICE explicit mdspan(
+asc_stl_lib_host_device explicit mdspan(
     Element*, IndexTypes...) -> mdspan<Element, extents<size_t, __mdspan_detail::__maybe_static_ext<IndexTypes>...>>;
 
 template <class Pointer, enable_if_t<is_pointer_v<remove_reference_t<Pointer>>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE mdspan(Pointer&&) -> mdspan<remove_pointer_t<remove_reference_t<Pointer>>, extents<size_t>>;
+asc_stl_lib_host_device mdspan(Pointer&&) -> mdspan<remove_pointer_t<remove_reference_t<Pointer>>, extents<size_t>>;
 
 template <class CArray, enable_if_t<is_array_v<CArray> && rank_v<CArray> == 1, int> = 0>
-CANN_ASC_STL_HOST_DEVICE mdspan(CArray&) -> mdspan<remove_all_extents_t<CArray>, extents<size_t, extent_v<CArray, 0>>>;
+asc_stl_lib_host_device mdspan(CArray&) -> mdspan<remove_all_extents_t<CArray>, extents<size_t, extent_v<CArray, 0>>>;
 
 template <class Element, class OtherIndexType, size_t Size>
-CANN_ASC_STL_HOST_DEVICE mdspan(
-    Element*, const array<OtherIndexType, Size>&) -> mdspan<Element, dextents<size_t, Size>>;
+asc_stl_lib_host_device mdspan(Element*, const array<OtherIndexType, Size>&) -> mdspan<Element, dextents<size_t, Size>>;
 
 template <class Element, class OtherIndexType, size_t Size>
-CANN_ASC_STL_HOST_DEVICE mdspan(Element*, span<OtherIndexType, Size>) -> mdspan<Element, dextents<size_t, Size>>;
+asc_stl_lib_host_device mdspan(Element*, span<OtherIndexType, Size>) -> mdspan<Element, dextents<size_t, Size>>;
 
 // All constructors take data_handle_type (from the accessor) rather than Element*,
 // which would defeat automatic deduction, so this guide is provided explicitly.
 template <class Element, class OtherIndexType, size_t... ExtentsPack>
-CANN_ASC_STL_HOST_DEVICE mdspan(Element*,
+asc_stl_lib_host_device mdspan(Element*,
     const extents<OtherIndexType, ExtentsPack...>&) -> mdspan<Element, extents<OtherIndexType, ExtentsPack...>>;
 
 template <class Element, class MappingType>
-CANN_ASC_STL_HOST_DEVICE mdspan(Element*,
+asc_stl_lib_host_device mdspan(Element*,
     const MappingType&) -> mdspan<Element, typename MappingType::extents_type, typename MappingType::layout_type>;
 
 template <class MappingType, class AccessorType>
-CANN_ASC_STL_HOST_DEVICE mdspan(const typename AccessorType::data_handle_type, const MappingType&,
+asc_stl_lib_host_device mdspan(const typename AccessorType::data_handle_type, const MappingType&,
     const AccessorType&) -> mdspan<typename AccessorType::element_type, typename MappingType::extents_type,
                              typename MappingType::layout_type, AccessorType>;
 

@@ -128,7 +128,7 @@ inline constexpr bool functional_signed_v = ::asc::std::is_same_v<T, signed char
 
 template <class T>
 inline constexpr bool functional_integer_v =
-#if CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if asc_stl_lib_detail_has_cxx20()
     ::asc::std::is_same_v<T, char8_t> ||
 #endif
     functional_unsigned_v<T> || functional_signed_v<T> || ::asc::std::is_same_v<T, bool> ||

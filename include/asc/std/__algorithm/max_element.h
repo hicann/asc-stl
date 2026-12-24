@@ -80,14 +80,14 @@ CANN_ASC_STL_API constexpr _ForwardIterator __max_element(
 }
 
 template <class _ForwardIterator, class _Compare>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _ForwardIterator max_element(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator max_element(
     _ForwardIterator __first, _ForwardIterator __last, _Compare __comp)
 {
     return ::asc::std::__max_element<__comp_ref_type<_Compare>>(__first, __last, __comp);
 }
 
 template <class _ForwardIterator>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr _ForwardIterator max_element(
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator max_element(
     _ForwardIterator __first, _ForwardIterator __last)
 {
     return ::asc::std::max_element(__first, __last, __less{});

@@ -38,7 +38,7 @@ namespace detail {
 
 asc_stl_lib_experimental_host_device inline void invalid_layout() noexcept
 {
-    CANN_ASC_STL_DETAIL_SHARED_PRECONDITION(false, "invalid layout dimension, stride or offset");
+    asc_stl_lib_detail_shared_precondition(false, "invalid layout dimension, stride or offset");
     __builtin_unreachable();
 }
 

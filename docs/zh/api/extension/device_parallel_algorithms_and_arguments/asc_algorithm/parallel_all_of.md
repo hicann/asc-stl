@@ -67,7 +67,7 @@ asc::execution_status all_of(asc::device_policy policy, Input first, Input last,
 
 ## 约束说明
 
-- 公开前端要求Clang兼容的ASC翻译单元，并显式定义`CANN_ASC_STL_USE_SIMT_LAUNCH`；值1选择SIMT、值0选择SIMD。未定义时不提供这些parallel名字。
+- 公开前端要求Clang兼容的ASC翻译单元，并显式定义`asc_stl_lib_use_simt_launch`；值1选择SIMT、值0选择SIMD。未定义时不提供这些parallel名字。
 
 - 输入和输出的全部GM范围、标量结果以及实际消费的临时区须从提交前持续有效到该Stream任务完成。函数对象按值复制，但其捕获的Device指针也受相同存活期约束。
 - 在同步或正确建立依赖之前，Host或其他Stream不得读写或释放这些存储；返回execution_status成功只代表已提交，不代表结果可读。

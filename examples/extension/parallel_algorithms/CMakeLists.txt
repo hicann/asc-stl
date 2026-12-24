@@ -25,7 +25,7 @@ project(asc_stl_parallel_algorithms LANGUAGES ASC CXX)
 add_executable(asc_stl_parallel_algorithms main.cpp parallel_cases.asc)
 set_target_properties(asc_stl_parallel_algorithms PROPERTIES LINKER_LANGUAGE ASC CXX_EXTENSIONS OFF)
 target_compile_features(asc_stl_parallel_algorithms PRIVATE cxx_std_${ASC_STL_EXAMPLE_STANDARD})
-target_compile_definitions(asc_stl_parallel_algorithms PRIVATE CANN_ASC_STL_USE_SIMT_LAUNCH=1)
+target_compile_definitions(asc_stl_parallel_algorithms PRIVATE asc_stl_lib_use_simt_launch=1)
 target_compile_options(asc_stl_parallel_algorithms PRIVATE
     $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} --enable-simt
         -std=c++${ASC_STL_EXAMPLE_STANDARD} -Werror -Wno-error=ignored-attributes>)

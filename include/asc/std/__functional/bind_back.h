@@ -64,7 +64,7 @@ struct __bind_back_op<_NBound, index_sequence<_Ip...>> {
 
 template <class _Fn, class _BoundArgs>
 struct __bind_back_t : __perfect_forward<__bind_back_op<tuple_size_v<_BoundArgs>>, _Fn, _BoundArgs> {
-    CANN_ASC_STL_DETAIL_DELEGATE_CONSTRUCTORS(
+    asc_stl_lib_detail_delegate_constructors(
         __bind_back_t, __perfect_forward, __bind_back_op<tuple_size_v<_BoundArgs>>, _Fn, _BoundArgs);
 };
 

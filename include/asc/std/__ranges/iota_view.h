@@ -201,7 +201,7 @@ public:
             return *x == y.bound_sentinel_;
         }
 
-#if !CANN_ASC_STL_DETAIL_HAS_CXX20()
+#if !asc_stl_lib_detail_has_cxx20()
         CANN_ASC_STL_API friend constexpr bool operator==(const __sentinel& x, const __iterator& y) noexcept
         {
             return y == x;
@@ -216,8 +216,8 @@ public:
         }
 #endif
 
-        CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-        CANN_ASC_STL_DETAIL_REQUIRES(
+        asc_stl_lib_detail_template(class Bound2 = Bound)
+        asc_stl_lib_detail_requires(
             (is_integral_v<Value> && is_integral_v<Bound2>) || sized_sentinel_for<Bound2, Value>)
         [[nodiscard]] CANN_ASC_STL_API friend constexpr typename __iterator::difference_type operator-(
             const __iterator& x, const __sentinel& y) noexcept
@@ -229,8 +229,8 @@ public:
             }
         }
 
-        CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-        CANN_ASC_STL_DETAIL_REQUIRES(
+        asc_stl_lib_detail_template(class Bound2 = Bound)
+        asc_stl_lib_detail_requires(
             (is_integral_v<Value> && is_integral_v<Bound2>) || sized_sentinel_for<Bound2, Value>)
         [[nodiscard]] CANN_ASC_STL_API friend constexpr typename __iterator::difference_type operator-(
             const __sentinel& x, const __iterator& y) noexcept
@@ -243,7 +243,7 @@ public:
         }
     };
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS() && !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     CANN_ASC_STL_API constexpr iota_view()
         requires default_initializable<Value>
     = default;
@@ -258,24 +258,24 @@ public:
         : value_(::asc::std::move(value)), bound_sentinel_(::asc::std::move(bound_sentinel))
     {
         if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
-            CANN_ASC_STL_DETAIL_ASSERT(
+            asc_stl_lib_detail_assert(
                 ::asc::std::cmp_less_equal(+value_, +bound_sentinel_), "iota_view: bound precedes start");
         }
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-    CANN_ASC_STL_DETAIL_REQUIRES((same_as<Value, Bound2>))
+    asc_stl_lib_detail_template(class Bound2 = Bound)
+    asc_stl_lib_detail_requires((same_as<Value, Bound2>))
     CANN_ASC_STL_API constexpr iota_view(__iterator first, __iterator last) noexcept : iota_view(*first, *last)
     {}
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-    CANN_ASC_STL_DETAIL_REQUIRES((same_as<Bound2, unreachable_sentinel_t>))
+    asc_stl_lib_detail_template(class Bound2 = Bound)
+    asc_stl_lib_detail_requires((same_as<Bound2, unreachable_sentinel_t>))
     CANN_ASC_STL_API constexpr iota_view(__iterator first, Bound2 last) noexcept
         : iota_view(*first, ::asc::std::move(last))
     {}
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-    CANN_ASC_STL_DETAIL_REQUIRES(((!same_as<Value, Bound2> && !same_as<Bound2, unreachable_sentinel_t>)))
+    asc_stl_lib_detail_template(class Bound2 = Bound)
+    asc_stl_lib_detail_requires(((!same_as<Value, Bound2> && !same_as<Bound2, unreachable_sentinel_t>)))
     CANN_ASC_STL_API constexpr iota_view(__iterator first, __sentinel last) noexcept
         : iota_view(*first, ::asc::std::move(last.bound_sentinel_))
     {}
@@ -296,8 +296,8 @@ public:
         }
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Bound2 = Bound)
-    CANN_ASC_STL_DETAIL_REQUIRES(((same_as<Value, Bound2> || (is_integral_v<Value> && is_integral_v<Bound2>) ||
+    asc_stl_lib_detail_template(class Bound2 = Bound)
+    asc_stl_lib_detail_requires(((same_as<Value, Bound2> || (is_integral_v<Value> && is_integral_v<Bound2>) ||
         sized_sentinel_for<Bound2, Value>)))
     [[nodiscard]] CANN_ASC_STL_API constexpr auto size() const noexcept
     {
@@ -320,7 +320,7 @@ private:
 // shape, so it is excluded.
 template <class Value, class Bound,
     enable_if_t<!is_integral_v<Value> || !is_integral_v<Bound> || (is_signed_v<Value> == is_signed_v<Bound>), int> = 0>
-CANN_ASC_STL_HOST_DEVICE iota_view(Value, Bound) -> iota_view<Value, Bound>;
+asc_stl_lib_host_device iota_view(Value, Bound) -> iota_view<Value, Bound>;
 
 template <class V, class B>
 inline constexpr bool enable_borrowed_range<iota_view<V, B>> = true;

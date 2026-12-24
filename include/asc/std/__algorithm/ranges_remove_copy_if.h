@@ -45,9 +45,9 @@ template <class Iterator, class Output>
 using remove_copy_if_result = in_out_result<Iterator, Output>;
 
 struct __remove_copy_if_fn {
-    CANN_ASC_STL_DETAIL_TEMPLATE(
+    asc_stl_lib_detail_template(
         class Iterator, class Sentinel, class Output, class Predicate, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
+    asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             weakly_incrementable<Output>&& indirectly_copyable<Iterator, Output>&&
                 indirect_unary_predicate<Predicate, projected<Iterator, Projection>>)
     CANN_ASC_STL_API constexpr remove_copy_if_result<Iterator, Output> operator()(
@@ -62,8 +62,8 @@ struct __remove_copy_if_fn {
         return {::asc::std::move(first), ::asc::std::move(output)};
     }
 
-    CANN_ASC_STL_DETAIL_TEMPLATE(class Range, class Output, class Predicate, class Projection = identity)
-    CANN_ASC_STL_DETAIL_REQUIRES(
+    asc_stl_lib_detail_template(class Range, class Output, class Predicate, class Projection = identity)
+    asc_stl_lib_detail_requires(
         input_range<Range>&& weakly_incrementable<Output>&& indirectly_copyable<iterator_t<Range>, Output>&&
             indirect_unary_predicate<Predicate, projected<iterator_t<Range>, Projection>>)
     CANN_ASC_STL_API constexpr remove_copy_if_result<borrowed_iterator_t<Range>, Output> operator()(

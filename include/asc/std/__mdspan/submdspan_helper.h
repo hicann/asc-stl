@@ -97,13 +97,13 @@ struct strided_slice {
         "[mdspan.submdspan.strided.slice] asc::std::strided_slice::stride_type must be signed or unsigned or "
         "integral-constant-like");
 
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS offset_type offset{};
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS extent_type extent{};
-    CANN_ASC_STL_NO_UNIQUE_ADDRESS stride_type stride{};
+    asc_stl_lib_no_unique_address offset_type offset{};
+    asc_stl_lib_no_unique_address extent_type extent{};
+    asc_stl_lib_no_unique_address stride_type stride{};
 };
 
 template <class OffsetType, class ExtentType, class StrideType>
-CANN_ASC_STL_HOST_DEVICE strided_slice(
+asc_stl_lib_host_device strided_slice(
     OffsetType, ExtentType, StrideType) -> strided_slice<OffsetType, ExtentType, StrideType>;
 
 template <class T>

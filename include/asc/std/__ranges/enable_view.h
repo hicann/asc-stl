@@ -41,7 +41,7 @@ namespace asc::std::ranges {
 
 struct view_base {};
 
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
 template <class Derived>
     requires is_class_v<Derived> && same_as<Derived, remove_cv_t<Derived>>
 class view_interface;

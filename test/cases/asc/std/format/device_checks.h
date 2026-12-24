@@ -22,7 +22,7 @@
 namespace asc_stl_test_format {
 
 #if asc_stl_lib_has_format
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int check_mixed()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_mixed()
 {
     namespace s = asc::std;
     char mixed[] = "{-80:377:false:Q}";

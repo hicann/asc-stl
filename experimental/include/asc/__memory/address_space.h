@@ -41,7 +41,7 @@ enum class memory_address_kind { unqualified, global, unified_buffer };
 template <class T>
 inline constexpr memory_address_kind memory_pointer_kind = memory_address_kind::unqualified;
 
-#if CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && defined(__NPU_ARCH__)
+#if asc_stl_lib_detail_simd_compilation() && defined(__NPU_ARCH__)
 template <class T>
 inline constexpr memory_address_kind memory_pointer_kind<__gm__ T*> = memory_address_kind::global;
 template <class T>
@@ -79,13 +79,13 @@ inline constexpr memory_space memory_space_of_v = memory_space_of<T>::value;
 template <class Integer,
     asc::std::enable_if_t<
         asc::std::is_integral_v<Integer> && !asc::std::is_same_v<Integer, bool> && sizeof(Integer) <= 8, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr bool is_aligned(Integer value, Integer alignment) noexcept
+asc_stl_lib_host_device constexpr bool is_aligned(Integer value, Integer alignment) noexcept
 {
     return value >= 0 && alignment > 0 && value % alignment == 0;
 }
 
 template <class T, asc::std::enable_if_t<!asc::std::is_function_v<T>, int> = 0>
-CANN_ASC_STL_HOST_DEVICE constexpr bool is_aligned(T* pointer, asc::std::size_t alignment) noexcept
+asc_stl_lib_host_device constexpr bool is_aligned(T* pointer, asc::std::size_t alignment) noexcept
 {
     return alignment != 0 &&
         (pointer != nullptr || detail::memory_pointer_kind<T*> == detail::memory_address_kind::unified_buffer) &&

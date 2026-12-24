@@ -53,7 +53,7 @@ struct add_index {
     }
 };
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_utility_cctype()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_utility_cctype()
 {
     unsigned int failures = 0;
     failures += !asc::in_range(4, 1, 4) || asc::in_range(5, 1, 4);
@@ -64,7 +64,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_utility_cct
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_bit()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_bit()
 {
     unsigned int failures = 0;
     failures += asc::bit_reverse<__UINT32_TYPE__>(0x00000001U) != 0x80000000U;
@@ -76,7 +76,7 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_bit()
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_types()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_types()
 {
     unsigned int failures = 0;
     failures |= !asc::std::is_same_v<asc::std::remove_const_t<const int>, int> ? 1U : 0U;
@@ -87,40 +87,40 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_types()
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_cwide_length()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_length()
 {
     const wchar_t word[] = {L'a', L's', L'c', L'\0'};
     return asc::std::wcslen(word) != 3 ? 1U : 0U;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_cwide_search(const wchar_t* word)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_search(const wchar_t* word)
 {
     const wchar_t* found = asc::std::wcschr(word, L's');
     return found == nullptr || found[0] != L's' || found[1] != L'c' ? 2U : 0U;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_cwide_search()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_search()
 {
     const wchar_t word[] = {L'a', L's', L'c', L'\0'};
     return evaluate_cwide_search(word);
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_cwide()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide()
 {
     return evaluate_cwide_length() | evaluate_cwide_search();
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_types_cwide()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_types_cwide()
 {
     return evaluate_types() + evaluate_cwide();
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_foundation()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_foundation()
 {
     return evaluate_utility_cctype() + evaluate_bit() + evaluate_types_cwide();
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_linalg()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_linalg()
 {
     unsigned int failures = 0;
     int values[] = {1, 2, 3, 4, 5, 6};
@@ -159,7 +159,32 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_linalg()
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_random()
+CANN_ASC_STL_API unsigned int evaluate_distribution()
+{
+    unsigned int failures = 0;
+    asc::std::uniform_real_distribution<float> distribution(2.0F, 5.0F);
+    const auto parameters = distribution.param();
+    failures += parameters.a() != 2.0F || parameters.b() != 5.0F;
+    distribution.reset();
+    distribution.param(asc::std::uniform_real_distribution<float>::param_type(1.0F, 3.0F));
+    failures += distribution.a() != 1.0F || distribution.b() != 3.0F;
+    asc::std::philox4x32 uniform_engine(19);
+    const float sample = distribution(uniform_engine);
+    failures += sample < 1.0F || sample >= 3.0F;
+    failures += distribution != asc::std::uniform_real_distribution<float>(1.0F, 3.0F);
+    asc::std::minstd_rand endpoint_engine(247665088);
+    asc::std::uniform_real_distribution<float> endpoint_distribution(2.0F, 5.0F);
+    const float endpoint_sample = endpoint_distribution(endpoint_engine);
+    failures += endpoint_sample < 2.0F || endpoint_sample >= 5.0F;
+    asc::std::minstd_rand narrow_engine(247665088);
+    const float narrow_upper = __builtin_bit_cast(float, static_cast<__UINT32_TYPE__>(0x3F800001U));
+    asc::std::uniform_real_distribution<float> narrow_distribution(1.0F, narrow_upper);
+    const float narrow_sample = narrow_distribution(narrow_engine, narrow_distribution.param());
+    failures += narrow_sample < 1.0F || narrow_sample >= narrow_upper;
+    return failures;
+}
+
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_random()
 {
     unsigned int failures = 0;
     asc::std::philox4x32 engine32;
@@ -191,29 +216,11 @@ CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_random()
     failures += wrap != restarted || wrap() != restarted() || philox::min() != 0 || max_word != 0xffffffffU;
     wrap.seed(7);
     failures += wrap != philox(7);
-    asc::std::uniform_real_distribution<float> distribution(2.0F, 5.0F);
-    const auto parameters = distribution.param();
-    failures += parameters.a() != 2.0F || parameters.b() != 5.0F;
-    distribution.reset();
-    distribution.param(asc::std::uniform_real_distribution<float>::param_type(1.0F, 3.0F));
-    failures += distribution.a() != 1.0F || distribution.b() != 3.0F;
-    asc::std::philox4x32 uniform_engine(19);
-    const float sample = distribution(uniform_engine);
-    failures += sample < 1.0F || sample >= 3.0F;
-    failures += distribution != asc::std::uniform_real_distribution<float>(1.0F, 3.0F);
-    asc::std::minstd_rand endpoint_engine(247665088);
-    asc::std::uniform_real_distribution<float> endpoint_distribution(2.0F, 5.0F);
-    const float endpoint_sample = endpoint_distribution(endpoint_engine);
-    failures += endpoint_sample < 2.0F || endpoint_sample >= 5.0F;
-    asc::std::minstd_rand narrow_engine(247665088);
-    const float narrow_upper = __builtin_bit_cast(float, static_cast<__UINT32_TYPE__>(0x3F800001U));
-    asc::std::uniform_real_distribution<float> narrow_distribution(1.0F, narrow_upper);
-    const float narrow_sample = narrow_distribution(narrow_engine, narrow_distribution.param());
-    failures += narrow_sample < 1.0F || narrow_sample >= narrow_upper;
+    failures += evaluate_distribution();
     return failures;
 }
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_numeric()
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_numeric()
 {
     int values[] = {1, 2, 3, 4};
     int partial[4]{};
@@ -235,9 +242,19 @@ CANN_ASC_STL_API unsigned int evaluate()
     return evaluate_foundation() + evaluate_linalg() + evaluate_random() + evaluate_numeric();
 }
 
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
 template <class ResultPointer>
-CANN_ASC_STL_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_sync(
+CANN_ASC_STL_SIMT_API unsigned int phase_sum(ResultPointer result, unsigned int thread_count)
+{
+    unsigned int sum = 0;
+    for (unsigned int index = 0; index < thread_count; ++index) {
+        sum += result[440 + index];
+    }
+    return sum;
+}
+
+template <class ResultPointer>
+CANN_ASC_STL_SIMT_API asc_stl_lib_detail_no_inline unsigned int evaluate_sync(
     ResultPointer result, unsigned int thread_count)
 {
     auto& block_barrier = *reinterpret_cast<asc::barrier<asc::memory_scope::block>*>(&result[400]);
@@ -262,11 +279,7 @@ CANN_ASC_STL_SIMT_API CANN_ASC_STL_DETAIL_NO_INLINE unsigned int evaluate_sync(
         asc_syncthreads();
         block_barrier.wait(static_cast<asc::barrier_arrival_token&&>(block_token));
         if (threadIdx.x == 0) {
-            unsigned int sum = 0;
-            for (unsigned int index = 0; index < thread_count; ++index) {
-                sum += result[440 + index];
-            }
-            failures += sum != thread_count * (phase + 1) * (phase + 2) / 2;
+            failures += phase_sum(result, thread_count) != thread_count * (phase + 1) * (phase + 2) / 2;
         }
         auto device_token = device_barrier.arrive();
         asc_syncthreads();

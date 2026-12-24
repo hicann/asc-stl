@@ -35,9 +35,9 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T, class U>
-CANN_ASC_STL_DETAIL_CONCEPT different_from = !same_as<remove_cvref_t<T>, remove_cvref_t<U>>;
+asc_stl_lib_detail_concept different_from = !same_as<remove_cvref_t<T>, remove_cvref_t<U>>;
 template <class T, class U>
-CANN_ASC_STL_DETAIL_CONCEPT __different_from = different_from<T, U>;
+asc_stl_lib_detail_concept __different_from = different_from<T, U>;
 
 CANN_ASC_STL_END_NAMESPACE
 

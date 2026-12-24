@@ -18,7 +18,7 @@ __simd_callee__ vector_value<T> multiply_add(
     vector_value<T> a, vector_value<T> b, vector_value<T> c, vector_mask active) noexcept;
 
 template <class T>
-__aicore__ void multiply_add(asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span<ASC_SIMT_UBUF const T> a, asc::std::span<ASC_SIMT_UBUF const T> b) noexcept;
+__aicore__ void multiply_add(asc::std::span<asc_stl_lib_simt_ubuf T> dst, asc::std::span<asc_stl_lib_simt_ubuf const T> a, asc::std::span<asc_stl_lib_simt_ubuf const T> b) noexcept;
 ```
 
 ## Parameters
@@ -35,7 +35,7 @@ __aicore__ void multiply_add(asc::std::span<ASC_SIMT_UBUF T> dst, asc::std::span
 
 Return the vector register containing the result.
 
-The UB overload returns `void` and writes the equally sized output. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
+The UB overload returns `void` and writes the equally sized output. Define `asc_stl_lib_enable_device_assertions` to terminate execution on a violated precondition. Checks are off by default.
 
 ## Constraints
 
@@ -62,11 +62,11 @@ __simd_vf__ inline void process_tile(__ubuf__ float* output,
     unsigned n)
 {
     const auto active = asc::first_n_mask<float>(n);
-    const auto x = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(x_tile, n), 0, 1, active);
-    const auto y = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(y_tile, n), 0, 1, active);
-    const auto bias = asc::load_vector(asc::std::span<ASC_SIMT_UBUF const float>(bias_tile, n), 0, 1, active);
+    const auto x = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(x_tile, n), 0, 1, active);
+    const auto y = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(y_tile, n), 0, 1, active);
+    const auto bias = asc::load_vector(asc::std::span<asc_stl_lib_simt_ubuf const float>(bias_tile, n), 0, 1, active);
     const auto result = asc::multiply_add(x, y, bias, active);
-    asc::store_vector(asc::std::span<ASC_SIMT_UBUF float>(output, n), 0, 1, result, active);
+    asc::store_vector(asc::std::span<asc_stl_lib_simt_ubuf float>(output, n), 0, 1, result, active);
 }
 #endif
 ```

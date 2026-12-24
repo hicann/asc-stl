@@ -15,7 +15,7 @@ Header `<asc/numeric>`. Put `experimental/include` before `include` to select th
 ```cpp
 template <class T>
 __aicore__ void logical_and(
-    asc::std::span<ASC_SIMT_UBUF asc::std::uint8_t> dst, asc::std::span<ASC_SIMT_UBUF const T> x, asc::std::span<ASC_SIMT_UBUF const T> y, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+    asc::std::span<asc_stl_lib_simt_ubuf asc::std::uint8_t> dst, asc::std::span<asc_stl_lib_simt_ubuf const T> x, asc::std::span<asc_stl_lib_simt_ubuf const T> y, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## Parameters
@@ -29,7 +29,7 @@ __aicore__ void logical_and(
 
 ## Return value
 
-The UB overload returns `void` and writes the equally sized output. Define `ASC_ENABLE_DEVICE_ASSERTIONS` to terminate execution on a violated precondition. Checks are off by default.
+The UB overload returns `void` and writes the equally sized output. Define `asc_stl_lib_enable_device_assertions` to terminate execution on a violated precondition. Checks are off by default.
 
 ## Constraints
 

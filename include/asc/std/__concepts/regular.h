@@ -35,7 +35,7 @@
 CANN_ASC_STL_BEGIN_NAMESPACE
 
 template <class T>
-CANN_ASC_STL_DETAIL_CONCEPT regular = semiregular<T> && equality_comparable<T>;
+asc_stl_lib_detail_concept regular = semiregular<T> && equality_comparable<T>;
 
 CANN_ASC_STL_END_NAMESPACE
 

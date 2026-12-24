@@ -104,11 +104,11 @@ static_assert(asc::std::is_same_v<asc::vector_type_t<void, 4>, void> && !asc::ha
 static_assert(!asc::is_vector_type_v<asc::vector_value<float>> && asc::is_vector_value_v<asc::vector_value<float>>);
 static_assert(!asc::is_vector_type_v<asc::int4x2> && asc::is_packed_numeric_v<asc::int4x2>);
 
-#if (CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && !defined(__NPU_ARCH__)) || \
-    (CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510)
+#if (asc_stl_lib_detail_simd_compilation() && !defined(__NPU_ARCH__)) || \
+    (asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510)
 #define asc_stl_lib_experimental_test_vector_family(Prefix, Scalar) \
-    static_assert(vector_contract<Prefix##2, Scalar, 2>);          \
-    static_assert(vector_contract<Prefix##4, Scalar, 4>);          \
+    static_assert(vector_contract<Prefix##2, Scalar, 2>);           \
+    static_assert(vector_contract<Prefix##4, Scalar, 4>);           \
     static_assert(!asc::has_vector_type_v<Scalar, 1> && !asc::has_vector_type_v<Scalar, 3>)
 
 asc_stl_lib_experimental_test_vector_family(::char, asc::std::int8_t);
@@ -135,14 +135,14 @@ static_assert(asc::std::is_same_v<asc::vector_type_t<::half, 4>, void> && !asc::
 static_assert(!asc::has_vector_type_v<const ::half, 2>);
 #endif
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if asc_stl_lib_detail_device_compilation() && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
 static_assert(vector_contract<::bfloat16x2_t, ::bfloat16_t, 2, true>);
 static_assert(vector_contract<::hifloat8x2_t, ::hifloat8_t, 2, true>);
 static_assert(vector_contract<::float8_e4m3x2_t, ::float8_e4m3_t, 2, true>);
 static_assert(vector_contract<::float8_e5m2x2_t, ::float8_e5m2_t, 2, true>);
 static_assert(!asc::has_vector_type_v<::float8_e4m3_t, 4>);
 static_assert(!asc::is_bitwise_comparable_v<::int4> && asc::std::is_trivially_copyable_v<::int4>);
-#elif CANN_ASC_STL_DETAIL_SIMD_COMPILATION() && !defined(__NPU_ARCH__)
+#elif asc_stl_lib_detail_simd_compilation() && !defined(__NPU_ARCH__)
 static_assert(!asc::is_floating_point_v<::bfloat16_t> && !asc::is_vector_type_v<::bfloat16x2_t>);
 static_assert(!has_scalar_type<::bfloat16x2_t> && !asc::has_vector_type_v<::bfloat16_t, 2>);
 #endif

@@ -64,7 +64,7 @@ template <class _AlgPolicy = void, class _Tp, class _Up, enable_if_t<is_same_v<r
 CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __move_backward(_Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
-    CANN_ASC_STL_DETAIL_ASSERT(__n >= 0, "move_backward: invalid range");
+    asc_stl_lib_detail_assert(__n >= 0, "move_backward: invalid range");
     if (__n > 0) {
         if (::asc::std::__memmove_dispatch(__result - __n, __first, static_cast<size_t>(__n))) {
             return {__last, __result - __n};

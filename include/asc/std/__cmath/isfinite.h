@@ -37,16 +37,16 @@
 #include <asc/std/__type_traits/is_floating_point.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-// Inline definition of the CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() gate (the
+// Inline definition of the asc_stl_lib_detail_has_long_double() gate (the
 // config does not provide it): long double is host-only — AI-core compilation
 // does not support long double.
-#if !defined(CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE)
-#if !CANN_ASC_STL_DETAIL_DEVICE_COMPILATION() && !defined(ASC_DISABLE_LONG_DOUBLE_SUPPORT)
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 1
+#if !defined(asc_stl_lib_detail_has_long_double)
+#if !asc_stl_lib_detail_device_compilation() && !defined(asc_stl_lib_disable_long_double_support)
+#define asc_stl_lib_detail_has_long_double() 1
 #else
-#define CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE() 0
+#define asc_stl_lib_detail_has_long_double() 0
 #endif
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE
+#endif  // asc_stl_lib_detail_has_long_double
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -56,7 +56,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! semantics, constexpr and free of floating-point arithmetic on every
 //! compilation path, host and AI-core alike.
 template <class Tp>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool __isfinite_impl(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isfinite_impl(Tp x) noexcept
 {
     static_assert(is_floating_point_v<Tp>, "Only standard floating-point types are supported");
     return (::asc::std::__fp_get_storage(x) & __fp_exp_mask_of_v<Tp>) != __fp_exp_mask_of_v<Tp>;
@@ -64,28 +64,28 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool __isfinite_impl(Tp x) noe
 
 //! @brief Reports whether @p x is a finite value (zero, subnormal or normal —
 //! not NaN, not infinity).
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isfinite(float x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(float x) noexcept
 {
     return ::asc::std::__isfinite_impl(x);
 }
 
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isfinite(double x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(double x) noexcept
 {
     return ::asc::std::__isfinite_impl(x);
 }
 
-#if CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isfinite(long double x) noexcept
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(long double x) noexcept
 {
     return ::asc::std::__isfinite_impl(x);
 }
-#endif  // CANN_ASC_STL_DETAIL_HAS_LONG_DOUBLE()
+#endif  // asc_stl_lib_detail_has_long_double()
 
 //! @brief Extended floating point (half/bfloat16/fp8 family) isfinite:
 //! FP8 encodings are classified directly in their original format; other
 //! extended formats use the supported float conversion.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isfinite(Tp x) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(Tp x) noexcept
 {
     if constexpr (__fp_format_of_v<Tp> == __fp_format::__fp8_e4m3 || __fp_format_of_v<Tp> == __fp_format::__fp8_e5m2 ||
         __fp_format_of_v<Tp> == __fp_format::__fp8_e8m0) {
@@ -97,7 +97,7 @@ CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isfinite(Tp x) noexcept
 }
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-CANN_ASC_STL_NODISCARD CANN_ASC_STL_API constexpr bool isfinite(Tp) noexcept
+asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(Tp) noexcept
 {
     return true;
 }

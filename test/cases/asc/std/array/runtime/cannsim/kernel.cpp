@@ -101,7 +101,7 @@ namespace {
 using asc_stl_standard_runtime::test_data;
 using asc_stl_standard_runtime::test_group;
 
-CANN_ASC_STL_API CANN_ASC_STL_DETAIL_NO_INLINE int evaluate_algorithms(int seed)
+CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate_algorithms(int seed)
 {
     return (asc_stl_b013_test::evaluate_algorithms() != 0 ? 1 : 0) |
         (asc_stl_b020_test::evaluate_query_algorithms() != 0 ? 2 : 0) |

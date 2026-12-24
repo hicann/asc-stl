@@ -37,15 +37,15 @@
 // makes signature drift visible at compile time, the fallback keeps Host-only
 // translation units without an AscendCL installation parsable.
 #if defined(INC_EXTERNAL_ACL_ACL_RT_H_)
-#define CANN_ASC_STL_DETAIL_HAS_ACL_COPY_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_copy_runtime 1
 #elif defined(__has_include)
 #if __has_include(<acl/acl_rt.h>)
 #include <acl/acl_rt.h>
-#define CANN_ASC_STL_DETAIL_HAS_ACL_COPY_RUNTIME 1
+#define asc_stl_lib_detail_has_acl_copy_runtime 1
 #endif
 #endif
 
-#if !defined(CANN_ASC_STL_DETAIL_HAS_ACL_COPY_RUNTIME)
+#if !defined(asc_stl_lib_detail_has_acl_copy_runtime)
 extern "C" int aclrtMemcpyAsync(
     void* destination, __SIZE_TYPE__ destination_size, const void* source, __SIZE_TYPE__ bytes, int kind, void* stream);
 extern "C" int aclrtMemsetAsync(
@@ -77,7 +77,7 @@ CANN_ASC_STL_HOST_API execution_status copy_bytes_runtime(stream_ref stream, voi
     if (bytes == 0) {
         return execution_status{};
     }
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_COPY_RUNTIME)
+#if defined(asc_stl_lib_detail_has_acl_copy_runtime)
     const auto kind = static_cast<aclrtMemcpyKind>(static_cast<int>(direction));
 #else
     const int kind = static_cast<int>(direction);
@@ -114,8 +114,8 @@ CANN_ASC_STL_HOST_API execution_status fill_bytes(
 
 }  // namespace asc
 
-#if defined(CANN_ASC_STL_DETAIL_HAS_ACL_COPY_RUNTIME)
-#undef CANN_ASC_STL_DETAIL_HAS_ACL_COPY_RUNTIME
+#if defined(asc_stl_lib_detail_has_acl_copy_runtime)
+#undef asc_stl_lib_detail_has_acl_copy_runtime
 #endif
 
 #endif  // asc_stl_lib_guard_detail_algorithm_byte_operations_h

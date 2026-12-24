@@ -37,22 +37,22 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // to this one by the platform owners (dev tree is not edited here).
 namespace __asc_internal {
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 // Ranked-probe declval: no variadic catch-all, so both Host compilers and CCE
 // aicore parsing accept the detection. In device translation units the probe
 // declarations carry the host-device annotation, otherwise referencing them
 // from aicore code (complex<T>'s converting constructor is HD-ALL) would be
 // rejected or undefined by the CCE device parser.
 template <class T>
-CANN_ASC_STL_HOST_DEVICE T&& __asc_declval(int);
+asc_stl_lib_host_device T&& __asc_declval(int);
 template <class T>
-CANN_ASC_STL_HOST_DEVICE T __asc_declval(long);
+asc_stl_lib_host_device T __asc_declval(long);
 template <class T>
-CANN_ASC_STL_HOST_DEVICE decltype(__asc_internal::__asc_declval<T>(0)) __asc_declval() noexcept;
+asc_stl_lib_host_device decltype(__asc_internal::__asc_declval<T>(0)) __asc_declval() noexcept;
 
 // Accepts any implicitly convertible argument.
 template <class T>
-CANN_ASC_STL_HOST_DEVICE void __asc_accepts_implicit_conversion(T) noexcept;
+asc_stl_lib_host_device void __asc_accepts_implicit_conversion(T) noexcept;
 #else   // ^^^ device compilation ^^^ / vvv host compilation
 // Ranked-probe declval: no variadic catch-all, so both Host compilers and CCE
 // aicore parsing accept the detection.

@@ -39,7 +39,7 @@ endif()
 if(BUILD_TESTING)
     add_executable(experimental_iterator_checked ../host_iterator.cpp)
     target_compile_features(experimental_iterator_checked PRIVATE cxx_std_20)
-    target_compile_definitions(experimental_iterator_checked PRIVATE ASC_ENABLE_HOST_ASSERTIONS)
+    target_compile_definitions(experimental_iterator_checked PRIVATE asc_stl_lib_enable_host_assertions)
     target_include_directories(experimental_iterator_checked PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/../../include" "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
     add_test(NAME experimental.iterator.checked COMMAND experimental_iterator_checked)

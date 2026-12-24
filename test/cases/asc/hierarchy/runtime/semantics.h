@@ -24,13 +24,13 @@
 void launch_asc_stl_b016_cannsim(int*, aclrtStream);
 void launch_asc_stl_b016(int*, aclrtStream);
 
-#if CANN_ASC_STL_DETAIL_DEVICE_COMPILATION()
+#if asc_stl_lib_detail_device_compilation()
 namespace asc_stl_b016_runtime {
 template <class OutputPointer>
 CANN_ASC_STL_DEVICE_API void evaluate(OutputPointer output)
 {
     int failures = asc::block_count() == 0 || asc::block_index() >= asc::block_count();
-#if CANN_ASC_STL_DETAIL_SIMT_COMPILATION()
+#if asc_stl_lib_detail_simt_compilation()
     failures += asc::thread_count() == 0 || asc::thread_index() >= asc::thread_count();
     failures += asc::thread_extents_3d().count() != asc::thread_count();
     failures += asc::block_extents_3d().count() != asc::block_count();

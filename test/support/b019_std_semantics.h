@@ -35,7 +35,7 @@ CANN_ASC_STL_API int evaluate_std() noexcept
     static_assert(!asc::std::is_execution_policy_v<int>);
     static_assert(sizeof(asc::std::aligned_storage_t<7, 4>) == 8);
     static_assert(alignof(asc::std::aligned_storage_t<7, 4>) == 4);
-#if CANN_ASC_STL_DETAIL_HAS_CONCEPTS()
+#if asc_stl_lib_detail_has_concepts()
     static_assert(asc::std::indirectly_comparable<int*, int*, asc::std::ranges::equal_to>);
     static_assert(asc::std::permutable<int*>);
     static_assert(asc::std::mergeable<int*, int*, int*>);

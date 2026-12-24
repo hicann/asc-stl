@@ -14,7 +14,7 @@
 
 ```cpp
 template <class T, class Input, class Output>
-__aicore__ execution_status reduce_product(Output dst, Input src, unsigned axis, asc::std::span<ASC_SIMT_UBUF asc::std::byte>) noexcept;
+__aicore__ execution_status reduce_product(Output dst, Input src, unsigned axis, asc::std::span<asc_stl_lib_simt_ubuf asc::std::byte>) noexcept;
 ```
 
 ## 参数说明

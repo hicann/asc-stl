@@ -39,7 +39,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // Note what this header is not: there is no asc::std::sort(device_policy, ...)
 // overload set here - the device-policy entry points live in namespace
 // asc::parallel and exist only on __clang__ builds that define
-// CANN_ASC_STL_USE_SIMT_LAUNCH. Include-cost note: the <asc/algorithm> facade
+// asc_stl_lib_use_simt_launch. Include-cost note: the <asc/algorithm> facade
 // below transitively carries the whole parallel/runtime stack (__parallel
 // kernels, collectives, execution, memory, stream, launch); splitting a
 // lightweight frontend-declaration subset back out is a header-layering
