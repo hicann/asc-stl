@@ -45,7 +45,11 @@ def main() -> int:
     }
     with args.results.open(encoding="utf-8", newline="") as stream:
         results = list(csv.reader(stream))
-    observed_targets = {row[0] for row in results if len(row) == 5 and row[4] == "PASS"}
+    for line, row in enumerate(results, 1):
+        if len(row) != 5 or row[4] != "PASS":
+            LOGGER.error("Invalid or failed hardware result at line %d: %r", line, row)
+            return 1
+    observed_targets = {row[0] for row in results}
     missing = sorted(expected_targets - observed_targets)
     extra = sorted(observed_targets - expected_targets)
     bad_counts = {}
@@ -58,7 +62,7 @@ def main() -> int:
             for run_index in range(1, args.runs + 1)
         }
         observed_combinations = [
-            (row[1], row[2], row[3]) for row in results if row[0] == target and row[4] == "PASS"
+            (row[1], row[2], row[3]) for row in results if row[0] == target
         ]
         if set(observed_combinations) != expected_combinations or len(observed_combinations) != len(
             expected_combinations
