@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import logging
+import signal
 import subprocess
 import sys
 
@@ -29,8 +30,9 @@ LOGGER = logging.getLogger(__name__)
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     process = subprocess.run([sys.argv[1]], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
-    if process.returncode == 0:
-        raise RuntimeError("assert(false) returned normally")
+    if process.returncode != -signal.SIGABRT:
+        LOGGER.error("Expected SIGABRT, got return code %d", process.returncode)
+        return 1
     LOGGER.info(
         "PASS: assert(false) terminated with return code %d; text is unconstrained",
         process.returncode,
