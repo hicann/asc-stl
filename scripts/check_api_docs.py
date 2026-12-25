@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from urllib.parse import unquote
 
 from check_doc_writing import check_writing
 from api_docs_inventory import coverage_inventory, example_registry
@@ -81,7 +82,7 @@ def structure_errors(path: Path) -> list[str]:
         for target in LINK.findall(line):
             if "://" in target or target.startswith(("#", "mailto:")):
                 continue
-            destination = path.parent / target.split("#", 1)[0]
+            destination = path.parent / unquote(target.split("#", 1)[0])
             if not destination.exists():
                 errors.append(f"{path}:{index + 1}: missing relative link: {target}")
     if fenced:

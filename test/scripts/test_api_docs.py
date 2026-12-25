@@ -64,6 +64,13 @@ class DocumentationChecks(unittest.TestCase):
         self.page.write_text("| API | Value |\n| --- | --- |\n| only one |\n")
         self.assertTrue(DOCS.structure_errors(self.page))
 
+    def test_percent_encoded_relative_links(self):
+        (self.root / "a b#c.md").touch()
+        self.page.write_text("[page](a%20b%23c.md#section)\n[missing](lost%20file.md)\n")
+        errors = DOCS.structure_errors(self.page)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("missing relative link: lost%20file.md", errors[0])
+
     def test_missing_link_and_fence(self):
         self.page.write_text("[missing](lost.md)\n```cpp\nint value;\n")
         errors = DOCS.structure_errors(self.page)
