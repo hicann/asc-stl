@@ -49,8 +49,8 @@ int asc_stl_core_consumer_a()
     static_assert(asc::std::is_floating_point_v<const float>);
     static_assert(asc::std::is_function_v<void()>);
     static_assert(asc::std::is_pointer_v<int*>);
-    static_assert(asc::std::__is_referenceable<int>::value);
-    static_assert(!asc::std::__is_referenceable<void>::value);
+    static_assert(asc::std::__asc_is_referenceable<int>::value);
+    static_assert(!asc::std::__asc_is_referenceable<void>::value);
     static_assert(sizeof(asc::std::__make_nbit_int_t<32>) == 4);
     static_assert(asc::std::is_same_v<asc::std::__promote_t<int, float>, double>);
     static_assert(asc::std::is_same_v<asc::std::make_index_sequence<2>, asc::std::index_sequence<0, 1>>);

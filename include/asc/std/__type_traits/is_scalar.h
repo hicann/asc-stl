@@ -43,9 +43,6 @@ CANN_ASC_STL_BEGIN_NAMESPACE
     !asc_stl_lib_detail_compiler_cce
 
 template <class T>
-struct is_scalar : bool_constant<__is_scalar(T)> {};
-
-template <class T>
 inline constexpr bool is_scalar_v = __is_scalar(T);
 
 #else
@@ -54,10 +51,10 @@ template <class T>
 inline constexpr bool is_scalar_v =
     is_arithmetic_v<T> || is_member_pointer_v<T> || is_pointer_v<T> || is_null_pointer_v<T> || is_enum_v<T>;
 
-template <class T>
-struct is_scalar : bool_constant<is_scalar_v<T> > {};
-
 #endif
+
+template <class T>
+struct is_scalar : bool_constant<is_scalar_v<T>> {};
 
 CANN_ASC_STL_END_NAMESPACE
 

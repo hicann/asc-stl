@@ -208,11 +208,11 @@ static_assert(!asc::std::is_pointer_v<int[3]>);
 static_assert(asc::std::is_pointer<char*>::value);
 
 // __type_traits/is_referenceable.h
-static_assert(asc::std::__is_referenceable<int>::value);
-static_assert(asc::std::__is_referenceable<int&>::value);
-static_assert(asc::std::__is_referenceable<empty>::value);
-static_assert(asc::std::__is_referenceable<int(int)>::value);
-static_assert(!asc::std::__is_referenceable<void>::value);
+static_assert(asc::std::__asc_is_referenceable<int>::value);
+static_assert(asc::std::__asc_is_referenceable<int&>::value);
+static_assert(asc::std::__asc_is_referenceable<empty>::value);
+static_assert(asc::std::__asc_is_referenceable<int(int)>::value);
+static_assert(!asc::std::__asc_is_referenceable<void>::value);
 
 // __type_traits/is_signed_integer.h
 static_assert(asc::std::__is_signed_integer_v<signed char>);

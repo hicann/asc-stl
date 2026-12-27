@@ -38,14 +38,11 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 #if asc_stl_lib_detail_has_builtin(__is_signed) && !asc_stl_lib_detail_device_compilation()
 
 template <class T>
-struct is_signed : bool_constant<__is_signed(T)> {};
-
-template <class T>
 inline constexpr bool is_signed_v = __is_signed(T);
 
 #else
 
-template <class T, bool = is_integral_v<T> >
+template <class T, bool = is_integral_v<T>>
 inline constexpr bool __is_signed_helper_v = true;
 
 template <class T>
@@ -54,10 +51,10 @@ inline constexpr bool __is_signed_helper_v<T, true> = T(-1) < T(0);
 template <class T>
 inline constexpr bool is_signed_v = is_arithmetic_v<T> && __is_signed_helper_v<T>;
 
-template <class T>
-struct is_signed : bool_constant<is_signed_v<T> > {};
-
 #endif
+
+template <class T>
+struct is_signed : bool_constant<is_signed_v<T>> {};
 
 CANN_ASC_STL_END_NAMESPACE
 

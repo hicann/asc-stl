@@ -41,7 +41,7 @@ using add_rvalue_reference_t = __add_rvalue_reference(T);
 
 #else
 
-template <class T, bool = __is_referenceable<T>::value>
+template <class T, bool = __asc_is_referenceable<T>::value>
 struct __add_rvalue_reference_impl {
     using type = T;
 };

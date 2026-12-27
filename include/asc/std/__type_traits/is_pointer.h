@@ -32,20 +32,11 @@
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-// The __is_pointer keyword fast path is disabled under CCE: libstdc++
-// bits/cpp_type_traits.h declares a same-named template, and in the ASC
-// toolchain's auxiliary compilation pass (dav-c310-vec) that declaration
-// shadows the keyword, so __is_pointer(_Tp) parses as a call to the template
-// (triggered only when host headers such as <vector> are included first). The
-// fallback branch is semantically complete (_Tp* specialization plus
-// remove_cv), so CCE always takes it; on real clang the declaration never
-// affects keyword precedence, so the fast path is kept there. Define
-// asc_stl_lib_detail_use_is_pointer_fallback to force the fallback manually.
+// CCE uses the portable path because host headers can shadow the builtin.
+// Clang also misparses a direct builtin call in a base specifier after
+// libstdc++ declares std::__is_pointer. Form the base from is_pointer_v.
 #if asc_stl_lib_detail_has_builtin(__is_pointer) && !defined(asc_stl_lib_detail_use_is_pointer_fallback) && \
     !asc_stl_lib_detail_compiler_cce
-
-template <class T>
-struct is_pointer : bool_constant<__is_pointer(T)> {};
 
 template <class T>
 inline constexpr bool is_pointer_v = __is_pointer(T);
@@ -59,12 +50,12 @@ template <class T>
 inline constexpr bool __is_pointer_helper_v<T*> = true;
 
 template <class T>
-inline constexpr bool is_pointer_v = __is_pointer_helper_v<asc::std::remove_cv_t<T> >;
-
-template <class T>
-struct is_pointer : bool_constant<is_pointer_v<T> > {};
+inline constexpr bool is_pointer_v = __is_pointer_helper_v<asc::std::remove_cv_t<T>>;
 
 #endif
+
+template <class T>
+struct is_pointer : bool_constant<is_pointer_v<T>> {};
 
 CANN_ASC_STL_END_NAMESPACE
 

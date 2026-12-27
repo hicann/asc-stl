@@ -280,7 +280,7 @@ private:
     }
 
     template <class, class>
-    friend class __bounded_iter;
+    friend struct __bounded_iter;
     template <class, class>
     friend struct pointer_traits;
     _Iterator __current_;        // current iterator

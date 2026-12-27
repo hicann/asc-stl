@@ -57,9 +57,12 @@ struct __asc_is_referenceable
 #endif  // defined(asc_stl_lib_detail_builtin_is_referenceable) &&
         // !defined(asc_stl_lib_detail_use_is_referenceable_fallback)
 
-// Old name kept for compatibility with existing consumers.
+// Keep the legacy alias only where its spelling is available. Forcing the
+// fallback implementation does not make a Clang builtin an identifier.
+#if !defined(__clang__) || !defined(asc_stl_lib_detail_builtin_is_referenceable)
 template <class _Tp>
 using __is_referenceable = __asc_is_referenceable<_Tp>;
+#endif
 
 CANN_ASC_STL_END_NAMESPACE
 

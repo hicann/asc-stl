@@ -13,8 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// The fallback must also compile when the builtin spelling is a keyword.
+#define asc_stl_lib_detail_use_is_referenceable_fallback 1
 #include <asc/std/__type_traits/is_referenceable.h>
 #include "support/core_semantics.h"
+
+static_assert(!asc::std::__asc_is_referenceable<void() const>::value);
+#if !defined(asc_stl_lib_detail_builtin_is_referenceable)
+static_assert(asc::std::is_same_v<asc::std::__is_referenceable<int>, asc::std::__asc_is_referenceable<int>>);
+#endif
 
 int main()
 {

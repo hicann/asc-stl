@@ -121,12 +121,12 @@ inline constexpr bool is_swappable_with_v = __detail::__swappable_with<_Tp, _Up>
 template <class _Tp, class _Up>
 inline constexpr bool is_nothrow_swappable_with_v = __detail::__nothrow_swappable_with<_Tp, _Up>::value;
 namespace __detail {
-template <class _Tp, bool = __is_referenceable<_Tp>::value>
+template <class _Tp, bool = __asc_is_referenceable<_Tp>::value>
 inline constexpr bool __is_swappable_value_v = false;
 template <class _Tp>
 inline constexpr bool __is_swappable_value_v<_Tp, true> =
     is_swappable_with_v<add_lvalue_reference_t<_Tp>, add_lvalue_reference_t<_Tp>>;
-template <class _Tp, bool = __is_referenceable<_Tp>::value>
+template <class _Tp, bool = __asc_is_referenceable<_Tp>::value>
 inline constexpr bool __is_nothrow_swappable_value_v = false;
 template <class _Tp>
 inline constexpr bool __is_nothrow_swappable_value_v<_Tp, true> =

@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
-#include <asc/std/type_traits>
+// Include libstdc++ trait declarations before ASC's Clang builtin paths.
+#include <array>
+#include <asc/std/type_traits>  // NOLINT(build/include_order)
 
 #include <type_traits>
 
@@ -136,8 +138,18 @@ asc_stl_lib_test_check_trait(is_nothrow_swappable_with, int&, int&);
 asc_stl_lib_test_check_trait(is_nothrow_swappable_with, noncopyable&, noncopyable&);
 #undef asc_stl_lib_test_check_trait
 
+static_assert(ast::is_pointer<int* const>::value && !ast::is_pointer<int&>::value);
+static_assert(ast::is_scalar<int*>::value && !ast::is_scalar<std::array<int, 1>>::value);
+static_assert(ast::is_signed<float>::value && !ast::is_signed<unsigned>::value);
+
 static_assert(ast::is_swappable_with_v<int&, int&> && !ast::is_swappable_with_v<int&, const int&>);
 static_assert(ast::is_nothrow_swappable_with_v<int&, int&> && !ast::is_nothrow_swappable_with_v<int&, int>);
+// References can be formed to ordinary functions, but not to cv-qualified function types.
+using qualified_function = void() const;
+static_assert(ast::is_same_v<ast::add_lvalue_reference_t<void()>, void (&)()>);
+static_assert(ast::is_same_v<ast::add_lvalue_reference_t<qualified_function>, qualified_function>);
+static_assert(ast::is_same_v<ast::add_rvalue_reference_t<qualified_function>, qualified_function>);
+static_assert(!ast::is_swappable_v<qualified_function> && !ast::is_nothrow_swappable_v<qualified_function>);
 static_assert(ast::is_unbounded_array<unknown_bound>::value && !ast::is_unbounded_array<multi_rank>::value);
 static_assert(std::is_same_v<typename ast::invoke_result<callable, int>::type, int>);
 static_assert(std::is_same_v<typename ast::add_const<int>::type, const int>);
