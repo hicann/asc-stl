@@ -30,6 +30,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/__detail/execution_space.h>
 #include <asc/std/__floating_point/cast.h>
+#include <asc/std/__floating_point/storage.h>
 #include <asc/std/__cmath/backend.h>
 #include <asc/std/__cmath/isinf.h>
 #include <asc/std/__type_traits/enable_if.h>
@@ -106,13 +107,37 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tanh(
     float value) noexcept
 {
+#if asc_stl_lib_detail_simt_compilation()
+    const auto bits = ::asc::std::__fp_get_storage(value);
+    const auto magnitude = bits & 0x7fffffffU;
+    // |x - tanh(x)| <= |x|^3 / 3. Up to 2^-12 this rounds back to x in binary32.
+    // Test the representation before any arithmetic can flush a subnormal or lose -0.
+    if (magnitude <= 0x39800000U) {
+        return value;
+    }
+    if (magnitude < 0x3e800000U) {
+        // The native expression subtracts nearly equal terms near zero. On |x| < 1/4
+        // use the odd Taylor series through x^11 instead.
+        const float square = value * value;
+        float p = -1382.0F / 155925.0F;
+        p = 62.0F / 2835.0F + square * p;
+        p = -17.0F / 315.0F + square * p;
+        p = 2.0F / 15.0F + square * p;
+        p = -1.0F / 3.0F + square * p;
+        return value + (value * square) * p;
+    }
+    // Use the same native evaluation for both signs to preserve odd symmetry.
+    const float result = ::tanhf(::asc::std::__fp_from_storage<float>(magnitude));
+    return (bits & 0x80000000U) != 0 ? -result : result;
+#else
     return asc_stl_lib_detail_float_math_call(tanhf, __builtin_tanhf, (value));
+#endif
 }
 
 asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tanhf(
     float value) noexcept
 {
-    return asc_stl_lib_detail_float_math_call(tanhf, __builtin_tanhf, (value));
+    return ::asc::std::tanh(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>

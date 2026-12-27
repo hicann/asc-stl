@@ -41,6 +41,32 @@ static_assert(s::is_same_v<decltype(s::acos(1)), float>);
 
 constexpr unsigned case_count = 133;
 
+template <class Tanh>
+CANN_ASC_STL_API int check_tanh(Tanh evaluate, float one, unsigned offset)
+{
+    const float inf = s::bit_cast<float>(0x7f800000U + offset);
+    if (evaluate(-inf) != -one || evaluate(inf) != one)
+        return 1;
+    if (!s::isnan(evaluate(s::bit_cast<float>(0x7fc00001U + offset))))
+        return 2;
+    // Signed zeros, subnormal endpoints, the minimum normal and the 2^-12 crossover.
+    const unsigned inputs[] = {0U, 1U, 0x007fffffU, 0x00800000U, 0x397fffffU, 0x39800000U, 0x39800001U};
+    for (unsigned magnitude : inputs) {
+        const unsigned bits = magnitude + offset;
+        const unsigned negative = bits | 0x80000000U;
+        if (s::bit_cast<unsigned>(evaluate(s::bit_cast<float>(bits))) != bits ||
+            s::bit_cast<unsigned>(evaluate(s::bit_cast<float>(negative))) != negative)
+            return 3;
+    }
+    // Binary32 roundings of tanh(1/8), tanh(1/4) and tanh(1), from the real-valued formula.
+    if (!(s::fabs(evaluate(0.125F * one) - 0.12435300177F) <= 0x1p-26F) ||
+        !(s::fabs(evaluate(-0.25F * one) + 0.2449186624F) <= 0x1p-22F))
+        return 4;
+    if (!near(evaluate(one), 0.761594156F) || evaluate(-one) != -evaluate(one))
+        return 5;
+    return 0;
+}
+
 // A nonzero result identifies the first failing expectation within this case.
 CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check(unsigned which, float one)
 {
@@ -1063,24 +1089,10 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check(unsigned which, float on
                 return 3;
             return 0;
         }
-        case 127: {  // tanh
-            if (!(s::tanh(-inf) == -one))
-                return 1;
-            if (!(s::tanh(inf) == one))
-                return 2;
-            if (!(s::bit_cast<unsigned>(s::tanh(nz)) == 0x80000000U))
-                return 3;
-            return 0;
-        }
-        case 128: {  // tanhf
-            if (!(s::tanhf(-inf) == -one))
-                return 1;
-            if (!(s::tanhf(inf) == one))
-                return 2;
-            if (!(s::bit_cast<unsigned>(s::tanhf(nz)) == 0x80000000U))
-                return 3;
-            return 0;
-        }
+        case 127:  // tanh
+            return check_tanh([](float x) { return s::tanh(x); }, one, offset);
+        case 128:  // tanhf
+            return check_tanh([](float x) { return s::tanhf(x); }, one, offset);
         case 129: {  // tgamma
             if (!(near(s::tgamma(4 * one), 6.0F)))
                 return 1;

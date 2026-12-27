@@ -61,6 +61,8 @@ Available locations: Host, AI Core SIMT programming. The following constexpr app
 
 The return type is determined per prototype (`float`). Returns the hyperbolic tangent.
 
+For `float` inputs, pure SIMT preserves the sign of zero. Inputs with magnitude at most 2⁻¹², including subnormal values, are returned unchanged.
+
 ## Constraints
 
 - Provides the float overload and the standard *f aliases.

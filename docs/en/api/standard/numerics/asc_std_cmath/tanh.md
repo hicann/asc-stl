@@ -123,6 +123,8 @@ The unnamed default int template parameter is used for overload selection; the c
 
 The return type is determined per prototype (`float`, `Tp`, `double`, `long double`, `complex<T>`). Returns the hyperbolic tangent.
 
+For `float` inputs, pure SIMT preserves the sign of zero. Inputs with magnitude at most 2⁻¹², including subnormal values, are returned unchanged.
+
 ## Constraints
 
 - Whether an extended type can be instantiated depends on target type support; ordinary transcendental functions are computed in float and converted back to the original format, and the rules for integer rounding and adjacent values are given in the dedicated notes on this page.

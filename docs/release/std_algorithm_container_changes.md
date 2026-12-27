@@ -15,6 +15,7 @@
 - `optional` 和 `expected` 转换为布尔值类型时会区分空或错误状态与成功值零。未初始化的复制和移动在输入迭代器抛出异常时会回滚已完成的构造。
 - 动态长度的 `span` 转换为固定长度需要显式构造。使用自定义字符特征的 `basic_string_view` 作键时，请提供与判等一致的哈希函数。容器适配器要求元素类型与底层容器一致。
 - `atomic<bool>` 扩展的加减操作按布尔值写回。`byteswap` 对布尔和非整数类型不参与重载决议。锁和链表在类型自定义取址运算符时仍使用真实地址。
+- 纯 SIMT 下，`asc::std::tanh(float)` 和 `asc::std::tanhf` 现在保留负零和次正规数，并改善小幅值输入的精度。
 
 ## Changes (unreleased)
 
@@ -33,3 +34,4 @@
 - Converting `optional` and `expected` to wrappers of bool distinguishes empty or error states from a successful zero value. Uninitialized copy and move roll back constructed objects when input iterators throw.
 - Converting a dynamic `span` to a fixed extent requires explicit construction. Supply a matching hash for `basic_string_view` keys with custom character traits. Container adaptors require matching element types.
 - The arithmetic extensions of `atomic<bool>` store normalized boolean values. `byteswap` excludes boolean and non-integral types from overload resolution. Locks and lists use actual addresses even for types that overload the address-of operator.
+- In pure SIMT, `asc::std::tanh(float)` and `asc::std::tanhf` now preserve negative zero and subnormal values and improve accuracy near zero.
