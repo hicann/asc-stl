@@ -137,6 +137,9 @@ This prototype applies to `C++17+`, with availability in Host, AI Core SIMD prog
 
 - `[first, last)` must be a valid readable input range; starting from `result`, the same number of results must be writable.
 - Each output includes the input at the current position; when an initial value is present, `init` is merged first, and when absent, the reduction starts from the first input element.
+- Without an initial value, the standard requires the result of combining two input elements to be implicitly convertible to the input iterator's value type. With an initial value, the standard requires the results of `binary_op(init, init)`, `binary_op(init, *first)`, and `binary_op(*first, *first)` to be implicitly convertible to `T`.
+- With or without an initial value, default addition and custom operations prefer an lvalue accumulator. If that call is ill-formed or its result is not implicitly convertible to the accumulator type, ASC-STL tries an rvalue accumulator. As an existing extension, ASC-STL accepts operations that require an rvalue accumulator even when an initial value is supplied.
+- Overload resolution preserves the value category of `*first`. If dereferencing the iterator yields a proxy prvalue, the operation can take that proxy by value without copying or moving it.
 - The operation results must be assignable back to the accumulation type; custom operations must not modify the input range or invalidate iterators. In-place computation with `result == first` is allowed.
 
 ## Example

@@ -29,6 +29,7 @@
 #include <asc/std/compare>
 #include <asc/std/cwchar>
 #include <asc/std/exception>
+#include <asc/std/iterator>
 #include <asc/std/linalg>
 #include <asc/std/numeric>
 #include <asc/std/random>
@@ -220,11 +221,130 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_random()
     return failures;
 }
 
+struct scan_value {
+    int value;
+    CANN_ASC_STL_API constexpr scan_value operator+(const scan_value& other) &
+    {
+        return {value + other.value};
+    }
+};
+
+// Dereferencing constructs the by-value argument directly, without a copy or move.
+struct scan_proxy {
+    int value;
+    CANN_ASC_STL_API constexpr explicit scan_proxy(int n) : value(n)
+    {}
+    scan_proxy(const scan_proxy&) = delete;
+    scan_proxy(scan_proxy&&) = delete;
+    CANN_ASC_STL_API constexpr operator int() const
+    {
+        return value;
+    }
+};
+
+struct scan_iterator {
+    using iterator_category = asc::std::input_iterator_tag;
+    using value_type = int;
+    using difference_type = __PTRDIFF_TYPE__;
+    using pointer = void;
+    using reference = scan_proxy;
+    const int* current;
+
+    CANN_ASC_STL_API constexpr scan_proxy operator*() const
+    {
+        return scan_proxy(*current);
+    }
+    CANN_ASC_STL_API constexpr scan_iterator& operator++()
+    {
+        ++current;
+        return *this;
+    }
+    CANN_ASC_STL_API constexpr scan_iterator operator++(int)
+    {
+        auto old = *this;
+        ++*this;
+        return old;
+    }
+    CANN_ASC_STL_API constexpr bool operator==(scan_iterator other) const
+    {
+        return current == other.current;
+    }
+    CANN_ASC_STL_API constexpr bool operator!=(scan_iterator other) const
+    {
+        return !(*this == other);
+    }
+};
+
+struct scan_overloads {
+    template <class Input>
+    CANN_ASC_STL_API constexpr int operator()(int& sum, Input value) const
+    {
+        return sum + value;
+    }
+    template <class Input>
+    CANN_ASC_STL_API constexpr int operator()(int&& sum, Input value) const
+    {
+        return sum + value + 10;
+    }
+};
+
+template <class Iterator>
+CANN_ASC_STL_API constexpr bool check_scan_overloads(Iterator first, Iterator last)
+{
+    int out[] = {-1, -1, -1, -1};
+    if (asc::std::inclusive_scan(first, last, out, scan_overloads{}) != out + 3 || out[0] != 1 || out[1] != 3 ||
+        out[2] != 6 || out[3] != -1)
+        return false;
+    return asc::std::inclusive_scan(first, last, out, scan_overloads{}, 4) == out + 3 && out[0] == 5 && out[1] == 7 &&
+        out[2] == 10 && out[3] == -1;
+}
+
+CANN_ASC_STL_API constexpr bool check_scan_lvalues()
+{
+    scan_value items[] = {{1}, {2}, {3}};
+    if (asc::std::inclusive_scan(items, items + 3, items) != items + 3 || items[0].value != 1 || items[1].value != 3 ||
+        items[2].value != 6)
+        return false;
+
+    int values[] = {1, 2, 3};
+    int out[] = {-1, -1, -1, -1};
+    auto add = [](int& sum, int value) { return sum + value; };
+    if (asc::std::inclusive_scan(values, values, out, add, 4) != out || out[0] != -1 ||
+        asc::std::inclusive_scan(values, values + 3, out, add, 4) != out + 3 || out[0] != 5 || out[1] != 7 ||
+        out[2] != 10 || out[3] != -1)
+        return false;
+    return asc::std::inclusive_scan(values, values + 3, values, add) == values + 3 && values[0] == 1 &&
+        values[1] == 3 && values[2] == 6;
+}
+
+CANN_ASC_STL_API constexpr bool check_inclusive_scan()
+{
+    int values[] = {1, 2, 3};
+    if (!check_scan_lvalues() || !check_scan_overloads(values, values + 3) ||
+        !check_scan_overloads(scan_iterator{values}, scan_iterator{values + 3}))
+        return false;
+
+    int out[] = {-1, -1, -1, -1};
+    auto add_right = [](int&& sum, int value) { return sum + value; };
+    if (asc::std::inclusive_scan(values, values + 3, out, add_right, 4) != out + 3 || out[0] != 5 || out[1] != 7 ||
+        out[2] != 10 || out[3] != -1)
+        return false;
+
+    auto first = asc::std::make_move_iterator(values);
+    auto last = asc::std::make_move_iterator(values + 3);
+    auto add_rvalues = [](int&& sum, int&& value) { return sum + value; };
+    return asc::std::inclusive_scan(first, last, out, add_rvalues) == out + 3 && out[0] == 1 && out[1] == 3 &&
+        out[2] == 6 && out[3] == -1;
+}
+
+static_assert(check_inclusive_scan());
+
 CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_numeric()
 {
     int values[] = {1, 2, 3, 4};
     int partial[4]{};
     unsigned int failures = 0;
+    failures += !check_inclusive_scan();
     failures += asc::std::accumulate(values, values + 4, 0) != 10;
     asc::std::partial_sum(values, values + 4, partial);
     failures += partial[0] != 1 || partial[3] != 10;

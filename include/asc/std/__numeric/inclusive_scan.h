@@ -30,24 +30,34 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__functional/operations.h>
 #include <asc/std/__iterator/iterator_traits.h>
+#include <asc/std/__type_traits/is_valid_expansion.h>
+#include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/move.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
-template <class InputIterator, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(InputIterator first, InputIterator last, OutputIterator result)
+namespace __detail {
+
+// Test implicit conversion of the result without materializing a proxy returned by *first.
+template <class T>
+void __scan_accept_result(T);
+
+template <class T, class InputIterator, class BinaryOperation>
+using __scan_with_lvalue = decltype(__detail::__scan_accept_result<T>(
+    ::asc::std::declval<BinaryOperation&>()(::asc::std::declval<T&>(), *::asc::std::declval<InputIterator&>())));
+
+template <class T, class InputIterator, class BinaryOperation>
+CANN_ASC_STL_API constexpr void __inclusive_scan_step(T& acc, InputIterator& first, BinaryOperation& binary_op)
 {
-    if (first == last) {
-        return result;
+    if constexpr (_IsValidExpansion<__scan_with_lvalue, T, InputIterator, BinaryOperation>::value) {
+        acc = binary_op(acc, *first);
+    } else {
+        // Preserve calls that require an rvalue accumulator.
+        acc = binary_op(::asc::std::move(acc), *first);  // NOLINT(build/include_what_you_use)
     }
-    typename iterator_traits<InputIterator>::value_type partial = *first;
-    *result = partial;
-    for (++first, ++result; first != last; ++first, ++result) {
-        partial = ::asc::std::move(partial) + *first;  // NOLINT(build/include_what_you_use)
-        *result = partial;
-    }
-    return result;
 }
+
+}  // namespace __detail
 
 template <class InputIterator, class OutputIterator, class BinaryOperation>
 CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(
@@ -56,13 +66,20 @@ CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(
     if (first == last) {
         return result;
     }
-    typename iterator_traits<InputIterator>::value_type partial = *first;
+    using Value = typename iterator_traits<InputIterator>::value_type;
+    Value partial = *first;
     *result = partial;
     for (++first, ++result; first != last; ++first, ++result) {
-        partial = binary_op(::asc::std::move(partial), *first);
+        __detail::__inclusive_scan_step(partial, first, binary_op);
         *result = partial;
     }
     return result;
+}
+
+template <class InputIterator, class OutputIterator>
+CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(InputIterator first, InputIterator last, OutputIterator result)
+{
+    return ::asc::std::inclusive_scan(first, last, result, ::asc::std::plus<>());
 }
 
 template <class InputIterator, class OutputIterator, class T, class BinaryOperation>
@@ -70,7 +87,7 @@ CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(
     InputIterator first, InputIterator last, OutputIterator result, BinaryOperation binary_op, T init)
 {
     for (; first != last; ++first, ++result) {
-        init = binary_op(::asc::std::move(init), *first);  // NOLINT(build/include_what_you_use)
+        __detail::__inclusive_scan_step(init, first, binary_op);
         *result = init;
     }
     return result;

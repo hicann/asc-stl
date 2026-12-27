@@ -8838,6 +8838,8 @@
         "asc/__detail/attributes.h",
         "asc/std/__functional/operations.h",
         "asc/std/__iterator/iterator_traits.h",
+        "asc/std/__type_traits/is_valid_expansion.h",
+        "asc/std/__utility/declval.h",
         "asc/std/__utility/move.h"
       ],
       "applicability": {
