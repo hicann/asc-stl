@@ -27,6 +27,8 @@
 #pragma system_header
 #endif
 
+#include <asc/std/__bit/bit_cast.h>
+#include <asc/std/__bit/countl.h>
 #include <asc/std/__cmath/abs.h>
 #include <asc/std/__cmath/copysign.h>
 #include <asc/std/__cmath/error_functions.h>
@@ -51,6 +53,14 @@
 #include <asc/std/__cmath/rounding_functions.h>
 #include <asc/std/__cmath/signbit.h>
 #include <asc/std/__cmath/trigonometric_functions.h>
+#include <asc/std/__floating_point/cast.h>
+#include <asc/std/__type_traits/conditional.h>
+#include <asc/std/__type_traits/enable_if.h>
+#include <asc/std/__type_traits/is_extended_arithmetic.h>
+#include <asc/std/__type_traits/is_integral.h>
+#include <asc/std/__type_traits/is_same.h>
+#include <asc/std/__type_traits/promote.h>
+#include <asc/std/cstdint>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
 
@@ -123,6 +133,126 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool islessgreater(float x, flo
 asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool isunordered(float x, float y) noexcept
 {
     return __builtin_isunordered(x, y);
+}
+
+namespace __detail {
+
+enum class __fp_order { less, equal, greater, unordered };
+
+#if asc_stl_lib_detail_simt_compilation()
+// AI Core can transport a binary64 value. Form the promoted encoding without
+// emitting floating-point widening, integer-to-double conversion or FP64 arithmetic.
+CANN_ASC_STL_HOST_SIMT_API uint64_t __relation_magnitude(uint64_t value, int scale) noexcept
+{
+    if (value == 0) {
+        return 0;
+    }
+    const int leading = ::asc::std::countl_zero(value);
+    const uint64_t normalized = value << leading;
+    // Exactly 53 significant bits remain after dropping 11 bits. Round ties to
+    // even, adding the hidden bit to the exponent so a rounding carry is kept.
+    const uint64_t significand = normalized >> 11;
+    const auto remainder = normalized & 0x7ffU;
+    const bool round_up = remainder > 0x400U || (remainder == 0x400U && (significand & 1U));
+    return (static_cast<uint64_t>(1022 + 63 - leading + scale) << 52) + significand + round_up;
+}
+
+template <class T>
+CANN_ASC_STL_HOST_SIMT_API uint64_t __relation_bits(T value) noexcept
+{
+    if constexpr (is_integral_v<T>) {
+        static_assert(sizeof(T) <= sizeof(uint64_t), "SIMT comparisons require at most 64-bit integers");
+        const auto bits = static_cast<uint64_t>(value);
+        const bool negative = value < 0;
+        const auto magnitude = negative ? uint64_t{0} - bits : bits;
+        return (static_cast<uint64_t>(negative) << 63) | __relation_magnitude(magnitude, 0);
+    } else if constexpr (is_same_v<T, double>) {
+        return ::asc::std::bit_cast<uint64_t>(value);
+    } else {
+        static_assert(!is_same_v<T, long double>, "long double comparisons require Host compilation");
+        const auto bits = ::asc::std::bit_cast<uint32_t>(::asc::std::__fp_cast<float>(value));
+        const auto sign = static_cast<uint64_t>(bits >> 31) << 63;
+        const unsigned exponent = (bits >> 23) & 0xffU;
+        const unsigned fraction = bits & 0x7fffffU;
+        if (exponent == 0) {
+            return sign | __relation_magnitude(fraction, -149);
+        }
+        const uint64_t biased = exponent == 0xffU ? 0x7ffU : exponent + (1023 - 127);
+        return sign | (biased << 52) | (static_cast<uint64_t>(fraction) << 29);
+    }
+}
+#endif  // asc_stl_lib_detail_simt_compilation()
+
+template <class X, class Y>
+CANN_ASC_STL_HOST_SIMT_API __fp_order __relation(X x, Y y) noexcept
+{
+#if asc_stl_lib_detail_simt_compilation()
+    constexpr uint64_t sign = uint64_t{1} << 63;
+    constexpr uint64_t infinity = 0x7ff0000000000000ULL;
+    const auto lhs = __relation_bits(x);
+    const auto rhs = __relation_bits(y);
+    if ((lhs & ~sign) > infinity || (rhs & ~sign) > infinity) {
+        return __fp_order::unordered;
+    }
+    // Collapse both zeros and reverse the magnitude order for negative values.
+    const auto a = (lhs & sign) ? uint64_t{0} - lhs : lhs | sign;
+    const auto b = (rhs & sign) ? uint64_t{0} - rhs : rhs | sign;
+#else
+    using common = __promote_t<conditional_t<is_integral_v<X>, double, X>, conditional_t<is_integral_v<Y>, double, Y> >;
+    const auto a = static_cast<common>(x);
+    const auto b = static_cast<common>(y);
+    if (__builtin_isunordered(a, b)) {
+        return __fp_order::unordered;
+    }
+#endif
+    if (a == b) {
+        return __fp_order::equal;
+    }
+    return a < b ? __fp_order::less : __fp_order::greater;
+}
+
+}  // namespace __detail
+
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool isgreater(X x, Y y) noexcept
+{
+    const auto order = __detail::__relation(x, y);
+    return order == __detail::__fp_order::greater;
+}
+
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool isgreaterequal(X x, Y y) noexcept
+{
+    const auto order = __detail::__relation(x, y);
+    return order == __detail::__fp_order::greater || order == __detail::__fp_order::equal;
+}
+
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool isless(X x, Y y) noexcept
+{
+    const auto order = __detail::__relation(x, y);
+    return order == __detail::__fp_order::less;
+}
+
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool islessequal(X x, Y y) noexcept
+{
+    const auto order = __detail::__relation(x, y);
+    return order == __detail::__fp_order::less || order == __detail::__fp_order::equal;
+}
+
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool islessgreater(X x, Y y) noexcept
+{
+    const auto order = __detail::__relation(x, y);
+    return order == __detail::__fp_order::less || order == __detail::__fp_order::greater;
+}
+
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API bool isunordered(X x, Y y) noexcept
+{
+    const auto order = __detail::__relation(x, y);
+    return order == __detail::__fp_order::unordered;
 }
 
 CANN_ASC_STL_END_NAMESPACE

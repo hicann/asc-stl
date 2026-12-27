@@ -24,6 +24,8 @@
 #include <limits>
 #include <type_traits>
 
+#include "relation_checks.h"
+
 namespace {
 
 namespace ast = asc::std;
@@ -46,8 +48,25 @@ static_assert(std::is_same_v<ast::double_t, ::double_t>);
 static_assert(FP_LLOGB0 == std::numeric_limits<long>::min() || FP_LLOGB0 == std::numeric_limits<long>::max());
 static_assert(FP_LLOGBNAN == std::numeric_limits<long>::min() || FP_LLOGBNAN == std::numeric_limits<long>::max());
 
+template <class T, class = void>
+inline constexpr bool accepts_relation = false;
+
+template <class T>
+inline constexpr bool accepts_relation<T, std::void_t<decltype(ast::isless(T{}, 1.0))>> = true;
+
+static_assert(!accepts_relation<int*>);
+static_assert(std::is_same_v<decltype(ast::isless(1.0F, 1.0)), bool>);
+static_assert(noexcept(ast::isgreaterequal(1, 1.0)));
+static_assert(std::is_same_v<decltype(static_cast<bool (*)(float, float) noexcept>(ast::isgreater)),
+    bool (*)(float, float) noexcept>);
+
 bool check_classification()
 {
+    const auto next = std::nextafter(1.0L, 2.0L);
+    if (!asc_stl_test_cmath::check_relations(1U) || asc_stl_test_cmath::relation_mask(1.0, next) != 28 ||
+        asc_stl_test_cmath::relation_mask(next, 1.0) != 19) {
+        return false;
+    }
     const float infinity = INFINITY;
     const float nan = std::numeric_limits<float>::quiet_NaN();
     const float values[] = {

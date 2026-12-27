@@ -21,6 +21,7 @@
 #include <asc/std/bit>
 
 #include "binary64_checks.h"
+#include "relation_checks.h"
 #include "scalar_boundaries.h"
 
 namespace asc_stl_test_cmath {
@@ -392,6 +393,8 @@ CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, 
     if (!extended_math<bfloat16_t>(0x3f80U, 0x4000U, seed, results))
         return 14;
 #endif
+    if (!check_relations(static_cast<unsigned>(seed - 6)))
+        return 25;
     return check_binary64(seed) ? 0 : 24;
 }
 CANN_ASC_STL_API int check(int seed, void* workspace)

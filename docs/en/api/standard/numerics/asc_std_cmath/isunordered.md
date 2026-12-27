@@ -48,14 +48,34 @@ namespace asc::std {
 
 Available locations: Host, AI Core SIMT programming.
 
+### Prototype 2
+
+```cpp
+namespace asc::std {
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+[[nodiscard]] bool isunordered(X x, Y y) noexcept;
+}
+```
+
+Available locations: Host, AI Core SIMT programming. Only Host supports `long double`.
+
 ## Parameters
+
+**Template Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `X` | Arithmetic type of the left operand. |
+| `Y` | Arithmetic type of the right operand. It may differ from `X`. |
+
+The unnamed default template parameter selects the overload automatically.
 
 **Function Parameters**
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| `x` | Input | Left operand of the x-versus-y unordered comparison (dimensionless); the result is true and no floating-point exception is raised when either operand is NaN. |
-| `y` | Input | Right operand of the x-versus-y unordered comparison (dimensionless). |
+| `x` | Input | Left operand. |
+| `y` | Input | Right operand. |
 
 ## Return Value
 
@@ -63,7 +83,9 @@ The return type is determined per prototype (`bool`). Returns true when at least
 
 ## Constraints
 
-- Provides float function overloads, evaluation type aliases, comparison functions, nanf, and classification macros.
+- Two `float` arguments still select prototype 1. Prototype 2 compares at the common floating-point precision. Integers participate as `double`. On Host, a `long double` operand retains its wider precision.
+- Pure SIMT accepts `float`, `double` and integers up to 64 bits. Available low-precision floating-point types convert to `float` first. Integer promotion rounds to nearest with ties to even.
+- Positive and negative zero compare equal.
 
 ## Example
 

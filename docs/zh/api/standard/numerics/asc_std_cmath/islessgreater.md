@@ -48,14 +48,34 @@ namespace asc::std {
 
 可用位置：Host、AI Core SIMT编程。
 
+### 原型2
+
+```cpp
+namespace asc::std {
+template <class X, class Y, enable_if_t<__is_extended_arithmetic_v<X> && __is_extended_arithmetic_v<Y>, int> = 0>
+[[nodiscard]] bool islessgreater(X x, Y y) noexcept;
+}
+```
+
+可用位置：Host、AI Core SIMT编程。`long double` 仅适用于 Host。
+
 ## 参数说明
+
+**模板参数**
+
+| 参数名 | 描述 |
+| --- | --- |
+| `X` | 左操作数的算术类型。 |
+| `Y` | 右操作数的算术类型，可以与 `X` 不同。 |
+
+未命名的默认模板参数用于重载选择，调用方无需提供。
 
 **函数参数**
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| `x` | 输入 | 参与x < y或x > y比较的左操作数（无量纲）；任一操作数为NaN时结果为false且不触发浮点异常。 |
-| `y` | 输入 | 参与x < y或x > y比较的右操作数（无量纲）。 |
+| `x` | 输入 | 左操作数。 |
+| `y` | 输入 | 右操作数。 |
 
 ## 返回值说明
 
@@ -63,7 +83,9 @@ namespace asc::std {
 
 ## 约束说明
 
-- 提供float函数重载、求值类型别名、比较函数、nanf和分类宏。
+- 两个 `float` 仍使用原型1。原型2按共同浮点精度比较，整数按 `double` 参与类型提升。若有 `long double` 输入，Host 按相应的宽精度比较。
+- 纯 SIMT 可比较 `float`、`double` 和不超过64位的整数。可用的低精度浮点类型先转换为 `float`。整数转换按最邻近舍入，正好居中时取偶数。
+- 正零和负零相等。
 
 ## 调用示例
 

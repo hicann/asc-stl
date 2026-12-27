@@ -18,6 +18,7 @@
 - 动态长度的 `span` 转换为固定长度需要显式构造。使用自定义字符特征的 `basic_string_view` 作键时，请提供与判等一致的哈希函数。容器适配器要求元素类型与底层容器一致。
 - `atomic<bool>` 扩展的加减操作按布尔值写回。`byteswap` 对布尔和非整数类型不参与重载决议。锁和链表在类型自定义取址运算符时仍使用真实地址。
 - 纯 SIMT 下，`asc::std::tanh(float)` 和 `asc::std::tanhf` 现在保留负零和次正规数，并改善小幅值输入的精度。
+- `<asc/std/cmath>` 的 `isgreater`、`isgreaterequal`、`isless`、`islessequal`、`islessgreater` 和 `isunordered` 在 Host 和纯 SIMT 下按共同精度比较。相近的双精度值不再因提前转为单精度而被判为相等。
 
 ## Changes (unreleased)
 
@@ -39,3 +40,4 @@
 - Converting a dynamic `span` to a fixed extent requires explicit construction. Supply a matching hash for `basic_string_view` keys with custom character traits. Container adaptors require matching element types.
 - The arithmetic extensions of `atomic<bool>` store normalized boolean values. `byteswap` excludes boolean and non-integral types from overload resolution. Locks and lists use actual addresses even for types that overload the address-of operator.
 - In pure SIMT, `asc::std::tanh(float)` and `asc::std::tanhf` now preserve negative zero and subnormal values and improve accuracy near zero.
+- In `<asc/std/cmath>`, `isgreater`, `isgreaterequal`, `isless`, `islessequal`, `islessgreater` and `isunordered` now compare at the common precision on Host and in pure SIMT. This keeps nearby double values distinct.

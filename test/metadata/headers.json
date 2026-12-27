@@ -13583,6 +13583,8 @@
       ],
       "dependencies": [
         "asc/__config",
+        "asc/std/__bit/bit_cast.h",
+        "asc/std/__bit/countl.h",
         "asc/std/__cmath/abs.h",
         "asc/std/__cmath/copysign.h",
         "asc/std/__cmath/error_functions.h",
@@ -13606,7 +13608,15 @@
         "asc/std/__cmath/roots.h",
         "asc/std/__cmath/rounding_functions.h",
         "asc/std/__cmath/signbit.h",
-        "asc/std/__cmath/trigonometric_functions.h"
+        "asc/std/__cmath/trigonometric_functions.h",
+        "asc/std/__floating_point/cast.h",
+        "asc/std/__type_traits/conditional.h",
+        "asc/std/__type_traits/enable_if.h",
+        "asc/std/__type_traits/is_extended_arithmetic.h",
+        "asc/std/__type_traits/is_integral.h",
+        "asc/std/__type_traits/is_same.h",
+        "asc/std/__type_traits/promote.h",
+        "asc/std/cstdint"
       ],
       "applicability": {
         "host_header": true,
