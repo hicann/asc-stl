@@ -28,7 +28,7 @@
 
 Header: `<asc/std/variant>`.
 
-`asc::std::visit` invokes the visitor with the active alternative and returns the result.
+`asc::std::visit` invokes the visitor with the active alternatives and returns the result. With no `variant` arguments, it calls the visitor once with no arguments.
 
 Standard semantics reference: [cppreference `variant`](https://en.cppreference.com/w/cpp/header/variant).
 
@@ -61,6 +61,13 @@ constexpr auto visit(Visitor&& visitor, First&& first, Second&& second, Rest&&..
 namespace asc::std {
 template<class Result, class Visitor, class... Variants>
 constexpr Result visit(Visitor&& visitor, Variants&&... variants);
+}
+```
+
+```cpp
+namespace asc::std {
+template<class Visitor>
+constexpr invoke_result_t<Visitor> visit(Visitor&& visitor);
 }
 ```
 
@@ -114,15 +121,48 @@ constexpr Result visit(Visitor&& visitor, Variants&&... variants);
 | `visitor` | Input | The visitor invoked with the combination of each variant's active alternative. |
 | `first`, `second`, `rest...` | Input | The three or more variants being visited. |
 
+### Parameters of Prototype 4
+
+**Template Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `Result` | The requested return type. C++20 introduced this overload. ASC-STL also provides it in C++17. |
+| `Visitor` | The visitor's callable type. |
+| `Variants...` | Zero or more variant types to visit. |
+
+**Function Parameters**
+
+| Parameter | Input/Output | Description |
+| --- | --- | --- |
+| `visitor` | Input | The visitor that receives each active alternative. |
+| `variants...` | Input | Zero or more variants to visit. |
+
+### Parameters of Prototype 5
+
+**Template Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `Visitor` | The type of a visitor callable with no arguments. |
+
+**Function Parameters**
+
+| Parameter | Input/Output | Description |
+| --- | --- | --- |
+| `visitor` | Input | The visitor invoked with no arguments. |
+
 ## Return Value
 
-The default overload forwards the visitor and alternatives with their original value categories and returns the common type of the invocation results. `visit<Result>` converts each invocation result directly to `Result`. A `void` result discards the value.
+With no `variant` arguments, `visit(visitor)` preserves the type and value category of the result, including references and `void`. `visit<Result>(visitor)` implicitly converts the result to `Result` or discards it if `Result` is `void`.
+
+With one or more `variant` arguments, the default overload forwards the visitor and alternatives with their original value categories and returns the common type of the invocation results. `visit<Result>` converts each invocation result directly to `Result`. A `void` result discards the value.
 
 ## Constraints
 
 - Before the call, every `variant` being visited must have an active alternative; check `valueless_by_exception()` first, and an object with no active alternative must not be visited.
 
-- Supply at least one `variant`. The visitor must handle all combinations of alternatives. The default overload requires a common result type. For a reference `Result`, every invocation must return a reference whose referent pointer converts implicitly to a pointer to the target type. Keep the referred object alive while using the result.
+- With no `variant` arguments, the visitor must be callable with no arguments. Otherwise it must handle all combinations of alternatives. The default overload requires a common result type. For a reference `Result`, every invocation must return a reference whose referent pointer converts implicitly to a pointer to the target type. Keep the referred object alive while using the result.
 
 - Alternative types on the device side and the selected construction, assignment, and swap operations must not throw.
 

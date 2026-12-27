@@ -134,6 +134,12 @@ CANN_ASC_STL_API constexpr Result __visit_n(Visitor&& visitor, Variant&& value, 
     }
 }
 
+// Reserve visit<R>(visitor) for the explicit-result overload even when R is the visitor type.
+template <class... Explicit, class Visitor, enable_if_t<sizeof...(Explicit) == 0, int> = 0>
+CANN_ASC_STL_API constexpr invoke_result_t<Visitor> visit(Visitor&& visitor)
+{
+    return ::asc::std::invoke(::asc::std::forward<Visitor>(visitor));
+}
 template <class Visitor, class Variant>
 CANN_ASC_STL_API constexpr decltype(auto) visit(Visitor&& visitor, Variant&& value)
 {
@@ -160,10 +166,14 @@ CANN_ASC_STL_API constexpr auto visit(Visitor&& visitor, First&& first, Second&&
 template <class Result, class Visitor, class... Variants>
 CANN_ASC_STL_API constexpr Result visit(Visitor&& visitor, Variants&&... variants)
 {
-    ::asc::std::__visit_check_valueless(variants...);
-    return ::asc::std::__visit_n<Result, 0>(
-        ::asc::std::forward<Visitor>(visitor),        // NOLINT(build/include_what_you_use)
-        ::asc::std::forward<Variants>(variants)...);  // NOLINT(build/include_what_you_use)
+    if constexpr (sizeof...(Variants) == 0) {
+        return ::asc::std::invoke_r<Result>(::asc::std::forward<Visitor>(visitor));
+    } else {
+        ::asc::std::__visit_check_valueless(variants...);
+        return ::asc::std::__visit_n<Result, 0>(
+            ::asc::std::forward<Visitor>(visitor),        // NOLINT(build/include_what_you_use)
+            ::asc::std::forward<Variants>(variants)...);  // NOLINT(build/include_what_you_use)
+    }
 }
 
 CANN_ASC_STL_END_NAMESPACE

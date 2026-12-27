@@ -103,9 +103,44 @@ struct point {
     }
 };
 
+struct nullary_visitor {
+    int& target;
+    CANN_ASC_STL_API constexpr int& operator()() & noexcept
+    {
+        return target;
+    }
+    CANN_ASC_STL_API constexpr int operator()() && noexcept
+    {
+        return ++target;
+    }
+    friend void invoke(nullary_visitor&) = delete;
+};
+
+CANN_ASC_STL_API constexpr bool check_nullary(int seed)
+{
+    namespace s = asc::std;
+    int value = 0;
+    nullary_visitor visitor{value};
+    static_assert(s::is_same_v<decltype(s::visit(visitor)), int&>);
+    static_assert(s::is_same_v<decltype(s::visit<void>(visitor)), void>);
+    static_assert(s::is_same_v<decltype(s::visit<long>(visitor)), long>);
+    s::visit(visitor) = seed;
+    if (&s::visit<const int&>(visitor) != &value || value != seed)
+        return false;
+    value = 0;
+    if (s::visit<long>(nullary_visitor{value}) != 1)
+        return false;
+    s::visit<void>(nullary_visitor{value});
+    return s::visit(nullary_visitor{value}) == 3;
+}
+
+static_assert(check_nullary(7));
+
 CANN_ASC_STL_API bool check_dispatch(int seed)
 {
     namespace s = asc::std;
+    if (!check_nullary(seed))
+        return false;
     const s::variant<int> v(seed + 256);
     qualified_visitor visitor;
     if (s::visit(visitor, v) != seed + 256 || s::visit(visitor, v, v) != 2 * (seed + 256) ||

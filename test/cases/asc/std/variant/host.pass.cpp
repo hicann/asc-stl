@@ -14,12 +14,23 @@
  * limitations under the License.
  */
 
+#include <asc/std/variant>
 #include <initializer_list>
+#include <type_traits>
 #include <utility>
 
 #include "../../../../support/w09_w10_semantics.h"
 
 namespace {
+
+struct self_visitor {
+    const self_visitor& operator()() const&;
+    self_visitor&& operator()() &&;
+};
+
+static_assert(std::is_same_v<decltype(asc::std::visit(self_visitor{})), self_visitor&&>);
+static_assert(std::is_same_v<decltype(asc::std::visit(std::declval<const self_visitor&>())), const self_visitor&>);
+static_assert(std::is_same_v<decltype(asc::std::visit<self_visitor>(self_visitor{})), self_visitor>);
 
 struct construction_failure {};
 
