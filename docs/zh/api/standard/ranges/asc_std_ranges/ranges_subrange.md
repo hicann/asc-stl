@@ -47,6 +47,7 @@ class subrange;
 
 ## 约束说明
 
+- 在提供标准库的纯 Host 编译环境中，支持结构化绑定。两个绑定名依次取得迭代器和哨兵的值。递增绑定的迭代器不会移动子区间的起点。分解左值或常量子区间时，迭代器须可复制。
 - Iter须满足input_or_output_iterator，Sent须满足sentinel_for<Sent, Iter>。
 - 当Sent和Iter满足sized_sentinel_for时，Kind必须为sized；否则可选择有保存数量的sized形式或unsized形式。
 - 默认Sent=Iter，默认Kind根据sized_sentinel_for计算；C++17和C++20当前共享此选择。

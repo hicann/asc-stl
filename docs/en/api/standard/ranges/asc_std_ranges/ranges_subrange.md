@@ -47,6 +47,7 @@ class subrange;
 
 ## Constraints
 
+- In host-only builds with a standard library, ASC-STL supports structured bindings. The two names receive the iterator and sentinel by value. Advancing the bound iterator leaves the start of the subrange unchanged. Decomposing an lvalue or const subrange requires a copyable iterator.
 - Iter must satisfy input_or_output_iterator, and Sent must satisfy sentinel_for<Sent, Iter>.
 - When Sent and Iter satisfy sized_sentinel_for, Kind must be sized; otherwise either the sized form storing the count or the unsized form can be selected.
 - The default is Sent=Iter, and the default Kind is computed from sized_sentinel_for; C++17 and C++20 currently share this choice.

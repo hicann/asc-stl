@@ -42,6 +42,7 @@ template<class T> class complex;
 
 ## Constraints
 
+- In host-only builds with a standard library, ASC-STL supports structured bindings for `complex<float>`. The names refer to the real and imaginary parts, in that order. Non-const reference bindings allow writes to the original components.
 - Only the float or `complex<float>` operations declared on this page are provided.
 - Interface availability depends on the corresponding float math capability.
 

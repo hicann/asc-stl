@@ -20,6 +20,7 @@
 - `atomic<bool>` 扩展的加减操作按布尔值写回。`byteswap` 对布尔和非整数类型不参与重载决议。锁和链表在类型自定义取址运算符时仍使用真实地址。
 - 纯 SIMT 下，`asc::std::tanh(float)` 和 `asc::std::tanhf` 现在保留负零和次正规数，并改善小幅值输入的精度。
 - `<asc/std/cmath>` 的 `isgreater`、`isgreaterequal`、`isless`、`islessequal`、`islessgreater` 和 `isunordered` 在 Host 和纯 SIMT 下按共同精度比较。相近的双精度值不再因提前转为单精度而被判为相等。
+- 纯 Host 编译支持分解 `asc::std::array`、`asc::std::ranges::subrange` 和 `asc::std::complex<float>`。数组按元素分解，原来用单个绑定名取得内部数组的代码应改为直接访问 `elements`。
 
 ## Changes (unreleased)
 
@@ -43,3 +44,4 @@
 - The arithmetic extensions of `atomic<bool>` store normalized boolean values. `byteswap` excludes boolean and non-integral types from overload resolution. Locks and lists use actual addresses even for types that overload the address-of operator.
 - In pure SIMT, `asc::std::tanh(float)` and `asc::std::tanhf` now preserve negative zero and subnormal values and improve accuracy near zero.
 - In `<asc/std/cmath>`, `isgreater`, `isgreaterequal`, `isless`, `islessequal`, `islessgreater` and `isunordered` now compare at the common precision on Host and in pure SIMT. This keeps nearby double values distinct.
+- Hosted C++ builds support structured bindings for `asc::std::array`, `asc::std::ranges::subrange` and `asc::std::complex<float>`. Arrays decompose into individual elements. Code using a single binding to access the entire underlying array should use `elements` directly.

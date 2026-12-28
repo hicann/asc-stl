@@ -69,6 +69,12 @@
 #include <asc/std/__utility/cmp.h>
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/move.h>
+
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
+#include <type_traits>
+#include <utility>
+#endif
+
 namespace asc::std::ranges {
 
 // Non-slicing conversion check: a pointer-to-pointer array qualification
@@ -384,5 +390,24 @@ struct tuple_element<1, const ranges::subrange<I, S, K>> {
 };
 
 asc_stl_lib_end_namespace
+
+// Host structured bindings look up tuple traits in ::std and get through ADL.
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
+namespace std {
+
+template <class I, class S, ::asc::std::ranges::subrange_kind K>
+struct tuple_size<::asc::std::ranges::subrange<I, S, K>> : integral_constant<size_t, 2> {};
+
+template <size_t Index, class I, class S, ::asc::std::ranges::subrange_kind K>
+struct tuple_element<Index, ::asc::std::ranges::subrange<I, S, K>>
+    : ::asc::std::tuple_element<Index, ::asc::std::ranges::subrange<I, S, K>> {};
+
+// get returns the iterator and sentinel by value, even for a const subrange.
+template <size_t Index, class I, class S, ::asc::std::ranges::subrange_kind K>
+struct tuple_element<Index, const ::asc::std::ranges::subrange<I, S, K>>
+    : tuple_element<Index, ::asc::std::ranges::subrange<I, S, K>> {};
+
+}  // namespace std
+#endif
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_subrange_h

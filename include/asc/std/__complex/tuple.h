@@ -34,6 +34,11 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__utility/move.h>
 
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
+#include <type_traits>
+#include <utility>
+#endif
+
 asc_stl_lib_begin_namespace
 
 template <class T>
@@ -80,5 +85,18 @@ struct tuple_element<Index, complex<T>> {
 };
 
 asc_stl_lib_end_namespace
+
+// Host structured bindings look up tuple traits in ::std and get through ADL.
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
+namespace std {
+
+template <class T>
+struct tuple_size<::asc::std::complex<T>> : integral_constant<size_t, 2> {};
+
+template <size_t Index, class T>
+struct tuple_element<Index, ::asc::std::complex<T>> : ::asc::std::tuple_element<Index, ::asc::std::complex<T>> {};
+
+}  // namespace std
+#endif
 
 #endif  // asc_stl_lib_guard_std_detail_complex_tuple_h

@@ -61,6 +61,11 @@
 #include <asc/std/limits>
 #include <asc/std/version>
 
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
+#include <type_traits>
+#include <utility>
+#endif
+
 asc_stl_lib_begin_namespace
 
 template <class T, size_t Size>
@@ -407,5 +412,19 @@ asc_stl_lib_api constexpr array<remove_cv_t<T>, Size> to_array(T (&&source)[Size
 }
 
 asc_stl_lib_end_namespace
+
+// Host structured bindings look up tuple traits in ::std and get through ADL.
+#if !asc_stl_lib_detail_device_compilation() && __has_include(<utility>)
+namespace std {
+
+template <class T, size_t Size>
+struct tuple_size<::asc::std::array<T, Size>> : integral_constant<size_t, Size> {};
+
+template <size_t Index, class T, size_t Size>
+struct tuple_element<Index, ::asc::std::array<T, Size>> : ::asc::std::tuple_element<Index, ::asc::std::array<T, Size>> {
+};
+
+}  // namespace std
+#endif
 
 #endif  // asc_stl_lib_guard_std_array

@@ -42,6 +42,7 @@ template<class T> class complex;
 
 ## 约束说明
 
+- 在提供标准库的纯 Host 编译环境中，支持对 `complex<float>` 进行结构化绑定。两个绑定名依次对应实部和虚部，可以通过非常量引用绑定修改原对象的分量。
 - 仅提供页面声明的float或`complex<float>`运算。
 - 接口可用性取决于相应的float数学能力。
 

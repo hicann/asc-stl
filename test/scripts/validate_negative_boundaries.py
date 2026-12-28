@@ -156,6 +156,7 @@ COMPILE_FAILURE_CASES = (
     ("cases/asc/work_queue/cancel_excluded.fail.cpp", "no member named"),
     ("cases/asc/std/__charconv/from_chars/chars_format.fail.cpp", "chars_format"),
     ("cases/asc/std/array/get_out_of_bounds.fail.cpp", "static assertion"),
+    ("cases/asc/std/array/structured_binding_arity.fail.cpp", "decompos"),
     ("cases/asc/std/array/at_excluded.fail.cpp", "no member named"),
     ("cases/asc/std/span/writable_const_span.fail.cpp", "no matching function"),
     ("cases/asc/std/span/fixed_extent_mismatch.fail.cpp", "no matching"),

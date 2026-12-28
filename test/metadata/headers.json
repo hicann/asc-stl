@@ -13422,7 +13422,9 @@
         "contracts.pass.cpp",
         "types.pass.cpp",
         "deduction_guides.pass.cpp",
-        "comparisons.pass.cpp"
+        "comparisons.pass.cpp",
+        "structured_binding_arity.fail.cpp",
+        "structured_bindings.pass.cpp"
       ],
       "applicability": {
         "host_header": true,
@@ -13670,7 +13672,8 @@
       },
       "runtime_case": "asc/warp",
       "additional_cases": [
-        "overloads.pass.cpp"
+        "overloads.pass.cpp",
+        "structured_bindings.pass.cpp"
       ],
       "negative_cases": [
         "double_value_type.fail.asc"
@@ -18649,7 +18652,8 @@
         "cpo_overloads.pass.cpp",
         "deduction_guides.pass.cpp",
         "views.pass.cpp",
-        "contract_checks.cpp"
+        "contract_checks.cpp",
+        "structured_bindings.pass.cpp"
       ],
       "device_compile_cases": [
         "device.compile.asc",

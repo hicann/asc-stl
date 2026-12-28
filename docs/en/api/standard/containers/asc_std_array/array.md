@@ -53,6 +53,7 @@ array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 
 ## Constraints
 
+- In host-only builds with a standard library, ASC-STL supports structured bindings. Provide one name per element. Reference bindings refer to the original elements and preserve their constness.
 - Specify the type and length on the device, for example `asc::std::array<unsigned, 3> color{{10, 20, 30}};`. The deduction guide in this version is host-only and requires initializers of the same type.
 
 - `Size` is the number of elements determined at compile time and can be `0`. When `Size == 0`, there are no accessible elements, and the subscript, `front`, `back`, or `get` cannot be used to access elements.
