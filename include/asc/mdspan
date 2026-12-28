@@ -146,7 +146,7 @@ struct layout_stride_relaxed {
 
         template <class OtherMapping>
         CANN_ASC_STL_API constexpr explicit mapping(const OtherMapping& other) noexcept
-            : extents_(other.extents()), strides_(make_strides(other)), offset_(0)
+            : extents_(other.extents()), strides_(make_strides(other)), offset_(make_offset(other, 0))
         {}
 
         template <class... Indices>
@@ -197,8 +197,12 @@ struct layout_stride_relaxed {
                 else
                     high = accumulate(high, limit, stride(i));
             }
-            // The span may fit size_type even when high - low + 1 exceeds offset_type.
-            const auto reach = static_cast<unsigned long long>(high) - static_cast<unsigned long long>(low);
+            // The span may fit size_type even when reach + 1 exceeds offset_type.
+            unsigned long long reach = static_cast<unsigned long long>(high);
+            if constexpr (::asc::std::numeric_limits<offset_type>::is_signed) {
+                if (low < 0)
+                    reach = static_cast<unsigned long long>(high) - static_cast<unsigned long long>(low);
+            }
             asc_stl_lib_detail_shared_precondition(
                 reach < static_cast<size_type>(-1), "relaxed mdspan span size is not representable");
             return static_cast<size_type>(reach + 1);
@@ -316,6 +320,17 @@ struct layout_stride_relaxed {
         CANN_ASC_STL_API static constexpr Strides make_strides(const OtherMapping& other) noexcept
         {
             return make_strides_impl(other, asc::std::make_index_sequence<Extents::rank()>{});
+        }
+        template <class OtherMapping>
+        CANN_ASC_STL_API static constexpr auto make_offset(const OtherMapping& other, int) noexcept
+            -> decltype(static_cast<OffsetType>(other.offset()))
+        {
+            return static_cast<OffsetType>(other.offset());
+        }
+        template <class OtherMapping>
+        CANN_ASC_STL_API static constexpr OffsetType make_offset(const OtherMapping&, long) noexcept
+        {
+            return OffsetType{0};
         }
         Extents extents_{};
         Strides strides_{};
