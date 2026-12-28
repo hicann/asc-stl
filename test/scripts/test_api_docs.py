@@ -58,6 +58,13 @@ class DocumentationChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "under their public header"):
             DOCS.example_registry(self.root)
 
+    def test_duplicate_registration_in_one_file(self):
+        shared = self.root / "test/docs/examples.json"
+        shared.parent.mkdir(parents=True)
+        shared.write_text('{"page.md": {"standards": [17]}, "page.md": {"standards": [20]}}')
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            DOCS.example_registry(self.root)
+
     def test_table_columns_and_escaped_operator(self):
         self.page.write_text("| API | Value |\n| --- | --- |\n| operator\\| | 2 |\n")
         self.assertEqual(DOCS.structure_errors(self.page), [])

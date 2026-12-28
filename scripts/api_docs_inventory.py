@@ -73,14 +73,23 @@ def registered_page_errors(root: Path, registry: dict, example_pages: set[str]) 
     return errors
 
 
+def unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"Duplicate API example field: {key}")
+        fields[key] = value
+    return fields
+
+
 def example_registry(root: Path) -> dict:
     """Load the shared examples and each public std header's local registrations."""
     shared = root / "test/docs/examples.json"
-    entries = json.loads(shared.read_text(encoding="utf-8"))
+    entries = json.loads(shared.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     misplaced = [page for page in entries if page.startswith("docs/zh/api/standard/")]
     cases = root / "test/cases/asc/std"
     for registry in sorted(cases.glob("*/examples.json")):
-        data = json.loads(registry.read_text(encoding="utf-8"))
+        data = json.loads(registry.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
         header = registry.parent.name
         directory = Path(data["directory"])
         if (directory.parts[:4] != ("docs", "zh", "api", "standard") or ".." in directory.parts
