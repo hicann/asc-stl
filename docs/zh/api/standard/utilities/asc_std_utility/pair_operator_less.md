@@ -28,16 +28,20 @@
 
 头文件路径为：`<asc/std/utility>`。
 
-比较pair的两个成员。相等比较要求两个成员各自相等；小于比较先判断first，first等价时再判断second。
+按字典序判断 `left` 是否小于 `right`。只有 `first` 比较等价时，才继续比较 `second`。
 
 ## 函数原型
 
-以下为`asc::std`命名空间中的函数模板声明；执行空间宏已省略。
+以下为 `asc::std` 命名空间中的简化声明。
 
 ```cpp
 template<class T1, class T2>
 constexpr bool operator<(const pair<T1, T2>& left, const pair<T1, T2>& right)
+#if __cplusplus >= 202002L && __cpp_impl_three_way_comparison >= 201907L && __cpp_concepts >= 201907L
+    noexcept(noexcept(left <=> right));
+#else
     noexcept(noexcept(left.first < right.first && left.second < right.second));
+#endif
 ```
 
 ## 参数说明
@@ -55,8 +59,8 @@ constexpr bool operator<(const pair<T1, T2>& left, const pair<T1, T2>& right)
 
 ## 约束说明
 
-- 元素须支持相应比较。异常规格由声明中的表达式决定。
-- 当前`asc::std`中pair的直接自由重载为`==`与`<`；不在此列入`rel_ops`中的通用关系辅助。
+- C++17 使用成员的 `<` 运算，要求它定义严格弱序。
+- C++20 启用三向比较和概念时，成员的 `<` 表达式须可用于布尔判断。此时依据 `(left <=> right) < 0` 判断。若比较结果无序，返回 `false`。首成员无序时不比较次成员。
 
 ## 调用示例
 
@@ -83,4 +87,5 @@ __global__ void tile_utility_pair_operator_less(const int* input, int* output, u
 
 ## 关联API
 
+- [`asc::std::operator<=>`（pair，C++20）](pair_operator_three_way.md)
 - [本头文件的接口列表](asc_std_utility.md)

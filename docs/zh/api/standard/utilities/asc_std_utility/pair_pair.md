@@ -255,7 +255,6 @@ template<class... Args1, class... Args2> constexpr pair(piecewise_construct_t, t
 - 默认构造要求两个元素可默认构造；两者均可隐式默认构造时采用隐式形式，否则显式。双值构造要求逐元素可构造，两个来源均可隐式转换时不带explicit。pair-like形态要求有两个可通过get访问的元素、且来源不是pair特化；piecewise_construct将两组tuple实参分别用于first和second。
 
 - 异常规格以对应声明为准；Device侧使用的元素操作须不抛出异常。
-- pair的直接自由比较入口为`operator==`和`operator<`；其他关系辅助位于`rel_ops`。
 
 ## 调用示例
 

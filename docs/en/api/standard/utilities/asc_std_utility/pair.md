@@ -53,7 +53,8 @@ template<class, class> class pair;
 ## Constraints
 
 - The exception specification follows the corresponding declaration; element operations used on the device side must not throw.
-- The direct free comparison entries for pair are `operator==` and `operator<`; the other relational helpers are in `rel_ops`.
+- `asc::std::pair` supports `==`, `!=`, `<`, `>`, `<=` and `>=` directly, without importing `rel_ops`.
+- C++20 builds with three-way comparison and concepts also support `<=>`. If the first members are unordered, the result is unordered and the second members are not compared.
 
 ## Example
 
@@ -79,4 +80,5 @@ __global__ void tile_utility_pair(const int* input, int* output, unsigned count)
 
 ## Related APIs
 
+- [`asc::std::operator<=>` (pair, C++20)](pair_operator_three_way.md)
 - [API list for this header](asc_std_utility.md)

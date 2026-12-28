@@ -53,7 +53,8 @@ template<class, class> class pair;
 ## 约束说明
 
 - 异常规格以对应声明为准；Device侧使用的元素操作须不抛出异常。
-- pair的直接自由比较入口为`operator==`和`operator<`；其他关系辅助位于`rel_ops`。
+- `asc::std::pair` 直接支持 `==`、`!=`、`<`、`>`、`<=` 和 `>=`，无需引入 `rel_ops`。
+- 在支持三向比较和概念的 C++20 环境中，还可使用 `<=>`。首成员无序时，直接返回无序，第二个成员不参与比较。
 
 ## 调用示例
 
@@ -79,4 +80,5 @@ __global__ void tile_utility_pair(const int* input, int* output, unsigned count)
 
 ## 关联API
 
+- [`asc::std::operator<=>`（pair，C++20）](pair_operator_three_way.md)
 - [本头文件的接口列表](asc_std_utility.md)

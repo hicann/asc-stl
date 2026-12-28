@@ -28,16 +28,20 @@
 
 Header: `<asc/std/utility>`.
 
-Compares the two members of a pair. Equality comparison requires each of the two members to be equal; the less-than comparison checks first first, and checks second only when first is equivalent.
+Checks whether `left` is lexicographically less than `right`. The second members are compared only if the first members compare equivalent.
 
 ## Function Prototype
 
-The following are function template declarations in the `asc::std` namespace; execution-space macros are omitted.
+Simplified declaration in namespace `asc::std`.
 
 ```cpp
 template<class T1, class T2>
 constexpr bool operator<(const pair<T1, T2>& left, const pair<T1, T2>& right)
+#if __cplusplus >= 202002L && __cpp_impl_three_way_comparison >= 201907L && __cpp_concepts >= 201907L
+    noexcept(noexcept(left <=> right));
+#else
     noexcept(noexcept(left.first < right.first && left.second < right.second));
+#endif
 ```
 
 ## Parameters
@@ -55,8 +59,8 @@ Returns `bool`: `true` when the comparison relation holds, `false` otherwise.
 
 ## Constraints
 
-- The elements must support the corresponding comparison. The exception specification is determined by the expression in the declaration.
-- The direct free overloads for pair in the current `asc::std` are `==` and `<`; the generic relational helpers in `rel_ops` are not listed here.
+- In C++17, the members must support `<` and define a strict weak ordering.
+- In C++20 with three-way comparison and concepts enabled, the result of `<` for each member must be usable as a Boolean condition. The comparison uses `(left <=> right) < 0`. An unordered comparison returns `false`. If the first members are unordered, comparison stops before the second members.
 
 ## Example
 
@@ -83,4 +87,5 @@ __global__ void tile_utility_pair_operator_less(const int* input, int* output, u
 
 ## Related APIs
 
+- [`asc::std::operator<=>` (pair, C++20)](pair_operator_three_way.md)
 - [API list for this header](asc_std_utility.md)

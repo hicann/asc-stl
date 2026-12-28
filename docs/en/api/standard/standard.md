@@ -2668,7 +2668,12 @@
 | [`array::swap`](containers/asc_std_array/array_modifiers.md) | asc/std/array | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::swap` (array)](containers/asc_std_array/array_modifiers.md) | asc/std/array | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator==` (pair)](utilities/asc_std_utility/pair_operator_equal.md) | asc/std/utility | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator!=` (pair)](utilities/asc_std_utility/pair_operator_not_equal.md) | asc/std/utility | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator<` (pair)](utilities/asc_std_utility/pair_operator_less.md) | asc/std/utility | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator<=` (pair)](utilities/asc_std_utility/pair_operator_less_equal.md) | asc/std/utility | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator<=>` (pair)](utilities/asc_std_utility/pair_operator_three_way.md) | asc/std/utility | Function template | C++20+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator>` (pair)](utilities/asc_std_utility/pair_operator_greater.md) | asc/std/utility | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator>=` (pair)](utilities/asc_std_utility/pair_operator_greater_equal.md) | asc/std/utility | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator==` (scoped_allocator)](memory_management/asc_std_scoped_allocator/operator_equal.md) | asc/std/scoped_allocator | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator==` (philox_engine)](numerics/asc_std_random/philox_engine_operator_equal.md) | asc/std/random | Friend function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator==` (uniform_real_distribution)](numerics/asc_std_random/uniform_real_distribution_operator_equal.md) | asc/std/random | Friend function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |

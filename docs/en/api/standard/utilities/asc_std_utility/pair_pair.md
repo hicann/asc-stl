@@ -255,7 +255,6 @@ No return value.
 - Default construction requires both elements to be default constructible; the implicit form is used when both are implicitly default constructible, otherwise the explicit one. Two-value construction requires element-by-element constructibility, and it carries no explicit when both sources are implicitly convertible. The pair-like form requires two elements accessible through get and a source that is not a pair specialization; piecewise_construct applies the two groups of tuple arguments to first and second respectively.
 
 - The exception specification follows the corresponding declaration; element operations used on the device side must not throw.
-- The direct free comparison entries for pair are `operator==` and `operator<`; the other relational helpers are in `rel_ops`.
 
 ## Example
 

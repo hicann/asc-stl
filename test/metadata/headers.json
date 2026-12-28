@@ -12846,6 +12846,9 @@
       "dependencies": [
         "asc/__config",
         "asc/__detail/attributes.h",
+        "asc/std/__compare/ordering.h",
+        "asc/std/__concepts/boolean_testable.h",
+        "asc/std/__concepts/totally_ordered.h",
         "asc/std/__cstddef/types.h",
         "asc/std/__functional/unwrap_ref.h",
         "asc/std/__fwd/get.h",
@@ -12863,11 +12866,13 @@
         "asc/std/__type_traits/decay.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/integral_constant.h",
+        "asc/std/__type_traits/is_arithmetic.h",
         "asc/std/__type_traits/is_assignable.h",
         "asc/std/__type_traits/is_constructible.h",
         "asc/std/__type_traits/is_convertible.h",
         "asc/std/__type_traits/is_copy_assignable.h",
         "asc/std/__type_traits/is_default_constructible.h",
+        "asc/std/__type_traits/is_floating_point.h",
         "asc/std/__type_traits/is_implicitly_default_constructible.h",
         "asc/std/__type_traits/is_move_assignable.h",
         "asc/std/__type_traits/is_nothrow_assignable.h",
@@ -12877,10 +12882,12 @@
         "asc/std/__type_traits/is_nothrow_default_constructible.h",
         "asc/std/__type_traits/is_nothrow_move_assignable.h",
         "asc/std/__type_traits/is_nothrow_move_constructible.h",
+        "asc/std/__type_traits/is_pointer.h",
         "asc/std/__type_traits/is_same.h",
         "asc/std/__type_traits/is_swappable.h",
         "asc/std/__type_traits/make_const_lvalue_ref.h",
         "asc/std/__type_traits/nat.h",
+        "asc/std/__utility/declval.h",
         "asc/std/__utility/forward.h",
         "asc/std/__utility/move.h",
         "asc/std/__utility/piecewise_construct.h",
@@ -17233,6 +17240,10 @@
         "constraints.pass.cpp",
         "deduction_guides.pass.cpp",
         "tuple_and_result.pass.cpp"
+      ],
+      "negative_cases": [
+        "pair_equality.fail.cpp",
+        "pair_order.fail.cpp"
       ]
     },
     {

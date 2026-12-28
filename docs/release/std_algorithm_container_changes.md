@@ -1,5 +1,7 @@
 # 标准算法和容器接口变化（未发布）
 
+- `asc::std::pair` 新增同型二元组的 `!=`、`>`、`<=`、`>=` 直接重载。C++20 下保留原有 `!=` 表达式的异常规格。
+- `asc::std::pair` 保留 C++17 的字典序比较。C++20 新增 `<=>`，首成员无序时不再用次成员决定大小，`<`、`>`、`<=` 和 `>=` 均返回 `false`。
 - `asc::std::visit(visitor)` 和 `asc::std::visit<Result>(visitor)` 支持不传入 `variant`，此时无参调用访问器一次。
 - `asc::std::char_traits::compare` 现在按码元顺序比较 `char16_t`、`char32_t` 和 `wchar_t` 字符序列。依赖默认字符特征的 `basic_string_view::compare` 也采用这一顺序。
 - `asc::std::inclusive_scan` 现在优先以左值传入累加值，仍支持要求累加值为右值的运算，并支持按值接收迭代器返回的不可移动代理对象。
@@ -25,6 +27,8 @@
 
 ## Changes (unreleased)
 
+- `asc::std::pair` now provides named `!=`, `>`, `<=` and `>=` overloads for pairs of the same type. C++20 keeps the existing exception specification for `!=`.
+- `asc::std::pair` retains its C++17 lexicographic comparisons. C++20 adds `<=>`. When the first members are unordered, comparison stops and `<`, `>`, `<=` and `>=` all return `false`.
 - `asc::std::visit(visitor)` and `asc::std::visit<Result>(visitor)` now invoke the visitor once with no arguments when no `variant` is supplied.
 - `asc::std::char_traits::compare` now compares `char16_t`, `char32_t`, and `wchar_t` sequences in code-unit order. `basic_string_view::compare` uses this order with the default character traits.
 - `asc::std::inclusive_scan` now prefers an lvalue accumulator, preserves calls that require an rvalue accumulator, and lets operations take immovable proxy prvalues by value.

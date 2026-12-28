@@ -239,12 +239,49 @@
       ],
       "mode": "simt"
     },
+    "pair_operator_greater.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
+    "pair_operator_greater_equal.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
     "pair_operator_less.md": {
       "standards": [
         17,
         20
       ],
       "mode": "simt"
+    },
+    "pair_operator_less_equal.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
+    "pair_operator_not_equal.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
+    "pair_operator_three_way.md": {
+      "standards": [
+        20
+      ],
+      "mode": "simt",
+      "header_standards": [
+        17
+      ]
     },
     "pair_pair.md": {
       "standards": [

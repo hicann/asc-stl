@@ -61,5 +61,10 @@
 | [asc::std::to_underlying](to_underlying.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::unreachable](unreachable.md) | 函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator==`（pair）](pair_operator_equal.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator!=`（pair）](pair_operator_not_equal.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator<`（pair）](pair_operator_less.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator<=`（pair）](pair_operator_less_equal.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator<=>`（pair）](pair_operator_three_way.md) | 函数模板 | C++20+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator>`（pair）](pair_operator_greater.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator>=`（pair）](pair_operator_greater_equal.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::swap](swap.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

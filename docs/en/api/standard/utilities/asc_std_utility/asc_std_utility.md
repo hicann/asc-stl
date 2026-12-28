@@ -61,5 +61,10 @@ Provides move, forward, swap, integer sequences, and general utilities
 | [asc::std::to_underlying](to_underlying.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::unreachable](unreachable.md) | Function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator==` (pair)](pair_operator_equal.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator!=` (pair)](pair_operator_not_equal.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator<` (pair)](pair_operator_less.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator<=` (pair)](pair_operator_less_equal.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator<=>` (pair)](pair_operator_three_way.md) | Function template | C++20+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator>` (pair)](pair_operator_greater.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [`asc::std::operator>=` (pair)](pair_operator_greater_equal.md) | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::swap](swap.md) | Function template | C++17+ | Host, AI Core SIMD, AI Core SIMT | Ascend 950 |

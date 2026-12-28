@@ -177,7 +177,6 @@ template<class PairLike> constexpr pair<T1, T2>& operator=(PairLike&& other);
 - 跨类型赋值要求两个目标元素分别可从对应来源赋值；const成员形式还要求const元素表达式可赋值。泛型pair-like来源须具有两个可通过get访问的元素，且不是pair特化；引用元素赋值作用于所引用对象。
 
 - 异常规格以对应声明为准；Device侧使用的元素操作须不抛出异常。
-- pair的直接自由比较入口为`operator==`和`operator<`；其他关系辅助位于`rel_ops`。
 
 ## 调用示例
 

@@ -177,7 +177,6 @@ The selection parameters omitted from the summary have been turned into the publ
 - Cross-type assignment requires each of the two target elements to be assignable from the corresponding source; the const-member forms additionally require the const element expressions to be assignable. A generic pair-like source must have two elements accessible through get and must not be a pair specialization; assignment to reference elements acts on the referenced object.
 
 - The exception specification follows the corresponding declaration; element operations used on the device side must not throw.
-- The direct free comparison entries for pair are `operator==` and `operator<`; the other relational helpers are in `rel_ops`.
 
 ## Example
 

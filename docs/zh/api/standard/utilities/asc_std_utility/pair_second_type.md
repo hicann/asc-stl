@@ -44,7 +44,6 @@ using second_type = T2;
 ## 约束说明
 
 - 异常规格以对应声明为准；Device侧使用的元素操作须不抛出异常。
-- pair的直接自由比较入口为`operator==`和`operator<`；其他关系辅助位于`rel_ops`。
 
 ## 调用示例
 

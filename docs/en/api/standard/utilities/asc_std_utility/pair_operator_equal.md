@@ -28,7 +28,7 @@
 
 Header: `<asc/std/utility>`.
 
-Compares the two members of a pair. Equality comparison requires each of the two members to be equal; the less-than comparison checks first first, and checks second only when first is equivalent.
+Two pairs are equal when both `left.first == right.first` and `left.second == right.second` hold.
 
 ## Function Prototype
 
@@ -55,8 +55,7 @@ Returns `bool`: `true` when the comparison relation holds, `false` otherwise.
 
 ## Constraints
 
-- The elements must support the corresponding comparison. The exception specification is determined by the expression in the declaration.
-- The direct free overloads for pair in the current `asc::std` are `==` and `<`; the generic relational helpers in `rel_ops` are not listed here.
+- Both members must support equality. The result of each element equality comparison must be usable as a Boolean condition. Equality is evaluated independently of three-way comparison. Ordering equivalence need not imply equality.
 
 ## Example
 

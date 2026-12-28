@@ -28,6 +28,9 @@
 #endif
 
 #include <asc/__detail/attributes.h>
+#include <asc/std/__compare/ordering.h>
+#include <asc/std/__concepts/boolean_testable.h>
+#include <asc/std/__concepts/totally_ordered.h>
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/__functional/unwrap_ref.h>
 #include <asc/std/__fwd/get.h>
@@ -45,11 +48,13 @@
 #include <asc/std/__type_traits/decay.h>
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/integral_constant.h>
+#include <asc/std/__type_traits/is_arithmetic.h>
 #include <asc/std/__type_traits/is_assignable.h>
 #include <asc/std/__type_traits/is_constructible.h>
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/is_copy_assignable.h>
 #include <asc/std/__type_traits/is_default_constructible.h>
+#include <asc/std/__type_traits/is_floating_point.h>
 #include <asc/std/__type_traits/is_implicitly_default_constructible.h>
 #include <asc/std/__type_traits/is_move_assignable.h>
 #include <asc/std/__type_traits/is_nothrow_assignable.h>
@@ -59,14 +64,22 @@
 #include <asc/std/__type_traits/is_nothrow_default_constructible.h>
 #include <asc/std/__type_traits/is_nothrow_move_assignable.h>
 #include <asc/std/__type_traits/is_nothrow_move_constructible.h>
+#include <asc/std/__type_traits/is_pointer.h>
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/is_swappable.h>
 #include <asc/std/__type_traits/make_const_lvalue_ref.h>
 #include <asc/std/__type_traits/nat.h>
+#include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/piecewise_construct.h>
 #include <asc/std/__utility/swap.h>
+
+#if asc_stl_lib_detail_has_three_way_comparison() && !asc_stl_lib_detail_device_compilation()
+#if __has_include(<compare>)
+#include <compare>
+#endif
+#endif
 
 asc_stl_lib_begin_namespace
 
@@ -270,7 +283,107 @@ asc_stl_lib_api constexpr pair<__unwrap_ref_decay_t<T1>, __unwrap_ref_decay_t<T2
     return {::asc::std::forward<T1>(left), ::asc::std::forward<T2>(right)};
 }
 
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts()
+namespace __pair_compare {
+#if !asc_stl_lib_detail_device_compilation() && defined(__cpp_lib_three_way_comparison)
+namespace category = ::std;
+#else
+namespace category = ::asc::std;
+#endif
+
+template <class T>
+concept __equal = requires(const T& a, const T& b) {
+    { a == b } -> __boolean_testable;
+};
+
+template <class T>
+concept __less = requires(__make_const_lvalue_ref<T> a, __make_const_lvalue_ref<T> b) {
+    { a < b } -> __boolean_testable;
+};
+
+template <class R>
+concept __ordering = is_same_v<R, strong_ordering> || is_same_v<R, weak_ordering> || is_same_v<R, partial_ordering> ||
+    is_same_v<R, category::strong_ordering> || is_same_v<R, category::weak_ordering> ||
+    is_same_v<R, category::partial_ordering>;
+
+template <class T>
+concept __direct = totally_ordered<T> && requires(const T& a, const T& b) {
+    { a <=> b } -> __ordering;
+};
+
+template <class T>
+asc_stl_lib_api constexpr bool __nothrow() noexcept
+{
+    if constexpr (__direct<T>) {
+        return noexcept(::asc::std::declval<const T&>() <=> ::asc::std::declval<const T&>());
+    } else {
+        return noexcept(static_cast<bool>(::asc::std::declval<const T&>() < ::asc::std::declval<const T&>()));
+    }
+}
+
+// Normalize ASC and native categories before selecting the weaker of the two.
+template <class R>
+asc_stl_lib_api constexpr auto __normalize(R value) noexcept
+{
+    if constexpr (is_same_v<R, category::strong_ordering> || is_same_v<R, category::weak_ordering> ||
+        is_same_v<R, category::partial_ordering>) {
+        return value;
+    } else if constexpr (is_same_v<R, partial_ordering>) {
+        using result = category::partial_ordering;
+        if (value == 0)
+            return result::equivalent;
+        return value < 0 ? result::less : value > 0 ? result::greater : result::unordered;
+    } else {
+        using result = conditional_t<is_same_v<R, strong_ordering>, category::strong_ordering, category::weak_ordering>;
+        return value < 0 ? result::less : value > 0 ? result::greater : result::equivalent;
+    }
+}
+
+template <class T>
+    requires __less<T>
+asc_stl_lib_api constexpr auto __synth(const T& a, const T& b) noexcept(__nothrow<T>())
+{
+    if constexpr (__direct<T>) {
+        return __pair_compare::__normalize(a <=> b);
+    } else {
+        // Device arithmetic needs library categories. For a user type with only
+        // operator<, equivalence is determined solely by the two directions of <.
+        using total =
+            conditional_t<is_arithmetic_v<T> || is_pointer_v<T>, category::strong_ordering, category::weak_ordering>;
+        using result = conditional_t<is_floating_point_v<T>, category::partial_ordering, total>;
+        if (a < b)
+            return result::less;
+        if (b < a)
+            return result::greater;
+        if constexpr (is_floating_point_v<T>) {
+            if (!(a == b))
+                return result::unordered;
+        }
+        return result::equivalent;
+    }
+}
+}  // namespace __pair_compare
+
 template <class T1, class T2>
+    requires __pair_compare::__less<T1> && __pair_compare::__less<T2>
+asc_stl_lib_api constexpr auto operator<=>(const pair<T1, T2>& left, const pair<T1, T2>& right) noexcept(
+    noexcept(__pair_compare::__synth(left.first, right.first)) &&
+    noexcept(__pair_compare::__synth(left.second, right.second)))
+{
+    const auto first = __pair_compare::__synth(left.first, right.first);
+    using result = decltype(true ? __pair_compare::__synth(left.first, right.first) :
+                                   __pair_compare::__synth(left.second, right.second));
+    // Only equivalent first elements allow the second comparison.
+    if (first != 0)
+        return static_cast<result>(first);
+    return static_cast<result>(__pair_compare::__synth(left.second, right.second));
+}
+#endif
+
+template <class T1, class T2>
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts()
+    requires __pair_compare::__equal<T1> && __pair_compare::__equal<T2>
+#endif
 asc_stl_lib_api constexpr bool operator==(const pair<T1, T2>& left, const pair<T1, T2>& right) noexcept(
     noexcept(left.first == right.first && left.second == right.second))
 {
@@ -278,11 +391,72 @@ asc_stl_lib_api constexpr bool operator==(const pair<T1, T2>& left, const pair<T
 }
 
 template <class T1, class T2>
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts()
+    requires __pair_compare::__equal<T1> && __pair_compare::__equal<T2>
+#endif
+asc_stl_lib_api constexpr bool operator!=(const pair<T1, T2>& left, const pair<T1, T2>& right)
+#if asc_stl_lib_detail_has_cxx20()
+    noexcept(noexcept(!(left == right)))
+#endif
+{
+    return !(left == right);
+}
+
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts()
+template <class T1, class T2>
+    requires __pair_compare::__less<T1> && __pair_compare::__less<T2>
+asc_stl_lib_api constexpr bool operator<(const pair<T1, T2>& left, const pair<T1, T2>& right) noexcept(
+    noexcept(left <=> right))
+{
+    return (left <=> right) < 0;
+}
+
+template <class T1, class T2>
+    requires __pair_compare::__less<T1> && __pair_compare::__less<T2>
+asc_stl_lib_api constexpr bool operator>(const pair<T1, T2>& left, const pair<T1, T2>& right)
+{
+    return (left <=> right) > 0;
+}
+
+template <class T1, class T2>
+    requires __pair_compare::__less<T1> && __pair_compare::__less<T2>
+asc_stl_lib_api constexpr bool operator<=(const pair<T1, T2>& left, const pair<T1, T2>& right)
+{
+    return (left <=> right) <= 0;
+}
+
+template <class T1, class T2>
+    requires __pair_compare::__less<T1> && __pair_compare::__less<T2>
+asc_stl_lib_api constexpr bool operator>=(const pair<T1, T2>& left, const pair<T1, T2>& right)
+{
+    return (left <=> right) >= 0;
+}
+#else
+template <class T1, class T2>
 asc_stl_lib_api constexpr bool operator<(const pair<T1, T2>& left, const pair<T1, T2>& right) noexcept(
     noexcept(left.first < right.first && left.second < right.second))
 {
     return left.first < right.first || (!(right.first < left.first) && left.second < right.second);
 }
+
+template <class T1, class T2>
+asc_stl_lib_api constexpr bool operator>(const pair<T1, T2>& left, const pair<T1, T2>& right)
+{
+    return right < left;
+}
+
+template <class T1, class T2>
+asc_stl_lib_api constexpr bool operator<=(const pair<T1, T2>& left, const pair<T1, T2>& right)
+{
+    return !(right < left);
+}
+
+template <class T1, class T2>
+asc_stl_lib_api constexpr bool operator>=(const pair<T1, T2>& left, const pair<T1, T2>& right)
+{
+    return !(left < right);
+}
+#endif
 
 template <class T1, class T2>
 struct tuple_size<pair<T1, T2>> : integral_constant<size_t, 2> {};

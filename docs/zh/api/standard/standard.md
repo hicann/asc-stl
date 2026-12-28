@@ -2668,7 +2668,12 @@
 | [`array::swap`](containers/asc_std_array/array_modifiers.md) | asc/std/array | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::swap` (array)](containers/asc_std_array/array_modifiers.md) | asc/std/array | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator==`（pair）](utilities/asc_std_utility/pair_operator_equal.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator!=`（pair）](utilities/asc_std_utility/pair_operator_not_equal.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator<`（pair）](utilities/asc_std_utility/pair_operator_less.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator<=`（pair）](utilities/asc_std_utility/pair_operator_less_equal.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator<=>`（pair）](utilities/asc_std_utility/pair_operator_three_way.md) | asc/std/utility | 函数模板 | C++20+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator>`（pair）](utilities/asc_std_utility/pair_operator_greater.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [`asc::std::operator>=`（pair）](utilities/asc_std_utility/pair_operator_greater_equal.md) | asc/std/utility | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator==`（scoped_allocator）](memory_management/asc_std_scoped_allocator/operator_equal.md) | asc/std/scoped_allocator | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator==`（philox_engine）](numerics/asc_std_random/philox_engine_operator_equal.md) | asc/std/random | 友元函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator==`（uniform_real_distribution）](numerics/asc_std_random/uniform_real_distribution_operator_equal.md) | asc/std/random | 友元函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

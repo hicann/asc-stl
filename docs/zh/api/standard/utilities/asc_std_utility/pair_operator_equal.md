@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/utility>`。
 
-比较pair的两个成员。相等比较要求两个成员各自相等；小于比较先判断first，first等价时再判断second。
+逐个比较对应成员。只有 `left.first == right.first` 和 `left.second == right.second` 都成立时，两个二元组才相等。
 
 ## 函数原型
 
@@ -55,8 +55,7 @@ constexpr bool operator==(const pair<T1, T2>& left, const pair<T1, T2>& right)
 
 ## 约束说明
 
-- 元素须支持相应比较。异常规格由声明中的表达式决定。
-- 当前`asc::std`中pair的直接自由重载为`==`与`<`；不在此列入`rel_ops`中的通用关系辅助。
+- 两个成员都须支持相等比较。相等比较表达式的结果须可用于布尔判断。相等判断独立于三向比较，排序等价不保证相等。
 
 ## 调用示例
 

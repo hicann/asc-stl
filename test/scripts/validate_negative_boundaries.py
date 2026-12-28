@@ -240,6 +240,8 @@ COMPILE_FAILURE_CASES = (
     ("cases/asc/std/unordered_set/copy_assign.fail.cpp", "deleted"),
     ("cases/asc/std/unordered_set/copy_construct.fail.cpp", "deleted"),
     ("cases/asc/std/unordered_set/excluded_surface.fail.cpp", "no member"),
+    ("cases/asc/std/utility/pair_equality.fail.cpp", "operator!="),
+    ("cases/asc/std/utility/pair_order.fail.cpp", "operator<="),
     ("cases/asc/std/variant/bad_variant_access.fail.cpp", "does not name"),
     ("cases/asc/std/variant/initializer_list_ctor.fail.cpp", "no matching"),
     ("cases/asc/std/variant/initializer_list_emplace.fail.cpp", "no matching"),

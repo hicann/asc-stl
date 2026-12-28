@@ -17,6 +17,10 @@
 #include <asc/std/utility>
 #include <asc/std/tuple>
 #include <asc/std/variant>
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts() && __has_include(<compare>)
+#include <compare>
+#endif
+#include <limits>
 #include <type_traits>
 #include <utility>
 
@@ -101,8 +105,60 @@ bool pair_special_members()
         assigned.first.value == 3 && transferred.second.value == 7;
 }
 
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts() && \
+    defined(__cpp_lib_three_way_comparison)
+namespace {
+struct counted_key {
+    struct comparison_error {};
+    int* calls;
+    bool operator==(const counted_key&) const = default;
+    bool operator<(const counted_key&) const noexcept
+    {
+        ++*calls;
+        return false;
+    }
+    std::strong_ordering operator<=>(const counted_key&) const
+    {
+        ++*calls;
+#if defined(__cpp_exceptions)
+        throw comparison_error{};
+#else
+        return std::strong_ordering::equal;
+#endif
+    }
+};
+
+bool check_pair_order()
+{
+    using pair_type = asc::std::pair<float, counted_key>;
+    int calls = 0;
+    const pair_type a{std::numeric_limits<float>::quiet_NaN(), counted_key{&calls}};
+    const pair_type b{1.0f, counted_key{&calls}};
+    if ((a <=> b) != std::partial_ordering::unordered || a < b || a > b || a <= b || a >= b || calls != 0)
+        return false;
+    // When first members tie, < must propagate a throwing <=> even though the element's < is noexcept.
+    static_assert(!noexcept(b < b));
+#if defined(__cpp_exceptions)
+    try {
+        (void)(b < b);
+    } catch (const counted_key::comparison_error&) {
+        return calls == 1;
+    }
+    return false;
+#else
+    return !(b < b) && calls == 1;
+#endif
+}
+}  // namespace
+#endif
+
 int main()
 {
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts() && \
+    defined(__cpp_lib_three_way_comparison)
+    if (!check_pair_order())
+        return 9;
+#endif
     if (!sequence_and_value_categories() || !pair_special_members())
         return 6;
     using asc::std::pair;

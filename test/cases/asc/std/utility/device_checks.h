@@ -165,6 +165,41 @@ asc_stl_lib_api int check_sign_and_comparison(int seed)
     return 0;
 }
 
+asc_stl_lib_api constexpr bool check_pair_relations(int seed)
+{
+    namespace s = asc::std;
+    using coordinate = s::pair<int, int>;
+    const coordinate low(0, 7), first(1, seed & 1), same(1, seed & 1), last(1, 2);
+    if (first != same || first > same || !(first <= same) || !(first >= same))
+        return false;
+    if (!(first > low) || first <= low || low >= first || !(low != first))
+        return false;
+    // Qualified calls also require a named operator!= in C++20.
+    return s::operator!=(first, last) && s::operator>(last, first) && s::operator<=(first, last) &&
+        !s::operator>=(first, last) && !(first > last);
+}
+
+static_assert(check_pair_relations(2));
+
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts()
+asc_stl_lib_api constexpr bool check_pair_unordered(int seed)
+{
+    namespace s = asc::std;
+    using point = s::pair<float, int>;
+    const point normal(1.0F, seed);
+    const point unordered(__builtin_nanf(""), 0);
+    const auto result = unordered <=> normal;
+    if (result == 0 || result < 0 || result > 0 || unordered == normal || !(unordered != normal))
+        return false;
+    if (unordered < normal || unordered > normal || unordered <= normal || unordered >= normal)
+        return false;
+    const s::pair<int, float> a(seed, 1.0F), b(seed, __builtin_nanf(""));
+    return !(a < b || a > b || a <= b || a >= b) && (a <=> b) != 0;
+}
+
+static_assert(check_pair_unordered(7));
+#endif
+
 asc_stl_lib_api int check(int seed = 7)
 {
     namespace s = asc::std;
@@ -196,6 +231,12 @@ asc_stl_lib_api int check(int seed = 7)
     made.swap(made);
     if (made.first != 11 || made.second != 0 || value != -2)
         return 10;
+#if asc_stl_lib_detail_has_three_way_comparison() && asc_stl_lib_detail_has_concepts()
+    if (!check_pair_unordered(seed))
+        return 14;
+#endif
+    if (!check_pair_relations(seed))
+        return 13;
     if (!check_pair_references(seed))
         return 12;
     if (!asc_stl_pair_piecewise_test::evaluate(seed))

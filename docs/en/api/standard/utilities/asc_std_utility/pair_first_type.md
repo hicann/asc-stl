@@ -44,7 +44,6 @@ using first_type = T1;
 ## Constraints
 
 - The exception specification follows the corresponding declaration; element operations used on the device side must not throw.
-- The direct free comparison entries for pair are `operator==` and `operator<`; the other relational helpers are in `rel_ops`.
 
 ## Example
 
