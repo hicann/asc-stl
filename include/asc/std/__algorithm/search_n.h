@@ -33,6 +33,7 @@
 #include <asc/std/__type_traits/add_lvalue_reference.h>
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/void_t.h>
+#include <asc/std/__utility/cmp.h>
 #include <asc/std/__utility/convert_to_integral.h>
 
 CANN_ASC_STL_BEGIN_NAMESPACE
@@ -163,8 +164,7 @@ template <class _BinaryPredicate, class _RandomAccessIterator, class _Size, clas
     if (__count <= 0) {
         return __first;
     }
-    _Size __len = static_cast<_Size>(__last - __first);
-    if (__len < __count) {
+    if (::asc::std::cmp_less(__last - __first, __count)) {
         return __last;
     }
     const _RandomAccessIterator __s = __last - (__count - 1);  // Start of pattern match can't go beyond here

@@ -17,6 +17,7 @@
 #ifndef asc_stl_lib_guard_test_cases_asc_std_algorithm_support_classic_device_checks_h
 #define asc_stl_lib_guard_test_cases_asc_std_algorithm_support_classic_device_checks_h
 
+#include <asc/iterator>
 #include <asc/std/algorithm>
 
 namespace asc_stl_test_classic_algorithm {
@@ -279,6 +280,12 @@ CANN_ASC_STL_API int searching(int seed)
     if (s::search_n(data, data + 6, 2, seed + 1) != data + 1 || s::search_n(data, data + 6, 3, seed + 1) != data + 6 ||
         s::search_n(data, data + 6, 0, seed) != data)
         return 5;
+    // A 32-bit count must not truncate the distance to the end of a logical range.
+    const ::asc::counting_iterator<long long, long long> first(seed);
+    const auto last = first + (1LL << 32);
+    if (s::search_n(first, last, 1U, seed) != first ||
+        s::search_n(first, first + 2, (1ULL << 32) + 1, seed) != first + 2)
+        return 8;
     const auto mismatch = s::mismatch(data + 1, data + 4, pair, pair + 2);
     if (mismatch.first != data + 3 || mismatch.second != pair + 2)
         return 6;
