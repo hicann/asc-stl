@@ -177,6 +177,171 @@ bool check_move_and_reverse()
     return second.base() == entries + 2 && (second - 1).base() == entries + 3 && (*second).value == 2;
 }
 
+struct tracked_iter {
+    using value_type = element;
+    using difference_type = std::ptrdiff_t;
+
+    static inline int copy_count = 0;
+    static inline int move_count = 0;
+
+    element* ptr = nullptr;
+
+    tracked_iter() = default;
+    explicit tracked_iter(element* p) noexcept : ptr(p)
+    {}
+    tracked_iter(const tracked_iter& other) noexcept : ptr(other.ptr)
+    {
+        ++copy_count;
+    }
+    tracked_iter(tracked_iter&& other) noexcept : ptr(other.ptr)
+    {
+        ++move_count;
+    }
+    tracked_iter& operator=(const tracked_iter& other) noexcept
+    {
+        ptr = other.ptr;
+        ++copy_count;
+        return *this;
+    }
+    tracked_iter& operator=(tracked_iter&& other) noexcept
+    {
+        ptr = other.ptr;
+        ++move_count;
+        return *this;
+    }
+    element& operator*() const noexcept
+    {
+        return *ptr;
+    }
+    tracked_iter& operator++() noexcept
+    {
+        ++ptr;
+        return *this;
+    }
+    tracked_iter operator++(int) noexcept
+    {
+        tracked_iter tmp(*this);
+        ++ptr;
+        return tmp;
+    }
+    friend bool operator==(const tracked_iter& lhs, const tracked_iter& rhs) noexcept
+    {
+        return lhs.ptr == rhs.ptr;
+    }
+    friend bool operator!=(const tracked_iter& lhs, const tracked_iter& rhs) noexcept
+    {
+        return lhs.ptr != rhs.ptr;
+    }
+};
+
+struct tracked_sentinel {
+    static inline int copy_count = 0;
+    static inline int move_count = 0;
+    static inline int dtor_count = 0;
+    static inline bool throw_on_copy = false;
+
+    element* end = nullptr;
+
+    tracked_sentinel() = default;
+    explicit tracked_sentinel(element* p) noexcept : end(p)
+    {}
+    tracked_sentinel(const tracked_sentinel& other) : end(other.end)
+    {
+#if defined(__cpp_exceptions)
+        if (throw_on_copy) {
+            throw 1;
+        }
+#endif
+        ++copy_count;
+    }
+    tracked_sentinel(tracked_sentinel&& other) noexcept : end(other.end)
+    {
+        ++move_count;
+    }
+    tracked_sentinel& operator=(const tracked_sentinel& other)
+    {
+#if defined(__cpp_exceptions)
+        if (throw_on_copy) {
+            throw 1;
+        }
+#endif
+        end = other.end;
+        ++copy_count;
+        return *this;
+    }
+    tracked_sentinel& operator=(tracked_sentinel&& other) noexcept
+    {
+        end = other.end;
+        ++move_count;
+        return *this;
+    }
+    ~tracked_sentinel()
+    {
+        ++dtor_count;
+    }
+    friend bool operator==(const tracked_iter& it, const tracked_sentinel& last) noexcept
+    {
+        return it.ptr == last.end;
+    }
+    friend bool operator==(const tracked_sentinel& last, const tracked_iter& it) noexcept
+    {
+        return it == last;
+    }
+    friend bool operator!=(const tracked_iter& it, const tracked_sentinel& last) noexcept
+    {
+        return !(it == last);
+    }
+    friend bool operator!=(const tracked_sentinel& last, const tracked_iter& it) noexcept
+    {
+        return !(last == it);
+    }
+};
+
+bool check_common_variant_like_move_and_exception_safety()
+{
+    using tracked_common = ast::common_iterator<tracked_iter, tracked_sentinel>;
+    element entries[] = {{10}, {20}};
+
+    tracked_sentinel::throw_on_copy = false;
+    tracked_common first(tracked_iter{entries});
+    tracked_common second(tracked_sentinel{entries + 2});
+
+    tracked_iter::copy_count = 0;
+    tracked_iter::move_count = 0;
+    tracked_sentinel::copy_count = 0;
+    tracked_sentinel::move_count = 0;
+    first = ast::move(second);
+    if (tracked_sentinel::copy_count != 0 || tracked_sentinel::move_count != 1) {
+        return false;
+    }
+
+    tracked_common third(tracked_iter{entries + 1});
+    tracked_iter::copy_count = 0;
+    tracked_iter::move_count = 0;
+    first = ast::move(third);
+    if (tracked_iter::copy_count != 0 || tracked_iter::move_count != 1) {
+        return false;
+    }
+
+#if defined(__cpp_exceptions)
+    tracked_common source_sent(tracked_sentinel{entries + 2});
+    tracked_sentinel::dtor_count = 0;
+    tracked_sentinel::throw_on_copy = true;
+    bool caught = false;
+    try {
+        tracked_common copy_sent(source_sent);
+        (void)copy_sent;
+    } catch (int) {
+        caught = true;
+    }
+    tracked_sentinel::throw_on_copy = false;
+    if (!caught || tracked_sentinel::dtor_count != 0) {
+        return false;
+    }
+#endif
+    return true;
+}
+
 }  // namespace
 
 int main()
@@ -187,5 +352,8 @@ int main()
     if (!check_counted_and_common()) {
         return 2;
     }
-    return check_move_and_reverse() ? 0 : 3;
+    if (!check_move_and_reverse()) {
+        return 3;
+    }
+    return check_common_variant_like_move_and_exception_safety() ? 0 : 4;
 }

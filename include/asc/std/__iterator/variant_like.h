@@ -214,9 +214,9 @@ public:
 
     CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like& other) noexcept(
         is_nothrow_copy_constructible_v<T> && is_nothrow_copy_constructible_v<U>)
-        : __base{other.__contains_}
+        : __base{__variant_like_state::__nothing}
     {
-        switch (this->__contains_) {
+        switch (other.__contains_) {
             case __variant_like_state::__holds_first:
                 ::asc::std::__construct_at(::asc::std::addressof(this->__first_), other.__first_);
                 break;
@@ -226,6 +226,7 @@ public:
             case __variant_like_state::__nothing:
                 break;
         }
+        this->__contains_ = other.__contains_;
     }
 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
@@ -233,7 +234,7 @@ public:
         requires(!same_as<__variant_like<OT, OU>, __variant_like>)
     CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like<OT, OU>& other) noexcept(
         is_nothrow_constructible_v<T, const OT&> && is_nothrow_constructible_v<U, const OU&>)
-        : __base{other.__contains_}
+        : __base{__variant_like_state::__nothing}
     {
         switch (other.__contains_) {
             case __variant_like_state::__holds_first:
@@ -245,13 +246,14 @@ public:
             case __variant_like_state::__nothing:
                 break;
         }
+        this->__contains_ = other.__contains_;
     }
 #else
     template <class OT, class OU, bool Tv = true,
         enable_if_t<!is_same_v<__variant_like<OT, OU>, __variant_like> && Tv, int> = 0>
     CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like<OT, OU>& other) noexcept(
         is_nothrow_constructible_v<T, const OT&> && is_nothrow_constructible_v<U, const OU&>)
-        : __base{other.__contains_}
+        : __base{__variant_like_state::__nothing}
     {
         switch (other.__contains_) {
             case __variant_like_state::__holds_first:
@@ -263,6 +265,7 @@ public:
             case __variant_like_state::__nothing:
                 break;
         }
+        this->__contains_ = other.__contains_;
     }
 #endif  // asc_stl_lib_detail_has_concepts()
 
@@ -274,9 +277,9 @@ public:
 
     CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(__variant_like&& other) noexcept(
         is_nothrow_move_constructible_v<T> && is_nothrow_move_constructible_v<U>)
-        : __base{other.__contains_}
+        : __base{__variant_like_state::__nothing}
     {
-        switch (this->__contains_) {
+        switch (other.__contains_) {
             case __variant_like_state::__holds_first:
                 ::asc::std::__construct_at(::asc::std::addressof(this->__first_), ::asc::std::move(other.__first_));
                 break;
@@ -286,6 +289,7 @@ public:
             case __variant_like_state::__nothing:
                 break;
         }
+        this->__contains_ = other.__contains_;
     }
 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
@@ -364,10 +368,10 @@ public:
 
         switch (other.__contains_) {
             case __variant_like_state::__holds_first:
-                ::asc::std::__construct_at(::asc::std::addressof(this->__first_), other.__first_);
+                ::asc::std::__construct_at(::asc::std::addressof(this->__first_), ::asc::std::move(other.__first_));
                 break;
             case __variant_like_state::__holds_second:
-                ::asc::std::__construct_at(::asc::std::addressof(this->__second_), other.__second_);
+                ::asc::std::__construct_at(::asc::std::addressof(this->__second_), ::asc::std::move(other.__second_));
                 break;
             case __variant_like_state::__nothing:
                 break;
