@@ -192,10 +192,10 @@ CANN_ASC_STL_API constexpr decltype(auto) get(const zip_reference<R...>&& value)
     return ::asc::std::move(value).template get<N>();
 }
 
-template <class Left, class Right, class Sequence, class = void>
+template <bool SameSize, class Left, class Right, class Sequence, class = void>
 struct zip_common {};
 template <class Left, class Right, ::asc::std::size_t... N>
-struct zip_common<Left, Right, ::asc::std::index_sequence<N...>,
+struct zip_common<true, Left, Right, ::asc::std::index_sequence<N...>,
     ::asc::std::void_t<::asc::std::common_reference_t<decltype(tuple_get<N>(::asc::std::declval<Left>())),
         decltype(tuple_get<N>(::asc::std::declval<Right>()))>...>> {
     using type = zip_reference<::asc::std::common_reference_t<decltype(tuple_get<N>(::asc::std::declval<Left>())),
@@ -236,17 +236,18 @@ template <size_t N, class... R>
 struct tuple_element<N, ::asc::detail::iterator_detail::zip_reference<R...>> : tuple_element<N, tuple<R...>> {};
 template <class... R, class... V, template <class> class TQual, template <class> class UQual>
 struct basic_common_reference<::asc::detail::iterator_detail::zip_reference<R...>, tuple<V...>, TQual, UQual>
-    : ::asc::detail::iterator_detail::zip_common<TQual<::asc::detail::iterator_detail::zip_reference<R...>>,
-          UQual<tuple<V...>>, index_sequence_for<R...>> {};
+    : ::asc::detail::iterator_detail::zip_common<sizeof...(R) == sizeof...(V),
+          TQual<::asc::detail::iterator_detail::zip_reference<R...>>, UQual<tuple<V...>>, index_sequence_for<R...>> {};
 template <class... R, class... V, template <class> class TQual, template <class> class UQual>
 struct basic_common_reference<tuple<V...>, ::asc::detail::iterator_detail::zip_reference<R...>, TQual, UQual>
     // NOLINTNEXTLINE(build/include_what_you_use)
-    : ::asc::detail::iterator_detail::zip_common<TQual<tuple<V...>>,
+    : ::asc::detail::iterator_detail::zip_common<sizeof...(V) == sizeof...(R), TQual<tuple<V...>>,
           UQual<::asc::detail::iterator_detail::zip_reference<R...>>, index_sequence_for<R...>> {};
 template <class... R, class... S, template <class> class TQual, template <class> class UQual>
 struct basic_common_reference<::asc::detail::iterator_detail::zip_reference<R...>,
     ::asc::detail::iterator_detail::zip_reference<S...>, TQual, UQual>
-    : ::asc::detail::iterator_detail::zip_common<TQual<::asc::detail::iterator_detail::zip_reference<R...>>,
+    : ::asc::detail::iterator_detail::zip_common<sizeof...(R) == sizeof...(S),
+          TQual<::asc::detail::iterator_detail::zip_reference<R...>>,
           UQual<::asc::detail::iterator_detail::zip_reference<S...>>, index_sequence_for<R...>> {};
 
 }  // namespace asc::std

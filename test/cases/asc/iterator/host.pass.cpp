@@ -28,6 +28,21 @@ static_assert(std::is_same<typename std::iterator_traits<strided_pointer>::itera
 static_assert(std::random_access_iterator<strided_pointer>);
 #endif
 
+template <class Left, class Right, class = void>
+struct has_common_ref : std::false_type {};
+template <class Left, class Right>
+struct has_common_ref<Left, Right, asc::std::void_t<asc::std::common_reference_t<Left, Right>>> : std::true_type {};
+
+using zip_ref_1 = typename asc::zip_iterator<int*>::reference;
+using zip_ref_2 = typename asc::zip_iterator<int*, double*>::reference;
+static_assert(has_common_ref<zip_ref_1, asc::std::tuple<int>>::value, "");
+static_assert(!has_common_ref<zip_ref_1, asc::std::tuple<int, double>>::value, "");
+static_assert(!has_common_ref<asc::std::tuple<int, double>, zip_ref_1>::value, "");
+static_assert(!has_common_ref<zip_ref_2, asc::std::tuple<int>>::value, "");
+static_assert(!has_common_ref<asc::std::tuple<int>, zip_ref_2>::value, "");
+static_assert(!has_common_ref<zip_ref_1, zip_ref_2>::value, "");
+static_assert(!has_common_ref<zip_ref_2, zip_ref_1>::value, "");
+
 int main()
 {
     int values[] = {4, 5};
